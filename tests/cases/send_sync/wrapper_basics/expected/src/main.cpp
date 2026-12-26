@@ -30,6 +30,8 @@ void main() {
     std::cout << x << " " << ::tpy::__len__(xs) << " " << y << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

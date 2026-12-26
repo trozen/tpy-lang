@@ -42,6 +42,11 @@ void main() {
     }
 }
 
+// # A live generator object stores its non-value param by reference: a
+// # consume of xs while g is un-exhausted must copy (with warning), not
+// # move -- a move would make g iterate a moved-from (empty) container.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

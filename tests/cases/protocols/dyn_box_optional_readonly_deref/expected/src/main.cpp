@@ -24,6 +24,20 @@ void main() {
     h.emit();
 }
 
+// # Phase 20 Stage 1 prototype -- proves the composition chain that Phase 20's
+// # `Box[Throwable] | None` storage will rely on, using a synthetic @dynamic
+// # protocol so the test is independent of the real exception ABI.
+// #
+// # Chain under test:
+// #   Box[@dynamic Proto] | None field
+// #     -> narrow via `is not None` to Box[@dynamic Proto]
+// #     -> auto-deref through Box.__deref__ to @readonly virtual method
+// #     -> virtual dispatch picks the dynamic-type override
+// #
+// # Also covers rebinding the field to fresh-rvalue Box(Sub()) of different
+// # subclasses (mirrors TaskState.exc rebind across cancel/error/result paths).
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

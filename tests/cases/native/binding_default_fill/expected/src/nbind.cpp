@@ -8,6 +8,8 @@ namespace tpyapp::nbind {
 
 
 
+// from typing import Final
+//
 // from tpy.extern import native, cpp_template
 void __tpy_init() {
 }

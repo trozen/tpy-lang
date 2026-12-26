@@ -38,6 +38,12 @@ void main() {
 }
 
 
+// # A narrowed str|None FIELD (optional<String> storage, the
+// # reference-flavor sibling of the int32 case) derefs through the widened
+// # yield sink when no suspension intervenes. (The frame-reassign face
+// # `q = self.s` lives in narrowed_str_field_reassign_yield.)
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

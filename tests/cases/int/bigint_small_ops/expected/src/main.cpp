@@ -417,6 +417,7 @@ void main() {
 // # BigInt inline arithmetic retains Python results across boundaries and body positions.
 // # Explicit int annotations exercise BigInt without changing the default integer type.
 // import asyncio
+// from typing import Iterator
 //
 // # Module statement: pure operands isolate global slots from argument sequencing.
 // module_a: int = -17

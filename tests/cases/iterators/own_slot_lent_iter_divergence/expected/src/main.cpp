@@ -316,6 +316,7 @@ void main() {
 // # Core: sources over module globals. Variants: other backing storage, which
 // # member declares the step.
 // import asyncio
+// from typing import Iterator
 //
 // from tplib.array_list import ArrayList
 // from fixtures import Pt, Tag, bump, bump_pairs, bump_pt, keep, passthru, take

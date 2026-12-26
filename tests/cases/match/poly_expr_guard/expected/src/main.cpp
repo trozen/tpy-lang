@@ -50,6 +50,11 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Owner(::tpystd::tplib::box::Box<Dog>(Dog(::tpy::BigInt(3)))))) << "\n" << ::tpy::check_signals;
 }
 
+// # Polymorphic match on the object a FIELD holds, through the GUARDED path:
+// # a guard + an `as` capture + a literal field-value sub-pattern, none of which
+// # narrow the (nameless) subject -- the value is reached via the `as` binding.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

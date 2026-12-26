@@ -79,6 +79,8 @@ void main() {
     std::cout << "method" << " " << runner.method(source, 3) << " " << source.value << "\n" << ::tpy::check_signals;
 }
 
+// import tpy
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

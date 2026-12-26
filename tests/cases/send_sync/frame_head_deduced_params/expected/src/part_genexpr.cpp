@@ -61,6 +61,7 @@ void main() {
 // # A generator expression capturing a structural-protocol parameter: its frame
 // # head deduces the capture beside the source.
 // import asyncio
+// from typing import Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -23,6 +23,9 @@ void main() {
     std::cout << p.count << "\n" << ::tpy::check_signals;
 }
 
+// # Test: protocol union as a method parameter on a class
+// from typing import Protocol, runtime_checkable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

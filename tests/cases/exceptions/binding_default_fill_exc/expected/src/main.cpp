@@ -350,6 +350,8 @@ void main() {
 // # default, '' as under CPython; `raise X(...)` constructs as `X(...)` does.
 // import asyncio
 //
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

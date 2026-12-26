@@ -18,6 +18,8 @@ void main() {
     ::tpyapp::main::greet(::tpy::as_mut_lvalue(::tpy::Adapter<DynNamed, Cat>{Cat()}));
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

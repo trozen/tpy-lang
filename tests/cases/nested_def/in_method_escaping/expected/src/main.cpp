@@ -24,6 +24,12 @@ void main() {
     std::cout << s.offset(10) << "\n" << ::tpy::check_signals;
 }
 
+// # An escaping nested def capturing self, stored into a Callable and called
+// # while the receiver is alive: the capture is `this` (an alias), so field
+// # updates made after the def are visible at call time -- CPython's late
+// # binding. The lambda adds a mixed by-value capture list (self + a local).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

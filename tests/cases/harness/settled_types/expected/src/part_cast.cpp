@@ -95,6 +95,9 @@ void main() {
     ::tpyapp::part_cast::boxes(true);
 }
 
+// # A literal under `cast`: it takes the number type of the slot the cast's
+// # value enters; where the slot names none, the type of the outermost cast.
+// from typing import Any, cast
 void __tpy_init() {
 }
 

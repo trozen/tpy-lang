@@ -33,6 +33,8 @@ void main() {
     std::cout << ::tpyapp::main::total(root) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

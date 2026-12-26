@@ -506,6 +506,7 @@ void main() {
 // # its `__deref__()`. A loop head holds the receiver of a `__getitem__` whose
 // # result points into it, builtin or user type alike.
 // import asyncio
+// from typing import Iterator
 //
 // from tplib.box import Box
 // from tplib.rc import Rc

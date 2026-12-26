@@ -54,6 +54,7 @@ void main() {
 // # section reaches one through a nested generator: a nested def containing
 // # `yield` is a documented restriction (LANGUAGE_FEATURES.md, nested defs).
 // import asyncio
+// from typing import Iterator, Protocol, cast
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

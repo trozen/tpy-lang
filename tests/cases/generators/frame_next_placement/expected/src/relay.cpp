@@ -12,6 +12,8 @@ __gen_stream stream(int32_t n) {
     return __gen_stream(n);
 }
 
+// from typing import Iterator
+//
 // from deep import doubles
 void __tpy_init() {
 }

@@ -429,6 +429,7 @@ int32_t __tpy_builder_total_2(std::vector<std::tuple<int32_t, int32_t>>& xs) {
 // # Call macros see and edit copies; a resolver reads its operands after their
 // # macros expand, also when another macro or a builder relays the call.
 // from dataclasses import dataclass
+// from typing import Callable
 //
 // from kmac import (Emit, Plan, add, argument, bumped, classify, field_default,
 //                   keep_handle, one_item, pack, recall, retext, returned, same,

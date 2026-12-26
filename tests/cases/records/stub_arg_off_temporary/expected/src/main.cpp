@@ -446,6 +446,7 @@ Rec::Rec(int32_t x)
 // # A getter read off a TEMPORARY (`mk().data`) at an argument the callee keeps
 // # nothing of is the bound twin's borrow: copied with its warning, or aliased.
 // import asyncio
+// from typing import Any, Callable, Iterator, Optional
 //
 // G: list[Box] = [Box(10), Box(20)]
 // GREC: Rec = Rec(1)

@@ -120,6 +120,7 @@ void main() {
     std::cout << "forms user same_object:" << " " << ::tpy::print_bool(::tpyapp::part_forms::same<Node>(n, n)) << " " << ::tpy::print_bool(::tpyapp::part_forms::same<Node>(n, m)) << " " << ::tpy::print_bool(::tpyapp::part_forms::same_object(&n, &n)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
 void __tpy_init() {
 }
 

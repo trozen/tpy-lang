@@ -201,6 +201,7 @@ void main() {
 // # the same answer at a reference `T` (`Rec`) and at value ones (`int32`,
 // # `str`), in a free function, a method, a generator, a coroutine and a lambda.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Rec
 void __tpy_init() {

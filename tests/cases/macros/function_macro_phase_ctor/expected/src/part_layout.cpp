@@ -90,6 +90,11 @@ void main() {
     }
 }
 
+// # Reordered constructors in classes whose layout has more to it: a
+// # destructor (the move constructor's init list), a base class, a generic
+// # class; constructors a macro leaves alone keep working; a dataclass keeps
+// # its declared field order for repr / match.
+// import builtins as b
 // from dataclasses import dataclass
 //
 // from ctormac import drop_first, swap

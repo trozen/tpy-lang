@@ -72,6 +72,11 @@ void main() {
     ::tpyapp::part_hedge::callable_state();
 }
 
+// # Captured types the wording hedges on or that are copied for their cost: an
+// # open generic T, an owned str and an int, a rebound Own parameter, a
+// # @dynamic protocol local and a stateful Callable.
+// from typing import Callable, Protocol
+//
 // from fixtures import P
 void __tpy_init() {
 }

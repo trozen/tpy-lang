@@ -12,6 +12,10 @@ void main() {
     s.__setattr__("_private", "bad");
 }
 
+// # `__setattr__` rejects with no enclosing try/except: the throw propagates
+// # out of main() and the terminate handler prints the uncaught AttributeError.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

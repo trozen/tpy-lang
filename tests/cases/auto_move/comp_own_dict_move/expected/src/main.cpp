@@ -172,6 +172,10 @@ void main() {
     std::cout << ::tpyapp::main::same_var_key_and_value() << "\n" << ::tpy::check_signals;
 }
 
+// # A dict comprehension over an Own[T] source moves the VALUE (last sink), with
+// # the key sequenced before the move; the key moves only when it is the last use.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

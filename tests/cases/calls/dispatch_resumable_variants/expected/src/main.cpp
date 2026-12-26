@@ -1162,6 +1162,7 @@ void main() {
 // # (BUGS.md#stub-first-applicable-cannot-split-calls), so the twins there
 // # yield / return the same values.
 // import asyncio
+// from typing import Iterator, overload
 //
 // from variants_mod import Feed, scaled, ticks
 //

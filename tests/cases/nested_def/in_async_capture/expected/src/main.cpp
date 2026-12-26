@@ -192,6 +192,7 @@ __coro_main main() {
 // # Nested defs in an async def are frame members: they capture frame-field
 // # locals (mutation visible after the call) and stay callable across awaits.
 // import asyncio
+// from typing import Callable
 //
 // asyncio.run(main())
 void __tpy_init() {

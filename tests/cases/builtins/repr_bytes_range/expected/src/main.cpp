@@ -205,6 +205,10 @@ void main() {
     ::tpyapp::main::section_inverse();
 }
 
+// # repr() / `!r` / str() of bytes, bytearray and range: each type's stub
+// # declares `__repr__`, so it is Representable (and Stringable via __repr__).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

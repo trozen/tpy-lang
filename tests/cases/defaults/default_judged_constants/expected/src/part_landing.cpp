@@ -50,6 +50,9 @@ void main() {
     std::cout << "landing" << " " << ::tpy::print_float(::tpyapp::part_landing::rounded()) << " " << ::tpy::print_float(::tpyapp::part_landing::rounded(static_cast<double>(static_cast<float>(16777216.0)), 1.0)) << " " << ::tpy::print_float(::tpyapp::part_landing::of_big()) << " " << static_cast<int>(::tpyapp::part_landing::big_narrow()) << " " << ::tpyapp::part_landing::widened() << "\n" << ::tpy::check_signals;
 }
 
+// # A constant read is kept only through lossless widenings of one kind;
+// # otherwise its folded value lands, at the default and at every fill.
+// from typing import Final
 void __tpy_init() {
 }
 

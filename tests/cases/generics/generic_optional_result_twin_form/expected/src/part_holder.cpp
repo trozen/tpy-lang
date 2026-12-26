@@ -246,6 +246,7 @@ void main_ro_frame() {
 // # read from outside -- each the twin's copy at a value `T`, an alias at a
 // # class; and None at a generator / coroutine method's parameter.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import C, show
 void __tpy_init() {

@@ -18,6 +18,11 @@ void main() {
     std::cout << "runtime shadow:" << " " << SHADOWED << " " << DISCARDED << "\n" << ::tpy::check_signals;
 }
 
+// # Nested scopes in a constant initializer's macro argument: a comprehension
+// # or a lambda resolves its free names past the class body, as CPython does;
+// # clause 0's iterable is read in the class body.
+// from typing import Callable, ClassVar, Final
+//
 // from read_macros import is_binop
 void __tpy_init() {
 }

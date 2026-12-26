@@ -320,6 +320,7 @@ void main() {
 // # wrapped object itself, never a copy: every section writes through the
 // # parameter and prints the object the wrapper holds.
 // import asyncio
+// from typing import Iterator
 //
 // from tplib.box import Box
 //

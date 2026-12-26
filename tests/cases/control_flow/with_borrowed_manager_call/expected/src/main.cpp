@@ -184,6 +184,8 @@ void main() {
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::coro(b)));
 }
 
+// from typing import Iterator
+//
 // import asyncio
 //
 // main()

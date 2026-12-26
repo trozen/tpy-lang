@@ -90,6 +90,7 @@ void main() {
 // # The member value at further positions: a comprehension, a lambda, a
 // # generator and an async body, and a widening member (`int32` -> `int64`).
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import check
 void __tpy_init() {

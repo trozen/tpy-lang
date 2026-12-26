@@ -111,6 +111,15 @@ void main() {
     std::cout << "param_shadow_read:" << " " << shadowed << "\n" << ::tpy::check_signals;
 }
 
+// # An escaping closure's capture when the local is at its LAST use: a value
+// # local is copied into the lambda and a reference local is moved into it,
+// # neither warning. The last three sections put a SIBLING `def` beside the
+// # escaping one that does not read the local -- it does not read it at all, or
+// # its own parameter takes the name -- so the capture must stay the same. A
+// # sibling that DOES read the local is the copy+warning path
+// # (nested_def/escaping_local_copy).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

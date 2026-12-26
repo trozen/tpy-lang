@@ -370,6 +370,10 @@ void main() {
 }
 
 
+// # MIR lowers a generator's body from its published frame and warns in it as in a plain
+// # function; the frame features it does not model yet are refused by name.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -37,6 +37,8 @@ void show(::tpyapp::a::Item& it) {
 // # Reads of the suspended `a` that CPython does not evaluate at import, and
 // # reads of `Three`, which `a` bound before it started `b`.
 // import a
+//
+// from typing import Protocol
 void __tpy_init() {
 }
 

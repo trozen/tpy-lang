@@ -58,6 +58,10 @@ void main() {
     std::cout << "s_record" << " " << (::tpyapp::main::s_record())() << "\n" << ::tpy::check_signals;
 }
 
+// # A sibling of an escaping closure that captures a list or record changed
+// # later keeps a warned snapshot, as a directly escaping def does.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

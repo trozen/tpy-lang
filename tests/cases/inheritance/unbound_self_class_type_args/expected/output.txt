@@ -1,0 +1,3 @@
+method 10 20 [4, 5]
+generic w
+param 100 ['x']

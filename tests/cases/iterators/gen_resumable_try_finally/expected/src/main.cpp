@@ -101,6 +101,10 @@ void main() {
     }
 }
 
+// # try/finally generators on the resumable frame: helper-based finally
+// # (no yield in finally body). Tests that cleanup runs on normal and early exit.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

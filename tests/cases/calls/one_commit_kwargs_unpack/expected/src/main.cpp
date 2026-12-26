@@ -36,6 +36,10 @@ void main() {
     ::tpyapp::main::plain(::tpy::as_mut_lvalue(Opt(7)));
 }
 
+// # A `**d` passed to a constructor's `**kwargs: Unpack[TD]` is an operand of its
+// # facts: inferred (`C(1, **d)`), explicit (`C[int32](1, **d)`) and plain (`D`).
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

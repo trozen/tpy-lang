@@ -42,6 +42,12 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(P(std::nullopt, std::nullopt))) << "\n" << ::tpy::check_signals;
 }
 
+// # Literal sub-patterns on Optional fields, plain and `as`-bound. The emitted
+// # comparison reads the field's storage form, where an empty slot compares
+// # false -- CPython's answer for a None field -- so nullability must not reach
+// # the literal's kind check as an unrecognized wrapper.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

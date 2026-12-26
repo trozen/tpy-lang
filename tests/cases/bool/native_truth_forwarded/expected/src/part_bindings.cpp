@@ -256,6 +256,13 @@ void main() {
     ::tpyapp::part_bindings::undecorated_row();
 }
 
+// # Each way of binding a truth dunder -- a @cpp_template, a function=True
+// # free function, a class in a C++ namespace, a parameter the stub defaults,
+// # a C int result declared bool -- at every position where the class is
+// # known; all / any / filter(None) answer by the C++ type
+// # (BUGS.md#native-truth-erased-in-generics).
+// from typing import Any
+//
 // from fixtures import Lamp, Crate, Shelf, Dflt, CHandle, Root
 void __tpy_init() {
 }

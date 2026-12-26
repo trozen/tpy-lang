@@ -337,6 +337,9 @@ void main() {
     ::tpyapp::part_head_placement::owned_targets();
 }
 
+// # Where the object a `with` target read after the statement borrows is kept:
+// # where the target is declared, and nothing for a target that owns its value.
+// from typing import Iterator, Self
 void __tpy_init() {
 }
 

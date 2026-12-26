@@ -4,6 +4,7 @@
 namespace tpyapp::errs {
 
 
+// from typing import Protocol
 void __tpy_init() {
 }
 

@@ -73,6 +73,10 @@ Written::Written(int32_t x) : x(x) {}
 
 // r = m.finish()
 Exported::Exported(int32_t x) : x(x) {}
+// # Import-cycle peer of `a`: reads a's alias, enum and annotated global,
+// # and emits a record from a body builder that `a` reads.
+// from typing import Iterator
+//
 // import a
 //
 // from cyclemac import MakeExported, yield_pair

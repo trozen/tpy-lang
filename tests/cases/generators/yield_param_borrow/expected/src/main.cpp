@@ -196,6 +196,7 @@ void main() {
 // # local decl in a resumable body: the frame captures such a param as a
 // # reference member, so the bare name read is already the borrow the slot wants.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

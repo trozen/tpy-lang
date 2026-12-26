@@ -28,6 +28,11 @@ void main() {
     }
 }
 
+// # A generator whose for-loop unpack targets are bound again by a later tuple
+// # unpack: the for head ASSIGNS the shared frame slots rather than declaring
+// # loop-scoped ones, so the post-loop unpack writes the same names.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

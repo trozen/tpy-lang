@@ -329,6 +329,10 @@ void main() {
 }
 
 
+// # Materializing an iterator that lends reference elements out of named storage
+// # warns (TPy copies where CPython aliases); sections print before any mutation.
+// from typing import Iterator
+//
 // # the source is a module-level global
 // GS = [C(30), C(31)]
 // GR = list(reversed(GS))  # tpyc: warning(/copies C elements/)

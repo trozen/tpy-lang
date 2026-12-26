@@ -932,6 +932,7 @@ void main() {
 // # local shows in the returned tuple (CPython's pending return aliases), while
 // # every other member is still evaluated before the finally.
 // import asyncio
+// from typing import Self
 //
 // main()
 void __tpy_init() {

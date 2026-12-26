@@ -22,6 +22,9 @@ void main() {
     std::cout << r2 << "\n" << ::tpy::check_signals;
 }
 
+// # Test that reassigning a consumed variable revives it.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

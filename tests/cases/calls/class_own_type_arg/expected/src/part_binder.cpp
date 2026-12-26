@@ -76,6 +76,8 @@ void main() {
     std::cout << "binder-overload-own" << " " << ::tpy::__getitem__(oc.items, 0).n << " " << ::tpy::__len__(oc.items) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable, Protocol
+//
 // from fixtures import N, P, mk
 void __tpy_init() {
 }

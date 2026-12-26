@@ -1297,6 +1297,7 @@ void __gen_HC_gen::__finally_0() {
 // # A field / tuple-index path read at an owning sink moves iff its root dies
 // # there; every other read is the warned copy (moving sections use `@nocopy`).
 // import asyncio
+// from typing import Callable, Iterator, Self
 //
 // G = mkc(47)
 //

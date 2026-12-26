@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from .identity_map import IdentityMap
+from .outer_names import OwnKind
 from .parse.nodes import (
     ImportRecord, RunStatement, SourceLocation, TpyBreak, TpyContinue, TpyDelVar,
     TpyEnum, TpyExpr, TpyForEach, TpyFunction, TpyIf, TpyModule, TpyNestedDef,
@@ -97,14 +98,14 @@ def statement_at(statements: list[RunStatement],
 def import_bindings(index: int, stmt: RunStatement,
                     record: ImportRecord) -> list[RunBinding]:
     """The names import statement `record` binds, in its order."""
-    if record.from_module is None:
+    if not record.from_module:
         # `import a.b` binds `a` to module `a`; `import a.b as m` binds
-        # `m` to `a.b`.
+        # `m` to `a.b`, and `from .. import m` at the root is `import m`.
         return [RunBinding(alias or dotted.split(".")[0], index, stmt,
                            RunBindingKind.IMPORT,
                            target=ImportTarget(
                                dotted if alias else dotted.split(".")[0]))
-                for dotted, alias in record.modules]
+                for dotted, alias in record.modules or record.names]
     if record.star:
         return [RunBinding("*", index, stmt, RunBindingKind.STAR,
                            target=ImportTarget(record.from_module))]
@@ -240,7 +241,7 @@ def _statement_row(index: int, stmt: RunStatement
                    for name in dict.fromkeys(walk.bound)
                    if name not in walk.declared and name not in unbound
                    and (name in walk.held or name in walk.defs))
-    return out, [RunBinding(name, index, stmt, RunBindingKind.DELETION, node=d)
+    return out, [RunBinding(name, index, stmt, RunBindingKind.DELETION, d in node, node=d)
                  for d in dels for name in d.names]
 
 
@@ -329,6 +330,8 @@ class ModuleBindings:
         # A bare annotation binds nothing.
         self._in_order = [b for bound, _dels in rows for b in bound
                           if b.kind is not RunBindingKind.DECLARATION]
+        self._declared = {b.name for bound, _dels in rows for b in bound
+                          if b.kind is RunBindingKind.DECLARATION}
         self.deletions: list[RunBinding] = [d for _bound, dels in rows for d in dels]
         self._by_name: dict[str, list[RunBinding]] = {}
         for b in self._in_order:
@@ -383,6 +386,19 @@ class ModuleBindings:
         out.sort(key=lambda pair: pair[1].position)
         return out
 
+    def defines(self, name: str) -> bool:
+        """Whether the module's own `def`, class or type alias binds `name`: every
+        read in the module means it, one above the statement too."""
+        held = self.held_binding(name)
+        return held is not None and held.kind in _DEFINING
+
+    def reassigns(self, name: str, star: ImportRecord | None) -> bool:
+        """Whether an assignment that runs whenever the module does binds
+        `name` below its last import (`star`, where that brings it)."""
+        last = next((b for b in reversed(self.of(name)) if b.certain
+                     and (b.name == name or b.stmt.node is star)), None)
+        return last is not None and last.kind is RunBindingKind.ASSIGNMENT
+
     def deleted_definitions(self) -> list[tuple[RunBinding, RunBinding]]:
         """Each `del` of a name the module defines, with that definition: a
         def, class or type alias wherever it stands, an import only before
@@ -405,6 +421,33 @@ class ModuleBindings:
         prior = bound[k - 1] if k > 0 else None
         return (prior is not None and prior.kind is RunBindingKind.IMPORT
                 and prior.target == b.target)
+
+    def held_binding(self, name: str) -> RunBinding | None:
+        """The binding of `name` the module's statements leave, imports
+        aside: its definition, else its first other binding."""
+        gone = max((d.position for d in self.deletions if d.name == name and d.certain),
+                   default=(0, 0))
+        held = [b for b in self._by_name.get(name, ())
+                if b.kind not in (RunBindingKind.IMPORT, RunBindingKind.STAR)
+                and b.position > gone]
+        return next((b for b in held if b.kind in _DEFINING), held[0] if held else None)
+
+    def held_kind(self, name: str) -> OwnKind | None:
+        """What `held_binding` makes `name`: its definition's kind, else a
+        function a block defines, a variable, or a bare declaration."""
+        b = self.held_binding(name)
+        if b is None:
+            return OwnKind.DECLARED if name in self._declared else None
+        if b.kind is RunBindingKind.TYPE_ALIAS:
+            return OwnKind.ALIAS
+        if b.def_loc is not None or isinstance(b.stmt.node, TpyFunction):
+            return OwnKind.FUNCTION
+        return (OwnKind.CLASS if b.kind is RunBindingKind.DEFINITION
+                else OwnKind.VARIABLE)
+
+    def held_names(self) -> set[str]:
+        return {name for name in self._by_name.keys() | self._declared
+                if self.held_kind(name) is not None}
 
     def of(self, name: str) -> list[RunBinding]:
         """The bindings of `name`, star imports included, in source order."""

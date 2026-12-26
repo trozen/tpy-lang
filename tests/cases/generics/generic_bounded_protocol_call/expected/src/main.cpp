@@ -69,6 +69,8 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::is_less<int32_t>(5, 3)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol, Self, Sized
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

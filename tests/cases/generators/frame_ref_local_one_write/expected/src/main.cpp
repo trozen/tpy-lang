@@ -191,6 +191,7 @@ void main() {
 // # A generator / async frame local bound to an existing reference object aliases
 // # it at its first binding and at a rebinding after a suspension, as in CPython.
 // import asyncio
+// from typing import Iterator
 //
 // import part_forms
 // import part_params

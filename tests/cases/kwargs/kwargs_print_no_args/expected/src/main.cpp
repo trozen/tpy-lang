@@ -128,6 +128,7 @@ void main() {
 // # A sep with nothing to separate never reaches the chain.
 // import asyncio
 // import sys
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

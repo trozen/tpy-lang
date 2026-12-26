@@ -186,6 +186,10 @@ void main() {
     }
 }
 
+// # Tuple and Array parameters, a library binding's `Iterable` parameter,
+// # tuples whose `Own` element takes a copy, and a readonly owned tuple
+// # forwarded on.
+// from typing import Callable, Iterator, Self
 // from fixtures import P
 void __tpy_init() {
 }

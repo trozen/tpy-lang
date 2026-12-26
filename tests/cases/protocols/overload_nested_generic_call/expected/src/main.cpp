@@ -19,6 +19,13 @@ void main() {
     std::cout << b.get().get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Variant of overload_nested_generic_ctor where the inner nested arg is a
+// # generic-function call (Rc.new) instead of a record constructor. Same
+// # probe-seed propagation surface, different inner expression shape -- pins
+// # that the seeded probe path threads the hint through both
+// # `_analyze_generic_function_call` and `_analyze_record_constructor`.
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

@@ -74,6 +74,10 @@ void main() {
     ::tpyapp::part_placed::main();
 }
 
+// # A macro changes the program only through what it hands over while its callback
+// # runs; what it leaves untouched keeps its meaning. One example per macro kind.
+// from typing import Final
+//
 // from cmac import attach, edit_kept, keep as keep_default, place
 // from dep import P
 // from kmac import classify, keep, poke, select, unit

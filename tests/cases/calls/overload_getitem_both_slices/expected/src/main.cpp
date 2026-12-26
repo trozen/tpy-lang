@@ -31,6 +31,10 @@ void main() {
     std::span<const int32_t> sp3 = w.__getitem____slice(::tpy::Slice{0, 5, -1});
 }
 
+// # User type with separate overloads for basic_slice and slice.
+// # Tests that a[1:3] dispatches to basic_slice and a[::2] dispatches to slice.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

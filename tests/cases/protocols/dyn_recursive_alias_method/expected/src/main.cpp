@@ -18,6 +18,16 @@ void main() {
     std::cout << ::tpyapp::main::run(::tpy::as_mut_lvalue(::tpy::Adapter<Counter, LeafCounter>{LeafCounter()})) << "\n" << ::tpy::check_signals;
 }
 
+// # A @dynamic protocol whose method takes a generic recursive alias instance
+// # (Tree[int]), dispatched at runtime through the Adapter/RefAdapter path.
+// # Guards that the dynamic-protocol codegen (base-trait + adapter overrides,
+// # which pass the param relative to the wrapper struct) composes with the
+// # recursive-alias wrapper. The alias is imported (cross-module): the same-module
+// # form currently fails to build -- a protocol method typed with a same-module
+// # recursive alias is emitted before the wrapper struct (see BUGS.md). Read-only
+// # traversal is intentional.
+// from typing import Protocol
+//
 // from treelib import Tree, leaf_count
 //
 // main()

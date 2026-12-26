@@ -50,6 +50,8 @@ void main() {
     std::cout << ::tpyapp::main::sum_all(al) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Sequence
+//
 // from tplib import ArrayList
 //
 // main()

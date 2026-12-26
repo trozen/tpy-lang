@@ -35,6 +35,10 @@ void main() {
     std::cout << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_match(::tpy::BigInt(5)))) << "\n" << ::tpy::check_signals;
 }
 
+// # A plain local first-assigned inside an if/elif/else/match branch and read
+// # across a yield must survive the generator state-machine split (frame field).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -33,6 +33,11 @@ void main() {
     std::cout << ::tpyapp::main::outer(true) << " " << ::tpyapp::main::outer(false) << "\n" << ::tpy::check_signals;
 }
 
+// # A conditional between two comprehensions at a generator's `Iterable`
+// # parameter: the generator keeps its argument's storage in a typed local
+// # (`std::vector<int32_t> __tmp_1`) that outlives the call.
+// from typing import Iterable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -6,6 +6,11 @@ exploration; the architecture chosen here is a workspace-wide global
 pipeline modeled on Rust-style item collection + name resolution before
 type checking.
 
+The phase descriptions keep the names of their time. Two of them are gone:
+`_canonicalize_import_sources` and `Compiler._lookup_in_module`, whose work
+the outer-name chain does (`Compiler._complete_chains`, `Compiler.definer_of`;
+ARCHITECTURE.md).
+
 ## Problem
 
 tpyc currently rejects any two-file mutual import unconditionally with
@@ -1412,9 +1417,9 @@ The work landed across 8 commits, one per phase of the plan:
    **Update (star-import filter migration, May 2026):** the
    parser-side `scan_star_exports` call for user modules and
    non-implicit stdlib has been replaced by a compile-time
-   expansion via `Compiler._expand_star_imports_for_module`,
-   which walks the source module's `module_attributes` plus
-   its parsed `ast.imports` and applies `__all__` via
+   completion of each module's `OuterNames`
+   (`Compiler._complete_chains`), which reads what the source
+   module's chain holds and applies `__all__` via
    `TpyModule.module_all`. Implicit stdlib stars (`from tpy
    import *`, `from builtins import *`, `from typing import *`)
    still resolve at parse time so the standalone parser (no

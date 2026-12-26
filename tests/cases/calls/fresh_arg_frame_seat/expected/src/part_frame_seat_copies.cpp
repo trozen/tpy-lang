@@ -726,6 +726,8 @@ void main() {
 // # a lambda body's own temporaries and names are its own.
 // # The copies into `list[Src]` are the intended, warned copy semantics.
 // import asyncio
+//
+// from typing import Callable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

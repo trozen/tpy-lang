@@ -27,6 +27,12 @@ void main() {
     }
 }
 
+// # Inside a generator frame, a tuple local bound from a frame-held list
+// # element is a borrow-form frame field (std::tuple<..., T*>): the binding
+// # aliases the element across suspension, so mutation through it is visible
+// # on a later read of the list.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

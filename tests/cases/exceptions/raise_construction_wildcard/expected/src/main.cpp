@@ -51,6 +51,10 @@ void main() {
     }
 }
 
+// # `raise X[_, U](args)` leaves the `_` to inference as the expression does,
+// # whether the class is named bare or through a dotted path.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

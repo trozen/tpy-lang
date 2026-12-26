@@ -520,6 +520,20 @@ void main() {
     ::tpyapp::part_blocks::main();
 }
 
+// # A non-value local bound at two sites in a `for` or `while` body (if/else
+// # arms, or once in the body and again after the loop) and READ AFTER the loop:
+// # sema's loop-level hoist takes the pointer flavor (`T* p;` before the loop, one
+// # `__slot_N` per bind site), the render the if / try / with ladders already
+// # give a reassigned hoist. Every hoisted name is mutated after the loop and the
+// # change observed -- through a second alias, or on the caller's own object where
+// # the binding came from one (`Flat` is @nocopy, so its sections would not even
+// # compile a copy). A holder bound to the loop local keeps the loop's last object
+// # across the post-loop rebind, as CPython.
+// #
+// # part_sibling and part_blocks cover where that one declaration has to STAND:
+// # before an unrelated SIBLING loop that binds no part of the name, and outside
+// # an enclosing if / with / try / match whose arm holds the binding loop.
+// from typing import Optional
 // from tplib import Box
 // from fixtures import Flat, Pic, halves
 // import part_positions

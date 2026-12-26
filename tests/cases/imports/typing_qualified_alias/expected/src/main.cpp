@@ -25,6 +25,9 @@ void main() {
     ::tpyapp::main::hello(::tpy::as_mut_lvalue(Person("Alice")));
 }
 
+// # Test aliased module with qualified access (import typing as t)
+// import typing as t
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

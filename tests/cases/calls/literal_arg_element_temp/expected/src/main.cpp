@@ -126,6 +126,11 @@ void main() {
     std::cout << "local:" << " " << ::tpyapp::main::own_ints(std::move(xs)) << "\n" << ::tpy::check_signals;
 }
 
+// # A container literal argument whose element needs a statement temporary (a
+// # reference record built for an Optional parameter, `opt(V3(2.0))`) hoists
+// # that temporary as the same element does outside the literal.
+// from typing import Iterator
+//
 // from tplib import Box
 //
 // main()

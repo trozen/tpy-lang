@@ -14,6 +14,11 @@ void main() {
     std::cout << ::tpyapp::main::unwrap<std::string, StrBox>(::tpy::as_mut_lvalue(StrBox("hello"))) << "\n" << ::tpy::check_signals;
 }
 
+// # Fully-inferred generic call with a sibling-referencing protocol bound:
+// # R in `unwrap[R, T: Container[R]]` is solved from the concrete conformer's
+// # method signature (associated-type inference) -- no explicit type args.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

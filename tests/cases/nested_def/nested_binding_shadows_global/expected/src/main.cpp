@@ -612,6 +612,7 @@ void main() {
 // # name or a frame field is its own variable; reads and captures stay outer.
 // import asyncio
 // from enum import Enum
+// from typing import Callable, Iterator, Literal, overload
 //
 // from tpy.extern import native_global
 // from tplib.box import Box

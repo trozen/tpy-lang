@@ -126,6 +126,13 @@ void main() {
     }
 }
 
+// # A container local aliased at its source's LAST USE moves into the alias
+// # (`std::vector<int32_t> xs = std::move(ys);`), the same owning decl a record
+// # pointee has always taken. The @nocopy-element section is the guard: a decl
+// # that copied instead of moving would be a compile error there, not a silent
+// # duplicate the output could not tell apart.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

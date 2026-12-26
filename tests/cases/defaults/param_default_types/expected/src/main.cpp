@@ -127,6 +127,13 @@ void main() {
     std::cout << b.n << " " << b.label << " " << b.scale() << " " << b.stepped() << "\n" << ::tpy::check_signals;
 }
 
+// # The inverse of the default type check: every constant spelling that is
+// # legitimately assignable to its slot must still compile and bind its value.
+// # Widening (int literal -> int64/float), the single-char str literal a char
+// # slot accepts, and `None` into an Optional are the shapes most at risk of
+// # being caught by an over-eager check.
+// from typing import Final
+//
 // from enum import IntEnum
 //
 // main()

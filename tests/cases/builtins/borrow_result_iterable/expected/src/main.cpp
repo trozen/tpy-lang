@@ -605,6 +605,7 @@ void main() {
 // # a class whose __iter__ builds one, the result is a value: a binding copies
 // # and says so, and the value is the right element.
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // main()
 void __tpy_init() {

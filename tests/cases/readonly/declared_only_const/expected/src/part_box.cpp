@@ -11,6 +11,9 @@ void main() {
     std::cout << "box index" << " " << ::tpy::print_bool(::tpy::len_truth(AnyIndexLen(0).__len__())) << " " << ::tpy::print_bool(::tpy::len_truth(AnyIndexLen(3).__len__())) << "\n" << ::tpy::check_signals;
 }
 
+// # An `Any` box reads its payload for reading only: the payload's
+// # `__index__` (implicitly readonly, like `__len__`) is called through it.
+// from typing import Any
 void __tpy_init() {
 }
 

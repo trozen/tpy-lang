@@ -80,6 +80,10 @@ void main() {
     ::tpyapp::part_conformance::main();
 }
 
+// # `self: readonly[Self]` declares the receiver alone readonly: callable on a
+// # readonly receiver, while the other parameters keep their own access.
+// from typing import Iterator, Self
+//
 // import part_conformance
 // import part_positions
 //

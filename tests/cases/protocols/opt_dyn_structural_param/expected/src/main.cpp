@@ -29,6 +29,11 @@ void main() {
     std::cout << ::tpyapp::main::greet(nullptr) << "\n" << ::tpy::check_signals;
 }
 
+// # A structural conformer (Cat has name() but does not inherit Pet) passed to an
+// # Optional[@dynamic protocol] param is carried via an Adapter that inherits the
+// # base, so &adapter is a valid Pet* -- mirroring the bare-Pet& param path.
+// from typing import Protocol, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

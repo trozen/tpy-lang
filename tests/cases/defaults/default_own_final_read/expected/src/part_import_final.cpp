@@ -19,6 +19,11 @@ void main() {
     std::cout << "import-final-main" << " " << ::tpyapp::part_import_final::first<int32_t>(std::move(__tmp_1), std::move(__tmp_2)) << "\n" << ::tpy::check_signals;
 }
 
+// # A name imported from a module and declared Final later in the importer: a
+// # read before the declaration reads the import, which a later argument of
+// # the same call rebinds, so the read is taken before that argument runs.
+// from typing import Final
+//
 // from defs import N, v, bump
 //
 // # The import's value at the read (7), not the value `bump()` leaves (9).

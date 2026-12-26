@@ -475,6 +475,16 @@ void main() {
     std::cout << ::tpyapp::main::narrow_in_with_body(d) << "\n" << ::tpy::check_signals;
 }
 
+// # Early-return narrowing on polymorphic-class sources: `if not isinstance(p, Sub): return`
+// # (or `raise`) makes the implicit-else (code after the if) execute with p
+// # narrowed to Sub. Codegen extracts the dynamic_cast at the outer scope --
+// # `Sub& __p = *dynamic_cast<Sub*>(<cast_arg>)` -- mirroring the assert path.
+// # Covers both bare Polymorphic (`T&`) and Optional[Polymorphic] (`T*`) sources,
+// # runtime coverage of the guard-failing branches, sequential narrowings, and
+// # persistent narrowings inside loop / try / with / match-case bodies (which
+// # must not leak their cast-and-cache aliases past the closing brace).
+// from typing import Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

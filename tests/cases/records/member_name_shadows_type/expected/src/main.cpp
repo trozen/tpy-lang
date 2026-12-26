@@ -76,6 +76,7 @@ void main() {
 // # method, param type) against a record, enum, and @dynamic protocol; `boxed()`
 // # moves a @nocopy Box across the accessor boundary and mutates it (no copy).
 // from enum import Enum
+// from typing import Final, Protocol
 //
 // from tplib import Box
 //

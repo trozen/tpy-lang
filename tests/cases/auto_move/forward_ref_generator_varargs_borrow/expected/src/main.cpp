@@ -214,6 +214,12 @@ int32_t Caller::run() {
     }
     return (::tpy::add_check<int32_t>(total, n));
 }
+// # A `*args` pack is one argument slot holding many operands, and a callee
+// # borrowing the pack borrows every one of them -- so a later consume of a
+// # packed element must demote to a copy, exactly as the non-varargs sibling
+// # (auto_move/forward_ref_generator_borrow) does.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

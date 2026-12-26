@@ -554,6 +554,7 @@ void main() {
 
 // import gzip
 // import os
+// from typing import Iterator
 //
 // RAW = b"hello hello hello hello\n" * 3
 // # gzip.compress(RAW, mtime=0) as produced by CPython 3.12.

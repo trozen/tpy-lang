@@ -27,6 +27,11 @@ void main() {
     }
 }
 
+// # A generator frame holding a list-of-lists local across a yield: the frame
+// # field (and the for-loop element type) carry a pending list element that must
+// # be finalized, or the resumable-frame hoist / for-loop strategy crashes.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

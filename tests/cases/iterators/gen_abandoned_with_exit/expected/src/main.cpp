@@ -93,6 +93,11 @@ void main() {
     std::cout << "after" << "\n" << ::tpy::check_signals;
 }
 
+// # Abandoning a generator suspended inside a `with` region runs the
+// # manager's __exit__ via the frame destructor, with GeneratorExit as
+// # exc_val (CPython close contract: __exit__ observes an exceptional exit).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

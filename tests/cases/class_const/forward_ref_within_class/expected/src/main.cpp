@@ -14,6 +14,11 @@ void main() {
     std::cout << Limits::TRIPLE << "\n" << ::tpy::check_signals;
 }
 
+// # Forward references between class constants in the same body work:
+// # C++ static constexpr members declared earlier in a class scope are visible
+// # to later declarations in the same class.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

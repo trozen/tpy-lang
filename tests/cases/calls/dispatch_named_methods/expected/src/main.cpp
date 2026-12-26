@@ -353,6 +353,7 @@ void main() {
 // # sema picked (`b.put__Tag(t)`, `(b).__mul____int(...)`); one section per
 // # position, each mutating a reference argument the caller then observes.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // main()
 // mod_b = Bag()

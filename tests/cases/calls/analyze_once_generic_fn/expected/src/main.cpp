@@ -78,6 +78,11 @@ void main() {
     std::cout << "protocol-slot-str:" << " " << ::tpy::__len__(::tpy::max_key(s1, s2, [](std::string_view r) -> int32_t { return ::tpy::__len__(r); })) << "\n" << ::tpy::check_signals;
 }
 
+// # A generic function's argument is analyzed once: inference reads the
+// # argument's one analysis and the commit receives it, so a consuming call
+// # inside it is consumed once, under each carrier.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

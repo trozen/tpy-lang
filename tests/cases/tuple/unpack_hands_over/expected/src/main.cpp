@@ -2575,6 +2575,7 @@ void main() {
 // # Each unpack target binds as `x = <element i>` would, at every statement,
 // # `for` head and comprehension clause position; one section per cell.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

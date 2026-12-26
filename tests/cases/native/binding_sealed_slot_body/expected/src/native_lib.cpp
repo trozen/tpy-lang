@@ -4,6 +4,8 @@
 namespace tpyapp::native_lib {
 
 
+// from typing import Sized
+//
 // from tpy.extern import cpp_template, native
 void __tpy_init() {
 }

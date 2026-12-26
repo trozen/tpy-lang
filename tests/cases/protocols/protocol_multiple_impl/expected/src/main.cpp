@@ -5,6 +5,8 @@ namespace tpyapp::main {
 
 Box* b{};
 
+// from typing import Protocol
+//
 // # Test multiple protocol implementation
 // b = Box(5, 3)
 // print(b.__str__())

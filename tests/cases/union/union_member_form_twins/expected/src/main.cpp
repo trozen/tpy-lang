@@ -125,6 +125,11 @@ void main() {
     std::cout << "c: caller" << " " << ::tpyapp::main::tree_len(t) << "\n" << ::tpy::check_signals;
 }
 
+// # A union reads in its holder's form whatever name it shadows: a
+// # comprehension variable over `list[Pet | int32]` hiding a borrow-form union
+// # parameter, and a recursive-alias wrapper passed to a protocol parameter.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

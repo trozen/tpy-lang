@@ -72,6 +72,7 @@ int32_t __tpy_builder_reset_1() {
 // # writer like a hand-written one: module-level code narrowing the global
 // # keeps the None check (and warns), so the write is seen.
 // import asyncio
+// from typing import Iterator
 //
 // from globmac import Reset, set_none
 //

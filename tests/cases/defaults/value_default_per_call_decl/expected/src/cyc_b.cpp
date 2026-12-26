@@ -18,6 +18,10 @@ int64_t doubled_area() {
 Pt::Pt(int64_t x, int64_t y)
     : x(x),
       y(y) {}
+// # The peer of an import cycle: its class constant is read by the defaults
+// # of `cyc_a`, which it imports back.
+// from typing import Final
+//
 // import cyc_a
 void __tpy_init() {
 }

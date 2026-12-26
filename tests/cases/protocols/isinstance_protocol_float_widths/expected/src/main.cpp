@@ -10,6 +10,10 @@ void main() {
     std::cout << "f32_only:" << " " << ::tpyapp::main::f32_only(auto(static_cast<float>(1.5))) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance(s, float) on a protocol only float32 meets folds to False:
+// # TPy's float32 and float are distinct scalars, no subclass.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

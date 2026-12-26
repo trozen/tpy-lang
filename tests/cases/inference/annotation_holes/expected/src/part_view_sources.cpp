@@ -221,6 +221,7 @@ void main() {
     ::tpyapp::part_view_sources::comprehension_keys(::tpy::as_mut_lvalue(std::vector<std::string>{" a ", " b "}));
 }
 
+// from typing import Final, cast
 void __tpy_init() {
 }
 

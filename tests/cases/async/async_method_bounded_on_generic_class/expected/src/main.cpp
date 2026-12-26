@@ -21,6 +21,7 @@ void main() {
 // # in-class declaration (`Iterable<int32> T`, not bare `typename T`), and
 // # the body's for-loop has to see the bound to pick the iteration strategy.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

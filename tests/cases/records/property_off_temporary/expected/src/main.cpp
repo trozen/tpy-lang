@@ -109,6 +109,10 @@ void main() {
     ::tpyapp::part_warn::main();
 }
 
+// # A borrow-returning @property read off a TEMPORARY receiver compiles where it
+// # is safe, as its method spelling does; here the getter lends a GLOBAL.
+// from typing import Iterator
+//
 // import part_copies
 // import part_global
 // import part_loops

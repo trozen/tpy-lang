@@ -29,6 +29,10 @@ void main() {
 }
 
 
+// # `__iter__` defs whose generator status is read off the def: a property named
+// # `__iter__` and a yielding one.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

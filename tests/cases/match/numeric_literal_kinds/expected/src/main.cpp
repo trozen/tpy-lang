@@ -526,6 +526,22 @@ void main() {
     std::cout << "module-level" << " " << GRES << "\n" << ::tpy::check_signals;
 }
 
+// # A numeric literal pattern compares with `==`, which is numeric ACROSS
+// # bool/int/float, so the literal's kind need not equal the subject's/field's
+// # type: `case 1:` matches a 1.0 subject. The reverse spelling is warned and
+// # FOLDED: a float literal against a subject that holds whole numbers only
+// # (fixed int, `bool`, `int`) is almost certainly a typo for the int literal,
+// # so sema rewrites `case 2.0:` to `case 2:` and says so; a non-integral value
+// # there can never match and is an error (error_literal_float_never_matches),
+// # as does a value the subject type cannot hold at all
+// # (error_literal_int_out_of_range). A folded label is an ordinary switch
+// # label, so the last two sections pin the tier holes that reaches: an arm
+// # whose labels OVERLAP another arm's demotes to the `==` chain.
+// # One section per position the match can sit in; each prints its own name.
+// # `case True:` is NOT in this family -- PEP 634 compares True/False by
+// # identity, so it only matches a bool (pinned by error_literal_bool_identity).
+// from typing import Iterator
+//
 // # module-level statement -- top-level codegen uses global slots
 // G: float = 1.0
 // GRES = "?"

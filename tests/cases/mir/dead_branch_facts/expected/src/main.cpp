@@ -88,6 +88,10 @@ void main() {
     ::tpyapp::part_readers::main();
 }
 
+// # MIR facts follow only the CFG edges presence proves feasible: a store in a
+// # dead branch (`if opt is None: if opt is not None:`) is no escape.
+// from typing import Optional
+//
 // from fixtures import Tok, set_v
 // import part_flow
 // import part_findings

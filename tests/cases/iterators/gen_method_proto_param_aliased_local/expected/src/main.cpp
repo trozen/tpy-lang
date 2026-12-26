@@ -26,6 +26,15 @@ void main() {
     }
 }
 
+// # Generator-METHOD sibling of gen_proto_param_aliased_local: exercises the
+// # method-side forwarding-detection + the method coro-struct (captured `__self`
+// # plus the deduced template arg T_it). The static-protocol param is aliased
+// # into a local then iterated across yields; the alias forwards to the captured
+// # param, reusing T_it. Borrow-forcing: the source is mutated before iteration
+// # and the appended element is observed (a copy would miss it); the mutation
+// # also fires the `while borrowed` lint, matching the free-function form.
+// from typing import Iterator, Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

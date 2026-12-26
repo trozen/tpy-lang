@@ -157,6 +157,21 @@ void main() {
     ::tpyapp::main::shapes();
 }
 
+// # Each variant of a method set is defined under its own name with a
+// # plain-name forwarder of its own signature: consuming and auto_own
+// # variants, a `Literal` set with and without a general variant, Own[T] and
+// # Fn variants, defaults, borrowed returns, and a variant name a
+// # property setter already takes (`set_foo__int32` -> `__v0`); inherited
+// # variants called at every receiver form, a subclass set whose generated name
+// # is an inherited one (`__v0`), a parameter and a type of the same spelling;
+// # the shapes a set may take (a generic class's `T`, two
+// # bases, receiver const-ness, a protocol-typed `typing.overload` stub).
+// # Where CPython's `dispatch` stub would run another variant (it runs the
+// # first declared one that applies, BUGS.md#stub-first-applicable-cannot-split-calls)
+// # the winner is declared first or the output does not depend on it; the
+// # pick is pinned by the snapshot.
+// from typing import Iterable, Literal, overload, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

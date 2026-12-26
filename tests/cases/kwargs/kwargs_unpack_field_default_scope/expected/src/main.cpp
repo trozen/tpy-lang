@@ -67,6 +67,7 @@ void main(int32_t E) {
 // # where the TypedDict is written, also at a call whose scope binds the
 // # enum's name to something else.
 // import enum
+// from typing import TypedDict, Unpack
 //
 // main(9)
 void __tpy_init() {

@@ -58,6 +58,11 @@ void main() {
 
 
 
+// # Lending sources backed by storage other than a module global: a call
+// # argument, a `Ptr` target, the receiver's own field, a native-container
+// # subclass.
+// from typing import Iterator
+//
 // from fixtures import Pt, bump, bump_pt, passthru
 void __tpy_init() {
 }

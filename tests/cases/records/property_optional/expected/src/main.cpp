@@ -68,6 +68,16 @@ void main() {
     std::cout << ::tpy::print_bool((!w.node().has_value())) << "\n" << ::tpy::check_signals;
 }
 
+// # Property returning Optional[non-value-type] with getter and setter.
+// # The `truthy` section is the UNNARROWED boolean context over an Optional
+// # getter (`if h.num:` / `while` / `assert`). The snapshot shows what it costs:
+// # `std::optional<int32_t> num() const` returns BY VALUE, and each condition
+// # renders `::tpy::is_truthy(h.num())` -- one getter call per test, not a bare
+// # member read. It is not narrowing -- a getter is a call and is not narrowed --
+// # so the read under it stays Optional; and a truthiness test over an
+// # Optional[value] warns at the getter spelling exactly as at the field one.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

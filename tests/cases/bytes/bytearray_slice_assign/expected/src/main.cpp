@@ -402,6 +402,7 @@ void main() {
 // # Slice reads print through bytes(...): a bytearray slice is not a bytearray
 // # (BUGS.md#bytearray-slice-not-bytearray).
 // import asyncio
+// from typing import Iterator
 //
 // import slice_globals
 //

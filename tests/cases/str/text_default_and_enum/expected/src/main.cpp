@@ -397,6 +397,7 @@ void main() {
 // # a dunder-less record's default text, repr() of bool, a recursive alias's str().
 // import io
 // from enum import Enum, IntEnum
+// from typing import Iterator
 //
 // from other import Q
 //

@@ -244,7 +244,7 @@ run()
 
 _RECEIVER_ONLY = """
 from typing import Protocol, Self
-from tpy import Ptr, auto_readonly, int32, readonly
+from tpy import Ptr, auto_readonly, dict_keys, int32, readonly
 class Cell:
     n: int32
     def __init__(self) -> None:

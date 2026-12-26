@@ -23,6 +23,13 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Fish{Fish("nemo")})) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance(p, Sub) on a bare @dynamic protocol param now dispatches at
+// # runtime via dynamic_cast instead of folding statically. A protocol borrow
+// # only ever carries an inheritance conformer, so the cast is sound; the true
+// # branch narrows to the subclass (subclass-only method), the else branch keeps
+// # virtual protocol dispatch.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -90,6 +90,13 @@ std::expected<std::string, ::tpy::StopIteration> __gen_Box_describe::__next__() 
 }
 
 
+// # H1: union-subject `match` in a generator method, with a field binding
+// # (`name=n`) and an `as` binding (`as c`) both read across a yield -- the
+// # pattern-bound names are frame fields, so they survive the state split.
+// # (Subject is a `self` field, not a union param, to avoid the unrelated
+// #  union-generator-param call-site bug tracked in BUGS.md.)
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

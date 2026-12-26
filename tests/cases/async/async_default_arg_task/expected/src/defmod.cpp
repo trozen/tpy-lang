@@ -38,6 +38,7 @@ __coro_scaled scaled(int32_t a, int32_t b) {
 }
 
 // import asyncio
+// from typing import Final
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

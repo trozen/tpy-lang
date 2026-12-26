@@ -28,6 +28,8 @@ Tok& ident(Tok& t) {
     return t;
 }
 
+// # Records and helpers the dead-branch sections share.
+// from typing import Optional
 void __tpy_init() {
 }
 

@@ -125,6 +125,10 @@ void main() {
     std::cout << "ptr_hole" << " " << ::tpy::print_bool((w == nullptr)) << " " << ::tpy::print_bool((o == nullptr)) << "\n" << ::tpy::check_signals;
 }
 
+// # A `_` takes the value's access where it stands (an element spelled whole
+// # keeps its own); `readonly[_]` fills as its spelled twin.
+// from typing import Optional
+//
 // from fixtures import A
 void __tpy_init() {
 }

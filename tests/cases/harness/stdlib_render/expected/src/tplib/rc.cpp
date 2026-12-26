@@ -4,6 +4,8 @@
 namespace tpystd::tplib::rc {
 
 
+// from typing import Protocol
+//
 // from tpy.mem import UninitStorage
 // from tpy.unsafe import unsafe_take, unsafe_release
 void __tpy_init() {

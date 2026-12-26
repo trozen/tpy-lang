@@ -20,6 +20,20 @@ void main() {
     std::cout << ::tpyapp::main::sum_fast(nums) << "\n" << ::tpy::check_signals;
 }
 
+// # Companion to iterable_native_narrowing: verifies that a user iterator
+// # (Counter -- has __iter__ returning Own[CounterIter], no __span__, no
+// # begin/end) routes through the else branch of `Iterable[T] | NativeIterable[T]`
+// # narrowing at runtime under tpyc. The C++ `NativeIterable` concept requires
+// # `std::ranges::begin(t)`/`end(t)`, which Counter doesn't have, so
+// # `if constexpr (NativeIterable<Counter, int32>)` evaluates False and the
+// # universal __iter__/__next__ branch runs.
+// #
+// # Skipped under CPython because the CPython `NativeIterable` stub is
+// # `@runtime_checkable` with a single `__iter__` method -- any type with
+// # `__iter__` passes isinstance structurally, taking the if branch instead.
+// # Tracked as a sema/C++/CPython-alignment TODO.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

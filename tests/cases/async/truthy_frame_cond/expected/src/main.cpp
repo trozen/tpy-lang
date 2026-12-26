@@ -298,6 +298,7 @@ __coro_main_async main_async() {
 // # shares the generator's CFG decomposition, so a condition whose branch
 // # awaits took the same raw frame-field render.
 // import asyncio
+// from typing import Optional
 //
 // asyncio.run(main_async())
 void __tpy_init() {

@@ -17,19 +17,22 @@ int32_t free(int32_t x) {
 //     print(c.bump())
 //     print(c.n)
 //     print(free(10))
+//     print(c.answer())
 void main() {
     Counter c = Counter();
     c.n = Counter::seed();
     std::cout << c.bump() << "\n" << ::tpy::check_signals;
     std::cout << c.n << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::free(10) << "\n" << ::tpy::check_signals;
+    std::cout << c.answer() << "\n" << ::tpy::check_signals;
 }
 
 // # A @function_macro on record methods: expansion runs it before the method
 // # body is type-checked, exposing is_method/self_type so the macro can read
 // # the enclosing record's field types and annotate body locals. On a
 // # @staticmethod self_type is None; free functions keep the old behavior.
-// from methmod import probe
+// # A macro named like a builtin decorator applies where it is imported.
+// from methmod import probe, property
 //
 // main()
 void __tpy_init() {

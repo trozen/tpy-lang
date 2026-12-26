@@ -456,6 +456,7 @@ void main() {
 // # parameter, binds as spelled. An awaited call and a tuple assignment's value
 // # get no expected type from their destination.
 // import asyncio
+// from typing import Callable, overload
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

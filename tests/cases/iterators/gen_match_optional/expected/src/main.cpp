@@ -263,6 +263,14 @@ void main() {
     }
 }
 
+// # H1: Optional-subject `match` -- a capture binding from the non-None arm is
+// # read across a yield (the captured inner value is a frame field).
+// # Also the Optional CHAIN tiers in a generator: when the None arm is not a
+// # prefix the match leaves the null-split partition, and both chain tiers
+// # (plain and guarded) carry the resumable dispatch hook, so their arm bodies
+// # are frame states like any other.
+// from typing import Iterator, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

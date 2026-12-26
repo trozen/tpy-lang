@@ -1634,6 +1634,38 @@ Fn = Callable
 # the built-in slice type so isinstance checks work correctly.
 basic_slice = slice
 
+# TPy's names for types CPython's builtins do not export or give no type
+# arguments: each takes them and stands for CPython's own class `_of`.
+class _BuiltinTypeMeta(type):
+    def __getitem__(cls, item): return cls
+    def __instancecheck__(cls, obj): return isinstance(obj, cls._of)
+    def __call__(cls, *args): return cls._of(*args)
+
+
+class Range(metaclass=_BuiltinTypeMeta): _of = range
+class dict_keys(metaclass=_BuiltinTypeMeta): _of = type({}.keys())
+class dict_values(metaclass=_BuiltinTypeMeta): _of = type({}.values())
+class dict_items(metaclass=_BuiltinTypeMeta): _of = type({}.items())
+
+
+_TEXT_MODES = {m + s for m in "rwax" for s in ("", "t", "+", "+t", "t+")}
+_BINARY_MODES = {m + s for m in "rwax" for s in ("b", "+b", "b+")}
+
+
+def _open_in(modes, path, mode):
+    # Before opening, which would truncate the file.
+    if mode not in modes:
+        raise ValueError(f"invalid mode: '{mode}'")
+    return open(path, mode)
+
+
+def open_text(path, mode="r"):
+    return _open_in(_TEXT_MODES, path, mode)
+
+
+def open_binary(path, mode="rb"):
+    return _open_in(_BINARY_MODES, path, mode)
+
 
 # Aliased to CPython's `asyncio.CancelledError` so `raise tpy.
 # CancelledError()` and `except asyncio.CancelledError:` resolve to the

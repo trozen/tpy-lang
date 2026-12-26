@@ -213,6 +213,8 @@ void main() {
 // # body, records it written; a @staticmethod through a param writes nothing).
 // import asyncio
 //
+// from typing import Iterator, Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

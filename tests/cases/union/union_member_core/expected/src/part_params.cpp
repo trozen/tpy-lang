@@ -259,6 +259,10 @@ void main() {
     std::cout << "value-lit-kinds" << " " << ::tpyapp::part_params::fl(::tpy::Union<double, std::string>(1.5)) << " " << ::tpyapp::part_params::bl(::tpy::Union<bool, std::string>(true)) << "\n" << ::tpy::check_signals;
 }
 
+// # Call arguments: a member value at a union parameter is converted at the
+// # member's own slot, then the union is built from it -- a pointer variant
+// # points at the object as its member, a value union is built explicitly.
+// from typing import Iterator
 void __tpy_init() {
 }
 

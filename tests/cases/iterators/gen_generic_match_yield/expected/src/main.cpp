@@ -34,6 +34,11 @@ void main() {
     }
 }
 
+// # H1: a generic generator with a `match`+`yield` body lowers on the resumable
+// # frame (match dispatch is type-agnostic on the `int` tag; the template
+// # struct + inline factory shape is unchanged).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -281,6 +281,14 @@ void main() {
     }
 }
 
+// # The one declaration stands before an unrelated sibling loop between the
+// # binding loop and the read, per local kind and per position.
+// #
+// # `sib_readonly` is the one parity-blind section here: a readonly binding
+// # forbids the mutation that would make a silent copy visible, so it only
+// # pins the const-pointer render.
+// from typing import Optional
+//
 // from tplib import Box
 // from fixtures import Flat, Pic, MyErr, halves, take_ptr
 void __tpy_init() {

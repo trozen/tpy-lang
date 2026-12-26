@@ -975,6 +975,10 @@ void main() {
     ::tpyapp::main::coerce_literal_range();
 }
 
+// # Overload ranking by declared shape, winner declared first (the other order:
+// # calls/dispatch_rank_declared_shape_order); record variants bump `hits`.
+// from typing import Callable, Iterable, Literal, Protocol, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

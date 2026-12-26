@@ -16,6 +16,12 @@ void main() {
     std::cout << ((::tpyapp::main::head<::tpy::BigInt, std::string, ListStr>(::tpy::as_mut_lvalue(ListStr(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{3, 4}), "q")))) + (::tpy::BigInt(100))) << "\n" << ::tpy::check_signals;
 }
 
+// # Associated-type inference through a bound naming a 2-param protocol:
+// # both K and V are solved from the conformer's method signatures (a broadcast
+// # bug would bind K=V and mis-type take_second). Also covers a compound bound
+// # arg (Pair[list[K], V]) where K is recovered by recursing into the element.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

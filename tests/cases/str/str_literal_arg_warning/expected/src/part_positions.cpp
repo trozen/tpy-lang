@@ -162,6 +162,7 @@ void main() {
 
 // # One warning per position where a wide literal reaches a protocol parameter.
 // import asyncio
+// from typing import Iterator, overload
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -642,6 +642,10 @@ void H::run() {
     ::tpyapp::main::show("method", o);
     std::cout << "method" << " " << k << " " << ::tpy::__len__(filler) << "\n" << ::tpy::check_signals;
 }
+// # An Own[P | None] (or whole Own[tuple[P | None, ...]]) call-result unpack
+// # target borrows the callee's object from the held capture, so it aliases.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

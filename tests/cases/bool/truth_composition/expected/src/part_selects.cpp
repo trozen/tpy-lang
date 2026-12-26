@@ -98,6 +98,9 @@ void main() {
     ::tpyapp::part_selects::consuming_in_call();
 }
 
+// # Truth tests through folded and/or, and through a ternary over values of
+// # different classes.
+// from typing import Self
 void __tpy_init() {
 }
 

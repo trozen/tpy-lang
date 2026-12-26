@@ -90,6 +90,12 @@ void main() {
     }
 }
 
+// # A deduced str/bytes view local in a resumable frame is promoted to owned
+// # storage (frame fields outlive case-block temps), while a str literal
+// # source keeps the zero-copy view and an explicit StrView annotation keeps
+// # the user's view contract.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -342,6 +342,7 @@ void main() {
     ::tpyapp::main::closure();
 }
 
+// from typing import Iterator
 // import asyncio
 //
 // main()

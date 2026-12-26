@@ -101,6 +101,7 @@ Color blue() {
 
 // # The classes and enums main reaches through `m.` / `mm.` / `MO.` paths.
 // from enum import Enum
+// from typing import Final, Protocol
 void __tpy_init() {
 }
 

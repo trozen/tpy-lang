@@ -334,6 +334,7 @@ void main() {
 // # into the frame, which owns it; a lent one stays the caller's object, which
 // # the frame sees mutated.
 // import asyncio
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

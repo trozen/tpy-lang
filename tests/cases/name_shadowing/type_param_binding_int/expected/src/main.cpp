@@ -35,6 +35,7 @@ void main() {
 // # An INT type parameter binds its name in the generic's body: every read
 // # there is the generic's argument, never the module's `N`.
 // import asyncio
+// from typing import Final, Iterator
 //
 // main()
 void __tpy_init() {

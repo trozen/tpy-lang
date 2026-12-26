@@ -247,6 +247,7 @@ void main() {
 // # caller holding a local named like the class the default builds: the
 // # filled `Leaf(7)` still builds this module's class.
 // import asyncio
+// from typing import Callable, Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

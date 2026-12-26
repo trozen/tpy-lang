@@ -342,6 +342,32 @@ void main() {
     ::tpyapp::main::tuple_literal(::tpy::as_mut_lvalue(Bag()));
 }
 
+// # One @property read at every POSITION the scope matrix had no case for, now
+// # that the read is one node kind everywhere: constructor, module-level
+// # statement, comprehension, closure, context-manager body, try/finally,
+// # @error_return body, match subject, a field store, and the EXPRESSION
+// # positions the collapse newly admits -- a free-function argument, a method
+// # argument, a return, a tuple literal and a container insert.
+// # The getter returns a borrow of the stored list, so every section that can
+// # MUTATES through what it read and the owner observes it -- a silent copy would
+// # show in output.txt. Each section prints its own name so a divergence names the
+// # cell. TWO sections cannot: `container_insert` and `tuple_literal` are ELEMENT
+// # slots, which take a COPY of what the getter lent. That copy is DECLARED for a
+// # record element (the `copies Rec into owned storage` warning pinned below) and
+// # it is a divergence from CPython, which aliases -- so those two observe the
+// # element BEFORE mutating the owner rather than after, since observing after
+// # would make output.txt disagree with CPython by design. The copy is the
+// # spelled-METHOD twin's render too, which is why the getter takes it.
+// # The REJECTING positions are pinned elsewhere: the augmented assignment by
+// # records/error_property_augassign, the deep chain in a frame by
+// # generators/error_gen_foreach_property_chain, and an aggregate element over a
+// # getter that lends the receiver's STORAGE (`(b.rec, 1)`) by
+// # records/error_property_elem_lends_storage -- which is why `tuple_literal`
+// # below reads `b.rec.x` and not `b.rec`.
+// # `return_pos` pins `borrow_out(b).x += 1`, whose CALL receiver the augmented
+// # assignment evaluates once into a temp it reads and writes back through.
+// from typing import Iterator
+//
 // # module-level statement: top-level codegen binds globals through pointer slots,
 // # so the read renders in a different variable model from a function body's
 // global_bag = Bag()

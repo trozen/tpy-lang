@@ -22,6 +22,9 @@ void main() {
     std::cout << c.combined_len(w) << "\n" << ::tpy::check_signals;
 }
 
+// # Static protocol types in method and constructor parameters
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

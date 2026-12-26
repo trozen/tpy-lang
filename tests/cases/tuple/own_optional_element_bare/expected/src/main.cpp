@@ -563,6 +563,10 @@ void main() {
     std::cout << "call borrowed" << " " << keep.x << "\n" << ::tpy::check_signals;
 }
 
+// # The bare `Own[P]` twin of tuple/own_optional_element_param, section for
+// # section: the reference the nullable spelling is checked against.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

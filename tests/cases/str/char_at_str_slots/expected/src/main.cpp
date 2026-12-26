@@ -194,6 +194,13 @@ void main() {
     std::cout << "gen" << " " << out << "\n" << ::tpy::check_signals;
 }
 
+// # The char a string index yields lands at the str-typed slots below, spelled as
+// # the one-char string CPython's `s[i]` already is. Each section prints its own
+// # name plus the sizes/contents that would expose a silent brace-init size
+// # constructor. The slots that still want an explicit `str(s[i])` are listed in
+// # BUGS.md#char-at-str-residual-slots.
+// from typing import Final, Iterator
+//
 // # module-level position: a char at a top-level str slot
 // TOP: str = CHARS[9]  # tpyc: ok
 //

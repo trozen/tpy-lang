@@ -246,6 +246,7 @@ void main() {
 // # Unpack targets at further positions: a tuple parameter, a target already
 // # in scope, a closure, a comprehension, a generator and an async body.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import P
 void __tpy_init() {

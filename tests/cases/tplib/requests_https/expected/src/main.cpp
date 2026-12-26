@@ -139,6 +139,14 @@ void main() {
     srv.close();
 }
 
+// # requests.get over HTTPS: an https URL routes to HTTPSConnection behind the
+// # Session's Box[_Connection] seam and dispatches virtually over a real SSLSocket.
+// # Single-threaded: the server pre-sends its response before requests.get runs
+// # (otherwise the atomic request+getresponse deadlocks against an idle peer), and
+// # stays open so the client's TLS write lands; Content-Length frames the reply.
+// # no_cpython: needs a real mbedTLS handshake + internal server peer.
+// from typing import Final
+//
 // from tplib import Box
 // import socket
 // import ssl

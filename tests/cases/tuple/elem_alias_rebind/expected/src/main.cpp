@@ -299,6 +299,10 @@ void main() {
     ::tpyapp::main::scalar_twin(::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
 }
 
+// # A local first bound to a record element of a tuple and then rebound
+// # (`a = t[0]; a = q`) re-points as the scalar `a = b; a = q` does.
+// from typing import Iterator
+//
 // from fixtures import Box, H
 // import part_del
 //

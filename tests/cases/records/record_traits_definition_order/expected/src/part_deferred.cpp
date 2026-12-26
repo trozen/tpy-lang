@@ -32,6 +32,10 @@ void main() {
     std::cout << "forward base:" << " " << b.n << " " << t.n << "\n" << ::tpy::check_signals;
 }
 
+// # A class's declared protocols are checked once the module's records are
+// # solved: a requirement may name a trait, or the implementation a class
+// # defined later.
+// from typing import Protocol
 void __tpy_init() {
 }
 

@@ -55,6 +55,10 @@ void main() {
     std::cout << (::tpy::str_concat(n, "!")) << "\n" << ::tpy::check_signals;
 }
 
+// # Literal overload flattening: per-literal C++ specializations with different
+// # return types. Each Literal stub gets its own mangled C++ function/method.
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

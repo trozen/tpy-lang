@@ -136,6 +136,7 @@ void main() {
 // # the ternary owned -- in plain functions, a generator, and an awaited
 // # coroutine argument.
 // import asyncio
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

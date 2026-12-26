@@ -493,6 +493,7 @@ void main() {
 // # with target in an async frame, and by a with target in a generator frame;
 // # an owned readonly frame local's readonly method variants and last-use move.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import A, Pair, find, take
 // from part_binders import Mgr

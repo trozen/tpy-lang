@@ -33,6 +33,10 @@ void main() {
     std::cout << "covariant bound" << " " << b.size() << " " << b.a.k << " " << b.a.name() << "\n" << ::tpy::check_signals;
 }
 
+// # A covariant record with an `N: int` parameter: its friend declaration keeps
+// # the record's kinds and bounds, and its converting constructor keeps `N`
+// # invariant.
+// from typing import Protocol
 void __tpy_init() {
 }
 

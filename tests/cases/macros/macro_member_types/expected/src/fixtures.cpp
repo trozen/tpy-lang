@@ -4,6 +4,9 @@
 namespace tpyapp::fixtures {
 
 
+// # A generic class the parts of this case share.
+// from typing import Iterator
+//
 // from member_mac import check_members
 void __tpy_init() {
 }

@@ -18,6 +18,9 @@ void main() {
     std::cout << ::tpy::any_cast_or_panic<::tpy::BigInt>(b.__getattr__("size")) << "\n" << ::tpy::check_signals;
 }
 
+// # D16 Phase 2: undeclared attribute writes route through __setattr__.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

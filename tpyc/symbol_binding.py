@@ -23,11 +23,17 @@ from enum import Enum
 from typing import Any, Collection, Protocol
 
 
-class ModuleTables(Protocol):
+class ModuleLookup(Protocol):
     """What hands out a module's attribute table holder by module name: the
     sema registry, the compiler, or a module's own analysis context (whose
     ModuleInfo is not registered while it is analyzed)."""
     def get_module(self, name: str) -> Any: ...
+
+
+class ModuleTables(ModuleLookup, Protocol):
+    """What the type resolver asks about other modules: the compiler."""
+    def holds_name(self, module: str, name: str) -> bool: ...
+    def imported_target(self, target: Any) -> Any: ...
 
 
 class SymbolKind(Enum):
@@ -272,7 +278,7 @@ TYPE_PATH_KINDS = frozenset({SymbolKind.RECORD, SymbolKind.ENUM})
 
 
 def resolve_type_path(
-    registry: ModuleTables, module_name: str, name: str,
+    registry: ModuleLookup, module_name: str, name: str,
     members: 'tuple[str, ...] | list[str]' = (),
 ) -> 'SymbolBinding | None':
     """Resolve the class / enum `name` bound in `module_name`'s
@@ -301,14 +307,14 @@ def resolve_type_path(
     )
 
 
-_MACRO_KINDS = frozenset({
+MACRO_KINDS = frozenset({
     SymbolKind.CLASS_MACRO, SymbolKind.CALL_MACRO, SymbolKind.BUILDER_MACRO,
     SymbolKind.RESOLVER_MACRO,
 })
 
 
 def is_macro_kind(binding: SymbolBinding) -> bool:
-    return binding.kind in _MACRO_KINDS
+    return binding.kind in MACRO_KINDS
 
 
 def is_kind(*kinds: SymbolKind):

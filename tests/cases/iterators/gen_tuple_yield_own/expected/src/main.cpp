@@ -33,6 +33,11 @@ void main() {
     std::cout << total << "\n" << ::tpy::check_signals;
 }
 
+// # The Own[Box] element form is the declaration-driven fix for a fresh non-value
+// # tuple member: the member moves out of the frame each iteration instead of
+// # being borrowed, so each yielded Box is a distinct owned object (no dangle).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

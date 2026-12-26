@@ -103,6 +103,18 @@ void main() {
     std::cout << "async_field_write" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_field_write(__tmp_2))) << "\n" << ::tpy::check_signals;
 }
 
+// # The sinks a container source reaches through the record-or-container gate,
+// # one section per position: a module-level list aliased into a local, a
+// # narrowed `Optional[list]` aliased into a local, and a container field
+// # written into another object's container field. The alias sections mutate
+// # through the binding and read the source back, so a copy would show; the
+// # field-write sections carry the copy warning their record twin carries and
+// # read back only through the written field (copy semantics are the rule
+// # there, as for `self.m = other.m`). A nested def returning the module-level
+// # list is left out on purpose: its caller binds a copy
+// # (BUGS.md#return-borrow-of-pending-callee-unrecorded).
+// from typing import Iterator, Optional
+//
 // import asyncio
 //
 // G: list[int32] = [7]

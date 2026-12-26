@@ -12,6 +12,14 @@ void main() {
     std::cout << ::tpyapp::main::sum_fast(nums) << "\n" << ::tpy::check_signals;
 }
 
+// # Cleaner narrowing pattern: a plain `it: Iterable[T]` parameter with
+// # `isinstance(it, NativeIterable)` -- no union arm needed. NativeIterable
+// # extends Iterable, so codegen threads the element type through the parent
+// # protocol and emits `if constexpr (::tpy::NativeIterable<T_it, int32_t>)`
+// # (both template args). The narrowed branch also picks up the begin/end
+// # range-for fast path.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

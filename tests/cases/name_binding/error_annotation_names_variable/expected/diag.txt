@@ -1,0 +1,1 @@
+main.py:5: error: 'list' is a module variable here, not a type

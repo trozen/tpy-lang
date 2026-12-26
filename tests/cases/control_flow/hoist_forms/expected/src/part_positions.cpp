@@ -565,6 +565,7 @@ void main(bool c) {
 // # match arm, an @error_return body, a generator (its frame fields), and an
 // # async body.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import AH, CM, LendCM, P, make_pair
 void __tpy_init() {

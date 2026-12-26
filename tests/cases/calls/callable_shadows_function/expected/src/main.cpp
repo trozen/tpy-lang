@@ -58,6 +58,12 @@ void main() {
     std::cout << "method" << " " << Runner("r").run(double_, 6) << "\n" << ::tpy::check_signals;
 }
 
+// # A `Callable` binding invoked under a name that ALSO names a module function:
+// # sema resolves the binding, so the render is the bare name, never the module
+// # function's qualified spelling. The differing-arity section is the one that
+// # would fail loudly if the callee were re-derived from the name.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

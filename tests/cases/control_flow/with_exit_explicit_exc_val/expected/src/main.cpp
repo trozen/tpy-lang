@@ -50,6 +50,8 @@ void main() {
     }
 }
 
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

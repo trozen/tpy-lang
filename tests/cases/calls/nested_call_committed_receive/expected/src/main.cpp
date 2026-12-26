@@ -91,6 +91,12 @@ void main() {
     ::tpyapp::main::constructors(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
 }
 
+// # A constructor or conversion nested in an overloaded or generic call's
+// # argument checks its own arguments at the committing slot, like any call
+// # argument, not only under the outer call's probe: one section per call
+// # path.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

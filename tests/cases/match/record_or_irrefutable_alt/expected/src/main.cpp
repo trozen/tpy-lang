@@ -202,6 +202,15 @@ void main() {
     }
 }
 
+// # An or-pattern alternative that renders NO condition is irrefutable -- it
+// # matches every value of the subject's type -- so the whole arm matches
+// # however constrained its siblings are, exactly as CPython dispatches it.
+// # Such an arm is the chain's always-match arm, so a match carrying one in a
+// # non-final position takes the ordered standalone-block tier. Sections: free
+// # function, non-final position, the Optional-of-record inner dispatch, method,
+// # generator.
+// from typing import Iterator, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

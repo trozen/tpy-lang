@@ -192,6 +192,16 @@ void main(bool c) {
     ::tpyapp::part_placeholders::cursor();
 }
 
+// # A slot declared before its first value is built `T x{}`, running the
+// # type's side-effect-free zero-argument `__init__`, at every placeholder
+// # position: a walrus (a rebound borrow tuple's too), an annotation-only
+// # local, a tuple or union holding one (an array local is a reference type,
+// # a pointer over slots its arms fill), a generator's frame field, an
+// # @error_return body and a generic's hoist (the module global is main.py's).
+// # A value type a field of which has no default constructor still compiles
+// # where no slot of it is declared ahead.
+// from typing import Iterator
+//
 // from fixtures import P
 void __tpy_init() {
 }

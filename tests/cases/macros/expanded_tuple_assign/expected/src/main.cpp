@@ -190,6 +190,7 @@ int32_t __tpy_builder_reads_1() {
 // # A function macro sees `a, b = 1, 2` as one tuple assignment, lowered after the last
 // # macro, as the same code written by hand is.
 // import asyncio
+// from typing import Iterator
 //
 // import part_edits
 // import part_unpack

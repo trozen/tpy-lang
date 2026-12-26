@@ -801,6 +801,7 @@ void main() {
 // # variable is ONE local when the name is read after that loop: a zero-trip
 // # head leaves the body's value in it.
 // import asyncio
+// from typing import Iterator, Optional
 //
 // main()
 void __tpy_init() {

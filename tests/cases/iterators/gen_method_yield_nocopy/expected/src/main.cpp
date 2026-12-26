@@ -33,6 +33,12 @@ void main() {
 }
 
 
+// # A generator METHOD re-yielding @nocopy elements of self.field is fine under
+// # Iterator[T]: the borrow ABI references the live element (no copy), so the
+// # deleted copy ctor is never invoked, and the loop var roots in the
+// # frame-resident self -- a durable borrow source. Mutation reaches self.items.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -333,6 +333,7 @@ void main() {
 // # field capture, and a nested class pattern under a union FIELD, whose
 // # extraction alias is an emit-drawn temp rather than a frame local.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

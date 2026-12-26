@@ -64,6 +64,13 @@ void main() {
     std::cout << "forms-lit-lend" << " " << ::tpy::ListPrinter(p.xs) << " " << ::tpy::ListPrinter(l0.xs) << "\n" << ::tpy::check_signals;
 }
 
+// # Mutually recursive generics (two and three members, entered at any
+// # member, and a figure-eight) report the copy only the `Own` instantiation
+// # makes; a `T | None` parameter at `T = P` lends; a list built from a local
+// # holding a call's open result at `T = P` copies with the hedge's warning.
+// # A tuple or `T | None` holding `T` at `T = Own[P]` is refused
+// # (calls/error_own_type_arg_composite_leaf*).
+// from typing import Protocol
 void __tpy_init() {
 }
 

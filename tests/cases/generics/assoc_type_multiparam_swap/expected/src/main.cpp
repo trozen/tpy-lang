@@ -14,6 +14,12 @@ void main() {
     std::cout << ((::tpyapp::main::get_v<std::string, ::tpy::BigInt, IntStr>(p)) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
 }
 
+// # The bound writes the protocol's params in SWAPPED order (Pair[V, K] against
+// # a protocol declared Pair[K, V]), so binding must be positional, not by name:
+// # K binds the protocol's second param (str), V binds the first (int). A by-name
+// # binding bug would bind K=int/V=str and mis-type the returns (C++ build fail).
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

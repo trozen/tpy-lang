@@ -22,6 +22,12 @@ void main() {
     std::cout << b.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Box[P].set(value) for abstract @dynamic P -- replaces the current
+// # concrete conformer with a new one. Body lowers via tpy::heap_replace,
+// # whose abstract-T branch frees the old heap slot and takes ownership
+// # of the new one. Pins the post-construction mutation pattern.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

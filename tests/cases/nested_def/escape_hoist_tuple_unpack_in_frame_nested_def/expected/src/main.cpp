@@ -45,6 +45,13 @@ void main() {
     }
 }
 
+// # A frame nested def drains its own function-top hoists, a loop-local bound
+// # by TUPLE UNPACKING included: the target's slot stands before the loop, so
+// # the escaping name keeps pointing at live storage (shared by the passes, as
+// # the warning says). The plain declaration hoists the same way
+// # (tests/cases/nested_def/frame_member_hoists).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

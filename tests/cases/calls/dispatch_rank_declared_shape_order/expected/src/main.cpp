@@ -1082,6 +1082,10 @@ void main() {
     ::tpyapp::main::membership();
 }
 
+// # Overload ranking ignores declaration order: every section declares the winner
+// # after a weaker one (winner-first twin: calls/dispatch_rank_declared_shape).
+// from typing import Callable, Iterable, Literal, Protocol
+//
 // from tpy.extern import cpp_template
 //
 // main()

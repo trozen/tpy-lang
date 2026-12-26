@@ -23,6 +23,8 @@ void main() {
     std::cout << ::tpyapp::main::apply(a, 5) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -32,6 +32,10 @@ void main() {
     std::cout << ::tpyapp::main::describe(&::tpy::as_mut_lvalue(ClickEvent(::tpy::BigInt(3), ::tpy::BigInt(7)))) << "\n" << ::tpy::check_signals;
 }
 
+// # Subclass-typed reads after isinstance() narrowing on Optional[Polymorphic]:
+// # subclass-only fields are accessible inside the true branch.
+// from typing import Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

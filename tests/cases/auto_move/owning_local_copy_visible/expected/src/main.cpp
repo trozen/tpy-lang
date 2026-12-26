@@ -233,6 +233,10 @@ void main() {
     std::cout << "comp_arg" << " " << ::tpy::ListPrinter(::tpy::__getitem__((*ws), 0).xs) << " " << ::tpy::ListPrinter(::tpy::__getitem__(ra, 0).xs) << "\n" << ::tpy::check_signals;
 }
 
+// # The warned copy of a non-owning local is its own object: a mutation of the result
+// # does not reach the caller's (CPython's would -- the divergence the warning declares).
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

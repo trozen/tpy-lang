@@ -108,6 +108,7 @@ void main() {
 // # when imported via tpy._core (internal path) and via `import tpy as t`.
 // from tpy._core import copy, copy_iter, own_iter, try_parse
 //
+// import tpy as t
 // from enum import Enum
 //
 // main()

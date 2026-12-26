@@ -134,6 +134,7 @@ void main() {
 // # cross-module callee's argument or a compound head's, and a held frame of
 // # another module's generic is spelled in that module.
 // import asyncio
+// from typing import Iterator
 //
 // from part_frame_lib import Rec, consume_rec, gen_lib, total
 void __tpy_init() {

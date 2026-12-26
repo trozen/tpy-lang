@@ -393,6 +393,8 @@ _Decompress decompressobj(int32_t wbits) {
     }
     return run.output();
 }
+// from typing import Final
+//
 // from tpy.mem import UninitHeapStorage
 // from tpy.unsafe import (
 //     unsafe_ptr, unsafe_ptr_add, unsafe_bytes_from_buf, unsafe_str_from_cstr,

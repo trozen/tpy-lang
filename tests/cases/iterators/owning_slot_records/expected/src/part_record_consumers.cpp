@@ -138,6 +138,8 @@ void main() {
     ::tpyapp::part_record_consumers::arrays_and_iterators();
 }
 
+// from typing import Iterable, Iterator, Self
+//
 // from part_records import R, Bag, Only, N, NBag
 void __tpy_init() {
     static bool initialized = false;

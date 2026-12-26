@@ -181,6 +181,8 @@ void main() {
     ::tpyapp::part_members::views();
 }
 
+// from typing import Iterator, Protocol
+//
 // from tpy.extern import native
 // import native_lib
 //

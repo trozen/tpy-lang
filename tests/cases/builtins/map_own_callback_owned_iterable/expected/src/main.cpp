@@ -10,6 +10,11 @@ int32_t take(Box&& b) {
     return b.v;
 }
 
+// # An `Own[Box]` callback over an `Iterable[Own[Box]]` argument: the
+// # callback's declared parameter binds `map`'s `T = Own[Box]`, so its
+// # iterable slot hands each element over to the callback.
+// from typing import Iterable
+//
 // run([Box(1)])
 void __tpy_init() {
     static bool initialized = false;

@@ -111,6 +111,8 @@ void main() {
     std::cout << "generator" << " " << ::tpy::print_float(::tpy::__getitem__(things, 0).x) << " " << ::tpy::print_float(::tpy::__getitem__(things, 1).x) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
+//
 // main()
 //
 // # Module-level statement.

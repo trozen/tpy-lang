@@ -30,6 +30,12 @@ void main() {
     ::tpyapp::main::use_callable(total);
 }
 
+// # readonly[...] inside a Callable/Fn param list is the explicit
+// # non-mutating contract: the C++ signature stays const, and passing a
+// # container with a live element borrow does NOT warn (inverse of
+// # warn_callable_borrow_invalidation).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

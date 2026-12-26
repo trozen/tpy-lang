@@ -27,6 +27,12 @@ void main() {
     }
 }
 
+// # A `with ... as t` target read across a suspension that comes AFTER the
+// # statement. The `with` body itself never suspends, so the target's frame
+// # residency cannot depend on the body containing a yield -- the target is an
+// # ordinary function local and outlives its statement.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

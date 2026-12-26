@@ -433,7 +433,7 @@ class TestResolverErrors:
         parser = _make_parser()
         node = _ann_tree("UnknownGeneric[int32]")
         ref = parser._parse_type_ref(node)
-        with pytest.raises(ParseError, match="Unknown generic type"):
+        with pytest.raises(ParseError, match="Unknown type: UnknownGeneric"):
             parser._resolve_type_ref_impl(ref)
 
     def test_error_lineno_preserved(self):
@@ -486,7 +486,7 @@ class TestResolverLenient:
         parser = _make_parser()
         node = _ann_tree("UnknownGeneric[int32]")
         ref = parser._parse_type_ref(node)
-        with pytest.raises(ParseError, match="Unknown generic type"):
+        with pytest.raises(ParseError, match="Unknown type: UnknownGeneric"):
             parser._resolve_type_ref_impl(ref)
         result = parser._resolver.resolve_lenient(ref)
         assert isinstance(result, NominalType)

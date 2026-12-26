@@ -150,6 +150,11 @@ void main() {
     ::tpyapp::main::sec_receivers();
 }
 
+// # A callable's return reads as a def's: a bare reference-type return is a
+// # borrow of the call's arguments (aliases, as `ident(x)` does), Own[R] a fresh
+// # value. Every section writes through the result and prints the source.
+// from typing import Callable
+//
 // import cdr_helpers
 // from fixtures import P, Echo, Lender, ident, mk, via, via_c, ret, own, own_slot
 // import part_positions

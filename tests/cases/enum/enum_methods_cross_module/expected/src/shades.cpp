@@ -49,6 +49,7 @@ Shade pick() {
 }
 
 // from enum import Enum
+// from typing import Self
 void __tpy_init() {
 }
 

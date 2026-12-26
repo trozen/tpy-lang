@@ -123,6 +123,15 @@ void main() {
     std::cout << "generic declared view:" << " " << ::tpy::__getitem__(gm1, 2) << "\n" << ::tpy::check_signals;
 }
 
+// # The overload rank of an undecided container argument where the pick goes
+// # against what CPython's `dispatch` stand-in does (it runs the first
+// # applicable variant and cannot see element widths): the least container
+// # widening wins although a widening candidate is declared first, a generic
+// # that widens nothing beats a concrete one that widens, and a declared view
+// # beats its generic twin declared first. Each variant names itself; a
+// # winner that can write the list does, and the caller reads it back.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

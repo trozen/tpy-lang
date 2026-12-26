@@ -5,6 +5,7 @@
 #include "part_import_cycle_back_fwd.hpp"
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "cycle_rt.hpp"
 #include "part_import_cycle_fwd.hpp"
 
 namespace tpyapp::part_import_cycle_back {

@@ -96,6 +96,11 @@ void main() {
     }
 }
 
+// # Regression: isinstance narrowing established by a `while` condition and by
+// # `assert` is re-established across a suspension inside the narrowed region
+// # (arm-specific access after the yield, in a generator/resumable frame).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

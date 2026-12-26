@@ -39,6 +39,10 @@ void main() {
 }
 
 
+// # A live generator METHOD object stores its params by reference; the
+// # method's frame-borrow facts must gate a later consume of the argument.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

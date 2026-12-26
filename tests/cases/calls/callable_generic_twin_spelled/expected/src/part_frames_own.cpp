@@ -64,6 +64,12 @@ void main() {
     }
 }
 
+// # A generator frame's open-result local at `T = Own[P]`, rebound after a
+// # suspension and first bound by a walrus: a read before its last use
+// # copies (warned at the call, the twin's copy), so each step is its own
+// # object where CPython yields the same one twice. A walrus as the only
+// # binding hands the result on, in a plain body and a frame.
+// from typing import Iterator
 void __tpy_init() {
 }
 

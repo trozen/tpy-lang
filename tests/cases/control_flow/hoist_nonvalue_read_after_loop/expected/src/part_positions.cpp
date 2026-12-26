@@ -394,6 +394,10 @@ void Holder::run() {
     p = &*::tpy::slot_write(__slot_3, ::tpyapp::fixtures::Flat(9));
     std::cout << "method" << " " << p->n << " " << saved->n << "\n" << ::tpy::check_signals;
 }
+// # The loop-level hoist at the other positions: method, constructor,
+// # generator, closure, with, try/finally, @error_return and match arm.
+// from typing import Iterator
+//
 // from fixtures import Flat, Pic, CM, MyErr
 void __tpy_init() {
 }

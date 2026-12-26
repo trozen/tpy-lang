@@ -67,6 +67,10 @@ void main() {
     ::tpyapp::part_rebound_ctor::main();
 }
 
+// # A bare `Final` (and `ClassVar`) takes its type from the value: each
+// # declaration below compiles exactly as its spelled twin (`Final[int32]`, ...).
+// import typing
+//
 // import part_alias
 // import part_class
 // import part_dataclass

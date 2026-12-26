@@ -127,6 +127,8 @@ void main() {
     std::cout << "break_return:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_shapes::until(5, 2))) << "\n" << ::tpy::check_signals;
 }
 
+// # Decomposed loops in each control-flow shape a suspending body gives them.
+// from typing import Iterator
 void __tpy_init() {
 }
 

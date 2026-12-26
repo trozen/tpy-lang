@@ -60,6 +60,10 @@ void main() {
     std::cout << ::tpy::print_bool((static_cast<int32_t>(Priority::HIGH) < static_cast<int32_t>(Priority::LOW))) << "\n" << ::tpy::check_signals;
 }
 
+// # User-defined protocol with same name as builtin tpy.Comparable.
+// # Verifies builtin protocol checks still work when the name is shadowed.
+// from typing import Protocol
+//
 // from enum import IntEnum
 //
 // main()

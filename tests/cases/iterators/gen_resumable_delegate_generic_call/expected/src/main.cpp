@@ -27,6 +27,11 @@ void main() {
     }
 }
 
+// # A resumable generator delegating to a GENERIC sub-generator call: the
+// # __for_src frame field spells the callee struct with its inferred type
+// # args (__gen_pair<int32_t>).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

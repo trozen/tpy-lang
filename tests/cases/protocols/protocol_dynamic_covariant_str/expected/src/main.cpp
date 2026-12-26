@@ -22,6 +22,8 @@ void main() {
     ::tpyapp::main::greet(::tpy::as_mut_lvalue(Fish{Fish("Nemo")}));
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

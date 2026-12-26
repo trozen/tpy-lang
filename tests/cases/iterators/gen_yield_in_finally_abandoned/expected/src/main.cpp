@@ -83,6 +83,12 @@ void main() {
     std::cout << "after" << "\n" << ::tpy::check_signals;
 }
 
+// # A finally containing yield cannot run inside the frame destructor:
+// # abandonment skips it (warned at compile time). CPython instead runs it
+// # up to the yield and raises RuntimeError("generator ignored GeneratorExit")
+// # -- acknowledged divergence, hence no CPython phase.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

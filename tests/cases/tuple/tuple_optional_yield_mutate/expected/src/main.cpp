@@ -43,6 +43,12 @@ void main() {
     }
 }
 
+// # Generator yielding tuple[T | None, ...] preserves references like CPython:
+// # the iterator slot is `std::tuple<T*, T*>` (borrow form), so mutations
+// # through the yielded tuple flow back to the iterable. Parallel to gen_ref
+// # / gen_ref_while but for the pointer-repr-Optional tuple shape.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

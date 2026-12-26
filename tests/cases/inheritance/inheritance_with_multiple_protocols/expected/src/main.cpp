@@ -5,6 +5,8 @@ namespace tpyapp::main {
 
 Car* c{};
 
+// from typing import Protocol
+//
 // # Test combined inheritance with multiple protocols
 // c = Car("Toyota", 2023, "Camry", 1500)
 //

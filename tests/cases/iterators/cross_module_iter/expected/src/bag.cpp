@@ -4,6 +4,7 @@
 namespace tpyapp::bag {
 
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -1,0 +1,1 @@
+main.py:5: error: 'int32' is bound by 'from supply import *' (line 3), which TPy reads after it has parsed this module; write 'from tpy import int32'

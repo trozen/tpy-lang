@@ -28,6 +28,10 @@ void main() {
     std::cout << "twice" << " " << ::tpy::__getitem__(s, 0) << " " << ::tpy::__getitem__(s, 1) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance() against a protocol that is not @runtime_checkable warns: TPy
+// # answers it at compile time, where CPython raises TypeError.
+// from typing import Protocol, Sized, runtime_checkable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

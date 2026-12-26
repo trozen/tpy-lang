@@ -25,6 +25,12 @@ void main() {
     }
 }
 
+// # An `__eq__` protocol in a union with None: the isinstance guard and the
+// # assert keep the concept term off the None default's `std::nullptr_t`.
+// # Eq's `__eq__` is one `object` provides, so CPython's isinstance answers
+// # True for every class (BUGS.md#isinstance-protocol-signatures-vs-names).
+// from typing import Protocol, runtime_checkable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

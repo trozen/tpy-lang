@@ -44,6 +44,7 @@ void main() {
 // # each call.
 // import asyncio
 // from dataclasses import dataclass, field
+// from typing import Iterator, TypedDict, Unpack
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

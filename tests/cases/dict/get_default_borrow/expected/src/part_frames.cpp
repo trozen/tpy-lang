@@ -139,6 +139,7 @@ __gen_owned_gen owned_gen(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>
 
 // # dict.get(key, default) in generator and coroutine frames.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import P, W
 void __tpy_init() {

@@ -223,6 +223,10 @@ void main() {
     }
 }
 
+// # `raise X(args)` raises the construction `X(args)`, built as the expression
+// # builds it, at every position; the statement adds only its tier.
+// from typing import Iterator, Sized
+//
 // import errs
 //
 // main()

@@ -12,6 +12,9 @@ int64_t wait(Dur d, Dur z, std::optional<Dur> o, int64_t k) {
     return (::tpy::add_check<int64_t>((::tpy::add_check<int64_t>((::tpy::add_check<int64_t>(d.ms, z.ms)), (((o.has_value())) ? ((*o).ms) : (0)))), k));
 }
 
+// # Value types and helpers the defaults of the other modules build; the
+// # module `part_cross` fills them from imports none of these names.
+// from typing import Final
 void __tpy_init() {
 }
 

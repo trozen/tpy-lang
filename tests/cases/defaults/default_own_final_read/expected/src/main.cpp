@@ -70,6 +70,10 @@ void main() {
     std::cout << "control" << " " << ::tpyapp::main::take(std::move(__tmp_1), ::tpyapp::main::bump()) << " " << M << "\n" << ::tpy::check_signals;
 }
 
+// # A `Final` at an owned parameter, as a default and as the explicit argument:
+// # its value cannot change during the call, so both pass it as it is.
+// from typing import Final
+//
 // import part_classvar
 // import part_frames
 // import part_imported

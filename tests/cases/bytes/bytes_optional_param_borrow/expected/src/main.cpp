@@ -103,6 +103,10 @@ void main() {
     std::cout << total << "\n" << ::tpy::check_signals;
 }
 
+// # A `bytes | None` param lowers to borrow form optional<span> (like str|None);
+// # exercises the view->owned copy at every owned sink it flows into.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -18,6 +18,10 @@ void main() {
     std::cout << "proto subscript" << " " << ::tpyapp::part_protocols::subscript(i) << "\n" << ::tpy::check_signals;
 }
 
+// # A protocol dunder with an extra parameter still conforms (its concept is
+// # unevaluated); the extra operand runs in a direct call.
+// from typing import Protocol
+//
 // from fixtures import mark_i
 void __tpy_init() {
 }

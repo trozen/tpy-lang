@@ -104,6 +104,13 @@ void main() {
     }
 }
 
+// # A `with ... as t` target in a resumable frame ALIASES the manager the way
+// # CPython does (`t is c` for a `return self` __enter__) rather than holding a
+// # copy: the mutation through the target must be visible on the manager, both in
+// # __exit__ and after the statement. An owning frame slot would print the
+// # pre-mutation value here.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

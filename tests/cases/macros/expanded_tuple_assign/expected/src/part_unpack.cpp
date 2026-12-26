@@ -233,6 +233,7 @@ int32_t Box::swap() {
 // # swap does; each reference-type section writes through a swapped name after
 // # the swap, so a copy where Python aliases would show.
 // import asyncio
+// from typing import Iterator
 //
 // from tuplemac import Make, add_swapper, quote_swap_before_last, swap_before_last
 void __tpy_init() {

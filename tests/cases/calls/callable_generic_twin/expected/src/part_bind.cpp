@@ -99,6 +99,11 @@ void main() {
     std::cout << "bind-own-list" << " " << ::tpyapp::part_bind::walk(::tpy::as_mut_lvalue(std::vector<Q>(std::vector<Q>{Q(1), Q(2)}))) << "\n" << ::tpy::check_signals;
 }
 
+// # A local holding an open `T` result is read the same way at every binding
+// # position -- plain, rebound, branch- or try-predeclared, a generator's
+// # frame, a generic method's -- and a yield or a store of it is an owning sink:
+// # at `T = P` it lends the caller's object, as the hand-written twin does.
+// from typing import Iterator
 void __tpy_init() {
 }
 

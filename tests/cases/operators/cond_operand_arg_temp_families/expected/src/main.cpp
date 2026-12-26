@@ -377,6 +377,17 @@ void main() {
 }
 
 
+// # One section per ARGUMENT-TEMP family that can materialize inside a
+// # conditionally evaluated operand (an `or` right operand here): the temp is
+// # built where the operand runs, never ahead of the guard.
+// # Every section runs twice -- SKIPPED first, then TAKEN -- and prints only
+// # from inside the argument's construction or the callee, so a temp hoisted
+// # ahead of the guard shows up as an extra output line under the skipped call.
+// # The sections whose argument derives from a live list pop from it in the
+// # always-evaluated part, so what the callee reports names the moment the
+// # temp was taken.
+// from typing import Iterator, Protocol
+//
 // from tplib import Box
 //
 // main()

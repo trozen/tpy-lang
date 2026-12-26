@@ -121,6 +121,12 @@ void main() {
     s.__setitem__(0, static_cast<int64_t>(::tpy::add_check<int32_t>(s[0], 5)));
 }
 
+// # An operand at an operator dunder's union parameter (each pair of a
+// # chained comparison, an in-place operator's `__add__` / `__radd__`
+// # fallback), an object's `__call__` argument, a subscript store's key and a
+// # read-modify-write setter's value land in the member sema recorded, as the
+// # explicit call's argument does.
+// from typing import overload
 void __tpy_init() {
 }
 

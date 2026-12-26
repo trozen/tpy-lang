@@ -176,6 +176,7 @@ void main() {
 // # BytesView cannot appear here -- BUGS.md#generic-slot-view-enum-arg-rejects.
 // import asyncio
 // from enum import Enum
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

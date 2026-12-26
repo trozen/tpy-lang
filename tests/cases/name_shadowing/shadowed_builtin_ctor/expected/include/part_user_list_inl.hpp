@@ -7,10 +7,10 @@ namespace tpyapp::part_user_list {
 
 // def gen() -> Iterator[int32]:
 //     # Generator position.
-//     xs: list[int32] = list()  # tpyc: ok
+//     xs: builtins.list[int32] = list()  # tpyc: ok
 //     xs.append(1)
-//     yield len(xs)                         # -> S_RESUME_0
-//     yield xs[0]                           # -> S_RESUME_1
+//     yield len(xs)                                  # -> S_RESUME_0
+//     yield xs[0]                                    # -> S_RESUME_1
 inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry

@@ -264,6 +264,7 @@ std::expected<Extended, ::tpystd::tplib::json::parser::JsonError> Extended::__js
     }
     return Extended(item_id, label);
 }
+// from typing import Optional
 // from tplib.json.model import model, field
 //
 // main()

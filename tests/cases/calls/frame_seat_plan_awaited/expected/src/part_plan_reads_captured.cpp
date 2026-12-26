@@ -263,6 +263,7 @@ void main() {
 // # coroutine and a generator body; and a ternary over an `or` of a view and a
 // # literal beside a fresh arm.
 // import asyncio
+// from typing import Iterable, Iterator, Protocol
 //
 // G = R(50)
 void __tpy_init() {

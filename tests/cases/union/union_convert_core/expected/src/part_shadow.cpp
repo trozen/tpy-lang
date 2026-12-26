@@ -268,6 +268,10 @@ void main() {
     }
 }
 
+// # A parameter or local named like a type of the conversion's target hides
+// # that type in the C++ body: the target spells every leaf fully qualified.
+// from typing import Callable
+//
 // from fixtures import Num
 //
 // std_ls: list[Cell | list[int32]] = [Cell(5)]

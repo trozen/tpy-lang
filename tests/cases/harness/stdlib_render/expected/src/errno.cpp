@@ -14,6 +14,8 @@ namespace tpystd::errno_mod {
 // gain a consumer; CPython's full table is large and mostly unused.
 // """
 //
+// from typing import Final
+//
 // from tpy.extern import native_global
 void __tpy_init() {
 }

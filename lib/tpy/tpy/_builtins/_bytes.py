@@ -4,7 +4,7 @@ from .._typing import Self, Iterator, Iterable
 from .._bootstrap._decorators import readonly, pure, Own, dispatch
 from .._core._types import uint8, uint64, int32, Comparable, Equatable, NativeIterable
 from .._bootstrap._extern import native, cpp_template, builtin_type
-from tpy import BytesView
+from tpy import BytesView, basic_slice
 
 
 @builtin_type("builtins.bytes")

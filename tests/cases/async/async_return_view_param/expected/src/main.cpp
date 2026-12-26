@@ -233,6 +233,7 @@ void main() {
 // # An async def returning a str param (string_view) converts to the owned
 // # std::string return slot like the sync return path, across all three async sites.
 // import asyncio
+// from typing import Optional
 //
 // main()
 void __tpy_init() {

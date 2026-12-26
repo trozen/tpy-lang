@@ -139,6 +139,12 @@ void main() {
     std::cout << "findings:" << " " << ::tpyapp::part_findings::own_dead(::tpyapp::fixtures::Tok("o"), "p", true, std::nullopt) << " " << ::tpyapp::part_findings::rebind_dead_read(::tpy::as_mut_lvalue(::tpyapp::fixtures::Item(3)), std::nullopt) << "\n" << ::tpy::check_signals;
 }
 
+// # Findings: a live hazard a dead branch used to mask is reported (a dead
+// # reset, a dead refusal, a dead rebind's "may"); an `Own`
+// # parameter handed on only in dead code is not; a dead read still keeps a
+// # holder live (liveness reads no presence fact).
+// from typing import Optional
+//
 // from fixtures import Item, Tok
 // from part_flow import Holder, copy_s
 void __tpy_init() {

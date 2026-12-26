@@ -33,6 +33,11 @@ void main() {
     std::cout << b.val << " " << c.val << "\n" << ::tpy::check_signals;
 }
 
+// # A ternary whose arms are both durable-member tuple locals: the result aliases
+// # whichever arm cond selects, so a post-boundary mutation reaches that arm's
+// # member. cond=True selects t (member b), so mutating pair[1] is visible in b.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

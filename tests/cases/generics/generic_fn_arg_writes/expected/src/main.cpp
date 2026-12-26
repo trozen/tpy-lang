@@ -126,6 +126,7 @@ void main() {
 // # A reference value a generic hands to a callable's bare-T slot may be written by it: the
 // # container it came from is a mutable borrow, and the write is visible to the caller.
 // from functools import reduce
+// from typing import Callable, Iterable, Iterator
 //
 // main()
 void __tpy_init() {

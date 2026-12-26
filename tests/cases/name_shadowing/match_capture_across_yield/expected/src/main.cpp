@@ -31,6 +31,12 @@ void main() {
     std::cout << total << "\n" << ::tpy::check_signals;
 }
 
+// # A match capture read across a yield needs frame residency (the arm bodies
+// # become separate resumable states), so the capture must keep its frame slot
+// # rather than being resolution-only. The name deliberately does NOT collide
+// # with any class.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

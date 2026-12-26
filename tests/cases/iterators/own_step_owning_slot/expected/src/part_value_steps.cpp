@@ -32,6 +32,10 @@ void main() {
 }
 
 
+// # Value steps and non-step `Own` returns fit lending slots: around a value
+// # type `Own` hands nothing observable over.
+// from typing import Iterable, Iterator, Protocol, Self
+//
 // from fixtures import Cell, sum_lent
 //
 // G: list[Cell] = [Cell(40), Cell(41)]

@@ -48,6 +48,7 @@ __gen_gen gen(Src& s) {
 
 // # A generator and a coroutine another module calls through its module name.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

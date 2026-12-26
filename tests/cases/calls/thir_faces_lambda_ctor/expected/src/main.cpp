@@ -42,6 +42,11 @@ void main() {
     ::tpyapp::main::own_scalar_peel();
 }
 
+// # Nested record ctors inside a lambda body (a position with no statement to
+// # hoist a temporary to): a ctor rvalue at a const-ref ctor slot, and a scalar
+// # at an Own[int32] ctor slot. Both values are fresh, so no alias is involved.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

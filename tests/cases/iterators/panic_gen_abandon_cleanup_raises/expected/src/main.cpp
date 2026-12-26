@@ -86,6 +86,11 @@ void main() {
     std::cout << "after" << "\n" << ::tpy::check_signals;
 }
 
+// # Cleanup raising inside the frame destructor cannot propagate (noexcept):
+// # TPy panics. CPython prints "Exception ignored in: <generator...>" and
+// # continues -- acknowledged divergence (fail-fast), hence no CPython phase.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

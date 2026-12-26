@@ -169,6 +169,7 @@ void main() {
 // # call emits for `T`; from a concrete caller the twin's spelling, or the
 // # trait's where the argument makes the two differ (a `readonly[C]`).
 // import asyncio
+// from typing import Iterator
 //
 // import fixtures
 //

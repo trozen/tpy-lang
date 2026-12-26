@@ -11,6 +11,7 @@ __gen_doubles doubles(int32_t n) {
     return __gen_doubles(n);
 }
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

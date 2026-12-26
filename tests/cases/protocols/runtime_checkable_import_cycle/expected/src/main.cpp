@@ -14,6 +14,11 @@ void main() {
     std::cout << "cycle" << " " << ::tpyapp::main::check(c) << " " << ::tpyapp::main::check(w) << "\n" << ::tpy::check_signals;
 }
 
+// # A decorated Root and the undecorated Mid / Child that inherit it sit in
+// # two modules importing each other; Child is runtime-checkable through the
+// # cycle peer's parent, so its isinstance does not warn; Lone, a cycle member
+// # with no decorated ancestor, still warns.
+// from typing import Protocol
 // from a import Child, LoneChild
 // from b import Lone
 //

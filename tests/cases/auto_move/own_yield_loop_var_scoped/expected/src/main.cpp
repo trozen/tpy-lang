@@ -37,6 +37,10 @@ void main() {
     ::tpyapp::main::collect_scoped();
 }
 
+// # A loop variable over an Own-yielding generator that stays LOOP-SCOPED: the
+// # binding dies with the iteration, so each element is moved into the container.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

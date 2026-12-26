@@ -218,6 +218,7 @@ void main() {
 // # os.walk onerror: provided-but-never-fires on a real tree, fires on a scandir
 // # failure (missing top), aborts the walk when it raises; named + lambda forms.
 // import os
+// from typing import Callable
 //
 // main()
 void __tpy_init() {

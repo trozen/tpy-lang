@@ -10,6 +10,9 @@ void main() {
     std::cout << BIG_VALUE << "\n" << ::tpy::check_signals;
 }
 
+// # Final[int] with BigInt (uses const instead of constexpr)
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

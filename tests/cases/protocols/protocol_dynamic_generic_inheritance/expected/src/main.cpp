@@ -32,6 +32,12 @@ void main() {
     std::cout << s->get() << "\n" << ::tpy::check_signals;
 }
 
+// # Generic @dynamic protocol extending another generic @dynamic protocol.
+// # Child[T] : Parent[T] base-class chain in C++; the second half of the
+// # test exercises the implicit upcast from Counter[int32] to Source[int32]
+// # (child-protocol value used where the parent is expected).
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

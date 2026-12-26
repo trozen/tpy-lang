@@ -21,6 +21,11 @@ void main() {
 // def __init__(self, n: int64) -> None:
 //     self.n = n
 Step::Step(int64_t n) : n(n) {}
+// # A module importing itself: a default reading a class and its constant
+// # through its own name finds them bound above the def, as CPython does
+// # there.
+// from typing import Final
+//
 // import selfimp
 void __tpy_init() {
 }

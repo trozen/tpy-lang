@@ -318,6 +318,7 @@ void main() {
 // # Temporaries a closure or a comprehension declares inside itself, and the
 // # heads around them: a lambda body's temporary is built on each call.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

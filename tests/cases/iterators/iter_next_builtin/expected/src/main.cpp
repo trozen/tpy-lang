@@ -63,6 +63,8 @@ void main() {
     ::tpyapp::main::consume_two(__tmp_1);
 }
 
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -9,6 +9,7 @@ namespace tpyapp::part_frame_lib {
 // # What part_frame_order calls across the module boundary: a coroutine
 // # taking an iterator, a generic generator, and the record it is given.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

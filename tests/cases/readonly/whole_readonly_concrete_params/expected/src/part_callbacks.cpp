@@ -69,6 +69,10 @@ void main() {
     std::cout << "callback: subclass" << " " << ::tpyapp::part_callbacks::apply<::tpyapp::fixtures::Q>(::tpyapp::fixtures::area, ::tpy::as_mut_lvalue(::tpyapp::fixtures::Q(2, 5))) << "\n" << ::tpy::check_signals;
 }
 
+// # A @readonly function used as a value (key=, map, a generic callback)
+// # keeps its signature as written, so `T` binds `P`.
+// from typing import Callable
+//
 // from fixtures import P, Q, area
 void __tpy_init() {
 }

@@ -569,8 +569,7 @@ _LOAD_ORDER_CASES = {
     # `pkg.reader` needs: the package compiles before its reader.
     "package_before_reader": ({
         "state_mac.py": _ORDER_MAC,
-        "spare.py": "",
-        "otherpkg/__init__.py": "import spare as attr\n",
+        "otherpkg/__init__.py": "",
         "otherpkg/attr.py": "def answer() -> int:\n    return 3\n",
         "pkg/__init__.py": "from otherpkg import attr\n" + _writer("first"),
         "pkg/reader.py": _READER,
@@ -898,24 +897,11 @@ _LOAD_ORDER_LIMITS = {
         "D.py": "import q.sub\n",
         "main.py": "import D\nimport q.sub\n\nprint(q.sub.observed())\n",
     }, "q.sub", 0, 1, "q.sub"),
-    # A from-list name the package binds (here a module alias) beside a
-    # submodule file of that name is taken as the submodule
-    # (BUGS.md#from-list-name-bound-by-package-takes-submodule): `pkg.sub`
-    # loads at `from pkg import sub`, before `mid`.
-    "from_list_bound_name": ({
-        "state_mac.py": _ORDER_MAC,
-        "pkg/__init__.py": "import spare as sub\n",
-        "spare.py": "",
-        "pkg/sub.py": _writer("first"),
-        "mid.py": _writer("second"),
-        "main.py": "from pkg import sub\nimport mid\nimport pkg.sub\n" + _READER
-                   + "\n\nprint(observed())\n",
-    }, "main", 12, 21, "pkg.sub"),
     # The submodules a star import's `__all__` lists load at their next
     # explicit import (BUGS.md#star-import-all-submodules-not-discovered).
     "star_all_children": ({
         "state_mac.py": _ORDER_MAC,
-        "pkg/__init__.py": "__all__ = ['sub']\nsub: int\n",
+        "pkg/__init__.py": "__all__ = ['sub']\n",
         "pkg/sub.py": _writer("first"),
         "mid.py": _writer("second"),
         "main.py": "from pkg import *\nimport mid\nimport pkg.sub\n" + _READER
@@ -1919,3 +1905,24 @@ def test_prepared_entry_layer_judges_its_definitions(source, refusal, line, tmp_
         layered.prepare([["main"]])
         layered.finish()
     assert caught.value.lineno == line
+
+
+_WHO = "def who() -> int:\n    return 1\n"
+
+
+@pytest.mark.parametrize("files, layers, refusal", [
+    ({"spare.py": _WHO, "pkg/__init__.py": "import spare as sub\n", "pkg/sub.py": _WHO,
+      "relay.py": "from pkg import sub\n", "main.py": "import relay\n"},
+     ("pkg", "relay", "pkg.sub"), "CPython binds 'sub' here to module 'spare'"),
+    ({"pkg/__init__.py": "sub = 3\n", "pkg/sub.py": _WHO, "main.py": "import pkg.sub\n"},
+     ("pkg", "pkg.sub"), "'pkg' defines 'sub' and has a submodule 'pkg.sub'"),
+], ids=["attribute", "definition"])
+def test_a_submodule_mix_up_is_refused_in_every_split(files, layers, refusal, tmp_path):
+    entry = _write(tmp_path, files)
+    with pytest.raises(CompileError, match=refusal):
+        Compiler(entry, lib_dirs=list(_LIB_DIRS)).compile()
+    for layer in layers:
+        layered = Compiler(entry, lib_dirs=list(_LIB_DIRS))
+        with pytest.raises(CompileError, match=refusal):
+            layered.prepare([[layer]])
+            layered.finish()

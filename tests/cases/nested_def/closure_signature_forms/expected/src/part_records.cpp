@@ -53,6 +53,7 @@ void main() {
 // # Closures in a record's bodies, where a member may hide a type their
 // # signature names.
 // import asyncio
+// from typing import Callable
 //
 // from fixtures import Other
 // from part_shades import Outer, Paint, Shade, Tone, made

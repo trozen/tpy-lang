@@ -1327,6 +1327,7 @@ void main() {
 // #     (borrow_unpack)); the drops are read sorted after the function
 // #     returns, since when an object drops is no part of Python's semantics.
 // import asyncio
+// from typing import Iterator
 //
 // VIEW_DROPS: list[str] = []
 //

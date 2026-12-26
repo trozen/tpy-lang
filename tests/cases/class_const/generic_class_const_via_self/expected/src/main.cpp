@@ -16,6 +16,11 @@ void main() {
     std::cout << ::tpy::print_bool(b.at_limit(8)) << "\n" << ::tpy::check_signals;
 }
 
+// # Phase 9: `self.MAX` inside a method of a generic class. self has type
+// # `C[T]` (with T a TypeParamRef in template scope), so codegen emits
+// # `C<T>::MAX` -- valid in the template body.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

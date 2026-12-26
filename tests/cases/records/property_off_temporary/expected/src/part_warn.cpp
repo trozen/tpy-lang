@@ -131,6 +131,10 @@ void hoisted() {
 }
 
 
+// # A borrowing getter off a temporary, bound past the statement, warns as its
+// # method twin does (BUGS.md#readonly-borrow-of-temporary-receiver); bind `h = mk()` first.
+// from typing import Iterator
+//
 // G = [1, 2]
 void __tpy_init() {
     static bool initialized = false;

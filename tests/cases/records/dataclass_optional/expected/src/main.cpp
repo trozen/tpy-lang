@@ -18,6 +18,7 @@ void main() {
 
 // # @dataclass with Optional fields and None defaults
 // from dataclasses import dataclass
+// from typing import Optional
 //
 // main()
 void __tpy_init() {

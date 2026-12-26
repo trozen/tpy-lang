@@ -81,6 +81,8 @@ void main() {
     std::cout << "take" << " " << ::tpy::print_optional_val(::tpyapp::part_reassign::take<int32_t>(1, 2)) << " " << ::tpy::print_optional_val(::tpyapp::part_reassign::take<int32_t>(std::nullopt, 3)) << " " << ::tpy::print_optional_val(::tpyapp::part_reassign::take<int32_t>(4, std::nullopt)) << " " << ::tpy::print_optional_val(::tpyapp::part_reassign::take<std::string>("a", "b")) << " " << ::tpy::print_optional_val(::tpyapp::part_reassign::take<std::string>(std::nullopt, "c")) << " " << ::tpy::print_optional_val<::tpy::BytesPrinter, ::tpy::Bytes>(::tpyapp::part_reassign::take<::tpy::Bytes>(::tpy::bytes_literal_owned("a", 1), ::tpy::bytes_literal_owned("b", 1))) << "\n" << ::tpy::check_signals;
 }
 
+// # Reassigned ValueType-bounded parameters: the concrete twin's mutable copy.
+// from typing import Iterator
 void __tpy_init() {
 }
 

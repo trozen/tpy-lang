@@ -61,6 +61,8 @@ void main() {
     ::tpyapp::part_lib::dyn_base();
 }
 
+// from typing import Callable, Protocol
+//
 // from tplib.array_list import ArrayList
 // from fixtures import P, mk
 void __tpy_init() {

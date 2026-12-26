@@ -291,6 +291,7 @@ void main() {
 // # (a `with` target read after the statement), a field taken over by an
 // # `Own` frame parameter, and a list literal a frame head holds.
 // import asyncio
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

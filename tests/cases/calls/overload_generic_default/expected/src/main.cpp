@@ -99,6 +99,10 @@ void main() {
     ::tpyapp::main::address_taken();
 }
 
+// # @overload copies whose default fills a type-parameter-typed parameter keep
+// # it as a C++ default; a local a call takes by address is no literal there.
+// from typing import Literal, overload
+//
 // from tpy.extern import cpp_template, value_ptr_coercion
 // from tpy.unsafe import unsafe_store
 //

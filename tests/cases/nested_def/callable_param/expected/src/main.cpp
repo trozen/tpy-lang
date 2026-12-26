@@ -23,6 +23,9 @@ void main() {
     std::cout << ::tpyapp::main::invoke(add_offset, 7) << "\n" << ::tpy::check_signals;
 }
 
+// # Test passing nested def to Callable parameter
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

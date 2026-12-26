@@ -89,6 +89,10 @@ void main() {
     ::tpyapp::part_shallow::main();
 }
 
+// # A readonly receiver runs a method only when it is declared readonly, in any
+// # module: explicit, implicit dunder, super(), an Fn slot, overload selection.
+// from typing import Iterator, Protocol
+//
 // from provider import Gauge, Probe
 // import part_async
 // import part_dunders

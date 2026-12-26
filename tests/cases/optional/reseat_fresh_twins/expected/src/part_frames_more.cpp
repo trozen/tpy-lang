@@ -137,6 +137,11 @@ void main() {
     ::tpyapp::part_frames_more::drain(__tmp_18);
 }
 
+// # More generator twins: the shapes review found unpinned. Each write after a
+// # suspension lands in the frame's own storage, or keeps the head rule its
+// # plain twin has.
+// from typing import Iterator
+//
 // import json
 // from fixtures import A, Dog, hear, make_opt, show
 // from frame_fixtures import Calls, make_holder, mk_sub, total

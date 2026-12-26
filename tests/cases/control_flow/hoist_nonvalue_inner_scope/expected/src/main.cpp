@@ -712,6 +712,16 @@ void main() {
     }
 }
 
+// # A non-value local first bound in both arms of an `if` that sits INSIDE a
+// # loop / branch / with / try / match body hoists at that if's head (`T* f;`
+// # in the enclosing block, rebind slots at function top), the same render the
+// # function-top if takes. Likewise an `Optional[T]` local first declared in a
+// # loop body and rvalue-reassigned in a nested if. Every hoisted name is
+// # mutated after the if so a silent copy would show; the record is @nocopy.
+// # Destructor order of the superseded object under an in-iteration alias is
+// # NOT pinned here: BUGS.md#loop-if-hoist-alias-early-del.
+// from typing import Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

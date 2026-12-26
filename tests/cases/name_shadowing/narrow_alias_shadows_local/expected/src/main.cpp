@@ -578,6 +578,7 @@ void main() {
 // # narrowed subject and the same-spelled binding inside the branch, so a shadow
 // # changes the printed value; sections are named after the position they cover.
 // import asyncio
+// from typing import Iterator, Protocol
 //
 // # module level: the alias avoids a top-level binding of the spelling
 // mod_a: Dog | Cat = Cat(5)

@@ -23,6 +23,8 @@ void main() {
     std::cout << p3.y << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

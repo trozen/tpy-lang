@@ -87,6 +87,13 @@ void main() {
     std::cout << "select consuming" << " " << ::tpyapp::part_selects::consuming(false) << " " << ::tpyapp::part_selects::consuming(true) << "\n" << ::tpy::check_signals;
 }
 
+// # The and/or of a truth test: a jump tests each operand once (`not` and
+// # `bool(...)` included), and a select tests its left operand once. CPython
+// # tests the chosen operand again under `bool(...)` / a used `not` (a
+// # documented difference), so those lines print results only; their
+// # `if`-form twin prints the count, which CPython makes once too.
+// from typing import Self
+//
 // # The C.__bool__ calls since the section's reset: a truth dunder reads its
 // # object.
 // calls: list[int32] = [0]

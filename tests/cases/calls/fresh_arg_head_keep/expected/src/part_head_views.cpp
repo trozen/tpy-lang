@@ -299,6 +299,7 @@ void main() {
 // # A head keeps a fresh argument at every lending parameter (`str` view,
 // # `Span`), under a condition and across a suspension.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

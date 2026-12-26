@@ -41,6 +41,16 @@ void main() {
     std::cout << "tuple-enum-after" << " " << ::tpy::ListPrinter(::tpy::__getitem__(ps, 0).xs) << " " << ::tpy::ListPrinter(::tpy::__getitem__(ps, 1).xs) << "\n" << ::tpy::check_signals;
 }
 
+// # A tuple literal's member at an open-`T` element at `T = P` takes its
+// # scalar's rule: it lends, so a write after the boundary reaches the
+// # caller's object. At `T = Own[P]` a tuple holding `T` is refused
+// # (calls/error_own_type_arg_composite_leaf*); a plain `Own[int32]` is
+// # `int32` and admitted. No `T = str` section: a `tuple[T, int32]` result at
+// # `str` fails the C++ build (BUGS.md#generic-tuple-str-result-in-coroutine).
+// # An `enumerate` step that lends a stored element is admitted at a spelled
+// # `T = Own[P]`; a lending `d.get` result is refused
+// # (BUGS.md#own-type-arg-composite-leaf-refused).
+// from typing import Protocol
 void __tpy_init() {
 }
 

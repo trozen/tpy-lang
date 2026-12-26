@@ -267,6 +267,10 @@ void main() {
     std::cout << "gen_with_declared" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_binders_more::gen_with_declared(true, g))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_binders_more::gen_with_declared(false, g))) << "\n" << ::tpy::check_signals;
 }
 
+// # sibling_arm_annotation: binders that store into a sibling arm's declared
+// # local when no hoist declares it (both arms leave), a loop head over a
+// # declared parameter, and a `with` target at the declared type.
+// from typing import Iterator
 void __tpy_init() {
 }
 

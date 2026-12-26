@@ -65,6 +65,9 @@ void main() {
     ::tpyapp::main::used_after_own_method();
 }
 
+// # **kwargs: pass TypedDict instance via **expr unpacking
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

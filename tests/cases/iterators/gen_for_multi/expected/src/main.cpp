@@ -85,6 +85,8 @@ void main() {
     }
 }
 
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

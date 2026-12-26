@@ -70,6 +70,12 @@ void main() {
     std::cout << "frame decl alias" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_unions::gen_decl_bump<C>(&(c), fb))) << " " << c.n << "\n" << ::tpy::check_signals;
 }
 
+// # Agreeing arguments and positions the refusal leaves alone: a union and a
+// # recursive alias holding a reference (both sides a pointer), a nested
+// # def's local copied from a const parameter, a None-seeded local, and frame
+// # targets at a `T: ValueType` bound (their frame form); at a class, a write
+// # through a result or local shows in the caller's object.
+// from typing import Callable, Iterator
 void __tpy_init() {
 }
 

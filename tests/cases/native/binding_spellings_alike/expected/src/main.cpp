@@ -52,6 +52,8 @@ void main() {
 }
 
 
+// from typing import Iterator
+//
 // from tpy.extern import native
 // from part_static import main as static_main
 // from part_lent import main as lent_main

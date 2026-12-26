@@ -106,6 +106,7 @@ void main() {
 // # A @property read through a Ptr, a Deref wrapper (Box, Rc) or an unproven
 // # Optional reaches the getter through the same hops as the method call does.
 // import asyncio
+// from typing import Iterator
 //
 // from tplib.box import Box
 // from tplib.rc import Rc

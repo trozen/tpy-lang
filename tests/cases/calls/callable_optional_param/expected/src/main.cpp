@@ -31,6 +31,9 @@ void main() {
     std::cout << ::tpyapp::main::maybe_apply(std::nullopt, 5) << "\n" << ::tpy::check_signals;
 }
 
+// # Test Callable | None as parameter type with narrowing
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

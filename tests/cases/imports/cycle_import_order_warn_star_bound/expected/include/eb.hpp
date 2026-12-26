@@ -10,7 +10,7 @@
 
 namespace tpyapp::eb {
 
-using ::tpyapp::ea::E;
+using ::tpyapp::other::E;
 
 inline constexpr std::string_view __name__ = "eb";
 

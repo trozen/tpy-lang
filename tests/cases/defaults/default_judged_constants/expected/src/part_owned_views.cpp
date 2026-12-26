@@ -77,6 +77,11 @@ void main() {
     std::cout << "review" << " " << ::tpyapp::part_owned_views::own_ref() << " " << ::tpyapp::part_owned_views::own_lit() << " " << ::tpyapp::part_owned_views::qualified(::tpy::int_cast_check<int64_t>(::tpyapp::part_owned_views::K), K) << " " << ::tpyapp::part_owned_views::f32u() << " " << ::tpyapp::part_owned_views::pick<char>(::tpy::char_from_str(std::string_view("a")), 'q') << " " << ::tpyapp::part_owned_views::later() << " " << Chain().x << "\n" << ::tpy::check_signals;
 }
 
+// # Owned and stored forms of a default, a module-qualified constructor read
+// # where the caller shadows its argument, and static strings at view fields.
+// from typing import Any, Final
+// import tpy
+//
 // import part_parent
 void __tpy_init() {
 }

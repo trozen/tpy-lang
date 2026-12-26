@@ -73,6 +73,14 @@ void main() {
     std::cout << "value_instantiation" << " " << ::tpyapp::main::value_instantiation_in_head() << "\n" << ::tpy::check_signals;
 }
 
+// # Single-yield generators lower on the resumable frame like every other
+// # generator, so the shapes the retired single-yield emitter rejected are
+// # ordinary frame shapes: an `Own[container]` param as the for-head iterable,
+// # a module-global container as the iterable, and a generic generator method
+// # called at a VALUE-typed instantiation inside a while head (the frame copies
+// # the argument, so no temp needs hoisting there).
+// from typing import Iterator
+//
 // xs = [1, 2, 3]
 //
 // main()

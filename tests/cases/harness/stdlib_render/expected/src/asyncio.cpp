@@ -1216,6 +1216,9 @@ bool _WaitQueue::remove(uint64_t ticket) {
 // `_executor.py`. See `docs/ASYNC_DESIGN.md`.
 // """
 //
+// from typing import Final, Callable, Protocol, Self
+// from builtins import BaseException, Exception, TimeoutError, EOFError
+//
 // from tpy.coro import (
 //     Waker, Poll, Cancellable,
 //     poll_ready, poll_pending, poll_ready_none, same_task,

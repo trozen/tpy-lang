@@ -44,6 +44,9 @@ void main() {
     ::tpyapp::part_trials::leftover_list();
 }
 
+// # A rejected overload trial abandons a comprehension whose loop is still
+// # pending: the loop copies as an unplaced body's loop does.
+// from typing import Callable
 void __tpy_init() {
 }
 

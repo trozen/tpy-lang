@@ -121,6 +121,15 @@ void main() {
 }
 
 
+// # Iterator[Own[T]] yields freshly-constructed owned values (moved out of the
+// # frame, not borrowed). Each iteration produces a distinct object, so a consumer
+// # may keep them -- the owned ABI is the declaration-driven counterpart to the
+// # borrow ABI. The multi-yield sections take the RESUMABLE FRAME and cover the
+// # other owning sources: `copy(<loop var>)` and a call declaring `-> Own[T]`.
+// # Copy semantics are the point of those sections, so each mutates its source
+// # after the yield and shows the yielded value unchanged.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

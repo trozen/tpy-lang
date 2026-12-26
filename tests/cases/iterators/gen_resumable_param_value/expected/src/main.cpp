@@ -27,6 +27,11 @@ void main() {
     }
 }
 
+// # Resumable-path generator with a value-type parameter, captured into the
+// # coro frame by value (Phase D: params widening of the generator ->
+// # resumable-frame migration).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

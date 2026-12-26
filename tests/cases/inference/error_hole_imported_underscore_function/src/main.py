@@ -4,7 +4,7 @@
 from dep import int32 as _
 
 
-def f(x: _) -> _:  # tpyc: error(/Unknown type: _/)
+def f(x: _) -> _:  # tpyc: error(/'_' is a module function here, not a type/)
     return x
 
 

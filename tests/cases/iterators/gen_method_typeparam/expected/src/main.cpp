@@ -34,6 +34,10 @@ void main() {
     }
 }
 
+// # Two-yield generator method with its own type param `[U]` on a
+// # non-generic class. Two instantiations exercise template monomorphization.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

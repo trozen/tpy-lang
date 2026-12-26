@@ -365,6 +365,7 @@ void main() {
 // # no `__eq__` is NOT a section: it stays a toolchain-level refusal with no TPy
 // # location (BUGS.md#container-compare-record-without-eq).
 // import asyncio
+// from typing import Iterator
 //
 // MOD_A: list[Mixed] = [1]
 // MOD_B: list[Mixed] = [1.0]

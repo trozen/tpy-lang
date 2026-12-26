@@ -86,6 +86,10 @@ void main() {
     ::tpyapp::part_sorted::main();
 }
 
+// # Every builtin whose comparison operator works has the comparison method too:
+// # `x.__gt__(2)`, `"cat".__contains__("a")`, a type parameter bounded by one.
+// from typing import Protocol, Self
+//
 // import part_sorted
 // import part_text
 //

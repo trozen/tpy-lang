@@ -40,6 +40,10 @@ void main() {
     ::tpyapp::part_selection::main();
 }
 
+// # A bodyless binding's `self: readonly[Self]` runs on a readonly receiver, and
+// # the caller sees its write to `out`, as its TPy twin's.
+// from typing import Self
+//
 // from tpy.extern import cpp_template, native
 // import part_positions
 // import part_selection

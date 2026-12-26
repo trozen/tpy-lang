@@ -219,6 +219,10 @@ void main() {
     ::tpyapp::part_subclass::main();
 }
 
+// # str(x) has one conversion variant: a generic body and the direct call render
+// # the same ::tpy::__str__ call and print the same text for every builtin family.
+// from typing import Callable
+//
 // import part_subclass
 //
 // main()

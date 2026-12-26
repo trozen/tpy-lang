@@ -148,6 +148,8 @@ void main() {
     ::tpyapp::part_contains::needle_writes();
 }
 
+// from typing import Protocol
+//
 // from tpy.extern import native, cpp_template
 // from part_own import Node
 void __tpy_init() {

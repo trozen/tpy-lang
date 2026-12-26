@@ -92,6 +92,7 @@ void main() {
 // # result's declared access, not the receiver's, since the result does not
 // # follow its receiver.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

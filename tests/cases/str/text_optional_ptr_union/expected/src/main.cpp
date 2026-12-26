@@ -460,6 +460,7 @@ void main() {
 // import asyncio
 // from dataclasses import dataclass
 // from enum import Enum
+// from typing import Any, Iterator
 //
 // # Module level: an Optional global and a Ptr global.
 // g_opt: int32 | None = None

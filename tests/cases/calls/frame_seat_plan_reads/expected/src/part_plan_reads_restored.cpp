@@ -261,6 +261,7 @@ void main() {
 // # `*args` pack of references under a conditional operand, and a forwarded
 // # protocol-parameter alias read inside a nested def.
 // import asyncio
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -58,6 +58,17 @@ void main() {
     }
 }
 
+// # The VALUE half of the instantiation rule: a bare-`T` getter is spelled
+// # `val_or_ref_t<T>`, so at a VALUE argument it hands its result back by value
+// # and a frame materializes it into `__for_src_N`.
+// # The reference half -- the same getter at a container argument, which aliases
+// # on both routes -- is pinned by generics/inherited_accessor_subst.
+// # The `decl` section pins the OTHER end of the same instantiation rule: at
+// # `T = str` the getter returns by value, so the local must OWN a `std::string`.
+// # Spelling it `std::string_view` over that return printed garbage past the SSO
+// # buffer, which is what a monomorphic `-> str` getter never did.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -363,6 +363,9 @@ void main() {
     std::cout << "convs views" << " " << ::tpy::ListPrinter(got) << "\n" << ::tpy::check_signals;
 }
 
+// # A head keeps what a conversion or a callee frame needs: a union member, an
+// # adapter, a subclass, an Optional, a generator factory's fresh argument.
+// from typing import Iterator, Protocol
 void __tpy_init() {
 }
 

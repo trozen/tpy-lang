@@ -97,6 +97,11 @@ void main() {
     std::cout << ::tpyapp::main::sum_optional(nums, static_cast<std::nullptr_t*>(nullptr)) << "\n" << ::tpy::check_signals;
 }
 
+// # Optional[StaticProtocol] parameter: pointer repr codegen with
+// # if constexpr narrowing, explicit None, omitted optional args,
+// # required+optional mix, and generic Optional[Protocol].
+// from typing import Optional, Sized, Sequence
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

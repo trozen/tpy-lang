@@ -140,6 +140,9 @@ void main() {
     std::cout << "generic callback: reads" << " " << read << "\n" << ::tpy::check_signals;
 }
 
+// # Value-shaped parameters: each spelling of a readonly Fn / Callable
+// # parameter accepts the same arguments and calls them the same way.
+// from typing import Callable, Iterable
 void __tpy_init() {
 }
 

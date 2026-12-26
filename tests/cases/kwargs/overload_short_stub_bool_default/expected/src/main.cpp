@@ -33,6 +33,10 @@ void main() {
     std::cout << ::tpyapp::main::greet__Cat__bool(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(3))), false) << "\n" << ::tpy::check_signals;
 }
 
+// # An `@overload` pair whose SHORT stub omits the trailing defaulted `bool`
+// # parameter: the body still reads that parameter in both specializations.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

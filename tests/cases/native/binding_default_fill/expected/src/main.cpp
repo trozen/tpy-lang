@@ -307,6 +307,7 @@ void main() {
 
 // import asyncio
 // from enum import Enum, auto
+// from typing import Callable, Final, Iterator, Protocol, overload
 //
 // from tpy.extern import native, cpp_template, export
 // import nbind

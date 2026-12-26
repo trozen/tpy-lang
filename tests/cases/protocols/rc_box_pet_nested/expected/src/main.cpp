@@ -12,6 +12,12 @@ void main() {
     std::cout << r.get().get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Rc[Box[Pet]] from nested generic constructors. The LHS hint
+// # Rc[Box[Pet]] flows inward through Rc.new's generic inference to give
+// # the inner Box(Dog(...)) call a Box[Pet] hint, so Box's record-construction
+// # LHS-hint preference switches T from Dog to Pet on the first analysis pass.
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

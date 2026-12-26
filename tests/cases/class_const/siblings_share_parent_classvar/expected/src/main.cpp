@@ -20,6 +20,10 @@ void main() {
     std::cout << Parent::counter << "\n" << ::tpy::check_signals;
 }
 
+// # Two child classes sharing a parent's mutable ClassVar see each other's
+// # writes -- no shadow, single class-scoped storage at the parent.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

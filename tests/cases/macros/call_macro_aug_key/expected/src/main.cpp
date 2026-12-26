@@ -87,6 +87,7 @@ void main() {
 // # around calls its expansion analyzes again.
 // from datetime import timedelta
 // from io import StringIO
+// from typing import TypedDict
 //
 // from aug_macros import clone_edit, first, identity, trimmed, twice
 //

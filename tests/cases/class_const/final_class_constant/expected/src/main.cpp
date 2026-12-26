@@ -16,6 +16,10 @@ void main() {
     std::cout << ::tpy::print_bool(HttpClient::ENABLED) << "\n" << ::tpy::check_signals;
 }
 
+// # Pure-TPy class constants: Final[T] = value in a class body declares a
+// # class-scoped immutable static; reads via ClassName.X (PEP 591 implicit-ClassVar).
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

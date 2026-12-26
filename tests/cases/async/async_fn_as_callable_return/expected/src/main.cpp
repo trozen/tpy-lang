@@ -84,6 +84,7 @@ void main() {
 // # factory `Callable[[...], Own[Cancellable[T]]]` -- the same wrapper synthesis
 // # as the argument/field positions, in a return coercion context.
 // import asyncio
+// from typing import Callable
 //
 // from tpy.coro import Cancellable
 //

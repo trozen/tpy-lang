@@ -14,6 +14,10 @@ void main() {
     std::cout << a.x << " " << a.y << " " << b.x << " " << b.y << "\n" << ::tpy::check_signals;
 }
 
+// # An @overload group of classmethods: each stub carries the receiver slot, and
+// # the trailing implementation constructs through `cls`.
+// from typing import Self, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

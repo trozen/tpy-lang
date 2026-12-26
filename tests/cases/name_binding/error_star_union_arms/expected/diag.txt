@@ -1,0 +1,1 @@
+main.py:5: error: 'int' on line 5 is read as a type, but 'from supply import *' (line 3) binds it to 'supply.int'

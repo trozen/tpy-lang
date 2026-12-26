@@ -12,6 +12,9 @@ void main() {
     ::tpyapp::main::cross_protocol(nums);
 }
 
+// # isinstance() checking a different protocol than the declared one
+// from typing import Sequence
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

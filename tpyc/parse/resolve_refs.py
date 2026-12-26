@@ -23,16 +23,17 @@ for record lookups, so no sema context is needed.
 """
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import TYPE_CHECKING
 
 from ..typesys import (
     TpyType, NominalType, ReadonlyType, OwnType, AutoOwnType, VOID, TypeParamKind,
-    BIGINT, FLOAT, STR,
+    BIGINT, FLOAT, STR, contains_hole, hole_needs_value_message,
 )
 from .nodes import (
     TpyModule, TpyVarDecl, TpyCall, TpyMethodCall, TpyNestedDef,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef,
-    TpyInferFromDefaultRef, ParseError, ResolutionFailure,
+    TpyInferFromDefaultRef, IntSlotRefusal, ParseError, ResolutionFailure,
     TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyName,
     TpyLambda, SourceLocation, name_path, visible_type_params,
 )
@@ -41,7 +42,7 @@ from ..diagnostics import SemanticError
 from ..compilation_context import get_current_compiler
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
     from .nodes import TpyExpr, TpyFunction, TpyRecord, TpyStmt
     from .type_resolver import TypeResolver
 
@@ -103,7 +104,7 @@ def _infer_field_type_from_default(
         return FLOAT
     if isinstance(expr, TpyStrLiteral):
         return STR
-    type_name = _callee_path(expr)
+    type_name = callee_path(expr)
     if type_name is None:
         return None
     if "." in type_name:
@@ -121,7 +122,7 @@ def _infer_field_type_from_default(
     return None
 
 
-def _callee_path(expr: 'TpyExpr') -> str | None:
+def callee_path(expr: 'TpyExpr') -> str | None:
     """The dotted name a call's callee spells (`Foo`, `m.Outer.Inner`), or
     None for any other callee."""
     if isinstance(expr, TpyCall):
@@ -259,6 +260,7 @@ def _walk_body(stmts, call_scope, resolver, *, promote_registry=None,
         if isinstance(stmt, TpyNestedDef):
             func = stmt.func
             _resolve_signature(func, resolver, call_scope, strict=strict)
+            _walk_defaults(func.defaults, call_scope, resolver, strict=strict)
             if finalize is not None:
                 func.params = [(n, finalize(t)) for n, t in func.params]
                 for attr in ("vararg_type", "kwarg_type", "return_type"):
@@ -272,20 +274,36 @@ def _walk_body(stmts, call_scope, resolver, *, promote_registry=None,
 def _walk_expr_calls(expr, call_scope, resolver, *, strict=False):
     if isinstance(expr, TpyCall):
         if isinstance(expr.call_type, _REF_TYPES):
-            # Parser catches structural errors at parse time; here we
-            # catch name-resolution errors silently to match pre-flip
-            # behaviour (sema falls back to type_args / subscript_callee
-            # when the name isn't a type).
+            # Only a module-level name is known here to be a type; for any
+            # other callee sema reads `type_args` or `subscript_callee`.
             try:
-                expr.call_type = resolver.resolve(expr.call_type, call_scope)
-            except ParseError:
+                with resolver.admit_holes(class_body=False, position=None):
+                    written = resolver.resolve(expr.call_type, call_scope)
+                if not contains_hole(written):
+                    expr.call_type = written
+                elif strict:
+                    expr.call_type = None
+                    if expr.type_args_parse_error is not None:
+                        # `Array[_, 3]()`: the slot may give the type.
+                        expr.type_args = (None,)
+                        expr.type_args_parse_error = hole_needs_value_message(
+                            "this position")
+            except ParseError as e:
                 if strict:
                     expr.call_type = None
+                    if resolver.non_type_refusal(expr.func_name) is None:
+                        expr.type_args_parse_error = e.message
+                        if isinstance(e, IntSlotRefusal) and None not in expr.type_args:
+                            expr.type_args = ()  # `_walk_type_args` would say it is no type
             except SemanticError:
                 if strict:
                     raise
         _walk_type_args(expr, call_scope, resolver, strict=strict)
     elif isinstance(expr, TpyMethodCall):
+        # One that does not resolve is reported through its `type_args`.
+        with suppress(ParseError, SemanticError):
+            expr.receiver_type = _resolve_value_position(
+                resolver, expr.receiver_type, call_scope)
         _walk_type_args(expr, call_scope, resolver, strict=strict)
     elif isinstance(expr, TpyLambda):
         # children() hides a lambda body from scope-sensitive walks, but the
@@ -295,36 +313,36 @@ def _walk_expr_calls(expr, call_scope, resolver, *, strict=False):
         _walk_expr_calls(child, call_scope, resolver, strict=strict)
 
 
+def _walk_defaults(defaults: 'Iterable[TpyExpr | None]',
+                   scope: dict[str, TypeParamKind] | None,
+                   resolver: TypeResolver, *, strict: bool = True) -> None:
+    """The calls in written defaults: strict with the signature, since a
+    default is judged before the strict walk of the bodies."""
+    for default in filter(None, defaults):
+        _walk_expr_calls(default, scope, resolver, strict=strict)
+
+
 def _walk_type_args(expr, call_scope, resolver, *, strict=False):
     """Resolve TypeRefNode elements in expr.type_args.  On any element
-    failure, `strict` drops the whole tuple and propagates the error
-    message through `type_args_parse_error` so sema's generic-call
-    validator reports it; otherwise the tuple stays as written."""
+    failure, `strict` drops the whole tuple and keeps the error message in
+    `type_args_parse_error`, which `CallAnalyzer.analyze_call` or a method
+    call's route in `MethodAnalyzer` reports. Otherwise it stays as written."""
     if not expr.type_args:
         return
-    new_args = []
-    for ta in expr.type_args:
-        if isinstance(ta, _REF_TYPES):
-            try:
-                # `f[_](x)` is no ref (the parser leaves the argument to
-                # inference); a `_` nested in one is not deduced yet.
-                with resolver.hole_position(
-                        "a type nested in a call's type argument"):
-                    new_args.append(
-                        _resolve_value_position(resolver, ta, call_scope))
-            except ParseError as e:
-                if strict:
-                    expr.type_args = ()
-                    if expr.type_args_parse_error is None:
-                        expr.type_args_parse_error = e.message
-                return
-            except SemanticError:
-                if strict:
-                    raise
-                return
-        else:
-            new_args.append(ta)
-    expr.type_args = tuple(new_args)
+    try:
+        # `f[_](x)` is no ref (the parser leaves the argument to
+        # inference); a `_` nested in one is not deduced yet.
+        with resolver.hole_position("a type nested in a call's type argument"):
+            expr.type_args = tuple(
+                _resolve_value_position(resolver, ta, call_scope)
+                for ta in expr.type_args)
+    except ParseError as e:
+        if strict:
+            expr.type_args = ()
+            expr.type_args_parse_error = e.message
+    except SemanticError:
+        if strict:
+            raise
 
 
 def _walk_module_bodies(module: TpyModule, resolver: 'TypeResolver', *,
@@ -392,18 +410,13 @@ def resolve_refs(module: TpyModule) -> None:
                        else EvalKind.ANNOTATION)
 
     # Resolver-bound thin wrappers so the internal callsites below stay
-    # terse; the policy lives on the module-level helpers
-    # `_resolve_value_position` / `_resolve_return_slot`.
+    # terse; the policy lives on `_resolve_value_position`.
     def _resolve(t, scope=None):
         return _resolve_value_position(resolver, t, scope)
 
     def _annotation(t, scope=None):
         with resolver.evaluated(annotation_kind):
             return _resolve_value_position(resolver, t, scope)
-
-    def _resolve_return_type(t, scope=None):
-        with resolver.evaluated(annotation_kind):
-            return _resolve_return_slot(resolver, t, scope)
 
     # A bound may name a protocol (`T: Comparable`) or an enclosing/sibling
     # type param (`U: T` -- a subtype bound for representational coercion).
@@ -423,6 +436,7 @@ def resolve_refs(module: TpyModule) -> None:
         scope = visible_type_params(func)
         with resolver.evaluated(annotation_kind):
             _resolve_signature(func, resolver, scope)
+        _walk_defaults(func.defaults, scope, resolver)
         func.type_param_bounds = _resolve_bounds(func.type_param_bounds, scope)
 
     # All records (including nested) -- fields, methods, bases.  Record
@@ -461,18 +475,15 @@ def resolve_refs(module: TpyModule) -> None:
                                   else "a field without a default"))
                 if written is not None:
                     record.written_annotations[fld.name] = written
+        _walk_defaults((f.default_expr for f in record.fields), scope, resolver)
         for method in record.methods:
             mscope = visible_type_params(record, method)
-            with resolver.hole_position(_PARAMETER):
-                method.params = [(n, _annotation(t, mscope)) for (n, t) in method.params]
-                if method.vararg_type is not None:
-                    method.vararg_type = _annotation(method.vararg_type, mscope)
-                if method.self_annotation is not None:
+            with resolver.evaluated(annotation_kind):
+                _resolve_signature(method, resolver, mscope)
+            if method.self_annotation is not None:
+                with resolver.hole_position(_PARAMETER):
                     method.self_annotation = _annotation(method.self_annotation, mscope)
-                if method.kwarg_type is not None:
-                    method.kwarg_type = _annotation(method.kwarg_type, mscope)
-            with resolver.hole_position(_RETURN):
-                method.return_type = _resolve_return_type(method.return_type, mscope)
+            _walk_defaults(method.defaults, mscope, resolver)
             method.type_param_bounds = _resolve_bounds(method.type_param_bounds, mscope)
 
     # Protocol MethodSignatures + field types: resolve under the
@@ -492,8 +503,11 @@ def resolve_refs(module: TpyModule) -> None:
         for msig in protocol.methods:
             with resolver.hole_position(_PARAMETER):
                 msig.params = [(n, _annotation(t, scope)) for (n, t) in msig.params]
-            with resolver.hole_position(_RETURN):
-                msig.return_type = _resolve_return_type(msig.return_type, scope)
+            with resolver.hole_position(_RETURN), \
+                    resolver.evaluated(annotation_kind):
+                msig.return_type = _resolve_return_slot(
+                    resolver, msig.return_type, scope)
+            _walk_defaults(msig.param_defaults, scope, resolver)
             if msig.self_annotation is not None:
                 # Only a readonly, `Own` or `auto_own` one is kept, for
                 # registration to refuse (`refuse_readonly_self_requirement`,

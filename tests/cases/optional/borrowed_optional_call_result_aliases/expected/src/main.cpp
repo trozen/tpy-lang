@@ -678,6 +678,10 @@ void main() {
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::amain(__tmp_2)));
 }
 
+// # A local bound from a call that lends a pointer-form result (`-> Optional[R]`,
+// # `-> readonly[Optional[R]]`, `-> R | S`) aliases the lent object at every
+// # position; an owning sink copies it under the copy warning and never moves it.
+// from typing import Optional, Iterator
 // import asyncio
 //
 // main()

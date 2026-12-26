@@ -256,6 +256,8 @@ void main() {
     ::tpyapp::main::with_target();
 }
 
+// from typing import Iterable, Iterator, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

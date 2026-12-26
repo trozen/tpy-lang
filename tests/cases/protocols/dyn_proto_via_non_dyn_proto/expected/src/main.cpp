@@ -18,6 +18,15 @@ void main() {
     std::cout << ::tpyapp::main::use(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynBase, Impl>{obj})) << "\n" << ::tpy::check_signals;
 }
 
+// # Pins the root-side @dynamic filter in directly_implements_dynamic:
+// # a non-@dynamic protocol Mid extends @dynamic DynBase, class Impl
+// # implements only Mid. Impl's C++ struct has NO DynBase base (Mid is
+// # non-@dynamic, no C++ inheritance contribution), so passing an Impl
+// # where a DynBase reference is expected MUST route through Adapter.
+// # Regression for a unification bug that filtered on the target's
+// # @dynamic flag instead of the implemented-protocol root.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

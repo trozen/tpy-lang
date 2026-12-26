@@ -21,6 +21,8 @@ namespace tpystd::tpy::thread {
 // is not valid CPython (a generic function is not subscriptable at runtime).
 // """
 //
+// from typing import Protocol
+//
 // from tpy.extern import native
 // from _bindings import posix_signal
 void __tpy_init() {

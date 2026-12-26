@@ -168,6 +168,7 @@ void main() {
 // # A receiver-less spelled call (module-qualified, static, classmethod, super)
 // # lowers its arguments exactly like the from-import spelling of the same callee.
 // import asyncio
+// from typing import Iterator
 //
 // import pets
 //

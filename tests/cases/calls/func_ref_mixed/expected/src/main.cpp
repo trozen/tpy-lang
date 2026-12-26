@@ -48,6 +48,9 @@ void main() {
     std::cout << f(10) << "\n" << ::tpy::check_signals;
 }
 
+// # Test function references with mixed Fn/Callable and various signatures
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

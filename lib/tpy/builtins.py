@@ -12,23 +12,23 @@ from tpy._builtins import (
     MemoryError, StopIteration,
     StopAsyncIteration, TimeoutError, GeneratorExit, KeyboardInterrupt,
     SystemExit,
-    Range, range,
+    range,
     len, repr, hash, chr, ord, abs, min, max, pow, divmod, next, iter, round, print, input, isinstance, getattr, setattr, delattr, hasattr,
-    all, any, sum, sorted, bin, hex, oct, enumerate, reversed, zip, map, filter,
+    all, any, sum, sorted, bin, hex, oct, enumerate, reversed, zip, map, filter, super,
     bytes, bytearray,
     bool, int, float, str, slice,
-    list, dict, dict_keys, dict_values, dict_items,
+    list, dict,
     set,
-    TextIO, BinaryIO, open, open_text, open_binary,
+    open,
 )
 
 __all__ = [
-    # Types (always available as annotations via implicit `import builtins`
-    # semantics, matching CPython -- the parser auto-resolves any name in
-    # this __all__ against `builtins` without requiring `from builtins import`
-    # in user code).
-    "int", "float", "bool", "str", "bytes", "bytearray", "None",
-    "tuple", "basic_slice", "slice", "type",
+    # Every name here is one CPython's `builtins` has, and is read without an
+    # import (`parse/imports.py` `builtins_layer`).
+    # Types
+    "int", "float", "bool", "str", "bytes", "bytearray",
+    "list", "dict", "set", "tuple", "slice", "type",
+    # Exceptions
     "Exception", "ValueError", "OSError", "FileNotFoundError", "BaseException",
     "PermissionError", "FileExistsError", "NotADirectoryError", "IsADirectoryError",
     "ConnectionError", "BrokenPipeError", "ConnectionResetError",
@@ -39,13 +39,13 @@ __all__ = [
     "ArithmeticError", "ZeroDivisionError", "OverflowError", "FloatingPointError",
     "TypeError", "NotImplementedError", "RuntimeError", "RecursionError",
     "EOFError", "MemoryError",
-    "list", "dict", "dict_keys", "dict_values", "dict_items", "set",
-    "Range", "range",
+    "StopIteration", "StopAsyncIteration", "TimeoutError", "GeneratorExit",
+    "KeyboardInterrupt", "SystemExit",
+    # Functions, and the decorators and `super`, which name no type either
+    "property", "staticmethod", "classmethod", "super",
+    "range", "open",
     "len", "repr", "hash", "chr", "ord", "abs", "min", "max", "pow", "divmod", "next", "iter", "round",
     "print", "input", "isinstance", "getattr", "setattr", "delattr", "hasattr",
     "all", "any", "sum", "sorted", "bin", "hex", "oct", "enumerate", "reversed", "zip",
     "map", "filter",
-    "StopIteration", "StopAsyncIteration", "TimeoutError", "GeneratorExit",
-    "KeyboardInterrupt", "SystemExit",
-    "TextIO", "BinaryIO", "open", "open_text", "open_binary",
 ]

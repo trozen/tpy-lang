@@ -54,6 +54,10 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
 }
 
+// # The copy an inner loop's repeated read makes is the class's own `__copy__`:
+// # one per read, 4 here, and none made around it.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

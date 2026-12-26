@@ -20,6 +20,12 @@ void main() {
     ::tpyapp::part_macro_head::main();
 }
 
+// # A constant's initializer through compile-time macros: a call macro's
+// # argument reads as the initializer does, a deferred class macro sees the
+// # class constants with their deduced types, and a call macro is the
+// # constant's head (`part_macro_head`, `part_class_reads`).
+// from typing import ClassVar, Final
+//
 // from read_macros import is_binop, report
 // import part_class_reads
 // import part_macro_head

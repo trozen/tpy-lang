@@ -13,6 +13,11 @@ void run() {
     std::cout << "tuple shadowed own" << " " << std::get<0>(PAIR) << "\n" << ::tpy::check_signals;
 }
 
+// # A Final tuple default filled at a call whose scope binds the tuple's
+// # name to something else is read through its defining module: the default's
+// # PAIR, never the caller's.
+// from typing import Final
+//
 // from defs import ft
 void __tpy_init() {
 }

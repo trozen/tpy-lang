@@ -86,6 +86,14 @@ void main() {
     }
 }
 
+// # A `str` / `bytes` `__enter__` hands back the OWNING form by value, but sema
+// # types the target as the VIEW (string_view / span). A frame field spelled from
+// # the view outlives the buffer, so the field must own -- and that has to hold
+// # whether or not the `with` body itself suspends, since the target is
+// # frame-resident either way. Reading the contents after a later yield is what
+// # catches a dangling view: the length often survives while the bytes do not.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

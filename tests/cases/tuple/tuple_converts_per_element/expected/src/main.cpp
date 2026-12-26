@@ -1377,6 +1377,9 @@ void main() {
     ::tpyapp::main::temp_optional();
 }
 
+// # A tuple held in another form than its slot converts element by element,
+// # each element as its scalar converts there (sections name the position).
+// from typing import Callable, Iterable, Iterator, Self
 // import asyncio
 //
 // # Each hash call of a K; the map's own construction may hash more than once.

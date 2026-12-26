@@ -65,6 +65,9 @@ void main() {
     std::cout << ::tpyapp::main::narrowed_field(nullptr) << "\n" << ::tpy::check_signals;
 }
 
+// # Ternary expression: pointer-repr Optional (Optional[Record])
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

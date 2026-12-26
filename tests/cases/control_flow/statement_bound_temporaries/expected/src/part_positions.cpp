@@ -418,6 +418,13 @@ void main() {
     }
 }
 
+// # The statement-bound operands at the other synchronous positions: a
+// # method, a constructor, comprehensions (a dict comprehension's filter and
+// # an `Array` comprehension over an `Array` included), an `@error_return`
+// # body, a match guard, `elif` / `while` / `assert` conditions, a `with`
+// # item and body, a `try` / `finally` body.
+// from typing import Iterator
+//
 // from fixtures import P, head, mk, show, side, total
 void __tpy_init() {
 }

@@ -69,6 +69,13 @@ void main() {
     ::tpyapp::main::drive("five", 5);
 }
 
+// # Truthiness of a value-repr `Optional[scalar]` living in a generator frame
+// # must follow Python's rule (engaged AND payload truthy), not C++'s default
+// # `std::optional` engagement test. The forms whose body suspends are
+// # CFG-decomposed and used to render the frame field raw, so `Some(0)` read
+// # as true; the non-suspending forms in the same body were already correct.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

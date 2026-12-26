@@ -372,6 +372,12 @@ void main() {
     }
 }
 
+// # max() / min() over one iterable argument: a list, a generator, a
+// # comprehension, with and without key=. The first of equal elements wins and
+// # an empty iterable raises ValueError, as in CPython. Elements here are value
+// # types (numbers, str, tuples).
+// from typing import Iterator
+//
 // main()
 //
 // LEVELS = [3, 1, 2]

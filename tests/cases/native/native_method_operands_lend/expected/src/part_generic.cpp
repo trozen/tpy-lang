@@ -103,6 +103,14 @@ void main() {
     std::cout << "lookup temp: bound" << "\n" << ::tpy::check_signals;
 }
 
+// # Lending is decided at the call's instantiated signature, as the concrete
+// # twin's: a number lends nothing (`range(1, len(xs))`, a generic generator
+// # over numbers, a generic `pick` at `int32`, a generic stub's result
+// # returned from an `int32` function), a class does -- across a
+// # yield, and warned at a temporary. An opaque native class may hold the
+// # object its lookup returns.
+// from typing import Iterator
+//
 // from tpy.extern import native, cpp_template
 // from fixtures import Node
 void __tpy_init() {

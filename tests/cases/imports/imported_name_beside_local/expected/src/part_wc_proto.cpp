@@ -24,6 +24,8 @@ void main() {
     std::cout << "_ proto:" << " " << p.x << " " << q.x << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // from defs import Point as _
 void __tpy_init() {
 }

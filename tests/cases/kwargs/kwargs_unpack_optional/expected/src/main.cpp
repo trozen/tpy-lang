@@ -31,6 +31,9 @@ void main() {
     ::tpyapp::main::start_safe(::tpy::as_mut_lvalue(Config(std::nullopt, std::nullopt)));
 }
 
+// # **kwargs with total=False TypedDict: optional keyword arguments
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

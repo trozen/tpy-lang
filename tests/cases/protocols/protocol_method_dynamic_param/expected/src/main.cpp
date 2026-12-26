@@ -22,6 +22,8 @@ void main() {
     ann.announce(c);
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

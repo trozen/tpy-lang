@@ -65,6 +65,10 @@ void main() {
     ::tpyapp::part_borrowed::operands(::tpy::as_mut_lvalue(A(1)), ::tpy::as_mut_lvalue(B(2)));
 }
 
+// # A borrowed result passed to a parameter its generator writes binds the
+// # object it names, never a held copy; operator operands bind as call arguments.
+// from typing import Iterator
+//
 // shared = Item(70)
 // shared_acc = Acc(10)
 void __tpy_init() {

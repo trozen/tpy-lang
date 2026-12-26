@@ -14,6 +14,9 @@ void main() {
     std::cout << "underscore:" << " " << x.n << " " << LEVEL << "\n" << ::tpy::check_signals;
 }
 
+// # A class the module names `_` keeps its meaning in an annotation, beside a
+// # bare `Final` taking its type from the value.
+// from typing import Final
 void __tpy_init() {
 }
 

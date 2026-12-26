@@ -1,5 +1,6 @@
 __tpy__ = {"mod": "native",
            "cpp_namespace": "tpystd::builtins"}
+from tpy import basic_slice
 from .._typing import Self, Iterator, Iterable
 from .._bootstrap._decorators import readonly, auto_readonly, pure, Own, dispatch
 from .._core._types import int32, Equatable, Comparable, NativeIterable, NativeRangeConstructible, Spannable

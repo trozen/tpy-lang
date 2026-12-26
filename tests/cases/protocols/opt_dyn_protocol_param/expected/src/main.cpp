@@ -53,6 +53,12 @@ void main() {
     std::cout << ::tpyapp::main::describe(nullptr) << "\n" << ::tpy::check_signals;
 }
 
+// # Optional[@dynamic protocol] is allowed at a parameter position: it lowers
+// # to a `const Pet*` borrow (may be nullptr). `is None` narrows, isinstance(p,
+// # Sub) dispatches via dynamic_cast on the underlying pointer, and a non-None
+// # value virtual-dispatches the protocol method.
+// from typing import Protocol, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

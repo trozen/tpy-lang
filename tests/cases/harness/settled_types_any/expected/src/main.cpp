@@ -40,6 +40,11 @@ void main(bool c) {
     std::cout << "a_lit" << " " << ::tpy::any_cast_or_panic<::tpy::BigInt>(a) << " " << ::tpy::any_cast_or_panic<int64_t>(b) << " " << d << "\n" << ::tpy::check_signals;
 }
 
+// # The settled type of a literal boxed by `Any(...)`, and of each literal of a
+// # select boxed inside an overloaded call's argument, met at the probe and
+// # again at the winner. `Any(...)` is TPy-only, so this case has no CPython phase.
+// from typing import Any, cast
+//
 // main(True)
 void __tpy_init() {
     static bool initialized = false;

@@ -91,6 +91,8 @@ void only_main() {
 }
 
 
+// from typing import Iterable, Iterator, Self
+//
 // from fixtures import P, identity, mk
 void __tpy_init() {
 }

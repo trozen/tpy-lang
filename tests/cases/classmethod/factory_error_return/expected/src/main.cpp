@@ -36,6 +36,11 @@ void main() {
     }
 }
 
+// # @error_return on a classmethod factory: the `cls(...)` construction is the
+// # success value of the expected<T, E> return, and the failure propagates to the
+// # caller's except clause.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -10,6 +10,10 @@ void main() {
     std::cout << "annotation-only:" << " " << C::X << " " << C().read_macros << "\n" << ::tpy::check_signals;
 }
 
+// # A class body's annotation-only field binds no name (as in CPython): a
+// # class constant's module-qualified head named like it reads the module.
+// from typing import Final
+//
 // import read_macros
 void __tpy_init() {
 }

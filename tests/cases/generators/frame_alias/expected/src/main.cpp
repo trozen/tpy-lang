@@ -968,6 +968,7 @@ void main() {
 // # A second name bound to a generator object is the SAME generator (CPython
 // # aliases it): advancing through one name advances the other, in every position.
 // import asyncio
+// from typing import Iterable, Iterator, Protocol
 //
 // main()
 void __tpy_init() {

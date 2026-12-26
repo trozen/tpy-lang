@@ -1814,6 +1814,7 @@ void main() {
 // # A loop element written through a callee, a receiver or an alias reaches the
 // # loop's source (printed after each section); the inverse sections stay const.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

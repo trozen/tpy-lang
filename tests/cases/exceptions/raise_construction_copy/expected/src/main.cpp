@@ -159,6 +159,10 @@ void main() {
     ::tpyapp::main::gen_written_stmt();
 }
 
+// # `raise X(args)` copies an argument, warned, where the expression `X(args)`
+// # does; a later write to the source does not reach the raised object.
+// from typing import Iterator, Protocol, Sized
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -6,6 +6,8 @@ namespace tpyapp::main {
 int32_t x{};
 int32_t y{};
 
+// import tpy as t
+//
 // x = t.int32(42)
 // y = t.int32(123)
 //

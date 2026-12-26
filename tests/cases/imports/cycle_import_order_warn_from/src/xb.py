@@ -1,4 +1,4 @@
-# `rt` is imported only for the C++ build: BUGS.md#cycle-reexported-global-missing-include.
+# Also imports `rt`, outside the cycle, whose names `xa` relays.
 import rt  # noqa: F401
 from xa import B  # tpyc: ok
 from xa import Late  # tpyc: warning(/'Late' is imported from 'xa' while 'xa' is still being imported.*before it binds 'Late' \(xa.py:5\).*\. Move the import at xa\.py:5 above that import/)

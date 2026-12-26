@@ -97,6 +97,7 @@ std::string D::__repr__() const {
     return std::format("D(x={})", std::string(::tpy::repr_of(this->x)));
 }
 // import ea
+// from typing import Protocol
 void __tpy_init() {
 }
 

@@ -40,6 +40,10 @@ void main() {
     std::cout << h3.count << "\n" << ::tpy::check_signals;
 }
 
+// # Nullable protocol union: `is not None` guard + isinstance dispatch,
+// # else branch for None, and constexpr guard interaction with if/else.
+// from typing import Sized, Sequence
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

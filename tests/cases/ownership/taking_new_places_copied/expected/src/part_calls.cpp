@@ -259,6 +259,10 @@ void main() {
     ::tpyapp::part_calls::borrowers();
 }
 
+// # An argument handed to a TypedDict, a `Callable`, a `cast` or a bounded type
+// # parameter while something else still reaches its object.
+// from typing import Any, Callable, Iterable, Protocol, cast
+//
 // from fixtures import Count, D, P, W, fields, ident, one, show, take, twice
 void __tpy_init() {
 }

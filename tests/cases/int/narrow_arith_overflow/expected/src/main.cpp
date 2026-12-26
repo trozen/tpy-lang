@@ -359,6 +359,11 @@ void main() {
     ::tpyapp::main::deferred_elision();
 }
 
+// # A fixed-width overflow -- an operation leaving its type, or a value that
+// # does not fit a fixed-width slot -- raises a catchable OverflowError, at
+// # every position the narrowing reaches.
+// from typing import Literal
+//
 // from tpy.unsafe import unsafe_load
 //
 // main()

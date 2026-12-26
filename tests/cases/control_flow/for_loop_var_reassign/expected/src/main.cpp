@@ -1110,6 +1110,7 @@ void main() {
 // # Range advancement must ignore writes to the Python target binding.
 // # Fresh-target witnesses never read that target afterward: doing so hoists it.
 // import asyncio
+// from typing import Iterator
 //
 // # Module statement: only the count escapes, keeping the target unhoisted.
 // module_count = 0

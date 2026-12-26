@@ -20,6 +20,8 @@ void main() {
     std::cout << ::tpy::ListPrinter(::tpyapp::main::to_list<std::string>(std::move(words))) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

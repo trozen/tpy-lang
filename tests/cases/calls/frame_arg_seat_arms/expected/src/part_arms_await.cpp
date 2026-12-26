@@ -156,6 +156,7 @@ void main() {
 // # reference to a holder of the awaiting frame, and a fresh field-read
 // # receiver of its argument lives across the await.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -104,6 +104,11 @@ void main() {
     std::cout << ::tpyapp::main::get_cast__C(c) << "\n" << ::tpy::check_signals;
 }
 
+// # @overload return coercion: sema coerces against impl's union return type,
+// # but codegen must strip wrong-target coercions for each stub.
+// # Tests multiple numeric/string coercion paths.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

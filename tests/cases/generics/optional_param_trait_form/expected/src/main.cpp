@@ -398,6 +398,7 @@ void main() {
 // # A generic `T | None` parameter takes its form per instantiation: the value form
 // # at a value T, the pointer form at a reference T (mutations stay the caller's).
 // import asyncio
+// from typing import Iterator
 //
 // import part_copy
 // import part_frame

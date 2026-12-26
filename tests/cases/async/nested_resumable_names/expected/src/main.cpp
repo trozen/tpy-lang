@@ -698,7 +698,7 @@ void __coro_2_5_Outer_5_Inner_7_cleanup::__finally_0() {
 // # Nested resumable frames keep owner paths distinct at declarations and consumers.
 // # Receiver mutation across coroutine creation and generator yields must stay shared.
 // import asyncio
-//
+// from typing import Iterator
 // from helpers import Library as Remote
 //
 // main()

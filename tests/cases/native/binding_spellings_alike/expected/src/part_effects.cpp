@@ -220,6 +220,8 @@ void writes() {
     std::cout << "writes: borrowed" << " " << ::tpy::__len__(ys) << " " << ::tpy::next_or(it2, -1) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable, Iterator, Protocol
+//
 // from tpy.extern import native, cpp_template
 // from tplib.box import Box
 // from part_lent import Cell

@@ -563,6 +563,7 @@ void main() {
 // # zip / a generator expression; iteration continues from wherever earlier
 // # reads stopped.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 //

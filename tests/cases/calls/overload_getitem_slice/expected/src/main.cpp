@@ -68,6 +68,10 @@ void main() {
     }
 }
 
+// # User-type slicing via @overload __getitem__(slice).
+// # Tests slice type in unions, isinstance dispatch, and operator[] codegen.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

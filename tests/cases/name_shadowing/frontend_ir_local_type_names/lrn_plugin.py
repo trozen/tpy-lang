@@ -1,14 +1,15 @@
 """A frontend plugin for the case's `.lrn` files: `shapes.lrn` lowers to
 an IR module defining a record named like tpy's `Range`, a record with a
 field of that type, a function constructing it, a module variable named
-`int32` beside a function typed `int32`, and a function using the builtin
-`list` it does not define; the entry `main.lrn` runs `driver.main()`."""
+`int32` beside a function typed `int32`, a function using the builtin `list`
+it does not define, an enum named `_`, and a function reading a module the
+IR imports under another name; the entry `main.lrn` runs `driver.main()`."""
 
 from pathlib import Path
 
 from tpyc.frontend_ir.nodes import (
-    Assign, Attr, Call, ExprStmt, Field, FromImport, FrontendModule,
-    Function, ImportName, IntLit, Name, NamedType, Param, Record, Return,
+    Assign, Attr, Call, Enum, EnumValue, ExprStmt, Field, FromImport, FrontendModule,
+    Function, Import, ImportName, IntLit, Name, NamedType, Param, Record, Return,
     TypeTypeArg, VarDecl)
 from tpyc.frontend_plugin import FrontendOutput, FrontendPlugin, WorkspaceContext
 
@@ -64,6 +65,25 @@ def _read_int32() -> Function:
                     body=(Return(value=Name(ident="int32")),))
 
 
+def _pick() -> Function:
+    # An enum named `_` is a type like any other, no `_` to infer in `list[_]`.
+    enum = NamedType(name="_")
+    xs = Name(ident="xs")
+    return Function(
+        name="pick", return_type=enum,
+        body=(VarDecl(name="xs", type=NamedType(name="list", args=(TypeTypeArg(value=enum),)),
+                      init=Call(callee=Name(ident="list"))),
+              ExprStmt(value=Call(callee=Attr(target=xs, ident="append"),
+                                  args=(Attr(target=Name(ident="_"), ident="Second"),))),
+              Return(value=Call(callee=Attr(target=xs, ident="pop")))))
+
+
+def _stock() -> Function:
+    # `st` is what the IR's `Import` calls the module `store`.
+    return Function(name="stock", return_type=_INT,
+                    body=(Return(value=Attr(target=Name(ident="st"), ident="count")),))
+
+
 class LrnFrontend(FrontendPlugin):
     name = "lrn"
     extensions = (".lrn",)
@@ -76,11 +96,14 @@ class LrnFrontend(FrontendPlugin):
                 imports=(FromImport(module="driver",
                                     names=(ImportName("main", "main"),)),),
                 top_level_stmts=(ExprStmt(value=Call(callee=Name(ident="main"))),)))
-        imports = (FromImport(module="tpy", names=(ImportName("int32", "int32"),)),)
+        imports = (FromImport(module="tpy", names=(ImportName("int32", "int32"),)),
+                   Import(module="store", alias="st"))
         return FrontendOutput(module=FrontendModule(
             qname=module_name, source_language="lrn", imports=imports,
             records=(_range(), _holder()),
-            functions=(_first(), _builtin_list(), _read_int32()),
+            enums=(Enum(name="_", values=(EnumValue(name="First"), EnumValue(name="Second"))),),
+            functions=(_first(), _builtin_list(), _read_int32(), _pick(),
+                       _stock()),
             top_level_stmts=(VarDecl(name="int32", type=_INT, init=IntLit(value=5)),)))
 
 

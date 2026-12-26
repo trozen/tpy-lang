@@ -226,6 +226,8 @@ void main() {
     ::tpyapp::main::warn_field_assign_any();
 }
 
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -164,6 +164,10 @@ void main() {
     ::tpyapp::part_frames::drain(__tmp_13);
 }
 
+// # Generator twins of the fresh reassignments: each write after a suspension
+// # lands in the frame's own storage and re-points at the object CPython binds.
+// from typing import Iterator
+//
 // from fixtures import A, Dog, P, hear, make_opt, show
 // from frame_fixtures import Calls, total
 void __tpy_init() {

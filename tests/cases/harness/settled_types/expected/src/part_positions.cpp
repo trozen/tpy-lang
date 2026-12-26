@@ -100,6 +100,7 @@ void main() {
 // # by design (equal select arms, a unary operand, an enum value, a container
 // # boxed into Any, a walrus value): each pinned.
 // from enum import IntEnum
+// from typing import Any
 void __tpy_init() {
 }
 

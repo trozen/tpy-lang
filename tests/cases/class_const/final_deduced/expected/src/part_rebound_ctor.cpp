@@ -32,7 +32,13 @@ void main() {
     std::cout << "assert message walrus:" << " " << ::tpy::print_float(ASSERTED) << "\n" << ::tpy::check_signals;
 }
 
+// # A constant initializer's head reads the module's binding where the
+// # constant runs, by source order: a rebinding after it does not refuse it.
+// from typing import Final
+//
 // int32 = 7  # tpyc: warning(/shadows the tpy type 'int32'/)
+//
+// from builtins import float as conv
 //
 // # A walrus in an `assert` message runs only when the assertion fails, so
 // # the constant after it reads the import.

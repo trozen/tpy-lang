@@ -1766,6 +1766,7 @@ void facts() {
 // # call into a body, a user dunder, a writing or iterator-advancing builtin, a
 // # walrus, a property or user getter).
 // import asyncio
+// from typing import Callable, Iterator, Self
 //
 // HELD = Rec()
 //

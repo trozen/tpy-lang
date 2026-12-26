@@ -22,6 +22,10 @@ void main() {
     std::cout << "after make_rc" << "\n" << ::tpy::check_signals;
 }
 
+// # Polymorphic destruction through Rc[@dynamic P]: ~Parrot must fire, not
+// # ~Pet -- heap_release dispatches through P's virtual destructor.
+// from typing import Protocol
+//
 // from tplib import Rc
 //
 // main()

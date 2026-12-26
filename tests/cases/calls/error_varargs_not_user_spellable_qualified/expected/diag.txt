@@ -1,1 +1,1 @@
-main.py:6: error: 'varargs' is a compiler-internal type and cannot be used in annotations
+main.py:6: error: 'varargs' not found in module 'tpy'

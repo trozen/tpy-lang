@@ -55,6 +55,7 @@ void main() {
 // # awaiting coroutine's sub-future OWNS the moved-in iterable (no borrow). Pairs
 // # with async_await_proto_param, which covers the lvalue (borrow) branch.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

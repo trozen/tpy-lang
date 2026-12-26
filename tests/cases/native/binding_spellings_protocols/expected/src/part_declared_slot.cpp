@@ -92,6 +92,8 @@ void main() {
     std::cout << "declared slot: generic" << " " << ::tpyapp::part_declared_slot::drained() << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator, Protocol
+//
 // from tpy.extern import native
 void __tpy_init() {
 }

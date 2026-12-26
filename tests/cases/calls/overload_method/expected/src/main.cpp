@@ -20,6 +20,9 @@ void main() {
     std::cout << v.count << "\n" << ::tpy::check_signals;
 }
 
+// # @overload on methods with isinstance dead branch elimination
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

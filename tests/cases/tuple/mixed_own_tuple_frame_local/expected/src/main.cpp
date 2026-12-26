@@ -86,6 +86,7 @@ void main() {
 // # frame field. A whole-tuple storage field would copy the borrowed element, so
 // # both bodies write through it and the caller reads the original.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

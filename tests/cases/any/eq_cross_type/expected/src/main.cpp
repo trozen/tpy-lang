@@ -129,6 +129,8 @@ void main() {
     std::cout << "hash-by-value" << " " << ::tpy::print_bool((i62 == big62)) << " " << ::tpy::print_bool((::tpy::__hash__(i62) == ::tpy::__hash__(big62))) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

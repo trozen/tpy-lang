@@ -29,6 +29,12 @@ void main() {
     std::cout << "forms conv" << " " << ::tpyapp::part_forms::conv(::tpyapp::part_forms::P(::tpyapp::part_forms::K, ::tpy::neg_check<int32_t>(::tpyapp::part_forms::K)), ::tpyapp::durs::Dur(::tpy::int_cast_check<int64_t>(::tpyapp::part_forms::K))) << " " << ::tpyapp::part_forms::conv(P(1, 1), ::tpyapp::durs::Dur(::tpy::int_cast_check<int64_t>(::tpyapp::part_forms::K))) << " " << ::tpyapp::part_forms::conv(::tpyapp::part_forms::P(::tpyapp::part_forms::K, ::tpy::neg_check<int32_t>(::tpyapp::part_forms::K)), ::tpyapp::durs::Dur(1)) << "\n" << ::tpy::check_signals;
 }
 
+// # Per-call defaults whose constructor takes its arguments in a
+// # `**kw: Unpack[TD]` region, or is named in a class body through a nested
+// # class's nested class, or takes builtin conversions of a `Final` and a
+// # negated one: each judged as written.
+// from typing import Final, TypedDict, Unpack
+//
 // from durs import Dur
 void __tpy_init() {
 }

@@ -142,6 +142,10 @@ void main() {
     ::tpyapp::main::dict_missing_raises();
 }
 
+// # Subscript-read on a generator-yielded Own[dict]/Own[list] loop var routes
+// # through __getitem__ (const-correct, index-normalizing, bounds/key-checked).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

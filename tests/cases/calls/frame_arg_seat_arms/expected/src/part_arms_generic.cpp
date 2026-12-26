@@ -199,6 +199,8 @@ void main() {
 // # in a plain function, a generator and across an await; a value `T` is the
 // # frame's own copy.
 // import asyncio
+//
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

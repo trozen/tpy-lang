@@ -262,6 +262,11 @@ void main() {
     std::cout << "chain" << " " << ::tpyapp::main::make_chain(3) << "\n" << ::tpy::check_signals;
 }
 
+// # MIR pins for inherited records: fields and methods declared on a base record,
+// # used through a subclass receiver -- summaries, writes, return origins and
+// # storage certificates keyed by the DECLARING owner; kept refusals beside them.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

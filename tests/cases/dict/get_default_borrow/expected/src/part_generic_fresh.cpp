@@ -146,6 +146,9 @@ void main() {
     std::cout << "fresh_self Holder" << " " << ::tpy::print_optional_val(::tpy::__getitem__(wh, 0).val) << " " << "|" << " " << ::tpy::print_optional_val(::tpy::__getitem__(wh, 1).val) << " " << "|" << " " << ::tpy::print_optional_val(::tpy::__getitem__(wh, 2).val) << "\n" << ::tpy::check_signals;
 }
 
+// # A fresh value written to a generic `V | None` local, at int32 / bool and a
+// # class P; d.get and field results are a warned copy at P, so they only read.
+// from typing import Callable
 void __tpy_init() {
 }
 

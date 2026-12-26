@@ -43,6 +43,13 @@ void main() {
     std::cout << "ro walrus" << " " << ::tpy::print_bool(::tpyapp::part_readonly::ro_walrus<C>(::tpy::as_mut_lvalue(C(1)), true)) << " " << ::tpy::print_bool(::tpyapp::part_readonly::ro_walrus<C>(::tpy::as_mut_lvalue(C(1)), false)) << " " << ::tpy::print_bool(::tpyapp::part_readonly::ro_walrus<int32_t>(1, true)) << " " << ::tpy::print_bool(::tpyapp::part_readonly::ro_walrus<int32_t>(1, false)) << "\n" << ::tpy::check_signals;
 }
 
+// # `readonly[C]` and `T = None` shapes that read only: a class spelled at a
+// # concrete `readonly[C]` site holds the owned form (a copy, as its twin), a borrowed
+// # `readonly[C]` only read, an Rc clone at `readonly[C]` (a `Ptr[T]` field),
+// # a callable never called at `T = None`, and an empty container at
+// # `readonly[C]`. The copies here are the twin's, so the sections only read.
+// from typing import Callable, Iterator
+//
 // from tplib.rc import Rc
 void __tpy_init() {
 }

@@ -185,6 +185,10 @@ void main() {
     }
 }
 
+// # A method declared to write its receiver (`@readonly(False)`, a `@dynamic` override)
+// # counts as writing it whatever its body does; a readonly borrow of it writes nothing.
+// from typing import Iterator, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

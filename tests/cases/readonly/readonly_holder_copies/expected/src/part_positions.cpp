@@ -75,6 +75,11 @@ void main() {
     std::cout << "box return" << " " << r.v << "\n" << ::tpy::check_signals;
 }
 
+// # Positions: a method, a constructor, a comprehension, field paths -- a
+// # readonly field of a mutable owner and a field of a readonly holder -- and a
+// # return into `Any`.
+// from typing import Any, cast
+//
 // from fixtures import A, mk, take
 void __tpy_init() {
     static bool initialized = false;

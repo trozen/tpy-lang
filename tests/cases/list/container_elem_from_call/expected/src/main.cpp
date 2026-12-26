@@ -193,6 +193,11 @@ void main() {
     std::cout << "module" << " " << ::tpy::__len__((*TOP)) << " " << ::tpy::__len__(::tpy::__getitem__((*TOP), 0)) << "\n" << ::tpy::check_signals;
 }
 
+// # A CONTAINER-typed element that comes from a CALL, at a comprehension element
+// # slot and a container-literal element slot: the callee's OWNED result is
+// # stored (and moved, at a literal), never copied.
+// from typing import Iterator
+//
 // # module level: the same element at a global's initializer.
 // TOP = [make_rows(1), make_rows(2)]  # tpyc: ok
 //

@@ -4,6 +4,8 @@
 namespace tpyapp::fixtures {
 
 
+// # Payload types the sections instantiate their open `T` at.
+// from typing import Protocol
 void __tpy_init() {
 }
 

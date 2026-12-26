@@ -106,6 +106,7 @@ void main() {
 // # is initialized from the argument as its storage -- a list repeat in a
 // # generator head, an `or` / `and` of fresh lists awaited.
 // import asyncio
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -4,6 +4,9 @@
 namespace tpyapp::fixtures {
 
 
+// # Shared types: a box whose field a body mutates while the caller passed that
+// # field, a ValueType holding a str, the protocols it conforms to, a class.
+// from typing import Protocol
 void __tpy_init() {
 }
 

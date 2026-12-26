@@ -126,6 +126,8 @@ int32_t _wait(int32_t fd, int32_t want_write, double deadline) {
 // Internal: not for user import.
 // """
 //
+// from typing import Final
+//
 // from _bindings import posix_signal
 // import time
 void __tpy_init() {

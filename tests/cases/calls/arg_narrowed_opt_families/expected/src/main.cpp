@@ -120,6 +120,14 @@ void main() {
     ::tpyapp::main::generic_method();
 }
 
+// # A None-narrowed `Optional[list[int32]]` NAME passed at its pointee
+// # `list[int32]` slot -- the wide-ptr-opt deref. One section per CALLEE family,
+// # since the row that admits it used to sit only in the free-function table.
+// # Every callee appends through the parameter and the caller prints the source
+// # list afterwards, so a silent copy loses the appended element.
+// # The protocol-method family is covered by protocols/proto_param_forms.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -628,6 +628,7 @@ Closed::Closed(std::optional<Pt> pt, int32_t k, int32_t a, std::string_view t, :
 // # A field write takes every source its slot's value form admits, at every
 // # position (warned copies live in records/field_admission_warned).
 // import asyncio
+// from typing import Any, Callable, Iterator, Optional
 //
 // g_limit: int32 = 5
 //

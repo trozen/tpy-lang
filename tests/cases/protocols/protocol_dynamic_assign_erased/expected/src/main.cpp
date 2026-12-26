@@ -34,6 +34,8 @@ void main() {
     ::tpyapp::main::greet((*p2));
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -123,6 +123,12 @@ void main() {
     ::tpyapp::main::alias_same_statement();
 }
 
+// # A consuming call on an `Own` parameter read again (same statement, or later through an
+// # alias) copies the receiver, warned, as a local owner does; its last use still moves. A
+// # local whose alias is read later in the same statement copies the same way, on every call
+// # path (plain, @dispatch, generic).
+// from typing import Protocol, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

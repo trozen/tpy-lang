@@ -350,6 +350,9 @@ void main() {
     std::cout << "roots gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::part_head_roots::gen_roots(5))) << "\n" << ::tpy::check_signals;
 }
 
+// # What a head keeps is the fresh root: never a copy of a borrow out of it, nor
+// # a receiver a consuming method takes; names bound past the statement live on.
+// from typing import Iterator, Self
 void __tpy_init() {
 }
 

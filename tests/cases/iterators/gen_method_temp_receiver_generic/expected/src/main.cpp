@@ -22,6 +22,11 @@ void main() {
     }
 }
 
+// # Regression: a generator method on a temporary receiver of a GENERIC record.
+// # The lifted temp must be declared with the instantiated type (Holder<BigInt>),
+// # not the bare template name.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

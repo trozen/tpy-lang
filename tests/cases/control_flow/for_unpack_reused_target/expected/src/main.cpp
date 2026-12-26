@@ -172,6 +172,7 @@ void main() {
 // # `i` holds the last element after the loop, as in CPython. Each section reads
 // # the reused name after the loop, which is where a fresh shadow would show.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

@@ -11,6 +11,7 @@ __gen_count count(::tpy::BigInt start, ::tpy::BigInt step) {
     return __gen_count(start, step);
 }
 
+// from typing import Iterator, Iterable, Optional, overload
 void __tpy_init() {
 }
 

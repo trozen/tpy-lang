@@ -48,6 +48,7 @@ void main() {
 // # to. The bound local is hoisted into the resumable frame, so its deferred
 // # element type must resolve before the frame field is rendered.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

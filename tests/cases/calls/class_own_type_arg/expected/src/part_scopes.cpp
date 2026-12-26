@@ -16,6 +16,8 @@ void main() {
     std::cout << "lambda-class" << " " << k.f().n << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // from fixtures import P
 void __tpy_init() {
 }

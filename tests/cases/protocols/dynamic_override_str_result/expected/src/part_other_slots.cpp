@@ -188,6 +188,10 @@ void main() {
     ::tpyapp::part_other_slots::test_generic_slot();
 }
 
+// # Slots that return something other than `str`: `StrView`, `String`,
+// # `Own[str]`, `BytesView`, `bytearray` and a generic `T`.
+// from typing import Protocol
+//
 // from fixtures import churn
 void __tpy_init() {
 }

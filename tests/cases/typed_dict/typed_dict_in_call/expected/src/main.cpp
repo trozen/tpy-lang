@@ -42,6 +42,11 @@ void main() {
     std::cout << "total:" << " " << calls << "\n" << ::tpy::check_signals;
 }
 
+// # A total=True field is always present, so `"a" in td` folds to True -- but the
+// # TypedDict operand still has to be evaluated. Folding `"a" in make()` away
+// # would drop the call; a name operand folds the same and still evaluates.
+// from typing import TypedDict
+//
 // calls = 0
 //
 // main()

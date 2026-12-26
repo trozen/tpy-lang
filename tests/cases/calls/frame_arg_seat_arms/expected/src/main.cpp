@@ -80,6 +80,12 @@ void main() {
     ::tpyapp::part_frame_order::main();
 }
 
+// # A coroutine or generator call's argument reaches the one frame-argument
+// # row whatever its arm -- a scalar, an open `T`, a borrow tuple, a field
+// # read of a temporary -- and the temporaries it borrows live for the
+// # statement that consumes the call.
+// from typing import Iterator, Protocol
+//
 // import part_arms_tuples
 // import part_arms_receivers
 // import part_arms_generic

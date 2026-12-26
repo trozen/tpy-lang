@@ -730,9 +730,9 @@ def test_slot_result_mismatch_is_rejected(name: str) -> None:
     assert err.value.loc.line == len(lines) - 1
 
 
-def test_slot_result_with_import_cycle_protocol(tmp_path: Path) -> None:
-    # The protocol is a cycle peer, a skeleton while the filler's module
-    # registers.
+def test_import_cycle_protocol_base_is_refused(tmp_path: Path) -> None:
+    # Before the slots are compared: the class holds the protocol's C++
+    # class, which a cycle peer cannot define first.
     (tmp_path / "named.py").write_text("""\
 from typing import Protocol
 from tpy import dynamic
@@ -752,9 +752,8 @@ class Row(named.Named):
     def name(self) -> StrView:
         return self._name
 """)
-    with pytest.raises(SemanticError,
-                       match=r"'Row\.name' returns 'StrView', but "
-                             r"'Named\.name' returns 'str'"):
+    with pytest.raises(CompileError,
+                       match=r"'Row' in 'rows' concretely inherits from 'Named'"):
         _compile("import named\nimport rows\n", extra_lib_dirs=[tmp_path])
 
 

@@ -64,6 +64,10 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::negated(::tpy::make_any(::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
 }
 
+// # `isinstance` narrowing of an `Any` value in its three condition forms: a
+// # chain, a tuple of types, and a NEGATED test.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

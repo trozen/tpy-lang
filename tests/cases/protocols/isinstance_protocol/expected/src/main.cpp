@@ -26,6 +26,10 @@ void main() {
     std::cout << "f64_only:" << " " << ::tpyapp::main::f64_only(auto(2.5)) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance() on static protocols -- compile-time check via if constexpr;
+// # a scalar check type no argument can be folds to False
+// from typing import Iterable, Protocol, Sized
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

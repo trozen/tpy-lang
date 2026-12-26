@@ -35,6 +35,8 @@ void main() {
     std::cout << ::tpy::ListPrinter(::tpy::__getitem__(d, "a")) << " " << ::tpy::ListPrinter(::tpy::__getitem__(d, "b")) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

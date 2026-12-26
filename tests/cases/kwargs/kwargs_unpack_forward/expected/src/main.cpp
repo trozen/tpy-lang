@@ -26,6 +26,9 @@ void main() {
     ::tpyapp::main::wrapper(::tpy::as_mut_lvalue(Options("example.com", 443)));
 }
 
+// # **kwargs forwarding: wrapper(**kw) -> inner(**kw)
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

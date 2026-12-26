@@ -18,6 +18,8 @@ void main() {
     std::cout << ::tpy::__len__(cfg) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -470,6 +470,7 @@ void main() {
 // # subscript, a conversion or a call that keeps nothing of it: each pass's
 // # argument dies with its statement, so the loop shares no seat.
 // import asyncio
+// from typing import Iterator, Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

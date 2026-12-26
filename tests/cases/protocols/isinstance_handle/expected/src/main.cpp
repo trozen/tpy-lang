@@ -373,6 +373,13 @@ void main() {
     ::tpyapp::main::ptr_object(&pt);
 }
 
+// # isinstance() tests the value a variable holds: on a Box / Rc / Arc / Weak /
+// # user __deref__ handle that is the handle, as in CPython, and a check only
+// # the held object can pass warns, suggesting the walrus spelling. The object
+// # is tested by name (`p = rc.get()`, `p = deref(rc)`, `match b.get()`,
+// # `match deref(b)`).
+// from typing import Protocol
+//
 // from tplib.box import Box
 // from tplib.rc import Rc, Weak
 // from tplib.arc import Arc

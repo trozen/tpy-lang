@@ -33,6 +33,10 @@ void main() {
     std::cout << total << "\n" << ::tpy::check_signals;
 }
 
+// # A nested tuple whose inner member is Own moves out per-iteration (value-stored,
+// # not a borrow slot), so the nested-borrow restriction does not apply.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

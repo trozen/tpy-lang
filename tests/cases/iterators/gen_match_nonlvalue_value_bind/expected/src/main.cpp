@@ -27,6 +27,12 @@ void main() {
     }
 }
 
+// # H1 guard: binding a VALUE field (owned `str`) from a NON-lvalue match
+// # subject (a constructed temporary) is safe across a suspension -- the value
+// # is copied into the frame field, not aliased -- so it compiles and runs
+// # (unlike the rejected pointer-repr case).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

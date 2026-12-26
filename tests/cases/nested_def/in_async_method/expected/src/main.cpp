@@ -81,6 +81,7 @@ int32_t __gen_Counter_steps::next_offset() {
 // # The defs capture locals AND self: the async one mutates self.n from the
 // # closure (visible on the caller's object), the generator one reads self.n.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

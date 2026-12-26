@@ -1,0 +1,18 @@
+listed::__tpy_init: uncovered (module initialization)
+main::__tpy_init: uncovered (module initialization)
+main::bump@19:0: covered (storage: no_proof_required), summary: known
+main::grow@24:0: covered (storage: no_proof_required), summary: known
+main::main@28:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+part_listed::__tpy_init: uncovered (module initialization)
+part_listed::main@11:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+pkg::__tpy_init: uncovered (module initialization)
+pkg.leaf::__tpy_init: uncovered (module initialization)
+pkg.leaf::twice@13:0: covered (storage: no_proof_required), summary: known
+pkg.leaf::Thing.__init__@9:4: covered (storage: no_proof_required), summary: known
+pkg.twin::__tpy_init: uncovered (module initialization)
+pkg.user::__tpy_init: uncovered (module initialization)
+pkg.user::grow@9:0: covered (storage: no_proof_required), summary: known
+pkg.user::main@13:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+relay::__tpy_init: uncovered (module initialization)
+store::__tpy_init: uncovered (module initialization)
+store::Box.__init__@10:4: covered (storage: no_proof_required), summary: known

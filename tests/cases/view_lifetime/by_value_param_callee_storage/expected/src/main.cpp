@@ -294,6 +294,7 @@ void main() {
 // # function's storage: a view of it cannot leave the function, so each
 // # position returns the owned `str` instead. The parts pin what stays a view.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import V, Sq, P
 // import part_inverse

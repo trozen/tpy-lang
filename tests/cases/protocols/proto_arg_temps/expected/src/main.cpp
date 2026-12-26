@@ -172,6 +172,12 @@ void main() {
     ::tpyapp::main::via_elem(::tpy::as_mut_lvalue(ElemReader()), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Elem>({{"k", Elem()}})));
 }
 
+// # A protocol method argument that needs a hoisted temporary compiles like its
+// # record-method twin, for every protocol receiver form (one section each).
+// # The Own[...] sections pass a LIVE source, so TPy copies it (the warned
+// # implicit copy, as at a record receiver): neither side mutates across them.
+// from typing import Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

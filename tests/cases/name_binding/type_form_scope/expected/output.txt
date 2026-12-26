@@ -1,0 +1,12 @@
+nested name, method body: 5
+nested name, lambda and nested def: 7
+nested class through its class: 6 NONE
+class beside it: (1, 2) 7 4
+class nested deeper: 2
+bare name in a signature: 2
+class or alias: 2
+both arms aliases: 7
+imported alias or None: 3
+own class Literal: 2
+own enum over a builtin: WRITE True
+loop variable below a body: 7

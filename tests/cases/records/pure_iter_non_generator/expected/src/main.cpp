@@ -188,6 +188,10 @@ void main() {
 }
 
 
+// # A `@pure` / `@auto_readonly` `__iter__` returning `iter(...)`: its Iterator result is not
+// # readonly, so the class iterates as its generator twin does.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -15,6 +15,12 @@ void main() {
     std::cout << b.__deref__().value() << "\n" << ::tpy::check_signals;
 }
 
+// # Regression guard: a generic @dynamic protocol whose method returns
+// # `Own[Proto[T]]` requires `template<typename T> struct Proto;` to be
+// # forward-declared before the concept lowers the unique_ptr<Proto<T>>
+// # constraint. Exercises the type_params branch of the forward-decl emit.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

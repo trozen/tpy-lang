@@ -892,6 +892,9 @@ void main() {
 // # function never binds, so each matches CPython. The module's names stay
 // # untouched by the functions' locals.
 // import asyncio
+// import builtins
+//
+// from typing import Callable, Final, Iterator
 //
 // import user_range
 //

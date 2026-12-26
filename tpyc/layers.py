@@ -22,7 +22,7 @@ TOP = {
     "macro_api": "sema",
     "import_order": "driver",
     "value_category": "sema", "prescan": "sema", "liveness": "sema",
-    "run_bindings": "ast", "placement": "sema",
+    "run_bindings": "ast", "outer_names": "ast", "placement": "sema",
     "storage_trace": "sema", "macro_loader": "sema",
     "macro_state": "shared",
     "frontend_plugin": "frontend",

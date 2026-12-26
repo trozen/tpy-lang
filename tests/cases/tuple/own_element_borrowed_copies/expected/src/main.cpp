@@ -853,6 +853,7 @@ void main() {
 // # A borrowed source at a tuple element's Own[T] slot copies and warns as the
 // # same value alone does; sections mutate after the boundary to show the copy.
 // import asyncio
+// from typing import Iterator, Self
 //
 // main()
 void __tpy_init() {

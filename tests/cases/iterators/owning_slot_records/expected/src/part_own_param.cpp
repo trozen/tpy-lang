@@ -198,6 +198,7 @@ void main() {
 // # consumed"): `copy(p)` as at an `Own` slot, in a `for` and a comprehension
 // # alike, and a generator yielding each element owned. Copies are intended.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

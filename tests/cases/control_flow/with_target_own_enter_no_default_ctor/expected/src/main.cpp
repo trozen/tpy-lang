@@ -102,6 +102,14 @@ void main() {
     }
 }
 
+// # An `Own[T]` frame local is the object T, constructed at the BINDING rather than
+// # at frame creation, so its slot must run the real constructor there. A bare field
+// # would default-construct with the frame and then assign -- which is not that
+// # constructor, and is deleted outright once T holds a non-default-constructible
+// # member. `Box` is one, so this shape failed to build while the same value bound
+// # by an ordinary `a = make()` compiled fine: the two spellings disagreed.
+// from typing import Iterator
+//
 // from tplib import Box
 //
 // main()

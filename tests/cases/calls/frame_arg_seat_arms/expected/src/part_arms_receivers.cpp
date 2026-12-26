@@ -108,6 +108,7 @@ void main() {
 // # inside a generator's argument lives for the statement that consumes the
 // # generator -- in a plain function, a generator and a coroutine.
 // import asyncio
+// from typing import Iterator, Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

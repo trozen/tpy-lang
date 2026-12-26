@@ -12,6 +12,11 @@ void main() {
     std::cout << r.pick<int32_t, IntBox>(::tpy::as_mut_lvalue(IntBox(42))) << "\n" << ::tpy::check_signals;
 }
 
+// # The sibling-referencing bound ([R, T: Container[R]]) on a generic METHOD --
+// # exercises the methods.py bound-validation caller, not just the free-function
+// # one, so the fix covers both sites.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

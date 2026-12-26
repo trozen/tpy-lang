@@ -21,6 +21,9 @@ void test_branch(bool flag) {
     }
 }
 
+// # Test that consuming in one branch does not affect the other branch.
+// from typing import Self
+//
 // test_branch(True)
 // test_branch(False)
 void __tpy_init() {

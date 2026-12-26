@@ -12,6 +12,7 @@ from typing import Callable, Iterable, Iterator, Mapping, NamedTuple, NoReturn, 
 
 from .settled import Kind, peel_source, record_natural, record_value
 from ..identity_map import IdentityMap, IdentitySet
+from ..parse.imports import outer_name_miss
 from ..compilation_context import get_current_compiler, rendering, require_current_compiler
 
 import math
@@ -69,7 +70,7 @@ from ..coercions import (CoercionContext, VALUE_TO_PTR, callable_fits,
                          owning_param)
 from ..cpp_names import qualified_cpp_name
 from ..facts import FactError
-from ..symbol_binding import SymbolKind, lookup_imported
+from ..symbol_binding import MACRO_KINDS, SymbolKind, lookup_imported
 from . import own_copy
 from .arg_binding import (
     ArgBinding, BindReject, CallSource, Candidate, bind, candidate_of,
@@ -181,7 +182,7 @@ from ..type_def_registry import (
     is_big_int_type, float_traits_of,
     int_traits_of,
     enum_info_of, protocol_info_of,
-    TypeDef, find_factory_in_module,
+    TypeDef,
 )
 
 
@@ -1994,6 +1995,15 @@ class CallAnalyzer:
                 expr.func_name, None, ", not a value"), expr)
         self.ctx.record_builtin_callee(expr, self.ctx.builtin_target(callee))
 
+        # A variable is subscripted, a macro refused by its name below; any
+        # other callee takes type arguments.
+        if (expr.type_args_parse_error and expr.call_type is None
+                and callee is not None and callee.kind != BindingKind.VARIABLE
+                and not (callee.kind == BindingKind.IMPORTED_NAME
+                         and lookup_imported(self.ctx.module_attributes,
+                                             expr.func_name, *MACRO_KINDS))):
+            raise self.ctx.error(expr.type_args_parse_error, expr)
+
         # A type alias is not callable (CPython: `TypeAliasType` objects are
         # not), except the `tpy` package's own `type float64 = float`
         # (BUGS.md#tpy-float64-alias-callable).
@@ -2013,82 +2023,59 @@ class CallAnalyzer:
                     expr
                 )
 
+        # A name that turns out to be a variable is subscripted.
+        if (expr.subscript_callee is not None and callee is not None
+                and callee.kind == BindingKind.VARIABLE):
+            return self._rewrite_subscript_callee(expr)
+
         # Generic type instantiation (e.g., Container[T, N](), Array[int32, 8]())
-        # The parser speculatively sets call_type for any imported name, so
-        # verify it's actually a type before using it
         if expr.call_type is not None:
-            # Check if this is actually a function -- the parser speculatively
-            # sets call_type for any imported name, so we need to verify
-            is_known_function = self.ctx.registry.get_function(expr.func_name) is not None
-            if not is_known_function and self.ctx.func.current_ns:
-                binding = callee
-                if binding and binding.kind == BindingKind.FUNCTION:
-                    is_known_function = True
-                elif binding and binding.kind == BindingKind.IMPORTED_NAME and binding.import_source:
-                    mod_info = self.ctx.registry.get_module(binding.import_source[0])
-                    if mod_info and binding.import_source[1] in mod_info.functions:
-                        is_known_function = True
-            if is_known_function:
-                # Clear speculative call_type; fall through to function
-                # handling below where type_args will be used instead
-                expr.call_type = None
-            if not is_known_function:
-                # Check if it's a user-defined record - use _analyze_record_constructor for bound validation
-                record = self._record_for_local_name(expr.func_name, callee)
-                if record:
-                    return self._analyze_record_constructor(expr, record)
-                # Subscript callee fallback: Handlers[0](args) was parsed as
-                # Handlers[0]() generic type instantiation because the parser
-                # treats unknown uppercase names as forward-ref types. If the
-                # name isn't a known type/function and we have a subscript
-                # callee, rewrite as expression callee.
-                if expr.subscript_callee is not None:
-                    if (not self.ctx.registry.is_known_type(expr.func_name)
-                            and self.ctx.bound_alias(expr.func_name) is None):
-                        return self._rewrite_subscript_callee(expr)
-                # A builtin type instantiation: only the type arguments' range
-                # and bounds are checked here, not the annotation position
-                # rules (BUGS.md#builtin-ctor-type-args-skip-position-rules).
-                expr.call_type = self.type_ops.check_spelled_type(
-                    expr.call_type, expr.loc)
-                written = source_view(expr)
-                # Derive per-arg hints from __init__ param types when possible.
-                # e.g. dict[str, str|int32]([("a","b"), ("c",1)]) -> hint list[tuple[str, str|int32]]
-                arg_hints = self._derive_ctor_arg_hints(expr, written)
-                with self.receive_scope(expr):
-                    typed = written.mapped(
-                        lambda at, arg: self.expr.analyze_expr_with_hint(
-                            arg, arg_hints[at]))
-                picked = (self._validate_generic_constructor(expr, written, typed)
-                          if written.addresses or written.double_star is not None
-                          else None)
-                if picked is not None:
-                    # `_validate_generic_constructor` matched the owning
-                    # element slots only structurally: the full check
-                    # registers what each takes.
-                    self._check_ctor_arg_compatibility(
-                        expr, picked, written, typed,
-                        extract_type_params(expr.call_type),
-                        owning_slots_only=True)
-                if isinstance(expr.call_type, PtrType) and expr.args:
-                    self._validate_ptr_constructor(expr)
-                    # The ranked constructor renders it (the &{0} template).
-                    if (expr.resolved_function_info is None
-                            and picked is not None
-                            and (picked.cpp_template or picked.native_function)):
-                        expr.resolved_function_info = picked
-                    self._validate_lvalue_params(expr)
-                # Builtin type constructors -- not readonly (constructor calls
-                # are not allowed in readonly contexts; see READONLY_DESIGN.md)
-                if expr.resolved_function_info is None:
-                    expr.resolved_function_info = FunctionInfo(
-                        name="__init__",
-                        params=[],
-                        return_type=expr.call_type,
-                        declared_readonly=False,
-                    )
-                return expr.call_type
-            # Otherwise fall through to function handling (type_args will be used)
+            # Check if it's a user-defined record - use _analyze_record_constructor for bound validation
+            record = self._record_for_local_name(expr.func_name, callee)
+            if record:
+                return self._analyze_record_constructor(expr, record)
+            # A builtin type instantiation: only the type arguments' range
+            # and bounds are checked here, not the annotation position
+            # rules (BUGS.md#builtin-ctor-type-args-skip-position-rules).
+            expr.call_type = self.type_ops.check_spelled_type(
+                expr.call_type, expr.loc)
+            written = source_view(expr)
+            # Derive per-arg hints from __init__ param types when possible.
+            # e.g. dict[str, str|int32]([("a","b"), ("c",1)]) -> hint list[tuple[str, str|int32]]
+            arg_hints = self._derive_ctor_arg_hints(expr, written)
+            with self.receive_scope(expr):
+                typed = written.mapped(
+                    lambda at, arg: self.expr.analyze_expr_with_hint(
+                        arg, arg_hints[at]))
+            picked = (self._validate_generic_constructor(expr, written, typed)
+                      if written.addresses or written.double_star is not None
+                      else None)
+            if picked is not None:
+                # `_validate_generic_constructor` matched the owning
+                # element slots only structurally: the full check
+                # registers what each takes.
+                self._check_ctor_arg_compatibility(
+                    expr, picked, written, typed,
+                    extract_type_params(expr.call_type),
+                    owning_slots_only=True)
+            if isinstance(expr.call_type, PtrType) and expr.args:
+                self._validate_ptr_constructor(expr)
+                # The ranked constructor renders it (the &{0} template).
+                if (expr.resolved_function_info is None
+                        and picked is not None
+                        and (picked.cpp_template or picked.native_function)):
+                    expr.resolved_function_info = picked
+                self._validate_lvalue_params(expr)
+            # Builtin type constructors -- not readonly (constructor calls
+            # are not allowed in readonly contexts; see READONLY_DESIGN.md)
+            if expr.resolved_function_info is None:
+                expr.resolved_function_info = FunctionInfo(
+                    name="__init__",
+                    params=[],
+                    return_type=expr.call_type,
+                    declared_readonly=False,
+                )
+            return expr.call_type
 
         # The factory of an imported generic type, whose construction falls
         # through to the generic handling below.
@@ -2098,8 +2085,6 @@ class CallAnalyzer:
         binding = callee
         if binding:
             if binding.kind == BindingKind.VARIABLE:
-                if expr.subscript_callee is not None:
-                    return self._rewrite_subscript_callee(expr)
                 var_type = self.ctx.func.narrowed_types.get(expr.func_name, binding.type)
                 # Strip Own[T] -- Own is a storage property, not a type distinction
                 if isinstance(var_type, OwnType):
@@ -2149,12 +2134,10 @@ class CallAnalyzer:
                     # falls through when the module registry misses (error path)
                 if qname == "builtins.isinstance":
                     return self._analyze_isinstance(expr)
-                if qname == "builtins.super":
+                if self.ctx.calls_builtin(expr, "super"):
                     # Lazy: methods.py imports calls at module load; cycle breaks here.
                     from .methods import MethodAnalyzer
                     return MethodAnalyzer._analyze_super_call_static(self.ctx, expr)
-                if qname == "builtins.print":
-                    return self._analyze_print_call(expr)
                 # Check for user module function (registered via _register_user_module_import)
                 if func_infos := self.ctx.registry.get_function(expr.func_name):
                     # from-imported asyncio.run / create_task keep the
@@ -2187,6 +2170,9 @@ class CallAnalyzer:
                                 and not overloads[0].is_builtin_function)):
                         return self._analyze_user_function_call(expr, overloads)
                     return self._analyze_builtin_function_overloads(expr, overloads)
+                # Without a library nothing declares it, and it still prints.
+                if qname == "builtins.print":
+                    return self._analyze_print_call(expr)
                 # Check for type constructor (e.g., int32 from tpy, int from builtins)
                 qname = f"{module_name}.{func_name}"
                 if record_info := self.ctx.registry.get_builtin_record(qname):
@@ -2202,22 +2188,6 @@ class CallAnalyzer:
                 return self._analyze_enum_from_value(expr, binding.enum_type)
             elif binding.kind == BindingKind.BUILTIN:
                 raise SemanticError(f"'{expr.func_name}' is not callable", expr.loc)
-
-        # Check if it's a tpy type that requires explicit import
-        # Only check if we didn't find it in namespace (i.e., not imported)
-        # Python builtins (int, str, list) are in builtins_ns and would be found above
-        if imported_generic_td is None:
-            # What `from tpy import <name>` would bind: a class or a
-            # generic type (Array, Span).
-            record_info = self.ctx.registry.get_builtin_record(
-                f"tpy.{expr.func_name}")
-            if ((record_info is not None and not record_info.type_params
-                 and record_info.get_method_overloads("__init__"))
-                    or find_factory_in_module(expr.func_name, "tpy")):
-                raise self.ctx.error(
-                    f"'{expr.func_name}' requires: from tpy import {expr.func_name}",
-                    expr
-                )
 
         # Fallback: Check if it's a record constructor. Route through the
         # full ctor analysis -- this catch-all used to just analyze args and
@@ -2405,7 +2375,8 @@ class CallAnalyzer:
             return self._rewrite_subscript_callee(expr)
         if expr.func_name == "tuple":
             raise self.ctx.error(_tuple_call_message(expr), expr)
-        raise self.ctx.error(f"Unknown function or type: '{expr.func_name}'", expr)
+        raise self.ctx.error(outer_name_miss(expr.func_name)
+                             or f"Unknown function or type: '{expr.func_name}'", expr)
 
     def _analyze_special_builtin(
         self, expr: TpyCall, overloads: list[FunctionInfo],
@@ -5340,12 +5311,10 @@ class CallAnalyzer:
     def _validate_explicit_type_args(self, expr: TpyCall, max_type_params: int) -> None:
         """Validate explicit type arguments for a generic call.
 
-        Checks parse errors, count bounds, protocol misuse, unknown types,
+        Checks count bounds, protocol misuse, unknown types,
         and well-formedness. Used by both user-function and builtin-function
         generic call paths.
         """
-        if expr.type_args_parse_error:
-            raise self.ctx.error(expr.type_args_parse_error, expr)
         if len(expr.type_args) > max_type_params:
             raise self.ctx.error(
                 f"Function '{expr.func_name}' expects {max_type_params} type argument(s), "
@@ -7420,8 +7389,6 @@ class CallAnalyzer:
         """`src`: the arguments as written."""
 
         # Validate explicit type args before generic inference
-        if expr.type_args_parse_error:
-            raise self.ctx.error(expr.type_args_parse_error, expr)
         explicit: tuple[TpyType, ...] | None = None
         generic = [o for o in overloads if _has_type_param_ref_in_params(o)]
         if expr.type_args and generic:
@@ -7922,7 +7889,7 @@ class CallAnalyzer:
                 return self._commit_generic_call(expr, cand)
 
         # Reject type args on non-generic functions
-        if expr.type_args or expr.type_args_parse_error:
+        if expr.type_args:
             raise self.ctx.error(
                 f"Function '{expr.func_name}' is not generic and does not accept type arguments",
                 expr,
@@ -8197,10 +8164,6 @@ class CallAnalyzer:
         """The one signature of generic `func` that call `expr` binds,
         bound and instantiated at the type arguments written or inferred
         from its arguments and its slot (`_infer_arg_types`)."""
-        # Check for invalid type arguments (e.g., first[123](x) or first[var](x))
-        if expr.type_args_parse_error:
-            raise self.ctx.error(expr.type_args_parse_error, expr)
-
         # The omitted defaults wait for the type arguments; inference reads
         # the written arguments each parameter binds.
         written = source_view(expr)
@@ -8358,29 +8321,16 @@ class CallAnalyzer:
         record = (self.ctx.registry.get_record_for_type(alias_type)
                   if isinstance(alias_type, NominalType) and not alias_type.type_args
                   else None)
-        module = None
-        if record is not None:
+        if record is not None and "." not in record.name:
             raw = record.defining_module or getattr(record, "module", None)
-            module = public_module_name(raw) if raw else None
-            if module == "__main__":
-                module = None
-        if record is not None and module and "." not in record.name:
-            modules = require_current_compiler().modules
-            builtins_mod = modules.get("builtins")
-            if (record.builtin_type_key and builtins_mod is not None
-                    and builtins_mod.ast is not None
-                    and record.name in (builtins_mod.ast.module_all or ())):
-                # A Python builtin class (`float`, `int`) is imported from
-                # `builtins` (the stub's `__all__`); the `tpy` package exports
-                # the fixed-width ones.
-                module = "builtins"
-            exporter = modules.get(module)
-            if module == "builtins" or (exporter is not None
-                                        and record.name in exporter.module_attributes):
-                return (f"Use {record.name} directly, or import it under that name: "
-                        f"from {module} import {record.name} as {spelled}")
-            return (f"Use {record.name} directly, or let the type be inferred "
-                    f"from an annotation")
+            # The module a stub declares its class for, or else the one that
+            # holds it.
+            for module in (record.qualified_name().rpartition(".")[0],
+                           public_module_name(raw) if raw else ""):
+                if (module not in ("", "__main__")
+                        and require_current_compiler().holds_name(module, record.name)):
+                    return (f"Use {record.name} directly, or import it under that name: "
+                            f"from {module} import {record.name} as {spelled}")
         return f"Use {shown} directly, or let the type be inferred from an annotation"
 
     def _ctor_group_candidate(
@@ -8489,6 +8439,13 @@ class CallAnalyzer:
                     expr.call_type.is_dynamic_protocol,
                 )
 
+        # The type arguments written: a full instantiation (`Stack[int32]()`,
+        # `call_type`) or one with `_` wildcards left to inference
+        # (`type_args`).
+        explicit = (expr.call_type.type_args
+                    if isinstance(expr.call_type, NominalType)
+                    and expr.call_type.is_record else ())
+
         # Only cpp_template / @native ctors need the template path (cast/numeric/
         # view lowering); a struct-like @builtin_type ctor takes the normal
         # record path below, which has the full arg-coercion surface.
@@ -8505,15 +8462,6 @@ class CallAnalyzer:
         written = source_view(expr)
         ctors = self.ctor_signatures(record)
 
-        # The type arguments written: a full instantiation (`Stack[int32]()`,
-        # `call_type`) or one with `_` wildcards left to inference
-        # (`type_args`).
-        explicit = (expr.call_type.type_args
-                    if isinstance(expr.call_type, NominalType)
-                    and expr.call_type.is_record else ())
-        if expr.type_args_parse_error and not explicit:
-            # A subscript that spells no type (`E[choose()](7)`).
-            raise self.ctx.error(expr.type_args_parse_error, expr)
         spelled = explicit or expr.type_args or ()
         if spelled and len(spelled) != len(record.type_params):
             raise self.ctx.error(

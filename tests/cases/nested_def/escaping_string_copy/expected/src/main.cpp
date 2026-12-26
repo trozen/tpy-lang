@@ -27,6 +27,9 @@ void main() {
     greeter();
 }
 
+// # Test escaping closure copying String local used after closure: warns about copy
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -81,6 +81,9 @@ void main() {
     ::tpyapp::part_alias::main();
 }
 
+// # A truth test folds a call as a numeric constant only when its callee
+// # resolves to a numeric class's constructor: a user `int64` is called.
+// from typing import Iterator
 // import part_alias
 //
 // # Module-level position.

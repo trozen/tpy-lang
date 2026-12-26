@@ -628,6 +628,7 @@ void main() {
 // # Frame bindings inside a suspending `finally` and `match` arm, first and
 // # rebinding, and the plain-function twin of the frame rebind.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import H, P
 void __tpy_init() {

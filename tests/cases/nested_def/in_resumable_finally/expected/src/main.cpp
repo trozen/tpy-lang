@@ -290,6 +290,7 @@ __coro_main main() {
 // # Nested defs and finally blocks in resumable bodies: a def DEFINED inside a
 // # finally, and a def defined in the body but CALLED from a finally.
 // import asyncio
+// from typing import Iterator
 //
 // asyncio.run(main())
 void __tpy_init() {

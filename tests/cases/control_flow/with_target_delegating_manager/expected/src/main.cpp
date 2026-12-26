@@ -30,6 +30,19 @@ void main() {
     std::cout << SHARED->n << "\n" << ::tpy::check_signals;
 }
 
+// # A DELEGATING manager: `__enter__` hands back an object that is not part of the
+// # manager, so the target aliasing it says nothing about how long the manager must
+// # live. Keeping the manager alive anyway would delay its __del__ past the block,
+// # where CPython drops it as soon as the `with` releases its reference -- visible
+// # here as the ordering of "wrapper dropped" against the yields.
+// #
+// # The self-returning sibling (with_target_aliases_manager) is the other half: there
+// # the target DOES alias the manager, so the manager has to be kept.
+// #
+// # The observable here is the __del__ ordering, not copy-vs-alias: a delegated
+// # target is a const alias, so it cannot be mutated to probe the boundary.
+// from typing import Iterator
+//
 // SHARED: Sentinel = Sentinel(1)
 //
 // main()

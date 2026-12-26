@@ -42,6 +42,8 @@ void main() {
     std::cout << "capture-last" << " " << g().n << " " << r.n << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // from fixtures import P
 void __tpy_init() {
 }

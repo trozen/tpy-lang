@@ -40,6 +40,12 @@ void main() {
     std::cout << Registry::code << "\n" << ::tpy::check_signals;
 }
 
+// # Two sibling handlers reusing one capture name, each shadowing the same class:
+// # the throw tier registers and retires per handler, so a leak from the first into
+// # the second would read the wrong object, and a missed retire would leave the
+// # class name shadowed after the try.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

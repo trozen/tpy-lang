@@ -300,6 +300,10 @@ void main() {
     ::tpyapp::part_walrus::tuple_member();
 }
 
+// # A walrus on its way into a place that takes ownership, with a name still
+// # read afterwards: the place holds an object of its own.
+// from typing import Callable, Iterable
+//
 // from fixtures import Count, D, E, P, fields, ident, take
 void __tpy_init() {
 }

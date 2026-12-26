@@ -172,6 +172,12 @@ void main() {
     ::tpyapp::part_calls::boxes();
 }
 
+// # An argument handed to a TypedDict, a `Callable`, a `cast` or a bounded type
+// # parameter: silent where its object is new, given away or copied by the
+// # program, which then shares nothing.
+// from typing import Any, Callable, Iterable, cast
+// import tpy
+//
 // from fixtures import Count, D, P, W, fields, one, show, take, twice
 void __tpy_init() {
 }

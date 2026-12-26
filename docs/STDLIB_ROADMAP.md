@@ -223,7 +223,9 @@ Item status legend (per-row): **Done** / **Partial** / **Missing** / **Blocked**
 ### builtins
 
 Implicitly imported. Surface lives in `lib/tpy/tpy/_builtins/` (types,
-functions, exceptions, I/O) and is re-exported by `lib/tpy/builtins.py`.
+functions, exceptions, I/O). `lib/tpy/builtins.py` re-exports the names CPython's
+`builtins` has; the others are imported from `tpy` (`Range`, `basic_slice`, the
+dict views, `open_text`, `open_binary`) or `typing` (`TextIO`, `BinaryIO`).
 
 **Types**
 
@@ -239,7 +241,7 @@ functions, exceptions, I/O) and is re-exported by `lib/tpy/builtins.py`.
 | `set` | Done | Insertion-ordered `tpy::ordered_set<T>` |
 | `tuple` | Partial | `std::tuple<...>`. `tuple(iterable)` is refused with the reason: a tuple's length is part of its type (`tuple(xs)` -> "tuple(...) cannot build a tuple from a sequence ...") |
 | `range` | Done | `Range[T]` |
-| `slice`, `basic_slice` | Done | Three-arg and two-arg slices |
+| `slice`, `basic_slice` | Done | Three-arg and two-arg slices; `basic_slice` is imported from `tpy` |
 | `frozenset` | Missing | Immutable set; would be `tpy::ordered_set<T>` with mutation-free surface |
 | `complex` | Missing | Not yet planned; niche |
 | `memoryview` | Missing | `BytesView` exists for bytes-like; general memoryview over any buffer is bigger scope |
@@ -286,7 +288,7 @@ functions, exceptions, I/O) and is re-exported by `lib/tpy/builtins.py`.
 | Item | Status | Notes |
 |---|---|---|
 | `print` | Done | `print(*xs)` spreads a list, `Array`, `Span` or `*args` pack; any other iterable is refused and has to be materialized by the caller (`print(*list(g))`); `Optional` elements are refused |
-| `open`, `open_text`, `open_binary` | Partial | `TextIO` / `BinaryIO` context managers. A text file bound to a name iterates its lines (`for line in f`, comprehensions, generator and `async` bodies, `list(f)` / `enumerate(f)` / `zip(f, g)`), each keeping its newline; `for line in open(p)` without a binding, a `TextIO` parameter as a loop source and iterating a `BinaryIO` are missing (TODO.md "Iterating a file object"); `file` and `mode` take keywords (`open(p, mode="r")`), the other parameters are missing (TODO.md "Missing builtin parameters") |
+| `open`, `open_text`, `open_binary` | Partial | `TextIO` / `BinaryIO` context managers (the types are imported from `typing`, `open_text` / `open_binary` from `tpy`). A text file bound to a name, a `TextIO` parameter or a field iterates its lines (`for line in f`, comprehensions, generator and `async` bodies, `list(f)` / `enumerate(f)` / `zip(f, g)`), each keeping its newline; `list()` of a field (`list(self.fp)`), `for line in open(p)` without a binding and iterating a `BinaryIO` are missing (TODO.md "Iterating a file object"); `file` and `mode` take keywords (`open(p, mode="r")`), the other parameters are missing (TODO.md "Missing builtin parameters") |
 | `input` | Done | Both `input()` and `input(prompt)`; EOF raises `EOFError` |
 
 **Descriptors / class utilities**
@@ -637,7 +639,7 @@ remains an option without breaking the existing granular surface.
 | `TextIOWrapper` | Missing | Encoding + newline translation over a binary buffer. Not a prerequisite for json/csv/configparser (those operate over text file objects). Needs a buffer-ownership design call (see TODO.md); defer until a consumer demands it |
 | `encoding=` / `newline=` / `errors=` kwargs | Missing | v1 doesn't translate text |
 | `UnsupportedOperation` | Missing | `FileIO` raises plain `OSError` where CPython raises it (see TODO.md "`io.FileIO` / buffered-layer gaps") |
-| `open()` | Done | In `builtins` (not in `io`); exposes `TextIO`/`BinaryIO` |
+| `open()` | Done | In `builtins` (not in `io`); returns `typing.TextIO` / `typing.BinaryIO` |
 
 Tests: `cases/stdlib/io_stringio_basic`, `cases/stdlib/io_bytesio_basic`,
 `cases/stdlib/io_protocols` (consumer functions parameterized over the four
@@ -1031,6 +1033,7 @@ Current: `lib/tpy/typing.py` -- re-export from `tpy._typing`.
 | `Optional`, `Final` | Done | Bare `Final` (and class-body `ClassVar`) takes its type from the value |
 | `Callable` | Done | |
 | `Literal` | Done | |
+| `TextIO`, `BinaryIO` | Done | The types `open()` returns, for a parameter or a field; `IO` is missing |
 | `TypedDict`, `Unpack` | Done | |
 | `Union`, `Annotated` | Missing | TPy uses `A \| B` syntax |
 | `Any` | Partial | Type-erased value cell; see `docs/ANY_TYPE_DESIGN.md`. Open in BUGS.md: `any-field-read-rejects`, `any-vs-concrete-compare-rejects` |

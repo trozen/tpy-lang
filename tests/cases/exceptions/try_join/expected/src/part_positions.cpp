@@ -455,6 +455,9 @@ void main() {
     ::tpyapp::part_positions::keyword_name(false);
 }
 
+// # The try join at other positions: method, constructor, @error_return body,
+// # nested try, loop, match arm, a try no path leaves, an unreachable try.
+// from typing import Iterator
 void __tpy_init() {
 }
 

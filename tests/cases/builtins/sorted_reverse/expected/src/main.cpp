@@ -48,6 +48,11 @@ void main() {
     b.show_by_length(false);
 }
 
+// # sorted(..., reverse=True), alone and with key=, in either keyword order.
+// # Equal elements keep their original order, as in CPython (reverse is not
+// # "sort then reverse").
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -32,6 +32,10 @@ void main() {
     ::tpyapp::part_comp_self::comp_self(::tpy::as_mut_lvalue(std::vector<Q>{Q(1), Q(2)}));
 }
 
+// # comp_self: a comprehension target spelled `self` in a free function is an
+// # ordinary binding: the lambda copies the element it names, so a later
+// # mutation of that element is invisible to it.
+// from typing import Callable
 void __tpy_init() {
 }
 

@@ -20,6 +20,9 @@ void main() {
     ::tpyapp::main::connect(::tpy::as_mut_lvalue(Options("example.com", 443)));
 }
 
+// # **kwargs with Unpack[TypedDict]: basic keyword construction
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

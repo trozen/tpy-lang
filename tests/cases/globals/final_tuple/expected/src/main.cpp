@@ -44,6 +44,10 @@ void main() {
     std::cout << outer << "\n" << ::tpy::check_signals;
 }
 
+// # Final[tuple[...]] emits extern const in header, const init in source.
+// # Covers plain literals, binary ops on elements, and nested tuples with str.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

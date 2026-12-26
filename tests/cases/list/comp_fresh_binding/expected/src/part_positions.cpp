@@ -517,6 +517,7 @@ void main() {
 // # A hidden name at each position: method receiver, ctor, generator, async,
 // # with, try/finally, match guard and arm, @error_return, lambda in a comp.
 // import asyncio
+// from typing import Callable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

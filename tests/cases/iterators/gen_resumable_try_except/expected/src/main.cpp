@@ -28,6 +28,9 @@ void main() {
     }
 }
 
+// # try/except generators on the resumable frame: yield in body and handler.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -60,6 +60,9 @@ void main() {
     std::cout << ::tpy::str_join(",", std::array<std::string, 2>{"x", "y"}) << "\n" << ::tpy::check_signals;
 }
 
+// # Test Iterable[T] as param type for extend, join, list() constructors
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -378,6 +378,7 @@ void main() {
 // # int_const_fold_sinks at --default-int=int64: an int expression over literals
 // # only is the literal of its value at every sink, as the hand literal is.
 // from enum import IntEnum
+// from typing import Callable, Iterator
 //
 // G = 2**40  # module-level binding of a folded value
 //

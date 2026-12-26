@@ -11,9 +11,9 @@ extern int32_t rebound;
 inline constexpr std::string_view __name__ = "part_alias";
 // LIMIT: T = 4  # tpyc: type(int32)
 inline constexpr int32_t LIMIT = 4;
-// EARLY: Final[int32] = 5  # tpyc: type(int32)
+// EARLY: T[int32] = 5  # tpyc: type(int32)
 inline constexpr int32_t EARLY = 5;
-// EARLY_BARE: Final = 6  # tpyc: type(int32)
+// EARLY_BARE: T = 6  # tpyc: type(int32)
 inline constexpr int32_t EARLY_BARE = 6;
 
 // def ident[T](x: T) -> T:  # tpyc: ok

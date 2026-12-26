@@ -13,6 +13,8 @@ void main() {
     ::tpyapp::main::print_item<Point>(p);
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

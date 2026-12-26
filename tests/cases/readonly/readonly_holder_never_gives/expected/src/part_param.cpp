@@ -71,6 +71,10 @@ void main() {
     (::tpyapp::part_param::param_closure(::tpyapp::fixtures::A(34)))();
 }
 
+// # An `Own[readonly[A]]` parameter: it owns its object but never gives it
+// # away, into mutable storage or storage declared readonly alike.
+// from typing import Callable
+//
 // from fixtures import A, keep, show, take
 void __tpy_init() {
     static bool initialized = false;

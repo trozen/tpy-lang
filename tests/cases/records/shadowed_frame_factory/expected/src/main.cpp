@@ -206,6 +206,7 @@ void main() {
 // # A record whose member hides a class: its generator / async factories print
 // # in the record's shadow context, spelling local classes qualified (aliasing).
 // import asyncio
+// from typing import Iterator
 //
 // import part_nested
 // import part_enum_adapter

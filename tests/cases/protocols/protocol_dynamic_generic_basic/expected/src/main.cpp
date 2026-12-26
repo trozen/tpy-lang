@@ -45,6 +45,15 @@ void main() {
     ::tpyapp::main::show(::tpy::as_mut_lvalue(::tpy::RefAdapter<Container<int32_t>, Ratio>{r}));
 }
 
+// # Generic @dynamic protocol: structural conformance + vtable dispatch.
+// # Container[T] is generic; Box and Ratio both have `get() -> int32`
+// # and `set(val: int32) -> None` structurally (no inheritance). Used as
+// # Container[int32] both as a local (Adapter slot) and as a function
+// # parameter (RefAdapter wrap). The set(val: T) method exercises
+// # TypeParamRef in method *parameter* position (virtual-method param
+// # rendering via `::tpy::param_val_or_ref_t<T>` in both base and override).
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

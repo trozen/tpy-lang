@@ -907,7 +907,7 @@ Tally::~Tally() {
 // import asyncio
 // import sys
 // import time
-//
+// from typing import Callable, Iterator
 // from _bindings import posix_socket
 // from _bindings.posix_signal import request_interrupt
 //

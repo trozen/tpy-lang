@@ -45,6 +45,12 @@ void main() {
 
 
 
+// # Regression: a non-value union param on a resumable generator METHOD (vs the
+// # free-function gen_union_param) must use the pointer-variant borrow form.
+// # `bump` mutates self so the method is not readonly (the readonly-method union
+// # param shape is tracked separately as a known bug).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

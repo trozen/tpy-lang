@@ -167,6 +167,7 @@ void main() {
 
 // # The same inline fresh argument at every other statement position.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import mk, total, grow, P, bump
 void __tpy_init() {

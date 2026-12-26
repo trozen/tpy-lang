@@ -12,6 +12,9 @@ void main() {
     std::cout << ::tpyapp::main::count(c) << "\n" << ::tpy::check_signals;
 }
 
+// # Test that a class with __len__() -> int conforms to Sized protocol.
+// from typing import Sized
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

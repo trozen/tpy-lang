@@ -228,6 +228,7 @@ void main() {
 // # Type-parameter bounds of protocols are honored, and a generic's type
 // # arguments satisfy its declared bounds wherever a type is spelled.
 // import asyncio
+// from typing import Iterator, Protocol, overload
 //
 // import bnd_cyc_q
 // import bnd_cyc_p

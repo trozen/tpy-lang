@@ -84,6 +84,10 @@ void main() {
     ::tpyapp::part_stores::more(1, true, static_cast<float>(1.5));
 }
 
+// # Stores into pending containers and locals, a generic default, undecided
+// # union elements, the whole-container conversion, joins of selects and
+// # dict literals, a printed literal.
+// from typing import Iterator
 void __tpy_init() {
 }
 

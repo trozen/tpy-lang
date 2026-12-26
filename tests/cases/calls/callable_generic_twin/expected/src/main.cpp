@@ -95,6 +95,11 @@ void main() {
     ::tpyapp::part_frames_er::main();
 }
 
+// # A generic called with a callable binds the callable's DECLARED form: a
+// # borrow (`identity -> P`) lends through it, a fresh value (`mk -> Own[P]`,
+// # a lambda building one) is handed over -- as the hand-written twin would.
+// from typing import Callable, Iterable, Iterator
+//
 // from fixtures import P, identity, mk
 // import part_bind
 // import part_bounds

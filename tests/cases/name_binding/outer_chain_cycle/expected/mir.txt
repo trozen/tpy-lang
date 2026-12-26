@@ -1,0 +1,25 @@
+aread::__tpy_init: uncovered (module initialization)
+aread::first@6:0: certified, summary: known
+aread::fill@10:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+aread::main@15:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+brelay::__tpy_init: uncovered (module initialization)
+brelay::relayed@7:0: covered (storage: no_proof_required), summary: known
+cdefs::__tpy_init: uncovered (module initialization)
+cdefs::len@14:0: covered (storage: no_proof_required), summary: known
+cdefs::again@18:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+cdefs::Cell.__init__@7:4: covered (storage: no_proof_required), summary: known
+leaf::__tpy_init: uncovered (module initialization)
+leaf::seen@11:0: covered (storage: no_proof_required), summary: known
+leaf::list.__init__@7:4: uncovered (generic constructor)
+main::__tpy_init: uncovered (module initialization)
+main::main@8:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+xdefs::__tpy_init: uncovered (module initialization)
+xdefs::len@14:0: covered (storage: no_proof_required), summary: known
+xdefs::again@18:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+xdefs::Cell.__init__@7:4: covered (storage: no_proof_required), summary: known
+yrelay::__tpy_init: uncovered (module initialization)
+yrelay::relayed@7:0: covered (storage: no_proof_required), summary: known
+zread::__tpy_init: uncovered (module initialization)
+zread::first@6:0: certified, summary: known
+zread::fill@10:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+zread::main@15:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)

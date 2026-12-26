@@ -13,6 +13,13 @@ void main() {
     std::cout << "alias bare:" << " " << EARLY_BARE << "\n" << ::tpy::check_signals;
 }
 
+// # A type parameter shadows an imported name: `T` below is the parameter,
+// # not the `Final` imported as `T`, which still spells a bare Final. A
+// # module's own `type` alias shadows a star-imported `Final` the same way (a
+// # use of `Final` above the alias is refused, a later import rebinding it too:
+// # error_final_alias_import_rebind).
+// from typing import *
+//
 // # `Final` is the alias here: a plain int32 global, which a later statement
 // # may assign.
 // rebound: Final = 7  # tpyc: type(int32)

@@ -58,6 +58,7 @@ void main() {
     std::cout << "after" << " " << p.x << " " << r.x << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
 void __tpy_init() {
 }
 

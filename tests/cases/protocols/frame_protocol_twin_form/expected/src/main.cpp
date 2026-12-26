@@ -848,6 +848,7 @@ void main() {
 // # behind an Optional, a union or a tuple element stays shared.
 // import asyncio
 // from enum import Enum
+// from typing import Iterator, Protocol, Sized
 //
 // main()
 void __tpy_init() {

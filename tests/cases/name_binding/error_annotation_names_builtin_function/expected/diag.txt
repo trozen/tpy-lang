@@ -1,0 +1,1 @@
+main.py:3: error: 'print' is a builtin function here, not a type

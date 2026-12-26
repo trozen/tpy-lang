@@ -126,6 +126,7 @@ void main() {
 }
 
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import H, W, Repo, ptr, on
 void __tpy_init() {

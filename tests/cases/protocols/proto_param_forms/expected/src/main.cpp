@@ -67,6 +67,13 @@ void main() {
     std::cout << "dyn_borrow" << " " << d->tag() << "\n" << ::tpy::check_signals;
 }
 
+// # A protocol's generated concept probes each method at the PARAM FORM the
+// # protocol's own signature declares, so an implementation whose parameter is a
+// # mutable reference conforms. One section per reference-typed parameter form a
+// # protocol can declare; each mutates through the parameter and prints the
+// # caller's own object afterwards, so a silent copy at the boundary would show.
+// from typing import Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

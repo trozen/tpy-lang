@@ -12,6 +12,11 @@ void main() {
     std::cout << Owner(::tpystd::tplib::box::Box<Snake>(Snake())).describe() << "\n" << ::tpy::check_signals;
 }
 
+// # Polymorphic match on the object a CONST field holds: in a @readonly method
+// # `self.pet.get()` is a const borrow, so the dynamic_cast must target
+// # `const Sub*` (const propagates).
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

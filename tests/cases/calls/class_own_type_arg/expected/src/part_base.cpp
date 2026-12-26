@@ -55,6 +55,8 @@ void main() {
     std::cout << "builtin" << " " << ::tpy::__getitem__(xs, 0).n << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // from fixtures import P, mk
 void __tpy_init() {
 }

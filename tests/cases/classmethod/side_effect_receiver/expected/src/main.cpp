@@ -22,6 +22,10 @@ void main() {
     std::cout << w.n << " " << built << "\n" << ::tpy::check_signals;
 }
 
+// # Calling a classmethod through an instance expression still evaluates that
+// # expression -- its side effects happen and are then discarded, as in CPython.
+// from typing import Self
+//
 // built: int32 = 0
 //
 // main()

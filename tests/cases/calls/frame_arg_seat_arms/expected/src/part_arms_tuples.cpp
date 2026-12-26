@@ -185,6 +185,7 @@ void main() {
 // # lives for the statement, as a scalar argument's does -- in a plain
 // # function, a generator and a coroutine.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

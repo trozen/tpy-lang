@@ -4,6 +4,8 @@
 namespace tpystd::tplib::arc {
 
 
+// from typing import Protocol
+//
 // from tpy.mem import UninitStorage
 // from tpy.atomic import Atomic, MemoryOrder, fence
 // from tpy.unsafe import unsafe_take, unsafe_release

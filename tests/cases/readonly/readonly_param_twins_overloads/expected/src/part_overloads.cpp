@@ -310,6 +310,9 @@ void main() {
     ::tpyapp::part_overloads::literals();
 }
 
+// # Special-method signatures and `@overload` stubs: a parameter spelled
+// # `readonly[...]` is checked by its core, as the bare or `@readonly` twin.
+// from typing import Any, Literal, Protocol, Self, overload
 void __tpy_init() {
 }
 

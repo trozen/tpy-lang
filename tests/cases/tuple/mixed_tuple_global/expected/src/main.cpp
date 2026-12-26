@@ -388,6 +388,7 @@ void show() {
 // # module-level rebind parks a fresh static (what was unpacked from the old
 // # tuple keeps it) and a last use at an owning slot is the warned copy.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from mixmod import imixed, ilender, Box, make_mixed
 //

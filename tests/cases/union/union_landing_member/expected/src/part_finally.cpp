@@ -620,6 +620,16 @@ void main() {
     ::tpyapp::part_finally::show("finally-rebind", ::tpy::union_convert<::tpy::Union<::tpyapp::part_finally::FBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::rebinding())));
 }
 
+// # A finally-deferred `return s`: the object `s` holds is captured before the
+// # finally chain and converted into the result after it, at the member sema
+// # landed it in, so a finally mutation shows in the returned object and a
+// # subclass object lands as its base, as the eager return converts it --
+// # whether `s` is a local, a pointer-bound one, a narrowed Optional (a
+// # local's, a loop variable's), an owned parameter or an owned Optional
+// # parameter (narrowed, its payload; read whole, the whole Optional), at a
+// # union, an Optional or a plain result (an async union return is refused by
+// # the frame's union payload gate).
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -14,6 +14,10 @@ void main() {
     std::cout << z.x << " " << z.y << " " << d.x << " " << d.y << "\n" << ::tpy::check_signals;
 }
 
+// # A classmethod on a ValueType record: no Own needed on the return, the value
+// # is copied out like any other value type.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

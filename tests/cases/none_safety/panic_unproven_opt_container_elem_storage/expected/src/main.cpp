@@ -18,6 +18,11 @@ void main() {
     std::cout << ::tpyapp::main::first_x(::tpy::as_mut_lvalue(H(false))) << "\n" << ::tpy::check_signals;
 }
 
+// # The null path of an element read off an unproven STORAGE `Optional[list]`
+// # field: `::tpy::deref_optional_check(h.d)` unwraps the whole optional and
+// # panics before the element is read.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

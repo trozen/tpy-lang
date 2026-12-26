@@ -27,6 +27,11 @@ void main() {
     }
 }
 
+// # Regression guard: aliasing a tuple local with only VALUE members (no borrow-form
+// # member) must NOT be flagged -- the hazard fact only propagates a real borrow
+// # hazard, so plain value-tuple aliases (including a chain) yield/return freely.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

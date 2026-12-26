@@ -54,6 +54,13 @@ void main() {
     std::cout << "elem head" << " " << std::get<0>(t).s << " " << ::tpy::__getitem__(out, 2).s << "\n" << ::tpy::check_signals;
 }
 
+// # Forwarders hand an open `T` parameter on as the twin does: a generic record's
+// # `operator[]` / `operator()` / `+` shims and a `@dynamic` adapter move it at a
+// # value `T` (the caller's argument stays intact) and bind it at a class `T`
+// # (the conformer's write shows in the caller's object). Element shapes into a
+// # `list[T]`: the caller's element is untouched.
+// from typing import Protocol
+//
 // from fixtures import C, V
 void __tpy_init() {
 }

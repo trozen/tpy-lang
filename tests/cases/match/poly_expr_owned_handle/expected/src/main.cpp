@@ -48,6 +48,11 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::BigInt(1)) << "\n" << ::tpy::check_signals;
 }
 
+// # Polymorphic match on the object a returned Own[Box[Animal]] holds: the box
+// # is bound by name first, since `match make_box(kind).get():` would borrow
+// # from a temporary.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

@@ -57,6 +57,11 @@ void main() {
     std::cout << "kept_field:" << " " << ::tpyapp::part_copies::keep(::tpyapp::part_copies::mk().rec()).n << "\n" << ::tpy::check_signals;
 }
 
+// # Positions that OWN what they are handed take a warned copy of a read off a
+// # temporary, as its method spelling does: what is copied belongs to the
+// # temporary alone, so no one can observe the copy. A field read off a call
+// # handing the read back is used within the statement and needs no copy.
+// from typing import Iterator
 void __tpy_init() {
 }
 

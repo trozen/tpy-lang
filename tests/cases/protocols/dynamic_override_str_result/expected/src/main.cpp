@@ -90,6 +90,10 @@ void main() {
     ::tpyapp::part_other_slots::main();
 }
 
+// # A method filling a @dynamic slot that returns str / bytes returns what the
+// # slot does, so what a caller keeps never views a destroyed string.
+// from typing import Protocol
+//
 // from fixtures import churn
 // import part_other_slots
 // import part_str_slots

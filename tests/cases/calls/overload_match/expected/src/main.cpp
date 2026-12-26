@@ -38,6 +38,9 @@ void main() {
     std::cout << ::tpy::print_float(::tpyapp::main::area__Square(s)) << "\n" << ::tpy::check_signals;
 }
 
+// # @overload dispatch with match/case dead branch elimination
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

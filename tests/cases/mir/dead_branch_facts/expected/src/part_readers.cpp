@@ -98,6 +98,10 @@ void main() {
     std::cout << "readers:" << " " << ::tpyapp::part_readers::scalar_sum(std::nullopt) << " " << ::tpyapp::part_readers::scoped("r", std::nullopt) << " " << ::tpyapp::part_readers::handed(std::nullopt) << " " << ::tpyapp::part_readers::handed_borrowed(std::nullopt) << "\n" << ::tpy::check_signals;
 }
 
+// # Readers of dead code: an inline sum write, a scoped owned local and an
+// # owned record handed on, each only in a dead branch, refuse and publish nothing.
+// from typing import Optional
+//
 // from fixtures import Item
 void __tpy_init() {
 }

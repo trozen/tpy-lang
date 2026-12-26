@@ -27,6 +27,12 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(::tpy::RefAdapter<Pet, Cat>{whiskers})) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance(p, Cat) where Cat STRUCTURALLY conforms to @dynamic Pet (does not
+// # inherit it). Behind the Pet* borrow a structural Cat is an Adapter<Pet,Cat>
+// # (rvalue source) or RefAdapter<Pet,Cat> (lvalue source); codegen narrows via
+// # tpy::dyn_adapter_cast through the adapter's `.inner` instead of dynamic_cast.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -102,6 +102,7 @@ void main() {
 // # two generator shapes whose frame slot joins a record binding with the
 // # declared Optional across a yield.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import A, make_holder
 void __tpy_init() {

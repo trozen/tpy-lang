@@ -173,6 +173,11 @@ void main() {
     ::tpyapp::part_chain::callables(::tpy::as_mut_lvalue(Slots()), true);
 }
 
+// # A chained store hands one value to several targets: each that keeps an
+// # object of its own copies it, at its own target, but for the last where the
+// # value is new. CPython shares the one object.
+// from typing import Callable
+//
 // from fixtures import Count, P, one
 void __tpy_init() {
 }

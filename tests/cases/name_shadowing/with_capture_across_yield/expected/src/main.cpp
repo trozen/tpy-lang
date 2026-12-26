@@ -103,6 +103,12 @@ void main() {
     std::cout << total << "\n" << ::tpy::check_signals;
 }
 
+// # A `with` target's resumable-frame storage is owned by the `with` machinery, so
+// # the frame carries exactly one slot for it, not two. The target lives across a
+// # yield and is mutated between yields, so a lost or duplicated slot shows up as a
+// # wrong value. The name deliberately does NOT collide with any class.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

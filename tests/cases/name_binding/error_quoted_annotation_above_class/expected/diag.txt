@@ -1,0 +1,1 @@
+main.py:6: error: 'TimeoutError' is read here as 'builtins.TimeoutError', but the definition on line 10 binds it; for the module's own definition, move that line above

@@ -426,6 +426,7 @@ void main() {
 // # Binding forms beside a declaration: unpack targets (literal, rebound, owned,
 // # repeated), the receiver (`o = self`) and a walrus.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import H, P
 void __tpy_init() {

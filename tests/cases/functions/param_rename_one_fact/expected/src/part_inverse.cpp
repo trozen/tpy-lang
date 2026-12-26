@@ -103,6 +103,7 @@ void main() {
 // # Renders kept: forwarders and shims keep the source name; a generator's or
 // # async def's own rebound parameter is an owned frame field (no rename).
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

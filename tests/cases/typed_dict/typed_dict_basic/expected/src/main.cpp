@@ -28,6 +28,9 @@ void main() {
     std::cout << user.age << "\n" << ::tpy::check_signals;
 }
 
+// # TypedDict: basic definition, construction, and string-literal subscript access
+// from typing import TypedDict
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

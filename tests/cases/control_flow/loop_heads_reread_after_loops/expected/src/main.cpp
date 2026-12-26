@@ -377,6 +377,10 @@ void main() {
     ::tpyapp::main::both_arms_assigned(false);
 }
 
+// # Reads after sequential for heads that bind one name keep compiling where
+// # the variable the read sees is provably bound on every path.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

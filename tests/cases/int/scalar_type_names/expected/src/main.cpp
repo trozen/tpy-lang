@@ -295,6 +295,7 @@ void main() {
 // # pre-scan records. The alias sections pin that the warning keys on the type's
 // # own name, not on the local spelling an import gave it.
 // from enum import Enum
+// from typing import Callable, Iterator
 //
 // # module-level statement: rebinding an imported scalar name, annotated (the
 // # global is registered before the module body is scanned) and plain

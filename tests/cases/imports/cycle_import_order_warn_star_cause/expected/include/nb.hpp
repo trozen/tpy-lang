@@ -10,8 +10,8 @@
 
 namespace tpyapp::nb {
 
-using ::tpyapp::na::E;
-using ::tpyapp::na::F;
+using ::tpyapp::other::E;
+using ::tpyapp::other::F;
 
 inline constexpr std::string_view __name__ = "nb";
 

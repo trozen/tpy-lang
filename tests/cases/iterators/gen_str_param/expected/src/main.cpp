@@ -27,6 +27,9 @@ void main() {
     }
 }
 
+// # A generator with a str parameter (captured owned as std::string in the frame)
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

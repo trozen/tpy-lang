@@ -16,6 +16,8 @@ void main() {
     std::cout << pair.second << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

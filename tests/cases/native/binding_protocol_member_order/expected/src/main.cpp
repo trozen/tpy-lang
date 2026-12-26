@@ -21,6 +21,8 @@ void main() {
     ::tpyapp::part_shapes::main();
 }
 
+// from typing import Protocol
+//
 // from tpy.extern import cpp_template, native
 // from part_shapes import main as shapes_main
 //

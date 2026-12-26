@@ -300,6 +300,7 @@ void main() {
 // # A tuple-unpack source whose call argument needs a hoisted temp (a record
 // # rvalue, a union-lifted literal) flushes the temp before the holder line.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 //

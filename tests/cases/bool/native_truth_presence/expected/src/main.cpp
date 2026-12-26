@@ -201,6 +201,8 @@ void main() {
     std::cout << "Handle over int32_t:" << " " << ::tpy::print_bool((static_cast<void>(h), true)) << " " << (((static_cast<void>(h), true)) ? (1) : (0)) << " " << ::tpy::print_bool((!((static_cast<void>(h), true)))) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any
+//
 // from tpy.extern import native
 //
 // main()

@@ -40,6 +40,10 @@ void main() {
 }
 
 
+// # H1: a generator method with a `yield` inside a `match` lowers on the
+// # resumable frame (the match subject is a field on `self`).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

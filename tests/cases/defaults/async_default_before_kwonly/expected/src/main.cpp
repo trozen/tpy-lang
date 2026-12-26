@@ -98,6 +98,7 @@ void main() {
 // # it needs the same default-suppression gate the plain-function one has: a
 // # default before a required keyword-only param has no C++ spelling.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

@@ -18,6 +18,9 @@ void main() {
     std::cout << Wrapper(::tpy::BigInt(99)).take() << "\n" << ::tpy::check_signals;
 }
 
+// # Test consuming methods (self: Own[Self]) -- basic happy path.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

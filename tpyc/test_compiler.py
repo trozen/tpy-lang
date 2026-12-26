@@ -12,7 +12,7 @@ from .frontend_ir import FrontendModule, Import
 from .frontend_plugin import (
     FrontendOutput, FrontendPlugin, FrontendRegistry, WorkspaceContext,
 )
-from .parse import TpyImport
+from .parse import Parser, TpyImport
 from .testing import analysis_lines
 from .typesys import (
     INT32, INT64, BIGINT, BOOL, FLOAT, STR, STRVIEW, CHAR, VOID, BYTEARRAY,
@@ -488,8 +488,7 @@ class TestImplicitCoroutineRuntime:
             assert not any(name == "asyncio" or name.startswith("asyncio.")
                            for name in compiler.modules)
             assert not entry.ast.imports
-            assert not entry.ast.bare_module_imports
-            assert not entry.ast.module_aliases
+            assert not entry.ast.resolver.chain.modules()
             assert not any(isinstance(stmt, TpyImport) for stmt in entry.ast.top_level_stmts)
             assert _init_callees(compiler, "main") == []
             assert "tpy.coro" not in compiler.modules["tpy.coro"].ast.user_module_imports
@@ -511,8 +510,7 @@ class TestImplicitCoroutineRuntime:
             assert "tpy.coro" not in module.ast.user_module_imports
         neighbor = compiler.modules["sync_neighbor"]
         assert not neighbor.ast.imports
-        assert not neighbor.ast.bare_module_imports
-        assert not neighbor.ast.module_aliases
+        assert not neighbor.ast.resolver.chain.modules()
         assert not any(isinstance(stmt, TpyImport) for stmt in neighbor.ast.top_level_stmts)
         assert _init_callees(compiler, "sync_neighbor") == []
 
@@ -1136,8 +1134,8 @@ def _make_skeleton_module(records=(), protocols=(), functions=(), enums=()):
     ast = TpyModule(
         records=[], functions=[], protocols=[], enums=[],
         top_level_stmts=[], source_lines=[], imports={},
-        tpy_star_import=False, star_imports=set(), user_module_imports={},
-        module_aliases={}, bare_module_imports=set(), type_aliases={},
+        user_module_imports={},
+        type_aliases={},
         directives=ModuleDirectives(),
     )
     exports = ModuleExports()
@@ -1269,15 +1267,9 @@ class TestCallMacroModuleData:
     plugin reads its per-module lookup table through."""
 
     def _bare_module(self, macro_data):
-        from .parse import TpyModule
-        from .parse.nodes import ModuleDirectives
-        return TpyModule(
-            records=[], functions=[], protocols=[], enums=[],
-            top_level_stmts=[], source_lines=[], imports={},
-            tpy_star_import=False, star_imports=set(), user_module_imports={},
-            module_aliases={}, bare_module_imports=set(), type_aliases={},
-            directives=ModuleDirectives(), macro_data=macro_data,
-        )
+        module = Parser().parse("")
+        module.macro_data = macro_data
+        return module
 
     def test_bind_imports_stashes_macro_data_for_call_macro(self):
         """bind_imports copies the module payload onto ctx, and the call-macro

@@ -21,6 +21,9 @@ void main() {
     std::cout << "classvar-final" << " " << ::tpyapp::part_classvar::first<int32_t>(Counts::fixed, ::tpyapp::part_classvar::bump()) << "\n" << ::tpy::check_signals;
 }
 
+// # Control: a ClassVar is no Final -- its explicit argument keeps the
+// # snapshot that reads it before a sibling argument rebinds it.
+// from typing import ClassVar, Final
 void __tpy_init() {
 }
 

@@ -24,6 +24,8 @@ namespace tpystd::tplib::channel {
 // See docs/CHANNEL_DESIGN.md.
 // """
 //
+// from typing import Iterator
+//
 // from tpy.mem import UninitHeapStorage
 // from tpy.sync import Mutex, Condvar
 // from tplib.arc import Arc

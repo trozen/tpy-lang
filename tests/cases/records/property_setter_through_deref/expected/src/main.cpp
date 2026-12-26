@@ -232,6 +232,10 @@ void main() {
     std::cout << "getters" << " " << b.v() << " " << h.__deref__().v() << " " << r.__deref__().v() << " " << gi.v() << " " << gr.v().n << "\n" << ::tpy::check_signals;
 }
 
+// # A property store through an auto-deref receiver (Ptr, a Deref wrapper, a
+// # lock guard) calls the setter, as a getter read through one calls the getter.
+// from typing import Iterator
+//
 // from tplib.box import Box as HBox
 // from tplib.rc import Rc
 // from tpy.sync import Mutex

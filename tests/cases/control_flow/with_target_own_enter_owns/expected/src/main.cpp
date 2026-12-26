@@ -102,6 +102,12 @@ void main() {
     }
 }
 
+// # INVERSE of the aliasing rule: an `__enter__` declared `-> Own[T]` hands back a
+// # FRESH value, so the target must OWN it -- aliasing would point at a dead
+// # temporary. The target is mutated between suspensions and read after the block
+// # to prove the storage both survives resume and is the same slot throughout.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

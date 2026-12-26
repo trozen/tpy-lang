@@ -28,6 +28,10 @@ void main() {
 }
 
 
+// # A record nested in a record whose member hides class `Shade`: the nested
+// # record's out-of-class frame factory prints in the shadow context it
+// # inherits from the enclosing record.
+// from typing import Iterator
 void __tpy_init() {
 }
 

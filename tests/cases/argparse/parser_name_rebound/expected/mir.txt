@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::run@18:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::Parser.add_argument@10:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Parser.parse_args@11:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::Factory.__call__@14:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)

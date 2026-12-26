@@ -361,6 +361,7 @@ void main() {
 // # A fresh argument a coroutine / generator frame keeps lives as in an
 // # ordinary function: its statement, or the frame slot the keep plan gives it.
 // import asyncio
+// from typing import Iterator
 //
 // import part_borrowed_element
 // import part_fresh_element

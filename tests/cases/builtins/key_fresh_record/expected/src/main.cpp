@@ -193,6 +193,7 @@ void main() {
 }
 
 // import asyncio
+// from typing import Iterator
 //
 // # module level: sorted into globals
 // g_rs = [Rec(1), Rec(3), Rec(2)]

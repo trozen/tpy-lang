@@ -43,6 +43,8 @@ void main() {
     std::cout << ::tpyapp::main::sum_iterable(it2) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

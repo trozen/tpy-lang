@@ -196,6 +196,7 @@ void main() {
 
 // # One holed local per body position; each compiles as its spelled twin.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

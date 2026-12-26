@@ -207,6 +207,7 @@ void main() {
 // # A stub's result is fresh unless its declaration names where it comes from (`result=`):
 // # a fresh temporary kept by a view dangles, a declared origin aliases, an undeclared one does not.
 // import os
+// from typing import Iterator
 //
 // from tpy.extern import cpp_template, native
 void __tpy_init() {

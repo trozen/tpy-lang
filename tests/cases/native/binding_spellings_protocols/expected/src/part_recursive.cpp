@@ -60,6 +60,8 @@ void main() {
     std::cout << "recursive: cycle through generic" << " " << ::tpyapp::part_recursive::forward_root(::tpy::as_mut_lvalue(ConcreteRoot())) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // from tpy.extern import cpp_template
 void __tpy_init() {
 }

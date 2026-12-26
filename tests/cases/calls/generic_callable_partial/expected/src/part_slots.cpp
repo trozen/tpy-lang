@@ -180,6 +180,12 @@ void main() {
     ::tpyapp::part_slots::run_pinned<Pinned>(::tpy::as_mut_lvalue(Pinned(3)));
 }
 
+// # Inferred generic calls as their explicit twins: a callable parameter
+// # behind `Optional` or `Own` (function, method, constructor), a class at
+// # an open `Own` result, and lambdas whose body builds a generator
+// # expression -- one generator frame each, an overload trial's included, and
+// # a losing trial's frame never reaches the winner's copy checks.
+// from typing import Callable
 void __tpy_init() {
 }
 

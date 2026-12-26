@@ -75,6 +75,13 @@ void main() {
     }
 }
 
+// # with-statement generator where an exception is raised inside the `with`
+// # body AFTER a yield resumes. Verifies the resumable __exit__ emit passes the
+// # live exception (a non-null exc_val carrying the raised value), not the
+// # normal-exit `{}, nullptr, {}` args -- the suppressing __exit__ both sees the
+// # message and swallows the exception, so the generator continues past the with.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

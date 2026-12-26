@@ -22,6 +22,12 @@ void main() {
     }
 }
 
+// # Generic class with two type params + a multi-yield generator method
+// # using control flow that hits the resumable frame. Guards the
+// # `template <typename K, typename V>` header order + struct-name
+// # template arg spelling for methods on multi-param generic classes.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

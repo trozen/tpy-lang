@@ -7,6 +7,7 @@ namespace tpyapp::part_parent {
 // # A parent dataclass whose defaults a child in another module inherits,
 // # and constants other modules' defaults read.
 // from dataclasses import dataclass
+// from typing import Final
 void __tpy_init() {
 }
 

@@ -191,6 +191,10 @@ void main() {
     ::tpyapp::part_more::main();
 }
 
+// # bool(x) has one conversion variant: a generic body and the direct call render
+// # the same ::tpy::truthy call and print the same truth value for every family.
+// from typing import Callable
+//
 // import part_more
 //
 // main()

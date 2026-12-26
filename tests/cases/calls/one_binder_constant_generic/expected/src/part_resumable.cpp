@@ -70,6 +70,7 @@ void main() {
 // # A constant generic `N` read in a resumable body -- generator, async and
 // # genexpr frames -- reads as in a plain method.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

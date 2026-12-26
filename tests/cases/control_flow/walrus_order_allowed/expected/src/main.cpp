@@ -140,6 +140,10 @@ void main() {
     ::tpyapp::part_ordered::main();
 }
 
+// # A walrus target read where its order against the store is fixed is accepted,
+// # with CPython's result, at every position (docs/LANGUAGE_FEATURES.md "Walrus order").
+// from typing import Iterator
+//
 // import part_async
 // import part_ordered
 //

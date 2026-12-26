@@ -55,6 +55,7 @@ void main() {
 // # A `ValueType`-bounded `T | None` local is `std::optional<T>` at every
 // # instantiation: bound by its concrete twin's rows at every position.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -902,6 +902,8 @@ void main() {
 // # holder in its own block, where CPython drops it.
 // import asyncio
 //
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -114,6 +114,11 @@ void main() {
     std::cout << ::tpyapp::main::filtered_moves() << "\n" << ::tpy::check_signals;
 }
 
+// # A list/set comprehension over an Own[T]-yielding source moves a bare last-use
+// # element (the @nocopy guard forces it); derived/filtered sinks and borrow
+// # sources still copy+warn.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

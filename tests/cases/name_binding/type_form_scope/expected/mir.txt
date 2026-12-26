@@ -1,0 +1,24 @@
+aliases::__tpy_init: uncovered (module initialization)
+aliases::Circle.__init__@11:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::main@71:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::Host.merge@44:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Host.total@48:4: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)
+main::Host.inner@55:4: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Host.nested@65:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Host.Pair.mark@34:8: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::Host.Pair.Deep.tail@40:12: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Host.tuple.__init__@14:8: covered (storage: no_proof_required), summary: known
+main::Host.Pair.__init__@29:8: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_alias_arms::__tpy_init: uncovered (module initialization)
+part_alias_arms::grow@11:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_alias_arms::show@16:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_alias_arms::main@20:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_own_names::__tpy_init: uncovered (module initialization)
+part_own_names::bump@32:0: covered (storage: no_proof_required), summary: known
+part_own_names::other@36:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_own_names::is_long@41:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_own_names::first@45:0: covered (storage: no_proof_required), summary: known
+part_own_names::main@54:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
+part_own_names::Literal.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_own_names::Holder.__init__@28:4: covered (storage: no_proof_required), summary: known

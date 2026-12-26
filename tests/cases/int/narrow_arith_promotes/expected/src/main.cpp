@@ -931,6 +931,8 @@ void main() {
     ::tpyapp::main::bytes_widths(static_cast<uint32_t>(4000000000), -1, 300, ::tpy::BigInt::from_str("1180591620717411303424"), 256);
 }
 
+// from typing import Final, Iterator
+//
 // from tpy.atomic import Atomic
 // import asyncio
 //

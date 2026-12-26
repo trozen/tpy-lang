@@ -16,6 +16,11 @@ void main() {
     c.show();
 }
 
+// # Phase 5: instance-side reads of class constants. `obj.X` falls back to the
+// # class's class_constants; codegen emits `<Class>::<X>` (the instance is a
+// # carrier only).
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

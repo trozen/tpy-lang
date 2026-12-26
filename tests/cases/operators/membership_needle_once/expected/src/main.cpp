@@ -293,6 +293,7 @@ void main() {
 // # that one value, at every position, as CPython does.
 // import asyncio
 // from enum import Enum
+// from typing import Callable, Iterator
 //
 // g_needle = 1  # tpyc: type(int32)
 //

@@ -38,6 +38,9 @@ void main() {
     std::cout << ::tpyapp::main::classify(5) << "\n" << ::tpy::check_signals;
 }
 
+// # warning: non-exhaustive match on Optional (missing None)
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

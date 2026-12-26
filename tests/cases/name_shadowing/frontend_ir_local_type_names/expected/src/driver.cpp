@@ -15,6 +15,10 @@ namespace tpyapp::driver {
 //     print("builtin list:", builtin_list())  # tpyc: ok
 //     # IR module variable `int32` beside `-> int32`: the type stays tpy's.
 //     print("variable int32:", read_int32())  # tpyc: ok
+//     # IR enum `_`: the return type, a type argument and the member name it.
+//     print("enum _:", pick().value)  # tpyc: ok
+//     # IR `Import(module="store", alias="st")`, read as `st.count`.
+//     print("module under another name:", stock())  # tpyc: ok
 void main() {
     std::cout << "constructor:" << " " << ::tpyapp::shapes::first() << "\n" << ::tpy::check_signals;
     ::tpyapp::shapes::Holder h = ::tpyapp::shapes::Holder();
@@ -22,6 +26,8 @@ void main() {
     std::cout << "field:" << " " << h.R.First << "\n" << ::tpy::check_signals;
     std::cout << "builtin list:" << " " << ::tpyapp::shapes::builtin_list() << "\n" << ::tpy::check_signals;
     std::cout << "variable int32:" << " " << ::tpyapp::shapes::read_int32() << "\n" << ::tpy::check_signals;
+    std::cout << "enum _:" << " " << static_cast<int32_t>(::tpyapp::shapes::pick()) << "\n" << ::tpy::check_signals;
+    std::cout << "module under another name:" << " " << ::tpyapp::shapes::stock() << "\n" << ::tpy::check_signals;
 }
 
 // # A name a frontend plugin's module defines names its own definition, also
@@ -29,7 +35,7 @@ void main() {
 // # (shapes.lrn, built by ../lrn_plugin.py) is what `Range()` constructs and
 // # what a field typed `Range` holds. A name the module does not declare as
 // # a type (`list`, a module variable `int32`) leaves the builtin type.
-// from shapes import Holder, builtin_list, first, read_int32
+// from shapes import Holder, builtin_list, first, pick, read_int32, stock
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

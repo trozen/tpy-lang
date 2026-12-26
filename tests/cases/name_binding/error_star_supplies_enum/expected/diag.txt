@@ -1,0 +1,1 @@
+main.py:6: error: 'Enum' is bound by 'from supply import *' (line 3), which TPy reads after it has parsed this module; write 'from enum import Enum'

@@ -72,6 +72,7 @@ void main() {
 // # A function macro replacing a body discards its written lines before they are checked,
 // # as in the hand-written function the macro produces.
 // import asyncio
+// from typing import Iterator
 //
 // import part_alias
 // import part_scope

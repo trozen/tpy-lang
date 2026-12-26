@@ -55,6 +55,14 @@ void main() {
     std::cout << "keyword" << " " << ::tpy::__getitem__(ps, 0).v << " " << ::tpy::__getitem__(ps, 1).v << "\n" << ::tpy::check_signals;
 }
 
+// # A COPY result (max over an iterator) passed inline to a parameter the callee
+// # writes: the callee writes the copy. The `+` operands run in the C++
+// # compiler's order (BUGS.md#subexpression-right-to-left-eval), so this case
+// # pins the render and prints nothing order-dependent. CPython's output differs
+// # (the callee writes the list element itself), hence no_cpython.
+// # The keyword section pins the copy warning at the parameter a keyword binds.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

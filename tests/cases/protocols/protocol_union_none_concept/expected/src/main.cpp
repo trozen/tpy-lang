@@ -27,6 +27,10 @@ void main() {
     }
 }
 
+// # A union of user protocols with None: the isinstance guard and the assert
+// # keep each concept term off the None default's `std::nullptr_t`.
+// from typing import Protocol, runtime_checkable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

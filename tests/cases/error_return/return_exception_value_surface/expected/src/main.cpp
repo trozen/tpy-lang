@@ -545,6 +545,13 @@ void main() {
     ::tpyapp::part_parent_alias::main();
 }
 
+// # A return-only exception is a plain value, never a thrown object: what stays
+// # observable on one after `except X as e` (message, str, fields, re-raise),
+// # per position. `except X as e` binds the error itself, not a copy: the
+// # "mutate" section changes it through `e` before a bare `raise` and reads the
+// # change in the outer handler.
+// from typing import Iterator
+//
 // from errors import Denied, check
 // import part_parent_alias
 // import part_parent_init

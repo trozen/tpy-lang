@@ -78,6 +78,10 @@ __gen_plain plain(::tpy::BigInt n) {
     return __gen_plain(n);
 }
 
+// # The cycle's peer: a generator whose abandoned frame runs user code, and
+// # one whose frame holds nothing to close.
+// from typing import Iterator
+//
 // import part_outer
 void __tpy_init() {
 }

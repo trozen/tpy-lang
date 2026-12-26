@@ -380,6 +380,18 @@ void main() {
     ::tpyapp::main::inverse("a", ::tpy::BigInt(1));
 }
 
+// # A view-form `str`/`bytes` source at a generic `T` parameter slot, in every
+// # position a call can sit in. Each str/bytes type renders its own C++ type, so
+// # `param_val_or_ref_t<T>` at the slot IS the monomorphic twin's own parameter
+// # form and the view binds bare -- NO position here buys an owned temp, including
+// # the three that spell their slot const (a `readonly[T]` param, a readonly
+// # method's `T`, a constructor's), which render `param_val_or_cref_t<T>`: the same
+// # form, const-qualified only where it is a mutable reference. The
+// # `generic_slot_distinct_buffer_types` case is the inverse, one generic at all
+// # five buffer types. Each section prints its own name and its monomorphic twin's
+// # answer on the same line, so a position where the generic and the twin disagree
+// # names itself.
+// from typing import Iterator
 // import asyncio
 //
 // NAMES = ["a", "b"]

@@ -134,6 +134,14 @@ void main() {
     std::cout << "readonly:" << " " << ::tpyapp::main::paws(&d) << " " << ::tpyapp::main::paws(&b) << "\n" << ::tpy::check_signals;
 }
 
+// # A polymorphic `match` whose subject is POINTER-shaped (`Ptr[Pet]`) spells
+// # the dynamic_cast argument bare -- the subject already IS the pointer the
+// # cast takes, where a bare `Pet&` subject needs `&subject`. Sections: class
+// # arms, an or-arm, a guarded arm (the standalone-block tier), a capture that
+// # ALIASES (mutated after the match and read back), method position, and a
+// # readonly POINTEE.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

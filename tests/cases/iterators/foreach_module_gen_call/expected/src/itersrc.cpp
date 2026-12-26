@@ -11,6 +11,7 @@ __gen_counts counts(int32_t n) {
     return __gen_counts(n);
 }
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

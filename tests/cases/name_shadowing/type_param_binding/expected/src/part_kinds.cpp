@@ -38,6 +38,7 @@ void main() {
 // # alias, a `type` alias, a def -- named like a type parameter: a read in the
 // # generic finds the type parameter.
 // import asyncio
+// from typing import Final as W, Iterator, cast, overload
 //
 // V = 5
 void __tpy_init() {

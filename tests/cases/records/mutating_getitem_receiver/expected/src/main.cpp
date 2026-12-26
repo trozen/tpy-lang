@@ -340,6 +340,7 @@ void main() {
 // # A read through a MUTATING `__getitem__` (insert-on-miss) is a method call on
 // # its receiver: whatever only reads through it still takes the receiver mutable.
 // import asyncio
+// from typing import Callable, Iterator, Protocol
 //
 // main()
 void __tpy_init() {

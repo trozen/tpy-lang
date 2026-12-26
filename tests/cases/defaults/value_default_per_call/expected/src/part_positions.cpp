@@ -145,6 +145,7 @@ void main() {
 // # the frame keeps past the call; at a generic function's and class's
 // # type-parameter slots, and at an overload set's copies.
 // import asyncio
+// from typing import Iterator, overload
 //
 // from durs import Dur
 void __tpy_init() {

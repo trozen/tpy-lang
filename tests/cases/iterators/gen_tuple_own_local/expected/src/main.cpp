@@ -33,6 +33,10 @@ void main() {
     }
 }
 
+// # Owning tuple local in a generator, mutated then yielded -- the slot owns
+// # the Box, mutation is visible across the suspension.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

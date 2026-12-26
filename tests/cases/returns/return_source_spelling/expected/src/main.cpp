@@ -82,6 +82,12 @@ void main() {
     std::cout << "getter_opt:" << " " << (((tree.child.has_value())) ? ((*tree.child).v) : (::tpy::BigInt(-1))) << "\n" << ::tpy::check_signals;
 }
 
+// # How an owning return takes a stored source: a consuming method moves its
+// # receiver out, a copied source is spelled with ITS type (never the slot's),
+// # a tuple element held by value moves out at the tuple's last use, a getter of a
+// # readonly Optional field builds.
+// from typing import Optional, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

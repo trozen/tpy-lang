@@ -11,6 +11,10 @@ int32_t touch() {
     return 1;
 }
 
+// # Import-cycle member: @dynamic protocols inheriting their peer's protocols,
+// # registered while the peer's declarations are still skeletons.
+// from typing import Protocol
+//
 // from proto_b import Base, Mid
 void __tpy_init() {
 }

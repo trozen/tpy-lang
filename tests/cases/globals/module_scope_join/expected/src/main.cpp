@@ -1069,6 +1069,11 @@ __genexpr_module_5_frame<std::invoke_result_t<F_make>> __genexpr_module_5(std::i
 
 }  // namespace
 
+// # Module statements are one body (__tpy_init): an unannotated module
+// # variable's type is the join of its bindings, every binding form alike, as
+// # a function local's is; functions read the settled type.
+// from typing import Iterator
+//
 // # assign: a wider value joins the variable's type
 // a = uint8(255)  # tpyc: type(int32)
 // a = a + 1

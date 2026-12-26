@@ -293,6 +293,10 @@ void main() {
     ::tpyapp::part_frames::main();
 }
 
+// # A nested def after a statement whose branches declare a local in front of it
+// # lowers; a rejected overload trial leaves the placement as it was.
+// from typing import Callable
+//
 // import part_frames
 // import part_trials
 //

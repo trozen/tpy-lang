@@ -184,6 +184,7 @@ void main() {
 // # Heads of an async function keep their fresh arguments across an await: a
 // # conditional operand, a fresh receiver, each `with` item before the next.
 // import asyncio
+// from typing import Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

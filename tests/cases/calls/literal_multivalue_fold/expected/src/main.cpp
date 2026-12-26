@@ -152,6 +152,10 @@ void main() {
     std::cout << ::tpyapp::main::handle_not_in_disjoint__lit_rb__wb("rb") << "\n" << ::tpy::check_signals;
 }
 
+// # Multi-value Literal dead branch elimination: or-chains, in-operator,
+// # and-contradiction, and not-wrapping fold to constants in specializations
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

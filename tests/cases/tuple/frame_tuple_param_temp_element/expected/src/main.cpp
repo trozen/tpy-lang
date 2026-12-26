@@ -778,6 +778,7 @@ void main() {
 // # element lives in the tuple temporary, like a temporary scalar argument.
 // # An element whose type cannot hold what the result points at backs nothing.
 // import asyncio
+// from typing import Iterator
 //
 // # module-level call
 // MR = A(5)

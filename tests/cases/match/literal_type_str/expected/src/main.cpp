@@ -50,6 +50,9 @@ void main() {
     ::tpyapp::main::with_wildcard("b");
 }
 
+// # Match on Literal string type -- exhaustive, or-patterns, wildcard suppression
+// from typing import Literal
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

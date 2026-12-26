@@ -19,6 +19,8 @@ void main() {
     ::tpyapp::main::greet((*pet));
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

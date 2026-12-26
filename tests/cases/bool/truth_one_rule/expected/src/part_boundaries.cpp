@@ -108,6 +108,7 @@ void main() {
 // # (static dispatch): warned at the boundary. A @dispatch set picks its
 // # Truthy variant by the truth dunders a type defines.
 // from enum import IntEnum
+// from typing import Sized
 //
 // from fixtures import Color, Mode
 void __tpy_init() {

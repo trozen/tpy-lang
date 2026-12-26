@@ -31,6 +31,11 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Cat{Cat()})) << "\n" << ::tpy::check_signals;
 }
 
+// # A polymorphic subject ranges over an open set of subclasses, so a match
+// # without an unconditional catch-all (wildcard or root-type arm) is never
+// # exhaustive -- sema warns and the match falls through when no arm matches.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -109,6 +109,10 @@ void main() {
     ::tpyapp::part_operands::reflected_aug_subclass();
 }
 
+// # An operand at an operator dunder's pointer-variant union parameter
+// # (`Base | Mid`) lends its object in place, as the explicit call's argument
+// # does (a fresh one is error_union_landing_ptr_fresh_operand).
+// from typing import Protocol
 void __tpy_init() {
 }
 

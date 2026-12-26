@@ -43,6 +43,11 @@ void main() {
     }
 }
 
+// # Generator with a `while ... else:` where the else clause yields (Phase D3).
+// # The CFG models break-vs-normal-exit, so `break` skips the else (which would
+// # otherwise yield -1) while normal loop exit runs it. Both arms exercised.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

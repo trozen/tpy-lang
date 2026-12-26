@@ -33,6 +33,11 @@ void main() {
     }
 }
 
+// # A str parameter of a single-yield generator is copied into owned frame
+// # storage on the way in (as in gen_str_param's multi-yield twin), so a
+// # temporary argument is safe across iteration.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

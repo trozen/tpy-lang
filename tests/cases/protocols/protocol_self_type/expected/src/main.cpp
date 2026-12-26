@@ -14,6 +14,8 @@ void main() {
     ::tpyapp::main::add_values(auto(a), auto(b));
 }
 
+// from typing import Protocol, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

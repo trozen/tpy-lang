@@ -23,6 +23,9 @@ void main() {
     std::cout << ::tpyapp::main::maybe_double(std::nullopt) << "\n" << ::tpy::check_signals;
 }
 
+// # Test typing imports with aliases (from typing import Optional as Opt)
+// from typing import Optional as Opt
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

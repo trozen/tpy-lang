@@ -25,6 +25,9 @@ void main() {
     ::tpyapp::main::show(::tpy::as_mut_lvalue(Wrapper(42)));
 }
 
+// # Test qualified typing access (typing.Optional, typing.Protocol)
+// import typing
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

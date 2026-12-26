@@ -27,6 +27,11 @@ void main() {
     std::cout << ::tpyapp::main::reading(&quiet) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance(p, Sub) on a Ptr[@dynamic P] param dispatches via dynamic_cast on
+// # the underlying P*. The record -> Ptr[P] upcast happens at the call site; the
+// # true branch narrows to the subclass.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

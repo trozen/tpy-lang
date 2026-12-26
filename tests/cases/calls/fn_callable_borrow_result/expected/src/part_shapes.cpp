@@ -111,6 +111,10 @@ void main() {
     ::tpyapp::part_shapes::sec_positions();
 }
 
+// # fn_callable_borrow_result: union and tuple results borrow element-wise;
+// # `Own[...]` is the owning spelling, which a factory feeds.
+// from typing import Callable
+//
 // from fixtures import Rec, Other, pick, pick_other, pair, tag, mk
 //
 // shared: Expr = [1, 2]

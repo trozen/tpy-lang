@@ -4895,6 +4895,7 @@ __genexpr_module_2_frame __genexpr_module_2(std::vector<std::vector<int32_t>>& _
 }  // namespace
 
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // from holder import Holder, mapped
 //

@@ -20,6 +20,9 @@ void main() {
     std::cout << ::tpyapp::main::add(x, y) << "\n" << ::tpy::check_signals;
 }
 
+// # Test qualified tpy access with alias (import tpy as tp)
+// import tpy as tp
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

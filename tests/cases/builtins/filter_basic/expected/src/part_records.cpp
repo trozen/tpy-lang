@@ -88,6 +88,7 @@ void main() {
 // # A lambda's parameter over record elements of a list parameter not declared
 // # readonly binds the mutable element (`B&`), whether it reads or writes it.
 // import asyncio
+// from typing import Callable
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

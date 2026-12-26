@@ -721,6 +721,7 @@ void main() {
 // # A consume an exception path reads (a finally, a handler, past a swallowing
 // # `with`) copies, warned; `take` does not mutate, so a moved-from P prints 0.
 // import asyncio
+// from typing import Iterator
 //
 // SINK = Sink()
 //

@@ -91,6 +91,7 @@ void main() {
     std::cout << "array:" << " " << ::tpy::assert_lent(::tpy::deref_check(::g_pts)).x << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Optional
 // from tpy.extern import native, native_global, export
 //
 // # Array global whose element is the C struct itself.

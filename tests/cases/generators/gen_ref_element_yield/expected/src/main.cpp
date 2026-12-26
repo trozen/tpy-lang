@@ -532,6 +532,13 @@ void main() {
 
 
 
+// # A borrowed REFERENCE element yielded from a resumable generator frame.
+// # One admission ladder covers the whole reference axis, so every source shape
+// # with a borrow lvalue at the yield slot lands at BOTH halves -- records and
+// # containers. Every section mutates through the yielded element and prints the
+// # SOURCE back, so a silent copy shows up as a diverging count.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

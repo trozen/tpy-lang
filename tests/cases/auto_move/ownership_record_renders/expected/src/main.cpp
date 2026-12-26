@@ -1027,6 +1027,7 @@ H::H()
 // # The C++ moves what a source's ownership record moves, silently, whatever
 // # form the binding takes; `A.__copy__` prints any copy the C++ makes.
 // import asyncio
+// from typing import Any, Callable, Iterable, Iterator, Self
 //
 // main()
 void __tpy_init() {

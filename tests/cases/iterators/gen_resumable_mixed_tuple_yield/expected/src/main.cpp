@@ -33,6 +33,14 @@ void main() {
     }
 }
 
+// # Mixed value+reference tuple yield on the resumable path: the __next__ slot is
+// # std::expected<std::tuple<int32_t, P&>, StopIteration>. A tuple with an lvalue
+// # reference member is NOT move-assignable, so this is a regression guard that
+// # the emit path only ever CONSTRUCTS / RETURNS the expected (never assigns it):
+// # the body `return std::tuple<...>{...}` and the consumer's per-iteration
+// # `auto __r = it.__next__()` both construct, so the ref-tuple is legal.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

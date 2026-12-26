@@ -945,6 +945,9 @@ void main() {
 // # Local moves must work inside control-flow bodies and in hoisted storage.
 // # nocopy catches implicit copies; live aliases must still share mutations.
 // import asyncio
+// from typing import Iterator
+//
+// import tpy
 //
 // main()
 void __tpy_init() {

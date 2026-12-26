@@ -149,6 +149,7 @@ void main() {
 // # super().m(...) / Base.m(self, ...) to a builtin or user base's method, at
 // # plain, readonly, dunder, generator and async bodies.
 // import asyncio
+// from typing import Iterator, Protocol, override
 //
 // from part_init import SupTop
 void __tpy_init() {

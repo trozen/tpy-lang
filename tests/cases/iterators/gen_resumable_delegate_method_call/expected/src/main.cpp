@@ -32,6 +32,12 @@ void main() {
 }
 
 
+// # A resumable generator delegating to a generator METHOD call on a local:
+// # __for_src embeds the method's struct (__gen_Holder_...), and the yielded
+// # borrows alias the holder's fields -- mutations must persist (CPython
+// # aliasing).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

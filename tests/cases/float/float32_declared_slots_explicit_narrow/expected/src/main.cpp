@@ -188,6 +188,7 @@ void main(double wide) {
 // # float32 widens into a float slot. Mirrors the int32 slots' rule.
 // import asyncio
 // import math
+// from typing import Iterator
 //
 // main(0.1)
 void __tpy_init() {

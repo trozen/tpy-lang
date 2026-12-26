@@ -31,6 +31,11 @@ void main() {
     std::cout << getter() << "\n" << ::tpy::check_signals;
 }
 
+// # Test explicit copy() silences the copy warning and matches CPython.
+// # The closure captures the copy (moved at last use), while the original
+// # can be mutated independently -- same behavior in both TPy and CPython.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

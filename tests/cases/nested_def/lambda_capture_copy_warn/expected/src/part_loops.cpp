@@ -117,6 +117,11 @@ void main() {
     ::tpyapp::part_loops::while_unpack(::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}}));
 }
 
+// # Loop positions: a loop-body local under an escaping nested def, an outer
+// # reference local the loop reseats or rebinds, a while loop's local and a
+// # tuple-unpacking loop head.
+// from typing import Callable
+//
 // from fixtures import P
 void __tpy_init() {
 }

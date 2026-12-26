@@ -43,6 +43,9 @@ void main() {
     std::cout << "own_value" << " " << ::tpyapp::main::own_value(Pt(10)) << "\n" << ::tpy::check_signals;
 }
 
+// # Test escaping closure capturing Own[T] param: must move (param dies on return)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -27,6 +27,11 @@ void main() {
     std::cout << ::tpyapp::main::f(::tpy::as_mut_lvalue(Child{Child(7)})) << "\n" << ::tpy::check_signals;
 }
 
+// # A class pattern under a `@dynamic` protocol subject reads an inherited
+// # generic field at the type arguments the class gives its base: `Child`'s `v`
+// # is `Base[int]`'s, so `case Child(v=int())` matches.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -3251,6 +3251,7 @@ void main() {
 // # its decided parts that only read become literals, the rest runs as in
 // # CPython.
 // import asyncio
+// from typing import Callable, Iterator, Protocol
 //
 // from kin import Fin, Wing, mi_isinstance, mi_pattern, mi_union
 //

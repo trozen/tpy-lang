@@ -208,6 +208,7 @@ void main() {
 // # found only by the identity leg -- a needle copied across the call boundary
 // # would print False where CPython prints True.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

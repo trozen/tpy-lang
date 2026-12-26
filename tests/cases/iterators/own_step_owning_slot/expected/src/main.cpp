@@ -113,6 +113,7 @@ void main() {
 // # live list at that slot keeps its copy warning. Variants: protocol
 // # forwarding, adapters, further source shapes, dispatch, value steps.
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // from fixtures import Bag, Cell, Counter, TokBag, TokCursor, make, take, take_tok
 // import part_adapters

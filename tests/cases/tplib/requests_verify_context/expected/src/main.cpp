@@ -44,6 +44,12 @@ void main() {
     std::cout << ::tpy::print_bool((custom.verify_mode == ::tpystd::ssl::CERT_REQUIRED)) << " " << ::tpy::print_bool(custom.check_hostname) << "\n" << ::tpy::check_signals;
 }
 
+// # requests' verify= maps to the TLS context: True -> verified default
+// # (CERT_REQUIRED + hostname check), False -> CERT_NONE + no hostname check,
+// # "<path>" -> a CA file loaded while verification stays required.
+// # no_cpython: drives the ssl module's SSLContext (real mbedTLS), no CPython ssl.
+// from typing import Final
+//
 // import ssl
 // from tplib.requests import _ssl_context_for
 //

@@ -276,6 +276,7 @@ void main() {
 // # (`::tpy::BytesView y = std::get<0>(t);`), exactly as the `str` element is;
 // # off a container element it is an owned copy (the one view rule).
 // import asyncio
+// from typing import Iterator
 //
 // G: tuple[bytes, int32] = (b"glob", 1)
 //

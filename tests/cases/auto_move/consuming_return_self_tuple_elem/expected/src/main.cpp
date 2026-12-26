@@ -24,6 +24,14 @@ void main() {
     std::cout << p.n << " " << j << "\n" << ::tpy::check_signals;
 }
 
+// # The third reader of "the receiver is owned": a tuple-literal element slot.
+// # `return (self, 1)` at `Own[tuple[Own[Self], int32]]` used to be rejected as a
+// # borrowed source; the receiver of a consuming method is the frame's own value,
+// # so the element MOVES it instead. The `@nocopy` leg is the proof -- read-only
+// # output could not tell a move from a copy here, since the temporary receiver
+// # leaves no second handle to observe.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

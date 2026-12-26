@@ -116,6 +116,10 @@ void mixed_rev(const ::tpyapp::fixtures::A& ro, std::vector<::tpyapp::fixtures::
     std::cout << "mixed_rev" << " " << (((s != nullptr)) ? (s->n) : (-1)) << "\n" << ::tpy::check_signals;
 }
 
+// # A local declared `readonly[...]` holds readonly, mutable and fresh values
+// # and reads later writes through them (LANGUAGE_FEATURES "Readonly locals").
+// from typing import Optional
+//
 // from fixtures import A, find
 // import part_alias
 // import part_async

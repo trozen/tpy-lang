@@ -33,6 +33,11 @@ void main() {
     }
 }
 
+// # A resumable (multi-yield) generator delegating to a sub-generator call:
+// # the sub-iterator lives in a __for_src frame field typed as the callee's
+// # struct, advanced in place across suspensions.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

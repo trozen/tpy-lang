@@ -41,6 +41,12 @@ void main() {
     std::cout << Registry::code << "\n" << ::tpy::check_signals;
 }
 
+// # A `case ... as NAME` capture whose name also names a module-level class: reads
+// # in the arm body must see the matched subject, not the class. The arm mutates
+// # through the capture and main() observes it afterwards, so an aliasing failure
+// # would surface as a wrong value instead of reading clean.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

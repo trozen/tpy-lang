@@ -42,6 +42,8 @@ void main() {
 // # Tests that NamedPet base class inherits from the qualified ::tpyapp::pet::Pet.
 // from pet import Pet
 //
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

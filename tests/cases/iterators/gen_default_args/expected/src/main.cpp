@@ -381,6 +381,12 @@ void main() {
 
 
 
+// # A generator factory with default arg values is callable with the arg omitted
+// # -- across single-yield, multi-yield, generic, method, and Final shapes.
+// # The resumable METHOD sections are the reproducer: a resumable method's
+// # canonical declaration is its in-class one, and the frame ctor is a second
+// # C++ callee, so both must carry the default.
+// from typing import Iterator, Iterable, Final
 // from enum import Enum
 //
 // main()

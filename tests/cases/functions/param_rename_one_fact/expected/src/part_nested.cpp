@@ -222,6 +222,7 @@ void main() {
 // # Nested defs rebinding their own str / bytes / int parameter: the incoming
 // # parameter is renamed and copied at entry, never assigned into the view.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -96,6 +96,11 @@ void main() {
     ::tpyapp::main::frame_args();
 }
 
+// # A lambda body is the closure's own statement: a temporary its expression
+// # needs is declared inside the closure, ahead of its `return`, and lives for
+// # the body's evaluation -- as the same body's temporaries do in a nested def.
+// from typing import Callable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

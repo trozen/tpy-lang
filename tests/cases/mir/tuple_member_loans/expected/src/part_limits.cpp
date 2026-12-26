@@ -107,6 +107,7 @@ void main() {
 
 // # The tuple-member shapes MIR does not analyze yet, each pinned with its reason.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import P
 void __tpy_init() {

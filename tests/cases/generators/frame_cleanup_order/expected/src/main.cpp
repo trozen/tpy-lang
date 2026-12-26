@@ -2734,6 +2734,7 @@ void __gen_Walker_walk::__finally_0() {
 // # (the guard the finished-frame release of BUGS.md#finished-frame-keeps-locals
 // # must keep passing).
 // import asyncio
+// from typing import Iterator
 //
 // DROPPED: list[int32] = []
 //

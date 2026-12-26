@@ -1,0 +1,1 @@
+__init__.py:4: error: 'pkg' defines 'sub' and has a submodule 'pkg.sub'; a program using both is not supported yet

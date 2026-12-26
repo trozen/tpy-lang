@@ -32,6 +32,8 @@ void main() {
     std::cout << ::tpyapp::main::classify(::tpy::make_any(std::monostate{})) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

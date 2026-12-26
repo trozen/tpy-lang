@@ -5,6 +5,8 @@
 namespace tpyapp::a {
 
 
+// from typing import Protocol, runtime_checkable
+//
 // # Below Root so CPython, importing a first, has Root defined when b's
 // # top-level import of it runs.
 // from b import Mid, Lone  # noqa: E402

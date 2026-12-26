@@ -73,6 +73,15 @@ void main() {
     std::cout << "owner:" << " " << ::tpy::__getitem__(g._v, 0).x << " " << ::tpy::__getitem__(g._v, 1).x << "\n" << ::tpy::check_signals;
 }
 
+// # Inherited generic accessors through a subclass of an instantiation
+// # (class Sub(Holder[int32, Rec])): @property getter/setter and __getitem__
+// # signatures must substitute K/V level-by-level (like fields/methods do), and
+// # reads must alias (mutation through the result is visible in the holder).
+// # A bare-T getter is spelled `val_or_ref_t<T>`, so whether it is a reference is
+// # decided at the INSTANTIATION -- the last two sections iterate one at a
+// # container argument, on both for-each routes.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

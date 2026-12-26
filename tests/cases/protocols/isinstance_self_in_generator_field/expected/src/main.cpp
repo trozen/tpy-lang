@@ -38,6 +38,13 @@ void main() {
 }
 
 
+// # isinstance(self, Sub) in a generator body where a subclass-only field is
+// # read AFTER a suspension inside the narrowed block. The narrowed binding is
+// # a C++ local that does not survive the yield, so it must be re-established
+// # at the resume case from the frame field (regression: post-suspension access
+// # fell back to the base type -> 'Pet has no member breed').
+// from typing import Protocol, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

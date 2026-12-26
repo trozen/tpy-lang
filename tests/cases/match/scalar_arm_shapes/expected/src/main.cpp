@@ -356,6 +356,8 @@ void main() {
     std::cout << cat.hits << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

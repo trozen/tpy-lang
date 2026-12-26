@@ -388,6 +388,12 @@ void main() {
     ::tpyapp::part_printing::main();
 }
 
+// # Argument-alias warning: a borrowed argument pointing into storage the
+// # callee writes through another parameter is reported at the call
+// # (BUGS.md#borrowed-arg-into-mutated-storage).
+// # The warned calls are never run: each reads storage the callee replaced.
+// from typing import Iterator
+//
 // from helpers import grow_then_read as gtr
 //
 // # Imported here, not at the top, so the pinned lines above keep their numbers.

@@ -67,6 +67,12 @@ void main() {
 
 
 
+// # Which `__iter__` / `__next__` declares the step: the one iteration runs
+// # (callable with no argument, a defaulted parameter included), and only
+// # the returned iterator's own declaration hands a step over -- an `Own`
+// # type argument on a lending `SpanIter` does not.
+// from typing import Iterable, Iterator, Self
+//
 // from tplib.array_list import ArrayList
 //
 // G = Cell(7)

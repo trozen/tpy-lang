@@ -28,6 +28,9 @@ int32_t put_set(::tpy::ordered_set<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
+// # Builtin-base subclasses with no subclass of their own, and the helpers
+// # that take them, shared by main.py and several parts.
+// from typing import Iterable
 void __tpy_init() {
 }
 

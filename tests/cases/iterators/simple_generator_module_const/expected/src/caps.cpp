@@ -4,6 +4,7 @@
 namespace tpyapp::caps {
 
 
+// from typing import Final
 void __tpy_init() {
 }
 

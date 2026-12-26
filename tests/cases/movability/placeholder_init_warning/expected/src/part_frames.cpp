@@ -201,6 +201,10 @@ void main() {
     std::cout << "gen_match" << " " << ::tpy::ListPrinter(rs) << "\n" << ::tpy::check_signals;
 }
 
+// # Generator / async frame locals are built with the frame, so a noisy value
+// # type's `__init__` runs an extra time when the frame is created, with no
+// # warning (BUGS.md#frame-local-default-init-runs-user-init).
+// from typing import Iterator
 // import asyncio
 //
 // from fixtures import Noisy

@@ -31,6 +31,13 @@ void main() {
     std::cout << std::get<1>(h.pair).val << "\n" << ::tpy::check_signals;
 }
 
+// # A storage-form tuple arg into a yield-escaping generator: the yield hands
+// # out mutable element pointers, so the param verdict must stay non-const and
+// # the call-site lift must match the factory spelling. The caller's mutation
+// # through the yielded element is observed in the source field (CPython
+// # aliasing).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

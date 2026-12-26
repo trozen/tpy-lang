@@ -45,6 +45,10 @@ void main() {
     ::tpyapp::part_reference_t::main();
 }
 
+// # A generic parameter defaulting to its type's default value: `None` as the
+// # default and `make_default()` in the body (a `T()` default is refused).
+// from typing import Final
+//
 // import part_reference_t
 //
 // main()

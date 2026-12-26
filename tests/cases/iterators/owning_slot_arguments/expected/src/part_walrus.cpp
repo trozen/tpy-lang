@@ -102,6 +102,7 @@ void main() {
 // # call, so the slot is lent `ys` and copies its elements, warned, at a free
 // # callee, a generator, a generator method and a coroutine alike.
 // import asyncio
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

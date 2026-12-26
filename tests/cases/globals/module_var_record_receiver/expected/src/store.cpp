@@ -5,6 +5,9 @@ namespace tpyapp::store {
 
 Env* env{};
 
+// # Companion module: `main` drives this record global as `store.env`.
+// from typing import Iterator
+//
 // env: Env = Env()
 void __tpy_init() {
     static bool initialized = false;

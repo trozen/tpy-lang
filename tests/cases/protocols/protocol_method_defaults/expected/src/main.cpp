@@ -12,6 +12,12 @@ void main() {
     std::cout << ::tpyapp::main::bump(t) << "\n" << ::tpy::check_signals;
 }
 
+// # Default values declared on protocol methods propagate to call sites
+// # through structural-dispatch parameters. Pre-fix: defaults were dropped
+// # at parser time, so `f(p)` calling `p.method(x)` with one less arg than
+// # the protocol signature errored "expects N argument(s), got N-1".
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

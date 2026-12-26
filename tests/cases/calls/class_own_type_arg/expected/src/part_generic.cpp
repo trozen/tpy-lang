@@ -111,6 +111,8 @@ void main() {
     std::cout << "bound-chain" << " " << ::tpyapp::part_generic::via_chain<::tpy::own_arg<::tpyapp::fixtures::P>>(s) << " " << ::tpyapp::part_generic::via_chain<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(Shelf<::tpyapp::fixtures::P>())) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // from fixtures import Box, Holder, P, mk
 void __tpy_init() {
 }

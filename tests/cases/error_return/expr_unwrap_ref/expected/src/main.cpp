@@ -82,6 +82,8 @@ void main() {
     std::cout << p2.y << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

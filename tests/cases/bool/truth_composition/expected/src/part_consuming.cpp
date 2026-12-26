@@ -128,6 +128,11 @@ void stored_lengths() {
     std::cout << "consuming len twin" << " " << ::tpy::print_bool(::tpyapp::part_consuming::my_any<Span0>(xs)) << "\n" << ::tpy::check_signals;
 }
 
+// # A fresh value whose truth dunder consumes it, tested once: the test's
+// # call takes the value itself as its receiver, as the explicit call does,
+// # at every position (loop body, generator, lambda, comprehension filter),
+// # and under `bool(a or b)` / a used `not`, which jump as `if` does.
+// from typing import Callable, Iterator, Self
 void __tpy_init() {
 }
 

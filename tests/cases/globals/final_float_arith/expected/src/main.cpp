@@ -12,6 +12,11 @@ void main() {
     std::cout << ::tpy::print_float(QUOT) << " " << ::tpy::print_float(FLR) << " " << ::tpy::print_float(MODR) << "\n" << ::tpy::check_signals;
 }
 
+// # Final[float] with arithmetic between Finals and literals.
+// # Float helpers (truediv/floordiv/fmod) are constexpr, so compile-time
+// # div-by-zero becomes a C++ compile error (same as the int path).
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

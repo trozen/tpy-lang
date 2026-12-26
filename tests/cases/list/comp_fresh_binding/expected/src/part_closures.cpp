@@ -741,6 +741,9 @@ void main() {
     ::tpyapp::part_closures::head_gen_capture(::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, ::tpy::BigInt>>{std::tuple<std::string, ::tpy::BigInt>{(::tpy::str_repeat("a", 30)), ::tpy::BigInt(1)}, std::tuple<std::string, ::tpy::BigInt>{"bb", ::tpy::BigInt(2)}}));
 }
 
+// # A comprehension variable is no read of the enclosing name: no capture, no
+// # demotion, no liveness; a true clause-0 or clause-1 capture stays.
+// from typing import Callable, Iterator, Self
 void __tpy_init() {
 }
 

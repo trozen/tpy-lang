@@ -37,6 +37,11 @@ void main() {
     std::cout << "inherited:" << " " << c.count << "\n" << ::tpy::check_signals;
 }
 
+// # Subclass `__init__`s that owe no parent call (protocol bases, an
+// # annotation-only parent, no own `__init__`), `Parent.__init__(self, ...)`
+// # when inherited, and a multi-base class calling a native and a TPy base.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

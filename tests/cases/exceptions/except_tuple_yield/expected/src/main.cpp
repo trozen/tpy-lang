@@ -96,6 +96,12 @@ void main() {
     }
 }
 
+// # `yield` inside an `except (A, B):` body. Each expanded arm becomes its own
+// # resumable state, so a suspension inside the duplicated body must resume into
+// # the arm that caught -- a state-machine mix-up here would be a runtime
+// # divergence the generated-code snapshot alone would not catch.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

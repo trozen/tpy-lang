@@ -229,6 +229,7 @@ void main() {
 // # (`gen_view` and the module-level section) -- a by-value holder there would
 // # deep-copy the whole tuple per evaluation for nothing.
 // import asyncio
+// from typing import Iterator
 //
 // # module level: the targets are globals, owning slots, same as the frame
 // mc = True

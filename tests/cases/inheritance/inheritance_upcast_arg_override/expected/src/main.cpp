@@ -240,6 +240,7 @@ void main() {
 // # passed where its slot hands it the subclass, warns the same at the
 // # argument, one section per position the callable is handed over at.
 // import asyncio
+// from typing import Callable, Iterator, Protocol
 //
 // # Module-level Callable binding.
 // G: Callable[[Child], str] = f  # tpyc: warning(/calls through 'b' run 'Base.name'/)

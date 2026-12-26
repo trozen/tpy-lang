@@ -18,6 +18,9 @@ void main() {
     std::cout << ::tpyapp::main::apply_str(::tpyapp::helper::shout, "hello") << "\n" << ::tpy::check_signals;
 }
 
+// # Test cross-module function references (qualified C++ name generation)
+// from typing import Callable
+//
 // from helper import triple, shout
 //
 // main()

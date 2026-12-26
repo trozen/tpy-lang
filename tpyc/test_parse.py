@@ -235,25 +235,22 @@ class TestStarImportResolution:
 
     def test_star_import_resolves_types(self):
         p = Parser()
-        # All core tpy types should resolve with star import
         module = p.parse("from tpy import *\ndef f(x: Span[int32]) -> int32:\n    return x[0]\n")
-        assert module.tpy_star_import is True
+        assert str(module.resolver.resolve(module.functions[0].params[0][1])) == "Span[int32]"
 
     def test_star_import_resolves_decorators(self):
         p = Parser()
-        module = p.parse("from tpy import *\n@readonly\ndef f(x: int32) -> int32:\n    return x\n")
-        assert module.tpy_star_import is True
+        module = p.parse("from tpy import *\n@hotpath\ndef f(x: int32) -> int32:\n    return x\n")
+        assert module.functions[0].is_hotpath
 
     def test_star_import_does_not_resolve_unknown(self):
         """Names not in __all__ should not resolve as tpy imports."""
         p = Parser()
         module = p.parse("from tpy import *\ndef f(x: int32) -> int32:\n    return x\n")
         # int32 should resolve, but a name not in exports should not
-        source = module.imports.get("tpy")
-        assert source is not None
-        exported_locals = {local for _, local in source}
-        assert "int32" in exported_locals
-        assert "not_a_tpy_name" not in exported_locals
+        brought = module.import_records[0].star_names
+        assert brought["int32"].pair == ("tpy", "int32")
+        assert "not_a_tpy_name" not in brought
 
 
 class TestParserStateIsolation:
@@ -289,7 +286,7 @@ class TestParserStateIsolation:
         p.parse("from tpy import *\ndef f(x: int32) -> int32:\n    return x\n")
         # Second parse has no tpy import -- int32 must fail to resolve
         m = p.parse("def f(x: int32) -> int32:\n    return x\n")
-        assert not m.tpy_star_import
+        assert not m.resolver.chain.stars
         func = next(f for f in m.functions if f.name == "f")
         with pytest.raises(ParseError):
             m.resolver.resolve(func.params[0][1])
@@ -300,8 +297,7 @@ class TestParserStateIsolation:
         p.parse("from typing import Optional\nfrom tpy import int32\ndef f(x: Optional[int32]) -> int32:\n    return int32(0)\n")
         # Second parse has no typing import -- Optional must fail to resolve
         m = p.parse("from tpy import int32\ndef f(x: Optional[int32]) -> int32:\n    return int32(0)\n")
-        typing_source = m.imports.get("typing")
-        assert typing_source is None or "Optional" not in {orig for orig, _ in (typing_source or set())}
+        assert "typing" not in m.imports
         func = next(f for f in m.functions if f.name == "f")
         with pytest.raises(ParseError):
             m.resolver.resolve(func.params[0][1])
@@ -494,9 +490,8 @@ def test_module_all_replaced_values_are_unknown_updates() -> None:
 
 class TestUserModuleStarImport:
     """Star imports from user modules are deferred: parser records a
-    placeholder, Compiler._expand_star_imports_for_module fills the
-    actual name set against the source module's per-attribute table at
-    compile time. The unit tests below pin the parser side of that
+    placeholder, Compiler._complete_chains fills what the star brings
+    once the import component is known. The unit tests below pin the parser side of that
     contract -- end-to-end expansion is covered by the
     `tests/cases/imports/star_import_*` snippets."""
 
@@ -504,7 +499,7 @@ class TestUserModuleStarImport:
         p = Parser()
         module = p.parse("from mymod import *\ndef f() -> None:\n    pass\n")
         # Parser leaves a placeholder set; expansion happens at compile time.
-        assert "mymod" in module.star_imports
+        assert [s.from_module for s in module.resolver.chain.stars] == ["mymod"]
         assert module.imports.get("mymod") == set()
 
     def test_user_star_import_unknown_module_defers_to_compile(self):
@@ -513,13 +508,12 @@ class TestUserModuleStarImport:
         # downstream). The parser path is purely syntactic.
         p = Parser()
         module = p.parse("from unknown import *\n")
-        assert "unknown" in module.star_imports
+        assert [s.from_module for s in module.resolver.chain.stars] == ["unknown"]
 
     def test_tpy_star_import_still_tracked(self):
         p = Parser()
         module = p.parse("from tpy import *\ndef f(x: int32) -> int32:\n    return x\n")
-        assert module.tpy_star_import is True
-        assert "tpy" in module.star_imports
+        assert [s.from_module for s in module.resolver.chain.stars] == ["tpy"]
 
 
 class TestClassBodyTupleTargetRejected:

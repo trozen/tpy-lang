@@ -4,6 +4,7 @@
 namespace tpystd::heapq {
 
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

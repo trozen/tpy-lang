@@ -62,6 +62,8 @@ void exit__None_int32_str(const ::tpy::Union<std::monostate, int32_t, std::strin
     throw ::tpy::SystemExit();
 }
 
+// from typing import Final
+//
 // from tpy.extern import native, native_global
 //
 // argv: list[str] = _get_sys_argv()

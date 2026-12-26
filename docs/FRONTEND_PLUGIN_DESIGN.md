@@ -849,8 +849,8 @@ compiler after the plugin returns a `FrontendOutput`. It:
      `OptionalType` directly, etc.).
 2. **Normalizes** imports: produces both `TpyImport` statements in
    `top_level_stmts` (for codegen's `__tpy_init()` emission) and
-   `user_module_imports` / `bare_module_imports` / `module_aliases` /
-   `imports` dict entries (for sema discovery).
+   `user_module_imports` / `imports` dict entries and `ImportRecord`s
+   (for sema discovery).
 3. **Synthesizes parser internals**: attaches a no-op resolver to the
    `TpyModule`, populates `directives`, sets `qname` on records and
    functions, etc.

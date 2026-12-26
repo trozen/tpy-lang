@@ -147,6 +147,8 @@ void main() {
     ::tpyapp::main::stored();
 }
 
+// from typing import Iterable, Iterator
+//
 // from tpy.extern import native, cpp_template
 //
 // main()

@@ -157,6 +157,14 @@ void main() {
     ::tpyapp::part_steps::owned_cells();
 }
 
+// # Owned steps a user generator declares, held whole or named: a named
+// # generator object hands over what its function declares, as the direct
+// # call does; a whole `Own[tuple]` step binds owned, written or read
+// # (appending it, or an owned element of one, is
+// # BUGS.md#owned-tuple-step-loop-var-append-rejects); a tuple of owned cells
+// # is written through, then the source.
+// from typing import Iterator
+//
 // from fixtures import Cell
 void __tpy_init() {
 }

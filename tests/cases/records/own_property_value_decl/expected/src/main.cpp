@@ -85,6 +85,16 @@ void main() {
     std::cout << "owner:" << " " << ::tpy::__len__(s._items) << "\n" << ::tpy::check_signals;
 }
 
+// # Binding an `Own[...]`-returning @property to a local: the read renders as the
+// # getter call, so the decl OWNS the result (`std::vector<int32_t> snap =
+// # s.snapshot();`) instead of trying to alias a temporary. This is the bind-first
+// # workaround the by-value for-each fence names
+// # (BUGS.md#own-property-iterable-materialize).
+// # The copy is the point -- the getter hands back a fresh list -- so every section
+// # mutates the local and prints the owner to show the owner did NOT change.
+// # `use_view` only iterates the view it bound, so it takes `const Holder&`.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

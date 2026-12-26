@@ -42,6 +42,10 @@ int32_t drop(std::vector<int32_t>&& xs) {
     return ::tpy::__len__(store);
 }
 
+// # A forward-referenced generator: frame borrow facts are stamped at
+// # registration, so the consume of xs is demoted (copy + warning).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -145,6 +145,7 @@ void main() {
 // # is. A __len__ result's __index__ always runs. A truth test calls only the
 // # overload callable with no argument.
 // from enum import Enum, IntEnum
+// from typing import Any
 void __tpy_init() {
 }
 

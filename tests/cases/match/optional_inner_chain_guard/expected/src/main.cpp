@@ -192,6 +192,12 @@ void main() {
     }
 }
 
+// # A guarded arm in the Optional-subject inner CHAIN: the chain has no per-arm
+// # block to fall out of, so the guard folds into the arm's own condition
+// # (`inner == "a" && flag`). The neighbouring guarded tier, picked when an arm
+// # is labelless or binds, keeps its standalone-if + goto render instead.
+// from typing import Iterator, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

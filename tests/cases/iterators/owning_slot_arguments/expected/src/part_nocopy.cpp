@@ -320,6 +320,7 @@ void main() {
 // # A `@nocopy` element: only a container handed over reaches an owning slot,
 // # at every callee kind (a copy anywhere would fail the C++ build).
 // import asyncio
+// from typing import Iterable, Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

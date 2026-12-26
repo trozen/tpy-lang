@@ -24,6 +24,8 @@ void main() {
     std::cout << ::tpy::__getitem__(text, 2) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Sequence
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

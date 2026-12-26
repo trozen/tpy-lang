@@ -4,6 +4,11 @@
 namespace tpyapp::leaf {
 
 
+// # A regular (non-native) module declaring a native_global, a non-value
+// # native_global and a plain Final literal. All are re-exported through `mid`
+// # to exercise the variable re-export path in a library module's header.
+// from typing import Final
+//
 // from tpy.extern import native_global
 //
 // xs: list[int32] = native_global("tpy_test_xs")

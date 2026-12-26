@@ -379,6 +379,7 @@ void main() {
 // # An int expression over literals only is the literal of its value at every
 // # sink: it spells, widens and formats exactly as the hand-written literal does.
 // from enum import IntEnum
+// from typing import Callable, Iterator
 //
 // G = 2**40  # module-level binding of a folded value  # tpyc: warning(/Integer literal 1099511627776 is outside default int32 range/)
 //

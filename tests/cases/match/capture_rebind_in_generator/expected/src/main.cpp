@@ -28,6 +28,11 @@ void main() {
     }
 }
 
+// # A rebound match capture inside a generator arm hoists into the resumable
+// # frame (a frame field, not a block-scoped local), so rebinds before and after
+// # a suspension both land on the same slot and the value survives the yield.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

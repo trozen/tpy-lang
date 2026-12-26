@@ -124,6 +124,8 @@ void main() {
     ::tpyapp::part_resolve::int_params();
 }
 
+// from typing import Callable, ClassVar, Final, Optional
+//
 // from part_aliases import First, Pair, Tree
 //
 // # A Send marker over a Send type erases, as `Send[int32]` does.

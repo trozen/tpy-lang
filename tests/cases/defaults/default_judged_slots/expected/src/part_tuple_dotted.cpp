@@ -49,6 +49,12 @@ void main() {
     std::cout << "tuple-mut" << " " << ::tpyapp::part_tuple_dotted::dotted(::tpyapp::tuple_mod::mut) << " " << "twin" << " " << ::tpyapp::part_tuple_dotted::dotted(::tpyapp::tuple_mod::mut) << "\n" << ::tpy::check_signals;
 }
 
+// # A tuple Final read through its module only, and a class's own tuple
+// # constant: the read itself at every consumer -- a parameter default, its
+// # keyword fill, a field default, a short @overload's omitted parameter, the
+// # explicit argument and a local.
+// from typing import Final, overload
+//
 // import tuple_mod
 void __tpy_init() {
     static bool initialized = false;

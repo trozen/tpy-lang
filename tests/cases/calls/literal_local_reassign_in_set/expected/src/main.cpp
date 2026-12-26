@@ -41,6 +41,12 @@ void main() {
     std::cout << ::tpyapp::main::pick__lit_r__w(n) << "\n" << ::tpy::check_signals;
 }
 
+// # Reassignment to a Literal[...]-annotated local stays narrowed when every
+// # assigned value is within the declared set, including across branch joins.
+// # Regression guard for the out-of-set reassignment check landed in the same
+// # patch.
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

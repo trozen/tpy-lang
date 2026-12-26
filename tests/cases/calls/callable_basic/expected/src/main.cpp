@@ -42,6 +42,9 @@ void main() {
     std::cout << ::tpyapp::main::apply_zero([]() -> int32_t { return 42; }) << "\n" << ::tpy::check_signals;
 }
 
+// # Test Callable as function parameter (type-erased std::function)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

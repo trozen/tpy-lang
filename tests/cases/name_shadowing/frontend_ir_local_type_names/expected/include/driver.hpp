@@ -10,7 +10,9 @@ namespace tpyapp::driver {
 
 using ::tpyapp::shapes::builtin_list;
 using ::tpyapp::shapes::first;
+using ::tpyapp::shapes::pick;
 using ::tpyapp::shapes::read_int32;
+using ::tpyapp::shapes::stock;
 
 using ::tpyapp::shapes::Holder;
 

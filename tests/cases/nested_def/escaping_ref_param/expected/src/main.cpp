@@ -29,6 +29,11 @@ void main() {
     std::cout << getter() << "\n" << ::tpy::check_signals;
 }
 
+// # Test escaping closure with non-value param: reference capture (no copy)
+// # The closure captures a reference to the caller's object, so mutations
+// # to the original are visible through the closure (Python-like semantics).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

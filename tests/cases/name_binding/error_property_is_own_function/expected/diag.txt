@@ -1,0 +1,1 @@
+main.py:8: error: 'property' on line 8 is read as 'builtins.property', but the definition on line 3 binds it

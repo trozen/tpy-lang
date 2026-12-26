@@ -126,6 +126,7 @@ void main() {
 // # tuple values, the
 // # elements of a recursive union, and a Send-bounded parameter.
 // from enum import IntEnum
+// from typing import Protocol, Sized
 //
 // from fixtures import Flag, Color, Mode
 void __tpy_init() {

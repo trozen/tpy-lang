@@ -4,6 +4,7 @@
 namespace tpyapp::pkg::models {
 
 
+// from typing import ClassVar
 void __tpy_init() {
 }
 

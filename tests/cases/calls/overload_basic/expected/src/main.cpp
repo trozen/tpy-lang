@@ -33,6 +33,9 @@ void main() {
     std::cout << ::tpyapp::main::describe__Cat(c) << "\n" << ::tpy::check_signals;
 }
 
+// # @overload dispatch with isinstance dead branch elimination
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

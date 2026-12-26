@@ -134,6 +134,7 @@ void main() {
 // # BUGS.md#own-param-rebind-clobbers-alias is fixed), and so do a rebind of
 // # an Own parameter nothing aliases and an Optional declared from a rebound one.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import P
 void __tpy_init() {

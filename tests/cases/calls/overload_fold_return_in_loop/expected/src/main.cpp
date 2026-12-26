@@ -381,6 +381,10 @@ void main() {
     std::cout << "nested_def:" << " " << ::tpyapp::main::nested_def__int(::tpy::BigInt(3)) << " " << ::tpyapp::main::nested_def__str("a") << "\n" << ::tpy::check_signals;
 }
 
+// # The @overload fold of an `if` chain or a `match`: the selected arm lowers
+// # flat in the enclosing block, and only a top-level terminating arm truncates.
+// from typing import Iterator, Protocol, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

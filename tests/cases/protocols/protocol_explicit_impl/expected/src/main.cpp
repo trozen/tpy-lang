@@ -5,6 +5,8 @@ namespace tpyapp::main {
 
 Person* p{};
 
+// from typing import Protocol
+//
 // # Test explicit protocol implementation
 // p = Person("Alice", 30)
 // print(p.__str__())

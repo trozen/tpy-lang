@@ -132,6 +132,10 @@ void main() {
     }
 }
 
+// # The payload holder and the payload field write at each position; every section writes
+// # through the holder and reads the change back through the field.
+// from typing import Iterator
+//
 // from fixtures import H, P
 void __tpy_init() {
 }

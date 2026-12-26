@@ -313,6 +313,7 @@ void main() {
 // # with `__del__`) turns the line into an error -- that leg is
 // # `error_generic_own_copy_noncopyable_instantiation`.
 // import asyncio
+// from typing import Iterator
 //
 // from gencontainer import cross_slot
 //

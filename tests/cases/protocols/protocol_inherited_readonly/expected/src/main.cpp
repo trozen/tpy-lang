@@ -5,6 +5,8 @@ namespace tpyapp::main {
 
 Impl* obj{};
 
+// from typing import Protocol
+//
 // obj = Impl(42)
 // print(read_via_child(obj))
 // print(read_via_bound(obj))

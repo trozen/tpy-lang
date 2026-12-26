@@ -134,6 +134,11 @@ void main() {
     ::tpyapp::main::exhausted();
 }
 
+// # Abandoning a suspended generator runs its pending finally via the frame
+// # destructor, at loop exit for a temporary source (CPython: GeneratorExit
+// # on refcount drop) and at scope end for a named source.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -23,6 +23,12 @@ void main() {
     }
 }
 
+// # list[Box[P]] for @dynamic P -- heterogeneous container of conformers.
+// # Mixes one inheritance-path conformer (Parrot) with one structural-conformance
+// # conformer (Dog). Virtual dispatch through Pet routes each name() call to
+// # the right concrete impl.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

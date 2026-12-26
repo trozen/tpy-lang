@@ -85,6 +85,10 @@ void main() {
     }
 }
 
+// # Two nested suspending `finally` bodies; both run on the normal-exit
+// # path. Expected iteration: 1, 2, 3.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

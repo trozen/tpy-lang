@@ -1,0 +1,11 @@
+file: one two
+binary: 3
+text: one two three
+binary: invalid mode: 'w'
+text: invalid mode: 'wb'
+kept: 14
+field: field
+range: 6 True
+slice: 2
+star: 4
+own: 1 11

@@ -162,6 +162,9 @@ void main() {
     std::cout << "union narrowed sub" << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<A*, C**, int32_t*>{&(z)})) << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<A*, C**, int32_t*>{&(n)})) << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<A*, C**, int32_t*>{&(::tpy::as_mut_lvalue(A(true)))})) << "\n" << ::tpy::check_signals;
 }
 
+// # The truth of a union: its active member's, each member read at its slot
+// # in the declared union, inside an Any box too.
+// from typing import Any
 void __tpy_init() {
 }
 

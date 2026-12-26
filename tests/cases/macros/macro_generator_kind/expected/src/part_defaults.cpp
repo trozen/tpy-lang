@@ -61,6 +61,10 @@ void main() {
 
 
 
+// # Defaults of defs a macro builds or makes a generator render as their hand-written
+// # twins' do, once the expanded body is known.
+// from typing import Iterator
+//
 // from genmac import add_defaulted, drop_yield, yield_x
 void __tpy_init() {
 }

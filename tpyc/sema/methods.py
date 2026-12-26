@@ -31,8 +31,10 @@ from ..parse import (
     is_super_del_call,
 )
 from ..parse.nodes import NoneUse, NoneUseKind, callee_display, name_path
+from ..parse.resolve_refs import callee_path
 from ..namespace import BindingKind
 from ..coercions import CoercionContext
+from ..interop.export_shape import is_dunder
 from ..prescan import expr_to_narrowing_key
 from .compatibility import InferredSlot, inferred_receiver
 from .landings import boundary_of, param_boundary
@@ -573,6 +575,9 @@ class MethodAnalyzer:
 
         Sets expr.resolved_function_info. Returns the return type.
         """
+        # The brackets of a field that is called are its index by now.
+        if expr.type_args_parse_error:
+            raise self.ctx.error(expr.type_args_parse_error, expr)
         # The single-overload path binds the arguments here; the
         # multi-overload path binds them to the winner, after the keywords
         # took part in its ranking.
@@ -691,7 +696,7 @@ class MethodAnalyzer:
             child, base)
 
     @staticmethod
-    def _analyze_super_call_static(ctx: SemanticContext, expr: TpyCall) -> TpyType:
+    def _analyze_super_call_static(ctx: SemanticContext, expr: TpyCall | TpyMethodCall) -> TpyType:
         """Analyze a super() call (static method for use from CallAnalyzer).
 
         super() can only be called:
@@ -701,6 +706,12 @@ class MethodAnalyzer:
 
         Returns a SuperType that wraps the parent class type.
         """
+        # CPython makes the cell it needs only where a method spells `super`.
+        if (name := callee_path(expr)) != "super":
+            raise ctx.error(
+                f"'{name}' is the builtin 'super', which works only "
+                f"under its own name; write 'super()'", expr)
+
         # Validate context: must be in a method
         if ctx.func.current_function is None or not isinstance(ctx.func.current_function, TpyFunction):
             raise ctx.error("super() can only be used inside a method", expr)
@@ -892,9 +903,13 @@ class MethodAnalyzer:
             # `Outer.Inner(...)`, `m.Outer(...)`, `m.Color(2)`: the callee
             # names a class or enum.
             constructed = self.ctx.type_ref(expr.obj, expr.method)
-            if (constructed is not None
-                    and not self._module_member_construction(expr, constructed)):
-                return self._analyze_type_call(expr, constructed)
+            if constructed is not None:
+                if self.ctx.builtin_target_of(constructed.info) == "super":
+                    return self._analyze_super_call_static(self.ctx, expr)
+                if expr.type_args_parse_error:
+                    raise self.ctx.error(expr.type_args_parse_error, expr)
+                if not self._module_member_construction(expr, constructed):
+                    return self._analyze_type_call(expr, constructed)
             # `Cls.staticmethod()`, `m.Outer.make()`, `Base.method(self)`
             result = self._analyze_static_method_call(expr)
             if result is not None:
@@ -1247,7 +1262,6 @@ class MethodAnalyzer:
             func=TpyName(name=ref.info.name, loc=expr.loc),
             **temp_call_args(expr),
             type_args=expr.type_args,
-            type_args_parse_error=expr.type_args_parse_error,
             loc=expr.loc,
         )
         if ref.kind == SymbolKind.ENUM:
@@ -1280,8 +1294,7 @@ class MethodAnalyzer:
         arms (`async with m.Gate()`) admit. Written type arguments take the
         type-call route, which checks them against the class."""
         if (ref.kind != SymbolKind.RECORD or ref.info.type_params
-                or expr.type_args
-                or expr.type_args_parse_error is not None):
+                or expr.type_args):
             return False
         module_name = self.ctx.module_named_by(expr.obj)
         if module_name is None:
@@ -1405,7 +1418,7 @@ class MethodAnalyzer:
             # Non-generic class with method-level type params: type_args are for the method
             return self._analyze_generic_static_method_call(expr, record_info, overloads)
 
-        if expr.type_args or expr.type_args_parse_error:
+        if expr.type_args:
             raise self.ctx.error(
                 f"'{record_info.display_name}' is not generic and does not accept type arguments",
                 expr,
@@ -1433,6 +1446,12 @@ class MethodAnalyzer:
         """
         parent_name = record_info.display_name
         method_name = expr.method
+        if isinstance(expr.receiver_type, TpyType) and not is_dunder(method_name):
+            # The class's own brackets are no type arguments of the method.
+            # CPython reads a dunder off the alias `Base[int]`, not the class.
+            self.type_ops.validate_type(
+                expr.receiver_type, allow_type_param_ref=True, loc=expr.loc)
+            expr.type_args, expr.type_args_parse_error = (), None
 
         # Must be inside an instance method
         current_rec_parse = self.ctx.record_ctx.record
@@ -1601,6 +1620,8 @@ class MethodAnalyzer:
         # NOTE: picks first overload. If overloaded static methods on generic
         # classes are added, this needs overload resolution per-candidate with
         # inference (similar to _analyze_builtin_function_overloads).
+        if expr.type_args_parse_error:
+            raise self.ctx.error(expr.type_args_parse_error, expr)
         method = overloads[0]
         # A method type param is a class param only in the DECLARING
         # record's scope, as on the instance path.
@@ -1655,7 +1676,6 @@ class MethodAnalyzer:
         temp_call = TpyCall(func=TpyName(expr.method, loc=expr.loc),
                             **temp_call_args(expr),
                             type_args=expr.type_args,
-                            type_args_parse_error=expr.type_args_parse_error,
                             loc=expr.loc)
         result = self.calls._analyze_user_function_call(temp_call, [virtual_func])
         adopt_temp_call(self.ctx, expr, temp_call)
@@ -1689,49 +1709,35 @@ class MethodAnalyzer:
             own = list(b.func_infos) if b is not None and b.func_infos else None
         if own or (module_info and module_info.functions and expr.method in module_info.functions):
             overloads = own or module_info.functions[expr.method]
+            if expr.type_args_parse_error:
+                raise self.ctx.error(expr.type_args_parse_error, expr)
+            temp_call = TpyCall(func=TpyName(expr.method, loc=expr.loc),
+                                **temp_call_args(expr),
+                                type_args=expr.type_args,
+                                loc=expr.loc)
             # asyncio.run / asyncio.create_task: ordinary module functions
             # plus the coroutine-only arg contract (CPython parity).
             _qname = f"{module_name}.{expr.method}"
             if _qname in (qnames.ASYNCIO_RUN, qnames.ASYNCIO_CREATE_TASK):
                 expr.user_module_call = module_name
-                temp_call = TpyCall(func=TpyName(expr.method, loc=expr.loc),
-                                    **temp_call_args(expr),
-                                    type_args=expr.type_args,
-                                    type_args_parse_error=expr.type_args_parse_error,
-                                    loc=expr.loc)
                 result = self.calls._analyze_asyncio_spawn_call(temp_call, _qname, overloads)
-                adopt_temp_call(self.ctx, expr, temp_call)
-                return result
             # Route through builtin path if the function is from a builtin module
             # or has a cpp_template (inline expansion, no C++ function body).
-            is_builtin_func = ((module_info is not None and module_info.is_builtin)
-                               or overloads[0].is_builtin_function
-                               or overloads[0].cpp_template is not None)
-            if is_builtin_func:
+            elif ((module_info is not None and module_info.is_builtin)
+                  or overloads[0].is_builtin_function
+                  or overloads[0].cpp_template is not None):
                 expr.builtin_module_call = module_name
-                temp_call = TpyCall(func=TpyName(expr.method, loc=expr.loc),
-                                    **temp_call_args(expr),
-                                    type_args=expr.type_args,
-                                    type_args_parse_error=expr.type_args_parse_error,
-                                    loc=expr.loc)
                 if overloads[0].special_handling:
                     result = self.calls._analyze_special_builtin(temp_call, overloads)
                 else:
                     result = self.calls._analyze_builtin_function_overloads(temp_call, overloads)
-                adopt_temp_call(self.ctx, expr, temp_call)
-                return result
             else:
                 # The entry module's C++ name is not its module name.
                 expr.user_module_call = (self.ctx.cpp_module_name if own
                                          else module_name)
-                temp_call = TpyCall(func=TpyName(expr.method, loc=expr.loc),
-                                    **temp_call_args(expr),
-                                    type_args=expr.type_args,
-                                    type_args_parse_error=expr.type_args_parse_error,
-                                    loc=expr.loc)
                 result = self.calls._analyze_user_function_call(temp_call, overloads)
-                adopt_temp_call(self.ctx, expr, temp_call)
-                return result
+            adopt_temp_call(self.ctx, expr, temp_call)
+            return result
 
         qname = f"{module_name}.{expr.method}"
         if record_info := self.ctx.registry.get_builtin_record(qname):
@@ -2204,10 +2210,6 @@ class MethodAnalyzer:
             return self._analyze_generic_method_call(
                 expr, method_info, record_info, type_subst)
 
-        # A subscript that spells no type (`c.m[list[_]](x)`) is refused as
-        # at a generic method.
-        if expr.type_args_parse_error:
-            raise self.ctx.error(expr.type_args_parse_error, expr)
         return self._resolve_and_check_args(
             expr, overloads, type_subst, is_readonly_receiver=is_readonly_receiver,
             is_consuming_receiver=is_consuming_receiver)
@@ -2231,8 +2233,6 @@ class MethodAnalyzer:
         - New params: type params not in the class (e.g. U on def transform[U])
         - Constrained class params: class type params with an additional method-level bound
         """
-        # A subscript that spells no type (`c.m[list[_]](x)`), as at a
-        # function call (`CallAnalyzer._generic_candidate`).
         if expr.type_args_parse_error:
             raise self.ctx.error(expr.type_args_parse_error, expr)
         # A method type param is a class param only in the DECLARING record's

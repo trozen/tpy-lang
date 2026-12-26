@@ -421,6 +421,7 @@ void main() {
 // # (a field, an @auto_readonly getter, a builtin list element under readonly),
 // # an open-K list element and a part of a relayed generic step.
 // import asyncio
+// from typing import Iterator, Protocol
 //
 // from fixtures import H, P
 void __tpy_init() {

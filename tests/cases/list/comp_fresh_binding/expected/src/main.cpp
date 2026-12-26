@@ -349,6 +349,11 @@ void main() {
     ::tpyapp::part_handover::main();
 }
 
+// # A comprehension variable is a fresh binding of the comprehension's own
+// # scope: it hides the enclosing name's form and facts inside, and the
+// # enclosing binding is untouched after it. Core positions; the rest in parts.
+// from typing import Iterator, Optional, Self
+//
 // from gmod import G
 // import part_positions
 // import part_shapes

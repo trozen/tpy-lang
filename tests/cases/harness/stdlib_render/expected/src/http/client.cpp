@@ -557,6 +557,8 @@ std::optional<std::string> HTTPResponse::getheader(std::string_view name, std::o
     }
     return result;
 }
+// from typing import Final, Protocol
+//
 // import socket
 // import ssl
 // from io import BufferedReader

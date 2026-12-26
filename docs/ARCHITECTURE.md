@@ -171,8 +171,9 @@ bindings on the per-module attribute table so a cycle peer's
 `bind_imports` may not have run yet). Variable re-export *from* a cycle
 peer is a remaining gap (BUGS.md). Type alias declarations are published
 into their modules' TYPE_ALIAS attribute cells (`alias_step.publish_aliases`)
-before this pass. A bare alias name reads the module's cell
-(`SemanticContext.bound_alias`); an import or a dotted path reads the alias
+before this pass. A bare alias name in a body reads the module's cell
+(`SemanticContext.bound_alias`). In an annotation the module's own alias
+answers for a bare name nothing imports; an import or a dotted path reads the alias
 its source module declares (`Compiler.own_alias_decl`), so an alias is
 imported only from its declaring module, as before the binder
 (BUGS.md#alias-reexport-not-found); a star import still binds one.
@@ -216,7 +217,7 @@ finished. `Compiler._warn_import_order` hands each failure to its
 module's analyzer as a warning; the remedy is checked against what the
 other cycle members read at import (reordering the entry module's
 imports is offered only where it provably helps). A star import binds
-the same names whatever the import order (`_expand_one_star_import`);
+the same names whatever the import order (`Compiler._complete_chains`);
 one whose names CPython's copy lacks, where TPy's final binding of a
 name in the reader is the one that star brings, is warned.
 
@@ -433,15 +434,56 @@ CLI emits `file:line: error: msg` uniformly across resolution and
 analysis errors. The `tpyc.sema` package re-exports the diagnostics
 classes for backward compatibility.
 
-`Compiler._canonicalize_import_sources` rewrites each module's
-import table from surface names (`from tplib import ArrayList`) to
-defining modules (`tplib.array_list`). The lookup walks parsed
-ASTs (records / protocols / enums for local definitions; chases
-`ast.imports` for re-export chains) so it does not require the
-dep's sema to have completed -- which is what allows cyclic
-imports to canonicalize without a topological order. Runs before
-`_resolve_module_refs` so `TypeResolver` can mint canonical
-`_module_qname` directly.
+What a module-level name means is one object per module,
+`OuterNames` (`tpyc/outer_names.py`), held as `resolver.chain`. It
+answers in Python's order: the module's own definitions and explicit
+imports, then the last star import that brings the name, then
+`builtins`. The own layer is the module's binding rows
+(`run_bindings.ModuleBindings`; until the module is parsed, the
+parser's scan of its top-level statements), plus the names a builder,
+a macro or a frontend plugin emitted. Imports and stars hold a
+`Target`: the module and name, and whether it is known to be a class,
+enum or protocol, a `type` alias, or a value.
+
+`Compiler._complete_chains` completes the chains of an import
+component before any annotation, alias body or sema pass reads them:
+star names spread between its modules by a worklist
+(`spread_star_names`), so a star of a star answers in a cycle too, and
+each target is replaced by its definer (`tplib.ArrayList` ->
+`tplib.array_list.ArrayList`), found by a search over the chains
+(`definer_of`), the last star first. A module that a star, a
+from-import or the root of `import a.b` supplies gives way there to a
+binding of the module's own. An explicit import of an alias, a function or
+a variable keeps the module it names, and records which of the three it is
+(`TargetState`). None of this needs a dependency's sema, which is what
+lets import cycles resolve, and `TypeResolver` mints a canonical
+`_module_qname` on the first pass.
+
+The parser needs a name's meaning before a user star's names are
+known, to choose a node's form (`Enum` in a base list, `tuple[...]`, a
+decorator). It reads through `ParseView`, which logs every such
+question with the statement it was asked at;
+`Compiler._check_parse_reads` asks them all again on the complete chain
+and refuses a read whose answer changed. A type position logs its name
+too: the statements above it and the whole module have to agree on
+what it means. The brackets of a call log no such name unless a class is
+called: they may hold an index, and CPython runs no function with type
+arguments.
+
+A call of a bare or subscripted name waits instead: `X[...](...)` and
+`X[...].m(...)` keep their brackets both as types and as an index
+(`BracketCall`, `tpyc/parse/open_calls.py`), and one step takes a form
+once the chain is complete. The chain is not asked about a variable of a
+function or class body (`brackets_on_own_names`, by Python's symtable):
+it is indexed.
+
+A type position takes the chain's answer and nothing else: the same
+lookup refuses a name bound to a value or a module, and one nothing
+binds (`TypeResolver.non_type_refusal`), so no registry is asked by
+short name. `outer_name_miss` (`tpyc/parse/imports.py`) words the miss of
+a name `tpy` or `typing` exports, for types and values. The builtins
+layer holds the names CPython's `builtins` has, and `from m import x` is
+checked against what module `m` binds (`Compiler.holds_name`).
 
 Re-export attribution lives on the per-module attribute table
 (`CompiledModule.module_attributes`): one `BindingCell` per local
@@ -452,9 +494,8 @@ already chain-flattened to the ultimate definer at install time
 `record_info.defining_module` / `EnumInfo.module_name` /
 `func_info.originating_module`; `_pre_populate_reexport_bindings`
 fixpoints cycle peers before any module's `bind_imports` runs).
-Codegen, parser canonicalization, macro chain resolution, the
-cycle re-export pre-pop, and compile-time star-import expansion
-(`_expand_star_imports_for_module`) all read this table through
+Codegen, macro chain resolution and the cycle re-export pre-pop all
+read this table through
 `lookup_qualified` / `lookup_imported` / `resolve_definer` /
 `walk_attribute_chain` helpers in `tpyc/symbol_binding.py`. The
 per-kind `ModuleExports.{records, functions, enums, protocols,
@@ -492,9 +533,8 @@ member, keyed `"Outer.Inner"` in its defining module's table.
 
 Only types backed by a real `TypeDef` entry (records, enums,
 protocols, type-factory-backed generics) are canonicalized. Type
-aliases, decorator names, and other non-nominal imports stay in
-their surface shape; `ImportProcessor._canonical_imports` /
-`is_canonical(name)` gates this. Blind qname minting on every
+aliases, decorator names, and other non-nominal imports keep the
+import's spelling; `Target.state` tells them apart. Blind qname minting on every
 import would pollute bare `NominalType`s that the analyzer's alias
 resolver uses as placeholders (it skips anything with
 `_module_qname` set), silently breaking compile-time aliases like
@@ -1383,8 +1423,8 @@ the rule read that way.
   `FloatLiteralType(value)` carry a value, not a qname.
 - **Canonical import sources.** Import names are aliases;
   authoritative identity is the module where a type is defined.
-  `Compiler._canonicalize_import_sources` rewrites surface imports
-  to defining modules so `TypeResolver` can mint canonical qnames
+  `Compiler._complete_chains` replaces each import's target by its
+  definer so `TypeResolver` can mint canonical qnames
   on the first pass.
 
 ## Sema module layout

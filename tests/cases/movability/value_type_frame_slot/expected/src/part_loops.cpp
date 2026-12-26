@@ -151,6 +151,7 @@ void main() {
 // # plain frame fields: tuple-unpacking loops, a walrus rebind, a lambda capture.
 // import asyncio
 // from datetime import timedelta
+// from typing import Callable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

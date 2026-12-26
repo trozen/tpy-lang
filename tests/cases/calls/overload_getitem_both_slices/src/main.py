@@ -1,7 +1,7 @@
 # User type with separate overloads for basic_slice and slice.
 # Tests that a[1:3] dispatches to basic_slice and a[::2] dispatches to slice.
 from typing import overload
-from tpy import int32, Span, readonly
+from tpy import int32, Span, basic_slice, readonly
 
 class Window:
     _data: list[int32]

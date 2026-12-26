@@ -453,6 +453,7 @@ void main() {
 // # in-place ops on locals that are also rebound (bytearray, list, set `&=`,
 // # a record `__iadd__`), direct dunder calls and a module-level target.
 // import asyncio
+// from typing import Iterator
 //
 // # module-level target (a global)
 // g_buf = bytearray(b"G")

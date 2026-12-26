@@ -62,6 +62,9 @@ void main() {
 }
 
 
+// # Regression: current_ns must stay set across a generator METHOD body and for
+// # enum-member access -- not only the free-function / module-constant cases.
+// from typing import Iterator
 // from enum import Enum
 //
 // import caps

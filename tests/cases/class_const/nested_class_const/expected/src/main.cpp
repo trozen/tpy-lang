@@ -12,6 +12,11 @@ void main() {
     std::cout << Outer::Inner::TAG << "\n" << ::tpy::check_signals;
 }
 
+// # Class constants on a nested class. The owner name carries a dotted form
+// # (`Outer.Inner`) and codegen must translate it to `Outer::Inner::LIMIT`,
+// # not the invalid `Outer.Inner::LIMIT`.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

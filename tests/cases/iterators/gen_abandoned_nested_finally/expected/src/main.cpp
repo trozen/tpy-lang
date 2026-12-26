@@ -117,6 +117,11 @@ void main() {
     std::cout << "after" << "\n" << ::tpy::check_signals;
 }
 
+// # Abandoning a generator suspended inside NESTED try/finally regions runs
+// # BOTH pending finally bodies, innermost first (destructor multi-helper
+// # chain ordering).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

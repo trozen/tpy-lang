@@ -121,6 +121,10 @@ void main() {
 }
 
 
+// # Container literal elements and the membership needle: each element lands
+// # in its own member, a tuple element's elements at their element paths, a
+// # recursive alias's nested literal's elements in theirs.
+// from typing import Iterator
 void __tpy_init() {
 }
 

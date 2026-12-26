@@ -140,6 +140,13 @@ void main() {
     std::cout << "value slot:" << " " << t.n << "\n" << ::tpy::check_signals;
 }
 
+// # A bodied callee's protocol parameter is answered by its body -- what it
+// # calls -- even where the protocol itself (`Sized`) writes nothing: only a
+// # binding, which has no body, is answered by its signature alone. So a
+// # caller whose list a bodied callee clears through a writing binding binds
+// # it mutably, and the list is cleared as under CPython's twin.
+// from typing import Iterator, Protocol, Sized
+//
 // from native_lib import clear_any, clear_native, look, size_of
 //
 // main()

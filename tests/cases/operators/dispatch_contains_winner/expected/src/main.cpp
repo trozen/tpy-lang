@@ -443,6 +443,7 @@ void main() {
 // # `x in h` runs as the call `h.__contains__(x)`: same winner, needle conversion
 // # and argument temps (winners first; twin: calls/dispatch_rank_declared_shape_order).
 // import asyncio
+// from typing import Iterator
 //
 // ANCHOR = Pt(1)
 //

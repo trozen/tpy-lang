@@ -43,6 +43,12 @@ void main() {
     ::tpyapp::part_fixes::walrus(::tpy::BigInt(static_cast<int64_t>(3000000000LL)));
 }
 
+// # A walrus binding a literal too wide for int32 takes its default width. A
+// # protocol subscript takes its key at the key parameter of `__getitem__`,
+// # further defaulted parameters or not, and hands it to the user's method as
+// # it is, a key wider than int32 or of another type included; the result
+// # aliases the element.
+// from typing import Protocol
 void __tpy_init() {
 }
 

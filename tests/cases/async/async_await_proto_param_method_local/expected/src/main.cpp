@@ -51,6 +51,7 @@ void main() {
 // # frame_slot -> deref rewrite) and then a param. Guards that the body-context
 // # spelling applies inside a method, not just a free function.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

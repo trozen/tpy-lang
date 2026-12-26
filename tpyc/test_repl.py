@@ -120,6 +120,22 @@ def _assert_only_refused(success: bool, output: str) -> None:
     assert error.endswith(COMPILING_NOT_SUPPORTED)
 
 
+@needs_backend
+def test_repl_module_alias_stays_bound(capsys):
+    # A bare module name is no value to print; it names the module again in
+    # the next input.
+    session = REPLSession(lib_dirs=_lib_dirs())
+    session._backend = _CapturingBackend()
+    session._process_input("import math as m")
+    err = capsys.readouterr().err
+    assert "error" not in err, err
+    session._process_input("m")
+    assert "'m' is not a variable" in capsys.readouterr().err
+    session._process_input("m.sqrt(4.0)")
+    assert "error" not in capsys.readouterr().err
+    assert session.accumulated_lines[-1] == "import math as m"
+
+
 def test_repl_reports_a_repeated_warning_once():
     # `get` is analyzed once per `@auto_readonly` clone, each warning at the
     # same line; distinct warnings on one line are all shown.

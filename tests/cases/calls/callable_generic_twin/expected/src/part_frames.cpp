@@ -200,6 +200,7 @@ void main() {
 // # coroutine local rebound across an await; a call's result yielded in a
 // # tuple.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures_q import Q, ident, mk0, own_id, sid
 void __tpy_init() {

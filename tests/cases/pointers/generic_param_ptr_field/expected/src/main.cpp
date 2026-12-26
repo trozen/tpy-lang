@@ -19,6 +19,10 @@ void main() {
     std::cout << s.total << "\n" << ::tpy::check_signals;
 }
 
+// # Address-of a reference-bound generic param into a Ptr[W] slot, via both a
+// # field assign and a local binding, with W deduced from the call lvalue.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

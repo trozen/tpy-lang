@@ -44,6 +44,11 @@ void main() {
     std::cout << "chain" << " " << ::tpyapp::part_wrapper::leaf_count(::tpy::as_mut_lvalue(Tree<int32_t>(h.inner.n))) << " " << h.inner.n << "\n" << ::tpy::check_signals;
 }
 
+// # A Final / class-constant read at a recursive alias's `str` member slot
+// # builds a fresh wrapper from the value: each default beside its explicit
+// # twin, and a field chain read at a generic alias slot.
+// from typing import Final
+//
 // from consts import DEFAULT_GREETING, S
 void __tpy_init() {
 }

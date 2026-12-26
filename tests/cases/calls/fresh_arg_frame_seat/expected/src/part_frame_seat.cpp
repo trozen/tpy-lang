@@ -449,6 +449,7 @@ void main() {
 // # A temporary a generator or coroutine keeps lives as long as it is needed:
 // # its statement, or the enclosing frame (docs/LANGUAGE_FEATURES.md "Tuples (Working)").
 // import asyncio
+// from typing import Iterator, Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -34,6 +34,12 @@ int32_t __tpy_builder_declared_1() {
     return 0;
 }
 
+// # Overload sets, `@dispatch` pairs and `@auto_readonly` twins a macro
+// # installs are linked from their quoted declarations, by a class macro and
+// # by a builder's record, and print as the written twin does (the builder
+// # record renders its variants differently: BUGS.md#builder-record-overload-render).
+// from typing import overload
+//
 // from genmac import MakeDeclared, add_declared
 void __tpy_init() {
 }

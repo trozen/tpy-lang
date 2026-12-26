@@ -193,6 +193,13 @@ void main() {
     ::tpyapp::main::ternaries(false, false, ::tpy::Union<Box*, Holder*>{&(::tpy::as_mut_lvalue(Box(2)))});
 }
 
+// # A Ptr[char] is a pointer to one char: every text sink renders the char it
+// # points at, a null one renders None, and a str literal at a position where
+// # C++ deduces its own type stays a str.
+// # Read-only after the pointer is taken: CPython's take_ptr stub copies
+// # (BUGS.md#ptr-value-local-cpython-stub-copies).
+// from typing import Any, Iterable
+//
 // from tpy.unsafe import unsafe_const_cast, unsafe_load, unsafe_ptr
 //
 // main()

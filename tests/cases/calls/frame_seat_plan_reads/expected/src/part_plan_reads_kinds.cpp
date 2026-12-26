@@ -297,6 +297,7 @@ void main() {
 // # augmented assignment, a comprehension's unpack clause (a `__getattr__` read
 // # there is refused, BUGS.md#awaited-ctor-arg-getattr-refused).
 // import asyncio
+// from typing import Callable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -4,6 +4,9 @@
 namespace tpyapp::fixtures {
 
 
+// # Types the sections share. `same` lets a protocol-typed parameter, which
+// # `is` does not compare yet, report whether it is the caller's object.
+// from typing import Protocol, Self
 void __tpy_init() {
 }
 

@@ -422,6 +422,7 @@ void main() {
 // # call) are deep-copied into the container and warn, as the scalar does; an
 // # element the local owns aliases nothing and takes no warning.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

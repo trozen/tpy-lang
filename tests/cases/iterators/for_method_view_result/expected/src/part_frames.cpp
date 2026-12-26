@@ -200,6 +200,7 @@ void main() {
 
 // # The same loop in a generator and in an async body (the resumable frame).
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import L, trim_view
 void __tpy_init() {

@@ -20,6 +20,12 @@ void main() {
     std::cout << C<double>::counter << "\n" << ::tpy::check_signals;
 }
 
+// # Phase 9: T-independent mutable ClassVar on a generic class. Each
+// # template instantiation gets its own `static inline` slot; mutations
+// # on `c: C[int32]` write to `C<int32_t>::counter`, distinct from
+// # `C<float>::counter`.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

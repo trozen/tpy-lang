@@ -63,6 +63,14 @@ void main() {
 }
 
 
+// # `yield <call>` where the callee already returns the yield slot's BORROW form
+// # (`tuple[int32, P]` renders `std::tuple<int32_t, P*>`): no storage lift is
+// # owed, so the call relays bare -- the same verdict `return <call>` already
+// # takes at the plain return. Each section MUTATES through the yielded element
+// # and reads the owning container afterwards, so a copy instead of an alias
+// # would show up.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

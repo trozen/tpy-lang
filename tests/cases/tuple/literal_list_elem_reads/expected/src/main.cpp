@@ -285,6 +285,7 @@ void main() {
 // # A tuple element read out of a list whose type comes from its literal is
 // # compiled at the literal's settled element type, whatever consumes it.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

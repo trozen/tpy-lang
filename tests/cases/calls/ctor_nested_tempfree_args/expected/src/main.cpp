@@ -47,6 +47,15 @@ void main() {
     std::cout << "mutated" << " " << rc6.get().get().ping() << " " << ::tpy::ListPrinter(ys) << "\n" << ::tpy::check_signals;
 }
 
+// # A constructor argument at a FLUSH-LESS nested position -- the one reached
+// # through an argument-temp recursion, here the `Own[@dynamic P]` conformer
+// # inside a second owning constructor. That family held thirteen rows and
+// # refused every other source, including the bare NAME pass-through; its rule
+// # is that an admitted cell renders TEMP-FREE, which the rows added here do.
+// # The constructed object is read back afterwards, so a source that had been
+// # copied instead of bound would show up in the value.
+// from typing import Optional, Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

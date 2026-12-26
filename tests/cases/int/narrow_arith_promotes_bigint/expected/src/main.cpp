@@ -33,6 +33,10 @@ void main() {
     std::cout << pw << " " << q << " " << r << "\n" << ::tpy::check_signals;
 }
 
+// # Under --default-int=BigInt an 8/16-bit operator computes in int, exactly;
+// # a Final computed through one is a runtime constant, and so is one reading it.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

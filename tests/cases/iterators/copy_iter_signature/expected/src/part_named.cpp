@@ -69,6 +69,13 @@ void main() {
     std::cout << "temp generator" << " " << ::tpyapp::part_named::total(::tpy::copy_iter(::tpyapp::part_named::passthru<::tpyapp::fixtures::Cell>(__tmp_1))) << "\n" << ::tpy::check_signals;
 }
 
+// # copy_iter results held in names: a local's declared `Iterator[Own[Cell]]`
+// # hands its copies over, through an alias and a capture too; an alias of a
+// # lending `iter(...)` under a shadowing inner binding still warns; a parameter
+// # named like it forwards its argument; an owning parameter copied
+// # rather than consumed; copy_iter over a generator of a temporary.
+// from typing import Iterable, Iterator
+//
 // from fixtures import Cell, take
 void __tpy_init() {
 }

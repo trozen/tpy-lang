@@ -19,6 +19,8 @@ void main() {
     std::cout << ::tpy::ListPrinter(result) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

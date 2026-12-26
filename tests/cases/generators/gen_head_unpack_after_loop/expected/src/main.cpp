@@ -27,6 +27,12 @@ void main() {
     }
 }
 
+// # A for-HEAD tuple-unpack target read after the loop, across a yield: the
+// # head targets are frame locals, so the reads after the loop see the last
+// # iteration's values, as in CPython. The single-target twin is still open
+// # (BUGS.md#resumable-for-head-target-read-after-loop).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

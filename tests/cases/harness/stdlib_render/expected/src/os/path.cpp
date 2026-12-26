@@ -582,6 +582,8 @@ std::string expanduser(std::string_view p) {
     return result;
 }
 
+// from typing import Final
+//
 // from ._native import (
 //     getcwd, exists, lexists, isfile, isdir, islink, getsize, realpath,
 //     path_getmtime as getmtime, path_getatime as getatime,

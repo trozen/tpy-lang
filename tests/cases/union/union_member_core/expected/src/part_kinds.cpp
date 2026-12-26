@@ -193,6 +193,11 @@ void main() {
     std::cout << "wrapper" << " " << acc.n << " " << ::tpyapp::part_kinds::v2_narrowed(::tpy::Union<int32_t, std::string>(5)) << "\n" << ::tpy::check_signals;
 }
 
+// # Member kinds: a recursive alias's member, a structural protocol member,
+// # a readonly union's member and an Optional-payload union's member each
+// # convert as their twin does. (A protocol beside a concrete type, and a
+// # @dynamic protocol in a union, are refused by sema's union rules.)
+// from typing import Protocol, runtime_checkable
 void __tpy_init() {
 }
 

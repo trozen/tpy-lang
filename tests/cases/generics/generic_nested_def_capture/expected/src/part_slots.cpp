@@ -172,6 +172,11 @@ void main() {
     std::cout << "junk" << " " << ::tpy::__len__(junk) << "\n" << ::tpy::check_signals;
 }
 
+// # Parameters passed in a by-value slot (the trait's `T | None`, a pointer-form
+// # Optional, a pointer-variant union) copy the slot; value Optionals / unions
+// # copy as values; a recursive union and a protocol union stay references.
+// from typing import Callable, Protocol, runtime_checkable
+//
 // from fixtures import C, V, make_str
 void __tpy_init() {
 }

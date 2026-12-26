@@ -19,6 +19,11 @@ void main() {
     std::cout << Parent::LIMIT << "\n" << ::tpy::check_signals;
 }
 
+// # Phase 6: `Child.X` resolves through `mro_ancestors` to the declaring
+// # ancestor; codegen emits `<Parent>::<X>` regardless of which class the user
+// # names. Combined with Phase 5, instance-side reads through a child also work.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

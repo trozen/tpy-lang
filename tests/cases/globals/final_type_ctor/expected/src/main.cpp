@@ -26,6 +26,9 @@ void main() {
     std::cout << CH << "\n" << ::tpy::check_signals;
 }
 
+// # Final with primitive type-constructor calls as initializers.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

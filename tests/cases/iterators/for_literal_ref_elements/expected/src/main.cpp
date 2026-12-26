@@ -147,6 +147,13 @@ void main() {
     ::tpyapp::main::in_closure();
 }
 
+// # A list LITERAL as a for-source over REFERENCE elements: the loop var aliases
+// # the element, so the capture has to own a real container -- a bare brace-init
+// # deduces std::initializer_list, whose elements are const. Every section
+// # mutates the loop var through that alias; the @nocopy section makes a silent
+// # per-element copy a compile error rather than a parity-blind pass.
+// from typing import Iterator
+//
 // import asyncio
 //
 // main()

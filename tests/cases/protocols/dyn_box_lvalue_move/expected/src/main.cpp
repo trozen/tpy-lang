@@ -14,6 +14,9 @@ void main() {
     std::cout << b.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # @nocopy class as Box[Pet] conformer -- moves required, no copies allowed.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

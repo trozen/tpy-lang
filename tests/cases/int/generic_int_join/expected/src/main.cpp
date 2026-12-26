@@ -248,6 +248,7 @@ void main() {
 }
 
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

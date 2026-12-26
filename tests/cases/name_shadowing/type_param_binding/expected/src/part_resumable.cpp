@@ -32,6 +32,7 @@ void main() {
 // # (directly in the generic, in a nested def of a function and of a method)
 // # find the type parameter, not the module's binding.
 // import asyncio
+// from typing import Iterator, cast
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

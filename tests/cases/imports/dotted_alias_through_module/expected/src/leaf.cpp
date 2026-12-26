@@ -40,6 +40,7 @@ namespace tpyapp::leaf {
 
 // # Defines the types the consumer names through this module and a bridge.
 // from enum import Enum
+// from typing import Protocol
 void __tpy_init() {
 }
 

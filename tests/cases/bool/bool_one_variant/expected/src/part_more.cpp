@@ -88,6 +88,8 @@ void main() {
     ::tpyapp::part_more::lambdas();
 }
 
+// # bool(x) of a builtin's subclass, in a generic method and in a lambda body.
+// from typing import Callable
 void __tpy_init() {
 }
 

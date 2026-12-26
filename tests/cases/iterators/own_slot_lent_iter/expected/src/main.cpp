@@ -266,6 +266,7 @@ void main() {
 // # An owning element slot over a user iterator stays silent where the copy is
 // # declared or the elements are handed over, matching CPython.
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // G = [[1], [2]]
 //

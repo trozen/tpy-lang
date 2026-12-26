@@ -61,6 +61,10 @@ void main() {
     ::tpyapp::part_inverse::main();
 }
 
+// # A rebound str / int / bytes parameter's incoming storage is renamed
+// # `__param_<n>` by one decision every signature printer spells.
+// from typing import Iterable, Sized
+//
 // import part_nested
 // import part_inverse
 //

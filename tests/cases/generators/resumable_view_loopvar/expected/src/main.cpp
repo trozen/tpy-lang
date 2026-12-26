@@ -100,6 +100,10 @@ void main() {
     }
 }
 
+// # A view-family (str/bytes) for-loop variable in a resumable generator used to
+// # crash: its pending view type wasn't resolved before the frame-local hoist.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

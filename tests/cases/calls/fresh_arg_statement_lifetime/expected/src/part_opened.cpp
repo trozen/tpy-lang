@@ -96,6 +96,10 @@ void main() {
     std::cout << "opened lambda" << " " << f() << "\n" << ::tpy::check_signals;
 }
 
+// # Positions that refused a fresh argument because no statement could hold it
+// # in a named temp: it binds inline there now, as everywhere else.
+// from typing import Callable, Optional, Protocol
+//
 // from tplib import Box, Rc
 // import pets
 void __tpy_init() {

@@ -48,6 +48,11 @@ void main() {
     std::cout << "walrus:" << " " << e6.code << " " << std::string(::tpy::__str__(e6)) << "\n" << ::tpy::check_signals;
 }
 
+// # A return exception whose parent initializer runs before its own field
+// # assignment initializes `message` at that call: the arguments' side effects
+// # run in source order, whichever field the class declares first, for a
+// # `super()` (also through a walrus) or `Exception.__init__` call.
+// import builtins
 void __tpy_init() {
 }
 

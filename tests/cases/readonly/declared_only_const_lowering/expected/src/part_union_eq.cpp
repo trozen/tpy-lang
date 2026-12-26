@@ -39,6 +39,9 @@ void main() {
     std::cout << "value own eq" << " " << ::tpy::print_bool(((Level<int32_t>(4)) == (1))) << " " << ::tpy::print_bool(::tpyapp::part_union_eq::weighs<Scale>(::tpy::as_mut_lvalue(Scale()), Grams(1))) << " " << ::tpy::print_bool(::tpyapp::part_union_eq::weighs<Scale>(::tpy::as_mut_lvalue(Scale()), Grams(2))) << "\n" << ::tpy::check_signals;
 }
 
+// # The read borrow and the mutable borrow of one reference union compare at
+// # `==` / `!=`: a readonly parameter against one the body writes.
+// from typing import Protocol, Self
 void __tpy_init() {
 }
 

@@ -17,6 +17,10 @@ __genexpr_total_1_frame __genexpr_total_1(int32_t __r0) {
     return __genexpr_total_1_frame(__r0);
 }
 
+// # A genexpr a macro passes as a keyword argument in a method: the module
+// # gets the header file (`part_kwarg_inl.hpp`) its frame lives in.
+// from typing import Iterable
+//
 // from outmac import replace_body
 void __tpy_init() {
 }

@@ -474,6 +474,16 @@ void main() {
 }
 
 
+// # A resumable frame reads the Phase-2 const-borrow verdict for its reference
+// # parameters, so a read-only container param is captured `const T&` -- the
+// # spelling the non-yielding twin of the same body already infers -- and a
+// # caller holding its own borrow can drive the generator. A mutated param, and
+// # one forwarded to a mutating callee, keep the mutable borrow. The `.items()`
+// # / `.values()` frame slots and a `match` capture follow the same verdict.
+// # A non-value local bound off a LOOP VAR is the same one verdict one hop on:
+// # the alias's const spelling is the loop var's, which is the iteration's.
+// from typing import Iterator, Optional
+//
 // import asyncio
 //
 // main()

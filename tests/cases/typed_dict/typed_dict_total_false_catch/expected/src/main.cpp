@@ -21,6 +21,10 @@ void main() {
     }
 }
 
+// # TypedDict total=False: missing-field access throws KeyError -- catchable
+// # in user code (same throw site as dict[k] miss).
+// from typing import TypedDict
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

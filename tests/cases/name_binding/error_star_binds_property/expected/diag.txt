@@ -1,0 +1,1 @@
+main.py:7: error: 'property' on line 7 is read as 'builtins.property', but 'from q import *' (line 3) binds it to 'q.property'

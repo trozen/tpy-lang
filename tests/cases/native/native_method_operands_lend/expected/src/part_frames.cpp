@@ -160,6 +160,7 @@ void main() {
 // # A generic frame at its instantiation captures as its concrete twin's: a
 // # `str` is copied into the frame, a `StrView` is a borrow.
 // import asyncio
+// from typing import Iterator
 //
 // from tpy.extern import native
 // from fixtures import Node

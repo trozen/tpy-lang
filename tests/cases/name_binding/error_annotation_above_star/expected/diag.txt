@@ -1,0 +1,1 @@
+main.py:6: error: 'list' is read here as 'builtins.list', but 'from supply import *' (line 10) binds it to 'supply.list'

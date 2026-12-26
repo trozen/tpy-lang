@@ -241,6 +241,12 @@ void main() {
     }
 }
 
+// # match-arm subject narrowing re-established across a suspension in a generator:
+// # the arm's narrowed subject (and a pattern capture) must survive a yield and
+// # read the matched type afterwards. Covers a class-pattern arm, an `as` capture,
+// # a guard on a separate variable, and a reassign-in-arm that kills the narrowing.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

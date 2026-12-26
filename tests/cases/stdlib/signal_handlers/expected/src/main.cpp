@@ -1807,6 +1807,8 @@ void main() {
 // import time
 // import types
 //
+// from typing import Iterator
+//
 // from tpy.thread import spawn
 //
 // hits: int32 = 0

@@ -14,6 +14,10 @@ void main() {
     std::cout << n.v << " " << s.v << "\n" << ::tpy::check_signals;
 }
 
+// # A classmethod on a generic class: `cls(...)` constructs the current
+// # instantiation, so the factory monomorphizes per element type.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

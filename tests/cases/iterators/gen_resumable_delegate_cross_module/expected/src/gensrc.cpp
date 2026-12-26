@@ -86,6 +86,9 @@ __gen_guarded guarded() {
 
 
 
+// # The delegated callees for the cross-module case -- one per shape the
+// # `__for_src` frame field has to spell through this module's namespace.
+// from typing import Iterator
 void __tpy_init() {
 }
 

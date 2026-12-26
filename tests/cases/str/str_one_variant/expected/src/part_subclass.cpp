@@ -138,6 +138,10 @@ void main() {
     ::tpyapp::part_subclass::construction("xyz", true);
 }
 
+// # str() of a builtin's subclass, and a str subclass constructed at every
+// # expression position. The subclasses are immutable, so copy vs alias is not
+// # observable at any boundary here.
+// from typing import Any
 void __tpy_init() {
 }
 

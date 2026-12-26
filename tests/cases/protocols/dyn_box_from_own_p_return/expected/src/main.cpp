@@ -12,6 +12,13 @@ void main() {
     std::cout << a.pet.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Forwarding shortcut: when the arg to Box[P] is itself an Own[P] value
+// # (here, a method param `initial: Own[Pet]` forwarded to `Box(initial)`),
+// # the value is already unique_ptr<Pet> and must be forwarded without
+// # Adapter wrapping. Adapter<P, P> would contain an abstract P field --
+// # ill-formed.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

@@ -557,6 +557,22 @@ void main() {
     ::tpyapp::main::method_position();
 }
 
+// # A nested def whose name matches a module-level function or a method of the
+// # enclosing record. The lambda shadows the outer name for the rest of the body,
+// # exactly as Python rebinds it; the list params are mutated and re-read so a
+// # copy at the lambda boundary would show up in the output. Six sections bind
+// # the shadowing name inside an `if` / `for` / `while` / `with` / `try` /
+// # `match` body and read it THERE, while the block is still open; a read after
+// # such a block is the error
+// # (nested_def/error_branch_local_read_after) -- unless a SCOPE-level def of the
+// # name is in effect there, which two more sections cover: one above a block
+// # that binds nothing, one below a block-bound twin (a scope-level def ABOVE a
+// # block that binds the name again is the rebinding error,
+// # nested_def/error_nested_def_rebinds_enclosing). The
+// # last section puts TWO defs in one block: each retires with the block
+// # independently of its sibling (nested_def/error_two_block_defs_read_after).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

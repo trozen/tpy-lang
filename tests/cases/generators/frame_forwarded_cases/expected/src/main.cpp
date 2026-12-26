@@ -879,6 +879,7 @@ void main() {
 // # Resumable frames stack an empty join/resume case onto the case it falls into;
 // # each section yields from a loop inside a region whose jumps must still land.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

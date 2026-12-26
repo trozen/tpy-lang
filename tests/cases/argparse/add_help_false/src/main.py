@@ -7,6 +7,10 @@
 from tpy import int32
 from argparse import ArgumentParser
 
+# Never bound, so the call below is the imported class.
+if False:
+    ArgumentParser = 5
+
 
 def main() -> int32:
     parser = ArgumentParser(add_help=False, description="No auto-help.")

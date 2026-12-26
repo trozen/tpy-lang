@@ -124,6 +124,10 @@ void main() {
     std::cout << "plain" << " " << ::tpyapp::main::plain(::tpy::Union<Emit*, Push*>{&(::tpy::as_mut_lvalue(Emit("z")))}) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance-narrowing of a union-typed local in a generator frame: std::get /
+// # holds_alternative must unwrap the frame_slot<variant<...>>, not the slot wrapper.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

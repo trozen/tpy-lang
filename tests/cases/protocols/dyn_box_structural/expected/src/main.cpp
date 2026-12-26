@@ -12,6 +12,11 @@ void main() {
     std::cout << box.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Box[P] for @dynamic P via structural conformance.
+// # Dog has matching methods but doesn't inherit Pet; codegen wraps the
+// # Dog in a tpy::Adapter<Pet, Dog> when constructing Box[Pet](Dog(...)).
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

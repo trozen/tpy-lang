@@ -54,6 +54,9 @@ void main() {
     std::cout << "closure step" << " " << first << " " << f() << "\n" << ::tpy::check_signals;
 }
 
+// # A closure holding a capture by value may call a writing method on its own
+// # copy; the copy warning says the write stays in the closure.
+// from typing import Callable
 void __tpy_init() {
 }
 

@@ -354,6 +354,7 @@ void main() {
 // # A container literal deferred into a conditional operand's std::optional slot
 // # needs a typed initializer: a bare brace-init deduces its own element type.
 // from collections import Counter
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

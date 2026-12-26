@@ -17,6 +17,8 @@ void main() {
     std::cout << "template" << " " << static_cast<int32_t>(std::ranges::distance(::tpy::__getitem__(ll, 1))) << " " << static_cast<int32_t>(std::ranges::distance(h.xs)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable
+//
 // from tpy.extern import cpp_template, native
 //
 // main()

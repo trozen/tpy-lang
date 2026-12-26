@@ -357,6 +357,7 @@ void main() {
 // # slice of an element -- handed to a frame or a loop head: the fresh value
 // # it lives in is held for as long as the frame or the loop reads the part.
 // import asyncio
+// from typing import Iterator
 //
 // from tplib.rc import Rc
 void __tpy_init() {

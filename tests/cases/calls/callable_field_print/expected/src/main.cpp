@@ -12,6 +12,9 @@ void main() {
     std::cout << h << "\n" << ::tpy::check_signals;
 }
 
+// # Test printing records with Callable fields (operator<< for std::function)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

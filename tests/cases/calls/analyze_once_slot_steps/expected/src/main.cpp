@@ -257,6 +257,11 @@ void main() {
     ::tpyapp::main::escapes();
 }
 
+// # The slot step of an argument an overload probe analyzed: the winner's
+// # slot decides what the probe's left open, replacing the probe's decision,
+// # and a child completed at the winner's slot recomputes its carrier.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -161,6 +161,7 @@ void main() {
 // # call returns over a live local is no storage of its own, and an index is
 // # consumed where it is read.
 // import asyncio
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

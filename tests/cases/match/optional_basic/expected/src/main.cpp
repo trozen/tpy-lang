@@ -134,6 +134,9 @@ void main() {
     std::cout << ::tpyapp::main::flagged_int(std::nullopt) << " " << ::tpyapp::main::flagged_int(true) << " " << ::tpyapp::main::flagged_int(false) << "\n" << ::tpy::check_signals;
 }
 
+// # match/case on Optional subjects (T | None)
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

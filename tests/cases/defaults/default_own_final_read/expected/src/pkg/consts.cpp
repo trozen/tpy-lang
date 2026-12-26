@@ -4,6 +4,8 @@
 namespace tpyapp::pkg::consts {
 
 
+// # A package module's Final, read through its package path.
+// from typing import Final
 void __tpy_init() {
 }
 

@@ -14,6 +14,13 @@ void main() {
     ::tpyapp::tpkg::_b::main();
 }
 
+// # Type parameter names the collision refusal leaves alone: a structural
+// # protocol the class implements, and a nested class of an unrelated imported
+// # class that shares a dotted name with a local class, also from a sibling
+// # private submodule
+// # (BUGS.md#int-tparam-hidden-by-inherited-member).
+// from typing import Protocol
+//
 // from library import Base as Foreign  # its nested `Base.N` must not count for the local `Base`
 // import tpkg._b
 //

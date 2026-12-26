@@ -222,6 +222,10 @@ void main() {
     ::tpyapp::part_mixed::main();
 }
 
+// # A holder of a readonly object never gives it away: each owning sink here
+// # copies it (warned), with output CPython matches.
+// from typing import Callable, Iterable
+//
 // from fixtures import (A, N, keep, keepn, mk, mkh, mklist, mkn, show, take,
 //                       takeh)
 // import part_bindings

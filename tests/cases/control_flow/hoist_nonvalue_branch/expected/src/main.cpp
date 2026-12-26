@@ -141,6 +141,10 @@ void main() {
     ::tpyapp::main::test_optional_record_one_branch(true);
 }
 
+// # Non-value types declared inside branches use std::optional<T> for hoisting
+// # (no unnecessary default construction or pointer indirection).
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

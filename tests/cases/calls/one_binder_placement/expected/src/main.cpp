@@ -247,6 +247,7 @@ void main() {
 // # Overload ranking places each candidate's arguments where the call's one
 // # binding places them, keywords included, at every call kind.
 // import asyncio
+// from typing import Callable, Protocol, TypedDict, Unpack
 //
 // # A keyword picks the variant at module level.
 // print("module", scaled(3, scale=2))  # tpyc: ok

@@ -296,8 +296,8 @@ cross-module import resolution (alongside existing `records`, `protocols`,
 
 `lib/tpy/enum.py` is a `"mod": "macro"` module that defines `Enum`, `IntEnum`,
 and `auto`. It is discovered via normal module resolution (same as
-`dataclasses`). `_resolve_type_name()` tracks names imported via
-`from enum import Enum, auto` through the standard import system.
+`dataclasses`). What a name imported from it means is the module's chain's
+(`OuterNames`), which the parser reads through `ParseView`.
 
 ### Detection
 
@@ -307,10 +307,7 @@ In `_parse_class()`, add an `_is_enum_base()` check (parallel to the existing
 ```python
 def _is_enum_base(self, base: ast.expr) -> bool:
     """Check if a base class expression refers to enum.Enum."""
-    if isinstance(base, ast.Name):
-        resolved = self._resolve_type_name(base.id)
-        return resolved == ("enum", "Enum")
-    return False
+    return self._names_form(base, ("enum", "Enum")) is not None
 ```
 
 When detected, the class is parsed via a dedicated `_parse_enum()` path instead
@@ -336,7 +333,7 @@ Parser validates:
 ### `auto()` Recognition
 
 `auto()` calls are identified by checking that the function name resolves to
-`("enum", "auto")` via `_resolve_type_name()` -- the same import-tracking
+`("enum", "auto")` via `_names_form()` -- the same import-tracking
 mechanism used for `Enum` itself. This prevents false positives from a
 user-defined function named `auto`.
 

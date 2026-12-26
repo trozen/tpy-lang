@@ -394,6 +394,8 @@ void SSLSocket::sendall(::tpy::BytesView data) const {
 //     `cadata`).
 // """
 //
+// from typing import Final
+//
 // from tpy.mem import UninitHeapStorage
 // from tpy.unsafe import (
 //     unsafe_ptr, unsafe_ptr_add, unsafe_cast,

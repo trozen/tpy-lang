@@ -65,6 +65,10 @@ void main() {
     std::cout << "ret optout" << " " << std::get<0>(std::get<0>(o)).x << " " << std::get<0>(std::get<1>(o)).x << "\n" << ::tpy::check_signals;
 }
 
+// # A last-use tuple NAME in a returned / yielded literal and the `u = copy(t)` opt-out
+// # warn nothing; the render still copies (BUGS.md#tuple-literal-name-member-silent-copy).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

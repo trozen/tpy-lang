@@ -657,6 +657,7 @@ void main() {
 // # Narrowed union provenance must preserve member-specific checked indexing.
 // # Scalar reads keep value semantics in ordinary and resumable bodies.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 //

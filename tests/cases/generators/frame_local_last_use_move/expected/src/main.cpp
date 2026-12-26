@@ -27,6 +27,19 @@ void main() {
     }
 }
 
+// # A movable local at its last use inside a generator frame. The frame slot
+// # renders `(*buf)`, which must not be read as a materialized temporary -- the
+// # last-use move has to survive. Copy-vs-move is unobservable here (the source
+// # is dead after the append), so the pinned `std::move` in the snapshot is what
+// # this case guards. The second append is the contrast: `bytearray` and `bytes`
+// # are distinct types, so an owning `bytes` sink refuses a bytearray outright
+// # and the copy is WRITTEN -- `bytes(ba)`, which is never a move. The moved
+// # local is a `list[int32]` rather than the bytearray it used to be for the same
+// # reason: that pair no longer reaches the move arm at all. What the written
+// # copy does to the two objects is pinned in
+// # tests/cases/bytes/bytearray_copy_into_bytes_sink.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

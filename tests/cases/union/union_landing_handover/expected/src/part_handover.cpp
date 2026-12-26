@@ -451,6 +451,7 @@ void main() {
 // # still reads after the return, and an object a suspended iterator still
 // # borrows at a `yield`.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from part_subclass import VBase, VSub, show_v, show_v_twin
 // from part_values import RBase, RSub

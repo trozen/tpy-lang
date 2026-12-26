@@ -334,6 +334,11 @@ void main() {
     }
 }
 
+// # Yields whose value is a borrowed or still-live object at an owned slot: each
+// # takes the warned copy into owned storage, as the sync return does. The
+// # mutation after the boundary shows the copy.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

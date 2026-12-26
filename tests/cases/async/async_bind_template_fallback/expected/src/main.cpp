@@ -51,6 +51,7 @@ void main() {
 // # falls back to the ERASED handle (unique_ptr) -- the documented
 // # signature-visible boundary. Consumption works the same.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

@@ -16,6 +16,11 @@ void main() {
     std::cout << Counter::calls << "\n" << ::tpy::check_signals;
 }
 
+// # `cls` reaches every class-level member the class name reaches: Final
+// # constants, mutable ClassVar storage (read and write), an inherited constant,
+// # a sibling @staticmethod, and another @classmethod.
+// from typing import ClassVar, Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

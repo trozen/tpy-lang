@@ -90,6 +90,10 @@ void main() {
     ::tpyapp::part_ro_loops::main();
 }
 
+// # A generic `T | None` result or local compiles and runs at type arguments
+// # whose trait form agrees with the concrete twin's.
+// from typing import Callable, Protocol
+//
 // import part_positions
 // import part_unions
 // import part_readonly

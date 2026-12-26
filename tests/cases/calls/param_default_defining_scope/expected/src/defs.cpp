@@ -181,6 +181,7 @@ std::string_view read(C& c) {
 // # values, or do not bind them at all.
 // import enum
 // from dataclasses import dataclass, field
+// from typing import Final, Iterator, Protocol, overload
 //
 // import consts
 void __tpy_init() {

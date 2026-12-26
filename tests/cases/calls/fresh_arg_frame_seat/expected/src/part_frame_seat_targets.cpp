@@ -181,6 +181,7 @@ void main() {
 // # a `with` target, a `match` capture, a nested def's loop, a generator
 // # expression over a bound view, a dict literal's awaited value.
 // import asyncio
+// from typing import Iterator, Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

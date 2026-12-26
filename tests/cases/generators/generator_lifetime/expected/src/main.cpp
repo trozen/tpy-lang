@@ -1238,6 +1238,7 @@ void main() {
 // # (BUGS.md#plain-loop-generator-closes-at-pass-end,
 // # BUGS.md#plain-block-generator-closes-at-block-end).
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

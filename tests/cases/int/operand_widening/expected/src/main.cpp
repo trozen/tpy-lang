@@ -247,6 +247,8 @@ void main() {
     std::cout << "aug_local" << " " << ::tpyapp::main::aug_local(a, b) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
+//
 // import asyncio
 //
 // # module-level statement: int64 % int32 into a global

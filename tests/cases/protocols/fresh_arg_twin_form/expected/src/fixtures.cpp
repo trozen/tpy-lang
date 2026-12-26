@@ -49,6 +49,9 @@ int32_t bump_twice_c(Acc& b) {
     return b.get();
 }
 
+// # Protocol-parameter callees and their concrete twins (same body, concrete
+// # parameter type), shared by every section of the case.
+// from typing import Iterable, Iterator, Protocol
 void __tpy_init() {
 }
 

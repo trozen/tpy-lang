@@ -993,6 +993,7 @@ void main() {
 // # A tuple async payload with a reference or open-T element aliases the caller's
 // # objects across suspensions, as the sync tuple return does; Callable too.
 // import asyncio
+// from typing import Callable, Iterator, Literal
 //
 // SHARED = Box(0)
 //

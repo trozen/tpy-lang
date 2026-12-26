@@ -81,6 +81,7 @@ void main() {
 // # The `sized_after` section adds the readonly-generic frame slot, whose
 // # classifier is shared with the generator frame (iterators/gen_generic).
 // import asyncio
+// from typing import Protocol
 //
 // main()
 void __tpy_init() {

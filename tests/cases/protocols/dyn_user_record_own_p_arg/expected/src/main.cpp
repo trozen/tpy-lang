@@ -16,6 +16,11 @@ void main() {
     std::cout << s.count << "\n" << ::tpy::check_signals;
 }
 
+// # User-record method taking Own[P] for @dynamic protocol P: call site
+// # must wrap concrete arg into unique_ptr<P>. The function-call path
+// # already wrapped here; this pins the user-record method-dispatch path.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

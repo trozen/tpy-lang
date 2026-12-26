@@ -153,6 +153,7 @@ void main() {
 // # A `for` over a call returning bytes or BytesView iterates its uint8 values,
 // # admitted by the result type like the other views.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

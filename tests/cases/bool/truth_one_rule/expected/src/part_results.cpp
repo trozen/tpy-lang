@@ -169,6 +169,7 @@ void main() {
 // # give a bool, a __len__ an integer (through __index__, one step); anything
 // # else raises TypeError at the test.
 // from enum import IntEnum
+// from typing import Any
 void __tpy_init() {
 }
 

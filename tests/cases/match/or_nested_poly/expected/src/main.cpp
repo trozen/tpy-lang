@@ -31,6 +31,11 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Hamster{Hamster()})) << "\n" << ::tpy::check_signals;
 }
 
+// # Parenthesized or-pattern groups on a @dynamic protocol subject: the
+// # alternatives lower to a chain of dynamic_cast tests, which requires the
+// # group to have been flattened into terminal class patterns.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

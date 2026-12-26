@@ -303,6 +303,10 @@ void main() {
     ::tpyapp::main::nocopy_elem();
 }
 
+// # A tuple with a reference element unpacked off a METHOD call (list / dict / ArrayList
+// # pop, a user method returning Own[tuple]) and off a literal-typed container or local.
+// from typing import Protocol
+//
 // from tplib import ArrayList
 // import pairs
 //

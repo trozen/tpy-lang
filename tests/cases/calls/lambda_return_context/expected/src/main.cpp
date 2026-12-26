@@ -211,6 +211,7 @@ void main() {
 // # a str view at a str result, an Optional or union result), a type written
 // # inside it resolves, and its params shadow same-named enclosing params.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // MOD: Callable[[], Own[list[str]]] = lambda: []  # tpyc: ok
 //

@@ -255,6 +255,10 @@ void main() {
     ::tpyapp::part_basic::closure(::tpy::as_mut_lvalue(::tpyapp::fixtures::Sq(2)));
 }
 
+// # Sources at each body position: function, method, constructor, @error_return
+// # body and closure.
+// from typing import Callable
+//
 // from fixtures import Shape, Area, Sq, Pinned, Dog, V, VI, Bad, make_sq
 void __tpy_init() {
 }

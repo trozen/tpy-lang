@@ -272,6 +272,11 @@ void main() {
     ::tpyapp::part_bytes::main();
 }
 
+// # A str unpack target views its element only where the scalar twin `k = t[0]`
+// # would (`name_lends_buffer`): a target that outlives a loop's temporary
+// # step, or reads a rebindable global, owns its string.
+// from typing import Final, Iterator
+//
 // import part_bytes
 // import part_opt
 //

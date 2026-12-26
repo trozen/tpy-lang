@@ -28,6 +28,11 @@ void main() {
     std::cout << ::tpyapp::main::h__lit_x("x") << " " << ::tpyapp::main::h__str__int32("y", 2) << "\n" << ::tpy::check_signals;
 }
 
+// # A LITERAL-only @overload group with a SHORT stub: the emitted signature is the
+// # impl's (defaults included), so the omitted trailing params need no prologue and
+// # the stub's Literal facts pair with the impl's params as a prefix.
+// from typing import overload, Literal
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

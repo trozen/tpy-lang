@@ -14,6 +14,9 @@ void main() {
     std::cout << ::tpy::any_cast_or_panic<std::string>(c.__getattr__("color")) << "\n" << ::tpy::check_signals;
 }
 
+// # D16 Phase 5: child class inherits __setattr__ via MRO; undeclared writes route correctly.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -4,6 +4,8 @@
 namespace tpyapp::ovlib {
 
 
+// # A sibling module for the module-qualified call sections of main.py.
+// from typing import Iterator
 void __tpy_init() {
 }
 

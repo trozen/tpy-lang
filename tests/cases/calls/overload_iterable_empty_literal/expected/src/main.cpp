@@ -23,6 +23,20 @@ void main() {
     std::cout << ::tpy::builtin_sum<int32_t>(std::vector<int32_t>{}) << "\n" << ::tpy::check_signals;
 }
 
+// # Regression guard: overload resolution must not let `type_conforms_to_protocol`
+// # cement the first-probed overload's element type on an empty list literal.
+// #
+// # Before the W2 fix, the int overload (listed first) was probed first and
+// # wrote coerced_element_type=int into the pending-list info as a side effect.
+// # When the float overload then became the actual winner, the empty list would
+// # stay typed as list[int], and C++ rejected the arg against Iterable<double>
+// # ("could not convert std::vector<int32_t> to std::span<const double>").
+// #
+// # With the fix: type_conforms_to_protocol is pure, and coerced_element_type
+// # is pinned only after overload resolution picks a winner (in
+// # `_typecheck_call_args` / `_check_and_coerce_args`).
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

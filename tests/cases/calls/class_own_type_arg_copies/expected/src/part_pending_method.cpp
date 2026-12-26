@@ -99,6 +99,8 @@ void main() {
     ::tpyapp::part_pending_method::own_spelled(false);
 }
 
+// from typing import Callable
+//
 // from fixtures import P
 void __tpy_init() {
 }

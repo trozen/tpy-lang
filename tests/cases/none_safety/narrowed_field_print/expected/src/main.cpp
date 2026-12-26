@@ -70,6 +70,8 @@ void main() {
     ::tpyapp::main::show_truthy(::tpy::as_mut_lvalue(Config(std::nullopt, std::nullopt, std::nullopt, std::nullopt)));
 }
 
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

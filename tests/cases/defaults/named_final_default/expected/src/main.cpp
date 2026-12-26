@@ -26,6 +26,11 @@ void main() {
     std::cout << e.run(2, 1) << "\n" << ::tpy::check_signals;
 }
 
+// # Module-level Final[T] constants are accepted as default parameter values
+// # in functions and methods. Codegen emits the bare name (or qualified name
+// # for cross-module references) rather than inlining the literal value.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -14,6 +14,21 @@ void main() {
     std::cout << p.b << "\n" << ::tpy::check_signals;
 }
 
+// # Wildcard partial-explicit type args on a multi-param generic record
+// # constructor under an LHS hint. With the bidir-hint design, the LHS-derived
+// # seed binds `A=Box[Pet]` and `B=int32`; the wildcard at position A means
+// # "infer from arg" but the merge leaves seed[A] in place at the wildcard slot.
+// # That gives the inner `Box(Dog(...))` arg a `Box[Pet]` hint, Box's
+// # record-construction LHS-hint preference then flips its T from Dog to Pet,
+// # and the assignment resolves cleanly.
+// #
+// # Without the seed filling the wildcard slot, the inner `Box(Dog())` would
+// # analyze without a hint -> T=Dog, the outer `Pair` would infer A=Box[Dog],
+// # and the assignment to `Pair[Box[Pet], int32]` would fail with a type
+// # mismatch. So the wildcard-vs-seed precedence is observable here, unlike
+// # the single-param case where wildcard and bare are indistinguishable.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

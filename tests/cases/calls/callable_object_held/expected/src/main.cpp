@@ -61,6 +61,11 @@ void main() {
     ::tpyapp::main::generic();
 }
 
+// # Callable objects next to the refusal of error_callable_object_nocopy: an
+// # object that cannot be copied where no `Callable` has to hold it, and
+// # copyable ones a `Callable` holds. Each call counts, so a copy would show.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

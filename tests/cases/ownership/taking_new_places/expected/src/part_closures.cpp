@@ -197,6 +197,7 @@ void main() {
 // # CPython's does, or takes it over at its last use. The object is written after
 // # the closure exists, and through it.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import P
 void __tpy_init() {

@@ -40,6 +40,10 @@ void main() {
     }
 }
 
+// # A call through an Optional callable field whose argument clears the field
+// # raises TypeError instead of calling a destroyed function.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

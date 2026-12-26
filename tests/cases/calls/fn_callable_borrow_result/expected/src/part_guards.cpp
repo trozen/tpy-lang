@@ -125,6 +125,11 @@ void main() {
     ::tpyapp::part_guards::sec_generic_own();
 }
 
+// # fn_callable_borrow_result: the shapes next to each refused one that keep
+// # compiling -- a nested callable, a tuple result at None, an Fn or object at
+// # a storage Callable, and the owning spellings a refusal names.
+// from typing import Callable
+//
 // from fixtures import Rec, pick
 void __tpy_init() {
 }

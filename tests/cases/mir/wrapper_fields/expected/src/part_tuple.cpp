@@ -243,6 +243,11 @@ void main() {
     std::cout << "tuple record" << " " << std::get<0>(q.q).x << " " << std::get<1>(q.q) << "\n" << ::tpy::check_signals;
 }
 
+// # Tuple fields of scalars and an owned leaf (`t: tuple[int32, str]`): a place of their record,
+// # whose str member a view holds. A warned section reads a freed string (CPython keeps the old
+// # object): pinned, never run.
+// from typing import Iterator
+//
 // from fixtures import P, T, mutate
 void __tpy_init() {
 }

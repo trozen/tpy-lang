@@ -28,6 +28,13 @@ void main() {
     }
 }
 
+// # Regression: a tuple-unpack for-loop (`for a, b in pairs:`) where an unpack
+// # target is read AFTER a `yield` in the same iteration. The destructured
+// # targets are frame-stored (not emitted as ordinary C++ locals), so `b`
+// # survives the yield instead of reading a stale slot -- a naive resumable
+// # emit that bound only the synthetic `__for_tup` loop var printed garbage.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

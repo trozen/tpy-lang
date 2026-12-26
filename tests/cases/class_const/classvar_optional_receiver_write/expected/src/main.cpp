@@ -21,6 +21,11 @@ void main() {
     std::cout << Counter::n << "\n" << ::tpy::check_signals;
 }
 
+// # Writing a mutable ClassVar through an Optional receiver: the deref check
+// # must run for AttributeError-on-None parity, but the write itself routes
+// # to class storage. Codegen emits `tpy::deref_check(c); ::Counter::n = v;`.
+// from typing import ClassVar, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

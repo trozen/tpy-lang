@@ -175,6 +175,10 @@ void main() {
     }
 }
 
+// # tpy.dispatch: every same-named variant is its own implementation, resolved
+// # by argument types and arity; typing.overload keeps CPython's stubs+impl form.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

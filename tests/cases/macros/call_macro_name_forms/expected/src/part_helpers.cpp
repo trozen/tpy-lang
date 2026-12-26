@@ -289,6 +289,11 @@ void __tpy_m_dr() {
     throw ::tpy::ValueError("bad");
 }
 
+// # Emitted helpers: parameters and locals are generated names, caller values
+// # arrive as arguments, keywords are labelled by a parameter's handle;
+// # except / raise forms in helper bodies.
+// from typing import Callable
+//
 // from nm import inc_lambda
 // from nmb import helper_print, read_b, walrus_header
 // from nmh import (cached_read, checked, do_raise, exc_built, exc_builtin,

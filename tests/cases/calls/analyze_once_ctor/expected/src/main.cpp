@@ -153,6 +153,12 @@ void main() {
     std::cout << "ctor-method-keyword:" << " " << s.put__list_Bag_int64(::tpy::as_mut_lvalue(std::vector<Bag<int64_t>>{Bag<int64_t>()})) << "\n" << ::tpy::check_signals;
 }
 
+// # A constructor's argument is analyzed once, at a generic record's
+// # inferred parameters and at an __init__ overload group (OSError's): a
+// # consuming call inside it is consumed once. A generic construction met
+// # again at another slot infers its type arguments again there.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

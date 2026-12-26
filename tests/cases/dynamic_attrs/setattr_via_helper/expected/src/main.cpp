@@ -22,6 +22,12 @@ void main() {
     std::cout << ::tpy::__len__(b._data) << "\n" << ::tpy::check_signals;
 }
 
+// # D16: dyn-attr writes work the same in a helper function as in __init__.
+// # Smoke test that the synthesized __setattr__ call resolves correctly when
+// # the receiver is a parameter, not `self`. Mutation-propagation enforcement
+// # itself is verified by error_readonly_calls_dyn_writer.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -47,6 +47,15 @@ void main() {
     }
 }
 
+// # The VALUE-returning half of the same family: a getter returning `StrView` or
+// # `str`, iterated inside a resumable frame, materialized into `__for_src_N`.
+// # The view flavour is the interesting one: `string_view::begin()` points into
+// # the field's own buffer, so its iterators are safe for the reason the return
+// # CONVENTION cannot express. The frame is still blind to a CALLER's mutation
+// # between two resumes (BUGS.md#frame-iter-loan-blind-to-caller).
+// # Own-returning sibling: generators/gen_own_property_foreach.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

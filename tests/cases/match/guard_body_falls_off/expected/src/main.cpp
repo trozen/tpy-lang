@@ -593,6 +593,7 @@ void main() {
 // # run `case _`; only a failed guard reaches the default arm.
 // import asyncio
 // from enum import Enum, auto
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

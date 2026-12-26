@@ -24,6 +24,7 @@ void main() {
     std::cout << "defaulted:" << " " << r.tag << " " << ::tpy::__len__(e) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Literal
 void __tpy_init() {
 }
 

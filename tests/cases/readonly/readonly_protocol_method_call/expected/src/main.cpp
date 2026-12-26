@@ -5,6 +5,8 @@ namespace tpyapp::main {
 
 std::vector<int32_t>* items{};
 
+// from typing import Sized
+//
 // items: list[int32] = []
 // items.append(1)
 // items.append(2)

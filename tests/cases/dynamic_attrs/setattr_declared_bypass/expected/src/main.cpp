@@ -19,6 +19,12 @@ void main() {
     std::cout << ::tpy::any_cast_or_panic<std::string>(c.__getattr__("x")) << "\n" << ::tpy::check_signals;
 }
 
+// # D16 Divergence #1: declared-field writes bypass __setattr__ in TPy.
+// # Plain `self._counter = ...` inside __init__ is a direct declared-field
+// # write -- the dunder is NOT called. (CPython would route it through
+// # __setattr__ and recurse here, hence no_cpython.txt.)
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

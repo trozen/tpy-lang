@@ -4,6 +4,8 @@
 namespace tpyapp::part_consts {
 
 
+// # A deduced module Final another module imports.
+// from typing import Final
 void __tpy_init() {
 }
 

@@ -50,6 +50,10 @@ void main() {
     std::cout << ::tpyapp::main::describe__bool(flag) << "\n" << ::tpy::check_signals;
 }
 
+// # Literal[bool] in @overload parameter annotations: parsing, sema validation,
+// # and codegen for bool literal dispatch (compilation + execution)
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

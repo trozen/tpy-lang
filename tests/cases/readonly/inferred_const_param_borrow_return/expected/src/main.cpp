@@ -99,6 +99,13 @@ void main() {
     std::cout << "peek" << " " << k.peek(b).x << "\n" << ::tpy::check_signals;
 }
 
+// # A method that never mutates `self` has its receiver recorded unwritten, but
+// # a return that borrows a PARAMETER keeps its declared mutable type
+// # (`Rec& rec(B& other)`), as the free-function spelling does. Every
+// # section writes through the result and reads the source afterwards, so a
+// # const or copied return would show.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

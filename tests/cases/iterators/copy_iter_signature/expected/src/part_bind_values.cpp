@@ -370,6 +370,11 @@ void main() {
     ::tpyapp::part_bind_values::positions();
 }
 
+// # A loop variable over an owned str / bytes step -- copy_iter's or a user
+// # generator's `-> Iterator[Own[X]]` -- owns the step, moved in, whatever the
+// # body does with it: consumes it, writes it, only reads it, or a nested def
+// # rebinds it through `nonlocal`. Writing the source after shows the copies.
+// from typing import Iterator
 void __tpy_init() {
 }
 

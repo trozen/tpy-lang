@@ -63,6 +63,8 @@ int32_t size(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
+// # The records and helpers the walrus_reseat sections share.
+// from typing import Iterator
 void __tpy_init() {
 }
 

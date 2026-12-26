@@ -29,6 +29,9 @@ void main() {
     std::cout << ::tpy::print_float(::tpyapp::main::log__float__float(16.0, 2.0)) << "\n" << ::tpy::check_signals;
 }
 
+// # @overload stubs with different arities dispatching to one impl with defaults
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

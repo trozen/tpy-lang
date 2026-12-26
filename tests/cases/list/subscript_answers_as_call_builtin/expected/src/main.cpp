@@ -846,6 +846,7 @@ void main() {
 // # A builtin subscript (read, store, del, augmented store) answers as its
 // # explicit dunder call at every position, and the explicit calls agree with it.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // counter = [0]
 //

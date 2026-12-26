@@ -39,6 +39,13 @@ void main() {
     }
 }
 
+// # Generator with `yield` inside both `if` branches plus a `yield` after the
+// # `if` -- routed onto the resumable-frame path (Phase D1: if/while). Guards
+// # that branch join + post-compound yields lower correctly (the post-compound
+// # yield is exactly what the match-gate protects against on undecomposed
+// # compounds).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

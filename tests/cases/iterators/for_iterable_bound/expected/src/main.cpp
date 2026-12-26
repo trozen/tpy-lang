@@ -12,6 +12,9 @@ void main() {
     std::cout << ::tpyapp::main::sum_all<MyRange>(r) << "\n" << ::tpy::check_signals;
 }
 
+// # Bounded type param T: Iterable[int32], for-loop over T-typed param
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

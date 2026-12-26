@@ -38,6 +38,10 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog("rex")})) << "\n" << ::tpy::check_signals;
 }
 
+// # `field=None` on a @dynamic / polymorphic subject: the None check is emitted
+// # after the dynamic_cast, falling through to a bare `Dog()` arm when it fails.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

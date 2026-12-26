@@ -34,6 +34,10 @@ void main() {
     ::tpyapp::main::test(::tpy::as_mut_lvalue(Holder()));
 }
 
+// # A reassigned Optional-field pointer local ALIASES the field storage:
+// # mutating through the rebound local is visible on the holder (not a copy).
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

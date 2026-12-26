@@ -36,6 +36,8 @@ void main() {
     }
 }
 
+// from typing import Self, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

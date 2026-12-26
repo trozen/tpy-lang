@@ -18,6 +18,12 @@ void main() {
     std::cout << C<double>::MAX << "\n" << ::tpy::check_signals;
 }
 
+// # Phase 9: T-independent class constants on a generic class. The static
+// # is emitted on the template (`static constexpr int32_t MAX = 10;` inside
+// # `template<typename T> struct C { ... }`), and instance-side reads
+// # render the receiver's parameterized type to land on `C<int32_t>::MAX`.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -12,6 +12,12 @@ void main() {
     std::cout << ::tpyapp::main::maybe_sum(nums) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance(xs, NativeIterable) narrows xs from Iterable[T] to
+// # NativeIterable[T] (which extends Iterable[T]). Exercises
+// # the narrowing's parent-protocol -> child-protocol path, which asks
+// # `protocol_ancestor_at` whether the check protocol inherits the declared one.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

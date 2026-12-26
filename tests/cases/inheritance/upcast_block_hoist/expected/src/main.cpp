@@ -430,6 +430,10 @@ void main() {
     ::tpyapp::main::two_arm(false);
 }
 
+// # A subclass value bound to a base-annotated local inside one arm of a block
+// # and read after it: the hoisted local holds the base part (`as_base`).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

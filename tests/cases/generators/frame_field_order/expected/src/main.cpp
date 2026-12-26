@@ -578,6 +578,7 @@ void main() {
 // # loop's held source generator when CPython does, as the loop exits. Each
 // # inner `finally` reads the storage it borrows.
 // import asyncio
+// from typing import Iterator
 //
 // GLOBAL_XS: list[int32] = [30, 31]
 //

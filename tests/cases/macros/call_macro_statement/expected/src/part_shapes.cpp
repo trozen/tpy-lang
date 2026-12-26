@@ -359,6 +359,7 @@ void main() {
 // # setattr), a discarded non-void @error_return expansion, and the other
 // # non-void macro statements that keep their call path.
 // from dataclasses import dataclass
+// from typing import Any
 //
 // import stmt_macros
 // from fixtures import Neg

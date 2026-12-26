@@ -1296,6 +1296,11 @@ void main() {
     ::tpyapp::main::dyn_for(::tpy::as_mut_lvalue(Plant(1)));
 }
 
+// # A local first bound inside a compound statement and read after it is
+// # predeclared by one driver whatever the statement: every section binds it
+// # at a different statement and then reads or mutates through it.
+// from typing import Iterator, Protocol
+//
 // main()
 //
 // # Module level: a pointer global rebound from an rvalue inside a `try`

@@ -18,6 +18,8 @@ void main() {
 
 // import tpy.extern as ex
 //
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

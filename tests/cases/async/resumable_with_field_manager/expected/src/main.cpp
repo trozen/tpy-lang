@@ -189,6 +189,7 @@ void main() {
 // # `async def`. Mutate-and-observe: __enter__/__exit__ move the manager's own
 // # counter, so a copy instead of a borrow would leave `h.g.depth` untouched.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

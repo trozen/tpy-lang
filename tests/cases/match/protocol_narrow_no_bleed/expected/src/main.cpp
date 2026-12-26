@@ -14,6 +14,12 @@ void main() {
     std::cout << ::tpyapp::main::process(nums, "other") << "\n" << ::tpy::check_signals;
 }
 
+// # Regression: match/case must isolate protocol_narrowings and literal_facts
+// # between cases. `assert isinstance(x, P)` inside one case body populates
+// # protocol_narrowings in codegen; without a case-boundary save/restore, the
+// # narrowing leaks and affects for-loop dispatch in later cases.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

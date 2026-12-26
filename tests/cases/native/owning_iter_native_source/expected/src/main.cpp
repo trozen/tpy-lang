@@ -23,6 +23,8 @@ void main() {
     std::cout << "eager" << " " << ::tpy::ListPrinter(got) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
+//
 // from tpy.extern import native
 //
 // main()

@@ -160,6 +160,7 @@ void main() {
 // # (the const form), an owned one (`Own[T] | None`), and the
 // # None tests on a class pattern's field and on a narrowed field.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Rec
 void __tpy_init() {

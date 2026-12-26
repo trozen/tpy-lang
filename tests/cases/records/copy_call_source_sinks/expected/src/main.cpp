@@ -124,6 +124,14 @@ void main() {
     std::cout << ::tpyapp::main::variant_copy(true) << " " << ::tpyapp::main::optional_copy(&::tpy::as_mut_lvalue(Payload(2))) << "\n" << ::tpy::check_signals;
 }
 
+// # `copy()` over a borrow-returning CALL source at the three sinks beside the
+// # return and the element slot -- a field write, a setitem, a container-literal
+// # element -- plus the two sources whose copy is NOT the copy-construct tail
+// # and must keep taking their own arms. COPY SEMANTICS ARE THE POINT: every
+// # copied source is mutated afterwards and read back, and CPython agrees
+// # because `copy()` deep-copies there.
+// import tpy
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

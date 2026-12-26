@@ -205,6 +205,14 @@ void main() {
     srv.close();
 }
 
+// # ssl SSLWant* subclasses on a non-blocking socket: recv with no data pending
+// # raises SSLWantReadError (an SSLError subclass, so an `except ssl.SSLError`
+// # handler still catches it); flooding an unread socketpair raises
+// # SSLWantWriteError. SSLZeroReturnError is exercised as a catch arm only:
+// # recv on close_notify returns b"" (CPython SSLSocket.recv parity), so the
+// # raise path (close_notify surfacing mid-write) has no deterministic
+// # socketpair trigger.
+// from typing import Final
 // import ssl
 //
 // import socket

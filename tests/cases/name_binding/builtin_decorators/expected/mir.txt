@@ -1,0 +1,30 @@
+main::__tpy_init: uncovered (module initialization)
+main::property@27:0: covered (storage: no_proof_required), summary: known
+main::main@41:0: uncovered (call receiver access disagrees with its binding), summary: opaque (call receiver access disagrees with its binding)
+main::Box.twice@15:4: covered (storage: no_proof_required), summary: known
+main::Box.seven@19:4: covered (storage: no_proof_required)
+main::Box.made@23:4: covered (storage: no_proof_required)
+main::Box.__init__@11:4: covered (storage: no_proof_required), summary: known
+main::classmethod.__init__@37:4: covered (storage: no_proof_required), summary: known
+part_import_below::__tpy_init: uncovered (module initialization)
+part_import_below::main@21:0: uncovered (call receiver access disagrees with its binding), summary: opaque (call receiver access disagrees with its binding)
+part_import_below::Cup.twice@9:4: covered (storage: no_proof_required), summary: known
+part_import_below::Cup.nine@13:4: covered (storage: no_proof_required)
+part_import_below::Cup.__init__@5:4: covered (storage: no_proof_required), summary: known
+part_named_relay::__tpy_init: uncovered (module initialization)
+part_named_relay::main@15:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_named_relay::Late.__init__@10:4: uncovered (missing record layout)
+part_relay::__tpy_init: uncovered (module initialization)
+part_relay::first@35:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_relay::main@39:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_relay::Base.name@11:4: covered (storage: no_proof_required), summary: known
+part_relay::Child.both@19:4: covered (storage: no_proof_required), summary: known
+part_relay::Child.twice@23:4: covered (storage: no_proof_required), summary: known
+part_relay::Child.one@27:4: covered (storage: no_proof_required)
+part_relay::Child.two@31:4: covered (storage: no_proof_required)
+part_relay::Base.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_relay::Child.__init__@16:4: covered (storage: no_proof_required), summary: known
+relay::__tpy_init: uncovered (module initialization)
+shapes::__tpy_init: uncovered (module initialization)
+shapes::property@2:0: covered (storage: no_proof_required), summary: known
+shapes::staticmethod@6:0: covered (storage: no_proof_required), summary: known

@@ -22,6 +22,8 @@ void main() {
     std::cout << ::tpyapp::main::pick__str("hello") << "\n" << ::tpy::check_signals;
 }
 
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

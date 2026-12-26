@@ -45,6 +45,10 @@ __tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::st
 
 // from argparse import ArgumentParser
 //
+// # Never bound, so the call below is the imported class.
+// if False:
+//     ArgumentParser = 5
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;
@@ -52,6 +56,8 @@ void __tpy_init() {
     initialized = true;
 
     ::tpystd::sys::__tpy_init();
+    if (false) {
+    }
     ::tpyapp::main::main();
 }
 

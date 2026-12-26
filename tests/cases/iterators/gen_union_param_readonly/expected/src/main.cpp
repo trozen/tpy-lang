@@ -28,6 +28,12 @@ void main() {
     }
 }
 
+// # Regression: a readonly non-value union param to a resumable generator must
+// # use the deep-const pointer-variant (std::variant<const A*, const B*>) on
+// # both the factory signature and the call site -- a shallow-const variant
+// # would not bind the deep-const value the caller builds.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

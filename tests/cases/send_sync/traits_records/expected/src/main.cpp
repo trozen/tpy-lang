@@ -24,6 +24,8 @@ void main() {
     std::cout << pv.first << " " << ::tpy::__len__(pl.second) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

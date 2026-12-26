@@ -49,7 +49,7 @@ void main() {
 // # (`@readonly` is refused on `__init__`, so only the spelled form there) and
 // # as the key of a subscript through a protocol's `__getitem__`.
 // from dataclasses import dataclass
-//
+// from typing import Protocol, Self
 // from fixtures import P
 void __tpy_init() {
 }

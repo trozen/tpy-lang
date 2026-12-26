@@ -84,6 +84,19 @@ void main() {
     }
 }
 
+// # A `with` target whose field is a VALUE type that nonetheless carries a pointer
+// # into the manager: a borrow-form tuple, rendered `std::tuple<Item*, int32>`. It is
+// # not an alias, not a pointer-repr Optional and not a view spelling, so a
+// # predicate enumerating those three misses it -- and an owned manager then dies at
+// # the end of its case block while the field still points into it. Read after a
+// # suspension the `with` body does not contain, with the element mutated so a lost
+// # alias shows up as a wrong value rather than only as garbage.
+// #
+// # `Span[T]` over the manager's own storage is the same cell and is fixed by the
+// # same rule; it has no case here because the `lib/cpy` Span stub mis-bounds
+// # `take_ptr(...).span(n)` (see BUGS.md), so the shape cannot be cpy-compared yet.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -39,6 +39,11 @@ void main() {
     std::cout << "send_ro_method" << " " << ::tpy::print_bool(a) << " " << ::tpy::print_bool(b) << "\n" << ::tpy::check_signals;
 }
 
+// # A readonly payload -- `readonly[T] | None`, `Optional[readonly[T]]`,
+// # `Send[readonly[T]] | None` -- at a method and a constructor takes the const
+// # trait; a class argument stays the caller's object.
+// from typing import Optional
+//
 // from fixtures import P, V
 void __tpy_init() {
 }

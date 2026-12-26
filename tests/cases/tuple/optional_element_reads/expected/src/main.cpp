@@ -1050,6 +1050,7 @@ void main() {
 // # name: bound, tested, passed, rebound, selected and matched, from each
 // # source kind; each section writes through the read and prints the original.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // main()
 void __tpy_init() {

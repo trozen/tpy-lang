@@ -10,6 +10,11 @@ void main() {
     std::cout << ::tpyapp::main::first<::tpy::BigInt, IntListBox>(::tpy::as_mut_lvalue(IntListBox(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{7, 8, 9})))) << "\n" << ::tpy::check_signals;
 }
 
+// # Associated-type inference through a COMPOUND bound type-arg: R sits inside
+// # list[R] in the bound (T: Container[list[R]]), so solving it recurses from
+// # the conformer's get() -> list[int] into the element type.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

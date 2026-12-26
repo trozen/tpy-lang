@@ -235,6 +235,10 @@ void main() {
 
 
 
+// # An overriding `__iter__` drives every consumer; truthiness runs the
+// # nearest `__bool__` / `__len__`; growing an inherited container warns.
+// from typing import Any, Iterator, override
+//
 // from fixtures import total
 // from part_init import DBare, LBare, SBare
 void __tpy_init() {

@@ -85,6 +85,10 @@ void main() {
     std::cout << "dead" << " " << ::tpy::print_bool(d) << "\n" << ::tpy::check_signals;
 }
 
+// # A narrowed `Any` is readonly[P] in an `and` condition as in the branch: the
+// # condition's cast is const, so it picks the @readonly twin of an overload.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

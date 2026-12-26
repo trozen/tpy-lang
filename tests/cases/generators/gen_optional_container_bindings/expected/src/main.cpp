@@ -77,6 +77,7 @@ void main() {
 // # binding but aliases the frame's tuple COPY for record and container alike:
 // # BUGS.md#frame-tuple-unpack-optional-element-aliases-copy.)
 // import asyncio
+// from typing import Iterator, Optional
 //
 // main()
 void __tpy_init() {

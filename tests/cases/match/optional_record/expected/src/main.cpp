@@ -113,6 +113,8 @@ void main() {
     std::cout << ::tpyapp::main::check_color(Color::Green) << "\n" << ::tpy::check_signals;
 }
 
+// # match/case on Optional[Record] (pointer repr) and Optional[primitive]
+// from typing import Optional
 // from dataclasses import dataclass
 //
 // from enum import Enum, auto

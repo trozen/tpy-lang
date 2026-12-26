@@ -27,6 +27,10 @@ void main() {
     }
 }
 
+// # __delattr__ raises AttributeError to reject some deletes; caller catches.
+// # Mirror of setattr_reject_caught.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

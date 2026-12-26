@@ -4,6 +4,8 @@
 namespace tpyapp::main {
 
 
+// from typing import Iterator
+//
 // # 1. Direct use in for-loop (structural detection)
 // for x in Counter(5):
 //     print(x)

@@ -46,6 +46,13 @@ void main() {
     ::tpyapp::main::use_local();
 }
 
+// # Args at a callable-value boundary run the same coercion pipeline as
+// # direct calls: a plain int local (BigInt) narrows into an int32 callback
+// # param through both Fn (template) and Callable (std::function), and an
+// # unannotated list literal resolves against the callback's param context
+// # (list, not Array).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

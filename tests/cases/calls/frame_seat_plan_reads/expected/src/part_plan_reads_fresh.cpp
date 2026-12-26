@@ -396,6 +396,7 @@ void main() {
 // # keyword, a slice, a method, a coroutine caller), and its plain callee twin
 // # bound for the call only.
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // kept: list[Cell] = []
 void __tpy_init() {

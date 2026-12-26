@@ -52,6 +52,9 @@ void main() {
     std::cout << "picked" << " " << ::tpyapp::part_short_calls::pick__int32__Tk(1, ::tpyapp::part_short_calls::Tk(2)) << "\n" << ::tpy::check_signals;
 }
 
+// # Per-call defaults no declaration writes, and the orders, C++ short calls
+// # and zero-argument constructors around them.
+// from typing import Protocol, overload
 void __tpy_init() {
 }
 

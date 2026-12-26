@@ -261,6 +261,7 @@ void main() {
 // # One section per position; each mutates through the imported callee and the
 // # caller observes the change, so a copy would show up in the output.
 // import asyncio
+// from typing import Iterator
 //
 // from keeper import Rec, Factory, Anchor, touch_free
 //

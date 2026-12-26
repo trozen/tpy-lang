@@ -103,6 +103,13 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::short_circuit(c, 3)) << "\n" << ::tpy::check_signals;
 }
 
+// # Bare polymorphic-class isinstance downcast: source is a class inheriting
+// # a @dynamic protocol (Tagged -> Pet), C++ representation is a reference
+// # (Pet& or const Pet&) rather than a pointer like Optional[Pet]. isinstance
+// # lowers to dynamic_cast<Sub*>(&p) (address-of step) and narrowing binds
+// # the variable to a Sub& in the true branch via the cast-and-cache path.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -83,6 +83,12 @@ void main() {
     }
 }
 
+// # Generator yielding tuple[T | None, ...]: the yield expression is an
+// # rvalue tuple literal that must be lifted to storage form so it slots
+// # into std::optional<storage-tuple>. Covers simple-while, simple-for
+// # (range strategy), and simple-for (NativeIterable strategy).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

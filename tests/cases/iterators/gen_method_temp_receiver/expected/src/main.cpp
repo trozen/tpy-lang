@@ -38,6 +38,11 @@ void main() {
 }
 
 
+// # Regression: a generator method on a TEMPORARY receiver must lift it into a
+// # loop-spanning local, else the frame's `const Box&` dangles. `clobber()`
+// # between construction and consumption forces a stale read to surface as garbage.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

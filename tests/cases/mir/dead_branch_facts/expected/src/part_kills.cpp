@@ -145,6 +145,10 @@ void main() {
     std::cout << "kills:" << " " << ::tpyapp::part_kills::two(t, t, "e") << " " << ::tpyapp::part_kills::stored_bool(u, u, "f") << "\n" << ::tpy::check_signals;
 }
 
+// # Reachable-path kills: a selection a reachable write ends keeps its branch
+// # feasible, so the store there stays an escape.
+// from typing import Optional
+//
 // from fixtures import Tok, mark, set_v
 void __tpy_init() {
 }

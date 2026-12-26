@@ -964,6 +964,7 @@ void main() {
 // # What a control-flow meet (loop back edge, handler / finally entry) and a call
 // # kill: handler and match capture names, closures that rebind or write captures.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

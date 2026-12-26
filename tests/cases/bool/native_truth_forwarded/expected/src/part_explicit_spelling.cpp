@@ -95,6 +95,7 @@ void main() {
 // # declared bool, a union's binding member answers by its binding whatever
 // # the order of the other members.
 // from enum import Enum
+// from typing import Literal, Self
 //
 // from tpy.extern import native, cpp_template
 // from fixtures import Flag

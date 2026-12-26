@@ -69,6 +69,12 @@ void main() {
     ::tpyapp::part_lib::main();
 }
 
+// # One definition per module-level name: what is NOT a second definition --
+// # overload sets, the same object imported again, a def after a star import,
+// # variable rebinding (a method's `global` rebind too), two block defs of one
+// # name alone (in `if` arms or in `match` arms) -- compiles and runs as CPython.
+// from typing import overload
+//
 // from fixtures import Box, helper
 //
 // from reexport import Box  # tpyc: ok

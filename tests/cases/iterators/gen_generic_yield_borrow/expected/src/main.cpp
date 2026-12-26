@@ -501,6 +501,8 @@ void main() {
     std::cout << "mixed" << " " << ::tpy::__getitem__(mi, 0).x << " " << ::tpy::__getitem__(mi, 1).x << " " << ::tpy::__getitem__(mx, 0).x << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable, Iterator, Protocol
+//
 // # a module global under the same name as the local below, so that local SHADOWS
 // # it. The slot verdict is settled after the body, where the scope has to be the
 // # generator's own -- without it the local reads as this durable global and the

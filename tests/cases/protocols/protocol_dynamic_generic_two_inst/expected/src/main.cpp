@@ -24,6 +24,11 @@ void main() {
     ::tpyapp::main::show_str(::tpy::as_mut_lvalue(::tpy::Adapter<Container<std::string>, StrBox>{StrBox()}));
 }
 
+// # Same generic @dynamic protocol used with two distinct T's in one file.
+// # Container<int32_t> and Container<std::string> share the template but have
+// # independent vtables.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

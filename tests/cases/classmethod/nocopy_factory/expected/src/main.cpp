@@ -20,6 +20,11 @@ void main() {
     std::cout << ::tpyapp::main::consume(std::move(h)) << "\n" << ::tpy::check_signals;
 }
 
+// # A @nocopy record built through a classmethod: `cls(...)` -> Own[Self] must
+// # move, never copy. A silent copy at the factory boundary would be a compile
+// # error on a @nocopy type, so this case pins the ownership transfer.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

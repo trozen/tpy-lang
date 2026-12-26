@@ -18,6 +18,10 @@ void main() {
     std::cout << Grand::LIMIT << "\n" << ::tpy::check_signals;
 }
 
+// # Phase 6: multi-level MRO walk. `Grandchild.LIMIT` (or instance-side) resolves
+// # to the declaring `Grand` ancestor; codegen emits `Grand::LIMIT`.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

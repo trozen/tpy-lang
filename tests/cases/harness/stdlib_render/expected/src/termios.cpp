@@ -108,6 +108,8 @@ std::string TermAttributes::__repr__() const {
 // CPython) whose `str()` is CPython's `(errno, 'strerror')`.
 // """
 //
+// from typing import Final
+//
 // from tpy.extern import native_global
 // from _bindings import posix_termios
 // from os import strerror

@@ -95,6 +95,12 @@ void main() {
     ::tpyapp::part_positions::typed_total();
 }
 
+// # Macro-built rebindings in a method and a generator, the `Assign(Name, v)`
+// # node a macro constructs itself, a `global`-declared name, and a binding
+// # the macro builds as an assignment and then annotates, and a macro stacked
+// # over the one building `Assign(Name, v)`.
+// from typing import Iterator
+//
 // from bindmacros import (
 //     sees_no_raw_assign, to_assign, to_raw_assign, typed_by_macro,
 // )

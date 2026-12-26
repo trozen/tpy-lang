@@ -12,6 +12,8 @@ void main() {
     std::cout << ::tpy::any_cast_or_panic<std::string>(b.peek()) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

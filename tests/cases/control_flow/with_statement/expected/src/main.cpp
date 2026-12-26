@@ -700,6 +700,9 @@ void test_comp_names_ref_body_hoist(std::vector<::tpy::BigInt>& rows) {
     std::cout << "hoist_ref:" << " " << ::tpy::ListPrinter((*ys)) << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
 }
 
+// # with statement: __enter__/__exit__ protocol, multiple managers, name reuse, post-with visibility
+// from typing import Callable, Self
+//
 // test_basic()
 // print("---")
 // test_no_as()

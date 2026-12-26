@@ -148,6 +148,7 @@ void main() {
 // # frame; reading content (indexing) after the await guards against a dangling
 // # borrow of the literal arg's storage across the suspension.
 // import asyncio
+// from typing import Optional
 //
 // main()
 void __tpy_init() {

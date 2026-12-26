@@ -4,6 +4,9 @@
 namespace tpyapp::fixtures {
 
 
+// # Shared by the copy_iter_signature parts: a reference element and the
+// # owning / lending slots a copy_iter call meets.
+// from typing import Iterable
 void __tpy_init() {
 }
 

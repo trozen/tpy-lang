@@ -36,6 +36,14 @@ void main() {
     std::cout << ::tpy::print_bool((!std::get<0>(h.t).has_value())) << "\n" << ::tpy::check_signals;
 }
 
+// # A tuple MIXING a pointer-repr Optional element with a plain reference
+// # element: the storage write from a borrow-form source dispatches per DEST
+// # slot shape (null-checked optional vs deref-copy value), element by
+// # element. Copy semantics at the field boundary are
+// # intended (TPy fields own their tuple elements; the copy warnings assert
+// # that contract), so no post-write mutation check -- CPython would alias.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

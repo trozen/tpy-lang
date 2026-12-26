@@ -269,6 +269,10 @@ void main() {
     ::tpyapp::part_containers::bytearray_print();
 }
 
+// # A builtin-base subclass through the inherited container surface: `in`,
+// # iteration, aliasing, constructors, printing, frames, except, bytearray.
+// from typing import Iterator
+//
 // from fixtures import DSub, LSub, SSub, put_dict, put_list, put_set, total
 // from part_init import DBare, LBare, SBare
 void __tpy_init() {

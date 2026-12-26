@@ -1,6 +1,5 @@
-# Imported function called with explicit type args should not be
-# confused with a type instantiation (parser speculatively sets
-# call_type for imported names; sema must detect it's a function).
+# An imported function called with explicit type args is no type
+# instantiation.
 from tpy import int32, make_default
 
 def main() -> None:

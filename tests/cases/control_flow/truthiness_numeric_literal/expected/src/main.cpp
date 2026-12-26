@@ -275,6 +275,10 @@ void main() {
     std::cout << "method:" << " " << k.n << "\n" << ::tpy::check_signals;
 }
 
+// # A numeric literal tested for truth folds to its constant truth in every
+// # truth-test position, so no bare literal reaches a C++ condition.
+// from typing import Iterator
+//
 // main()
 // # Module-level statements.
 // if 2.5 and 0:  # tpyc: ok

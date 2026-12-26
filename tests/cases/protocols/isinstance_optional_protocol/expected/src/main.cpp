@@ -27,6 +27,9 @@ void main() {
     std::cout << "method_tail" << " " << ::tpyapp::main::method_tail(&(a)) << " " << ::tpyapp::main::method_tail() << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance() on Optional[Protocol] -- narrows away None at compile time
+// from typing import Protocol, Sized, runtime_checkable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

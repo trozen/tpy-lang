@@ -240,6 +240,7 @@ bool above(const ::tpy::BigInt& i) {
 // # nested in a tuple) binds T to float, and its result is typed by that binding
 // # at every position.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // main()
 //

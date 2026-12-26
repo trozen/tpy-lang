@@ -39,6 +39,10 @@ void main() {
     std::cout << "kwargs" << " " << "done" << "\n" << ::tpy::check_signals;
 }
 
+// # Keyword-only and `*args` slots of a template, and union defaults no C++
+// # declaration renders (a binding's, a non-trailing keyword-only one).
+// from typing import TypedDict, Unpack
+//
 // from tpy.extern import cpp_template, native
 // from fixtures import mark_i
 void __tpy_init() {

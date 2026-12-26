@@ -27,6 +27,12 @@ void main() {
     }
 }
 
+// # Generator with `yield` inside a `while` loop and a `yield` after the loop --
+// # routed onto the resumable-frame path (Phase D1: if/while). The counter `i`
+// # is live across the in-loop suspension, so it must persist in the coro frame
+// # rather than a C++ local that resets on resume.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

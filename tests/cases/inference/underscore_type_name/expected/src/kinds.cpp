@@ -44,6 +44,7 @@ namespace tpyapp::kinds {
 
 // # The types the other modules import as `_`.
 // from enum import Enum
+// from typing import Protocol
 void __tpy_init() {
 }
 

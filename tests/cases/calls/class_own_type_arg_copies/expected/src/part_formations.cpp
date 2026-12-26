@@ -85,6 +85,8 @@ void main() {
     ::tpyapp::part_formations::static_two();
 }
 
+// from typing import Callable
+//
 // from fixtures import Box, P
 void __tpy_init() {
 }

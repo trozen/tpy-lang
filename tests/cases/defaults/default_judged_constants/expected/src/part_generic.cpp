@@ -11,6 +11,9 @@ void main() {
     std::cout << "generic" << " " << ::tpyapp::part_generic::gen<int64_t>(1) << " " << ::tpyapp::part_generic::gen<int32_t>(2) << " " << ::tpyapp::part_generic::through(::tpy::as_mut_lvalue(Stepper())) << " " << Box<int32_t>().x << "\n" << ::tpy::check_signals;
 }
 
+// # A generic slot's default is judged as its value and checked at each
+// # instantiation; a protocol method's default is judged at its type.
+// from typing import Protocol
 void __tpy_init() {
 }
 

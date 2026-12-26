@@ -132,6 +132,9 @@ void main() {
     std::cout << "rebound frame" << " " << ::tpy::ListPrinter(ns) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::part_rebound::frame("f"))) << "\n" << ::tpy::check_signals;
 }
 
+// # A parameter the body rebinds: the signature takes its incoming storage
+// # and the body's owned copy takes its name.
+// from typing import Iterator
 void __tpy_init() {
 }
 

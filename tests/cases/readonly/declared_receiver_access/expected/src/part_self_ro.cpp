@@ -94,6 +94,10 @@ void main() {
     std::cout << "self_ro stubs" << " " << ::tpyapp::part_self_ro::step_ro(b) << " " << b.step__str("a") << "\n" << ::tpy::check_signals;
 }
 
+// # `self: readonly[Self]` makes the receiver alone readonly: the caller sees
+// # what the method writes to a parameter, in every module and form.
+// from typing import Protocol, Self, Sized, overload
+//
 // from provider import Meter
 // import part_cycle_left
 // import part_cycle_right

@@ -723,8 +723,7 @@ class StarImport:
     importer's unqualified scope. Powers Pascal `uses A, B, C` and any
     other source language with similar wildcard-import semantics. The
     importer-side names list is resolved at compile time by TPy's
-    `_expand_star_imports_for_module`, which reads `M`'s public
-    surface from its module attribute table.
+    `Compiler._complete_chains`, from what `M` binds.
     """
     kind: str = field(default="StarImport", init=False)
     module: str = ""

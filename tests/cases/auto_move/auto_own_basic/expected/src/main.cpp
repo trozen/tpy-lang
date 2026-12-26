@@ -33,6 +33,11 @@ void test_last_use() {
     std::cout << x.val << "\n" << ::tpy::check_signals;
 }
 
+// # auto_own[Self] generates borrowing + consuming overloads from a single method.
+// # Consuming dispatch only happens for __iter__ via for-loop detection;
+// # general method calls always use the borrowing overload.
+// from typing import Self
+//
 // test_borrowing()
 // test_last_use()
 void __tpy_init() {

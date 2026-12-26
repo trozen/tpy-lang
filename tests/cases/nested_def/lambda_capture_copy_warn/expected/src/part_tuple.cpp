@@ -85,6 +85,9 @@ void main() {
     ::tpyapp::part_tuple::mixed();
 }
 
+// # Tuple captures: a tuple local may be the borrow form, so its wording hedges.
+// from typing import Callable
+//
 // from fixtures import P
 void __tpy_init() {
 }

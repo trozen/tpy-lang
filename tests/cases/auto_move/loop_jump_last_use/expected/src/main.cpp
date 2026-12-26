@@ -1213,6 +1213,7 @@ void main() {
 // # The copies are the documented Own[T] divergence; `take` does not mutate what
 // # it receives, so the output matches CPython, and a moved-from P prints 0.
 // import asyncio
+// from typing import Iterator
 //
 // import part_field_store
 //

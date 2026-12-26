@@ -18,6 +18,8 @@ void main() {
     std::cout << v2.x << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

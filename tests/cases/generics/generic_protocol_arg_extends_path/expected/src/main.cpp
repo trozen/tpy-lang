@@ -18,6 +18,14 @@ void main() {
     std::cout << ::tpyapp::main::total_of<int32_t>(xs) << "\n" << ::tpy::check_signals;
 }
 
+// # Regression: implicit-T inference where the conformance comes through
+// # the *extends* path (record explicitly inherits a generic protocol)
+// # rather than structural method-match, with the arg arriving Ref-wrapped
+// # via a generic outer parameter. Exercises the unwrap in
+// # `get_extends_protocol_type_arg`, parallel to the structural-path test
+// # in generic_protocol_arg_from_param/.
+// from typing import Iterable, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

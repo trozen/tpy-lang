@@ -111,6 +111,7 @@ void main() {
 // # generics/generic_param_twin_form_spelled); and a value `T` read while a view
 // # of it is alive is copied, not moved, at the call.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import C, Named, V
 void __tpy_init() {

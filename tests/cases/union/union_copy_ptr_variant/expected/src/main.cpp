@@ -127,6 +127,9 @@ void main() {
     ::tpyapp::main::copy_module_spelling(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Spot")))});
 }
 
+// # copy() on pointer-variant union local: variant-aware deep copy
+// import tpy
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

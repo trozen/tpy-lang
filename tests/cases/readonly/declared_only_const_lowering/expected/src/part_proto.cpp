@@ -22,6 +22,9 @@ void main() {
     ::tpyapp::part_proto::cond(false);
 }
 
+// # A fresh argument at a structural protocol parameter its callee writes, in a
+// # conditional operand, is lent as an lvalue for the call.
+// from typing import Protocol
 void __tpy_init() {
 }
 

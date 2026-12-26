@@ -27,6 +27,13 @@ void main() {
     }
 }
 
+// # An OWNED (rvalue) manager whose target aliases it and is read after a LATER
+// # suspension. The manager is the target's backing storage, so it has to live in
+// # the frame too -- a per-invocation local would leave the alias dangling and the
+// # post-resume read would return garbage rather than fail to build. __exit__
+// # observes the mutation made through the target, pinning the aliasing as well.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

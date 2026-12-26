@@ -10,6 +10,12 @@ void main() {
     std::cout << Runner<int32_t>().pick<IntBox>(::tpy::as_mut_lvalue(IntBox(42))) << "\n" << ::tpy::check_signals;
 }
 
+// # A generic method whose bound names a CLASS-level sibling type param
+// # ([R on the class] used in `def pick[T: Container[R]]`). Regression guard:
+// # bound validation must substitute with the merged class+method map, or the
+// # class param R is unresolved and the check crashes with an unlocated error.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

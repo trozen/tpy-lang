@@ -455,6 +455,7 @@ void main() {
 // # module-level union global is not bound as the borrow form, so a compare
 // # there still rejects. Storage twin: `union/reference_union_storage_eq`.
 // import asyncio
+// from typing import Iterator
 //
 // import part_mixed_order
 //

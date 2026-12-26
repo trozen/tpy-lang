@@ -1413,6 +1413,7 @@ void Store::put_tuple(std::vector<Box>& ws) {
 // # A local one binding (any branch or loop) points at existing storage copies, warned, at
 // # every owning sink; an owning local still moves (@nocopy `Cell` catches a stray copy).
 // import asyncio
+// from typing import Iterable, Iterator, Self, overload
 //
 // main()
 void __tpy_init() {

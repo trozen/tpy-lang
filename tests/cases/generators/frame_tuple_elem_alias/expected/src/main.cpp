@@ -460,6 +460,7 @@ void main() {
 // # old object (tuple/frame_tuple_rebind_storage); the sections below take the
 // # alias after the last rebind, or bind a copy.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

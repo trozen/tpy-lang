@@ -138,6 +138,11 @@ void main() {
     std::cout << "generic" << " " << ::tpy::print_bool(::tpyapp::main::first_is<::tpy::Bytes>(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("b", 1), ::tpy::bytes_literal_owned("c", 1)}), ::tpy::bytes_literal("b", 1))) << " " << ::tpy::print_bool(::tpyapp::main::first_is<::tpy::Bytes>(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("b", 1)}), ::tpy::bytes_literal("a", 1))) << " " << ::tpy::print_bool(::tpyapp::main::first_is<std::string>(::tpy::as_mut_lvalue(std::vector<std::string>{"x"}), "y")) << "\n" << ::tpy::check_signals;
 }
 
+// # The bytes family (bytes / bytearray / BytesView) compares, orders, hashes and
+// # looks up through ONE C++ view type, so a param, a view, a literal and an
+// # owned buffer meet with bare operators the way str / String / StrView do.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

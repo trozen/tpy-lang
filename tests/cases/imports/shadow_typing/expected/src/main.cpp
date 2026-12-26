@@ -12,6 +12,9 @@ void main() {
     std::cout << s.val << "\n" << ::tpy::check_signals;
 }
 
+// # Test warning when user class shadows a name a star import of typing binds
+// from typing import *
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

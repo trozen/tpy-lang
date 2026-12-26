@@ -1,0 +1,3 @@
+cycle of astar: 112
+cycle of zstar: 223
+acount: 5 3

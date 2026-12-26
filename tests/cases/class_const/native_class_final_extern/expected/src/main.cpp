@@ -15,6 +15,7 @@ void main() {
 }
 
 // from tpy.extern import native
+// from typing import Final
 //
 // main()
 void __tpy_init() {

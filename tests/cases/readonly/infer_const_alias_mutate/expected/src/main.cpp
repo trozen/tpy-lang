@@ -28,6 +28,15 @@ void main() {
     std::cout << "lent" << " " << s.inner.counter << "\n" << ::tpy::check_signals;
 }
 
+// # A method that mutates self through a local alias of a self field records its
+// # receiver written. Two shapes:
+// #   local = self.field; local.mutating_method()
+// #   local = self.field; local.get().mutating_method()
+// # and the chain itself: self.lent().mutating_method().
+// # None is declared readonly, so the C++ receivers stay non-const; the output
+// # pins that each write reaches self.
+// from typing import Optional, Protocol
+//
 // from tplib.box import Box
 //
 // main()

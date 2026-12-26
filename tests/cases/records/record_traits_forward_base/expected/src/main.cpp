@@ -24,6 +24,10 @@ void main() {
     std::cout << "forward base variants:" << " " << o.f__int32(5) << " " << o.f__str("a") << " " << o.g(1) << "\n" << ::tpy::check_signals;
 }
 
+// # A subclass defined before its base sees the base's `__init__` fields (no second field),
+// # the ancestors above the base and the base's overload variants.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -21,6 +21,13 @@ void main() {
     std::cout << ::tpy::print_bool((!h2.value().has_value())) << "\n" << ::tpy::check_signals;
 }
 
+// # Regression: assigning an `Optional[Record]` field through readonly
+// # self into a local should preserve the Optional. Before the fix,
+// # `update_after_write` treated the readonly-wrapped Optional RHS as
+// # non-Optional and narrowed the local to the inner type at the point
+// # of binding, breaking the subsequent `is None` check.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

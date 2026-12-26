@@ -14,6 +14,8 @@ void main() {
     container.print_value();
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

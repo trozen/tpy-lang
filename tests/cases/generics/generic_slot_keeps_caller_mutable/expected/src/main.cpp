@@ -196,6 +196,7 @@ void main() {
 // # ctor sections use the copyable `Pt`, because a generic FIELD is an owning slot
 // # -- that copy is the subject of `generic_own_copy_verdict_instantiated`.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

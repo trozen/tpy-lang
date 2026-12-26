@@ -585,6 +585,7 @@ void main() {
 // # through the OUTER container, so a silent copy of the element would print a
 // # stale value instead of the mutated one.
 // import asyncio
+// from typing import Iterator
 //
 // # module level: the narrowing and the element mutation are top-level
 // # statements, so the receiver is a global pointer slot

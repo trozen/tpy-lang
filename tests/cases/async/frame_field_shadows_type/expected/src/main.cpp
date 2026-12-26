@@ -629,6 +629,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Shade_gen::__next__() {
 // # A frame field (a parameter) named like a local type hides it in the frame
 // # struct, so the frame's holder fields spell that type qualified.
 // import asyncio
+// from typing import Iterator
 //
 // import part_alias_record
 // import part_frame_alias

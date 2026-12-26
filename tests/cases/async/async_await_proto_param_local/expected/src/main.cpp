@@ -52,6 +52,7 @@ void main() {
 // # borrow capture or the iterator storage -- is a compile error, not just a
 // # spelling regression.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

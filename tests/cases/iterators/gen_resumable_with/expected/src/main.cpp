@@ -406,6 +406,11 @@ void main() {
     std::cout << "gen_comp_lambda:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_comp_lambda(__tmp_5))) << "\n" << ::tpy::check_signals;
 }
 
+// # with-statement generators on the resumable frame: __enter__/__exit__ around a
+// # yield, and item targets / comprehensions in a manager expression binding right;
+// # a comprehension variable named like a frame alias is its own binding.
+// from typing import Callable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

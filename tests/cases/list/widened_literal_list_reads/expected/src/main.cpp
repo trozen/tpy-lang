@@ -852,6 +852,7 @@ void main() {
 // # An unannotated list literal has one element type that every use follows,
 // # whichever use widened it (docs/LANGUAGE_FEATURES.md "List Literal Inference").
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

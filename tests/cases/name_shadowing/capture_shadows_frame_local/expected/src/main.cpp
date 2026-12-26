@@ -31,6 +31,11 @@ void main() {
     std::cout << out << "\n" << ::tpy::check_signals;
 }
 
+// # A capture reusing the name of a frame-resident local must not strip that
+// # local's frame slot: `total` is assigned before the match, captured by an arm,
+// # and read after a later yield, so losing the slot breaks the generator.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

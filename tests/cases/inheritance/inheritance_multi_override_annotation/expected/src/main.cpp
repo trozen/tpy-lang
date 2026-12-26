@@ -14,6 +14,11 @@ void main() {
     std::cout << b.bar() << "\n" << ::tpy::check_signals;
 }
 
+// # @override annotations resolve via MRO across all multi-base parents.
+// # The child overrides foo (from A) and bar (from B); both annotations find
+// # their target via _find_mro_ancestor_with_method walking record.mro_ancestors.
+// from typing import override
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

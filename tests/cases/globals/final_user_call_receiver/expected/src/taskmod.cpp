@@ -6,6 +6,8 @@ namespace tpyapp::taskmod {
 
 
 
+// # A class whose `__call__` is a generator, imported by main.py.
+// from typing import Iterator
 void __tpy_init() {
 }
 

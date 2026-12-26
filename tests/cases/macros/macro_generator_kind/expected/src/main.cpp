@@ -113,6 +113,10 @@ int32_t __tpy_builder_observed_1() {
 
 
 
+// # A macro may add or remove a `yield`: whether a def is a generator follows
+// # its body as the last macro left it, for every kind of def a macro reaches.
+// from typing import Iterator
+//
 // import part_call
 // import part_declared
 // import part_defaults

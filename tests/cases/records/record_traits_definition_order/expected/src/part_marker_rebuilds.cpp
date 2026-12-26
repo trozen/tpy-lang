@@ -51,6 +51,8 @@ void main() {
     std::cout << "imported alias:" << " " << ::tpyapp::part_marker_rebuilds::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpyapp::part_shape::Item*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::tpyapp::part_shape::Item, int32_t>{::tpyapp::part_shape::Item(3), 4})) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol, Self
+//
 // from part_shape import ImpInt, ImpPair, Item
 void __tpy_init() {
 }

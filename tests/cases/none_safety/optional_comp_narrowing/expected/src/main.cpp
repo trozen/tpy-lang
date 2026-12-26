@@ -44,6 +44,9 @@ void main() {
     std::cout << ::tpy::ListPrinter(reprs) << "\n" << ::tpy::check_signals;
 }
 
+// # Test Optional narrowing in ternary expressions inside comprehensions
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

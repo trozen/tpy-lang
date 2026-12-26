@@ -76,6 +76,7 @@ void main() {
 // # A borrow of a `T` element keeps `T = readonly[C]`'s const: each read-only
 // # binding form builds and sees the caller's element change after the call.
 // import asyncio
+// from typing import Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

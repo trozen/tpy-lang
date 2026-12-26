@@ -15,6 +15,7 @@ from .settled import (Kind, record_after_expr, record_elements,
                       settle_record)
 from ..holders import IterHolder
 from ..identity_map import IdentityMap, IdentitySet
+from ..parse.imports import outer_name_miss
 from ..typesys import protocol_getitem_key, readonly_object, canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
 from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape, pointer_param_form
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
@@ -338,6 +339,7 @@ def generic_constructor_factory(ctx: 'SemanticContext',
     # type; met again at a slot, it is still the factory.
     if not (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
             and not source_view(expr).operands
+            and (expr.type_args_parse_error is None or None in expr.type_args)
             and (expr.call_type is None
                  or isinstance(expr.call_type, PENDING_CONTAINER_TYPES))):
         return None
@@ -2721,7 +2723,8 @@ class ExpressionAnalyzer:
                 return None
             # Lazy promotion of loop-scoped variables referenced after the loop
             if not self._promote_pending_loop_var(name.name, name):
-                raise self.ctx.error(f"Undefined variable: '{name.name}'", name)
+                raise self.ctx.error(outer_name_miss(name.name)
+                                     or f"Undefined variable: '{name.name}'", name)
             typ = scope.bound_type(name.name)
         self.ctx.check_assigned(name.name, name)
         return typ

@@ -1150,6 +1150,7 @@ void main() {
 // # Whether a value is a new object or shared storage, at every consumer: a call's
 // # signature, a `cast`'s argument and a tuple result's lent element decide it.
 // import asyncio
+// from typing import Any, Iterator, Protocol, cast
 //
 // from tplib import Box
 //

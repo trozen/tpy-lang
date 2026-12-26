@@ -18,6 +18,12 @@ void main() {
     std::cout << ::tpyapp::main::adopt(::tpy::make_adapter<Pet>(Cat("felix")))->name() << "\n" << ::tpy::check_signals;
 }
 
+// # Own[Pet] parameter accepts a subclass/conformer rvalue: an inheritance
+// # conformer (Dog) and a structural conformer (Cat, wrapped in an Adapter) are
+// # both materialized into the std::unique_ptr<Pet> slot with dynamic type
+// # preserved, so p.name() virtual-dispatches.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

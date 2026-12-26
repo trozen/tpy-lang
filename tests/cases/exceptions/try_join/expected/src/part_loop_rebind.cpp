@@ -713,6 +713,9 @@ void main() {
     }
 }
 
+// # A `for` head over a name a try / suppressing `with` region bound writes the
+// # one variable declared for it (a read after such a loop: error_ cases).
+// from typing import Iterator
 void __tpy_init() {
 }
 

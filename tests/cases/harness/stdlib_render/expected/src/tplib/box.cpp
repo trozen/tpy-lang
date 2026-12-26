@@ -4,6 +4,8 @@
 namespace tpystd::tplib::box {
 
 
+// from typing import Self
+//
 // from tpy.unsafe import unsafe_take, unsafe_release, unsafe_replace, unsafe_transfer_ownership
 void __tpy_init() {
 }

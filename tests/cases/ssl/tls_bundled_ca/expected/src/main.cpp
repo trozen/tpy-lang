@@ -208,6 +208,19 @@ void main() {
     ::tpyapp::main::bare_context_trusts_nothing();
 }
 
+// # Bundled CA store: create_default_context() trusts the vendored Mozilla root
+// # bundle out of the box (no load_verify_locations). Asserts the bundle is
+// # embedded + non-empty, and that a default context REJECTS a self-signed cert
+// # (which is not a Mozilla root) -- proving the store holds the real roots, not
+// # a trust-all placeholder. The self-signed cert's CN/SAN is localhost, so the
+// # only possible rejection reason is the untrusted chain, not a hostname
+// # mismatch. A real public-root handshake can't run offline, so this is the
+// # strongest offline proof. no_cpython (same reason as tls_handshake).
+// # Coverage limit: this can't distinguish "bundle wired into conf_ca_chain"
+// # from "bundle present but unwired" (a bare empty-trust SSLContext() also
+// # rejects the self-signed cert) -- proving the wiring needs a network-gated
+// # handshake against a real Mozilla-rooted host. See docs/SSL_DESIGN.md.
+// from typing import Final
 // import ssl
 //
 // import socket

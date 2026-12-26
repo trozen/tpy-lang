@@ -17,6 +17,9 @@ void main() {
     std::cout << ::tpyapp::main::sum_items(c2) << "\n" << ::tpy::check_signals;
 }
 
+// # Function taking Iterable[int32] parameter, for-loop over protocol-typed param
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

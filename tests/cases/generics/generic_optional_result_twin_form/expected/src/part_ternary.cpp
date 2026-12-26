@@ -353,6 +353,7 @@ void main() {
 // # result or a local; a concrete value `X | None` ternary reads an arm already
 // # of that Optional whole.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import C, show
 void __tpy_init() {

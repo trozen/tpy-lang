@@ -316,6 +316,7 @@ void main() {
 // # suspension and reads it back, so a slot that did not survive the yield shows
 // # up as a wrong tag.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

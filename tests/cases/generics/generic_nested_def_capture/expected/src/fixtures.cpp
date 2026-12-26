@@ -10,6 +10,7 @@ std::string make_str(int32_t k) {
     return (::tpy::str_repeat("abcd", k));
 }
 
+// from typing import Protocol
 void __tpy_init() {
 }
 

@@ -27,7 +27,11 @@ void main() {
     std::cout << "module" << " " << ::tpyapp::part_defaults::T() << "\n" << ::tpy::check_signals;
 }
 
+// # `global` / `nonlocal` and bounds around a type parameter, and a
+// # default_factory spelled through an alias.
+// from builtins import list as Rows
 // from dataclasses import dataclass, field
+// from typing import Protocol
 //
 // counter = 0
 void __tpy_init() {

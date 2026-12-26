@@ -52,6 +52,8 @@ void main() {
     std::cout << ::tpy::__getitem__(cfg, "host") << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

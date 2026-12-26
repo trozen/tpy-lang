@@ -716,6 +716,10 @@ void main() {
     }
 }
 
+// # The MIR verdict matrix: owned leaves (BigInt, str, String, bytes) at every position, the refused
+// # shapes, and the record shapes that reach the certified and conflict rungs.
+// from typing import Iterator
+//
 // G: str = "glob"
 // N: int = 7
 // B: bytes = b"gb"

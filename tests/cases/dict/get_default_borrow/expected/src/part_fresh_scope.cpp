@@ -36,6 +36,12 @@ void main() {
     std::cout << "scope_walrus" << " " << ::tpy::print_bool(::tpyapp::part_fresh_scope::walrus_whole<int32_t>(1)) << " " << ::tpy::print_bool(::tpyapp::part_fresh_scope::walrus_whole<P>(::tpy::as_mut_lvalue(P(2)))) << " " << ::tpy::print_bool(::tpyapp::part_fresh_scope::walrus_payload<int32_t>(3)) << " " << ::tpy::print_bool(::tpyapp::part_fresh_scope::walrus_payload<P>(::tpy::as_mut_lvalue(P(4)))) << "\n" << ::tpy::check_signals;
 }
 
+// # Where a generic `V | None` local's fresh value lives: a value V holds it in
+// # the local, so returning it is right; a first declaration in a branch from a
+// # field of a temporary takes the slot the twin's pointer local takes; a
+// # `ValueType` bound holds it in the local at every instantiation, with no slot;
+// # a rebinding walrus evaluates to the local.
+// from typing import Optional
 void __tpy_init() {
 }
 

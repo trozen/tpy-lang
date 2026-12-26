@@ -99,6 +99,11 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
 }
 
+// # A generator consuming an Iterable[T] whose runtime value is itself a generator
+// # (a move-only self-iterator) must iterate it without copying it -- a copy is a
+// # deleted-ctor build error, so compiling + running is the guard.
+// from typing import Iterator, Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

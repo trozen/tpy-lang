@@ -710,6 +710,13 @@ void main() {
     }
 }
 
+// # A generator's yield slot comes from its SIGNATURE: `Iterator[T]` lends at
+// # every T, so a generic generator lends exactly where its concrete twin does
+// # -- a relay of a lending source included -- and `Iterator[Own[T]]` hands
+// # over. Each lending section writes through the yielded element and prints
+// # the source (or writes the source and reads the element) afterwards.
+// from typing import Iterable, Iterator, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

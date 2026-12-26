@@ -81,6 +81,10 @@ void main() {
     ::tpyapp::part_fields::none_seeded(ro, false);
 }
 
+// # A readonly Optional field in either spelling meets a readonly local or
+// # parameter as one type (no name writes its payload: reads are the check).
+// from typing import Optional
+//
 // from fixtures import A
 void __tpy_init() {
 }

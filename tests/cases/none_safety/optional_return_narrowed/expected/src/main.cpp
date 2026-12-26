@@ -43,6 +43,9 @@ void main() {
     std::cout << ::tpyapp::main::unwrap_or(std::nullopt, ::tpy::BigInt(42)) << "\n" << ::tpy::check_signals;
 }
 
+// # Test returning narrowed optional values in various contexts
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

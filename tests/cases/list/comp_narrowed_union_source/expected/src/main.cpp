@@ -294,6 +294,13 @@ __genexpr_gen_5_frame __genexpr_gen_5(std::vector<int32_t>& __src) {
     return __genexpr_gen_5_frame(__src);
 }
 
+// # A comprehension or generator expression whose SOURCE (or whose element
+// # expression) reads a name narrowed by an enclosing `isinstance`. The lowered
+// # body reads the extraction alias, so a genexpr captures the narrowed VALUE --
+// # the body must never refer to the union under a name it was not handed. The source ALIASES the caller's container, so the last
+// # section mutates it after the call and reads the sum back.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

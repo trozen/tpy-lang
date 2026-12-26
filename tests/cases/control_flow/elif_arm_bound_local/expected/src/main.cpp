@@ -687,6 +687,7 @@ void main() {
 // # A name first bound in the later arms of an if/elif chain (not in the head's
 // # arm) is declared by each arm at its own binding, at the one joined type.
 // import asyncio
+// from typing import Iterator, Optional
 //
 // main()
 //

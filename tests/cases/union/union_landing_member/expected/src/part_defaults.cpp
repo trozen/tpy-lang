@@ -128,6 +128,7 @@ void main() {
 // # owned member, an enum member and a class constant their own member -- at
 // # a parameter, a field, an `@auto_readonly` method and an overload.
 // from enum import Enum
+// from typing import Final, overload
 void __tpy_init() {
 }
 

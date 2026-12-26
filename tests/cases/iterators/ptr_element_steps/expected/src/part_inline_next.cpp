@@ -66,7 +66,7 @@ void main() {
 // # until the call it is passed to returns. Heap strings, so a read of a dead
 // # slot shows in the output.
 // import asyncio
-//
+// from typing import Iterator
 // from fixtures import Box, each, ptrs
 void __tpy_init() {
     static bool initialized = false;

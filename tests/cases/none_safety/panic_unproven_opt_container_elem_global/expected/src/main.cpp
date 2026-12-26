@@ -5,6 +5,11 @@ namespace tpyapp::main {
 
 std::vector<P>* G{};
 
+// # The null path of an element read off an unproven `Optional[list]` GLOBAL in
+// # a module-level statement: the global slot is the nullable pointer, so
+// # `::tpy::deref_check(G)` panics before the element is read.
+// from typing import Optional
+//
 // G: Optional[list[P]] = None
 // print("before")
 // print(G[0].x)  # tpyc: warning(/Potential None access/)

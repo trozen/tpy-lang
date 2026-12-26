@@ -114,6 +114,12 @@ void main() {
     ::tpyapp::part_wrappers::boxed(empty, off);
 }
 
+// # The renamed truth dunder seen through what wraps the value: an Optional, a
+// # union, a pointer, a TPy subclass, a list element at map(bool), and an
+// # Any; all / any / filter(None) answer by the C++ type
+// # (BUGS.md#native-truth-erased-in-generics).
+// from typing import Any
+//
 // from fixtures import Bag, Flag, SubBag, full_bag
 void __tpy_init() {
 }

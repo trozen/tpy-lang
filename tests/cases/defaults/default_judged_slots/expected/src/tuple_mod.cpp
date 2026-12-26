@@ -5,6 +5,9 @@ namespace tpyapp::tuple_mod {
 
 std::tuple<int32_t, int32_t> mut;
 
+// # An imported tuple constant a sibling's defaults read.
+// from typing import Final
+//
 // # A plain (non-Final) module tuple, rebound after its first binding: the
 // # test reads it after the rebind.
 // mut: tuple[int32, int32] = (1, 2)

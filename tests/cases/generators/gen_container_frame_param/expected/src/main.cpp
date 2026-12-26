@@ -79,6 +79,11 @@ void main() {
     std::cout << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
 }
 
+// # A resumable generator frame captures a bytearray / Array param and yields it:
+// # both the frame-param family and the yield slot read the reference axis, so
+// # bytearray and Array ride the same reference frame field list/dict/set do.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

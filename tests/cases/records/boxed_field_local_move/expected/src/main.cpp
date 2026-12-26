@@ -44,6 +44,11 @@ void main() {
     ::tpyapp::main::consuming_store();
 }
 
+// # A @nocopy tplib Box local moved into a Box field at its last use: the slot
+// # no render family claims takes the one source the lowered node vouches for
+// # (movable, last use). The consuming method's receiver is such a source too:
+// # stored into a field it relocates, as CPython hands over the very object.
+// from typing import Self
 // from tplib import Box
 //
 // main()

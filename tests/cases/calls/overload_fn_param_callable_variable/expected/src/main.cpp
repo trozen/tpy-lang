@@ -18,6 +18,12 @@ void main() {
     std::cout << ::tpyapp::main::apply__Fn_T_T_T__T<int32_t>(f2, 5) << "\n" << ::tpy::check_signals;
 }
 
+// # Callable variable (not a function ref) at a Fn-bearing slot. The
+// # variable's type is pre-analyzed and feeds the candidate scoring as
+// # a baseline; the matching candidate's Fn shape determines the
+// # winner. `Callable` (not `Fn`) is used for local bindings.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

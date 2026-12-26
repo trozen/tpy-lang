@@ -12,6 +12,15 @@ void main() {
     std::cout << Holder(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B("smoke")))}).label() << "\n" << ::tpy::check_signals;
 }
 
+// # Regression: a value-variant union field read inside a const
+// # `@property` body needs the const conversion (`to_const_ptr_variant`).
+// # Before the fix, codegen for the auto_readonly-cloned const overload
+// # didn't include `self` in `const_ref_params`, so the field-read path
+// # picked the non-const `to_ptr_variant`, leaving `to_ptr_variant(this->f)`
+// # on a `const std::variant<...>` -- a cv-qualifier mismatch at the C++
+// # layer.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

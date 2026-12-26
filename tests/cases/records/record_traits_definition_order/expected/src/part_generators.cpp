@@ -30,6 +30,9 @@ void main() {
 
 
 
+// # An overloaded generator method's yield-copy check runs once the traits of
+// # the record it yields are solved, like an ordinary generator method's.
+// from typing import Iterator, overload
 void __tpy_init() {
 }
 

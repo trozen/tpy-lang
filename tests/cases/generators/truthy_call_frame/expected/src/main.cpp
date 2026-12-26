@@ -60,6 +60,11 @@ void main() {
     std::cout << "after branch:" << " " << calls << "\n" << ::tpy::check_signals;
 }
 
+// # A generator `while` head and an `if` branch in the resumable CFG route through
+// # the same truthiness render, so an always-truthy record-returning call must be
+// # evaluated there too rather than folded to `true`.
+// from typing import Iterator
+//
 // calls = 0
 //
 // main()

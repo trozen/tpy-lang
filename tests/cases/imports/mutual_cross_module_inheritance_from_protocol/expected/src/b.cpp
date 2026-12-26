@@ -17,6 +17,7 @@ namespace tpyapp::b {
 }
 
 // from a import Counter
+// from typing import Protocol
 void __tpy_init() {
 }
 

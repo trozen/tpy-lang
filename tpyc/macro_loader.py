@@ -422,6 +422,12 @@ class MacroRegistry:
     def get_resolver_macro(self, module: str, name: str) -> Callable | None:
         return self._resolver_macros.get((module, name))
 
+    def defines(self, module: str, name: str) -> bool:
+        """Whether macro module `module` registers a macro `name`."""
+        return any((module, name) in table for table in (
+            self._macros, self._call_macros, self._resolver_macros,
+            self._builder_macros))
+
     def call_site_macro_modules(self) -> set[str]:
         """The macro modules defining a call macro or a resolver macro."""
         return ({m for m, _ in self._call_macros}

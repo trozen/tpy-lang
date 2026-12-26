@@ -55,6 +55,11 @@ void main() {
     ::tpyapp::part_factory::main();
 }
 
+// # A default's names keep the referents its judge resolved where it is
+// # written, and each slot it fills holds its own analyzed value: a generic
+// # class's own constant at every slot and call, constants named `self`.
+// from typing import Final, overload
+//
 // import part_frames
 // import part_siblings
 // import part_tuple

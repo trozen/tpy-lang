@@ -81,6 +81,8 @@ void main() {
     std::cout << "dyn slot: after" << " " << ::tpyapp::part_dyn_slot::wrap_ro_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << " " << ::tpyapp::part_dyn_slot::wrap_pure_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << " " << ::tpyapp::part_dyn_slot::wrap_ro_twin(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator, Protocol
+//
 // from tpy.extern import native
 void __tpy_init() {
 }

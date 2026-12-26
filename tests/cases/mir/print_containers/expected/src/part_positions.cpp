@@ -55,6 +55,10 @@ void main() {
     }
 }
 
+// # A method, a constructor and a generator body printing a container: each is
+// # analyzed as a free function is.
+// from typing import Iterator
+//
 // from fixtures import grow
 void __tpy_init() {
 }

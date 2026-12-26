@@ -126,6 +126,11 @@ void main() {
     std::cout << "literal list" << " " << ::tpy::__getitem__(lit, 1).v << "\n" << ::tpy::check_signals;
 }
 
+// # copy_iter over value, str, tuple, dict-values, readonly and generic element
+// # sources; a sub-protocol of Iterator takes it (it is an iterator); a typed
+// # list constructor and a list literal source.
+// from typing import Iterable, Iterator, Protocol
+//
 // from fixtures import Cell, take
 void __tpy_init() {
 }

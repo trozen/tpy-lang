@@ -590,6 +590,17 @@ void unlink(std::string_view path) {
     ::tpy::stdlib::os::remove(path);
 }
 
+// #
+// # Filesystem queries over std::filesystem (mutating ops over raw POSIX
+// # syscalls); the path-string surface lives in the `os.path` submodule. Raw
+// # bindings live in `os._native`.
+// #
+// # Failures raise the CPython OSError subclass (shared PEP 3151 table) with
+// # the structured `.errno`/`.strerror`/`.filename` attributes populated and
+// # CPython-exact `str(e)` text; `rename`/`replace`/`link`/`symlink` also set
+// # `.filename2`.
+// from typing import Final, Iterator, Callable
+//
 // from tpy.extern import native_global
 //
 // from .path import join as _join, curdir, devnull, extsep, pardir, pathsep, sep

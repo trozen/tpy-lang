@@ -2259,6 +2259,7 @@ __genexpr_module_5_frame<std::invoke_result_t<F_make>, F_m_branch> __genexpr_mod
 // # function or module (PEP 572), at every position the expression can sit in;
 // # the frame writes the variable through its reference capture.
 // import asyncio
+// from typing import Iterable, Iterator, Optional
 //
 // from tplib.array_list import ArrayList
 //

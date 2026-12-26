@@ -26,6 +26,8 @@ void main() {
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

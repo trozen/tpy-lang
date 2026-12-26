@@ -781,6 +781,8 @@ void main() {
 // # down to the temporaries nested in it. The copies into `list[Src]` are
 // # the intended, warned copies.
 // import asyncio
+//
+// from typing import Callable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

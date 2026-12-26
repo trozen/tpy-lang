@@ -432,6 +432,11 @@ void main() {
     std::cout << "alias_opt:" << " " << ag() << "\n" << ::tpy::check_signals;
 }
 
+// # Closures whose captures match CPython: the remedies for the capture-copy
+// # warning (no copy, or a spelled one), value captures, and the shapes where
+// # the C++ may share the object, which the warning words as "may".
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

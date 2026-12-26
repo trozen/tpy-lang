@@ -28,6 +28,14 @@ void main() {
     std::cout << ::tpyapp::main::sum_elif(1, nums) << "\n" << ::tpy::check_signals;
 }
 
+// # Opt-in fast-path pattern: `Iterable[T] | NativeIterable[T]` + isinstance
+// # narrowing. The NativeIterable branch compiles to range-for via begin/end;
+// # the Iterable branch falls back to the universal __iter__/__next__ loop.
+// # The runtime assertions use list (clearly NativeIterable in both tpyc and
+// # CPython) so outputs match across both runtimes; the narrowing codegen
+// # itself is verified by the generated .hpp snapshot (distinct branches).
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

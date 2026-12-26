@@ -97,6 +97,10 @@ void main() {
     }
 }
 
+// # Callable | None (optional callbacks): field form + param form (lambda /
+// # function-by-name / None default, including inside a generator).
+// from typing import Callable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

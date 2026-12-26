@@ -95,6 +95,7 @@ void main() {
 // # it (an `__index__` object through its `__index__`, an IntEnum as its
 // # integer); boxing a class whose `__index__` no call resolves still builds.
 // from enum import IntEnum
+// from typing import Any, TypedDict, Unpack
 void __tpy_init() {
 }
 

@@ -88,6 +88,7 @@ void main() {
 // # bare operator's answer, except that `!=` asks a declared `__ne__` and an
 // # ordering the left operand lacks asks the reflected one.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Rec, Other, NeRec, NE_LOG
 void __tpy_init() {

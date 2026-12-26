@@ -1956,47 +1956,49 @@ _ORDER_MAC = (
 
 _TRACE_BODY = "m = Make()\nm.configure()\nx = m.build()\nprint(x)\n"
 
-# Builder calls no import stamp names: a call before the star import that
-# would bind the name, a call after a star import exporting nothing, and an
-# unparsable subscription are ordinary calls, refused as calls of an unknown
-# function. The two star-import rows name 'pub' for a name not yet bound
-# there (BUGS.md#builder-unbound-name-wrong-module-message).
-# (main, pub, error, line)
-_NOT_TRACED = {
-    # The star import comes after the call.
-    "before_star_import": (
-        _TRACE_BODY + "from pub import *\n",
-        "from ordmac import Make\n__all__ = ['Make']\n",
-        "Unknown function 'Make' in module 'pub'", 1),
-    # A star import exporting nothing; the named import comes after.
-    "empty_all_star_then_named": (
-        "from pub import *\n" + _TRACE_BODY + "from pub import Make\n",
-        "from ordmac import Make\n__all__ = []\n",
-        "Unknown function 'Make' in module 'pub'", 2),
-    # An unparsable subscription.
-    "unparsable_subscription": (
-        "from tpy import int32\nfrom ordmac import Make\n\n\n"
-        "def select() -> int32:\n    return 0\n\n\n"
-        "m = Make[list[int32], select()]()\nm.configure()\nx = m.build()\n"
-        "print(x)\n",
-        None, "Unknown function 'Make' in module 'ordmac'", 9),
-}
 
-
-@pytest.mark.parametrize("shape", sorted(_NOT_TRACED))
-def test_builder_call_without_import_stamp_is_an_ordinary_call(
-        tmp_path, shape):
-    main, pub, message, line = _NOT_TRACED[shape]
+def _compile_trace(tmp_path, main, pub=None):
     files = {"ordmac.py": _ORDER_MAC, "main.py": main}
     if pub is not None:
         files["pub.py"] = pub
     for name, text in files.items():
         (tmp_path / name).write_text(text)
     compiler = Compiler(tmp_path / "main.py", lib_dirs=list(_LIB_DIRS))
+    compiler.compile()
+    return compiler
+
+
+# A builder called above the import that binds its name is the module's one
+# meaning of the name, as an ordinary function is
+# (BUGS.md#builder-call-above-its-import). (main, pub)
+_TRACED_ABOVE_IMPORT = {
+    "before_star_import": (
+        _TRACE_BODY + "from pub import *\n",
+        "from ordmac import Make\n__all__ = ['Make']\n"),
+    # A star import exporting nothing; the named import comes after.
+    "empty_all_star_then_named": (
+        "from pub import *\n" + _TRACE_BODY + "from pub import Make\n",
+        "from ordmac import Make\n__all__ = []\n"),
+}
+
+
+@pytest.mark.parametrize("shape", sorted(_TRACED_ABOVE_IMPORT))
+def test_builder_call_above_its_import_is_traced(tmp_path, shape):
+    compiler = _compile_trace(tmp_path, *_TRACED_ABOVE_IMPORT[shape])
+    assert any("made" in f.name for f in compiler.modules["main"].ast.functions)
+
+
+def test_builder_call_without_import_stamp_is_an_ordinary_call(tmp_path):
+    # An unparsable subscription.
     with pytest.raises(SemanticError) as err:
-        compiler.compile()
-    assert str(err.value) == message, str(err.value)
-    assert err.value.loc.line == line
+        _compile_trace(
+            tmp_path,
+            "from tpy import int32\nfrom ordmac import Make\n\n\n"
+            "def select() -> int32:\n    return 0\n\n\n"
+            "m = Make[list[int32], select()]()\nm.configure()\nx = m.build()\n"
+            "print(x)\n")
+    assert str(err.value) == "Unknown function 'Make' in module 'ordmac'"
+    assert err.value.loc.line == 9
 
 
 class _TopLevelBuilderPlugin(FrontendPlugin):

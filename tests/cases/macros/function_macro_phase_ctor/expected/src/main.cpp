@@ -54,6 +54,12 @@ void main() {
     ::tpyapp::part_native::main();
 }
 
+// # A constructor's C++ member order follows the constructor as the macros
+// # left it: a function macro, a class macro or a builder may reorder the
+// # field initializations, and the members are laid out (and initialized)
+// # in that order, as the hand-written expansion would be.
+// import builtins
+//
 // from ctormac import add_init, drop_first, swap, swap_targets
 // import part_layout
 // import part_builder

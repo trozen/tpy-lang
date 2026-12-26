@@ -820,6 +820,7 @@ int32_t Words::keys_then_pop() {
 // # the iteration remedies, the bodies where the str-loop hazard stays silent, and the free math / ord
 // # stubs. Hazard sections are defined but not called: each diverges from CPython.
 // import math
+// from typing import Iterator
 //
 // G = "a-global-string-longer-than-the-small-buffer"
 //

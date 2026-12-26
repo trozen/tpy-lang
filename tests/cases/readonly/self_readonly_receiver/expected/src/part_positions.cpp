@@ -97,6 +97,7 @@ void main() {
 // # comprehension positions: a readonly receiver runs it, the caller's `out`
 // # grows.
 // import asyncio
+// from typing import Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

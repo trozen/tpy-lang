@@ -86,6 +86,11 @@ void main() {
     std::cout << "hidden imported alias:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_frame_alias::hidden_alias(true))) << "\n" << ::tpy::check_signals;
 }
 
+// # A frame's holder is spelled qualified exactly where its bare spelling
+// # names a member of the frame: an imported alias the holder spells, yes; a
+// # type it never spells (the yielded `P` of a frame it holds), no.
+// from typing import Iterator
+//
 // from aliases import Num, Short
 //
 // item = P(2)

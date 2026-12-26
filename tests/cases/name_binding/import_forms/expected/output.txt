@@ -1,0 +1,14 @@
+two names of one module: 12 3 3
+star after a from-list: 5 1
+submodule through a star: 8
+alias above the plain import: 10 10
+type through a package: 2
+one submodule under two names: 10 10
+a relayed module: 14 3 3
+relative submodule in a type: 2
+relative and absolute: 10 20
+two relative imports of one module: 40
+the package's own star: 7 2
+modules through `__all__`: 4 10
+a submodule through a relay: 10
+submodule loaded over the attribute: 99 99

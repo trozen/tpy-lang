@@ -281,6 +281,7 @@ void main() {
 // # A declared readonly Optional result binds and relays as a `const R*` alias of
 // # the source, never a copy: each section mutates the source, then reads the local.
 // import asyncio
+// from typing import Iterator, Optional, overload
 //
 // main()
 //

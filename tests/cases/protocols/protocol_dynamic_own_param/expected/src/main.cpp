@@ -69,6 +69,10 @@ void main() {
     std::cout << ::tpyapp::main::widen_to_pet(::tpyapp::main::make_tabby())->name() << "\n" << ::tpy::check_signals;
 }
 
+// # Own[P] for abstract @dynamic protocol P: function param and return type
+// # both lower to std::unique_ptr<P>; body-side `p.method()` emits `p->method()`.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

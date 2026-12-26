@@ -59,6 +59,7 @@ void main() {
 // # is appended AFTER the coroutine object exists and before it runs, so a frame
 // # that copied the field at construction would sum 3 where the alias sums 8.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

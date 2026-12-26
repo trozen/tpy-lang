@@ -930,7 +930,7 @@ std::string datetime::__repr__() const {
     return ::tpystd::datetime::datetime(y, mo, d, hh, mm, ss, ::tpy::BigInt(static_cast<int64_t>(delta.microseconds)), this->tzinfo());
 }
 // import time as _time
-//
+// from typing import Final
 // from dataclasses import dataclass
 //
 // from _bindings import hinnant_date, tz_intern

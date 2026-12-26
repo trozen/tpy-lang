@@ -1,0 +1,16 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@11:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+one::__tpy_init: uncovered (module initialization)
+other::__tpy_init: uncovered (module initialization)
+other::E.__init__@5:4: covered (storage: no_proof_required), summary: known
+other::F.__init__@12:4: covered (storage: no_proof_required), summary: known
+pa::__tpy_init: uncovered (module initialization)
+pa::E.__init__@8:4: covered (storage: no_proof_required), summary: known
+pa::F.__init__@15:4: covered (storage: no_proof_required), summary: known
+pb::__tpy_init: uncovered (module initialization)
+pb::main@7:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)
+qa::__tpy_init: uncovered (module initialization)
+qa::E.__init__@8:4: covered (storage: no_proof_required), summary: known
+qa::F.__init__@15:4: covered (storage: no_proof_required), summary: known
+qb::__tpy_init: uncovered (module initialization)
+qb::main@6:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)

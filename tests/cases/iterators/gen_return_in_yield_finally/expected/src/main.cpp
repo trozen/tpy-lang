@@ -27,6 +27,10 @@ void main() {
     }
 }
 
+// # `return` inside a suspending `finally` ends iteration. Expected: 1, 2,
+// # then StopIteration.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

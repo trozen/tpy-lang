@@ -416,6 +416,10 @@ void main() {
     ::tpyapp::main::setitem_copies();
 }
 
+// # In-place `op=` matches CPython: a dunder updates the shared object, a value
+// # rebinds; a dunder's operand is that call's argument (one section warns a copy).
+// from typing import Iterator
+//
 // from tplib import ArrayList
 //
 // main()

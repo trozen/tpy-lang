@@ -543,6 +543,8 @@ void main() {
 // # member is its own value, a mixed `Own` / borrow tuple follows its call
 // # and a nested def keeps only what it captures.
 // import asyncio
+//
+// from typing import Callable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

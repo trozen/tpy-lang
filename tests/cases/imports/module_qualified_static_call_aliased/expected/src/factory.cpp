@@ -4,6 +4,7 @@
 namespace tpyapp::factory {
 
 
+// from typing import ClassVar
 void __tpy_init() {
 }
 

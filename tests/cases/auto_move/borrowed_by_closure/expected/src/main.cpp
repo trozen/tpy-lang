@@ -933,6 +933,20 @@ void main() {
     std::cout << "del_holder_tuple_name done" << "\n" << ::tpy::check_signals;
 }
 
+// # A name a nested def or lambda captures is never moved anywhere in the
+// # enclosing body: the closure reads the variable itself whenever it runs --
+// # later, through a lambda or a stored def, from a `finally`, an `__exit__`
+// # or a `__del__` after the return, after a rebind -- so every consume of it,
+// # a `return` included, copies with the owned-storage warning (a @nocopy one
+// # is an error: error_nocopy_closure_captured_*). The exception is a
+// # `return` leaving through a `finally`, which moves after the finally
+// # (`finally_return_defers`). The copy is intended: the
+// # warning is the designed diagnostic. Most sections write to the object
+// # through the closure after the consume and read it back, so the CPython
+// # run checks the closure saw the original; a returned copy is not printed
+// # where it differs from the object CPython hands back.
+// from typing import Callable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

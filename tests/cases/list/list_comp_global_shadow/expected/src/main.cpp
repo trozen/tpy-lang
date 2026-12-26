@@ -672,6 +672,10 @@ __genexpr_module_1_frame<std::invoke_result_t<F_make>> __genexpr_module_1(std::i
 
 }  // namespace
 
+// # A comprehension variable hides a same-named pointer binding: a
+// # non-value-type global (module scope or a function), a pointer local in any body.
+// from typing import Callable
+//
 // x = [10, 20, 30]
 //
 // # List comprehension

@@ -77,6 +77,11 @@ void main() {
     std::cout << "ro key mutable" << " " << ::tpy::__getitem__(qs, 1).v << "\n" << ::tpy::check_signals;
 }
 
+// # A key callback over a readonly source takes each element at the source's
+// # access; over a mutable list the result is still the list's own element.
+// # Over a generator's copied steps a key that cannot write runs: one declared
+// # to take readonly[Q], or a nested def that only reads.
+// from typing import Callable, Iterator
 void __tpy_init() {
 }
 

@@ -47,6 +47,14 @@ void main() {
     std::cout << ::tpyapp::main::describe_structural() << "\n" << ::tpy::check_signals;
 }
 
+// # Optional[@dynamic protocol] is allowed as an init-only function-local: it
+// # lowers to a `const Pet*` pointing at the materialized rvalue (same shape as
+// # the parameter position). `is None`, isinstance subclass dispatch, and method
+// # calls all work; the wrapper is a plain pointer so no value-repr of the
+// # abstract base is needed. The rvalue-rebind case stays rejected (see
+// # error_opt_dyn_protocol_local_rebind).
+// from typing import Protocol, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

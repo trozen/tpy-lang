@@ -14,6 +14,8 @@ void main() {
     ::tpyapp::main::bounce(auto(Ping()));
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

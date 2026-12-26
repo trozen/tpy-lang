@@ -237,6 +237,11 @@ void main() {
     ::tpyapp::part_getitem::abandon_const_sub();
 }
 
+// # A frame local bound off a holder's class `__getitem__` (subscript and its
+// # explicit call): an @auto_readonly one is a mutable alias on a mutable holder
+// # and a const one on a readonly holder; and the local's field is destroyed
+// # before the holder's storage it borrows when the generator is abandoned.
+// from typing import Iterator
 void __tpy_init() {
 }
 

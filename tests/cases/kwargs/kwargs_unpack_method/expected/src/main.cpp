@@ -12,6 +12,9 @@ void main() {
     c.connect(::tpy::as_mut_lvalue(Options("localhost", 8080)));
 }
 
+// # **kwargs: Unpack[TypedDict] on a method
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -4,6 +4,8 @@
 namespace tpyapp::td_fixtures {
 
 
+// # A TypedDict with a field default, constructed from another module.
+// from typing import TypedDict
 void __tpy_init() {
 }
 

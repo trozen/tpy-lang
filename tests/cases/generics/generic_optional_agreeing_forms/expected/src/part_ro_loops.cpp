@@ -37,6 +37,7 @@ void main() {
 // # variable builds and is a borrow of the caller's element, so a write
 // # through the caller's mutable alias `m` AFTER the binding shows.
 // import asyncio
+// from typing import Iterable, Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

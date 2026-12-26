@@ -23,6 +23,9 @@ void main() {
     std::cout << f(5) << "\n" << ::tpy::check_signals;
 }
 
+// # Test escaping closure stored in a container via append (must capture by value)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

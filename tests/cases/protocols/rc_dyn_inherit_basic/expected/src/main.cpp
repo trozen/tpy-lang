@@ -12,6 +12,10 @@ void main() {
     std::cout << r.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Rc[@dynamic P] with an inheritance conformer (Parrot inherits Pet);
+// # Covariant[T] uplifts Rc[Parrot] -> Rc[Pet] at the assignment.
+// from typing import Protocol
+//
 // from tplib import Rc
 //
 // main()

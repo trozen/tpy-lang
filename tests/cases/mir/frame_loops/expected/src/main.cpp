@@ -59,6 +59,11 @@ void main() {
 }
 
 
+// # MIR lowers a `for` loop whose body suspends (a generator's decomposed loop)
+// # with the structured loop's own cursor operations, and warns in it as in a
+// # plain function; the variants live in the part_* modules.
+// from typing import Iterator
+//
 // import part_shapes
 // import part_gate
 // import part_refusals

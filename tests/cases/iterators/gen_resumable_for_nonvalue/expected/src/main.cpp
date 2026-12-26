@@ -29,6 +29,12 @@ void main() {
     }
 }
 
+// # Resumable-path generator iterating a list of reference-type elements with a
+// # `yield` inside the loop (Phase D2). The loop var aliases the container
+// # element as `T*` and must stay valid across the suspension -- exercised by
+// # reading `it` again on the second yield of each iteration.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

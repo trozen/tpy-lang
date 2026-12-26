@@ -247,6 +247,14 @@ void main() {
     ::tpyapp::main::server_hostname_rejected();
 }
 
+// # Public server-side TLS: SSLContext().load_cert_chain(cert, key) +
+// # wrap_socket(sock, server_side=True) drives a real mbedTLS handshake as the
+// # SERVER against a verifying client over a socketpair (step-wise, single-
+// # threaded, no threads). Covers a full handshake + app-data exchange from the
+// # server's view, and the error path: server_side=True without load_cert_chain
+// # raises SSLError before any socket I/O. no_cpython: CPython's ssl needs a
+// # real server/threads here (same as ssl/tls_handshake).
+// from typing import Final
 // import ssl
 //
 // import socket

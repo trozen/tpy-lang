@@ -514,6 +514,7 @@ void main() {
 // # an argument: the frame or the loop holds the container in its seat and the
 // # element binds by reference into it, so the frame never reads a dead bag.
 // import asyncio
+// from typing import Iterator
 //
 // from tpy.mem import UninitArrayStorage
 //

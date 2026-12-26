@@ -299,6 +299,9 @@ void main() {
     std::cout << "finally hidden" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::part_aliases::staged(3, log))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::part_aliases::staged_field(5, log))) << " " << ::tpy::ListPrinter(::tpy::list_slice(log, ::tpy::BasicSlice{2, std::nullopt})) << "\n" << ::tpy::check_signals;
 }
 
+// # The module's own union alias in a closure's signature, in every kind of
+// # body, some with a name of their own spelled like the alias.
+// from typing import Callable, Iterator
 void __tpy_init() {
 }
 

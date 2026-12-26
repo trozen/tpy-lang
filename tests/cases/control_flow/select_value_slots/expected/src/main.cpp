@@ -402,6 +402,7 @@ void main() {
 // # An all-fresh record / container select initializes each owning slot directly
 // # (no slot, no copy); each section mutates what it bound to expose a stray alias.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

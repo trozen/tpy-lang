@@ -14,17 +14,16 @@ import heapq
 import itertools
 import os
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from functools import cache, partial
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, NamedTuple, TYPE_CHECKING
 
 from .parse import Parser, ParseError, TpyModule, TpyImport, TpyTupleUnpack, TpyVarDecl, RelativeImportKey, SourceLocation, is_module_declaration, runs_no_init_code
-from .parse.imports import (
-    _IMPLICIT_MODULES, _PRIVATE_MODULE_PUBLIC_NAMES, ReexportStop,
-    route_stdlib_name,
-)
+from .parse.imports import _IMPLICIT_MODULES, get_implicit_module_exports
 from .parse.module_settings import NATIVE_MODULE as _NATIVE_MODULE, read_source_settings
 from .parse.nodes import ImportRecord, VarLinkage
+from .parse.parser import _WRAPPERS
 from .identity_map import IdentityMap, IdentitySet
 from .import_order import ImportOrder, Origin, OriginKind
 from .scc import strongly_connected_components
@@ -64,7 +63,7 @@ from .header_members import (
     ReturnSlot, body_in_cycle_member_header, friend_operator_methods, return_slot_kind,
 )
 from .cpp_names import (
-    cpp_module_path, default_module_namespace, get_include_path,
+    cpp_module_path, default_module_namespace, escape_cpp_name, get_include_path,
     module_to_include_path, qualify_native_name,
 )
 from .compilation_context import activate_compiler
@@ -94,8 +93,12 @@ from .toolchain import (  # noqa: F401 -- re-exported: external callers import t
     _find_all_versioned, _find_best_versioned, _find_all_zig, _find_zig,
     _resolve_compiler, _auto_detect_compiler, _cxx_aliases,
 )
+from .outer_names import (
+    Layer, OuterName, OuterNames, OwnKind, Pair, ParseRead, Target, TargetState, UnionRead,
+    spread_star_names,
+)
 from .symbol_binding import (
-    BindingCell, SymbolBinding, SymbolKind, install_binding, protocol_kind_for,
+    BindingCell, SymbolKind, install_binding, protocol_kind_for,
     resolve_definer, star_exportable,
 )
 from .run_bindings import (
@@ -104,6 +107,17 @@ from .run_bindings import (
 )
 if TYPE_CHECKING:
     from .parse.nodes import TpyStmt
+    from .parse.type_resolver import TypeResolver
+
+
+# What a module's own binding of a name is to its importers.
+_TARGET_STATES: 'dict[SymbolKind | OwnKind | None, TargetState]' = {
+    **dict.fromkeys((SymbolKind.RECORD, SymbolKind.ENUM, SymbolKind.PROTOCOL_STATIC,
+                     SymbolKind.PROTOCOL_DYNAMIC), TargetState.TYPE),
+    SymbolKind.TYPE_ALIAS: TargetState.ALIAS, OwnKind.ALIAS: TargetState.ALIAS,
+    SymbolKind.FUNCTION: TargetState.FUNCTION, OwnKind.FUNCTION: TargetState.FUNCTION,
+    SymbolKind.VARIABLE: TargetState.VARIABLE, OwnKind.VARIABLE: TargetState.VARIABLE,
+}
 
 
 @provides(ModuleVarInfo.final_value)
@@ -962,12 +976,6 @@ class Compiler:
         # A program's answers to the owning-slot copy obligations it reached;
         # the obligations themselves belong to the declaring bodies.
         self.own_copy_verdicts: OwnCopyVerdicts = OwnCopyVerdicts()
-        # Public-surface -> raw-private-submodule reverse map used by
-        # `_canonicalize_import_sources` when a dependent's surface
-        # module (e.g. `typing`) is not yet sema-analyzed but its
-        # private backing module is.  Populated lazily on first call
-        # and invalidated by re-entering `_init_shared`.
-        self._public_to_raw_cache: dict[str, list[str]] | None = None
         # Per-compilation state read via `tpyc/compilation_context.py`.
         # `return_exception_names` is pre-seeded so callers that ask before
         # user code registers (e.g. `_funcs.py` referencing `StopIteration`
@@ -1337,23 +1345,16 @@ class Compiler:
                 # Second pre-pop pass: install re-export bindings so cycle
                 # peers' bind_imports finds names re-exported from other
                 # peers (whose own bind_imports may not have run yet).
-                self._pre_populate_reexport_bindings(component)
                 for name in component:
                     self._check_one_definition(self.modules[name], imports_judged=False)
+                self._complete_chains(members)
+                self._pre_populate_reexport_bindings(component)
                 in_cycle = component[0] in cycles
                 # Every alias of the component is resolved before any member
                 # resolves its other positions.
                 self.deferred_alias_markers = []
                 if not in_cycle:
-                    self._expand_star_imports_for_module(members[0])
-                    self._canonicalize_import_sources(members[0])
-                else:
-                    # A peer's exports are not final yet: only the import
-                    # table is canonicalized ahead of the member's turn.
-                    for member in members:
-                        if member.ast.resolver is not None:
-                            member.ast.resolver.canonicalize_import_table(
-                                self._lookup_defining_module)
+                    self._populate_submodule_registry(members[0])
                 try:
                     resolve_component_aliases(self, members)
                 except AliasStepError as e:
@@ -1361,10 +1362,6 @@ class Compiler:
                                        e.compiled.path, lineno=e.lineno) from None
                 for name in component:
                     compiled = self.modules[name]
-                    if in_cycle:
-                        self._expand_star_imports_for_module(compiled)
-                    # Canonicalizing again is a no-op for a module the alias
-                    # step already canonicalized.
                     self._resolve_types_for_module(compiled)
                     cycle = cycles.get(name)
                     self.facts.cycle_peers = (frozenset(cycle) - {name}
@@ -1397,10 +1394,15 @@ class Compiler:
                     reindexed = True
                 self._close_and_check(component)
                 self._analyze_closed(component)
-        finally:
-            # Every import-time read is a declaration's, so all are known
-            # here -- also when one failed: the warnings before it stand.
+        except BaseException as error:
+            # The warnings before a failure stand. The failure may come of
+            # reading the wrong module, which is said instead.
             self._warn_import_order()
+            if isinstance(error, (CompileError, ParseError, SemanticError)):
+                self._check_submodules()
+            raise
+        # Every import-time read is a declaration's, so all are known here.
+        self._warn_import_order()
         # After the run of the imports, which needs every module's surface
         # (the closes interleave with bodies, so a body's error comes
         # first): a star import rebinds what CPython's star copies at that
@@ -1411,6 +1413,7 @@ class Compiler:
             # A prepared layer has no run of the imports yet: its modules
             # are judged again by the last layer, after the run if any.
             self._check_one_definition(self.modules[name], imports_judged=last)
+        self._check_submodules()
 
     def _close_and_check(self, component: list[str]) -> None:
         """Close one import component and run the checks that need what
@@ -1435,6 +1438,9 @@ class Compiler:
             lambda i: self._errors_attributed_to(members[i]))
         for compiled in members:
             self._add_reached_exports(compiled)
+            if compiled.ast.resolver is not None and compiled.ast.run_statements:
+                compiled.ast.resolver.chain.reached = partial(
+                    reached_bindings, compiled.ast)
 
     def own_alias_decl(self, module: str, name: str) -> 'TypeAliasInfo | None':
         """The alias module `module` itself declares as `name`, whatever
@@ -1900,7 +1906,7 @@ class Compiler:
                             f"Cannot import '{orig_name}' from root level",
                             module_name, path, lineno=import_lineno
                         )
-            if len(submodules) == len(dict.fromkeys(record.names)):
+            if not record.star and len(submodules) == len(dict.fromkeys(record.names)):
                 ast.imports.pop(placeholder, None)
                 ast.user_module_imports.pop(placeholder, None)
                 return None, submodules
@@ -1909,11 +1915,9 @@ class Compiler:
         assert isinstance(anchor, TpyImport) and anchor.module_name == placeholder
         anchor.module_name = resolved_name
         if placeholder in ast.imports:
-            ast.imports[resolved_name] = ast.imports.pop(placeholder)
+            ast.imports.setdefault(resolved_name, set()).update(
+                ast.imports.pop(placeholder))
         ast.user_module_imports[resolved_name] = ast.user_module_imports.pop(placeholder)
-        if placeholder in ast.star_imports:
-            ast.star_imports.discard(placeholder)
-            ast.star_imports.add(resolved_name)
 
         return resolved_name, submodules
 
@@ -2072,18 +2076,10 @@ class Compiler:
             # `from .sub import x` resolves to `pkg.sub`'s from-list here.
             if (submodules is None and resolved is not None and record.names
                     and resolved.is_package_init
-                    and isinstance(ast.imports.get(resolved.canonical_name), set)):
+                    and resolved.canonical_name in ast.imports):
                 submodules = self._promote_submodules(
                     ast, record, resolved.canonical_name,
                     resolved.canonical_name, lineno)
-                # The parser's reverse-alias cache is built once at parse
-                # time; a submodule this from-list promotes is a module alias
-                # qualified-name lookup must see. Refreshed at the statement:
-                # a refresh after later statements' promotions hands an alias a
-                # later import rebinds back to the submodule
-                # (BUGS.md#module-alias-rebound-by-later-import).
-                if submodules and ast.resolver is not None:
-                    ast.resolver.refresh_module_aliases()
             for submodule in submodules or ():
                 load(submodule, out)
         unstated: list[str] = []
@@ -2165,20 +2161,22 @@ class Compiler:
         order. A name is a submodule when it resolves to a module no plugin
         owns (a plugin-owned name has no Python package structure); the
         rest are presumably values / types of the package."""
-        names = ast.imports.get(bucket)
+        names = ast.imports.get(bucket, set())
         promoted: list[str] = []
         for orig_name, local_name in dict.fromkeys(record.names):
             submod_name = f"{package}.{orig_name}" if package else orig_name
             submod_resolved = self._resolve(submod_name)
             if submod_resolved is None or submod_resolved.plugin is not None:
                 continue
-            if isinstance(names, set):
-                names.discard((orig_name, local_name))
+            names.discard((orig_name, local_name))
             ast.imports.setdefault(submod_name, set())
-            ast.bare_module_imports.add(submod_name)
             ast.user_module_imports.setdefault(submod_name, import_lineno or 0)
-            if local_name != submod_name:
-                ast.module_aliases[submod_name] = local_name
+            if ast.resolver is not None:
+                bound = ast.resolver.chain.imports
+                # A later import of the name keeps it.
+                if (held := bound.get(local_name)) is not None and (
+                        (held.holder, held.name) == (package, orig_name)):
+                    bound[local_name] = Target(submod_name, None)
             promoted.append(submod_name)
         return promoted
 
@@ -2652,9 +2650,10 @@ class Compiler:
                 if record_info.defining_module != member:
                     continue  # imported records flow through their owning module's check
                 # A class holds its bases inside itself, like fields.
-                for parent in record_info.parents:
+                for parent in (*record_info.parents, *record_info.implemented_protocols):
+                    # So does the C++ class of a `@dynamic` protocol.
                     if not (isinstance(parent, NominalType)
-                            and parent.is_user_record):
+                            and (parent.is_user_record or parent.is_dynamic_protocol)):
                         continue
                     import_line = self._first_cycle_import_line(
                         compiled, import_component)
@@ -2669,8 +2668,10 @@ class Compiler:
                             f"'{parent.name}' (defined in "
                             f"'{parent_mod}'). Concrete inheritance "
                             f"is not allowed across an import "
-                            f"cycle; inherit from a `@dynamic` "
-                            f"protocol or break the cycle. Cycle: "
+                            f"cycle; "
+                            + ("" if parent.is_dynamic_protocol else
+                               "inherit from a `@dynamic` protocol or ")
+                            + f"break the cycle. Cycle: "
                             f"{cycle_repr}",
                             member, compiled.path, lineno=lineno_n,
                         )
@@ -3214,30 +3215,6 @@ class Compiler:
             },
         )
 
-    def _canonicalize_import_sources(self, compiled: CompiledModule) -> None:
-        """Rewrite the module's parser import table to defining modules.
-
-        Runs once per module right before `_finalize_declarations`.  By this
-        point all dependencies (in topological order) have been sema-
-        analyzed, so `self.modules[dep].exports.{records,enums,
-        protocols}` are populated.  Re-export facades share the defining
-        module's RecordInfo / ProtocolInfo / enum NominalType by
-        reference, so a single lookup per imported name suffices --
-        transitive chains are already flattened in the shared objects.
-        Canonical tuples let `TypeResolver` mint `_module_qname` on its
-        first pass.
-        """
-        resolver = compiled.ast.resolver
-        if resolver is None:
-            return
-        resolver.canonicalize_import_table(self._lookup_defining_module)
-        # Make submodule-imported source modules visible to the parser's
-        # type resolver so qualified types like `submod.X` (where the user
-        # wrote `from pkg import submod`) can resolve to the submodule's
-        # records / enums / protocols / type aliases. Without this the
-        # resolver only sees names directly imported by this module.
-        self._populate_submodule_registry(compiled)
-
     def _populate_submodule_registry(self, compiled: CompiledModule) -> None:
         """Register submodule ModuleInfo + their records into the importer's
         parser.registry so the type resolver can look up `submod.X` qualified
@@ -3268,57 +3245,81 @@ class Compiler:
                 if parser_registry.get_record(short) is None:
                     parser_registry.register_record(rinfo, short)
 
-    def _lookup_defining_module(
-        self, surface_module: str, name: str,
-    ) -> tuple[str, str] | ReexportStop | None:
-        """Return the (defining_module, canonical_name) tuple for a
-        re-exported record/enum/protocol, `ReexportStop.VALUE` when the
-        chain ends at a function or variable, or None if nothing to rewrite.
-
-        The surface module in parser's name_index is the *public*
-        identity (`public_module_name` applied at import time, plus the
-        `_PRIVATE_MODULE_PUBLIC_NAMES` overrides).  When this function
-        runs on module M in topological order, M's private-submodule
-        dependencies (e.g. `tpy._core._types`) are already analyzed
-        but their shared public facade (`tpy`, `typing`) may not be.
-        Fall back to scanning the private submodules that collapse to
-        the surface -- their exports are populated and carry the same
-        RecordInfo / ProtocolInfo / enum NominalType by reference, so
-        the canonical tuple they yield is identical to what the facade
-        would produce later.
-        """
-        result = self._lookup_in_module(surface_module, name)
-        if result is not None:
-            return result
-        for candidate in self._private_submodules_for(surface_module):
-            result = self._lookup_in_module(candidate, name)
-            if result is not None:
-                return result
+    def definer_of(self, module: str, name: str,
+                   taken: 'dict[Pair, list[Target | Pair]] | None' = None,
+                   ) -> Target | None:
+        """The definition attribute `name` of `module` is: the first module
+        on the way whose own statements (or expansion) bind it, by its public
+        name, with what kind of definition that is; a name of a module that
+        is not compiled is its own. None when no module of the way has the
+        name. The last star is searched first; one that leads back to where
+        the search was gives nothing there. `taken` keeps the steps
+        (`_taken_from`) of one completion."""
+        taken = {} if taken is None else taken
+        way: set[Pair] = set()
+        open_reads: list[Target | Pair] = [(module, name)]
+        while open_reads:
+            read = open_reads.pop()
+            if isinstance(read, Target):
+                return read
+            if read not in way:
+                way.add(read)
+                if read not in taken:
+                    taken[read] = self._taken_from(*read)[::-1]
+                open_reads += taken[read]
         return None
 
-    def _private_submodules_for(self, surface_module: str) -> list[str]:
-        """Enumerate candidate raw private submodules that collapse to
-        `surface_module` under `public_module_name` / the explicit
-        `_PRIVATE_MODULE_PUBLIC_NAMES` overrides. Cached across
-        `_canonicalize_import_sources` calls within a compilation."""
-        if self._public_to_raw_cache is None:
-            self._public_to_raw_cache = self._build_public_to_raw_cache()
-        return self._public_to_raw_cache.get(surface_module, [])
+    def imported_target(self, target: Target,
+                        definer: 'Callable[[str, str], Target | None] | None' = None) -> Target:
+        """What an import of `target`, an attribute as it is spelled, binds:
+        the definition of a class, enum or protocol, or a module; an alias or
+        a value is still taken from the module spelled. `definer` answers for
+        `definer_of`."""
+        found = (definer or self.definer_of)(target.holder, target.name)
+        if found is None or found.name is None or found.state is TargetState.TYPE:
+            return found or target
+        return replace(target, state=found.state)
 
-    def _build_public_to_raw_cache(self) -> dict[str, list[str]]:
-        cache: dict[str, list[str]] = {}
-        for raw_name, compiled in self.modules.items():
-            override = _PRIVATE_MODULE_PUBLIC_NAMES.get(raw_name)
-            if override is not None:
-                cache.setdefault(override, []).append(raw_name)
-                continue
-            if "._" not in raw_name:
-                continue
-            cpp_ns = compiled.ast.directives.cpp_namespace
-            public = _public_module_name_of(raw_name, cpp_ns)
-            if public and public != raw_name:
-                cache.setdefault(public, []).append(raw_name)
-        return cache
+    def _taken_from(self, module: str, name: str) -> 'list[Target | Pair]':
+        """What may give attribute `name` of `module`, the one that does
+        first: the definition the module itself holds, a module, or the
+        attribute of another one an import or star takes."""
+        # A macro is defined by its macro module, compiled or not.
+        if self._macro_registry is not None and self._macro_registry.defines(module, name):
+            return [Target(module, name, TargetState.TYPE, module)]
+        compiled = self.modules.get(module)
+        if compiled is None or compiled.ast is None or compiled.ast.resolver is None:
+            return [Target(module, name, held_by=module)]
+        sources = compiled.ast.resolver.chain.attribute_sources(name)
+        if not sources:
+            return ([Target(module, name, held_by=module)]
+                    if self._exports_unstated(module, name) else [])
+        if sources[-1].target is None:
+            return [self._own_target(compiled, name, sources[-1].kind)]
+        return [s.target if s.target.name is None else (s.target.holder, s.target.name)
+                for s in reversed(sources)]
+
+    @staticmethod
+    def _exports_unstated(module: str, name: str) -> bool:
+        """Whether implicit module `module` exports `name`, which no
+        statement of it need bind: the parser provides some names itself
+        (`typing.Optional`)."""
+        return module in _IMPLICIT_MODULES and name in get_implicit_module_exports(module)
+
+    @staticmethod
+    def _own_target(compiled: 'CompiledModule', name: str, kind: OwnKind | None) -> Target:
+        """The target naming `name`, which `compiled` itself defines."""
+        public = _public_module_name_of(
+            compiled.name, compiled.ast.directives.cpp_namespace) or compiled.name
+        cell = compiled.module_attributes.get(name)
+        state = _TARGET_STATES.get(
+            cell.binding.kind if cell is not None and cell.binding.defining_module is None
+            else kind, TargetState.RAW)
+        stub = compiled.ast.resolver.chain.stubs.get(name)
+        if stub is not None:
+            # A stub is the builtin it declares, whichever module holds it.
+            public = stub.module
+        return Target(public, name, state, compiled.name)
 
     def lookup_attribute(self, module_qname: str, name: str) -> 'BindingCell | None':
         """Compiler-level entry point for module-attribute lookups.
@@ -3344,92 +3345,6 @@ class Compiler:
         walks (`symbol_binding.walk_attribute_chain`) read."""
         return self.modules.get(module_name)
 
-    def _lookup_in_module(
-        self, module_name: str, name: str,
-        _seen: set[str] | None = None,
-    ) -> tuple[str, str] | ReexportStop | None:
-        """Parser-level (defining_module, canonical_name) lookup for
-        record / enum / protocol type names. The chase stops at the first
-        module of the chain binding `name` itself by anything else: a
-        function or variable gives `ReexportStop.VALUE` (the name binds no
-        type), a `type` alias gives None.
-
-        Local definitions are read from `compiled.module_attributes`,
-        populated by `_pre_populate_decl_exports` before any module's
-        canonicalization runs. Re-export chains still follow
-        `ast.imports` recursively because dep sema (which would
-        materialize re-export bindings into the table) hasn't
-        completed when canonicalize runs for the cycle's first edge.
-
-        Type aliases / functions / globals are excluded by design --
-        only canonical *type* names mint a `_module_qname` in
-        `parser_imports.canonicalize_name_index`. Adding non-type
-        names there would mark them `is_canonical` and short-circuit
-        downstream resolution (e.g. float64-the-alias would gain a
-        spurious qname before its alias body is resolved).
-
-        The `_seen` set guards against rare re-export-chain cycles.
-        """
-        if _seen is None:
-            _seen = set()
-        seen_key = f"{module_name}::{name}"
-        if seen_key in _seen:
-            return None
-        _seen.add(seen_key)
-        compiled = self.modules.get(module_name)
-        if compiled is None or compiled.ast is None:
-            return None
-        ast = compiled.ast
-        public_name = _public_module_name_of(
-            module_name, ast.directives.cpp_namespace,
-        ) or module_name
-        # Local definitions take precedence over any same-named import.
-        # Pre-populated bindings cover records, enums, and protocols
-        # locally defined in `module_name`.
-        cell = compiled.module_attributes.get(name)
-        if cell is not None and cell.binding.defining_module is None:
-            kind = cell.binding.kind
-            if kind in (SymbolKind.RECORD, SymbolKind.ENUM,
-                        SymbolKind.PROTOCOL_STATIC,
-                        SymbolKind.PROTOCOL_DYNAMIC):
-                return (public_name, name)
-        # If `module_name` is a macro module that registers a class /
-        # call / builder macro under `name`, treat the macro as locally
-        # defined here. Lets the re-export chase canonicalize a chain
-        # through plain modules to the ultimate macro module so
-        # consumer parsers / sema look up the macro under the right key.
-        if self._macro_registry is not None and (
-            self._macro_registry.get_macro(module_name, name) is not None
-            or self._macro_registry.get_call_macro(module_name, name) is not None
-            or self._macro_registry.get_resolver_macro(module_name, name) is not None
-            or self._macro_registry.get_builder_macro(module_name, name) is not None
-        ):
-            return (module_name, name)
-        # A local `type` alias, function or value binding of `name`
-        # replaces any import of it, so the name re-exports no class.
-        if name in ast.type_aliases:
-            return None
-        if cell is not None and cell.binding.defining_module is None:
-            return (ReexportStop.VALUE
-                    if cell.binding.kind in (SymbolKind.FUNCTION,
-                                             SymbolKind.VARIABLE)
-                    else None)
-        # Re-export chase: scan `ast.imports` for an entry whose local
-        # name matches `name`, then recurse into the source module.
-        if ast.imports:
-            for src_module, names in ast.imports.items():
-                if not isinstance(names, set):
-                    continue
-                for original_name, local_name in names:
-                    if local_name != name:
-                        continue
-                    nested = self._lookup_in_module(
-                        src_module, original_name, _seen=_seen,
-                    )
-                    if nested is not None:
-                        return nested
-        return None
-
     def _resolve_module_refs(self, compiled: CompiledModule) -> None:
         """Run the parser-output ref walker on `compiled.ast`.
 
@@ -3448,21 +3363,11 @@ class Compiler:
             raise CompileError(e.message, compiled.name, compiled.path, lineno=e.lineno)
 
     def _resolve_types_for_module(self, compiled: CompiledModule) -> None:
-        """Canonicalize imports and resolve TypeRefNodes for one
-        module. The per-module pipeline reads as `resolve -> sema`;
-        canonicalization is parser-AST-only so it does not require
-        dep sema to have completed (cycle members can canonicalize
-        each other before either has run sub-phases 2-3).
-        """
-        # Canonicalize the import table to defining modules so the
-        # resolve phase that follows mints authoritative `_module_qname`
-        # values for cross-module references on the first pass.
-        self._canonicalize_import_sources(compiled)
+        """Register one module's submodules and resolve its
+        TypeRefNodes, once its outer names are complete."""
+        self._populate_submodule_registry(compiled)
 
-        # Resolve the TypeRefNodes the parser emitted at annotation
-        # sites.  Runs after canonicalization (cross-module refs need
-        # the canonical tuple) and before sema.  A body reference that
-        # does not resolve yet stays as written: the strict walk over the
+        # A body reference that does not resolve yet stays as written: the strict walk over the
         # expanded bodies, when the import component closes, decides it
         # (`resolve_body_refs`), macro-added bodies included.
         self._resolve_module_refs(compiled)
@@ -3773,7 +3678,9 @@ class Compiler:
         # Compute reached external symbols for include propagation. Stored
         # on analyzer.ctx for codegen and on compiled.exports so downstream
         # modules' _exports_to_module_info can carry it on ModuleInfo.
-        reached = compute_reached_symbols(compiled.ast, analyzer, module_name)
+        reached = compute_reached_symbols(
+            compiled.ast, analyzer, module_name,
+            self._cycle_peers.get(compiled.name, frozenset()))
         analyzer.ctx.reached = reached
         compiled.exports.reached = reached
 
@@ -4029,155 +3936,379 @@ class Compiler:
                         exports.final_values[name] = src_var.final_value
 
     def _pre_populate_reexport_bindings(self, component: list[str]) -> None:
-        """Second pre-pop pass: walk each `component` member's parsed
-        `ast.imports` and install bindings for re-exported names by chaining through
-        peers' already-pre-populated tables. Required for cycle peers,
-        where a member's `bind_imports` may run before another peer has
-        had a chance to materialize a re-exported name -- without these
-        bindings, the consumer hits "X not found in module Y".
-
-        Iterates to a fixpoint so SCC-internal chains converge.
-
-        Star-import placeholders (`from M import *` leaves
-        `ast.imports[M]` empty at parse time) are filled later by
-        `_expand_star_imports_for_module`, called per consumer in
-        topological order before its `_finalize_declarations`. By that
-        point the source module's `module_attributes` has its full
-        decl set including variables, which only land in the table
-        when their type is resolved during the source's own
-        `register_globals` -- earlier than this pass can see them.
-        """
-        from .symbol_binding import install_binding
-        work: list[tuple[dict, dict, set[tuple[str, str]], str]] = []
+        """Install the attribute cell of every name `component`'s members
+        import, so a cycle peer's `bind_imports`, which may run before the
+        relay's own, finds it. The cell is the source's, or, for a peer that
+        only relays the name, its definer's."""
         for compiled in (self.modules[name] for name in component):
-            ast = compiled.ast
-            if ast is None or not ast.imports:
+            if compiled.ast is None:
                 continue
-            for src_module, names in ast.imports.items():
-                if not isinstance(names, set):
+            table = compiled.module_attributes
+            for source, names in compiled.ast.imports.items():
+                if source not in self.modules:
                     continue
-                src_compiled = self.modules.get(src_module)
-                if src_compiled is None:
-                    continue
-                work.append((compiled.module_attributes,
-                             src_compiled.module_attributes, names, src_module))
-        progress = True
-        max_iters = len(self.modules) + 2
-        while progress and max_iters > 0:
-            progress = False
-            max_iters -= 1
-            for table, src_table, names, src_module in work:
-                for original_name, local_name in names:
-                    if local_name in table:
+                for original, local in names:
+                    if local in table:
                         continue
-                    src_cell = src_table.get(original_name)
-                    if src_cell is None:
+                    module = source
+                    cell = self.modules[source].module_attributes.get(original)
+                    relayed = cell is None
+                    if relayed:
+                        definer = self.definer_of(source, original)
+                        if definer is None or definer.name is None:
+                            continue
+                        module = definer.holder
+                        if module not in self.modules:
+                            continue
+                        cell = self.modules[module].module_attributes.get(definer.name)
+                    if cell is None:
                         continue
-                    src_bd = src_cell.binding
-                    if reexported_alias(src_bd) is not None:
+                    bound = cell.binding
+                    # An alias is bound only from its declarer.
+                    if (reexported_alias(bound) is not None
+                            or relayed and binding_alias_decl(bound) is not None):
                         continue
                     install_binding(
-                        table, local_name, src_bd.kind, src_bd.info,
-                        defining_module=src_bd.defining_module or src_module,
-                        canonical_name=src_bd.canonical_name,
-                    )
-                    progress = True
+                        table, local, bound.kind, bound.info,
+                        defining_module=bound.defining_module or module,
+                        canonical_name=bound.canonical_name)
 
-    def _expand_star_imports_for_module(self, compiled: 'CompiledModule') -> None:
-        """Expand each `from M import *` placeholder in `compiled.ast`
-        by iterating `M`'s per-module attribute table. Filters via
-        `star_exportable` (the `__all__` literal on `M.ast.module_all`
-        when set, plus the leading-underscore rule).
+    def _complete_chains(self, members: 'list[CompiledModule]') -> None:
+        """Complete the outer-name chains of an import component: each
+        member's own names as its statements bind them, what each star import
+        brings, the definition every imported name is; then hand each star's
+        visible names to the import tables sema reads."""
+        chains = {m.name: m.ast.resolver.chain for m in members
+                  if m.ast is not None and m.ast.resolver is not None}
+        for m in members:
+            if m.name in chains and m.ast.run_statements:
+                chains[m.name].bindings = written_bindings(m.ast)
 
-        Runs once per consumer in topological compile order, before
-        the consumer's `_resolve_types_for_module`. Topological order
-        means every non-cycle-peer source `M` has already completed
-        `_finalize_declarations`, so `M.module_attributes` is fully
-        populated -- including variables, which `register_globals`
-        installs only after type resolution. Cycle peers share the
-        same limitation as the existing variable / type-alias
-        re-export gaps (see BUGS.md).
+        def names_of(module: str) -> set[str]:
+            src = self.modules.get(module)
+            if src is None or src.ast is None or src.ast.resolver is None:
+                return set()
+            chain = src.ast.resolver.chain
+            return chain.own_names() if module in chains else chain.attribute_names()
 
-        Populates both `compiled.ast.imports[M]` (consumed by sema's
-        `bind_imports`) and the parser's `_name_index` (consumed by
-        the upcoming `resolve_refs` pass for type annotations that
-        reference star-imported names)."""
-        ast = compiled.ast
-        if ast is None or not ast.star_imports:
-            return
-        # In statement order (`ast.imports` keeps it): a later star's binding
-        # is the one that stays.
-        ordered = [m for m in ast.imports if m in ast.star_imports]
-        ordered += sorted(m for m in ast.star_imports if m not in ast.imports)
-        for src_module in ordered:
-            # Implicit-stdlib stars (`from tpy/builtins/typing import *`)
-            # are expanded at parse time by `ImportProcessor`, so
-            # `ast.imports[src_module]` is already populated and the
-            # `_name_index` is already routed. Skipping avoids a no-op
-            # rescan of `tpy.module_attributes` for every consumer.
-            if src_module in _IMPLICIT_MODULES:
+        def exportable(module: str, name: str) -> bool:
+            src = self.modules[module]
+            cell = src.module_attributes.get(name)
+            return star_exportable(name, src.ast.module_all,
+                                   cell.binding if cell is not None else None)
+
+        spread_star_names(
+            [(name, star) for name, chain in chains.items() for star in chain.stars],
+            names_of, exportable)
+
+        taken: dict[Pair, list[Target | Pair]] = {}
+        definer = cache(partial(self.definer_of, taken=taken))
+        supplied: list[tuple[OuterNames, dict[str, Target], str, Target | None]] = []
+        for module, chain in chains.items():
+            bound = [m for r in self.modules[module].ast.import_records for m in r.modules]
+            roots = ({dotted.split(".")[0] for dotted, alias in bound if not alias}
+                     - {alias or dotted for dotted, alias in bound})
+            supplied += [(chain, chain.imports, name, self.imported_target(target, definer)
+                          if target.name is not None else target)
+                         for name, target in chain.imports.items()
+                         if target.name is not None or name in roots]
+            supplied += [(chain, star.star_names, name, definer(star.from_module, name))
+                         for star in chain.stars for name in star.star_names]
+        # A search reads the names as spelled, so none is replaced before all
+        # are found.
+        for chain, layer, name, found in supplied:
+            if found is None:
                 continue
-            self._expand_one_star_import(compiled, src_module)
-
-    def _expand_one_star_import(
-        self, compiled: 'CompiledModule', src_module: str,
-    ) -> None:
-        """Fill the `from src_module import *` placeholder in
-        `compiled.ast.imports[src_module]`.
-
-        Two passes are needed:
-          1. `module_attributes` covers locally-defined records /
-             functions / enums / protocols / variables (post-pre-pop
-             and post-sema).
-          2. `ast.imports` covers parser-keyword / builtin re-exports
-             (like `from tpy import int32`) that have no .py-level
-             Info payload and so don't end up in `module_attributes`.
-
-        Both passes target the same `imports[src_module]` bucket, so
-        a single `seen_locals` set deduplicates across them. No-op
-        when `src_module` is not in `ast.imports` (e.g. stdlib star
-        whose names the parser still expands inline, or an external
-        module without a CompiledModule)."""
-        ast = compiled.ast
-        if ast is None or src_module not in ast.imports:
-            return
-        src_bucket = ast.imports[src_module]
-        if not isinstance(src_bucket, set):
-            return
-        seen_locals = {local for (_, local) in src_bucket}
-        for source, original, local, binding in self._star_exports(src_module):
-            if local in seen_locals:
+            # A module that a star, a from-import or the root of `import a.b`
+            # supplies gives way to the module's own binding, a loop's too.
+            layer[name] = replace(found, gives_way=(
+                found.name is None and chain.bindings is not None
+                and chain.bindings.held_binding(name) is not None))
+        for m in members:
+            if m.name not in chains:
                 continue
-            self._record_star_imported_name(
-                compiled, source, original, local, binding)
-            seen_locals.add(local)
+            chain = chains[m.name]
+            means = {name: chain.read(name)
+                     for name in {n for star in chain.stars for n in star.star_names}}
+            for star in chain.stars:
+                for name in star.star_names:
+                    found = means[name]
+                    if found is None:
+                        continue
+                    if found.layer is Layer.STAR:
+                        self._bind_star_alias_of(m, star, name)
+                    if found.star is star:
+                        self._import_star_name(m, star, name)
+            try:
+                for call in chain.open_calls:
+                    call.settle(chain)
+            except ParseError as e:
+                raise CompileError(e.message, m.name, m.path, lineno=e.lineno)
+        for m in members:
+            if m.name in chains:
+                self._check_imported_names(m)
+                self._check_parse_reads(m)
 
-    def _star_exports(self, src_module: str
-                      ) -> 'Iterator[tuple[str, str, str, SymbolBinding | None]]':
-        """What `from src_module import *` binds, as (source module, original
-        name, local name, binding): the names its attribute table holds,
-        then the ones only its parsed imports bind (parser-keyword and
-        builtin re-exports, `binding` None), filtered by its `__all__` and
-        the leading-underscore rule; first one per local name."""
-        src_compiled = self.modules.get(src_module)
-        if src_compiled is None or src_compiled.ast is None:
+    def _check_imported_names(self, compiled: 'CompiledModule') -> None:
+        """Refuse `from m import x` where nothing in `m` binds `x`."""
+        for record in compiled.ast.import_records:
+            for original, _local in record.names:
+                if not self.holds_name(record.from_module, original):
+                    raise SemanticError(
+                        f"'{original}' not found in module '{record.from_module}'", record.loc,
+                        None if compiled.is_entry_point else os.path.relpath(compiled.path))
+
+    def holds_name(self, module: str, name: str) -> bool:
+        """Whether module `module` has an attribute `name`, a submodule
+        included. True for a module that is not compiled, whose names are
+        not known."""
+        source = self.modules.get(module)
+        if source is None or source.ast.resolver is None:
+            return True
+        return (source.ast.resolver.chain.attribute(name) is not None
+                or self._exports_unstated(module, name)
+                or f"{module}.{name}" in self.modules.keys() | self._macro_only
+                or (self._macro_registry is not None
+                    and self._macro_registry.defines(module, name)))
+
+    def names_class(self, module: str, name: str) -> bool:
+        """Whether attribute `name` of module `module` is a class, enum or
+        protocol, as far as its modules are analyzed."""
+        found = self.definer_of(module, name)
+        return found is not None and found.state is TargetState.TYPE
+
+    def _check_parse_reads(self, compiled: 'CompiledModule') -> None:
+        """Ask every name read while the module was parsed again, now that its
+        chain is complete, and refuse one that means something else."""
+        chain = compiled.ast.resolver.chain
+        for read in chain.parse_reads:
+            if (isinstance(read, ParseRead) and read.within is not None
+                    and not read.within()):
+                continue
+            refused = (self._misparsed_union(compiled.ast.resolver, read)
+                       if isinstance(read, UnionRead)
+                       else self._taken_over_read(compiled.name, chain, read)
+                       if read.forms is None
+                       else self._misparsed_read(chain, read))
+            if refused is not None:
+                message, line = refused
+                raise CompileError(message, compiled.name, compiled.path, lineno=line)
+
+    @staticmethod
+    def _read_line(chain: OuterNames, read: ParseRead) -> int:
+        return (read.loc or chain.bindings.statements[read.index].loc).line
+
+    def _taken_over_read(self, module: str, chain: OuterNames,
+                         read: ParseRead) -> tuple[str, int] | None:
+        """Why the type position `read` is refused: the statements above it
+        bind the name to something else than the module's one meaning of it,
+        which a later statement gives. None for a name nothing above binds, a
+        forward reference, and for a statement naming itself."""
+        meant = chain.lookup(read.name)
+        if meant is None or meant.layer is Layer.BUILTIN:
+            return None
+        above = chain.lookup(read.name, above=read.index)
+        if (above is None or self._same_outer(module, read.name, above, meant)
+                or meant.row is None or meant.row.index <= read.index):
+            return None
+        parts = [f"'{read.name}' is read here as {self._outer_text(above)}, but "
+                 f"{self._binding_text(meant)}"]
+        # An import moved below another of the name would still rebind it, and
+        # one between the two would rebind the moved line's; a star is written
+        # for its other names too.
+        between = chain.lookup(read.name, above=meant.row.index)
+        if (meant.star is None and self._may_name_type(meant)
+                and self._same_outer(module, read.name, above, between)
+                and (above.layer is Layer.BUILTIN or meant.layer is Layer.OWN)):
+            parts.append(f"for {self._outer_text(meant)}, move that line above")
+        return "; ".join(parts), self._read_line(chain, read)
+
+    def _misparsed_read(self, chain: OuterNames,
+                        read: ParseRead) -> tuple[str, int] | None:
+        """Why `read`, whose answer chose a node's form, is refused: the
+        name means something the parser did not know -- a user star's, a loop
+        target, or, in a function body, a binding below it."""
+        found = chain.lookup(read.name) if read.in_body else None
+        if found is None or (found.kind is not None and not found.kind.names_type):
+            # A variable the module binds below a body does not change the
+            # body's type positions, whatever the wrapper.
+            found = chain.lookup(read.name, above=read.index)
+        if found is None or read.answer_of(found.pair) == read.answer:
+            return None
+        if read.answer is not None:
+            # The complete chain names the definer, the parser the import.
+            if found.target is not None and self._same_target(Target(*read.answer), found.target):
+                return None
+        elif found.pair is not None:
+            # `Box[T]` is the same node whichever generic class `Box` is.
+            td = _get_type_def(".".join(found.pair))
+            if td is not None and td.param_names:
+                return None
+        return self._misparsed_text(chain, read, found)
+
+    def _misparsed_union(self, resolver: 'TypeResolver',
+                         read: UnionRead) -> tuple[str, int] | None:
+        """Why the `|` statement `read` is refused: an arm that is a value
+        makes it a value, else one that is a type an alias, and the parser
+        took it for the other. An arm the resolver refuses with the advice to
+        write its own union as a `type` is left to it."""
+        chain = resolver.chain
+        arms = [(arm, found) for arm in read.arms
+                if (found := chain.lookup(arm.name, above=arm.index)) is not None]
+        value = next(((replace(arm, answer=None), found) for arm, found in arms
+                     if not self._may_name_type(found)
+                     and not resolver.type_statement_advice(arm.name)), None)
+        if read.is_alias:
+            return self._misparsed_text(chain, *value) if value is not None else None
+        form = next((a for a in arms if a[1].pair in a[0].forms), None)
+        return (self._misparsed_text(chain, *form)
+                if form is not None and value is None else None)
+
+    def _misparsed_text(self, chain: OuterNames, read: ParseRead,
+                        found: OuterName) -> tuple[str, int] | None:
+        """The refusal, with its line, of `read`, which means `found`."""
+        if found.layer is Layer.BUILTIN:
+            return None
+        line = self._read_line(chain, read)
+        if not self._may_name_type(found) and read.answer is None:
+            return (f"'{read.name}' on line {line} is read as a type, but "
+                    f"{self._binding_text(found)}"), line
+        if read.answer is not None:
+            return (f"'{read.name}' on line {line} is read as '{'.'.join(read.answer)}', but "
+                    f"{self._binding_text(found)}"), line
+        module, name = found.pair
+        own = chain.lookup(read.name)
+        if own.layer is Layer.OWN:
+            return (f"'{read.name}' on line {line} is {self._outer_text(found)}, but "
+                    f"{self._binding_text(own)} in this module, which TPy reads instead"), line
+        if found.layer is not Layer.STAR:
+            return None
+        renamed = f" as {read.name}" if name != read.name else ""
+        advice = (f"; write 'from {module} import {name}{renamed}'"
+                  if self.holds_name(module, name) else "")
+        return (f"'{read.name}' is bound by {self._star_text(found.star)}, which TPy "
+                f"reads after it has parsed this module{advice}"), line
+
+    def _same_outer(self, module: str, name: str, a: OuterName, b: OuterName) -> bool:
+        """Whether two answers for `name` in `module` are the same object. A
+        star may bring the module's own definition back."""
+        own = Target(module, name)
+        return self._same_target(a.target or own, b.target or own)
+
+    def _same_target(self, a: Target, b: Target) -> bool:
+        x, y = (t if t.name is None else self.definer_of(t.holder, t.name) or t for t in (a, b))
+        return x.same(y)
+
+    def _may_name_type(self, found: OuterName) -> bool:
+        """Whether `found` is not known to be a value."""
+        if found.pair is None:
+            return found.kind is not None and found.kind.names_type
+        if found.pair in _WRAPPERS:
+            # `readonly` is a decorator as well as a type form.
+            return True
+        definer = self.definer_of(found.target.holder, found.target.name)
+        return definer is None or not definer.state.names_value
+
+    @staticmethod
+    def _outer_text(found: OuterName) -> str:
+        if found.target is None:
+            return "the module's own definition"
+        if found.target.name is None:
+            return f"module '{found.target.module}'"
+        return f"'{'.'.join(found.target.pair)}'"
+
+    @staticmethod
+    def _star_text(star: ImportRecord) -> str:
+        return f"'from {star.written_from or star.from_module} import *' (line {star.loc.line})"
+
+    def _binding_text(self, found: OuterName) -> str:
+        to = f" to {self._outer_text(found)}" if found.target is not None else ""
+        if found.star is not None:
+            return f"{self._star_text(found.star)} binds it{to}"
+        if found.row is None:
+            return f"the module makes it {self._outer_text(found)}"
+        return f"the {found.row.kind.value} on line {found.row.line} binds it{to}"
+
+    def _check_submodules(self) -> None:
+        """Refuse a package that defines the name of its submodule, then each
+        module-level name that is a module to TPy or in CPython's run of the
+        imports, and not the same module to the other."""
+        order = self.import_order
+        if order is None:
             return
-        src_module_all = src_compiled.ast.module_all
-        seen: set[str] = set()
-        for name, cell in src_compiled.module_attributes.items():
-            binding = cell.binding
-            if name in seen or not star_exportable(name, src_module_all, binding):
+        self._check_submodule_clashes()
+        for module, name, origin in order.held_bindings():
+            compiled = self.modules[module]
+            read = (self._import_identity(module, name)
+                    # An error stopped the analysis short of its chain.
+                    if compiled.ast.resolver.chain.bindings is not None else None)
+            if read is None:
                 continue
-            seen.add(name)
-            yield src_module, name, name, binding
-        for other_src, names in src_compiled.ast.imports.items():
-            if not isinstance(names, set):
+            bound, (at, original, first) = self._held_object(module, name, origin)
+            holder = bound[0] if bound is not None else None
+            # What a macro-only package binds, the run does not know.
+            if (read == bound or "<module>" not in (read[0], holder)
+                    or holder in self._macro_only):
                 continue
-            for orig, local in sorted(names):
-                if local in seen or not star_exportable(local, src_module_all):
-                    continue
-                seen.add(local)
-                yield other_src, orig, local, None
+            source = reached_bindings(self.modules[at].ast)
+            row = (source.binding_of(first.stmt, original)
+                   if bound == (at, original) else None)
+            gone = [d.certain for d in source.deletions if row is not None
+                    and d.name == original and d.position > row.position]
+            if any(gone):
+                # CPython takes the submodule there too.
+                continue
+            may = "may bind" if gone or first.kind is OriginKind.UNCERTAIN else "binds"
+            raise CompileError(
+                f"CPython {may} '{name}' here to {self._bound_word(bound or (at, original), row)}"
+                f"; TPy reads '{name}' as {self._bound_word(read)}, and telling a "
+                f"package's attribute from its submodule here is not supported yet",
+                compiled.name, compiled.path, lineno=origin.stmt.line)
+
+    def _held_object(self, module: str, name: str, origin: Origin
+                     ) -> 'tuple[tuple[str, str] | None, tuple[str, str, Origin]]':
+        """The object `origin` binds in the run, and the binding that made it."""
+        first = self.import_order.first_binding(module, name, origin)
+        return self._origin_identity(*first), first
+
+    @staticmethod
+    def _bound_word(ident: tuple[str, str], row: RunBinding | None = None) -> str:
+        """How a refusal names the module or module attribute `ident`, which
+        `row` binds."""
+        if ident[0] == "<module>":
+            return f"module '{ident[1]}'"
+        line = f" on line {row.line}" if row is not None else ""
+        return f"the '{ident[1]}' that '{ident[0]}' binds{line}"
+
+    def _check_submodule_clashes(self) -> None:
+        """Refuse a package that itself defines, in C++, the name one of its
+        submodules opens as a namespace. An imported name or a type alias is
+        left to the C++ compiler
+        (BUGS.md#package-class-and-submodule-same-name-gpp)."""
+        for module, compiled in self.modules.items():
+            parent, _, leaf = module.rpartition(".")
+            package = self.modules.get(parent)
+            cell = package.module_attributes.get(leaf) if package is not None else None
+            if (cell is None or cell.binding.defining_module not in (None, parent)
+                    or package.ast.directives.native_module
+                    or compiled.ast.directives.native_module or self._plugin_owned(module)
+                    or self.namespace_map[module]
+                    != f"{self.namespace_map[parent]}::{escape_cpp_name(leaf)}"):
+                continue
+            kind, info = cell.binding.kind, cell.binding.info
+            if (kind is SymbolKind.FUNCTION
+                    and not any(is_binding(fi) or fi.variant_cpp_name or fi.native_name
+                                for fi in info)
+                    or kind is SymbolKind.VARIABLE
+                    and leaf not in module_native_global_names(package.ast.top_level_stmts)
+                    or kind in (SymbolKind.RECORD, SymbolKind.ENUM)
+                    and not (enum_info_of(info) or info).is_native):
+                rows = written_bindings(package.ast)
+                raise CompileError(
+                    f"'{parent}' defines '{leaf}' and has a submodule '{module}'; "
+                    f"a program using both is not supported yet", package.name, package.path,
+                    lineno=next((b.line for stmt in rows.statements
+                                 for b in rows.statement_bindings(stmt) if b.name == leaf), None))
 
     def _check_import_rebinds(self, compiled: 'CompiledModule') -> None:
         """Refuse an import statement that rebinds a module-level name the
@@ -4198,6 +4329,11 @@ class Compiler:
             prior_origin = event.prior
             new = self._origin_identity(module, event.name, event.new)
             prior = self._origin_identity(module, event.name, prior_origin)
+            if new == prior and not (event.new.uncertain or prior_origin.uncertain):
+                # What TPy reads, by the final tables, is one object; what the
+                # run copied has to be one too.
+                new, prior = (self._held_object(module, event.name, o)[0]
+                              for o in (event.new, prior_origin))
             if new is not None and new == prior:
                 continue
             stmt = prior_origin.stmt or prior_origin.at
@@ -4270,7 +4406,7 @@ class Compiler:
         if origin.kind is OriginKind.SUBMODULE and ident is not None:
             return f"its submodule '{ident[1]}'"
         if ident is not None and ident[0] == "<module>":
-            return f"module '{ident[1]}'"
+            return Compiler._bound_word(ident)
         stmt = origin.stmt
         if stmt is not None and isinstance(stmt.node, ImportRecord):
             return (f"an import of '{ident[0]}.{ident[1]}'" if ident is not None
@@ -4297,14 +4433,6 @@ class Compiler:
             info = cell.binding.info
             return ("<module>", info.name if isinstance(info, ModuleInfo)
                     else cell.binding.canonical_name)
-        ast = compiled.ast
-        if cell is None and ast is not None:
-            dotted = next((d for d, local in ast.module_aliases.items() if local == name), None)
-            if dotted is not None:
-                return ("<module>", dotted)
-        sub = f"{module}.{name}"
-        if cell is None and sub in self.modules:
-            return ("<module>", sub)
         if cell is not None:
             # A re-export's table entry may name an intermediate facade
             # (`typing`): follow it, one hop at a time, to the definition.
@@ -4312,70 +4440,49 @@ class Compiler:
             if found == (module, name):
                 return found
             return self._import_identity(*found, _seen | {(module, name)}) or found
-        if ast is not None:
-            for other, names in ast.imports.items():
-                if isinstance(names, set):
-                    for original, local in names:
-                        if local == name:
-                            return self._import_identity(other, original,
-                                                         _seen | {(module, name)})
-        return None
+        definer = self.definer_of(module, name)
+        if definer is None:
+            sub = f"{module}.{name}"
+            return (("<module>", sub) if sub in self.modules or sub in self._macro_only
+                    else None)
+        if definer.name is None:
+            return ("<module>", definer.module)
+        at = (definer.holder, definer.name)
+        if at[0] not in self.modules or self._exports_unstated(*at):
+            # No table to read (a macro module's class): its own name is it.
+            return at
+        return self._import_identity(*at, _seen | {(module, name)})
 
-    def _record_star_imported_name(
-        self, compiled: 'CompiledModule', src_module: str,
-        original_name: str, local_name: str,
-        binding,
-    ) -> None:
-        """Register one star-imported name in the consumer's parsed
-        import dict and parser name_index.
+    def _import_star_name(self, compiled: 'CompiledModule', star: ImportRecord,
+                          name: str) -> None:
+        """Hand `name`, which `star` brings, to the import table sema's
+        `bind_imports` reads: under the star's source, whose C++ header
+        provides it -- one of TPy's own, which has no cell in a relay, under
+        its own module."""
+        source, original = star.from_module, name
+        assert source is not None
+        src = self.modules.get(source)
+        cell = src.module_attributes.get(name) if src is not None else None
+        target = star.star_names[name]
+        if cell is None and target.name is not None and target.module in _IMPLICIT_MODULES:
+            source, original = target.module, target.name
+        compiled.ast.imports.setdefault(source, set()).add((original, name))
 
-        The (name, name) entry always lands in `ast.imports[src_module]`
-        so sema's `bind_imports` processes the name through its
-        existing star branch (`_register_user_module_import` followed
-        by `_bind_star_reexport` on miss). The parser-side
-        `_name_index` is rerouted to the ultimate definer when known
-        (pass 1 binding) or the public stdlib module (pass 2 builtin
-        names) so cross-module canonicalization lands at e.g.
-        `tpy.int32` rather than the private `tpy._core._types.int32`.
-        """
-        ast = compiled.ast
-        if ast is None:
-            return
-        bucket = ast.imports.setdefault(src_module, set())
-        if isinstance(bucket, set):
-            bucket.add((original_name, local_name))
-        if ast.resolver is None:
-            return
-        decl = reexported_alias(binding)
+    def _bind_star_alias_of(self, compiled: 'CompiledModule', star: ImportRecord,
+                            name: str) -> None:
+        """Bind `name`, a generic recursive alias `star` brings, before any
+        annotation resolves: a use through a relay is refused
+        (`star_refused_alias`), and a star of the declarer, before or after
+        the relay's, replaces that."""
+        src = self.modules.get(star.from_module)
+        cell = src.module_attributes.get(name) if src is not None else None
+        binding = cell.binding if cell is not None else None
+        decl = reexported_alias(binding) or (
+            binding_alias_decl(binding) if binding is not None
+            and binding.defining_module is None else None)
         if decl is not None and decl.is_recursive and decl.type_params:
-            # Bound through the relay, never its declarer: every use is
-            # refused (`star_refused_alias`).
-            if self.bind_star_alias(compiled.module_attributes, local_name, decl,
-                                    src_module, original_name):
-                # Indexed to the declaration: the refusal is the binding's
-                # (`star_refused_alias`), so a declarer's star taking the name
-                # later needs no other index.
-                declarer = self.compiled_module(decl.decl_module)
-                ast.resolver.index_imported_name(
-                    local_name, declarer.name if declarer is not None else src_module,
-                    decl.decl_name)
-            return
-        own = binding_alias_decl(binding)
-        if (own is not None and binding.defining_module is None
-                and own.is_recursive and own.type_params):
-            # The declarer's star of a generic recursive alias binds it here,
-            # so a relay's star of the same declaration, before or after it,
-            # meets it (`bind_star_alias`) before any annotation resolves.
-            self.bind_star_alias(compiled.module_attributes, local_name, own,
-                                 src_module, original_name)
-        if binding is not None and binding.defining_module is not None:
-            index_module, index_orig = (
-                binding.defining_module, binding.canonical_name)
-        elif binding is None and (stdlib := route_stdlib_name(original_name)):
-            index_module, index_orig = stdlib
-        else:
-            index_module, index_orig = src_module, original_name
-        ast.resolver.index_imported_name(local_name, index_module, index_orig)
+            self.bind_star_alias(compiled.module_attributes, name, decl,
+                                 star.from_module, name)
 
     def _check_module_all_completeness(self, compiled: 'CompiledModule') -> None:
         """Warn for names listed in `__all__` that the module does not
@@ -4406,18 +4513,9 @@ class Compiler:
         # typos, not police stdlib bootstrap.
         if compiled.name in _IMPLICIT_MODULES:
             return
-        surface: set[str] = set(compiled.module_attributes)
-        surface.update(ast.module_aliases.values())
-        # `import X` (bare module imports) brings `X` into the module's
-        # namespace as a submodule binding; not in `module_attributes`
-        # or `module_aliases`. Without this union, a module that re-
-        # exports a bare-imported submodule via `__all__ = ["X"]`
-        # would get a false phantom warning.
-        surface.update(ast.bare_module_imports)
-        for names in ast.imports.values():
-            if isinstance(names, set):
-                for _, local in names:
-                    surface.add(local)
+        surface = set(compiled.module_attributes)
+        if ast.resolver is not None:
+            surface |= ast.resolver.chain.attribute_names()
         phantoms = sorted(ast.module_all - surface)
         # Emit on the source module's analyzer so the diagnostic carries
         # the source filename in formatted output, matching where the

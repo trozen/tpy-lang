@@ -19,6 +19,9 @@ void main() {
     std::cout << ::tpy::TuplePrinter(h2.pair) << "\n" << ::tpy::check_signals;
 }
 
+// # Test tuple[Optional[nonvalue], ...] as a record field
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

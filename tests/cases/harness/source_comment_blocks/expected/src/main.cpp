@@ -109,6 +109,7 @@ void main() {
 // # an implementation its whole Python definition above the C++, a resumable frame
 // # with `# -> S_RESUME_n` tags on its suspending lines (the C++ is the assertion).
 // import asyncio
+// from typing import Final, Iterator
 //
 // # module-level multi-line statement: the module body is the block above __tpy_init
 // TABLE = {

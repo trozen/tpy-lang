@@ -104,6 +104,11 @@ void main() {
     std::cout << "if_cond" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::if_cond_temp(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
 }
 
+// # Generator conditions carrying an anonymous argument temp: the temp
+// # re-evaluates per pull. In the resumable frame it lands inside the `case`
+// # block, so it is rebuilt on every re-entry.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

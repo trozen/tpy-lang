@@ -29,6 +29,8 @@ namespace tpystd::_bindings::zlib {
 // CPython's names).
 // """
 //
+// from typing import Final
+//
 // from tpy.extern import native
 void __tpy_init() {
 }

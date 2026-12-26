@@ -102,6 +102,8 @@ void main() {
     std::cout << "alias constraint:" << " " << w.n << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable, Protocol
+//
 // from part_item import Item as Foreign
 void __tpy_init() {
 }

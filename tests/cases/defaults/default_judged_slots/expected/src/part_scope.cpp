@@ -67,6 +67,10 @@ void main() {
     std::cout << "opt-field" << " " << ::tpy::print_optional_val(o.v) << " " << ::tpy::print_optional_val(o.w) << "\n" << ::tpy::check_signals;
 }
 
+// # The names a default reads are the scope's it is written in, and a
+// # narrowing default lands in the member its explicit argument does.
+// from typing import Any, Final
+//
 // from tuple_mod import PAIR
 void __tpy_init() {
     static bool initialized = false;

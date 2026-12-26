@@ -33,6 +33,11 @@ void main() {
     std::cout << FrozenCounter::instances << "\n" << ::tpy::check_signals;
 }
 
+// # `obj.X = v` on a mutable ClassVar writes to class-scoped storage, never
+// # to the instance. So a readonly receiver and a frozen dataclass instance
+// # both let the write through -- the instance isn't being mutated.
+// from typing import ClassVar
+//
 // from dataclasses import dataclass
 //
 // main()

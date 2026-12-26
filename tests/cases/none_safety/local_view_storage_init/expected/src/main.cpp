@@ -46,6 +46,12 @@ void main() {
     std::cout << ::tpyapp::main::passthrough_str("hi") << " " << ::tpyapp::main::passthrough_bytes(::tpy::bytes_literal("xyz", 3)) << "\n" << ::tpy::check_signals;
 }
 
+// # A str/bytes local from a borrow-form view expression (incl. an Optional-param
+// # ternary) compiles and runs. Both `str | None` and `bytes | None` are borrow
+// # form (optional<string_view> / optional<span>); a str local stays a zero-copy
+// # view, a bytes local converts the span to owned storage (no implicit span->vector).
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

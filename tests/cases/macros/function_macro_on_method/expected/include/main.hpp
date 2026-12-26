@@ -33,6 +33,10 @@ struct Counter {
     // @probe
     // def seed() -> int32:  # tpyc: warning(/macro on seed: no self \(is_method=True\)/)
     static int32_t seed();
+
+    // @property  # the imported macro, so `answer` stays a method
+    // def answer(self) -> int32:
+    int32_t answer();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -63,6 +67,13 @@ inline int32_t Counter::bump() {
 //     return 3
 inline int32_t Counter::seed() {
     return 3;
+}
+
+// @property  # the imported macro, so `answer` stays a method
+// def answer(self) -> int32:
+//     return self.n
+inline int32_t Counter::answer() {
+    return 42;
 }
 void __tpy_init();
 } // namespace tpyapp::main

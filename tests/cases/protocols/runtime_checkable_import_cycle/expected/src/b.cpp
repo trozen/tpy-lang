@@ -5,6 +5,7 @@
 namespace tpyapp::b {
 
 
+// from typing import Protocol
 // from a import Root
 void __tpy_init() {
 }

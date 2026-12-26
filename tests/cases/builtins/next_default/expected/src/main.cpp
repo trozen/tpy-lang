@@ -90,6 +90,10 @@ void main() {
     }
 }
 
+// # next(it, default): the default instead of StopIteration once the iterator
+// # is exhausted; the one-argument form still raises.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

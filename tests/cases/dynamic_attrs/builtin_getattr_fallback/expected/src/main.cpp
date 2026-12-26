@@ -14,6 +14,9 @@ void main() {
     std::cout << a << "\n" << ::tpy::check_signals;
 }
 
+// # D16 Phase 1: getattr(obj, "literal_name") routes through __getattr__ for undeclared names.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

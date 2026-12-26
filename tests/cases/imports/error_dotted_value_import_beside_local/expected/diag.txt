@@ -1,1 +1,1 @@
-main.py:15: error: Unknown type: bridge.Renamed
+main.py:15: error: 'bridge.Renamed' is a module function here, not a type

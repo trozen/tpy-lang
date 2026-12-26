@@ -100,6 +100,10 @@ void main() {
     }
 }
 
+// # A generator taking an Fn (callable) param: the resumable frame deduces the
+// # callable type as an F_<pname> template arg (like a static-protocol param).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

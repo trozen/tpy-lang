@@ -136,6 +136,11 @@ void main() {
     })) << " " << ::tpy::print_float(::tpy::__getitem__(rays, 1).d) << "\n" << ::tpy::check_signals;
 }
 
+// # A method filling a @dynamic protocol slot may write the parameters the slot
+// # declares writable, whatever its own body does: a call of it dispatches
+// # through the slot, so callers keep those arguments mutable.
+// from typing import Iterator, Protocol
+//
 // from tplib import Box
 //
 // main()

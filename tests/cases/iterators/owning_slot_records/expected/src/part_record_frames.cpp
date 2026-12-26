@@ -291,6 +291,7 @@ void main() {
 
 
 // import asyncio
+// from typing import Iterator, Self
 //
 // from part_records import R, Bag, IterBag, Only
 void __tpy_init() {

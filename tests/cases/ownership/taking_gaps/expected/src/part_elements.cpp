@@ -73,6 +73,8 @@ void main() {
     std::cout << "own elements" << " " << ::tpyapp::part_elements::own_elements() << "\n" << ::tpy::check_signals;
 }
 
+// # The same for the elements of a container, an iterator or a tuple.
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -25,6 +25,11 @@ void main() {
     ::tpyapp::main::use(g);
 }
 
+// # Contravariant params, covariant return: a callback accepting MORE
+// # (int32 | None) satisfies a contract passing less (int32). The old
+// # covariant check rejected this sound direction.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

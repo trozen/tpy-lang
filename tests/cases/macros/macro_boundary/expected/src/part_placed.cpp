@@ -62,6 +62,7 @@ void main() {
 // # Defaults kept in `dep` or here, edited, placed as a parameter's default, or
 // # made by a factory calling functions of `dep`.
 // from dataclasses import dataclass
+// from typing import Final
 //
 // import dep
 //

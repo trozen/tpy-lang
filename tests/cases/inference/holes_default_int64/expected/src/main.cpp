@@ -17,6 +17,8 @@ void calc() {
     std::cout << "int64:" << " " << ::tpy::__getitem__(v, 0) << " " << f << " " << c << " " << K << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Final
+//
 // calc()
 void __tpy_init() {
     static bool initialized = false;

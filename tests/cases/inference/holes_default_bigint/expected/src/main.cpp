@@ -17,6 +17,8 @@ void calc() {
     std::cout << "bigint:" << " " << ::tpy::__getitem__(v, 0) << " " << f << " " << c << " " << K << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Final
+//
 // calc()
 void __tpy_init() {
     static bool initialized = false;

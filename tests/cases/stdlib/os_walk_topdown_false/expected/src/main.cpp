@@ -241,6 +241,7 @@ void main() {
 // # Output is host-independent: rows sorted (scandir sibling order is OS-arbitrary)
 // # and the post-order property asserted structurally via order_ok.
 // import os
+// from typing import Callable
 //
 // main()
 void __tpy_init() {

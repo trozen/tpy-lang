@@ -124,6 +124,7 @@ void main() {
 // # view->owned machinery (previously ill-formed C++ -- a bare view render
 // # into std::string). View-consuming positions stay copy-free.
 // from enum import Enum
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

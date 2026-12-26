@@ -197,6 +197,7 @@ void main() {
 // # container argument lends. Without the declaration the result's form is the
 // # signature's, as for the TPy twin: a bare `-> Node` binds `Node&`.
 // import asyncio
+// from typing import Iterator
 //
 // from tpy.extern import native
 //

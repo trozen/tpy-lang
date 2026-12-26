@@ -56,6 +56,9 @@ void main() {
     ::tpyapp::main::show_config(::tpy::as_mut_lvalue(Config(std::nullopt, std::nullopt, std::nullopt)));
 }
 
+// # **kwargs: .get() and "key" in kwargs for safe access on total=False TypedDict
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

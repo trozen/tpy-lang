@@ -27,6 +27,9 @@ void main() {
     ::tpyapp::main::incomplete("w");
 }
 
+// # Non-exhaustive match on Literal type -- missing values produce warning
+// from typing import Literal
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

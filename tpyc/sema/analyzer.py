@@ -11,6 +11,7 @@ from typing import Any, Callable, Iterator, Optional, Sequence
 
 from .settled import (drop_stranded, merge_settled, publish_settled_types,
                       record_comparisons, record_reads)
+from ..parse.imports import builtins_layer
 from .call_binding import ASSERT_CALL_BINDINGS, check_module_call_bindings
 from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals, holds_readonly, peel_slot, owned_leaf_parts, copied_value_type, type_component
 from ..typesys import (
@@ -39,7 +40,7 @@ from ..module_names import public_module_name
 from ..namespace import (BindingKind, Blocked, ConstantDecl, ConstantKind,
                          Namespace, NameBinding)
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
-from ..parse.nodes import ImportRecord, RecordLinkage, defs_in, value_capture_lambdas
+from ..parse.nodes import RecordLinkage, defs_in, value_capture_lambdas
 from .registration import (
     receiver_self_type, _vararg_span_type, skipped_base_ctor_error,
     skipped_base_init_warning, skipped_base_inits, publish_written_type,
@@ -173,7 +174,7 @@ from .builder_trace import BuilderTraceExpander
 from .call_expander import CallExpander
 from .function_macros import run_function_macros
 from ..symbol_binding import (
-    SymbolKind, install_binding, protocol_kind_for,
+    SymbolKind, install_binding, lookup_imported, protocol_kind_for,
     is_macro_kind, is_kind, walk_attribute_chain, resolve_definer,
     resolve_type_path,
 )
@@ -692,10 +693,6 @@ class SemanticAnalyzer:
         self.global_scope = self.ctx.global_scope
         self.diagnostics = self.ctx.diagnostics
 
-        # Populate builtins_ns with Python builtins (always available without import)
-        # These are like CPython's builtins module - int, str, list, len, print, etc.
-        self._register_python_builtins()
-
     # Public API compatibility properties
     @property
     def current_scope(self) -> Optional[Scope]:
@@ -737,46 +734,20 @@ class SemanticAnalyzer:
         """Record a warning diagnostic."""
         self.ctx.warning(message, node)
 
-    def _register_python_builtins(self) -> None:
-        """Register Python builtins in builtins_ns (always available without import).
-
-        This mirrors CPython's builtins module. Names like int, str, len, print
-        are available in every scope without explicit import.
-        """
-        # The builtin classes come from the builtins module's own table
-        # (`_bind_builtin_classes`); `super` is the one builtin it does not
-        # define.
-        self.ctx.builtins_ns.bind_imported_name("super", "builtins", "super")
-
-        # Python builtin functions -- available without import (like CPython).
-        # Registered in both builtins_ns (for sema lookup) and imported_names
-        # (for codegen to resolve to the lib/tpy/builtins.py module functions).
-        python_builtin_functions = ["len", "repr", "hash", "chr", "ord", "abs",
-                                    "min", "max", "pow", "round", "divmod",
-                                    "next", "print", "input", "range", "enumerate",
-                                    "zip", "isinstance", "iter",
-                                    "all", "any", "sum", "sorted",
-                                    "bin", "hex", "oct", "reversed",
-                                    "map", "filter",
-                                    "open", "getattr", "setattr", "delattr", "hasattr"]
-        for name in python_builtin_functions:
-            self.ctx.builtins_ns.bind_imported_name(name, "builtins", name)
-            self.ctx.imported_names[name] = ("builtins", name)
-
-    def _bind_builtin_classes(self) -> None:
-        """Bind every class and enum the builtins module defines in
-        builtins_ns, as CPython's builtins scope holds them all
-        (`KeyboardInterrupt`, `TimeoutError`). The builtins module itself and
-        the implicit modules compiled before it see none of them."""
+    def _bind_builtins(self) -> None:
+        """Fill builtins_ns from the lowest layer of the module's outer
+        names; `imported_names` routes a call to a function of
+        lib/tpy/builtins.py. A module compiled before `builtins` sees the
+        names, not their kinds."""
         mi = self.registry.get_module("builtins")
-        if mi is None or mi.module_attributes is None:
-            return
-        ns = self.ctx.builtins_ns
-        for name in mi.module_attributes:
-            if "." in name or name.startswith("_") or ns.has_local(name):
-                continue
-            if resolve_type_path(self.registry, "builtins", name) is not None:
-                ns.bind_imported_name(name, "builtins", name)
+        table = mi.module_attributes if mi is not None else None
+        for name in builtins_layer():
+            is_function = table is None or lookup_imported(
+                table, name, SymbolKind.FUNCTION) is not None
+            if is_function or resolve_type_path(self.registry, "builtins", name) is not None:
+                self.ctx.builtins_ns.bind_imported_name(name, "builtins", name)
+            if is_function:
+                self.ctx.imported_names[name] = ("builtins", name)
 
     # The phases (`context.PHASE_*`) are completed in this exact order;
     # out of order raises AssertionError. Completing a sealing one is that
@@ -865,7 +836,7 @@ class SemanticAnalyzer:
         # Set module context
         self.ctx.module_name = module_name
         self.ctx.cpp_module_name = cpp_module_name or module_name
-        self._bind_builtin_classes()
+        self._bind_builtins()
         self.ctx.module_cpp_namespace = getattr(module.directives, 'cpp_namespace', None) if hasattr(module, 'directives') else None
         # Stash the module's plugin payload so a @call_macro (which runs during
         # Pass 7 with no module handed to it) can read it via ctx.module_data.
@@ -895,70 +866,43 @@ class SemanticAnalyzer:
         # Process imports
         self.ctx.imports = module.imports
         self.ctx.user_module_import_lines = module.user_module_imports
-        self.ctx.bare_module_imports = module.bare_module_imports
-        if module.tpy_star_import:
-            self.registrar.register_tpy_star_import()
-            self._register_all_tpy_type_aliases()
-        # The pairs a named from-import statement binds: beside a star
-        # import of the same module they are still named imports.
-        named_pairs = {(st.node.from_module, pair) for st in module.run_statements
-                       if isinstance(st.node, ImportRecord) and not st.node.star
-                       for pair in st.node.names}
+        chain = module.resolver.chain
+        module_names = chain.modules()
         for import_module_name, names in self.ctx.imports.items():
-            if isinstance(names, set):
-                if module.tpy_star_import and import_module_name == "tpy":
-                    continue  # already fully registered above
-                # "from X import Y" or "from X import Y as Z"
-                # Stored as (original_name, local_name) tuples to support aliases
-                star_module = import_module_name in module.star_imports
-                for original_name, local_name in names:
-                    is_star = star_module and (
-                        import_module_name, (original_name, local_name)) not in named_pairs
-                    is_user_module = import_module_name in module.user_module_imports
-                    # Generic IMPORTED_NAME goes in first so the
-                    # kind-specific binding installed by
-                    # `_register_user_module_import` (bind_variable /
-                    # bind_enum / ...) lands on top for callers that
-                    # consult the namespace by kind.
-                    self.ctx.imported_names[local_name] = (import_module_name, original_name)
-                    self.ctx.global_ns.bind_imported_name(local_name, import_module_name, original_name)
+            # "from X import Y" or "from X import Y as Z"
+            # Stored as (original_name, local_name) tuples to support aliases
+            for original_name, local_name in names:
+                if local_name in module_names:
+                    continue
+                named = chain.imports.get(local_name)
+                is_star = named is None or named.gives_way
+                is_user_module = import_module_name in module.user_module_imports
+                # Generic IMPORTED_NAME goes in first so the
+                # kind-specific binding installed by
+                # `_register_user_module_import` (bind_variable /
+                # bind_enum / ...) lands on top for callers that
+                # consult the namespace by kind.
+                self.ctx.imported_names[local_name] = (import_module_name, original_name)
+                self.ctx.global_ns.bind_imported_name(local_name, import_module_name, original_name)
 
-                    if is_star and is_user_module:
-                        if not self._register_user_module_import(
-                                import_module_name, original_name, local_name,
-                                from_star_import=True):
-                            # Re-resolve a name absent from this source's
-                            # exports against any module that does export
-                            # it (typical case: `int32` star-imported via
-                            # `from utils import *` where utils itself
-                            # re-imports it from tpy). `_bind_star_reexport`
-                            # rewrites `imported_names` and the namespace
-                            # binding to point at the actual definer.
-                            self._bind_star_reexport(
-                                import_module_name, original_name, local_name)
-                        continue
+                if is_star and is_user_module:
+                    if not self._register_user_module_import(
+                            import_module_name, original_name, local_name,
+                            from_star_import=True):
+                        # An alias the source only re-exports.
+                        self._bind_imported_alias(
+                            import_module_name, original_name, local_name,
+                            through_star=True, relay_ok=True)
+                    continue
 
-                    if is_user_module:
-                        self._register_user_module_import(import_module_name, original_name, local_name)
-                    # Register tpy type aliases from .py stubs (no-op for non-alias names)
-                    elif import_module_name == "tpy":
-                        self._bind_imported_alias(import_module_name, original_name, local_name)
-                        # Re-exported module-level variables from tpy/__init__.py
-                        # need explicit promotion to VARIABLE bindings (the implicit
-                        # path otherwise leaves them as IMPORTED_NAME, which use
-                        # sites reject). Records/functions/factories already resolve
-                        # through other machinery -- leave them alone here.
-                        self._register_implicit_module_variable(
-                            import_module_name, original_name, local_name)
-            elif names is None:
-                # "import X" for special modules (tpy, typing, etc.)
-                alias = module.module_aliases.get(import_module_name)
-                self.ctx.global_ns.bind_module(import_module_name, alias)
+                if is_user_module:
+                    self._register_user_module_import(import_module_name, original_name, local_name)
+                # Register tpy type aliases from .py stubs (no-op for non-alias names)
+                elif import_module_name == "tpy":
+                    self._bind_imported_alias(import_module_name, original_name, local_name)
 
-        # Bind modules for bare `import X` statements (user modules)
-        for mod_name in module.bare_module_imports:
-            alias = module.module_aliases.get(mod_name)
-            self.ctx.global_ns.bind_module(mod_name, alias)
+        for local_name, mod_name in module_names.items():
+            self.ctx.global_ns.bind_module(mod_name, local_name)
 
         # Declaration TypeRefNodes were resolved before `analyze()` was
         # called (`Compiler._resolve_module_refs`); body references resolve
@@ -1278,7 +1222,6 @@ class SemanticAnalyzer:
         # bound by its statement when that runs.
         stmts = module.top_level_stmts or []
         block_defs = frozenset(f.name for f in defs_in(stmts))
-        self.ctx.module_bound_names = frozenset(local_names_of(stmts)) - block_defs
         # Second pass: register all functions (with @overload grouping)
         self._register_functions_with_overloads(module.functions, block_defs)
 
@@ -3238,7 +3181,7 @@ class SemanticAnalyzer:
         # C++ name in the namespace an unqualified call resolves in.
         function_names = (frozenset(f.name for f in functions)
                           | frozenset(self.ctx.module_attributes or ())
-                          | self.ctx.module_bound_names | block_defs)
+                          | self.ctx.parser_resolver.chain.own_names() | block_defs)
         for func in functions:
             declaration_counts[func.name] = declaration_counts.get(func.name, 0) + 1
 
@@ -4504,44 +4447,6 @@ class SemanticAnalyzer:
             return not self.ctx.keeps(read)
         return self.compat.read_gives(read)
 
-    def _register_implicit_module_variable(self, module_name: str,
-                                            original_name: str,
-                                            local_name: str) -> bool:
-        """Promote an IMPORTED_NAME to VARIABLE when the implicit module
-        re-exports a module-level constant.
-
-        The parser's special handling for ``tpy`` / ``typing`` / ``builtins``
-        skips ``user_module_imports``, so the regular
-        ``_register_user_module_import`` path doesn't run on imports from these
-        modules. Records / functions / type aliases already have dedicated
-        resolution paths in the implicit-module branch; module-level variables
-        do not. This helper covers the variable-only case so re-exported
-        constants (e.g. ``__version__`` from a native module
-        ``tpy/__init__.py``) become first-class VARIABLE bindings instead of
-        being rejected at use site as "not a variable".
-        """
-        module_info = self.ctx.registry.get_module(module_name)
-        if module_info is None or module_info.is_builtin:
-            return False
-        if not module_info.variables or original_name not in module_info.variables:
-            return False
-        var_info = module_info.variables[original_name]
-        self.ctx.global_scope.define(local_name, var_info.type)
-        self.ctx.global_ns.bind_variable(
-            local_name, var_info.type,
-            import_source=(module_name, original_name))
-        # Install into the attribute table so use-site checks that read
-        # `module_attributes` (e.g. the imported-global seeding of THIR's
-        # global scope, `pointer_globals`) find non-value imports and emit the right deref / pointer
-        # qualification. Without this, a non-value-typed implicit-stdlib
-        # variable would lose its `(*x)` indirection at use sites.
-        install_binding(
-            self.ctx.module_attributes, local_name,
-            SymbolKind.VARIABLE, var_info.type,
-            defining_module=module_name, canonical_name=original_name,
-        )
-        return True
-
     def _source_cell(self, module: str, name: str) -> 'Any':
         """`module`'s attribute cell for `name`, or None."""
         compiler = get_current_compiler()
@@ -4590,33 +4495,9 @@ class SemanticAnalyzer:
             defining_module=definer, canonical_name=canonical)
         return True
 
-    def _register_all_tpy_type_aliases(self) -> None:
-        """Bind every alias `tpy` declares (`from tpy import *`)."""
-        compiler = get_current_compiler()
-        tpy = compiler.compiled_module("tpy") if compiler is not None else None
-        for name in (tpy.exports.type_aliases if tpy is not None else ()):
-            self._bind_imported_alias("tpy", name, name, through_star=True)
-
     def _source_alias_body(self, module: str, name: str) -> 'TpyType':
         """The body of the alias `module`'s cell `name` records."""
         return cell_alias_decl(self._source_cell(module, name)).body
-
-    def _bind_star_reexport(self, module: str, original_name: str, local_name: str) -> None:
-        """Bind a star-imported name `module` only re-exports to what
-        `module`'s cell records: the declaration of an alias, or the
-        definer's export of anything else (`from utils import *` where
-        utils re-imports it)."""
-        if self._bind_imported_alias(module, original_name, local_name,
-                                     through_star=True, relay_ok=True):
-            return
-        cell = self._source_cell(module, original_name)
-        definer = cell.binding.defining_module if cell is not None else None
-        if definer is None or self.ctx.registry.modules.get(definer) is None:
-            return
-        canonical = cell.binding.canonical_name or original_name
-        self.ctx.imported_names[local_name] = (definer, canonical)
-        self.ctx.global_ns.bind_imported_name(local_name, definer, canonical)
-        self._register_user_module_import(definer, canonical, local_name)
 
     def _register_nested_with_alias(self, items, register_fn,
                                     original_name: str, local_name: str) -> None:
@@ -4635,6 +4516,24 @@ class SemanticAnalyzer:
             register_fn(info, canonical)
             if aliased:
                 register_fn(info, local_name + canonical[len(original_name):])
+
+    def _bind_imported_variable(self, typ: TpyType, local_name: str,
+                                module_name: str, original_name: str) -> None:
+        self.ctx.global_scope.define(local_name, typ)
+        self.ctx.global_ns.bind_variable(
+            local_name, typ, import_source=(module_name, original_name))
+        # Install with the chain-flattened ultimate defining module
+        # so the consumer's `.hpp` renders the definer's qname
+        # directly (matters when the immediate source is a
+        # native_module facade with no .hpp).
+        ult_mod, ult_name = resolve_definer(
+            self.ctx.registry, module_name, original_name,
+            SymbolKind.VARIABLE)
+        install_binding(
+            self.ctx.module_attributes, local_name,
+            SymbolKind.VARIABLE, typ,
+            defining_module=ult_mod, canonical_name=ult_name,
+        )
 
     def _register_from_attribute_binding(
         self, src_binding, local_name: str, module_name: str,
@@ -4696,12 +4595,22 @@ class SemanticAnalyzer:
                 defining_module=ult_mod, canonical_name=ult_name,
             )
             return True
+        if kind == SymbolKind.VARIABLE:
+            # A peer's own variable has no type before its bodies are analyzed.
+            definer = self.ctx.registry.get_module(ult_mod)
+            var_info = (definer.variables.get(ult_name or original_name)
+                        if definer is not None else None)
+            if var_info is None:
+                return False
+            self._bind_imported_variable(
+                var_info.type, local_name, module_name, original_name)
+            return True
         if kind in (SymbolKind.OPAQUE, SymbolKind.PARSER_KEYWORD):
             # Parser keywords / builtin types have no analyzer registry
             # registration (the parser resolves them via TypeDef /
             # decorator schemas) and no `global_ns` counterpart (use
             # sites for these names go through the parser's
-            # `_name_index` route, not the namespace lookup). We only
+            # outer names, not the namespace lookup). We only
             # propagate the per-module attribute binding so consumers'
             # `from M import X` (explicit or star) and the cycle
             # re-export pre-pop both find the chain entry. The lack of
@@ -4873,23 +4782,9 @@ class SemanticAnalyzer:
 
         # Check for variable
         if module_info.variables and original_name in module_info.variables:
-            var_info = module_info.variables[original_name]
-            self.ctx.global_scope.define(local_name, var_info.type)
-            self.ctx.global_ns.bind_variable(
-                local_name, var_info.type,
-                import_source=(module_name, original_name))
-            # Install with the chain-flattened ultimate defining module
-            # so the consumer's `.hpp` renders the definer's qname
-            # directly (matters when the immediate source is a
-            # native_module facade with no .hpp).
-            ult_mod, ult_name = resolve_definer(
-                self.ctx.registry, module_name, original_name,
-                SymbolKind.VARIABLE)
-            install_binding(
-                self.ctx.module_attributes, local_name,
-                SymbolKind.VARIABLE, var_info.type,
-                defining_module=ult_mod, canonical_name=ult_name,
-            )
+            self._bind_imported_variable(
+                module_info.variables[original_name].type,
+                local_name, module_name, original_name)
             return True
 
         # @builtin_type/@builtin_decorator stubs and parser keywords are handled
@@ -5131,8 +5026,6 @@ class SemanticAnalyzer:
         for imported, names in module.imports.items():
             if imported in builder_macro_modules:
                 _merge(imported)
-                continue
-            if not isinstance(names, set):
                 continue
             for original_name, _local in names:
                 ult = self._resolve_builder_macro_chain(imported, original_name)

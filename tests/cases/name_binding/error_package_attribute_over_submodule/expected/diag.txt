@@ -1,0 +1,1 @@
+main.py:4: error: CPython binds 'sub' here to the 'sub' that 'pkg.sub' binds on line 1; TPy reads 'sub' as module 'pkg.sub', and telling a package's attribute from its submodule here is not supported yet

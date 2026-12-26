@@ -745,6 +745,8 @@ int64_t socket::_recv_waiting(uint8_t* buf, uint64_t size) const {
 //     the same portability concern that drove the helper approach.
 // """
 //
+// from typing import Final
+//
 // from tpy.extern import native_global
 // from tpy.mem import UninitArrayStorage, UninitHeapStorage
 // from tpy.unsafe import (

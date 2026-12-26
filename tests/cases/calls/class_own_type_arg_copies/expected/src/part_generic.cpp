@@ -204,6 +204,8 @@ void main() {
     ::tpyapp::part_generic::early_call();
 }
 
+// from typing import Protocol
+//
 // from fixtures import Box, P
 void __tpy_init() {
 }

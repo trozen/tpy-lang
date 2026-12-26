@@ -536,6 +536,8 @@ void main() {
 // # carries no borrow, a store's target -- keeps nothing past the statement:
 // # none of these is refused.
 // import asyncio
+//
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

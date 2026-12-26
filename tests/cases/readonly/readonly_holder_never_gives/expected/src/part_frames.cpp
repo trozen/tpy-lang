@@ -80,6 +80,7 @@ void main() {
 // # A readonly holder in a generator and in an async frame: its owning sinks
 // # copy across a suspension, as in a plain function.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import A, show, take
 void __tpy_init() {

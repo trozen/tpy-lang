@@ -39,6 +39,11 @@ void main() {
     std::cout << ::tpy::print_bool((::tpyapp::main::opt_or_default(::tpy::bytes_literal_owned("xy", 2)) == ::tpy::bytes_literal("xy", 2))) << " " << ::tpy::print_bool((::tpyapp::main::opt_or_default(std::nullopt) == ::tpy::bytes_literal("none", 4))) << "\n" << ::tpy::check_signals;
 }
 
+// # Returning a borrow-form bytes param (span) converts to the owned bytes
+// # storage slot, parallel to the str view->string return -- including the
+// # Optional[bytes]-param ternary the str path also covers.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

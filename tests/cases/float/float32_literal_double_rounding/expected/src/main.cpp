@@ -108,6 +108,10 @@ void main() {
     ::tpyapp::part_slots::main();
 }
 
+// # A float literal at a float32 slot converts as Python's float32(float(L)); each
+// # annotated slot prints float(float32(x)), since CPython ignores the annotation.
+// from typing import Final
+//
 // import part_containers
 // import part_positions
 // import part_slots

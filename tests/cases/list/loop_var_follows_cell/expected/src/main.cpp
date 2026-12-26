@@ -579,6 +579,7 @@ void main() {
 // # A `for` statement does not decide a container literal's element width: the
 // # loop variable follows the element cell, so a later wider store widens it too.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // main()
 void __tpy_init() {

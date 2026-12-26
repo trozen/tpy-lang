@@ -14,6 +14,12 @@ void main() {
     std::cout << r.get().get().greet() << "\n" << ::tpy::check_signals;
 }
 
+// # LHS hint flows inward through an instance generic method's type param,
+// # then through the nested Box(...) constructor. Exercises the seed in
+// # `_analyze_generic_method_call` (not the static-method path that
+// # `nested_generic_call_hint` covers).
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

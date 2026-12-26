@@ -614,6 +614,7 @@ void main() {
 // # A class with both `__iter__` and `__next__`: every loop calls `__iter__` and
 // # steps what it returns; its own `__next__` is never what a loop over it runs.
 // import asyncio
+// from typing import Iterator
 //
 // import part_dispatch
 // import part_owned

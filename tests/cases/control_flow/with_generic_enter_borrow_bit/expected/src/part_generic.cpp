@@ -226,6 +226,10 @@ void main() {
     }
 }
 
+// # A generic context manager whose `__enter__` lends a module global: its
+// # instantiations read the same self-borrow verdict as the non-generic twin.
+// from typing import Iterator
+//
 // SHARED = Res(7)
 void __tpy_init() {
     static bool initialized = false;

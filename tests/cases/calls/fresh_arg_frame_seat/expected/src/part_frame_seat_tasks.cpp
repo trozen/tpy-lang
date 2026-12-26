@@ -360,6 +360,7 @@ void main() {
 // # Where a frame seat lives: a generator handle over a generator handle, a
 // # statement that never suspends, tasks over fresh arguments and receivers.
 // import asyncio
+// from typing import Iterable, Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

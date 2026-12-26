@@ -18,6 +18,7 @@ void main() {
 // # A module global named like a class's `N: int` stays shadowed by the type
 // # parameter in every body, as in CPython's annotation scope.
 // import asyncio
+// from typing import Iterator
 //
 // N = 999
 void __tpy_init() {

@@ -277,6 +277,7 @@ void main() {
 // # copy_iter in a generator, a coroutine, a closure and a method; a tuple
 // # unpack head across a suspension holds owned str / bytes elements.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Cell, take
 void __tpy_init() {

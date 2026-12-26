@@ -30,6 +30,8 @@ void via_c(const std::function<P&(P&)>& f, P& x) {
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
 }
 
+// # Types and callable-taking helpers every part of the case shares.
+// from typing import Callable
 void __tpy_init() {
 }
 

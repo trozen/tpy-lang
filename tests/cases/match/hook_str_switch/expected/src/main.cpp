@@ -321,6 +321,7 @@ void main() {
 // # the resumable dispatch hook, so the arm bodies are frame blocks the skeleton
 // # walks -- guarded prefix arms and a trailing capture included.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

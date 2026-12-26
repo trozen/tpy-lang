@@ -22,6 +22,10 @@ void main() {
     ::tpyapp::main::head_section();
 }
 
+// # The call names the variant sema ranked first although a weaker one is
+// # declared first (winner-first twin: calls/dispatch_variant_names).
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

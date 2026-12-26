@@ -114,6 +114,11 @@ void main() {
     }
 }
 
+// # An rvalue written into a pointer-form frame local gets a frame-field
+// # materialization slot (was: a case-block slot dying at the next
+// # suspension while the pointer field kept aiming at it -- silent UAF).
+// from typing import Iterator, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

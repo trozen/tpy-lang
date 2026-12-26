@@ -267,6 +267,7 @@ void main() {
     std::cout << "field_src" << " " << r << " " << stored << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Optional, Iterator
 // import asyncio
 //
 // main()

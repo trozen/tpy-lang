@@ -210,6 +210,10 @@ void Acc::run(int32_t k) {
     }
     std::cout << "method" << " " << this->total << "\n" << ::tpy::check_signals;
 }
+// # A for-loop over an existing local rebinds it: post-loop reads see the
+// # last element (CPython), not a stale pre-loop value.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

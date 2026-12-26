@@ -120,6 +120,8 @@ void main() {
     ::tpyapp::part_members::lambdas();
 }
 
+// from typing import Callable, Iterator
+//
 // from fixtures import P
 void __tpy_init() {
 }

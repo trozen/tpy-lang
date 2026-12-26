@@ -79,6 +79,10 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Holder_keys_of::__next__() {
 }
 
 
+// # A generator binding an `Optional[dict]` field to a local, mutating it
+// # through that local, and re-seating the local to None across a suspension.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

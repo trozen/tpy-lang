@@ -27,6 +27,8 @@ void main() {
     std::cout << ::tpyapp::main::get_global_readonly().name() << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // global_pet: Pet = Cat()
 //
 // main()

@@ -28,6 +28,7 @@ void main() {
 // # synthesized __init__ does not include them. A `Final` not wrapped in
 // # `ClassVar` is an instance field under CPython, so @dataclass warns at it.
 // from dataclasses import dataclass
+// from typing import ClassVar as kind
 //
 // main()
 void __tpy_init() {

@@ -133,6 +133,10 @@ void main() {
     ::tpyapp::part_guards::main();
 }
 
+// # A callable's `Rec | None` result borrows its arguments (`Rec*`) as its def
+// # twin's does, at `Fn` and `Callable` alike, written through so a copy shows.
+// from typing import Callable
+//
 // from fixtures import Rec, pick, drop
 // import part_frames
 // import part_generic

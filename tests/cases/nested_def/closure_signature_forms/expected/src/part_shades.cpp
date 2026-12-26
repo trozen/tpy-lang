@@ -84,6 +84,9 @@ int32_t __coro_Paint_wait::take(Shade& q) {
     return q.n;
 }
 
+// # Records with a member named like a module class. `Paint`'s closures name
+// # the class itself; `Outer.Inner`'s name another one.
+// from typing import Callable, Iterator
 void __tpy_init() {
 }
 

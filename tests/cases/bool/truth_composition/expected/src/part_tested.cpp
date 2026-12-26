@@ -224,6 +224,13 @@ void main() {
     ::tpyapp::part_tested::ptr_field();
 }
 
+// # The value an `or` / `and` yields tested again (`bool(x or y)`): the test
+// # jumps on each operand, as `if` does, at every position. CPython tests the
+// # chosen operand again there (a documented difference), so the bool-form
+// # lines print results only; each `if`-form twin prints its calls, which
+// # CPython makes once too.
+// from typing import Callable
+//
 // calls: list[str] = []
 //
 // # The `n` of every Seen tested: a value changed through its holder, read

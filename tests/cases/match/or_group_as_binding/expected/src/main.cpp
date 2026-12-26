@@ -157,6 +157,14 @@ void main() {
     std::cout << "method:" << " " << s.resident.lives << "\n" << ::tpy::check_signals;
 }
 
+// # An or-group arm can carry the whole-subject `as` binding: every alternative
+// # matches the same subject, so there is one thing to bind and the binding line
+// # is the same in each. The record sections MUTATE through the capture and read
+// # the change back, so an accidental copy would show. Sections: record chain,
+// # record chain beside a guarded arm, the Optional chain over a scalar inner,
+// # the Optional-of-record inner dispatch, method.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

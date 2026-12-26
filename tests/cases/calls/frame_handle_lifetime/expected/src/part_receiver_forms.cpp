@@ -415,6 +415,7 @@ void main() {
 // # Deref wrapper, a narrowed union member, a readonly reference. A bound
 // # generator handle over a view of a fresh value warns where nothing holds it.
 // import asyncio
+// from typing import Iterator
 //
 // from tplib.box import Box
 //

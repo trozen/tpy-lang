@@ -16,6 +16,12 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::get_c<::tpy::BigInt, std::string, bool, Rec>(r)) << "\n" << ::tpy::check_signals;
 }
 
+// # Multi-param inference is N-generic, not special-cased to 2: a 3-param
+// # protocol bound (Triple[A, B, C]) solves all three positionally from the
+// # conformer, each a distinct type (int/str/bool). A pairwise-only or
+// # off-by-one bug that a 2-param test can't reach would surface here.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

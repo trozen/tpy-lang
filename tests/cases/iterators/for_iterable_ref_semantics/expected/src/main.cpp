@@ -64,6 +64,10 @@ void main() {
     std::cout << ::tpy::__getitem__(keys, 0) << " " << ::tpy::__getitem__(keys, 1) << "\n" << ::tpy::check_signals;
 }
 
+// # Iterable[T] and Iterator[T] preserve reference semantics for non-value types.
+// # Mutations through the loop variable should be visible in the original container.
+// from typing import Iterable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -100,6 +100,9 @@ void main() {
     ::tpyapp::part_overload::packs();
 }
 
+// # An overload candidate that loses records nothing the winner does not write
+// # over: each literal settles to the type the winner gives it.
+// from typing import Sized
 void __tpy_init() {
 }
 

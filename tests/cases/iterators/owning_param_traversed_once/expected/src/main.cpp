@@ -80,6 +80,7 @@ void main() {
 // # An `Iterable[Own[T]]` parameter is consumed by its first traversal: every shape
 // # here traverses it once per path and compiles (LANGUAGE_FEATURES "An owning iterable ...").
 // import asyncio
+// from typing import Iterable, Iterator, Protocol
 //
 // main()
 void __tpy_init() {

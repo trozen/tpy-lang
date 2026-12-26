@@ -22,14 +22,14 @@ part_macro::Range.__init__@10:4: covered (storage: no_proof_required), summary: 
 part_unshadowed::__tpy_init: uncovered (module initialization)
 part_unshadowed::main@9:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
 part_user_list::__tpy_init: uncovered (module initialization)
-part_user_list::list@11:0: covered (storage: no_proof_required), summary: known
-part_user_list::make@23:0: covered (storage: no_proof_required), summary: known
-part_user_list::count@28:0: covered (storage: no_proof_required), summary: known
-part_user_list::gen@33:0: uncovered (unsupported hoisted value)
-part_user_list::outer@41:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-part_user_list::fill@55:0: uncovered (async body)
-part_user_list::main@63:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
-part_user_list::Holder.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_user_list::list@13:0: covered (storage: no_proof_required), summary: known
+part_user_list::make@25:0: covered (storage: no_proof_required), summary: known
+part_user_list::count@30:0: covered (storage: no_proof_required), summary: known
+part_user_list::gen@35:0: uncovered (unsupported hoisted value)
+part_user_list::outer@43:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_user_list::fill@57:0: uncovered (async body)
+part_user_list::main@65:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+part_user_list::Holder.__init__@20:4: covered (storage: no_proof_required), summary: known
 shapes::__tpy_init: uncovered (module initialization)
 shapes::Range.__init__@8:4: covered (storage: no_proof_required), summary: known
 shapes::list.__init__@15:4: covered (storage: no_proof_required), summary: known

@@ -107,6 +107,10 @@ void main() {
     std::cout << "spelled_field" << " " << ::tpy::__getitem__(objs, 1).v << "\n" << ::tpy::check_signals;
 }
 
+// # A generic record at a `Ptr[...]` type argument: the field of type T holds
+// # the pointer, so a write through it reaches the original object.
+// from typing import Iterator
+//
 // from tplib.box import Box
 // from objs import Ext
 //

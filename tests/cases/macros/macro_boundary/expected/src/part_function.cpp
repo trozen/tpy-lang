@@ -299,6 +299,7 @@ void main() {
 // # local, keeps the body, and edits each body it kept before. Then nodes one
 // # macro leaves for the next.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from kmac import by_type, unchanged
 // from nmac import (add_size, assign_later, call_member, double_returned, empty,

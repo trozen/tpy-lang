@@ -14,6 +14,9 @@ void main() {
     h.trigger(20);
 }
 
+// # Test Callable as class field type
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

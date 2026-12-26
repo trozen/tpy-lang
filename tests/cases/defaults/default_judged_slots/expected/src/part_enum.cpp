@@ -59,6 +59,7 @@ void main() {
 // # An enum member at an `Any` slot is taken as the explicit argument and
 // # `self.x = E.B` take it.
 // from enum import IntEnum
+// from typing import Any
 void __tpy_init() {
 }
 
