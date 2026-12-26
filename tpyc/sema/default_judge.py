@@ -37,6 +37,7 @@ from ..typesys import (DefaultDecl, DefaultLanding, FunctionInfo,
                        unwrap_qualifiers, unwrap_readonly)
 from ..value_category import peel_coerce
 from .context import ProbeSlot
+from .settled import Kind, record_value
 from .landings import (Boundary, binding_boundary, default_boundary,
                        peek_member)
 from .literal_utils import (NO_VALUE, constant_value, is_char_literal_init,
@@ -150,6 +151,8 @@ class DefaultJudge:
         # `check_at`'s verdicts, per (declaration, slot, wording): None
         # where the slot takes the default, else its refusal.
         self._verdicts: dict[tuple[object, ...], SemanticError | None] = {}
+        # The defaults a landing folded to one literal (`materialized_default`).
+        self._folds: IdentitySet = IdentitySet()
 
     @provides(DefaultDecl.judged)
     def publish(self, decl: DefaultDecl, judged: JudgedDefault) -> None:
@@ -461,8 +464,11 @@ class DefaultJudge:
         type `slot`, as the same value passed as an explicit argument
         there, and keep the analyzed argument with the slot
         (`DefaultLandings`, keyed by the callee's body)."""
-        with self._slot_analysis():
-            node = self._materialized(default)
+        roots: list[TpyExpr] = []
+        with self._slot_analysis(roots):
+            pairs: IdentityMap = IdentityMap()
+            node = self._materialized(default, pairs)
+            roots.append(node)
             init = self._as_argument(node, slot, f"{noun} '{name}'")
             self._refuse_unheld_constant(
                 default, init, default_boundary(node), f"{noun} '{name}'",
@@ -472,7 +478,7 @@ class DefaultJudge:
                     DefaultLanding(SlotKind.PARAM, slot, init, node,
                                    self.ctx.module_name, default,
                                    callee=callee, index=index,
-                                   factory_class=built))
+                                   factory_class=built, pairs=pairs))
 
     def land_value(self, default: TpyExpr, *,
                    callee: 'FunctionInfo | None' = None, index: int = -1,
@@ -486,22 +492,39 @@ class DefaultJudge:
         judged = judged_of(default)
         assert judged is not None and judged.type is not None
         slot = unwrap_readonly(judged.type)
-        with self._slot_analysis():
-            node = self._materialized(default)
+        info = (self.ctx.registry.get_record(record.name)
+                if record is not None else None)
+        roots: list[TpyExpr] = []
+        with self._slot_analysis(roots):
+            pairs: IdentityMap = IdentityMap()
+            node = self._materialized(default, pairs)
+            roots.append(node)
             init = self._as_argument(node, slot, "default")
             built = self._factory_spelled(
                 default, node, field_name if record is not None
                 else callee.params[index].name if callee is not None
                 else "")
+            # The value converts per instantiation: its record is the
+            # declared slot as written, naming the type parameter; each call
+            # filling it converts its own copy.
+            if record is not None:
+                fld = next((f for f in info.fields if f.name == field_name),
+                           None) if info is not None else None
+                declared = fld.type if fld is not None else None
+            else:
+                declared = (callee.params[index].type
+                            if callee is not None else None)
+            if declared is not None and contains_type_param(declared):
+                record_value(self.ctx, default_boundary(node), node, declared,
+                             row="A-def-T", kind=Kind.CHECK, stands=True)
         landing = DefaultLanding(
             SlotKind.PARAM, slot, init, node, self.ctx.module_name, default,
             callee=callee, index=index,
             record=record.name if record is not None else None,
             init_owned=(record is not None
                         and self._init_owned(default, record)),
-            factory_class=built)
+            factory_class=built, pairs=pairs)
         if record is not None:
-            info = self.ctx.registry.get_record(record.name)
             assert info is not None, record.name
             self._store(SlotKind.FIELD, info, field_name, landing)
         else:
@@ -526,13 +549,16 @@ class DefaultJudge:
                 and is_char_literal_init(unwrap_qualifiers(slot),
                                          judged.type,
                                          TpyStrLiteral(judged.value))):
-            with self._slot_analysis():
-                node = self._materialized(default)
+            roots: list[TpyExpr] = []
+            with self._slot_analysis(roots):
+                pairs: IdentityMap = IdentityMap()
+                node = self._materialized(default, pairs)
+                roots.append(node)
                 self.analyzer.stmts.expr.analyze_at_slot(
                     node, slot, CoercionContext.ASSIGN)
             self._store(SlotKind.FIELD, info, name, DefaultLanding(
                 SlotKind.FIELD, slot, node, node, ctx.module_name, default,
-                record=record.name))
+                record=record.name, pairs=pairs))
             return
         loc = default.loc
         carrier = self.analyzer.registrar.synthetic_def(
@@ -550,7 +576,8 @@ class DefaultJudge:
             self.analyzer.bind_receiver(carrier, record, scope, ns)
             # Materialized in the carrier's scope: a module variable its
             # `self` shadows is a stamped read.
-            node = self._materialized(default)
+            pairs: IdentityMap = IdentityMap()
+            node = self._materialized(default, pairs)
             carrier.body.append(TpyAssign(
                 target=TpyFieldAccess(obj=TpyName("self", loc=loc),
                                       field=name, loc=loc),
@@ -567,7 +594,7 @@ class DefaultJudge:
             SlotKind.FIELD, slot, analyzed, node, ctx.module_name, default,
             record=record.name,
             init_owned=self._init_owned(default, record),
-            factory_class=built))
+            factory_class=built, pairs=pairs))
 
     @staticmethod
     def _init_owned(default: TpyExpr, record: TpyRecord) -> bool:
@@ -586,8 +613,11 @@ class DefaultJudge:
         a bodiless constructor's class) -- as the value of the glue's owned
         boundary local of type `local`, and keep the analyzed declaration
         with the glue slot."""
-        with self._slot_analysis():
-            node = self._materialized(default)
+        roots: list[TpyExpr] = []
+        with self._slot_analysis(roots):
+            pairs: IdentityMap = IdentityMap()
+            node = self._materialized(default, pairs)
+            roots.append(node)
             # Named by no identifier: the local binds nothing the default's
             # scope reads (a module constant named like the parameter).
             decl = TpyVarDecl("<glue>", local, node, loc=default.loc)
@@ -601,7 +631,7 @@ class DefaultJudge:
                 default, init, binding_boundary(decl), f"parameter '{name}'",
                 non_constant_default_message("parameter"))
         self._store(SlotKind.GLUE, owner, index, DefaultLanding(
-            SlotKind.GLUE, local, decl, node, self.ctx.module_name, default))
+            SlotKind.GLUE, local, decl, node, self.ctx.module_name, default, pairs=pairs))
 
     def check_at(self, default: TpyExpr, slot: TpyType, what: str, *,
                  unheld: str) -> None:
@@ -642,13 +672,18 @@ class DefaultJudge:
             return False
         return True
 
-    def _materialized(self, default: TpyExpr) -> TpyExpr:
+    def _materialized(self, default: TpyExpr,
+                      pairs: 'IdentityMap | None' = None) -> TpyExpr:
         """The default's node for a declaration's slot, at its own loc
-        (`materialized_default`), read in the scope being analyzed."""
-        return self.materialize(default, default.loc, self.ctx)
+        (`materialized_default`), read in the scope being analyzed; `pairs`
+        receives each written node of a copied default with its copy."""
+        return self.materialize(default, default.loc, self.ctx, pairs=pairs,
+                                folds=self._folds)
 
     def _store(self, role: SlotKind, owner: object, key: object,
                landing: DefaultLanding) -> None:
+        if landing.default in self._folds:
+            landing = dc_replace(landing, folded=True)
         self.ctx.default_landings.put(role, owner, key, landing)
 
     def _factory_spelled(self, written: TpyExpr, node: TpyExpr,
@@ -690,10 +725,12 @@ class DefaultJudge:
         return built
 
     @contextmanager
-    def _slot_analysis(self, *, query: bool = False) -> Iterator[None]:
+    def _slot_analysis(self, read_roots: 'list[TpyExpr] | None' = None, *,
+                       query: bool = False) -> Iterator[None]:
         """A default's analysis at one slot: in a function state of its own
         (`default_check_scope`), in a constant context reading the module's
-        bindings."""
+        bindings; the settle records the reads of `read_roots` (the analyzed
+        value), which no function body holds."""
         ctx = self.ctx
         saved_func, saved_probe = ctx.func, ctx.probe_slot
         try:
@@ -707,7 +744,7 @@ class DefaultJudge:
                     # of a fresh value (a factory's call) an owning slot
                     # took. Its landings publish where the declaration
                     # decides (`default_check_scope`), not at the settle.
-                    self.analyzer.deduction.resolve_all()
+                    self.analyzer.deduction.resolve_all(read_roots or ())
                     fs = ctx.func
                     # The settle publishes the body's union landings into
                     # the module's table, and has no other target: a

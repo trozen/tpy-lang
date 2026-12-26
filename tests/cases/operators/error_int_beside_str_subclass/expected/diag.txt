@@ -1,0 +1,1 @@
+main.py:8: error: Comparison '<' on 'S': no '__gt__' method defined

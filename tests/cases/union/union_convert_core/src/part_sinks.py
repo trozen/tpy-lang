@@ -57,15 +57,15 @@ def append_reuse(xs: list[Bag | int32], k: int32) -> None:
 
 def repeat_param(t: Node | Leaf) -> Own[list[Node | Leaf]]:
     # A borrowed parameter repeated: each slot copies what CPython aliases.
-    return [t] * 2  # tpyc: warning(/copies .* into owned storage/)
+    return [t] * 2  # tpyc: warning(/each place gets its own copy of Leaf \| Node/)
 
 
 def repeat(t: Node | Leaf) -> Own[list[Node | Leaf]]:
     a = copy(t)
-    # Each slot holds its own copy of the one element, built from `a`,
-    # where CPython puts `a` itself in both (a filed silent divergence,
-    # BUGS.md#list-repeat-reference-elem-copy, shared with the scalar twin).
-    return [a] * 2  # the owned local converted into the element
+    # The owned local converted into the element: each slot holds its own
+    # copy of that one, built from `a`, where CPython puts `a` itself in
+    # both; the scalar twin the same.
+    return [a] * 2  # tpyc: warning(/each place gets its own copy of Leaf \| Node/)
 
 
 def hooked(k: int32) -> Own[Dup | Leaf]:
@@ -80,16 +80,16 @@ def repeat_hook(k: int32) -> bool:
     d = Dup(k)
     # Each is its local's last use: the union element copies into each slot
     # as its scalar twin does, never moving out of its one source.
-    us = [u] * 2
-    ds = [d] * 2
+    us = [u] * 2  # tpyc: warning(/each place gets its own copy of Dup \| Leaf/)
+    ds = [d] * 2  # tpyc: warning(/each place gets its own copy of Dup;/)
     return dup_v(us[0]) == ds[0].v and dup_v(us[1]) == ds[1].v
 
 
 def repeat_hook_array(k: int32) -> bool:
     u = hooked(k)
     d = Dup(k)
-    au: Array[Dup | Leaf, 2] = [u] * 2  # the Array repeat, the same way
-    ad: Array[Dup, 2] = [d] * 2
+    au: Array[Dup | Leaf, 2] = [u] * 2  # tpyc: warning(/each place gets its own copy of Dup \| Leaf/)
+    ad: Array[Dup, 2] = [d] * 2  # tpyc: warning(/each place gets its own copy of Dup;/)
     return dup_v(au[0]) == ad[0].v and dup_v(au[1]) == ad[1].v
 
 

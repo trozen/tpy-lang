@@ -1,0 +1,12 @@
+any True
+fresh copy 1
+alias 7 3
+union 2 8
+source 2 1
+tuple 2 3
+captured 1
+winner 6
+handler [3]
+loop 3
+needle True
+own elements 2

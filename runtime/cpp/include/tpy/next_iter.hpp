@@ -205,6 +205,11 @@ struct next_iter_mixin {
 // itself when it has begin()/end(), else the iterator its `__iter__()` returns.
 // `iter_of(x)` is that iterator alone, for a loop that steps `__next__()`.
 template<typename X> decltype(auto) iter_range(X& x);
+// A string literal is its characters: the array's terminator is none of them.
+template<std::size_t N>
+constexpr std::string_view iter_range(const char (&x)[N]) noexcept {
+    return {x, N - 1};
+}
 template<typename X> decltype(auto) iter_of(X& x);
 
 } // namespace tpy

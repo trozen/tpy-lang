@@ -1,6 +1,6 @@
 # An owned union local at its last use as an owning argument (`append`) is
-# copied whole, as master copies it, where its scalar twin moves (TODO.md
-# "A union member behaves as its scalar", the last-use owning-arg entry).
+# copied whole, where its scalar twin moves
+# (BUGS.md#last-use-lent-to-callee-copies).
 # The copy hooks double the value, so the output counts copies and differs
 # from CPython, which hands the object itself on.
 from __future__ import annotations

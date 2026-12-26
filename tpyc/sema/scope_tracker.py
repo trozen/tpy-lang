@@ -245,7 +245,9 @@ class ScopeTracker:
             with self.deferred_body():
                 yield inner_scope
         finally:
+            handed_up = self.ctx.func.enclosing_operations
             self.ctx.restore_function_state(saved)
+            self.ctx.func.pending_operations += handed_up
             self.ctx.in_consuming_method = consuming
 
     @contextmanager

@@ -34,7 +34,8 @@ from ..parse import (TpyBinOp, TpyBoolLiteral, TpyCall, TpyCoerce, TpyExpr,
                      TpyFieldAccess, TpyLambda, TpyMethodCall, TpyName,
                      TpyNoneLiteral, TpyStrLiteral)
 from ..parse.nodes import (TruthArm, TruthTest, TpyTruthRaise,
-                           TpyTruthResult, TpyUnionTruth, bound_callee)
+                           TpyTruthResult, TpyUnionTruth, bound_callee,
+                           walk_expr_tree)
 from ..prescan import expr_to_narrowing_key
 from ..value_category import (is_rvalue_source, peel_coerce,
                               reads_storage_form_optional)
@@ -50,6 +51,7 @@ from ..typesys import (BOOL, CallableType, NominalType, NoneType,
                        unwrap_send_sync)
 from .slot_hint import NodeBinding, SlotHint
 from .receiver_calls import credit_implicit_receiver_call
+from .takings import forget_takings
 
 if TYPE_CHECKING:
     from .expressions import ExpressionAnalyzer
@@ -114,6 +116,13 @@ class TruthBuilder:
         test = (self._build(operand, operand_type, boxing=boxing,
                             yielded=yielded)
                 if self.has_class_leaf(operand_type) else None)
+        if existing is not None and existing.test is not None:
+            def forget(e: TpyExpr) -> bool:
+                if e is existing.operand:
+                    return False
+                forget_takings(ctx, e)
+                return True
+            walk_expr_tree(existing.test, forget)
         if boxing:
             consumer.boxed_truth = test
         elif test is not None or (consumer.truth_test is not None

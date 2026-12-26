@@ -207,17 +207,19 @@ V& __getitem__(ordered_map<K, V>& m, const KeyArg& key) {
     return (*it).second;
 }
 
-// Default template: user types that define __getitem__() method
-template<typename T>
-    requires requires(const T& t, int32_t i) { t.__getitem__(i); }
-decltype(auto) __getitem__(const T& x, int32_t i) {
-    return x.__getitem__(i);
+// Default template: user types that define __getitem__() method. The key is a
+// deduced K, as for __setitem__ / __delitem__: a fixed int32_t parameter would
+// truncate a wider key (an int64 one) before the user method sees it.
+template<typename T, typename K>
+    requires requires(const T& t, K&& k) { t.__getitem__(std::forward<K>(k)); }
+decltype(auto) __getitem__(const T& x, K&& k) {
+    return x.__getitem__(std::forward<K>(k));
 }
 
-template<typename T>
-    requires requires(T& t, int32_t i) { t.__getitem__(i); }
-decltype(auto) __getitem__(T& x, int32_t i) {
-    return x.__getitem__(i);
+template<typename T, typename K>
+    requires requires(T& t, K&& k) { t.__getitem__(std::forward<K>(k)); }
+decltype(auto) __getitem__(T& x, K&& k) {
+    return x.__getitem__(std::forward<K>(k));
 }
 
 // =============================================

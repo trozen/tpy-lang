@@ -1,2 +1,2 @@
 part_frame.py:65: warning: may copy E into field if not a value type; use copy() to make this explicit
-part_frame.py:46: warning: may copy size_t into owned storage if not a value type; use copy() to make this explicit
+part_frame.py:46: warning: each place gets its own copy of size_t if not a value type; create a separate value for each

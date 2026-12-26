@@ -1563,7 +1563,7 @@ class Compiler:
                 # The deferred borrow, copy and match-subject checks raise
                 # here, after every component's mutation-fact propagation.
                 try:
-                    analyzer.finalize_borrow_checks()
+                    analyzer.finalize_borrow_checks(compiled.ast)
                 except SemanticError as e:
                     if e.filename is None and not compiled.is_entry_point:
                         e.filename = os.path.relpath(compiled.path)

@@ -1,0 +1,6 @@
+part_text.py:50: warning: Method 'SameBytes.__eq__' hides 'bytes.__eq__' -- any 'bytes' reference will call 'bytes.__eq__', not 'SameBytes.__eq__' (differs from Python's dynamic dispatch)
+main.py:46: warning: Method 'Same.__eq__' hides 'int.__eq__' -- any 'int' reference will call 'int.__eq__', not 'Same.__eq__' (differs from Python's dynamic dispatch)
+main.py:54: warning: 'Same' passed as 'int': calls through parameter 'other' of int.__ne__ run 'int.__eq__', not 'Same.__eq__' (static dispatch)
+main.py:54: warning: 'Same' passed as 'int': calls through parameter 'other' of int.__ne__ run 'int.__eq__', not 'Same.__eq__' (static dispatch)
+main.py:54: warning: 'Same' passed as 'int': calls through parameter 'other' of int.__le__ run 'int.__eq__', not 'Same.__eq__' (static dispatch)
+main.py:54: warning: 'Same' passed as 'int': calls through parameter 'other' of int.__gt__ run 'int.__eq__', not 'Same.__eq__' (static dispatch)

@@ -221,7 +221,7 @@ int64_t ro_scale(const Scale& o) {
 
 // def ro_scale_c(o: readonly[Scale]) -> int64:
 //     # The same object at a Callable slot.
-//     return callc32(o, 5)  # tpyc: ok
+//     return callc32(o, 5)  # tpyc: warning(/copies Scale into owned storage/)
 int64_t ro_scale_c(const Scale& o) {
     return ::tpyapp::main::callc32(o, 5);
 }

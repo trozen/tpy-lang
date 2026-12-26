@@ -13,7 +13,9 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <concepts>
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <optional>
@@ -75,6 +77,13 @@ ordered_map<K, V> dict_construct(Arg&& arg) {
     } else {
         return dict_collect_pairs<K, V>(::tpy::iter_of(src));
     }
+}
+
+// dict_construct from an array of pairs handed over: the pairs are not moved
+// into a consuming iterator first, as the general form does.
+template<typename K, typename V, std::size_t N>
+ordered_map<K, V> dict_construct(std::array<std::tuple<K, V>, N>&& items) {
+    return ::tpy::dict_from_pairs<K, V>(::tpy::given_elements(items));
 }
 
 // -- Methods ----------------------------------------------------------------

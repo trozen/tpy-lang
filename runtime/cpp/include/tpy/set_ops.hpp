@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <ranges>
@@ -114,6 +116,13 @@ ordered_set<T> set_construct(Arg&& arg) {
             return set_collect<T>(::tpy::iter_of(src));
         }
     }
+}
+
+// set_construct from an array handed over: one move per element kept, where
+// the general form moves the array into its consuming iterator first.
+template<typename T, std::size_t N>
+ordered_set<T> set_construct(std::array<T, N>&& items) {
+    return ::tpy::set_from_range<T>(::tpy::given_elements(items));
 }
 
 // -- Copy -------------------------------------------------------------------

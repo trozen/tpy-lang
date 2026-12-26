@@ -1,0 +1,39 @@
+lent list at list()
+  copy 2
+  copy 3
+lent list at extend()
+  copy 2
+  copy 3
+dict update from a display
+  copy 4
+  copy 4
+dict display
+  copy 1
+  copy 1
+copy() in a list display
+  copy 1
+  copy 1
+  copy 8
+repeat of a name
+  copy 1
+  copy 1
+  copy 1
+  copy 1
+repeat of a new value
+  copy 7
+  copy 7
+TypedDict constructor
+  copy 1
+Callable
+  copy adder
+6 1
+into Any
+  copy 1
+cast out of Any
+  copy 1
+raise
+  copy oops
+1
+moved list
+2
+1 4 1 1 3 2 1 2

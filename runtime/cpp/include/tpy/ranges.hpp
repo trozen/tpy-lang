@@ -7,6 +7,7 @@
 #pragma once
 
 #include <array>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
@@ -211,6 +212,22 @@ Container construct(Arg&& arg) {
     } else {
         return collect<Container>(::tpy::iter_of(src));
     }
+}
+
+/**
+ * construct from an array handed over: one move per element, where the general
+ * form moves the array into its consuming iterator first. Not `from_range`,
+ * whose reserve + assign needs assignable elements. A container without an
+ * iterator-pair constructor keeps the general form.
+ */
+template<typename Container, std::size_t N>
+    requires std::constructible_from<
+        Container,
+        given_elements_iter_t<typename Container::value_type, N>,
+        given_elements_iter_t<typename Container::value_type, N>>
+Container construct(std::array<typename Container::value_type, N>&& items) {
+    auto given = ::tpy::given_elements(items);
+    return Container(given.begin(), given.end());
 }
 
 /**

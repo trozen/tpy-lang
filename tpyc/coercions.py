@@ -8,6 +8,7 @@ from enum import Enum
 from typing import AbstractSet, Callable, NamedTuple, Optional
 
 from .typesys import (
+    BIGINT, FLOAT,
     TpyType, IntLiteralType, FloatLiteralType, LiteralType, repr_shape,
     NominalType, PtrType, OptionalType, OwnType, is_readonly_ptr,
     is_readonly_span, PendingListType, TypeParamRef, TypeParamKind, ReadonlyType,
@@ -1457,6 +1458,22 @@ UPCAST_TO_CONST_PTR = Coercion(
 )
 
 
+def any_stored_type(actual: TpyType) -> 'TpyType | None':
+    """The number type a number typed `actual` is stored at inside a
+    tpy::Any: a literal's canonical one, a fixed-width int's or a float's
+    own; None for any other source, whose rendered expression decides."""
+    if isinstance(actual, IntLiteralType):
+        # TPy's `int` annotation is BigInt; storing IntLiteral sources as
+        # BigInt makes `cast(int, x)` work for the natural pattern
+        # `x: Any = 42; cast(int, x)`.
+        return BIGINT
+    if isinstance(actual, FloatLiteralType):
+        return FLOAT
+    if is_fixed_int_type(actual) or is_float_category(actual):
+        return actual
+    return None
+
+
 # T -> Any: type-erased storage. View types are converted to their owning
 # equivalent at the storage site so the Any cell owns its contents (the
 # typeid stored in std::any is the owning type, not the view type). All
@@ -1499,15 +1516,12 @@ def _any_storage_form(
     copied into a cell that outlives the buffer
     (`BUGS.md#span-into-any-stores-view`).
     """
-    if isinstance(actual, IntLiteralType):
-        # TPy's `int` annotation is BigInt; storing IntLiteral sources as
-        # BigInt makes `cast(int, x)` work for the natural pattern
-        # `x: Any = 42; cast(int, x)`.
-        return f"::tpy::BigInt({e})"
+    stored = any_stored_type(actual)
     if isinstance(actual, FloatLiteralType):
-        return f"static_cast<double>({e})"
-    if (is_fixed_int_type(actual) or is_float_category(actual)
-            or is_bool_type(actual) or is_char_type(actual)):
+        return f"static_cast<{stored.to_cpp()}>({e})"
+    if stored is not None:
+        return f"{stored.to_cpp()}({e})"
+    if is_bool_type(actual) or is_char_type(actual):
         return f"{actual.to_cpp()}({e})"
     if is_bytearray_type(actual):
         # A reference type with its own storage form, not the family's.

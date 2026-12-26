@@ -314,7 +314,7 @@ def ro_scale(o: readonly[Scale]) -> int64:
 
 def ro_scale_c(o: readonly[Scale]) -> int64:
     # The same object at a Callable slot.
-    return callc32(o, 5)  # tpyc: ok
+    return callc32(o, 5)  # tpyc: warning(/copies Scale into owned storage/)
 
 
 def best(xs: list[int32], key: Fn[[int32], int64]) -> int64:

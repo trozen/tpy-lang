@@ -1,0 +1,72 @@
+main::__tpy_init: uncovered (module initialization)
+main::nan@22:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+main::literals@28:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+main::enums@35:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+main::bools@41:0: covered (storage: no_proof_required), summary: known
+main::optionals@45:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+main::tuples@53:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::main@57:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_bodies::__tpy_init: uncovered (module initialization)
+part_bodies::awaited@27:0: uncovered (async body)
+part_bodies::guarded@34:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_bodies::main@60:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_bodies::<genexpr>@67:24: uncovered (unsupported native container element)
+part_bodies::Mark.__eq__@15:4: covered (storage: no_proof_required)
+part_bodies::Mark.__lt__@18:4: covered (storage: no_proof_required)
+part_bodies::Mark.__ge__@22:4: covered (storage: no_proof_required)
+part_bodies::Bounds.same@52:4: uncovered (generic body)
+part_bodies::Mark.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_bodies::Bounds.__init__@48:4: uncovered (generic constructor)
+part_containers::__tpy_init: uncovered (module initialization)
+part_containers::lists@21:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_containers::dicts@27:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_containers::sets@32:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_containers::others@37:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_containers::records@44:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_containers::main@49:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_containers::P.__eq__@12:4: covered (storage: no_proof_required)
+part_containers::Evens.__contains__@17:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_containers::P.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_numbers::__tpy_init: uncovered (module initialization)
+part_numbers::int32_int32@6:0: covered (storage: no_proof_required), summary: known
+part_numbers::int32_uint8@11:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+part_numbers::int32_int@16:0: covered (storage: no_proof_required), summary: known
+part_numbers::int32_float@21:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers::int64_uint32@26:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+part_numbers::int64_int@31:0: covered (storage: no_proof_required), summary: known
+part_numbers::uint8_int32@36:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+part_numbers::uint8_int@41:0: covered (storage: no_proof_required), summary: known
+part_numbers::uint8_float@46:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers::uint8_float32@51:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers::uint32_int64@56:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+part_numbers::uint32_int@61:0: covered (storage: no_proof_required), summary: known
+part_numbers::uint32_float@66:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers::int_int32@71:0: covered (storage: no_proof_required), summary: known
+part_numbers::main@76:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_numbers_wide::__tpy_init: uncovered (module initialization)
+part_numbers_wide::int_int64@5:0: covered (storage: no_proof_required), summary: known
+part_numbers_wide::int_uint8@10:0: covered (storage: no_proof_required), summary: known
+part_numbers_wide::int_uint32@15:0: covered (storage: no_proof_required), summary: known
+part_numbers_wide::int_int@20:0: covered (storage: no_proof_required), summary: known
+part_numbers_wide::int_float@25:0: uncovered (unsupported metadata: left_cast), summary: opaque (unsupported metadata: left_cast)
+part_numbers_wide::float_int32@30:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers_wide::float_uint8@35:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers_wide::float_uint32@40:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers_wide::float_int@45:0: uncovered (unsupported metadata: right_cast), summary: opaque (unsupported metadata: right_cast)
+part_numbers_wide::float_float@50:0: covered (storage: no_proof_required), summary: known
+part_numbers_wide::float_float32@55:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers_wide::float32_uint8@60:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers_wide::float32_float@65:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_numbers_wide::main@70:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_text::__tpy_init: uncovered (module initialization)
+part_text::str_str@5:0: covered (storage: no_proof_required), summary: known
+part_text::str_string@10:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_text::str_strview@15:0: covered (storage: no_proof_required), summary: known
+part_text::string_str@20:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_text::strview_str@25:0: covered (storage: no_proof_required), summary: known
+part_text::char_char@30:0: covered (storage: no_proof_required), summary: known
+part_text::bytes_bytes@35:0: covered (storage: no_proof_required), summary: known
+part_text::bytes_bytearray@40:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_text::bytearray_bytes@45:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_text::bytesview_bytes@50:0: covered (storage: no_proof_required), summary: known
+part_text::main@55:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

@@ -147,6 +147,50 @@ intended change of a verdict:
 
     uv run python tests/update_sweeps.py [<name>...]
 
+## Settled-types check
+
+`settled_compare.py` runs after the comp phase of every case that compiles,
+over its own modules and the library modules it snapshots. It holds each
+module's settled types (`TpyModule.settled_types`, `tpyc/sema/settled.py`:
+the type each number literal, and each tuple literal holding one, takes at each
+slot it enters, and the settled type of each expression typed by a literal or
+a pending type) to what they must be:
+
+- the readers sema's consumers use (`final_type`, `expr_type`,
+  `folded_into`) are asked, not the tables alone: `expr_type` of an
+  expression that is no literal's value and that sema left settled must be
+  sema's own type for it, and of a cast over a literal the literal's answer;
+- presence: every number literal has a record, or is a part of a fold whose
+  root, a node above it, has one (a fold part with a record fails); every literal-valued
+  operator or select, and every expression typed by a literal or a pending
+  type, answers;
+- a record names a type: a slot left a union, tuple or container, or a width
+  that cannot hold the literal, fails; an undecided union element passes only
+  as an element of a container literal, repeat or comprehension;
+- a whole tuple literal's record is a tuple type of its arity, and gives each
+  element with a record of its own a type that offers that one (itself, an
+  Optional's payload, a union's member); a comparison operand's
+  record is its own type or the number type of the other side;
+- a literal has one boundary, but a chained comparison's middle, a
+  tuple-literal membership needle, an augmented subscript key and a written
+  default (one per landing);
+- a gap write the check's own record refused, and disagrees with, fails
+  (outside a trial);
+- `# tpyc: settled(<value>: <type>)` pins the final type of each literal of
+  that value on its line; `<type> & <type>` for a literal whose boundaries
+  disagree, `undecided` for an undecided element. A pin on a line with no
+  such literal fails, and the annotation is refused in an `error_` case
+  (nothing publishes settled types there).
+
+`SETTLED_MUTATE=<row>:drop|wrong` (set in the environment of a test run)
+drops every write of one writer row (`Settled.row`; `<prefix>*` for a
+family), or writes it at a wrong width: each row's mutation must fail some
+case, which is how the check shows it can fail. No suite runs that sweep: run
+it by hand after changing a writer. Two rows fail only unit tests
+(`tpyc/sema/test_settled.py`): `N-obj` (a subscripted tuple literal) and
+`P-isinstance` (an `isinstance` subject). `tests/test_settled_compare.py` pins
+each refusal on hand-built inputs.
+
 ## Forked compiles
 
 A program's compile spends most of its front-end time analyzing the stdlib

@@ -90,7 +90,7 @@ inline std::ostream& operator<<(std::ostream& os, const LoudStr& obj) {
     return os;
 }
 
-// class NeInt(int):  # tpyc: warning(/hides 'int.__eq__'/)
+// class NeInt(int):  # tpyc: warning(/hides 'int.__eq__'/) warning(/hides 'int.__ne__'/)
 struct NeInt : ::tpy::BigInt {
 
     using ::tpy::BigInt::BigInt;

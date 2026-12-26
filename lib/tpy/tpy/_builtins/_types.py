@@ -33,6 +33,31 @@ class bool(Equatable, Stringable, Representable):
     @pure
     def __eq__(self, other: bool) -> bool: ...
 
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: bool) -> bool: ...
+
+    @native(cpp_template="({self} < {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __lt__(self, other: bool) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: bool) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: bool) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: bool) -> bool: ...
+
     @cpp_template("::tpy::__hash__({self})")
     @readonly
     @pure
@@ -170,6 +195,26 @@ class int(Comparable, Equatable, Stringable, Representable):
     @readonly
     @pure
     def __lt__(self, other: int) -> bool: ...
+
+    @native("tpy::ne", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: int) -> bool: ...
+
+    @native("tpy::le", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: int) -> bool: ...
+
+    @native("tpy::gt", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: int) -> bool: ...
+
+    @native("tpy::ge", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: int) -> bool: ...
     @cpp_template("({self}).bit_length()")
     @readonly
     @pure
@@ -385,6 +430,26 @@ class float(Comparable, Equatable, Stringable, Representable):
     @readonly
     @pure
     def __lt__(self, other: float) -> bool: ...
+
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: float) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: float) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: float) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: float) -> bool: ...
     @native("tpy::float_as_integer_ratio", function=True)
     @readonly
     @pure
@@ -623,6 +688,38 @@ class str(NativeIterable[char], Iterable[char], Comparable, Equatable, Stringabl
     @readonly
     @pure
     def __lt__(self, other: str) -> bool: ...
+
+    @dispatch
+    @native("tpy::str_contains", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __contains__(self, value: str) -> bool: ...
+
+    @dispatch
+    @native("tpy::str_contains", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __contains__(self, value: char) -> bool: ...
+
+    @native("tpy::ne", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: str) -> bool: ...
+
+    @native("tpy::le", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: str) -> bool: ...
+
+    @native("tpy::gt", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: str) -> bool: ...
+
+    @native("tpy::ge", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: str) -> bool: ...
 
 
 @builtin_type("tpy.basic_slice")

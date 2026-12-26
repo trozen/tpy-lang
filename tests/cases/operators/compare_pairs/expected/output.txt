@@ -1,0 +1,105 @@
+nan False True False False False False
+nan int False True False False
+int32 literal True False True True True
+uint8 literal True True
+float literal True True True
+int literal True False True
+IntEnum False True True True False False
+IntEnum int True False True False
+Enum True False True
+bool True True False True True
+optional False False
+narrowed True False False
+optional True False
+tuple False True True True False False
+int32_int32 False True True True False False
+int32_int32 False True False False True True
+int32_uint8 False True True True False False
+int32_uint8 True False False True False True
+int32_int False True True True False False
+int32_int False True False False True True
+int32_float False True False False True True
+int32_float True False False True False True
+int64_uint32 False True True True False False
+int64_uint32 False True True True False False
+int64_int False True True True False False
+int64_int False True True True False False
+uint8_int32 True False False True False True
+uint8_int32 False True False False True True
+uint8_int False True True True False False
+uint8_int False True False False True True
+uint8_float False True False False True True
+uint8_float False True False False True True
+uint8_float32 False True True True False False
+uint8_float32 False True False False True True
+uint32_int64 False True False False True True
+uint32_int64 False True False False True True
+uint32_int False True True True False False
+uint32_int False True False False True True
+uint32_float False True False False True True
+uint32_float False True False False True True
+int_int32 False True True True False False
+int_int32 False True False False True True
+int_int64 False True False False True True
+int_int64 False True False False True True
+int_uint8 False True True True False False
+int_uint8 False True False False True True
+int_uint32 False True True True False False
+int_uint32 False True False False True True
+int_int False True True True False False
+int_int False True False False True True
+int_float False True False False True True
+int_float False True False False True True
+float_int32 True False False True False True
+float_int32 False True True True False False
+float_uint8 False True True True False False
+float_uint8 False True True True False False
+float_uint32 False True True True False False
+float_uint32 False True True True False False
+float_int False True True True False False
+float_int False True True True False False
+float_float False True False False True True
+float_float False True True True False False
+float_float32 False True True True False False
+float_float32 False True True True False False
+float32_uint8 False True True True False False
+float32_uint8 False True False False True True
+float32_float False True False False True True
+float32_float False True False False True True
+str_str True False False True False True
+str_str True False False True False True
+str_string False True True True False False
+str_string False True False False True True
+str_strview False True True True False False
+str_strview False True False False True True
+string_str False True False False True True
+string_str False True True True False False
+strview_str False True False False True True
+strview_str False True True True False False
+char_char False True True True False False
+bytes_bytes True False False True False True
+bytes_bytes True False False True False True
+bytes_bytearray False True True True False False
+bytes_bytearray False True False False True True
+bytearray_bytes False True False False True True
+bytearray_bytes False True True True False False
+bytesview_bytes False True False False True True
+bytesview_bytes False True True True False False
+list False True
+list in True True True False
+dict True False True True
+set False True True True False False True
+tuple in True True
+range in True False
+str in True True True True
+bytes in True True
+record in True True
+class in True True
+class constant True
+ge
+async True False
+genexpr 4
+ge
+guard ['one, unequal', 'one, equal', 'other']
+generic class True False
+generic class False

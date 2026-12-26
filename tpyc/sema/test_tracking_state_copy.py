@@ -17,6 +17,7 @@ snapshot uses: a route the seeding fails to walk has to show up as a clone,
 which it cannot do if both sides of the comparison are collected by it.
 """
 
+from tpyc.sema.settled import Kind, Settled
 import dataclasses
 import re
 from copy import deepcopy
@@ -39,9 +40,11 @@ from .context import (BindingProvenance, BorrowKind, BorrowTracker,
                       ConsumeCause, ConstantReads,
                       CompTarget, FunctionTrackingState, LoanInfo,
                       NestedMutationMark, NonOwningNotes, OwnIterMove,
-                      PendingCopy, PendingLocal, SemanticContext, SitedKey,
+                      CopyWords, PendingLocal, Operand, PendingOperation,
+                      SemanticContext, SitedKey,
                       LIVE_HANDLE_FIELDS)
 from .storage_walk import StorageKey
+from .takings import Taking
 
 
 class _Recorder:
@@ -55,9 +58,9 @@ class _Recorder:
         pass
 
 
-def _pending_copy(source: N.TpyName) -> PendingCopy:
+def _pending_copy(source: N.TpyName) -> CopyWords:
     """A copy warning the walk registered for settlement to emit."""
-    return PendingCopy(source.name, source, source, (),
+    return CopyWords(source.name, source, source, (),
                        DiagnosticLevel.WARNING,
                        lambda note: "copies B into owned storage" + note,
                        None)
@@ -69,6 +72,12 @@ def _placement() -> PlacementTable:
     table.record(N.TpyIf(N.TpyName("c"), [], []), {'r': INT32}, per_arm=True)
     table.back_at_entry('e')
     return table
+
+
+def _pending_operation() -> PendingOperation:
+    return PendingOperation(
+        N.TpyBinOp(N.TpyName("a"), "==", N.TpyName("b")),
+        Operand(INT32), Operand(INT32))
 
 
 def _populated() -> FunctionTrackingState:
@@ -148,6 +157,8 @@ def _populated() -> FunctionTrackingState:
         pending_num_splices=[N.TpyName("q")],
         int_tparam_reads=[(N.TpyName("n"), N.TpyName("n"))],
         awaiting_container=[(1, N.TpyName("ys"))],
+        pending_operations=[_pending_operation()],
+        enclosing_operations=[_pending_operation()],
         after_list_resolution=[(INT32, _Recorder(N.TpyName("rows")))],
         arm_decl_sites=[(N.TpyIf(N.TpyName("c"), [], []), "r",
                          N.TpyVarDecl("r", None, N.TpyName("c")))],
@@ -158,6 +169,10 @@ def _populated() -> FunctionTrackingState:
         tuple_sinks=[SinkRead(N.TpyName("t"), INT32)],
         union_landings=IdentityMap([(N.TpyName("u"),
                                      {("value", None): {(): INT32}})]),
+        body_takings=IdentityMap([(N.TpyName("v"), {("value", None): Taking(
+            N.TpyName("w"), INT32, frozenset())})]),
+        body_settled=IdentityMap([(N.TpyName("s"), {("value", None): {
+            (): Settled(N.TpyIntLiteral(1), INT32, "A", Kind.CHECK)}})]),
         noted_places=[N.TpyFieldAccess(N.TpyName("np"), "f")],
         nonowning_sites={'a': NonOwningNotes([(N.TpyName("b"), None)])},
         comp_targets=[CompTarget("b", N.TpyName("comp"), 0, 1)],
@@ -211,9 +226,9 @@ _FIXTURE_FIELDS = {
     'pending_container_exprs', 'arm_decl_sites',
     'pending_num_deferred', 'pending_num_splices', 'int_tparam_reads',
     'awaiting_container',
-    'after_list_resolution',
+    'after_list_resolution', 'pending_operations', 'enclosing_operations',
     'borrow_tracker', 'owning_reads', 'kept_reads', 'tuple_sinks',
-    'union_landings',
+    'union_landings', 'body_takings', 'body_settled',
     'noted_places',
     'nonowning_sites',
     'comp_targets',
@@ -392,7 +407,7 @@ def test_a_trial_keeps_a_registered_copy_on_its_source() -> None:
             Diagnostic(DiagnosticLevel.ERROR, "trial candidate rejected"))
     assert ctx.diagnostics == []
     (held,) = ctx.func.owning_reads
-    assert isinstance(held, PendingCopy) and held.source is source
+    assert isinstance(held, CopyWords) and held.source is source
 
 
 # The loop variable's copy into `eat`'s Own parameter is registered when the

@@ -9,6 +9,8 @@ from dataclasses import replace as dc_replace
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from typing import Any, Callable, Iterator, Optional, Sequence
 
+from .settled import (drop_stranded, merge_settled, publish_settled_types,
+                      record_comparisons, record_reads)
 from .call_binding import ASSERT_CALL_BINDINGS, check_module_call_bindings
 from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals, holds_readonly, peel_slot, owned_leaf_parts, copied_value_type, type_component
 from ..typesys import (
@@ -133,11 +135,14 @@ from .calls import CallAnalyzer, filled_default, materialized_default
 from .default_judge import DefaultJudge
 from .methods import MethodAnalyzer
 from .statements import StatementAnalyzer
+from .taking_presence import check_presence
+from .takings import publish_takings
 from .nonlocal_binding import (EnclosingScopeFacts, bind_nonlocals,
                                enter_enclosing_scope)
 
 from ..prescan import ScanResult, local_names_of
 from .alias_rebind import finalize_pointer_tuples, global_write_facts
+from .operations import OperationRecorder
 from ..run_bindings import written_bindings
 from .frame_close import decide_frame_close, stamp_close_materials
 from .record_traits import derive_record_traits
@@ -557,6 +562,7 @@ class SemanticAnalyzer:
         self.compat = TypeCompatibility(self.ctx)
         self.ctx.read_owns_storage = self.compat.read_owns_storage
         self.ctx.read_gives = self.compat.read_gives
+        self.ctx.diag_type = self.compat.diag_type
         self.iterable = IterableHelper(self.ctx)
         self.deduction = LocalTypeDeduction(self.ctx, self.compat)
 
@@ -567,6 +573,14 @@ class SemanticAnalyzer:
         self.operators = OperatorResolver(self.ctx, self.type_ops, self.protocols,
                                           self.compat)
         self.ctx.unaryop_result = self.operators.unaryop_result
+        write_records = OperationRecorder(self.ctx, self.operators).write_records
+
+        def write_operation_records() -> None:
+            # The comparisons' settled types read the records written now.
+            nodes = [op.node for op in self.ctx.func.pending_operations]
+            write_records()
+            record_comparisons(self.ctx, nodes)
+        self.ctx.write_operation_records = write_operation_records
 
         self.pend = PendingNums(self.ctx, self.compat)
         self.compat.pend = self.pend
@@ -1654,6 +1668,7 @@ class SemanticAnalyzer:
             PHASE_ANALYZE_BODIES,
             PHASE_PHASE2_FIXPOINT,
         )
+        publish_settled_types(self.ctx, module)
         self._warn_export_class_return_alias(module)
         self._validate_export_class_dunders(module)
         self._warn_export_class_unexposed_dunders(module)
@@ -1699,9 +1714,9 @@ class SemanticAnalyzer:
                     own_copy.discharge_edge(self.ctx, self.type_ops, edge,
                                             seen, verdicts)
 
-    def finalize_borrow_checks(self) -> None:
+    def finalize_borrow_checks(self, module: TpyModule) -> None:
         """Emit / suppress deferred borrow warnings using fully-propagated
-        cross-module facts. Compiler runs this once per analyzer in a
+        cross-module facts, and publish what `module`'s places take. Compiler runs this once per analyzer in a
         third workspace-wide pass after every import component has
         published its Phase 2 facts, guaranteeing that
         `resolve_pending_borrow_checks` reads finalized
@@ -1723,6 +1738,9 @@ class SemanticAnalyzer:
         # Last diagnostic-emitting step for this analyzer, so it is where a
         # body analyzed once per clone collapses back to one report.
         self.ctx.collapse_duplicate_diagnostics()
+        if self.ctx.asked_takings is not None:
+            check_presence(self.ctx, module)
+        publish_takings(self.ctx, module)
 
     def _normalize_function_info_refs(self) -> None:
         """Apply make_ref to all registered FunctionInfo param/return types.
@@ -2649,6 +2667,10 @@ class SemanticAnalyzer:
                                    genexpr_carriers=carriers)
         finally:
             self._genexpr_enclosing.pop()
+            live.pending_operations += self.ctx.func.enclosing_operations
+            # Its settled records follow its pending facts to the
+            # enclosing state, which a trial rolls back.
+            merge_settled(live.body_settled, self.ctx.func.body_settled)
             self.ctx.func = live
             self.ctx.in_comprehension = in_comprehension
             self.ctx.cond_operand_depth = cond_depth
@@ -2960,7 +2982,8 @@ class SemanticAnalyzer:
                     self._move_or_copy(node, cap_name, names_used_after,
                                        copy_reasons, raw_type, gives=gives)
         self._lambda_sibling_reasons(body, def_reasons)
-        warn_closure_captures(self.ctx, body, def_reasons)
+        warn_closure_captures(self.ctx, body, self.deduction.settled_slot,
+                              def_reasons)
         func = self.ctx.func.current_function
         if func is not None:
             self._record_escaping_captured_locals(func, body,
@@ -3033,6 +3056,9 @@ class SemanticAnalyzer:
         if isinstance(closure, TpyLambda):
             return False
         closure.move_captures.add(name)
+        if (raw_type is not None and not used_after.isdisjoint(
+                self.ctx.func.borrow_tracker.borrowers_of(name))):
+            reasons[name] = CopyReason.STILL_REACHED
         return True
 
     def _lambda_sibling_reasons(self, body: list[TpyStmt],
@@ -3779,6 +3805,10 @@ class SemanticAnalyzer:
                                           finalize=self._body_ref_finalizer(module),
                                           stmts=[stmt])
                     self.stmts.analyze_module_constant(stmt)
+                    record_reads(self.ctx, stmt, self.deduction.settled_slot)
+                # No body settles a constant's initializer, and it reads
+                # nothing a settle would decide.
+                self.ctx.write_operation_records()
             finally:
                 self._exit_constant_context()
         records = module.all_records()
@@ -3802,6 +3832,7 @@ class SemanticAnalyzer:
                                              class_body=class_body)
 
     def _exit_constant_context(self) -> None:
+        drop_stranded(self.ctx)
         self.ctx.func.current_function = None
         self.ctx.func.current_scope = None
         self.ctx.func.current_ns = None
@@ -3856,6 +3887,7 @@ class SemanticAnalyzer:
                     # registration settled its storage.
                     publish_written_type(self.ctx, cc_fld, typed.written)
                 cc_fld.default_expr = typed.init
+                record_reads(self.ctx, typed.init, self.deduction.settled_slot)
                 if typed.runtime:
                     record_info.runtime_class_constants.add(name)
                 decl = ConstantDecl(
@@ -3867,6 +3899,7 @@ class SemanticAnalyzer:
                 body_ns.bind(NameBinding(
                     kind=BindingKind.VARIABLE, name=name, type=cc_fld.type,
                     constant=decl, class_body=head.body))
+            self.ctx.write_operation_records()
         finally:
             self._exit_constant_context()
 
@@ -4417,7 +4450,7 @@ class SemanticAnalyzer:
                         f"declaration-only", stmt)
         self.deduction.resolve_all()
         self.compat.drain_deferred_escape_checks()
-        warn_closure_captures(self.ctx, stmts)
+        warn_closure_captures(self.ctx, stmts, self.deduction.settled_slot)
         # The top level settles as every body does.
         self.compat.settle_owning_reads(stmts)
         self._store_analysis_results(carrier, scan)

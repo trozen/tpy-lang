@@ -43,7 +43,7 @@ class Box[E]:
 # a repeated list of the type parameter, captured
 def repeated[size_t](v: size_t, w: size_t, n: int32) -> int32:
     # right to warn: the list holds copies of `v` where CPython holds `v`
-    rep: list[size_t] = [v] * n  # tpyc: warning(/may copy size_t into owned storage/)
+    rep: list[size_t] = [v] * n  # tpyc: warning(/each place gets its own copy of size_t if not a value type/)
 
     def inner() -> int32:
         return sum(equal(x, w) for _ in range(1) for x in rep)  # tpyc: ok

@@ -1,0 +1,1 @@
+Any(...) is TPy-only: CPython cannot instantiate typing.Any.

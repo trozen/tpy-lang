@@ -1,3 +1,5 @@
 main.py:16: warning: owned tuple param 'p' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
 main.py:22: warning: copies Box into owned storage (tuple element 0); use copy() to make this explicit ('pair' is bound to existing storage at line 21)
 main.py:20: warning: Own[Box] param 'ob' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:32: warning: copies Box into owned storage (tuple element 1); use copy() to make this explicit
+main.py:46: warning: copies tuple[Own[readonly[Box]], int32] into owned storage; use copy() to make this explicit

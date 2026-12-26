@@ -1,0 +1,2 @@
+Every printed line shows a copy the compiler warns of, where CPython shares the
+object; the comments state what CPython prints.

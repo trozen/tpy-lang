@@ -8,9 +8,10 @@ from __future__ import annotations
 from dataclasses import replace as dc_replace
 from typing import TYPE_CHECKING, Callable, NamedTuple, Sequence
 
+from .settled import Kind, record_store_parts, settle_record, store_boundary
 from .. import qnames
 from ..typesys import (
-    ElementEffect,
+    ElementEffect, peel_slot,
     TpyType, NominalType, OwnType, OptionalType, PendingListType, PendingSetType,
     SuperType, TypeParamRef, FunctionInfo, bind_like, bind_view, VOID, is_protocol_type,
     make_readonly,
@@ -34,7 +35,8 @@ from ..namespace import BindingKind
 from ..coercions import CoercionContext
 from ..prescan import expr_to_narrowing_key
 from .compatibility import InferredSlot, inferred_receiver
-from .landings import param_boundary
+from .landings import boundary_of, param_boundary
+from .takings import take
 from ..diagnostics import OPTIONAL_NONE_ACCESS_WARNING, SemanticError
 from ..type_def_registry import is_list, is_set, is_borrowing_view_type, protocol_info_of
 from .bound_check import builtin_owned, raise_if_class_param_bound_violated
@@ -53,7 +55,8 @@ from .context import (CallOperands, HandleConsumer, ConsumeCause, CompTarget, Ge
 from .overloads import CallShape, operand_param_type
 from .list_elem import (ContainerCall, Role, container_call,
                         container_calls, container_overloads)
-from .pending_num import (ContainerCells, Entry, root_of, with_container)
+from .pending_num import (ContainerCells, Entry, root_of,
+                          with_container)
 from .type_ops import InferenceBindings, settle_inferred
 from .iter_loans import iterated_storage
 from .receiver_calls import (call_mutates_receiver, check_receiver_call_loans,
@@ -247,6 +250,7 @@ class MethodAnalyzer:
             seedable = pend.seedable(obj_type) is not None
             pre: list[TpyType] = []
             parts: dict[str, tuple[TpyType, TpyExpr]] = {}
+            args_at: dict[str, int] = {}
             for i, (arg, role) in enumerate(zip(args, cc.roles)):
                 step = (role[1] if role is not None and role[0] is Role.PART
                         else None)
@@ -266,10 +270,14 @@ class MethodAnalyzer:
                 pre.append(t)
                 if step is not None:
                     parts[step] = (t, arg)
+                    args_at[step] = i
             if all(step in parts for step in obj_type.STEPS):
+                taken: dict = {}
                 self.deduction.observe_named_store(
                     recv, obj_type,
-                    Entry(tuple(parts[s] for s in obj_type.STEPS)))
+                    Entry(tuple(parts[s] for s in obj_type.STEPS)), taken)
+                record_store_parts(self.ctx, site, len(args), args_at, parts,
+                                   taken)
             if seedable:
                 # A list stored as the first row took the cells it seeded.
                 pre = [pend.lists_as_known(pend.unseeded(obj_type, arg, t))
@@ -484,6 +492,8 @@ class MethodAnalyzer:
                         and pre[i] is not None):
                     pre[i] = pend.lists_as_known(pre[i])
         for i, arg, t, leaf, pname in at_leaf:
+            settle_record(self.ctx, store_boundary(site, i, len(args)), arg,
+                          leaf, row="D'", kind=Kind.GAP)
             args[i] = pend.pass_at_leaf(arg, t, leaf,
                                         f"argument '{pname}'")
             pre[i] = leaf
@@ -1187,9 +1197,12 @@ class MethodAnalyzer:
             if binding is None:
                 self.ctx.consume_name(expr.obj,
                                       ConsumeCause.CONSUMING_METHOD, expr)
-            self._check_consuming_receiver(expr.obj, binding)
+            self._check_consuming_receiver(expr, expr.obj, binding)
+        else:
+            take(self.compat, boundary_of(expr, "obj"), expr.obj,
+                 OwnType(peel_slot(self.ctx.get_expr_type(expr.obj))))
 
-    def _check_consuming_receiver(self, recv: TpyName,
+    def _check_consuming_receiver(self, call: TpyMethodCall, recv: TpyName,
                                   binding: 'CompTarget | None') -> None:
         """A consuming call takes its receiver as an owning sink does: a
         name that owns its value moves in; one that does not (a borrowed
@@ -1197,15 +1210,17 @@ class MethodAnalyzer:
         sink's copy. A `for` variable's ownership is its iteration's; a
         comprehension variable's is its clause's (`binding`,
         `comp_elem_moves`)."""
-        if binding is None and recv.name in self.ctx.func.loop_vars:
-            return
         t = self.ctx.get_expr_type(recv)
         bare = unwrap_readonly(unwrap_ref_type(t)) if t is not None else None
         if isinstance(bare, OwnType):
             bare = unwrap_readonly(bare.wrapped)
         if bare is None or bare.is_value_type():
             return
-        self.compat.register_sink(recv, OwnType(bare), None)
+        if binding is None and recv.name in self.ctx.func.loop_vars:
+            take(self.compat, boundary_of(call, "obj"), recv, OwnType(bare))
+            return
+        self.compat.register_sink(recv, OwnType(bare), None,
+                                  boundary=boundary_of(call, "obj"))
         if binding is not None:
             # The copy is registered whatever the clause decides: its record
             # says whether the receiver moved (`comp_moves`, the clause's
@@ -2128,6 +2143,8 @@ class MethodAnalyzer:
                         f"default value for TypedDict.get()", loc=expr.args[1].loc,
                         source_expr=expr.args[1],
                         boundary=param_boundary(expr, 1))
+                    take(self.compat, param_boundary(expr, 1), expr.args[1],
+                         inner_type)
                     result_type = inner_type
                 # Don't double-wrap: total=True Optional[T] field is already Optional
                 elif isinstance(inner_type, OptionalType):

@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::tolds@18:0: uncovered (reference yield)
+main::main@23:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::Told.__copy__@13:4: uncovered (custom record special member)
+main::Told.__init__@10:4: uncovered (custom record special member), summary: opaque (custom record special member)

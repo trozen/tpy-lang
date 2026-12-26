@@ -1,0 +1,18 @@
+part_positions.py:12: warning: copies P into owned storage; use copy() to make this explicit
+part_positions.py:15: warning: copies P into owned storage; use copy() to make this explicit
+part_positions.py:20: warning: copies P into owned storage; use copy() to make this explicit
+part_positions.py:25: warning: copies P into owned storage; use copy() to make this explicit
+part_positions.py:30: warning: copies P into owned storage; use copy() to make this explicit
+part_positions.py:35: warning: copies P into owned storage; use copy() to make this explicit
+main.py:67: warning: copies P into owned storage; use copy() to make this explicit
+main.py:9: warning: Own[P] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:42: warning: copies P into owned storage; use copy() to make this explicit
+main.py:43: warning: copies P into owned storage; use copy() to make this explicit
+main.py:44: warning: copies P into owned storage; use copy() to make this explicit
+main.py:45: warning: copies P into owned storage; use copy() to make this explicit
+main.py:46: warning: copies P into owned storage; use copy() to make this explicit
+main.py:48: warning: copies P into owned storage; use copy() to make this explicit
+main.py:50: warning: copies P into owned storage; use copy() to make this explicit
+main.py:51: warning: copies P into owned storage; use copy() to make this explicit
+main.py:55: warning: copies P into owned storage; use copy() to make this explicit
+main.py:56: warning: copies P into owned storage; use copy() to make this explicit

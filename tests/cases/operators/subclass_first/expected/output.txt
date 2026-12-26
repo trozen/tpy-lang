@@ -1,0 +1,24 @@
+module True
+left True
+same True
+declared wider True
+S.lt
+S.lt
+str False False
+T.lt
+subclasses False
+plain True False True
+readonly True
+Loud.lt against 2
+Loud.lt against 1
+readonly left False False
+Loud.lt against 2
+Loud.lt against 1
+readonly right False False
+Loud.lt against 2
+Loud.lt against 1
+readonly neither False False
+I.lt
+int False
+I.lt
+optional left False

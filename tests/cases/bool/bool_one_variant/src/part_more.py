@@ -21,7 +21,7 @@ class LoudStr(str):
         return True
 
 
-class NeInt(int):  # tpyc: warning(/hides 'int.__eq__'/)
+class NeInt(int):  # tpyc: warning(/hides 'int.__eq__'/) warning(/hides 'int.__ne__'/)
     # its own != / == are not what the inherited truth test runs
     def __eq__(self, other: int) -> bool:
         return True

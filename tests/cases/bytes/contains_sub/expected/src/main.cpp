@@ -4,8 +4,35 @@
 namespace tpyapp::main {
 
 
-// # bytes-in-bytes substring containment
+// def view(v: BytesView, sub: bytes, i: int32) -> None:
+//     # a haystack declared BytesView: a literal, a parameter and a slice needle
+//     print("view", b"b" in v, b"b" not in v, b"x" in v, sub in v, v[0:2] in v)
+//     print("view call", v.__contains__(b"b"), v.__contains__(sub))
+//     # an int needle still tests for one byte
+//     print("view int", 98 in v, 98 not in v, i in v, v.__contains__(98))
+void view(::tpy::BytesView v, ::tpy::BytesView sub, int32_t i) {
+    std::cout << "view" << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(v, ::tpy::bytes_literal("b", 1))) << " " << ::tpy::print_bool((!(::tpy::bytes_contains_sub(v, ::tpy::bytes_literal("b", 1))))) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(v, ::tpy::bytes_literal("x", 1))) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(v, sub)) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(v, ::tpy::bytes_slice(v, ::tpy::BasicSlice{0, 2}))) << "\n" << ::tpy::check_signals;
+    std::cout << "view call" << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(v, ::tpy::bytes_literal("b", 1))) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(v, sub)) << "\n" << ::tpy::check_signals;
+    std::cout << "view int" << " " << ::tpy::print_bool(::tpy::bytes_contains(v, 98)) << " " << ::tpy::print_bool((!(::tpy::bytes_contains(v, 98)))) << " " << ::tpy::print_bool(::tpy::bytes_contains(v, i)) << " " << ::tpy::print_bool(::tpy::bytes_contains(v, 98)) << "\n" << ::tpy::check_signals;
+}
+
+// def empty(v: BytesView, e: BytesView, b: bytes, n: bytes) -> None:
+//     # an empty needle is in every haystack, an empty one included
+//     print("empty view", b"" in v, b"" not in v, b"" in e, e in e, b"x" in e)
+//     print("empty bytes", b"" in b, b"" in n, n in n, b"" not in n, b"x" in n)
+//     a = bytearray(b"abc")
+//     z = bytearray(b"")
+//     print("empty bytearray", b"" in a, b"" in z, b"" not in z, b"x" in z)
+void empty(::tpy::BytesView v, ::tpy::BytesView e, ::tpy::BytesView b, ::tpy::BytesView n) {
+    std::cout << "empty view" << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(v, ::tpy::BytesView{})) << " " << ::tpy::print_bool((!(::tpy::bytes_contains_sub(v, ::tpy::BytesView{})))) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(e, ::tpy::BytesView{})) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(e, e)) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(e, ::tpy::bytes_literal("x", 1))) << "\n" << ::tpy::check_signals;
+    std::cout << "empty bytes" << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(b, ::tpy::BytesView{})) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(n, ::tpy::BytesView{})) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(n, n)) << " " << ::tpy::print_bool((!(::tpy::bytes_contains_sub(n, ::tpy::BytesView{})))) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(n, ::tpy::bytes_literal("x", 1))) << "\n" << ::tpy::check_signals;
+    ::tpy::ByteArray a = ::tpy::ByteArray(::tpy::bytes_literal("abc", 3));
+    ::tpy::ByteArray z = ::tpy::ByteArray(::tpy::BytesView{});
+    std::cout << "empty bytearray" << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(a, ::tpy::BytesView{})) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(z, ::tpy::BytesView{})) << " " << ::tpy::print_bool((!(::tpy::bytes_contains_sub(z, ::tpy::BytesView{})))) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(z, ::tpy::bytes_literal("x", 1))) << "\n" << ::tpy::check_signals;
+}
+
 // def main() -> None:
+//     # never written, so `data` settles as a BytesView
 //     data = b"hello world"
 //     print(b"world" in data)   # True
 //     print(b"xyz" in data)     # False
@@ -14,6 +41,8 @@ namespace tpyapp::main {
 //     # Single byte via int still works
 //     print(104 in data)  # True ('h' = 104)
 //     print(0 in data)    # False
+//     view(b"abc", b"bc", 97)
+//     empty(b"abc", b"", b"abc", b"")
 void main() {
     ::tpy::BytesView data = ::tpy::bytes_literal("hello world", 11);
     std::cout << ::tpy::print_bool(::tpy::bytes_contains_sub(data, ::tpy::bytes_literal("world", 5))) << "\n" << ::tpy::check_signals;
@@ -22,6 +51,8 @@ void main() {
     std::cout << ::tpy::print_bool(::tpy::bytes_contains_sub(data, ::tpy::bytes_literal("hello world", 11))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::bytes_contains(data, 104)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::bytes_contains(data, 0)) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::view(::tpy::bytes_literal("abc", 3), ::tpy::bytes_literal("bc", 2), 97);
+    ::tpyapp::main::empty(::tpy::bytes_literal("abc", 3), ::tpy::BytesView{}, ::tpy::bytes_literal("abc", 3), ::tpy::BytesView{});
 }
 
 // main()

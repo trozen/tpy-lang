@@ -131,6 +131,26 @@ class bytes(NativeIterable[uint8], Iterable[uint8], Comparable, Equatable):
     @pure
     def __lt__(self, other: bytes) -> bool: ...
 
+    @native("tpy::ne", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: bytes) -> bool: ...
+
+    @native("tpy::le", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: bytes) -> bool: ...
+
+    @native("tpy::gt", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: bytes) -> bool: ...
+
+    @native("tpy::ge", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: bytes) -> bool: ...
+
     @cpp_template("::tpy::__hash__({self})")
     @readonly
     @pure
@@ -300,6 +320,21 @@ class bytearray(NativeIterable[uint8], Iterable[uint8], Comparable, Equatable):
     @readonly
     @pure
     def __lt__(self, other: bytearray) -> bool: ...
+
+    @native("tpy::le", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: bytearray) -> bool: ...
+
+    @native("tpy::gt", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: bytearray) -> bool: ...
+
+    @native("tpy::ge", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: bytearray) -> bool: ...
 
     @native("tpy::__repr__", function=True)
     @readonly

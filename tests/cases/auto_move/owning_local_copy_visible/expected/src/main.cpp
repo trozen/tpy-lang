@@ -94,7 +94,7 @@ Box recv_lent() {
 //     b = w
 //     if c:
 //         b = Box(1)
-//     return [b] * 2  # tpyc: warning(/copies Box into owned storage.*'b' is bound to existing storage/)
+//     return [b] * 2  # tpyc: warning(/each place gets its own copy of Box; create a separate value for each/)
 std::vector<Box> repeat(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;

@@ -1,0 +1,24 @@
+for [11, 12]
+generator [112, 113]
+for str seven
+for str eight
+comprehension ['SEVEN', 'EIGHT'] [2, 4]
+generator str ['seven', 'eight']
+own class [1, 2, 3] [1, 2]
+generic [3, 4] ['a', 'b']
+async 6seveneight
+async nested 5102104seven12seven14eight12eight14.
+async crossed 60
+self [2, 1, 0] [1, 0]
+view 3 [1, 2] [1, 2]
+written in the loop 11
+written in the loop 12
+written between steps 111
+written between steps 112
+dispatch kept 7 7 9
+owned values [3, 4]
+owned kept [13, 4] [4]
+inherited [12, 13] 25
+nested 225 [112, 113]
+async 2225 [1112, 1113]
+type argument 1

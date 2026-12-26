@@ -588,6 +588,23 @@ class TestProtocolOnlyDecoratorRejected:
         assert info.value.message == f"@{decorator} applies only to protocols"
 
 
+class TestHiddenFromOperatorsOnlyOnMethods:
+    """`_hidden_from_operators=` marks a method stub; anywhere else it would
+    be read and dropped."""
+
+    @pytest.mark.parametrize("body", [
+        "class P(Protocol):\n    pass\n",
+        "class C:\n    pass\n",
+        "def f() -> bool: ...\n",
+    ], ids=["protocol", "class", "function"])
+    def test_rejected(self, extern_parser, body):
+        src = ("from typing import Protocol\n"
+               "from tpy.extern import native\n"
+               '@native("x", _hidden_from_operators=True)\n')
+        with pytest.raises(ParseError, match=r"_hidden_from_operators=.*only valid"):
+            extern_parser().parse(src + body, module_name="m")
+
+
 class TestValidateCppTemplate:
     """`_validate_cpp_template` requires each runtime-value slot ({self}/{N})
     exactly once; type placeholders ({cpp}, {T}) are free to repeat."""

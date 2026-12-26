@@ -1,3 +1,4 @@
+part_erased.py:28: warning: may copy T into Any if not a value type; use copy() to make this explicit
 part_handles.py:29: warning: 'FloatLen.__len__' returns 'float', not an integer: CPython raises TypeError when a 'FloatLen' is truth-tested
 part_handles.py:35: warning: 'CharLen.__len__' returns 'char', not an integer: CPython raises TypeError when a 'CharLen' is truth-tested
 part_handles.py:72: warning: copies VoidFreeHost elements; use copy_iter() to make this explicit

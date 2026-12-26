@@ -1,0 +1,19 @@
+fixtures.py:25: warning: copies E1 into owned storage; use copy() to make this explicit
+part_raise_forms.py:24: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+part_raise_forms.py:16: warning: copies E1 into owned storage; use copy() to make this explicit
+part_raise_forms.py:23: warning: copies E1 into owned storage; use copy() to make this explicit
+part_raise_forms.py:33: warning: copies E1 into owned storage; use copy() to make this explicit
+part_raise_forms.py:39: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:20: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:25: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:39: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:48: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:56: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:58: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:64: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:73: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:81: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:89: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:97: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:106: warning: copies E1 into owned storage; use copy() to make this explicit
+main.py:114: warning: copies E1 into owned storage; use copy() to make this explicit

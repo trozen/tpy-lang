@@ -12,6 +12,8 @@ import itertools
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Callable, Iterator, NamedTuple
 
+from .settled import (Kind, landed as settled_landed, record_aug,
+                      record_natural, record_value, settle_record)
 from ..compilation_context import get_current_compiler
 from ..holders import Holder, IterHolder
 from ..typesys import peel_slot, readonly_object, pending_view_of, readonly_protects, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
@@ -110,7 +112,7 @@ from .call_lends import (
 )
 from .context import (
     ConstantReads, ParkedFunctionState, nonconstant_message, type_param_kind,
-    BindingSource, CallOperands, ConsumeCause, OwnSlot, binding_source, literal_element_source, reads_readonly, PendingLocal,
+    BindingSource, CallOperands, ConsumeCause, Operand, OwnSlot, PendingLoop, binding_source, literal_element_source, reads_readonly, PendingLocal,
     LoopClauseEdges,
     record_borrow_binding, record_stmt_borrow_binding,
     holds_generator_object, holds_frame_object, note_owned_local,
@@ -179,8 +181,9 @@ from .alias_rebind import (binding_roots, decide_rebind_storage,
                            unpack_target_records)
 from .storage_policy import first_binding_storage
 from .landings import (Boundary, binding_boundary, boundary_of,
-                       landing_exempt, member_at, move_holder)
+                       landing_exempt, member_at, move_holder, param_boundary)
 from .numeric_lattice import same_width_family
+from .takings import note_asked, take, under_walruses
 from .type_join import (expression_spelling, operand_spelling,
                         python_type_name, user_type_name,
                         wider_store_message)
@@ -1619,9 +1622,8 @@ class StatementAnalyzer:
 
     def _warn_unnecessary_return_copy(self, value: TpyExpr) -> None:
         """Warn when return copy(x) is used but x is at last use (auto-move suffices)."""
-        if not (isinstance(value, TpyCall) and len(value.args) == 1
-                and value.resolved_function_info
-                and value.resolved_function_info.qualified_name == "tpy.copy"):
+        if not (isinstance(value, (TpyCall, TpyMethodCall))
+                and len(value.args) == 1 and self.compat.is_copy_call(value)):
             return
         self.compat.advise_unneeded_copy(value)
 
@@ -1663,13 +1665,13 @@ class StatementAnalyzer:
 
     def _check_own_lvalue_return(self, own_type: OwnType, expr: TpyExpr,
                                  context: str,
-                                 whole_slot: bool = True) -> bool:
+                                 whole_slot: bool = True) -> None:
         """Check that an lvalue returned as Own[T] has explicit copy() or is
         auto-moved; a borrowed one copies and warns, naming the element of a
-        returned tuple. True when the slot copies."""
-        return self.compat.check_own_lvalue_into_own(own_type, expr, context,
-                                                     action="return",
-                                                     whole_slot=whole_slot)
+        returned tuple."""
+        self.compat.check_own_lvalue_into_own(own_type, expr, context,
+                                              action="return",
+                                              whole_slot=whole_slot)
 
     def _warn_live_name_return(self, value: TpyExpr, expected: TpyType) -> None:
         """The `Own[T]` slot's copy rule at the other owning return slots --
@@ -1777,7 +1779,8 @@ class StatementAnalyzer:
                 # A result owning a leaf is an owning sink, `Own` spelled
                 # or not (an Optional of an `Own`-element tuple).
                 self.compat.register_owned_result(
-                    erased_source(value), own_expected, TupleSink.RETURN)
+                    erased_source(value), own_expected, TupleSink.RETURN,
+                    boundary_of(stmt, "value"))
             if isinstance(own_expected, OwnType) and not captured_tuple:
                 own_source = erased_source(value)
                 if self.compat.is_copy_call(own_source):
@@ -1790,7 +1793,8 @@ class StatementAnalyzer:
                           else expected)
             returned = peeled_read(value)
             self.compat.check_tuple_result(value, expected,
-                                           TupleSink.RETURN)
+                                           TupleSink.RETURN,
+                                           boundary_of(stmt, "value"))
             tuple_target = own_tuple_target(tuple_slot)
             if (isinstance(returned, TpyTupleLiteral)
                     and tuple_target is not None):
@@ -2179,7 +2183,8 @@ class StatementAnalyzer:
         sink_dest: str = "owned storage",
         sink_slot: TpyType | None = None,
         return_slot: OptionalType | None = None,
-        members_checked: bool = False
+        members_checked: bool = False,
+        boundary: 'Boundary | None' = None
     ) -> None:
         """Annotate each element of a tuple literal with its capture mode,
         after the per-member copy check for the literal's `sink`.
@@ -2207,7 +2212,7 @@ class StatementAnalyzer:
         elif not members_checked:
             self.compat.check_owned_tuple_sink(
                 literal, sink_slot if sink_slot is not None else tuple_type,
-                sink_dest, literal, sink=sink)
+                sink_dest, literal, sink=sink, boundary=boundary)
         is_return = sink is TupleSink.RETURN
         # A field and a container element both OWN what they store.
         is_field = sink in (TupleSink.FIELD, TupleSink.CONTAINER)
@@ -2237,8 +2242,9 @@ class StatementAnalyzer:
             # `self.f = q` consumes it), a borrowed one is copied.
             if is_field:
                 # The member check above decided (and recorded) the move.
-                if isinstance(elem, TpyName):
-                    self.compat.check_own_consumption(elem)
+                member = literal.elements[i]
+                if isinstance(peel_coerce(member), (TpyName, TpyNamedExpr)):
+                    self.compat.check_own_consumption(member)
                 literal.elem_capture.append(V)
                 continue
 
@@ -2992,6 +2998,8 @@ class StatementAnalyzer:
             self._analyze_del_attr(stmt)
         elif isinstance(stmt, TpyExprStmt):
             self._analyze_discarded(stmt.expr, stmt)
+            record_natural(self.ctx, boundary_of(stmt, "expr"), stmt.expr,
+                           "P-stmt", Kind.NO_SLOT)
         elif isinstance(stmt, TpyReturn):
             prev_in_return = self.ctx.func.in_return_value
             self.ctx.func.in_return_value = True
@@ -3210,6 +3218,7 @@ class StatementAnalyzer:
             enum_type = self._resolve_enum_iterable(stmt)
             if enum_type is not None:
                 stmt.enum_iterable = enum_type
+                self._register_loop(stmt, enum_type)
                 elem_type = enum_type
                 self._check_loop_var_rebind(stmt, elem_type)
                 self._record_for_loop_var_type(stmt, elem_type)
@@ -3245,6 +3254,12 @@ class StatementAnalyzer:
                 finally:
                     self.ctx.for_head_bodies.pop()
                 self.ctx.consume_traversal(stmt.iterable, stmt)
+                cur_fn = self.ctx.func.current_function
+                if not (isinstance(cur_fn, TpyFunction)
+                        and stmt is cur_fn.genexpr_loop):
+                    # A generator expression's own source was registered
+                    # where it is written, at its type there.
+                    self._register_loop(stmt, iterable_type)
                 is_readonly_iterable = readonly_object(iterable_type)
                 inner_iterable_type = unwrap_readonly(unwrap_own(unwrap_ref_type(iterable_type)))
                 # Resolve TypeParamRef to its bound for element type extraction
@@ -3629,12 +3644,19 @@ class StatementAnalyzer:
             if not self.ctx.in_function_body():
                 raise self.ctx.error(
                     f"'raise {stmt.exception_type}' can only be used inside a function", stmt)
+            operand, stmt.operand = stmt.operand, None
             record = self._raised_class(stmt.exception_type)
             if record is not None:
                 self._raise_class(stmt, record, stmt.exception_type, None)
                 return
-            # Not a class: a variable of an exception type.
-            stmt.raise_expr = TpyName(name=stmt.exception_type, loc=stmt.loc)
+            # Not a class: a variable of an exception type. A macro's raise
+            # may carry the name alone.
+            if operand is None:
+                operand = TpyName(name=stmt.exception_type)
+            if stmt.loc is not None:
+                # An undefined name is reported at the raise.
+                operand.loc = stmt.loc
+            stmt.raise_expr = operand
             stmt.exception_type = None
         self._analyze_raise_expr(stmt)
 
@@ -3710,6 +3732,8 @@ class StatementAnalyzer:
             stmt.raise_expr = construction
             stmt.exception_type = None
             stmt.resolved_type = self.expr.analyze_expr(construction)
+            self.compat.check_stored_whole(construction, stmt.resolved_type,
+                                           boundary_of(stmt, "raise_expr"))
         # @virtual_raise classes dispatch in their C++ __raise__ (e.g.
         # OSError's ctor-time errno -> subclass mapping); the fresh
         # construction must route through it, not the throw peephole.
@@ -3808,6 +3832,9 @@ class StatementAnalyzer:
         if depth > 0:
             stmt.deref_depth = depth
             t = peeled_source
+            # What is thrown is a copy of the exception the box keeps.
+            take(self.compat, boundary_of(stmt, "raise_expr"),
+                 stmt.raise_expr, OwnType(t))
             if isinstance(t, NominalType) and t.is_protocol and t.qualified_name() == "tpy.Throwable":
                 return
             if isinstance(t, NominalType) and not t.is_protocol:
@@ -3831,6 +3858,8 @@ class StatementAnalyzer:
                 f"cannot raise expression of type '{type_name}'; "
                 f"it must inherit from Exception",
                 stmt)
+        self.compat.check_stored_whole(stmt.raise_expr, expr_type,
+                                       boundary_of(stmt, "raise_expr"))
 
     def _raise_expr_type_name(self, expr_type: TpyType, stmt: TpyRaise) -> str:
         """Extract the type name from a raise expression's type for validation."""
@@ -4371,6 +4400,10 @@ class StatementAnalyzer:
             loan.elem_sources if stmt.is_tuple_unpack else None)
         return bool(loan.sources)
 
+    def _register_loop(self, stmt: TpyForEach, source: TpyType) -> None:
+        self.ctx.register_operation(PendingLoop(stmt, Operand(
+            source, receiver_is_readonly(self.ctx, stmt.iterable, source))))
+
     def _analyze_async_for(self, stmt: TpyForEach) -> None:
         """Analyze `async for x in ait: <body>` (v1.5 M6).
 
@@ -4386,6 +4419,7 @@ class StatementAnalyzer:
                 "function body", stmt)
 
         iterable_type = self.expr.analyze_expr(stmt.iterable)
+        self._register_loop(stmt, iterable_type)
         # A readonly iterable runs its `__aiter__` as declared
         # (`_resolve_statement_dunder` asks the receiver's readonly).
         iterable_inner = unwrap_readonly(unwrap_own(unwrap_ref_type(
@@ -5407,7 +5441,8 @@ class StatementAnalyzer:
                                     compat=self.compat)
             # The def's own lambdas read its function state, which the
             # scope exit discards.
-            warn_closure_captures(self.ctx, func.body)
+            warn_closure_captures(self.ctx, func.body,
+                                  self.deduction.settled_slot)
             # The def's per-function facts, before the scope exit discards
             # its function state.
             self.store_results(func, nested_scan, nested=True)
@@ -6565,9 +6600,11 @@ class StatementAnalyzer:
         yield_slot = unwrap_ref_type(elem_type)
         # An owned element is an owning sink whatever the source.
         self.compat.register_owned_result(stmt.value, yield_slot,
-                                          TupleSink.YIELD)
+                                          TupleSink.YIELD,
+                                          boundary_of(stmt, "value"))
         self.compat.check_tuple_result(stmt.value, yield_slot,
-                                       TupleSink.YIELD)
+                                       TupleSink.YIELD,
+                                       boundary_of(stmt, "value"))
         # A yield is no escape beyond the step: whatever roots in an inner
         # iterator's current step (`x`, `x.f`, `q = x.f`, `ident(x)`, `(x, 1)`)
         # is used by the consumer for one step of THIS generator, within the
@@ -7892,6 +7929,16 @@ class StatementAnalyzer:
                     stmt.name, existing_type, var_type,
                     self.ctx.func.current_scope,
                     stmt.loc.line if stmt.loc else 0)
+                # The reassignment check decides the value's type here; a
+                # literal it converts nothing for (a literal-seeded local
+                # taking it as it is) no check lands, and with no pending
+                # cell no binding record takes it either: it enters at the
+                # type the check gave the local.
+                boundary = binding_boundary(stmt)
+                if (self.pend.cell_for(stmt.name) is None
+                        and not settled_landed(self.ctx, boundary)):
+                    settle_record(self.ctx, boundary, stmt.init, var_type,
+                                  row="D", kind=Kind.GAP)
             else:
                 # New variable: resolve IntLiteralType/FloatLiteralType.
                 joins_stores = self.pend.joins_bindings(stmt.name, init_type)
@@ -7942,6 +7989,8 @@ class StatementAnalyzer:
                 # the storage to concrete types via downstream passes; this
                 # aligns sema's view so type queries return the same answer.
                 var_type = resolve_int_literals(var_type, self.ctx.default_int_for_literal)
+                record_value(self.ctx, binding_boundary(stmt), stmt.init,
+                             var_type, row="E", kind=Kind.GAP)
             # Strip OwnType from init_type: ownership of the source variable
             # doesn't transfer to the target. The target determines its own
             # ownership via the OwnType wrapping logic below (line ~2570).
@@ -8367,7 +8416,7 @@ class StatementAnalyzer:
         whose leaves cells decide reaches it undecided: each target binds
         its leaf, as `a = xs[1][0]` does."""
         with self.pend.list_sink(stmt.value):
-            rhs_type = self.expr.analyze_expr(stmt.value)
+            rhs_type = value_type = self.expr.analyze_expr(stmt.value)
         rhs_check = rhs_type.wrapped if isinstance(rhs_type, OwnType) else rhs_type
         # A readonly tuple (a `readonly[list[tuple[..]]]` element, a readonly
         # param) unpacks like the bare one; its reference elements stay
@@ -8422,6 +8471,9 @@ class StatementAnalyzer:
                           and not self.ctx.is_top_level else frozenset())
         if stmt.is_loop_head or not isinstance(stmt.value, TpyName):
             source_consumed = True
+            if not stmt.is_loop_head:
+                take(self.compat, boundary_of(stmt, "value"), stmt.value,
+                     value_type)
         elif self.ctx.is_top_level:
             source_consumed = False
         else:
@@ -8439,8 +8491,9 @@ class StatementAnalyzer:
             if taken:
                 # The targets own the elements the source hands over where
                 # the read consumes it: the read's record says which move.
-                self.compat.register_sink(stmt.value, rhs_type,
-                                          TupleSink.UNPACK, per_leaf=True)
+                self.compat.register_sink(
+                    stmt.value, rhs_type, TupleSink.UNPACK, per_leaf=True,
+                    boundary=boundary_of(stmt, "value"))
                 source_consumed = self.compat.claim_name_move(stmt.value)
                 if self.compat.holds_reference_leaf(rhs_type):
                     self.ctx.assert_slot_effect("an unpack's ownership claim")
@@ -8449,6 +8502,9 @@ class StatementAnalyzer:
             else:
                 source_consumed = False
                 self.compat.retract_hidden_borrowed_last_use(stmt.value)
+        if isinstance(stmt.value, TpyName) and not source_consumed:
+            # The targets refer to the elements of a tuple that stays.
+            note_asked(self.ctx, boundary_of(stmt, "value"), stmt.value)
         # Per-element expressions for narrowing (range facts, etc.)
         has_elem_exprs = isinstance(stmt.value, TpyTupleLiteral)
         records = unpack_target_records(
@@ -9075,9 +9131,8 @@ class StatementAnalyzer:
                    MarkRequest(loop_vars=True, through_field=True,
                                params=isinstance(stmt.target, (TpyFieldAccess,
                                                                TpySubscript))))
-        copy_warning_fired = False
-        name_moved = False
         takes_elements = False
+        boundary = boundary_of(stmt, "value")
         if isinstance(stmt.target, (TpyFieldAccess, TpySubscript)):
             declared_target_type = self.narrowing.declared_type_for_expr(stmt.target)
             # The element of a list literal stays its cell's: the store is
@@ -9152,19 +9207,19 @@ class StatementAnalyzer:
                 self.compat.register_sink(
                     stmt.value, target_type,
                     TupleSink.FIELD if store_dest == "field"
-                    else TupleSink.CONTAINER)
-            # Whether the store moves the source name in at its last use,
-            # asked once for both copy rules below; the copy a later
-            # binding settles is the store's, in its words.
+                    else TupleSink.CONTAINER,
+                    boundary=boundary)
+            # Whether the store moves the source name in at its last use; the
+            # copy a later binding settles is the store's, in its words.
             name_moved = (stores_reference and not takes_elements
                           and isinstance(stmt.value, TpyName)
                           and self.compat.claim_name_move(
                               stmt.value, OwnType(target_type),
                               sink=SinkCopy(unwrap_qualifiers(value_type),
-                                            target_type, store_dest)))
-            source_copies = (
-                stores_reference and not name_moved
-                and self.compat.source_copies_into_storage(stmt.value, False))
+                                            target_type, store_dest),
+                              boundary=boundary))
+            source_copies = (stores_reference and not name_moved
+                             and self.compat.arrives_borrowed(stmt.value))
             if ((isinstance(value_type, RefType) or is_own_lvalue
                  or is_compound_ref or source_copies)
                     and stmt.loc is not None
@@ -9174,7 +9229,6 @@ class StatementAnalyzer:
                 self.compat.register_sink_copy(
                     SinkCopy(unwrap_qualifiers(value_type), target_type,
                              store_dest), stmt.value)
-                copy_warning_fired = True
             # A tuple is a value type, but storing one whose elements are
             # pointer-repr COPIES each element its source lends into the
             # owned slot, built element by element, where CPython aliases --
@@ -9183,22 +9237,24 @@ class StatementAnalyzer:
                 tgt_tuple = unwrap_qualifiers(target_type)
                 dest = "field" if isinstance(stmt.target, TpyFieldAccess) else "container"
                 if isinstance(tgt_tuple, TupleType):
-                    if self.compat.check_owned_tuple_sink(
-                            stmt.value, OwnType(tgt_tuple), dest, stmt):
-                        copy_warning_fired = True
+                    self.compat.check_owned_tuple_sink(
+                        stmt.value, OwnType(tgt_tuple), dest, stmt,
+                        boundary=boundary)
                     if isinstance(stmt.value, TpyName):
                         # The store moves the elements the local owns (its
                         # warning above names every reference element).
                         self.compat.claim_name_move(
                             stmt.value, OwnType(tgt_tuple))
-            # Own[T] param stored in a field/container -- mark as consumed,
-            # unless the slot only refers to it (a `Ptr`, a view).
+            # Mark what is stored consumed, unless the slot only refers to it
+            # (a `Ptr`, a view).
             consumes = (target_type is None
                         or not lands_in_indirection(target_type,
                                                     stripped_value))
+            stored = under_walruses(stmt.value)[0]
+            if isinstance(stored, TpyName) and consumes:
+                # An Own param, or a local holding what one moved in.
+                self.ctx.mark_own_param_consumed(stored.name)
             if isinstance(stmt.value, TpyName) and stmt.value.name in self.ctx.func.current_param_names:
-                if consumes:
-                    self.ctx.mark_own_param_consumed(stmt.value.name)
                 # Address-escape tracking: storing a param into a mutable Ptr[T]
                 # takes its address. Suppress the perf-default `const T&` param
                 # emission so the `&param -> T*` store type-checks.
@@ -9215,9 +9271,6 @@ class StatementAnalyzer:
                             and self.ctx.self_names_receiver()):
                         self.ctx.func.current_foreign_addr_escape_param_names.add(
                             stmt.value.name)
-            elif isinstance(stmt.value, TpyName) and consumes:
-                # A local holding what an Own param moved in, stored.
-                self.ctx.mark_own_param_consumed(stmt.value.name)
         # Tuples are immutable -- reject element assignment
         if isinstance(stmt.target, TpySubscript):
             obj_type = self.ctx.get_expr_type(stmt.target.obj)
@@ -9304,13 +9357,14 @@ class StatementAnalyzer:
                 coercion_ctx=CoercionContext.ASSIGN,
                 target_is_storage_form=target_is_storage,
                 inferred_slot=inferred_field_slot(self.ctx, stmt.target),
-                boundary=boundary_of(stmt, "value"))
+                boundary=boundary)
         if (isinstance(stmt.target, TpyFieldAccess)
                 and stmt.target.property_setter_call is not None):
             # The setter receives the converted value, as any argument does.
             stmt.target.property_setter_call.args[0] = stmt.value
-            move_holder(self.ctx, stmt, ("value", None),
-                        stmt.target.property_setter_call, ("param", 0))
+            boundary = param_boundary(stmt.target.property_setter_call, 0)
+            move_holder(self.ctx, stmt, ("value", None), boundary.holder,
+                        boundary.role)
         # Annotate tuple literal element capture modes. A cell container's
         # store coerced the literal to its part, which reads as a reference;
         # its members land in the container as a declared one's do.
@@ -9325,17 +9379,8 @@ class StatementAnalyzer:
                     sink=(TupleSink.FIELD if is_field
                           else TupleSink.CONTAINER),
                     members_checked=isinstance(peel_coerce(stmt.value),
-                                               TpyNamedExpr))
-        if isinstance(stmt.target, (TpyFieldAccess, TpySubscript)):
-            if (stmt.loc is not None and not copy_warning_fired
-                    and not takes_elements):
-                if self._is_non_owned_var_copy(stmt, value_type, target_type,
-                                               name_moved):
-                    self.compat.register_sink_copy(
-                        SinkCopy(value_type, target_type,
-                                 "field" if isinstance(stmt.target,
-                                                       TpyFieldAccess)
-                                 else "container"), stmt.value)
+                                               TpyNamedExpr),
+                    boundary=boundary)
 
         if isinstance(stmt.target, TpyFieldAccess):
             self.narrowing.invalidate_for_field_write(
@@ -9735,35 +9780,6 @@ class StatementAnalyzer:
             name, target_type, result_type, convert, declared=True,
             aug_op=op, aug_value=stmt.value), stmt)
 
-    def _is_non_owned_var_copy(self, stmt: TpyAssign, value_type: TpyType,
-                               target_type: TpyType,
-                               name_moved: bool) -> bool:
-        """Check if storing a non-OwnType variable copies into storage.
-
-        Covers locals excluded from OwnType wrapping: reassigned vars,
-        union types, Optional with pointer repr.  These are not caught by
-        the unified Ref/Own check. `name_moved` is the store's move verdict.
-        """
-        expr = stmt.value
-        if target_type.is_value_type():
-            return False
-        if self.type_ops.is_value_type_param(target_type):
-            return False
-        if self.compat.is_copy_call(expr):
-            return False
-        if isinstance(expr, TpyIfExpr):
-            return self.compat.ternary_arm_copies(expr)
-        if not isinstance(expr, TpyName):
-            return False
-        scope_type = self.ctx.func.current_scope.bound_type(expr.name) if self.ctx.func.current_scope else None
-        if scope_type is not None and isinstance(scope_type, (RefType, OwnType)):
-            return False  # already caught by the Ref/Own check
-        if scope_type is not None and scope_type.is_value_type():
-            return False
-        if scope_type is None:
-            return False
-        return not name_moved
-
     def _list_aug_target(
             self, stmt: TpyAugAssign, target_type: TpyType,
             value_type: TpyType,
@@ -9907,6 +9923,7 @@ class StatementAnalyzer:
                 f"Operator '{op_spelling(stmt.op)}=' is not supported between "
                 f"{target} and {value}", stmt)
         stmt.resolved_binop = result
+        record_aug(self.ctx, stmt)
         if seeded_target:
             self.pend.check_late_result(stmt, f"'{op_spelling(stmt.op)}='",
                                         result.method.return_type, target)
@@ -9924,6 +9941,7 @@ class StatementAnalyzer:
             # the one an owning slot may move (BUGS.md#subscript-key-arg-temp).
             self.ctx.reread_reads.add(peel_value_wrappers(stmt.target.index))
         self._analyze_aug_assign_body(stmt)
+        record_aug(self.ctx, stmt)
         if isinstance(stmt.target, TpySubscript):
             self._resolve_aug_store(stmt)
         stmt.hold_parts = aug_hold_parts(self.ctx, self.compat, stmt)

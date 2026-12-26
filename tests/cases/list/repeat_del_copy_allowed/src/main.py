@@ -19,7 +19,7 @@ class Res:
 
 
 def main():
-    rs = [Res(7)] * 3
+    rs = [Res(7)] * 3  # tpyc: warning(/each place gets its own copy of Res; create a separate value for each/)
     print(len(rs), rs[0].v, rs[2].v)
 
 

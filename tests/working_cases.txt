@@ -151,6 +151,7 @@ cases/auto_move/error_loop_jump_nocopy
 cases/auto_move/error_loop_var_nocopy_moved_while_borrowed
 cases/auto_move/error_nocopy_alias_after_move
 cases/auto_move/error_nocopy_alias_after_source_reassign
+cases/auto_move/error_nocopy_arg_rebound_to_borrow
 cases/auto_move/error_nocopy_borrowed_consume
 cases/auto_move/error_nocopy_closure_captured_forward
 cases/auto_move/error_nocopy_closure_captured_return
@@ -284,6 +285,7 @@ cases/calls/error_callable_nested_def_sibling_state
 cases/calls/error_callable_nested_def_tuple_capture
 cases/calls/error_callable_nested_def_value_record_ptr
 cases/calls/error_callable_object_no_match
+cases/calls/error_callable_object_nocopy
 cases/calls/error_callable_object_self_root
 cases/calls/error_callable_owned_at_borrow_slot
 cases/calls/error_callable_param_variance
@@ -1670,6 +1672,7 @@ cases/iterators/error_genexpr_walrus_module_bound_later
 cases/iterators/error_genexpr_walrus_reference_target
 cases/iterators/error_inherited_iter_type_mismatch
 cases/iterators/error_iter_bad_return
+cases/iterators/error_iter_dispatch_loop_var_kept
 cases/iterators/error_iterable_bare
 cases/iterators/error_iterable_not_conform
 cases/iterators/error_iterable_str_wrong_type
@@ -2192,10 +2195,12 @@ cases/operators/error_aug_assign_fallback_param
 cases/operators/error_aug_assign_fallback_pow_hint
 cases/operators/error_aug_subscript_key_width_decides
 cases/operators/error_augassign_borrow_fallback
+cases/operators/error_builtin_subclass_ordering
 cases/operators/error_chain_compare_is
 cases/operators/error_coercion_str_to_int
 cases/operators/error_compare_no_eq
 cases/operators/error_compare_reflected_missing
+cases/operators/error_dispatch_lt_gt_pair
 cases/operators/error_dispatch_operator_ambiguous
 cases/operators/error_dispatch_operator_literal_value
 cases/operators/error_generic_reference_bound_value_arg
@@ -2204,6 +2209,7 @@ cases/operators/error_iadd_return_own
 cases/operators/error_in_wrong_lhs_type
 cases/operators/error_inplace_operand_int8_range
 cases/operators/error_inplace_operand_variants
+cases/operators/error_int_beside_str_subclass
 cases/operators/error_is_container_kinds
 cases/operators/error_is_fresh_object
 cases/operators/error_is_generic_bound_cycle
@@ -2245,12 +2251,18 @@ cases/operators/error_nonlocal_param_plain_rebind
 cases/operators/error_op_readonly_result_mutate
 cases/operators/error_operator_conversion_tie
 cases/operators/error_reflected_op_mismatch
+cases/operators/error_sorted_sets
+cases/operators/error_str_beside_ordered_subclass
 cases/operators/error_walrus_or_int_float_mix
 cases/optional/error_callable_optional_result_return
 cases/optional/error_field_chain_readonly_leaf_write
 cases/optional/error_narrowed_readonly_field_write
+cases/ownership/error_bound_passed_on_nocopy
+cases/ownership/error_comp_nested_nocopy
 cases/ownership/error_dyn_borrow_at_own_arg
 cases/ownership/error_dyn_borrow_at_own_slot
+cases/ownership/error_taking_new_place_nocopy
+cases/ownership/error_walrus_nocopy
 cases/pointers/error_box_covariant_structural
 cases/pointers/error_coercion_int_to_ptr
 cases/pointers/error_coercion_pointee_mismatch
@@ -3044,6 +3056,7 @@ cases/tuple/error_tuple_own_ternary_return
 cases/tuple/error_tuple_param_borrow_granularity
 cases/tuple/error_tuple_per_element_own_branch_return
 cases/tuple/error_tuple_per_element_own_return
+cases/tuple/error_tuple_readonly_element_nocopy
 cases/tuple/error_tuple_rebind_alias_declared_slot
 cases/tuple/error_tuple_rebind_capture_depth
 cases/tuple/error_tuple_rebind_escaping_capture

@@ -1,0 +1,9 @@
+optional True
+tuples True
+union left True
+not equal True
+ranks True
+float True False
+framed [1, 0]
+inherited [10, 0]
+other [1, 0]

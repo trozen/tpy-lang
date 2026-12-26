@@ -3031,6 +3031,7 @@ class TypeRegistrar:
                 readonly_causes=causes,
                 auto_readonly_params_resolved=method.auto_readonly_params_resolved,
                 is_pure=method.is_pure,
+                hidden_from_operators=method.hidden_from_operators,
                 is_transient=method.is_transient,
                 checks_signals=method.checks_signals,
                 is_consuming=method.is_consuming,

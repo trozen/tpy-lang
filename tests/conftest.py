@@ -66,7 +66,9 @@ from tpyc.toolchain import (
 from tpyc.build.third_party import (
     resolve_build_plan, ThirdPartyMode, THIRD_PARTY_MODES, known_lib_names,
 )
+import settled_compare
 import fork_compile
+from operation_records import check_operation_records
 
 # Default options for tests: emit source comments for easier debugging
 TEST_CODEGEN_OPTIONS = CodeGenOptions(emit_source_comments=True, comment_line_numbers=False)
@@ -1114,8 +1116,10 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
                     annotation_errors.extend(validate_module_annotations(
                         mod.path.resolve(), src_dir,
                         mod.analyzer.ctx if mod.analyzer else None))
+                annotation_errors.extend(settled_compare.check_modules(local_mods))
 
         emission = compiler.emit_program(compiled_modules, req.codegen_options)
+        check_operation_records(compiled_modules)
         entry_module = next(m for m in compiled_modules if m.is_entry_point)
         layout = BuildLayout(output_dir, entry_module.name)
         local_names = {mod.name for mod in local_mods}
@@ -2469,11 +2473,17 @@ def error_case_annotation_problems(src_dir: Path) -> list[str]:
     is satisfied by a line the phase never reached: a line after the reject is
     never lowered, a line before it renders into no snapshot. `warning` and
     `error` legs are not vacuous (they fail when unobserved), so only `ok` is
-    refused -- and at least one `error` leg must name the rejection."""
+    refused -- and at least one `error` leg must name the rejection.
+    `settled(...)` is refused for the same reason: a case that does not compile
+    publishes no settled types."""
     has_error_annotation = False
     vacuous_ok: list[str] = []
+    vacuous_settled: list[str] = []
     for src_file in sorted(src_dir.rglob("*.py")):
-        for ann in parse_annotations(src_file.read_text()):
+        source = src_file.read_text()
+        vacuous_settled.extend(f"{src_file.name}:{line}"
+                               for line in settled_compare.parse_pins(source))
+        for ann in parse_annotations(source):
             if ann.level == "error":
                 has_error_annotation = True
             elif ann.level == "ok":
@@ -2490,6 +2500,12 @@ def error_case_annotation_problems(src_dir: Path) -> list[str]:
             + ", ".join(vacuous_ok)
             + ". Move the claim to a normal case (or a section of one), or "
             "drop the leg with a pointer to where it is already pinned.")
+    if vacuous_settled:
+        problems.append(
+            "'# tpyc: settled(...)' in an error case asserts nothing -- "
+            "no module publishes its settled types: "
+            + ", ".join(vacuous_settled)
+            + ". Move the claim to a normal case (or a section of one).")
     return problems
 
 

@@ -8803,6 +8803,11 @@ class ListLiteralInfo(ContainerLiteralInfo):
     passed_to_span_param: bool = False
     coerced_element_type: Optional[TpyType] = None  # Element type from typed param (list[T] or Span[T])
     needs_list_type: bool = False  # Used in or/and/ternary with another list -- cannot become Array
+    # A repeat written directly at a `list` slot is built as that list there,
+    # also where the record resolves to the lazy repeat its unknown count
+    # gives it. Read by the copy record alone (`takings._answered`): the
+    # container the record resolves to does not follow from it.
+    built_at_list_slot: bool = False
 
     def pending_type(self) -> 'PendingListType':
         return PendingListType(self.element_type, self.size, self.literal_id)
@@ -9320,7 +9325,7 @@ _ELEMENT_FROM_FIRST_ARG_CATEGORIES = frozenset({
 })
 
 # View-type family descriptors (must follow singleton definitions)
-from .type_def_registry import is_string_type as _is_string_type, is_bytearray_type as _is_bytearray_type, enum_info_of as _enum_info_of, protocol_info_of as _protocol_info_of
+from .type_def_registry import is_string_type as _is_string_type, is_bytearray_type as _is_bytearray_type, enum_info_of as _enum_info_of, protocol_info_of as _protocol_info_of, protocol_getitem as _protocol_getitem
 from .type_def_registry import is_borrowing_view_type as _is_borrowing_view_type
 from .type_def_registry import is_big_int_type as _is_big_int_type
 from .type_def_registry import type_def_of as _type_def_of
@@ -10860,6 +10865,13 @@ class DefaultLanding:
     # (`field(default_factory=K)`) when that construction fills a default
     # computed at each call: its zero-argument C++ constructor computes it.
     factory_class: 'TpyType | None' = None
+    # A copied default: each written node with its copy in `source`
+    # (`filled_default`'s pairs); for a folded value, the default with its
+    # literal.
+    pairs: 'IdentityMap | None' = None
+    # The default was folded to one literal (`materialized_default`): its
+    # written nodes are parts of that value.
+    folded: bool = False
 
 
 class DefaultLandings:
@@ -11666,6 +11678,10 @@ class FunctionInfo:
     # keep their own access. False: a declared readonly is the whole
     # callable's (every non-value parameter readonly too).
     auto_readonly_params_resolved: bool = False
+    # `_hidden_from_operators=True` on a builtin's stub: the operator does not resolve to
+    # this method, on the builtin or on a class deriving from it; an explicit
+    # call and the operation's record do (`OperatorResolver.binop_steps`).
+    hidden_from_operators: bool = False
     is_pure: bool = False
     # `transient=True` on the binding: the stub's C++ reads or writes only
     # its arguments, retains nothing and reaches no other TPy storage.
@@ -13040,6 +13056,23 @@ class ResolvedBinop:
         The other is its argument."""
         return right if self.is_reverse else left
 
+    def operand_slot(self, receiver: bool) -> 'TpyType | None':
+        """The type an operand takes in the method: the receiver's, or
+        the parameter's; None where the parameter is a type parameter of
+        the method's own (the operand keeps its own type)."""
+        if receiver:
+            return self.receiver_type
+        if not self.method.params:
+            return None
+        # As the pick substituted it; a type parameter of the method's own
+        # left open binds the operand's own type.
+        param = self.method.params[0].type
+        open_ = unwrap_ref_type(param)
+        if (isinstance(open_, TypeParamRef)
+                and open_.name in self.method.root.type_params):
+            return None
+        return param
+
     @property
     def result_ignores_operand(self) -> bool:
         """The result's type does not depend on the operand's ({0}): the
@@ -13053,10 +13086,112 @@ class ResolvedBinop:
                 and not contains_type_param(fi.return_type, {param.name}))
 
 
+class CompareHow(Enum):
+    """How a comparison or a membership test finds its answer."""
+    # `call.method` runs on `call`'s receiver (`ResolvedBinop.receiver_of`).
+    METHOD = auto()
+    # Two numbers no one method compares exactly: by value, each at its own
+    # type.
+    NUMBERS = auto()
+    # Two of the str or the bytes family, a class derived from one
+    # included, that no declared method compares: by value.
+    TEXT = auto()
+    # Identity: a plain Enum's members, a type without `__eq__` inside a
+    # tuple or a union.
+    SAME_OBJECT = auto()
+    # A tuple, element by element (`parts`); `in` over a tuple literal.
+    ELEMENTS = auto()
+    # `==` or `!=` with an Optional: None first, then `parts[0]`.
+    OPTIONAL = auto()
+    # A union, by the members the two values hold: `parts` has every left
+    # member with each right one in turn, a side that is no union being its
+    # one member. Empty for a recursive alias inside itself, whose parts are
+    # the enclosing union's again.
+    UNION = auto()
+    # By the operands' concrete types: a type parameter, a static protocol,
+    # an Any.
+    BY_VALUE = auto()
+    # `in`: each value the haystack iterates, by `parts[0]`.
+    ITERATE = auto()
+    # A TypedDict's key.
+    FIELD = auto()
+    # An ordering of two sets, a subset test.
+    SUBSET = auto()
+    # Accepted by sema, rendered by no lowering.
+    NO_RULE = auto()
+
+
+class LoopHow(Enum):
+    """What a loop steps."""
+    # What `__iter__` returns.
+    CALL_ITER = auto()
+    # The source itself: its `__iter__` hands back the object, or it has
+    # only `__next__`.
+    STEP_SOURCE = auto()
+    # A range, a generator object, a lazy `[x] * n`, an enum class, a
+    # `SpanIter`: the runtime steps it and no method of a class runs.
+    INTRINSIC = auto()
+    # By the source's concrete type: a type parameter, a protocol.
+    BY_VALUE = auto()
+
+
+@dataclass(frozen=True)
+class LoopSteps:
+    """Which functions a loop runs (`SemanticContext.loop`)."""
+    how: LoopHow
+    # The `__iter__` (`__aiter__`) that runs, as declared.
+    iter_fi: 'FunctionInfo | None' = None
+    # The `__next__` (`__anext__`) of what is stepped, None where that is a
+    # protocol's.
+    next_fi: 'FunctionInfo | None' = None
+    # `iter_fi` takes the source over.
+    consumes: bool = False
+
+    @property
+    def steps_by_own_next(self) -> bool:
+        """The source is an iterator of its own whose `__next__` reports the
+        end by its StopIteration error return."""
+        nx = self.next_fi
+        return (self.how is LoopHow.STEP_SOURCE and nx is not None
+                and not nx.params
+                and nx.error_return_type == qnames.STOP_ITERATION)
+
+
+@dataclass(frozen=True)
+class Comparison:
+    """Which function a comparison or a membership test runs
+    (`SemanticContext.operation`)."""
+    how: CompareHow
+    # METHOD. A membership test's receiver is its right operand.
+    call: 'ResolvedBinop | None' = None
+    # The answer is the opposite of what runs: `!=` through `__eq__`,
+    # `not in`. A tuple's `!=` negates the whole, over `==` parts; an
+    # Optional's or a union's does not, its parts being `!=` themselves.
+    negated: bool = False
+    # The comparisons it is made of. A membership test's have the element
+    # on the left and the needle on the right.
+    parts: 'tuple[Comparison, ...]' = ()
+    # METHOD, where the declared class of the right operand is a strict
+    # subclass of the left's: `call` asks the right operand, this one the
+    # left. Python asks the right one first exactly where the right object's
+    # class is a strict subclass of the left object's, which only the running
+    # program knows. None for two operands declared of one class, and where
+    # the left's declared class has no such method.
+    left_first: 'Comparison | None' = None
+    # ELEMENTS under an ordering: how the first two elements that differ by
+    # `parts` are ordered. `parts` is empty where an element has no `__eq__`
+    # and the runtime orders both ways instead.
+    order_parts: 'tuple[Comparison, ...]' = ()
+    # ITERATE: how the haystack is stepped.
+    steps: 'LoopSteps | None' = None
+
+
 @dataclass
 class ResolvedUnaryop:
     """Result of unary operator resolution in sema."""
     method: FunctionInfo
+    # The type the operand takes as the method's receiver.
+    receiver_type: 'TpyType | None' = None
 
 
 # Dunders implicitly declared readonly for the *single-overload* case.
@@ -14509,3 +14644,22 @@ def record_construction_fields(record: RecordInfo, resolve: Callable[[NominalTyp
             result.extend(record_construction_fields(base, resolve))
     result.extend((record, f) for f in record.emitted_fields())
     return result
+
+
+def protocol_getitem_key(protocol: 'NominalType') -> 'tuple[str, TpyType] | None':
+    """The name and type (at `protocol`'s type args) of the key parameter of
+    `protocol`'s one-key `__getitem__` (any further parameter defaulted);
+    None when it declares none."""
+    found = _protocol_getitem(protocol)
+    if found is None or not found[0].params:
+        return None
+    sig, info = found
+    defaults = sig.param_defaults
+    if len(sig.params) > 1 and (
+            not defaults or any(d is None for d in defaults[1:])):
+        return None
+    name, key = sig.params[0][0], sig.params[0][1]
+    if info.type_params and protocol.type_args:
+        key = settled_substitution(key, substitute_types_unsettled(
+            key, dict(zip(info.type_params, protocol.type_args))))
+    return name, key

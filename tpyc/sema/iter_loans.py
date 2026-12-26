@@ -35,9 +35,11 @@ from ..parse.nodes import walk_expr_tree
 from ..storage_trace import StepKind
 from ..coercions import OperandStorage
 from ..type_def_registry import (get_type_def, is_borrowing_view_type,
+                                 is_enum_type, is_iterator_adapter, is_range,
                                  iter_view_overloads, protocol_info_of)
 from ..typesys import (is_binding,
-    contains_reference_type, FunctionInfo, GenExprType, NominalType,
+    contains_reference_type, ConcreteGenType, FunctionInfo, GenExprType,
+    ListRepeatType, LoopHow, LoopSteps, NominalType, peel_slot,
     PendingDictType, PendingListType, ReadonlyType, PendingSetType, RecordInfo,
     TpyType, TupleType, TypeParamRef, make_dict,
     make_list, make_set, yield_uses_borrow_slot,
@@ -1242,6 +1244,46 @@ def iter_receiver_callee(ctx: 'SemanticContext', iterable_type: 'TpyType',
         if picked is not None:
             return picked
     return variants[0] if variants else None
+
+
+def loop_steps(ctx: 'SemanticContext', source: 'TpyType', readonly: bool, *,
+               is_async: bool = False,
+               consuming: FunctionInfo | None = None) -> LoopSteps | None:
+    """Which functions a loop over a value of type `source` runs, a
+    function of the type alone; `consuming` is the `__iter__` the source is
+    given up to. None for a type no loop iterates."""
+    t = peel_slot(source)
+    iter_name, next_name = (("__aiter__", "__anext__") if is_async
+                            else ("__iter__", "__next__"))
+    if (isinstance(t, (GenExprType, ConcreteGenType, ListRepeatType))
+            or is_enum_type(t) or is_range(t) or is_iterator_adapter(t)):
+        return LoopSteps(LoopHow.INTRINSIC)
+    if isinstance(t, TypeParamRef) or is_protocol_type(t):
+        return LoopSteps(LoopHow.BY_VALUE)
+    it = consuming
+    if it is None and (is_async or builtin_modules.get_iter_element_type(
+            t, registry=ctx.registry) is not None):
+        it = iter_receiver_callee(ctx, t, iter_name, readonly=readonly)
+    if it is None:
+        nx = iter_receiver_callee(ctx, t, next_name, readonly=readonly)
+        return (LoopSteps(LoopHow.STEP_SOURCE, next_fi=nx)
+                if nx is not None else None)
+    ret = it.return_type
+    if isinstance(t, NominalType):
+        # An `__iter__(self) -> T` steps what `T` is here.
+        ret = ctx.protocols.type_ops.bind_inherited_method(it, t)[1].return_type
+    ret = unwrap_ref_type(ret)
+    # `-> Own[C]` in class `C` is a fresh object of its own class.
+    hands_back = (not isinstance(ret, OwnType)
+                  and ctx.protocols.returns_self(t, ret))
+    stepped = t if hands_back else peel_slot(ret)
+    return LoopSteps(
+        LoopHow.STEP_SOURCE if hands_back else LoopHow.CALL_ITER, it,
+        None if is_protocol_type(stepped) else iter_receiver_callee(
+            ctx, stepped, next_name,
+            readonly=readonly if hands_back
+            else isinstance(unwrap_own(ret), ReadonlyType)),
+        consumes=consuming is not None)
 
 
 def _loop_var_climbs(ctx: 'SemanticContext', iterable_expr: TpyExpr,

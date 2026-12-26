@@ -1,0 +1,6 @@
+part_positions.py:67: warning: may copy T into field if not a value type; use copy() to make this explicit
+main.py:29: warning: __next__() has no 'raise StopIteration' -- iterator will loop forever if caller exhausts it
+main.py:39: warning: __next__() has no 'raise StopIteration' -- iterator will loop forever if caller exhausts it
+main.py:67: warning: may copy T into field if not a value type; use copy() to make this explicit
+main.py:68: warning: may copy T into field if not a value type; use copy() to make this explicit
+main.py:74: warning: __next__() has no 'raise StopIteration' -- iterator will loop forever if caller exhausts it

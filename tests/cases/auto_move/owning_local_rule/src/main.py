@@ -147,7 +147,7 @@ def repeat(w: Box, c: bool) -> Own[list[Box]]:
     b = w
     if c:
         b = Box(1)
-    return [b] * 2  # tpyc: warning(/copies Box into owned storage.*'b' is bound to existing storage/)
+    return [b] * 2  # tpyc: warning(/each place gets its own copy of Box; create a separate value for each/)
 
 
 # free function: a consuming method call on a borrowed parameter

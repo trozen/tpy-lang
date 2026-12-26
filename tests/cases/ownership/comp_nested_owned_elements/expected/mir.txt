@@ -1,0 +1,25 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::ps@25:0: uncovered (reference yield)
+fixtures::show@30:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+fixtures::P.__hash__@15:4: covered (storage: no_proof_required), summary: known
+fixtures::P.__eq__@18:4: covered (storage: no_proof_required)
+fixtures::P.finish@21:4: uncovered (missing receiver fact)
+fixtures::P.__init__@11:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::eat@9:0: covered (storage: no_proof_required), summary: known
+main::pairs@13:0: uncovered (reference yield)
+main::generator@41:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::classes@54:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@59:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Bag.__iter__@19:4: uncovered (reference yield)
+main::Src.__iter__@30:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Src.__next__@34:4: uncovered (error-return body)
+main::Src.__init__@27:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::generator@18:0: uncovered (call needs finalized known summary)
+part_positions::awaited@23:0: uncovered (async body)
+part_positions::closure@28:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::generic@34:0: uncovered (generic body)
+part_positions::main@39:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_positions::Holder.method@14:4: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Holder.__init__@11:4: uncovered (unsupported native container element), summary: opaque (unsupported native container element)

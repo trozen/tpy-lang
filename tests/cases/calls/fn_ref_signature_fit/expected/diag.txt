@@ -1,1 +1,2 @@
 main.py:35: warning: Method 'Kid.get' hides 'Base.get' -- any 'Base' reference will call 'Base.get', not 'Kid.get' (differs from Python's dynamic dispatch); make 'Base' a @dynamic protocol for runtime dispatch
+main.py:317: warning: copies Scale into owned storage; use copy() to make this explicit

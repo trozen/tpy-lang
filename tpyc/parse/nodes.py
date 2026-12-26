@@ -8,13 +8,13 @@ No parsing logic lives here.
 from __future__ import annotations
 import ast
 import copy
-from dataclasses import dataclass, field, is_dataclass, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from enum import Enum, IntEnum
 from typing import (Any, Callable, ClassVar, Iterable, Iterator, Literal,
                     NamedTuple, Optional, Sequence, TYPE_CHECKING, TypeVar)
 
 from ..facts import Kind, Seal, fact, facts_of, forget_facts
-from ..identity_map import SHARE, SKIP, Shared, seed_identity
+from ..identity_map import SHARE, SKIP, IdentityMap, Shared, seed_identity
 from ..macro_state import MACRO_NAME, MacroMisuseError
 from ..typesys import (is_bound_spelling,
     TpyType, NominalType, FieldInfo, FunctionInfo, RecordInfo, PropertyInfo,
@@ -1780,6 +1780,9 @@ class TpyVarDecl(TpyStmt):
     # A target bind of a tuple unpack, `x = __unpack_N_i` (the init names
     # the parser's temp holding the element).
     unpack_target: bool = field(default=False, kw_only=True)
+    # The chained store (`a = b.x = v`) this is a target of, the same for
+    # each of its targets; None for any other binding.
+    chain: int | None = field(default=None, kw_only=True)
     # A temporary the parser or a desugar binds: the program's variable it
     # holds a value for (`b` for `__unpack_0_1` in `a, b = (x, y)`), or with
     # no variable to name, the target as written; what a diagnostic about the
@@ -1892,6 +1895,8 @@ class TpyAssign(TpyStmt):
     `TpyVarDecl` alone (`assignment`)."""
     target: TpyExpr
     value: TpyExpr
+    # As `TpyVarDecl.chain`.
+    chain: int | None = field(default=None, kw_only=True)
 
     def exprs(self) -> list[TpyExpr]:
         return [self.target, self.value]
@@ -2138,6 +2143,10 @@ class TpyForEach(TpyStmt):
     # Set by parser: the iterable as the program spells it, the loop's name
     # in a diagnostic about its iterator.
     iter_text: str | None = None
+    # Set by sema on a loop it builds for a generator expression: the clause
+    # it is.
+    comp_clause: 'TpyComprehensionGenerator | None' = field(
+        default=None, repr=False)
 
     def exprs(self) -> list[TpyExpr]:
         return [self.iterable]
@@ -2221,6 +2230,10 @@ class TpyRaise(TpyStmt):
     # `from C`), which CPython instantiates at the raise.
     raised_spelled_class: bool = False
     cause_spelled_class: bool = False
+    # The name `raise <name>` was written with, until sema settles whether
+    # it is a class: the read of a variable must be the one node liveness
+    # marks and sema analyzes.
+    operand: TpyName | None = None
 
     @classmethod
     def of(cls, operand: TpyExpr | None, cause: TpyExpr | None = None,
@@ -2229,11 +2242,13 @@ class TpyRaise(TpyStmt):
         a class (instantiated) from a variable at; anything else is the
         expression form (None: the bare re-raise)."""
         if isinstance(operand, TpyName):
-            return cls(exception_type=operand.name, cause=cause, loc=loc)
+            return cls(exception_type=operand.name, cause=cause,
+                       operand=operand, loc=loc)
         return cls(raise_expr=operand, cause=cause, loc=loc)
 
     def exprs(self) -> list[TpyExpr]:
-        return [e for e in (self.raise_expr, self.cause) if e is not None]
+        return [e for e in (self.raise_expr, self.operand, self.cause)
+                if e is not None]
 
     @property
     def raised_after_cause(self) -> bool:
@@ -3161,6 +3176,7 @@ class TpyFunction(_Node):
     emits_const: bool = False
     readonly_opt_out: bool = False
     is_pure: bool = False
+    hidden_from_operators: bool = False
     is_transient: bool = False
     # `checks_signals=True` on the binding -- see FunctionInfo.checks_signals.
     checks_signals: bool = False
@@ -3826,6 +3842,20 @@ class TpyModule:
     bindings_reached: 'ModuleBindings | None' = field(default=None, repr=False,
                                                       compare=False)
 
+    @fact(Seal.WORKSPACE, Kind.BODY)
+    def takings(self) -> 'IdentityMap[Any, dict[Any, Any]]':  # type: ignore[empty-body]
+        """What each place of the module that takes ownership does with the
+        parts it is given, by the node holding the place and the place's
+        role in it: new, moved, copied or shared (`sema/takings.py`). A
+        closure holds a place per variable it captures."""
+
+    @fact(Seal.PHASE2, Kind.BODY)
+    def settled_types(self) -> 'Any':  # type: ignore[empty-body]
+        """The type each number literal of the module, and each tuple literal
+        holding one, takes at each slot it enters, and the settled type of
+        each expression typed by a literal or a pending type
+        (`sema/settled.py`, read through `settled.final_type`)."""
+
     def all_records(self) -> list[TpyRecord]:
         """All records including nested, in definition order (depth-first)."""
         result: list[TpyRecord] = []
@@ -4406,14 +4436,21 @@ def value_capture_lambdas(stmts: list[TpyStmt], *, nested: bool = False
     lambdas enclosing it there. A lambda's body is a scope of its own;
     `nested` walks into it too, since a lambda inside one that captures by
     reference copies the outer body's names all the same."""
+    return [(lam, chain) for lam, chain in lambdas_of(stmts, nested=nested)
+            if lam.captures_by_value]
+
+
+def lambdas_of(stmts: list[TpyStmt], *, nested: bool = False
+               ) -> 'list[tuple[TpyLambda, tuple[TpyLambda, ...]]]':
+    """Every lambda of `value_capture_lambdas`' walk, whichever way it
+    captures."""
     found: list[tuple[TpyLambda, tuple[TpyLambda, ...]]] = []
 
     def visit_in(chain: tuple[TpyLambda, ...]) -> Callable[[TpyExpr], bool]:
         def visit(e: TpyExpr) -> bool:
             if not isinstance(e, TpyLambda):
                 return True
-            if e.captures_by_value:
-                found.append((e, chain))
+            found.append((e, chain))
             if nested:
                 walk_expr_tree(e.body, visit_in(chain + (e,)))
             return False
@@ -4457,6 +4494,28 @@ def is_parse_node(obj: object) -> bool:
     kind = type(obj)
     return (kind.__module__ == __name__ and is_dataclass(kind)
             and kind.__name__ not in _NON_NODE_RECORDS)
+
+
+def field_nodes(node: object) -> Iterator[tuple[str, object]]:
+    """Each parse node `node` holds in a field -- directly, in a list or
+    tuple, or as a dict value -- with the field's name: every node sema
+    hangs off it too (a walrus's binding statement, a membership test's
+    synthesized call, a generator expression's function), which
+    `children()` leaves out."""
+    for f in fields(node):  # type: ignore[arg-type]
+        if f.name == "loc":
+            continue
+        v = getattr(node, f.name, None)
+        if isinstance(v, (list, tuple)):
+            for x in v:
+                if is_parse_node(x):
+                    yield f.name, x
+        elif isinstance(v, dict):
+            for x in v.values():
+                if is_parse_node(x):
+                    yield f.name, x
+        elif is_parse_node(v):
+            yield f.name, v
 
 
 def keeps_argument_layout(attr: str, old: object, new: object) -> bool:

@@ -10,9 +10,12 @@ from contextlib import AbstractContextManager, ExitStack, contextmanager, nullco
 from dataclasses import dataclass, fields as dc_fields, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Literal, NamedTuple, Sequence, TYPE_CHECKING
 
+from .settled import (Kind, record_after_expr, record_elements,
+                      record_operator, record_test, record_value,
+                      settle_record)
 from ..holders import IterHolder
 from ..identity_map import IdentityMap, IdentitySet
-from ..typesys import readonly_object, canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
+from ..typesys import protocol_getitem_key, readonly_object, canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
 from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape, pointer_param_form
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
                        view_family_for_type, ViewTypeFamily, bare_protocol_param)
@@ -93,20 +96,22 @@ from ..prescan import (
     walrus_names_of)
 from ..diagnostics import Scope, SemanticError, OPTIONAL_NONE_ACCESS_WARNING, not_assigned_message
 from .. import qnames
-from .context import AnalysisRecord, ConsumeCause, ProbeSlot, GenericCallRoute, CompClauseRoute, CompTarget, CompCandidate, GenericCtorRoute, GenericMethodRoute, StepRoute, GenexprCreation, PENDING_CONTAINER_TYPES, is_body_like_scope, contains_pending_leaf, holds_frame_object, frame_binding_fact, record_frame_binding_roots, call_param_args, CallOperands, binding_source, LambdaResultCheck, LambdaWrites, ClosureWrites, type_param_kind
-from .arg_binding import peel_coercions, source_view
+from .context import AnalysisRecord, ConsumeCause, ProbeSlot, GenericCallRoute, CompClauseRoute, CompTarget, CompCandidate, GenericCtorRoute, GenericMethodRoute, StepRoute, GenexprCreation, PENDING_CONTAINER_TYPES, is_body_like_scope, contains_pending_leaf, holds_frame_object, frame_binding_fact, record_frame_binding_roots, call_param_args, CallOperands, binding_source, LambdaResultCheck, LambdaWrites, ClosureWrites, type_param_kind, Operand, PendingLoop, PendingOperation
+from .arg_binding import peel_coercions, source_view, written_operands
 from ..value_category import (frame_factory_callee, peel_coerce, is_rvalue_source, binds_owned_value, async_result_aliases,
                              return_type_is_cpp_ref, peel_value_wrappers,
                              lent_operands, origin_shared, call_operands,
                              consuming_only, method_owner_type, origin_open)
 from .alias_rebind import stamp_bind_kind, unpack_target_records
+from .operations import RECORDED_OPS
 from .binding_ownership import CompMove, step_handover_paths
 from .elem_paths import leaf_paths
 from .compatibility import (TupleSink, callable_slot_spelling,
                             fresh_at_borrow_slot)
 from .landings import (Boundary, boundary_of, builds_member_wrapper,
-                       move_holder,
+                       move_holder, param_boundary,
                        subscript_boundary, union_members)
+from .takings import take
 from .literal_utils import unary_operand_message
 from .narrowing import NarrowingTracker
 from .flow_facts import Branch, FlowFacts
@@ -1055,6 +1060,7 @@ class ExpressionAnalyzer:
         to take `route`: met again, it goes through `reenter`."""
         self.ctx.analysis_records[expr] = AnalysisRecord(
             typ, slot, self.ctx.at_probe_slot, route)
+        record_after_expr(self.ctx, expr)
 
     def _top_step_commits(self) -> bool:
         """At an overload probe's slot, whether the step of the innermost
@@ -1087,7 +1093,16 @@ class ExpressionAnalyzer:
         decides nothing new. `hinted` says `slot` is the entry's own hint;
         an unhinted entry meets the hint in force. A decided node an
         earlier probe left in the tree is placed as a first analysis
-        places it, once a step meeting it commits."""
+        places it, once a step meeting it commits, and the settled types it
+        alone decides are recorded again over the probe's."""
+        typ = self._reenter(expr, slot, coercion_ctx, rec, hinted)
+        if rec.at_probe_slot and self.ctx.slot_step_commits():
+            record_after_expr(self.ctx, expr)
+        return typ
+
+    def _reenter(self, expr: TpyExpr, slot: SlotHint | None,
+                 coercion_ctx: CoercionContext | None,
+                 rec: AnalysisRecord, hinted: bool) -> TpyType:
         at_probe_slot = self.ctx.at_probe_slot
         if slot == rec.slot and (not rec.at_probe_slot or at_probe_slot):
             self._place_live_part(expr)
@@ -1378,12 +1393,20 @@ class ExpressionAnalyzer:
         """A generator / coroutine factory's frame keeps its arguments past
         the statement, so an argument that is a borrow-declared call stamped
         a fresh value is copied into the frame (hoisted into a local it
-        holds): an owning sink, reported as one."""
+        holds): an owning sink, reported as one, at the parameter's place
+        where the parameter itself takes nothing over."""
         fi = call.resolved_function_info
         if fi is None or not (fi.is_async or frame_factory_callee(fi)):
             return
-        for arg in [*call.args, *(call.kwargs or {}).values()]:
-            warn_value_call_binding(self.ctx, arg, f"the frame of '{fi.name}(...)'")
+        for i, arg in written_operands(call, fi.params):
+            if fi.params[i].is_variadic:
+                # The pack copies its elements, unasked.
+                continue
+            if warn_value_call_binding(self.ctx, arg,
+                                       f"the frame of '{fi.name}(...)'"):
+                take(self.compat, param_boundary(call, i), arg,
+                     OwnType(unwrap_readonly(unwrap_ref_type(
+                         self.ctx.get_expr_type(arg)))), stands=False)
 
     def _pending_gate(self, expr: TpyExpr, typ: TpyType,
                       slot: SlotHint | None = None) -> TpyType:
@@ -1461,23 +1484,8 @@ class ExpressionAnalyzer:
         analysis made already when the node meets another slot -- its slot
         step decides that record, it makes no second one -- else a new
         one."""
-        own = self._own_literal_id(expr)
+        own = self.ctx.own_literal_id(expr)
         return own if own is not None else self._new_literal_id()
-
-    def _own_literal_id(self, expr: TpyExpr,
-                        typ: TpyType | None = None) -> int | None:
-        """The literal id the type `expr`'s analysis returned (`typ`, by
-        default its record's) names, when that literal record is `expr`'s
-        own."""
-        if typ is None:
-            rec = self.ctx.analysis_records.get(expr)
-            if rec is None:
-                return None
-            typ = rec.typ
-        lid = getattr(unwrap_qualifiers(typ), "literal_id", None)
-        info = (self.ctx.container_literals.get(lid)
-                if lid is not None else None)
-        return lid if info is not None and info.expr is expr else None
 
     def keep_literal(self, info: 'ContainerLiteralInfo') -> None:
         """Register container literal record `info` for resolution; when
@@ -1501,8 +1509,8 @@ class ExpressionAnalyzer:
         """A slot step that typed container literal `expr` without the
         pending record its earlier slot gave it (`before`): the slot
         decided it, and the record resolves nothing."""
-        lid = self._own_literal_id(expr, before)
-        if (lid is not None and self._own_literal_id(expr, after) != lid
+        lid = self.ctx.own_literal_id(expr, before)
+        if (lid is not None and self.ctx.own_literal_id(expr, after) != lid
                 and lid in self.ctx.func.pending_resolutions):
             self.ctx.func.pending_resolutions.remove(lid)
 
@@ -1997,6 +2005,8 @@ class ExpressionAnalyzer:
                                       *truthy_operands(expr))
         try:
             typ = self.analyze_expr(expr)
+            if not plain and commit:
+                record_test(self.ctx, expr)
         finally:
             self.ctx.truth_ok_node = saved
             self.ctx.truth_leaves = saved_leaves
@@ -2053,7 +2063,7 @@ class ExpressionAnalyzer:
         undecided or runs code (`dead_arms.folded_truth`)."""
         return folded_truth(self.narrowing, e)
 
-    def _holder(self, node: TpyExpr) -> object | None:
+    def holder(self, node: TpyExpr) -> object | None:
         """The expression or statement that holds `node`, under analysis
         now: what takes its live part once it is decided. None when there
         is none to rewrite (an expression no statement holds)."""
@@ -2128,7 +2138,7 @@ class ExpressionAnalyzer:
                 or node in self.ctx.func.decided_rewrites):
             return
         t = self.ctx.get_expr_type(node)
-        holder = self._holder(node)
+        holder = self.holder(node)
         if t is None or not is_bool_type(unwrap_qualifiers(t)) and (
                 not test or isinstance(holder, TpyIfExpr)):
             # A ternary's arm in a test is still a value of its type.
@@ -2949,11 +2959,10 @@ class ExpressionAnalyzer:
         return (not verdict.nested and not verdict.through_optional
                 and not self._hint_converts_int(verdict.int_side, slot))
 
-    def _analyze_select_operand(self, select: TpyExpr, e: TpyExpr,
-                                declared: SlotHint,
+    def _analyze_select_operand(self, e: TpyExpr, declared: SlotHint,
                                 coercion_ctx: CoercionContext | None = None,
                                 ) -> TpyType:
-        """Analyze an operand of `select` against the declared type of the
+        """Analyze an operand of a select against the declared type of the
         select's slot, so a literal pins to it before the join sees the
         operands. A container literal takes the declared type while it is
         analysed; a tuple literal keeps its literal leaves, so they pin to
@@ -3137,6 +3146,10 @@ class ExpressionAnalyzer:
         # At a slot that does not commit the join is decided only: the
         # operands keep their nodes (`coerce_expr`).
         for attr, operand_type in operands:
+            if unwrap_readonly(operand_type) == unwrap_readonly(result):
+                record_value(self.ctx, boundary_of(expr, attr),
+                             getattr(expr, attr), result, row="L-equal",
+                             kind=Kind.GAP, containers=False)
             # A readonly qualifier on the result only restricts the use.
             if unwrap_readonly(operand_type) != unwrap_readonly(result):
                 setattr(expr, attr, self.compat.coerce_expr(
@@ -3187,6 +3200,8 @@ class ExpressionAnalyzer:
                     operand_type, result, "logical operand", operand.loc,
                     source_expr=operand, coercion_ctx=CoercionContext.INIT,
                     boundary=boundary_of(expr, attr))
+            settle_record(self.ctx, boundary_of(expr, attr), operand, result,
+                          row="L", kind=Kind.GAP)
         self._commit_select(expr, result, (), "logical operand")
         return result
 
@@ -3203,8 +3218,10 @@ class ExpressionAnalyzer:
                 # The haystack is the receiver of `__contains__`, which
                 # decides once resolved (`_analyze_binop_in`).
                 operand_scope.enter_context(self.ctx.consuming(expr.right))
-            return self._analyze_binop_in(expr, declared_slot, coercion_ctx,
-                                          operand_scope)
+            result = self._analyze_binop_in(expr, declared_slot, coercion_ctx,
+                                            operand_scope)
+        record_operator(self.ctx, expr)
+        return result
 
     def _dunder_operand_scope(
             self, expr: TpyBinOp, left_type: TpyType, stack: ExitStack,
@@ -3447,7 +3464,7 @@ class ExpressionAnalyzer:
                           operand_scope: ExitStack) -> TpyType:
         def operand(e: TpyExpr) -> TpyType:
             if declared_slot is not None and coercion_ctx is not None:
-                return self._analyze_select_operand(expr, e, declared_slot,
+                return self._analyze_select_operand(e, declared_slot,
                                                     coercion_ctx)
             if declared_slot is not None:
                 return self.analyze_expr_with_hint(e, declared_slot)
@@ -3494,7 +3511,7 @@ class ExpressionAnalyzer:
             # Decided only when the left operand's test folds: one that
             # runs code leaves both operands live, as undecided.
             taken = self.fold(expr.left)
-            holder = self._holder(expr) if taken is not None else None
+            holder = self.holder(expr) if taken is not None else None
             if holder is not None and taken is short:
                 # The right operand never runs: the value is the left one.
                 self._record_branches(expr, left)
@@ -3517,6 +3534,13 @@ class ExpressionAnalyzer:
                 self._record_branches(expr, left.orelse(right))
         else:
             right_type = operand(expr.right)
+        if expr.op in RECORDED_OPS:
+            self.ctx.register_operation(PendingOperation(expr, *(
+                Operand(t, receiver_is_readonly(self.ctx, e, t),
+                        t if isinstance(e, (TpyArrayLiteral, TpyDictLiteral,
+                                            TpySetLiteral)) else None)
+                for e, t in ((expr.left, left_type),
+                             (expr.right, right_type)))))
         if expr.op in _PENDING_NUM_BINOPS and (
                 is_pending_num(left_type) or is_pending_num(right_type)):
             deferred = self._pending_binop(expr, left_type, right_type)
@@ -3809,7 +3833,7 @@ class ExpressionAnalyzer:
                     f"TypedDict '{right_type.name}' has no key '{key}'", expr.left)
             if right_record:
                 contains_overloads = self.operators.dunder_overloads(
-                    right_record, "__contains__")
+                    right_record, "__contains__", printed=True)
                 if contains_overloads:
                     # A literal needle is ranked as the literal, as the
                     # explicit call's argument is.
@@ -4243,8 +4267,8 @@ class ExpressionAnalyzer:
         # The operand is an argument of the dunder whichever way the
         # operator renders: a subclass instance there takes the upcast's
         # lost-override warning, as at a call. Sema resolves the left
-        # operand's dunder first, while Python asks a right operand whose
-        # class overrides the reflected dunder first (`plain == sub`).
+        # operand's dunder first, while Python asks a right operand of a
+        # subclass first (`plain == sub`).
         param = self.operators.received_params(result)[0]
         actual = unwrap_readonly(unwrap_own(unwrap_ref_type(operand_type)))
         expected = unwrap_readonly(unwrap_ref_type(param.type))
@@ -4428,6 +4452,7 @@ class ExpressionAnalyzer:
         expr.resolved_binop = result
         self.calls.commit_unpicked_writes(expr)
         self.ctx.expr_types[expr] = result.method.return_type
+        record_operator(self.ctx, expr, late=True)
 
     def _check_subscript_bounds_safe(self, expr: TpySubscript) -> None:
         """Set bounds_safe when the index is provably in [0, len(obj))."""
@@ -4639,7 +4664,8 @@ class ExpressionAnalyzer:
             return
         for check_type, name in sides:
             record = self.ctx.registry.get_record_for_type(check_type)
-            if record is None or self.operators.receiver_dunders(record, name):
+            if record is None or self.operators.receiver_dunders(
+                    record, name, printed=True):
                 return
         check_type, name = sides[0]
         if name == "__ne__":
@@ -5165,8 +5191,8 @@ class ExpressionAnalyzer:
             if converts:
                 types[i] = expected
 
-    def _warn_storage_element_copy(self, elem: TpyExpr,
-                                   elem_type: TpyType) -> None:
+    def _warn_storage_element_copy(self, elem: TpyExpr, elem_type: TpyType,
+                                   boundary: 'Boundary') -> None:
         """A reference-type container-literal element is stored by value (the
         container owns its elements -- storage form), so an lvalue source is
         copied, diverging from CPython aliasing. Fire the same diagnostic the
@@ -5177,7 +5203,12 @@ class ExpressionAnalyzer:
         reaches the same path: the verdict is unknowable here, so -- like
         `.append` -- it is recorded and answered at the instantiation.
         The copy is the committed slot's record of the literal or
-        comprehension holding `elem` (`SemanticContext.slot_step_commits`)."""
+        comprehension holding `elem` (`SemanticContext.slot_step_commits`).
+        The slot of the place at `boundary` is the container's element,
+        known once its type settles (`element_slots.element_slot`)."""
+        # The element slot keeps the access the container stores at.
+        slot = unwrap_own(unwrap_ref_type(elem_type))
+        take(self.compat, boundary, elem, OwnType(slot))
         if not self.ctx.slot_step_commits():
             return
         bare = unwrap_ref_type(unwrap_own(unwrap_readonly(elem_type)))
@@ -5190,8 +5221,6 @@ class ExpressionAnalyzer:
         if bare.is_value_type():
             return
         self.compat.check_unobserved_call_copy(elem, bare, "owned storage")
-        # The element slot keeps the access the container stores at.
-        slot = unwrap_own(unwrap_ref_type(elem_type))
         # Its fresh check is the literal's, against the declared element
         # (`stored_elem_type`).
         self.compat.check_type_compatible(
@@ -5367,8 +5396,9 @@ class ExpressionAnalyzer:
         # no source loc and its copies aren't user-controllable. An `Any` element slot already warns via the
         # dedicated copies-into-Any path -- don't double-warn.
         if expr.loc is not None and not isinstance(expected_elem, AnyType):
-            for elem, et in zip(expr.elements, elem_types):
-                self._warn_storage_element_copy(elem, et)
+            for i, (elem, et) in enumerate(zip(expr.elements, elem_types)):
+                self._warn_storage_element_copy(
+                    elem, et, boundary_of(expr, "elements", i))
 
         size = len(expr.elements)
 
@@ -5652,7 +5682,7 @@ class ExpressionAnalyzer:
         # Resolve pending/literal types for the variable binding
         resolved = value_type
         if isinstance(resolved, IntLiteralType):
-            resolved = self.ctx.default_int_type
+            resolved = self.ctx.default_int_for_literal(resolved)
         elif isinstance(resolved, FloatLiteralType):
             resolved = FLOAT
         elif isinstance(resolved, PendingViewType):
@@ -5769,6 +5799,8 @@ class ExpressionAnalyzer:
             # New binding
             resolved, declared = self.pend.derived_binding(
                 name, resolved, expr, loop_head=False)
+            record_value(self.ctx, boundary_of(expr, "value"), expr.value,
+                         resolved, row="D-walrus", kind=Kind.GAP)
             target_scope.define(name, resolved)
             if target_ns is not None:
                 target_ns.bind_variable(name, declared)
@@ -5910,7 +5942,7 @@ class ExpressionAnalyzer:
         # Decided only when the whole test folds: a test that runs code
         # leaves both arms live, as undecided.
         taken = self.fold(expr.condition)
-        holder = self._holder(expr)
+        holder = self.holder(expr)
         if (taken is not None and holder is not None
                 and not _narrows(cond, taken)):
             # Only the live arm runs, and it takes the ternary's place.
@@ -5918,7 +5950,7 @@ class ExpressionAnalyzer:
             arm = getattr(expr, live_field)
             self.init.restore(cond.on_true if taken else cond.on_false)
             if type_hint is not None:
-                typ = self._analyze_select_operand(expr, arm, type_hint,
+                typ = self._analyze_select_operand(arm, type_hint,
                                                    coercion_ctx)
             else:
                 with self._forward_fill(expr, arm):
@@ -5937,7 +5969,7 @@ class ExpressionAnalyzer:
             with self._runs_conditionally():
                 if type_hint is not None:
                     arm_types.append(self._analyze_select_operand(
-                        expr, arm, type_hint, coercion_ctx))
+                        arm, type_hint, coercion_ctx))
                 else:
                     with self._forward_fill(expr, arm):
                         arm_types.append(self.analyze_expr(arm))
@@ -6238,11 +6270,13 @@ class ExpressionAnalyzer:
 
         if expr.loc is not None:
             if not isinstance(expected_key, AnyType):
-                for k, kt in zip(expr.keys, key_types):
-                    self._warn_storage_element_copy(k, kt)
+                for i, (k, kt) in enumerate(zip(expr.keys, key_types)):
+                    self._warn_storage_element_copy(
+                        k, kt, boundary_of(expr, "keys", i))
             if not isinstance(expected_value, AnyType):
-                for v, vt in zip(expr.values, value_types):
-                    self._warn_storage_element_copy(v, vt)
+                for i, (v, vt) in enumerate(zip(expr.values, value_types)):
+                    self._warn_storage_element_copy(
+                        v, vt, boundary_of(expr, "values", i))
 
         if self._probe_keeps_open(expr, (key_type, key_hint),
                                   (value_type, value_hint)):
@@ -6263,6 +6297,7 @@ class ExpressionAnalyzer:
             value_type = value_type.family.owned_type
 
         self.type_ops.validate_hashable_container_elem(key_type, "dict key", expr.loc)
+        record_elements(self.ctx, expr, make_dict(key_type, value_type), row="B")
         return make_dict(key_type, value_type)
 
     def _analyze_set_literal(
@@ -6340,8 +6375,9 @@ class ExpressionAnalyzer:
                 elem_type = verdict.joined
 
         if expr.loc is not None and not isinstance(expected_elem, AnyType):
-            for elem, et in zip(expr.elements, elem_types):
-                self._warn_storage_element_copy(elem, et)
+            for i, (elem, et) in enumerate(zip(expr.elements, elem_types)):
+                self._warn_storage_element_copy(
+                    elem, et, boundary_of(expr, "elements", i))
 
         if self._probe_keeps_open(expr, (elem_type, elem_hint)):
             info = SetLiteralInfo(literal_id=self.literal_id_for(expr),
@@ -6355,6 +6391,7 @@ class ExpressionAnalyzer:
             elem_type = elem_type.family.owned_type
 
         self.type_ops.validate_hashable_container_elem(elem_type, "set element", expr.loc)
+        record_elements(self.ctx, expr, make_set(elem_type), row="B")
         return make_set(elem_type)
 
     def _analyze_list_repeat(self, expr: TpyListRepeat,
@@ -6407,8 +6444,12 @@ class ExpressionAnalyzer:
                     expr)
         # Each element is a list literal's element, the same owning sink.
         if expr.loc is not None:
-            for elem, et in zip(expr.elements, elem_types):
-                self._warn_storage_element_copy(elem, et)
+            for i, (elem, et) in enumerate(zip(expr.elements, elem_types)):
+                self._warn_storage_element_copy(
+                    elem, et, boundary_of(expr, "elements", i))
+                if self.ctx.slot_step_commits():
+                    self.compat.register_repeated_copy(
+                        elem, unwrap_ref_type(unwrap_own(et)))
 
         # Global context -> ListType (no deferred resolution); a container
         # owns its elements, as the pending list below does by construction.
@@ -6672,12 +6713,12 @@ class ExpressionAnalyzer:
         def clause_loop(g: TpyComprehensionGenerator, source: TpyExpr,
                         body: list[TpyStmt], at: 'SourceLocation | None') -> TpyForEach:
             if g.unpack_vars is None:
-                return TpyForEach(g.var, source, body, loc=at)
+                return TpyForEach(g.var, source, body, loc=at, comp_clause=g)
             synth = fresh("__for_tup_gx")
             unpack = TpyTupleUnpack(targets=list(g.unpack_vars),
                                     value=TpyName(synth, loc=at), loc=at)
             return TpyForEach(synth, source, [unpack] + body, loc=at,
-                              is_tuple_unpack=True)
+                              is_tuple_unpack=True, comp_clause=g)
 
         # One nested loop per clause, each clause's filters guarding what
         # runs inside it, the yield innermost. Only clause 0's source is the
@@ -7068,7 +7109,8 @@ class ExpressionAnalyzer:
         if moves or (expr.element_expr.loc is not None
                      and not isinstance(expected_elem, AnyType)):
             self._warn_storage_element_copy(expr.element_expr,
-                                            result_elem_type)
+                                            result_elem_type,
+                                            boundary_of(expr, "element_expr"))
 
         if expected_elem is not None and result_elem_type != expected_elem:
             # Subclass coercion excluded: storing Child in list/set[Base] silently
@@ -7233,10 +7275,12 @@ class ExpressionAnalyzer:
         # copies/warns the key.
         if key_moves or (expr.key_expr.loc is not None
                          and not isinstance(expected_key, AnyType)):
-            self._warn_storage_element_copy(expr.key_expr, key_type)
+            self._warn_storage_element_copy(expr.key_expr, key_type,
+                                            boundary_of(expr, "key_expr"))
         if value_moves or (expr.value_expr.loc is not None
                            and not isinstance(expected_value, AnyType)):
-            self._warn_storage_element_copy(expr.value_expr, value_type)
+            self._warn_storage_element_copy(expr.value_expr, value_type,
+                                            boundary_of(expr, "value_expr"))
 
         if expected_key is not None and key_type != expected_key:
             expr.key_expr = self.compat.coerce_expr(
@@ -7277,6 +7321,9 @@ class ExpressionAnalyzer:
                 self.ctx.probe_slot_scope(False):
             iterable_type = self.analyze_expr(gen.iterable)
         self.ctx.consume_traversal(gen.iterable, gen.iterable)
+        self.ctx.register_operation(PendingLoop(gen, Operand(
+            iterable_type,
+            receiver_is_readonly(self.ctx, gen.iterable, iterable_type))))
         inner = unwrap_readonly(iterable_type)
         # The implicit `__iter__()` call, as the for statement records it;
         # before the comp scope, where a target named like the source's root
@@ -7792,7 +7839,7 @@ class ExpressionAnalyzer:
                     actual, SubscriptDunder.SET if expr.is_write_target
                     else SubscriptDunder.GET, expr)
             if isinstance(expr.index, TpySlice):
-                index = self._protocol_getitem_index(actual)
+                index = protocol_getitem_key(actual)
                 if index is not None and not (is_basic_slice_type(index[1])
                                               or is_slice_type(index[1])):
                     raise self.ctx.error(self.compat.mismatch_text(
@@ -7952,7 +7999,7 @@ class ExpressionAnalyzer:
         off the key as written."""
         with self.pend.sink(expr.index):
             key_type = self.analyze_call_arg(expr.index)
-        found = self._protocol_getitem_index(protocol)
+        found = protocol_getitem_key(protocol)
         if found is None:
             return
         name, index = found
@@ -7971,21 +8018,6 @@ class ExpressionAnalyzer:
             coercion_ctx=CoercionContext.ARG,
             param=self.calls.arg_param(getitem, name),
             boundary=subscript_boundary(expr, SubscriptDunder.GET.value, 0))
-
-    def _protocol_getitem_index(
-            self, protocol: NominalType) -> tuple[str, TpyType] | None:
-        """The name and type (at `protocol`'s type args) of the key
-        parameter of `protocol`'s one-key `__getitem__`; None when it
-        declares none."""
-        found = protocol_getitem(protocol)
-        if found is None or len(found[0].params) != 1:
-            return None
-        sig, info = found
-        name, index = sig.params[0][0], sig.params[0][1]
-        if info.type_params and protocol.type_args:
-            index = self.type_ops.substitute_types(
-                index, dict(zip(info.type_params, protocol.type_args)))
-        return name, index
 
     @staticmethod
     def _positional_receiver(record: 'RecordInfo | None') -> bool:
@@ -8784,22 +8816,24 @@ class ExpressionAnalyzer:
         # A captured tuple name the body returns at an owning slot is read
         # in place, as a nested def's is.
         body_value = peel_value_wrappers(expr.body)
+        boundary = boundary_of(expr, "body")
+        take(self.compat, boundary, expr.body, result)
         tuple_target = own_tuple_target(result)
         if (isinstance(body_value, TpyName) and tuple_target is not None
                 and body_value.name in expr.captured_names):
             self.compat.check_captured_tuple_read(
                 body_value.name, tuple_target, body_value, result,
-                TupleSink.RETURN)
+                TupleSink.RETURN, boundary)
         elif (isinstance(body_value, TpyName) and tuple_target is not None
               and body_value.name in expr.param_names):
             # A returned parameter hands over what its declared type owns.
             self.compat.claim_name_move(body_value, OwnType(tuple_target))
             self.compat.register_sink(body_value, result, TupleSink.RETURN,
-                                      per_leaf=True)
+                                      per_leaf=True, boundary=boundary)
         else:
             # An owned result is an owning sink whatever the body.
             self.compat.register_owned_result(expr.body, result,
-                                              TupleSink.RETURN)
+                                              TupleSink.RETURN, boundary)
             self._check_lambda_result_copy(expr, result)
 
     def _check_lambda_result_copy(self, expr: TpyLambda,
@@ -8820,7 +8854,8 @@ class ExpressionAnalyzer:
             return
         else:
             slot = OwnType(bare)
-            self.compat.register_sink(expr.body, slot, TupleSink.RETURN)
+            self.compat.register_sink(expr.body, slot, TupleSink.RETURN,
+                                      boundary=boundary_of(expr, "body"))
         if own_tuple_target(slot) is not None:
             return
         self.compat.check_own_lvalue_into_own(slot, expr.body, "return type")
@@ -9001,6 +9036,9 @@ class ExpressionAnalyzer:
         open_result = _lambda_open_result(hint)
         if open_result is None:
             return None
+        if expr.factory_expansion is not None:
+            # Analyzed again: this walk's lambda replaces the last one's.
+            self.ctx.forget_factory_lambda(expr.factory_expansion)
         lam = self._class_factory_lambda(expr, len(hint.shape.param_types))
         typ = self._analyze_lambda_with_fn_hint(
             lam, hint, as_class=".".join(name_path(expr) or ()),

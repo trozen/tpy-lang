@@ -1,0 +1,27 @@
+main::__tpy_init: uncovered (module initialization)
+main::beside_optional@29:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+main::in_tuples@33:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+main::union_left@65:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+main::two_ranks@81:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+main::beside_float@86:0: uncovered (unsupported metadata: left_cast), summary: opaque (unsupported metadata: left_cast)
+main::framed@107:0: uncovered (container source needs a place)
+main::main@140:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::A.__eq__@13:4: covered (storage: no_proof_required)
+main::A.__lt__@16:4: covered (storage: no_proof_required)
+main::A.__gt__@19:4: covered (storage: no_proof_required)
+main::B.__gt__@24:4: covered (storage: no_proof_required)
+main::Temp.__lt__@43:4: covered (storage: no_proof_required)
+main::Temp.__gt__@48:4: covered (storage: no_proof_required)
+main::Other.__lt__@60:4: covered (storage: no_proof_required)
+main::Id.__eq__@71:4: covered (storage: no_proof_required)
+main::Rank.__lt__@77:4: uncovered (unsupported stub receiver)
+main::Steps.__iter__@96:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Steps.__next__@99:4: uncovered (error-return body)
+main::Slow.__next__@114:4: uncovered (error-return body)
+main::Ring.__iter__@130:4: uncovered (recursive container element), summary: opaque (recursive container element)
+main::Ring.__next__@133:4: uncovered (error-return body)
+main::A.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::Temp.__init__@40:4: covered (storage: no_proof_required), summary: known
+main::Other.__init__@57:4: covered (storage: no_proof_required), summary: known
+main::Steps.__init__@93:4: covered (storage: no_proof_required), summary: known
+main::Ring.__init__@126:4: uncovered (recursive container element), summary: opaque (recursive container element)

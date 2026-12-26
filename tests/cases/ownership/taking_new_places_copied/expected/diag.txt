@@ -1,0 +1,136 @@
+fixtures.py:74: warning: Own[P] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_bounds.py:24: warning: copies P elements; use copy() to make this explicit
+part_bounds.py:30: warning: copies P elements; use copy() to make this explicit
+part_bounds.py:36: warning: copies P elements; use copy_iter() to make this explicit
+part_bounds.py:54: warning: copies P elements; use copy() to make this explicit
+part_bounds.py:59: warning: copies list[Own[int32]] into owned storage; use copy() to make this explicit
+part_bounds.py:65: warning: copies P into field; use copy() to make this explicit
+part_bounds.py:66: warning: copies P into owned storage; use copy() to make this explicit
+part_bounds.py:71: warning: copies P into owned storage; use copy() to make this explicit
+part_bounds.py:81: warning: copies P elements; use copy() to make this explicit
+part_bounds.py:84: warning: copies P elements; use copy() to make this explicit
+part_calls.py:49: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:53: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:56: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:64: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:71: warning: copies Count into owned storage; use copy() to make this explicit
+part_calls.py:74: warning: copies Count into owned storage; use copy() to make this explicit
+part_calls.py:78: warning: copies Count into owned storage; use copy() to make this explicit
+part_calls.py:83: warning: copies Count into field; use copy() to make this explicit
+part_calls.py:88: warning: copies Count into owned storage; use copy() to make this explicit
+part_calls.py:92: warning: copies Count into owned storage; use copy() to make this explicit
+part_calls.py:98: warning: copies Count into owned storage; use copy() to make this explicit
+part_calls.py:105: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:107: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:114: warning: copies P elements; use copy() to make this explicit
+part_calls.py:117: warning: copies P elements; use copy() to make this explicit
+part_calls.py:118: warning: copies P elements; use copy() to make this explicit
+part_calls.py:119: warning: copies P elements; use copy() to make this explicit
+part_calls.py:125: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:127: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:134: warning: may copy T into Any if not a value type; use copy() to make this explicit
+part_calls.py:138: warning: copies Put into Any; use copy() to make this explicit
+part_calls.py:165: warning: copies P into owned storage; use copy() to make this explicit
+part_calls.py:172: warning: copies P into owned storage; use copy() to make this explicit
+part_chain.py:49: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:50: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:57: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:57: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:65: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:74: warning: copies P into field; use copy() to make this explicit ('r' is bound to existing storage at line 74)
+part_chain.py:77: warning: copies P into field; use copy() to make this explicit ('q' is bound to existing storage at line 77)
+part_chain.py:85: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:89: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:89: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:93: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:93: warning: each place gets its own copy of P; create a separate value for each
+part_chain.py:111: warning: each place gets its own copy of Count; create a separate value for each
+part_chain.py:111: warning: each place gets its own copy of Count; create a separate value for each
+part_chain.py:117: warning: copies Count into field; use copy() to make this explicit ('c' is bound to existing storage at line 116)
+part_chain.py:121: warning: copies Count into field; use copy() to make this explicit
+part_chain.py:128: warning: copies Count into container; use copy() to make this explicit ('h' is bound to existing storage at line 127)
+part_chain.py:131: warning: copies Count into owned storage; use copy() to make this explicit
+part_closures.py:21: warning: lambda at line 21 copies the object 'p' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object)
+part_closures.py:29: warning: Escaping closure 'add' copies local 'p' (used after closure definition, preventing move). Reorder code so the closure is the last use, or use copy() to make the copy explicit; changes the closure makes to it are not seen outside it
+part_closures.py:37: warning: lambda at line 37 may keep its own copy of 't': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_closures.py:36: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_closures.py:45: warning: lambda at line 45 may keep its own copy of 't': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_closures.py:52: warning: lambda at line 52 copies the object 'p' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object)
+part_closures.py:63: warning: Escaping closure 'twice' copies nested function 'add', and with it its own copy of 'p' ('add' is used after the closure definition, preventing a move); a change made through one copy is not seen through the other (Python closures share it). Reorder code so the closure is the last use of 'add'
+part_closures.py:89: warning: lambda at line 89 copies the object 'p' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
+part_closures.py:89: warning: 'p' is bound again on each iteration; the lambda keeps the value from its own iteration, while a Python closure called after the loop sees the last one
+part_closures.py:97: warning: lambda at line 97 copies 's' when it is created
+part_closures.py:101: warning: lambda at line 101 copies the object 'p' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
+part_closures.py:107: warning: lambda at line 107 copies the object 'p' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
+part_frames.py:15: warning: copies P into owned storage; use copy() to make this explicit
+part_frames.py:19: warning: copies Count into owned storage; use copy() to make this explicit
+part_frames.py:23: warning: copies E into owned storage; use copy() to make this explicit
+part_frames.py:28: warning: copies P into owned storage; use copy() to make this explicit
+part_frames.py:33: warning: each place gets its own copy of P; create a separate value for each
+part_frames.py:34: warning: each place gets its own copy of P; create a separate value for each
+part_frames.py:42: warning: copies P into owned storage; use copy() to make this explicit
+part_frames.py:45: warning: copies Count into owned storage; use copy() to make this explicit
+part_frames.py:49: warning: each place gets its own copy of P; create a separate value for each
+part_frames.py:50: warning: each place gets its own copy of P; create a separate value for each
+part_frames.py:58: warning: copies E into owned storage; use copy() to make this explicit
+part_frames.py:76: warning: copies P into owned storage; use copy() to make this explicit
+part_frames.py:79: warning: copies Count into owned storage; use copy() to make this explicit
+part_frames.py:82: warning: each place gets its own copy of P; create a separate value for each
+part_frames.py:83: warning: each place gets its own copy of P; create a separate value for each
+part_loops.py:28: warning: copies P into field; use copy() to make this explicit
+part_loops.py:33: warning: copies P into field; use copy() to make this explicit
+part_loops.py:39: warning: copies P into owned storage; use copy() to make this explicit
+part_loops.py:45: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+part_loops.py:55: warning: copies P into field; use copy() to make this explicit
+part_loops.py:77: warning: copies P into field; use copy() to make this explicit
+part_loops.py:87: warning: copies P into field; use copy() to make this explicit
+part_loops.py:89: warning: copies P into owned storage; use copy() to make this explicit
+part_raise.py:18: warning: copies E into owned storage; use copy() to make this explicit
+part_raise.py:29: warning: copies E into owned storage; use copy() to make this explicit
+part_raise.py:39: warning: copies E into owned storage; use copy() to make this explicit
+part_raise.py:52: warning: copies E into owned storage; use copy() to make this explicit
+part_raise.py:60: warning: copies E into owned storage; use copy() to make this explicit
+part_raise.py:64: warning: copies E into owned storage; use copy() to make this explicit
+part_raise.py:71: warning: copies E into owned storage; use copy() to make this explicit
+part_raise.py:85: warning: copies E into owned storage; use copy() to make this explicit
+part_raise.py:96: warning: copies E into owned storage; use copy() to make this explicit
+part_repeat.py:62: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:13: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:16: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:19: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:21: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:26: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:27: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:35: warning: each place gets its own copy of list[int32]; create a separate value for each
+part_repeat.py:39: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:41: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:43: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:66: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:71: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:72: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:76: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:77: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:79: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:80: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:85: warning: each place gets its own copy of P; create a separate value for each
+part_repeat.py:91: warning: each place gets its own copy of T if not a value type; create a separate value for each
+part_walrus.py:20: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:29: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:39: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:47: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:55: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:63: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:74: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+part_walrus.py:83: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:91: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:99: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:105: warning: copies P into owned storage; use copy() to make this explicit
+part_walrus.py:109: warning: copies Count into owned storage; use copy() to make this explicit
+part_walrus.py:115: warning: copies E into owned storage; use copy() to make this explicit
+part_walrus.py:126: warning: copies P elements; use copy() to make this explicit
+part_walrus.py:130: warning: copies P elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+part_walrus.py:140: warning: copies P elements; use copy() to make this explicit
+part_walrus.py:154: warning: copies P into owned storage (argument 'object' tuple element 0); use copy() to make this explicit
+part_walrus.py:158: warning: copies P into field (tuple element 1); use copy() to make this explicit
+main.py:16: warning: copies P into owned storage; use copy() to make this explicit
+main.py:19: warning: each place gets its own copy of P; create a separate value for each

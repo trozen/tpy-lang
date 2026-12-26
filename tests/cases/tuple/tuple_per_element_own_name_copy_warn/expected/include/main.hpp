@@ -15,6 +15,12 @@ inline constexpr std::string_view __name__ = "__main__";
 int32_t sink(std::tuple<Box, int32_t>&& p);
 // def f(ob: Own[Box]) -> int32:  # tpyc: warning(/Own\[Box\] param 'ob' is never consumed/)
 int32_t f(Box&& ob);
+// def captured(box: Box) -> int32:
+int32_t captured(Box& box);
+// def frozen() -> tuple[Own[readonly[Box]], int32]:
+std::tuple<Box, int32_t> frozen();
+// def readonly_element() -> int32:
+int32_t readonly_element();
 // def main() -> None:
 void main();
 

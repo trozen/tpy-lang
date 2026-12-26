@@ -1280,6 +1280,8 @@ cases/none_safety/error_truthy_optional_container
     main.py:9: error: in function 'probe': this construct is not yet supported by C++ code generation (stmt.if:cond.name)
 cases/none_safety/error_unproven_optional_deref_receiver
     main.py:29: error: in function 'use': this construct is not yet supported by C++ code generation (stmt.expr_stmt:field.receiver_shape)
+cases/operators/error_builtin_subclass_ordering_readonly
+    main.py:12: error: in function 'upto': this construct is not yet supported by C++ code generation (stmt.return:binop.shape.<=.record)
 cases/operators/error_bytes_select_mixed_spelling
     main.py:14: error: in function 'g': this construct is not yet supported by C++ code generation (stmt.var_decl:binop.shape.||)
 cases/operators/error_compare_forward_refuses
@@ -1290,6 +1292,8 @@ cases/operators/error_is_generic_open_result_subscript
     main.py:39: error: in function 'has': this construct is not yet supported by C++ code generation (stmt.return:subscript.recv.field_chain)
 cases/operators/error_is_optional_property
     main.py:28: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:binop.identity.property)
+cases/operators/error_list_ordering
+    main.py:4: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:binop.shape.<)
 cases/operators/error_membership_record_needle_user_iter
     main.py:39: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:binop.shape.in.record)
 cases/operators/error_narrowed_optional_tuple_field_compare

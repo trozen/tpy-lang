@@ -9,9 +9,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace as dc_replace
 from enum import Enum, auto
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING, Callable, Sequence
 
+from .settled import record_elements, record_reads, settle_slots
 from ..coercions import CoercionContext
+from .element_slots import element_slot
 from ..parse import TpyExpr, TpyStmt, TpyName, TpyCall, TpyMethodCall, TpyCoerce, TpyFunction, TpyListRepeat, TpyAugAssign, SourceLocation
 from ..parse.nodes import (name_path, TpyStrLiteral, TpySubscript, TpyArrayLiteral,
                            TpyVarDecl, TpyNoneLiteral, TpyTupleLiteral, TpySlice)
@@ -67,7 +69,7 @@ from ..typesys import (bind_view,
 from .call_lends import TempLend, ViewLend
 from .context import (
     PENDING_CONTAINER_TYPES, ProbeSlot,
-    contains_pending_leaf,
+    contains_pending_leaf, Operand,
 )
 from ..namespace import BindingKind
 from .receiver_calls import method_writes_receiver
@@ -83,7 +85,7 @@ from .type_join import (InferredJoin, JoinOutcome, descend,
                         python_type_name, rebind_mix_message, usage_mix_message,
                         wider_store_message)
 from .numeric_lattice import numeric_info, same_width_family, widen_numeric_types
-from .pending_num import (Entry, bare_slot, container_parts, is_pending_num,
+from .pending_num import (Entry, at_path, bare_slot, container_parts, is_pending_num,
                           numeric_container, pairs_as, pending_leaves,
                           pending_list_of)
 from ..parse.nodes import is_parse_node
@@ -731,7 +733,7 @@ class LocalTypeDeduction:
     # ------------------------------------------------------------------
 
     def observe_named_store(self, obj: TpyExpr, t: TpyType,
-                            entry: Entry) -> None:
+                            entry: Entry, taken: 'dict | None' = None) -> None:
         """`entry` stored into the container literal local `obj` names, of
         container type `t`, through a method or a subscript
         (`observe_store`); each name the list was bound to before (`ys =
@@ -742,7 +744,7 @@ class LocalTypeDeduction:
         if info is None:
             return
         site = entry.parts[-1][1] or obj
-        if self.observe_store(info, entry, site, obj):
+        if self.observe_store(info, entry, site, obj, taken):
             # Every name for the container shares the cells the store
             # went to.
             return
@@ -818,7 +820,8 @@ class LocalTypeDeduction:
                            value or site or info.expr, site or info.expr)
 
     def observe_store(self, info: 'ContainerLiteralInfo', entry: Entry,
-                      store_site: TpyStmt | TpyExpr, site: TpyExpr) -> bool:
+                      store_site: TpyStmt | TpyExpr, site: TpyExpr,
+                      taken: 'dict | None' = None) -> bool:
         """An entry stored into container literal `info`. The one switch
         between the cells and the joins of the containers no cell decides:
         the cells take it (`PendingNums.store_value`, which seeds an empty
@@ -828,11 +831,15 @@ class LocalTypeDeduction:
         nested body, or one of non-numbers. True when the cells took it."""
         cells, last = self.pend.store_value(info.pending_type(), entry,
                                             store_site)
+        root = info.pending_type()
         if cells is not None:
+            if taken is not None:
+                # The type each part's value takes: its cell part.
+                for step in root.STEPS:
+                    taken[step] = at_path(cells.tree, (step,)) or last
             return True
         # The value as the store left it (a pending number it settled).
         entry = Entry((*entry.parts[:-1], (last, entry.parts[-1][1])))
-        root = info.pending_type()
         kind = root.KIND
         name = info.variable_name or root.HINT_NAME
         init = self._initializer_spelling(info.expr, *root.INITS)
@@ -1312,6 +1319,7 @@ class LocalTypeDeduction:
         """
         info.resolved_type = resolved
         self.ctx.set_expr_type(info.expr, resolved)
+        record_elements(self.ctx, info.expr, resolved, row="C")
 
         if isinstance(info.expr, TpyCall):
             info.expr.call_type = resolved
@@ -2440,8 +2448,10 @@ class LocalTypeDeduction:
             info.expr,
         )
 
-    def resolve_all(self) -> None:
-        """Resolve all pending local type deductions after function body analysis.
+    def resolve_all(self, read_roots: 'Sequence[object]' = ()) -> None:
+        """Resolve all pending local type deductions after function body
+        analysis (`read_roots`: nodes outside the function whose reads it
+        settles, a default's analyzed value).
 
         1. Check unresolved None vars (error if any)
         2. Resolve pending list types (Array vs list)
@@ -2462,9 +2472,92 @@ class LocalTypeDeduction:
         self._finalize_pending_elem_type_fields()
         self._finalize_pending_in_bindings()
         self._finalize_arm_decl_types()
+        self._settle_operation_types()
         self._check_unresolved_pending_generics()
+        self._finalize_taking_slots(read_roots)
         self.pend.assert_settled(getattr(func, "body", None))
         self.pend.drop_cells()
+
+    def _finalize_taking_slots(self, read_roots: 'Sequence[object]' = ()
+                               ) -> None:
+        """The slot of each place that takes ownership (`takings`), as the
+        body's deductions settled it: views and containers resolved,
+        literals at their default width, a container literal's elements at
+        the element type it was given."""
+        opened, self.ctx.open_taking_slots = self.ctx.open_taking_slots, []
+        for boundary in opened:
+            roles = self.ctx.module_takings.get(boundary.holder)
+            if roles is None or boundary.role not in roles:
+                continue
+            slot = self.settled_slot(roles[boundary.role].slot)
+            roles[boundary.role] = roles[boundary.role]._replace(slot=slot)
+            if contains_pending_leaf(slot):
+                self.ctx.open_taking_slots.append(boundary)
+        settle_slots(self.ctx.func.body_settled, self.settled_slot)
+        fs = self.ctx.func
+        inner = fs.in_nested_def or (
+            isinstance(fs.current_function, TpyFunction)
+            and fs.current_function.is_genexpr)
+        for root in (fs.current_function, *read_roots):
+            record_reads(self.ctx, root,
+                         lambda t: self.settled_slot(t, keep_open=inner))
+        for holder, roles in self.ctx.func.body_takings.items():
+            for role, entry in roles.items():
+                built = (self.ctx.get_expr_type(holder)
+                         if isinstance(holder, TpyExpr) else None)
+                slot = (element_slot(self.settled_slot(built), role)
+                        if built is not None else None)
+                roles[role] = entry._replace(
+                    slot=slot if slot is not None
+                    else self.settled_slot(entry.slot))
+
+    def settled_slot(self, t: TpyType, *, keep_open: bool = False) -> TpyType:
+        """Type `t` as the deductions made so far settle it
+        (`_finalize_taking_slots`); `keep_open` leaves what an enclosing
+        function has still to decide (`_deep_resolve_pending`)."""
+        # A container resolved while the comprehension it holds was open
+        # keeps it in its resolved type.
+        while (s := self._deep_resolve_pending(
+                t, settle_views=True, keep_open=keep_open)) != t:
+            t = s
+        return resolve_int_literals(t, self.ctx.default_int_for_literal)
+
+    def _settle_operation_types(self) -> None:
+        """Settle the operand types of the body's comparisons, membership
+        tests and loops. One over a local of the enclosing function that this
+        body does not decide waits for that function's own resolution."""
+        fs = self.ctx.func
+        inner = fs.in_nested_def or (
+            isinstance(fs.current_function, TpyFunction)
+            and fs.current_function.is_genexpr)
+
+        def settle(t: TpyType) -> TpyType:
+            return self._deep_resolve_pending(t, settle_views=True,
+                                              keep_open=inner)
+
+        def settled(o: Operand) -> Operand:
+            return o._replace(type=settle(o.type), literal=(
+                None if o.literal is None
+                else o.literal.map_inner_types(settle)))
+
+        def is_open(o: Operand) -> bool:
+            types = [o.type]
+            if o.literal is not None:
+                types += o.literal.inner_types()
+            return any(
+                contains_pending_leaf(t) or isinstance(t, PendingViewType)
+                or nests_pending_view(t) for t in types)
+
+        own = []
+        for op in fs.pending_operations:
+            operands = {name: settled(o) for name, o in op._asdict().items()
+                        if isinstance(o, Operand)}
+            op = op._replace(**operands)
+            if inner and any(map(is_open, operands.values())):
+                fs.enclosing_operations.append(op)
+            else:
+                own.append(op)
+        fs.pending_operations = own
 
     def _finalize_arm_decl_types(self) -> None:
         """Give the binding that declares a name in each arm of a
@@ -2662,20 +2755,25 @@ class LocalTypeDeduction:
                     decls[name] = self._deep_resolve_pending(vtype)
 
     def _deep_resolve_pending(self, typ: TpyType, *,
-                              settle_views: bool = False) -> TpyType:
+                              settle_views: bool = False,
+                              keep_open: bool = False) -> TpyType:
         """Replace every Pending* container leaf in a (possibly composite) type
         with its registry-resolved type, recursing through wrapper/composite
         types via `map_inner_types`. A genuinely-unresolved Pending (no resolved
         type yet) is left as-is for the downstream unresolved-type diagnostic.
         `settle_views` also resolves a PendingViewType leaf, to its family's
         owned type when unresolved -- for callers running after view
-        resolution."""
+        resolution. `keep_open` leaves as they are the numbers and views an
+        enclosing function has still to decide."""
         if isinstance(typ, PendingNumType):
+            if keep_open and not self.pend.settled_all(typ):
+                return typ
             return self.pend.concrete(typ)
         if settle_views and isinstance(typ, PendingViewType):
             info = self.ctx.view_vars(typ.family).get(typ.var_id)
-            return (info.resolved_type if info is not None and info.resolved_type
-                    else typ.family.owned_type)
+            if info is not None and info.resolved_type:
+                return info.resolved_type
+            return typ if keep_open else typ.family.owned_type
         resolved = self._resolved_container_type(typ)
         if resolved is not None:
             return resolved
@@ -2685,10 +2783,12 @@ class LocalTypeDeduction:
                 # A dict or set inside another container literal is the
                 # container its parts spell; its cells are the outer one's.
                 return typ.spelled(tuple(
-                    self._deep_resolve_pending(p, settle_views=settle_views)
+                    self._deep_resolve_pending(p, settle_views=settle_views,
+                                               keep_open=keep_open)
                     for p in typ.parts()))
         return typ.map_inner_types(
-            lambda t: self._deep_resolve_pending(t, settle_views=settle_views))
+            lambda t: self._deep_resolve_pending(t, settle_views=settle_views,
+                                                 keep_open=keep_open))
 
     def _resolved_container_type(self, typ: TpyType) -> TpyType | None:
         """The registry-resolved type for a Pending* container, else None."""

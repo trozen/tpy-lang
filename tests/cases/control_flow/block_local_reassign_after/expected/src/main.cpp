@@ -70,7 +70,7 @@ namespace tpyapp::main {
 //         print(n)
 //     except ZeroDivisionError:
 //         pass
-//     n = 9
+//     n = 9  # tpyc: settled(9: int)  # C++ int32: BUGS.md#block-redeclare-truncates
 //     return n
 ::tpy::BigInt in_try(const ::tpy::BigInt& d) {
     {

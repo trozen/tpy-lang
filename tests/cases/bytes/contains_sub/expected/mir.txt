@@ -1,2 +1,4 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@2:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::view@5:0: uncovered (unsupported stub receiver), summary: opaque (unsupported stub receiver)
+main::empty@13:0: uncovered (unsupported stub receiver), summary: opaque (unsupported stub receiver)
+main::main@22:0: uncovered (unsupported expression), summary: opaque (unsupported expression)

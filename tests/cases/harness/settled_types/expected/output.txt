@@ -1,0 +1,74 @@
+r_typed 5 7 6 17 2
+r_arith 4 12.5
+r_bind 3000000000 8 9
+r_ctor 10 1099511627776
+r_any 11
+r_copy 14 6 40
+cmp_int8 True True
+cmp_float32 False False
+cmp_chain True False
+cmp_tuple True
+in_tuple False
+in_method False False True
+m_int64 False True
+m_bigint False True
+m_float32 True False
+m_float False True
+m_lookup True
+p_index 1 [2, 3]
+p_fstr 11
+p_test False
+p_arms 4 15 True -4
+p_any 1
+p_repeat 3 1
+p_walrus 20
+s_pending 2 1 5 3 1
+s_leaf 0
+s_whole 3
+s_join 34 1.5
+s_print 29 1 1 [35, 36, 38]
+f_protocol 6000000000 9000000003
+f_keys big1180591620717411303424 4 3
+f_mutate 51 2 True [1, 2, 9]
+f_mutated 51 [1, 2, 9]
+f_walrus 2147483648 2147483648
+f_walrus_chain True 2147483649
+f_walrus_fits 9 9
+h_unary -2 -4 -4.5
+h_fold -6
+h_arms (1, 5)
+h_const_cond (8, 9)
+h_in_union True True
+h_opt True False
+h_f32_in True
+h_f64 False
+d_pair 2 7
+d_cast 8
+d_aug [0, 2, 4] 12
+l_pack 5 7
+l_kwargs 20
+l_pack_ov 7 32
+l_cast_ov 109
+l_copy_ov 81
+l_cast 17 16 2 -6
+l_reads 23 6 6
+l_filter [6, 9]
+l_map [True, False]
+l_generic False
+l_key [3, 6, 9]
+l_plain [] 20
+o_arms 15
+o_lit 17
+o_loser 1 1 1 1 1
+o_pack 2 2
+o_alias 42
+c_infer 17 7
+c_calc 9 (3, 2)
+c_loop 0
+c_comp [0, 1, 2, 3]
+c_ctor 16 19
+c_token 46 47 21
+c_slots 73 (33, 7)
+c_arg 44
+c_box 42 41 43 [45, 48, 1.5, 49] {1: 50, 2: 51} 53 54 [56] (57, 58) 60
+module [37, 1] [38, 38]

@@ -1,0 +1,1 @@
+main.py:22: error: cannot copy non-copyable type 'P' into owned storage (use Own[...] to transfer ownership, or copy() if a copy is truly intended)

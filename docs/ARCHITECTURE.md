@@ -883,14 +883,16 @@ method's resolution, a comprehension's clause element types -- is a field of the
 A slot step writes the records its committed slot owns -- ownership records (owning reads, sinks,
 copies registered for settlement (`register_copy`), consumed `Own` parameters), coercion nodes, pending settlements --
 only where it commits (`SemanticContext.slot_step_commits`): always at the committed slot (a winner's
-receive, whose ONE receive step `CallAnalyzer.receive_winner_args` every call path takes), never
-under a query (`ProbeSlot.QUERY`: a `@dispatch` fallback candidate validated, a
+receive: `CallAnalyzer.receive_winner_args` is its ONE step for a ranked call, and the paths that
+analyze their arguments themselves -- `isinstance`, a `list` / `filter` / `bool` / `str` construction --
+do it in the same `CallAnalyzer.receive_scope`), never under a query (`ProbeSlot.QUERY`: a `@dispatch` fallback candidate validated, a
 compatibility check asked as a query), and at an overload probe's slot (`ProbeSlot.PROBE`: ranking,
 generic inference, Regime C, a constructor or `raise` group) unless the innermost step running is
 that of a node open to its slot. Where it does not commit, a step decides types only:
 `check_type_compatible` runs the committed check -- its source expression, its pre-checks and its
 refusals -- with the ownership verdict and every write left for the committed slot, `coerce_expr`
-hands its expression back, and a pending number forced there is the type the settle would decide.
+hands its expression back, and a pending number forced there is the type the settle would decide. The one
+record written there all the same is a literal's settled type ("Settled types" below): it decides nothing.
 A node's body -- its children's analyses, a consuming call's receiver move, the pending gate a
 consumer runs on its operand, a lambda's capture settlement -- runs once, at the committed slot's
 effect context; under a query it stays a query, the trial around it rolling back what it
@@ -900,6 +902,31 @@ again: a lambda met at another slot (a call macro expands before analysis, so it
 outside a trial is an internal error (`TPY_ASSERT_ANALYZED_ONCE`), and so is a record written where
 the step does not commit (`TPY_ASSERT_SLOT_EFFECTS`), both set by `conftest.py`; structural tests in
 `tpyc/sema/test_analyze_once.py` and `tpyc/sema/test_slot_reads.py`.
+
+### Operation records
+
+Sema decides which function every comparison, membership test and loop runs, and records it on the
+node: `SemanticContext.operation(node)` is a `Comparison` (its `how`, a `CompareHow`: a method, two
+numbers by value, two texts, identity, a tuple's elements, an Optional's payload, a union's pairs of
+members, by the values' types; two methods where the right operand's declared class is a strict subclass of the left's, since
+which one Python asks first hangs on the objects, `left_first`), `SemanticContext.loop(node)` is a loop's or comprehension clause's `LoopSteps` (the
+`__iter__` and `__next__` that run, and whether the source is taken over). The walk registers an
+operation while its operands' scope is open (`register_operation`); `OperationRecorder`
+(`tpyc/sema/operations.py`) decides the records once the body has settled, over the settled operand
+types. It reads facts only: a diagnostic, a move or a copy decided there would come after everything
+that reads them. A loop's steps are a function of the source's type and its access
+(`loop_steps`, `tpyc/sema/iter_loans.py`). Whether a loop calls `__iter__` at all is one test,
+`get_iter_element_type` (`tpyc/modules/type_resolution.py`), which `loop_steps` and the loop's element
+type both ask; the element type is read there without a `SemanticContext`, so it does not name the
+overload. `is` between two objects has no
+record, and neither has a `match` value pattern (BUGS.md#match-value-pattern-unrecorded).
+
+The records are keyed by node, so a pass that copies a loop after sema carries its record to the copy
+(`_map_compound_subbodies`, `tpyc/thir/lower/frame.py`). The lowering reads one bit of them: whether
+a frame's loop steps the source by its own `__next__`. It still decides every other operation for
+itself; until it reads the records, the test harness checks that every operation has one
+(`tests/operation_records.py`) and compares them with what was lowered
+(`tests/lowered_operations.py`, whose `EXCEPTIONS` name the filed differences).
 
 ### Placement table
 
@@ -943,8 +970,8 @@ slots), are TODO.md "Storage placement driven by MIR" step (2)'s next items.
 ### Fact model
 
 A **managed fact** is an attribute of an info object (or of a def,
-`TpyFunction.body_yields`) that one provider
-computes and publishes once, at a named seal (`tpyc/facts/`; the list is
+`TpyFunction.body_yields`, or a parsed module, `TpyModule.takings`) that one
+provider computes and publishes once, at a named seal (`tpyc/facts/`; the list is
 docs/FACTS.md, generated from the registry by `python -m tpyc.facts.doc`; the
 invariants and standing decisions are in docs/FACTS_DESIGN.md). It
 is declared on its owner class with `@fact` over a bodyless method -- the
@@ -983,6 +1010,33 @@ Kinds (`facts.Kind`):
 | workspace | `ModuleInfo.has_runtime_init` + `init_calls` (`Compiler._decide_init_work`) | `workspace`, the end of `_finalize_workspace` |
 
 Phase-2 facts (call-graph propagation, `phase2[C]`) are not managed yet.
+
+**Settled types** (`TpyModule.settled_types`, `sema/settled.py`, sealed at
+`phase2[M]`) record, for each number literal and each tuple literal holding
+one, the type it takes at each slot it enters, keyed by `landings.Boundary` and an element path, and the settled
+type of each expression typed by a literal or a pending type. The deciders
+write them where they decide -- the check's carrier on the
+`UnionLanding`, and, where no check runs, the operator, comparison, select,
+binding or store that decides -- through one `settled.write`, into
+`FunctionTrackingState.body_settled`. A record follows the lifecycle of the
+expression types: every analysis writes it but a query, an overload probe's
+included, the last one stands, and a trial drops its own. Where two deciders
+write one place, a check's record stands against any other decider's, except
+one a probe wrote once a committing step decides the place
+(`settled.check_stands`). The body's settle resolves their pending leaves and moves them into
+`SemanticContext.module_settled`, which a trial and a default's
+analysis keep apart in a table of their own. The publish step
+(`settled.publish_settled_types`) resolves every slot to the literal's final
+type and drops a literal's records held by nodes outside the module's tree
+where it has one inside: a lambda analyzed twice rebuilds nodes over its
+literals, and the first ones are no part of the program. The record is
+beside the written type: the old lowering reads `expr_types`, nothing frozen reads the
+record. The readers' interface is `expr_type` (any expression: by its record
+where it has one, else by its analyzed type), `final_type`, `settled_at` and
+`operand_types`; a literal whose slots disagree raises, as does one with no
+record. One known shape answers a wrong type without raising
+(BUGS.md#settled-reanalyzed-lambda-duplicate-boundaries); the first reader
+that decides C++ closes it first.
 
 **Seals** (`facts.Seal`) are the analyzer's phase points
 (`SemanticAnalyzer._advance_phase`; `sema.context.PHASE_*` are the seals'
@@ -1470,12 +1524,37 @@ record copies (`_assert_move_leaves_render_moves` checks both; the one
 exception is a storage local whose rebind copied, which moves its own copy
 on: BUGS.md#owned-local-rebound-from-lvalue-copies-silently). A read no
 owning sink took moves by the lowering's last-use rule. The copy
-diagnostics are its projection: each one the walk registered for a source
-(and a path under it), whatever its kind, is emitted iff a leaf it speaks
-for copies, merged in source order into the body's diagnostics; a name
-read a move-through claim or a container's element copy takes registers
-its record too. No record means the source was never checked; no leaf for
+diagnostics ask the place that took the source, whose answers come from this
+record (`takings`, below); a name read a move-through claim or a container's
+element copy takes registers its record too. No record means the source was never checked; no leaf for
 a `T: ValueType` element means its copy is proven harmless.
+
+`takings` holds the answer per PLACE rather than per source: `take` writes
+one `Taking` for each boundary (`landings.Boundary`) whose slot owns a part
+of the value it receives, and `answer_parts` turns the settled leaves into
+what the place does with each part -- NEW, MOVED, COPIED or SHARED; a part
+holding no object has no answer. The writers are `coerce_expr`, every
+`register_sink`, the element of a container literal or comprehension
+(`_warn_storage_element_copy`), the unpack of anything but a name, and
+`take_capture`: each variable a lambda or nested def captures is a place of
+the closure, whose entry has no source (`Taking.source` is None) and is
+answered by `capture_copies`, which decides all of a body's closures at once
+and words the capture warnings from the entries. A
+walrus binding and the sink around it are two places of one source; any
+other source has one. A body's entries roll back with a trial
+(`FunctionTrackingState.body_takings`); the body's deductions settle their
+slots (`_finalize_taking_slots`), its settlement answers them into
+`SemanticContext.module_takings`, and the table is published as the managed
+fact `TpyModule.takings`. `SemanticContext.taken_at` is the index from a
+source to its place; a source with no place of its own (an arm of a select,
+an open list) is answered from its record. Under the test harness
+`taking_presence` classifies every expression field of the parse nodes and
+checks that each place that takes was asked for its entry, but for the
+operator positions listed in `EXEMPT`; that each captured variable has an
+entry; that every entry's holder is reachable from
+the module's tree; and that each entry has a settled slot, the one its place
+declares (a parameter's or a container element's), and a source no other
+entry has.
 
 A name read's MOVE side is two facts. Fact 1, `binding_ownership`
 (`BindingOwnership`), is which leaf paths of a binding's storage the binding
@@ -1536,15 +1615,17 @@ a const pointer (`CONST_SLOT`: over an owning slot it owns a readonly
 result it does not move) and module storage (`MODULE_STORAGE`: a name the
 planner reads as a module global that sema did not declare global) are
 rows only where fact 1 says the binding owns. The copy DIAGNOSTICS are
-projected from the same record: the walk only registers each owning sink's
-copy diagnostic (`context.PendingCopy`, `SemanticContext.register_copy`),
-with its text and the note naming the read's binding, and settlement emits
-it iff a leaf it speaks for copies (`TypeCompatibility.project_copies`,
-reading the leaf's permission the builder decided); the first held error (a `@nocopy`
-payload's copy) raises after the warnings registered before it. A body whose
-walk fails emits none of its held diagnostics. The record's tests name the
-rows where a record still disagrees with the final diagnostics or with the
-render (`_DIAGNOSTIC_DISAGREEMENTS`, `_RENDER_DISAGREEMENTS`).
+answered from the same record: the walk only registers the words of each
+owning sink's copy (`context.CopyWords`, `SemanticContext.register_copy`),
+with their text and the note naming the read's binding, and settlement
+(`TypeCompatibility.project_copies`) emits them iff the entry of the place
+that took the source says a part they speak for is copied
+(`takings.copies_at`); a source no place took emits them. The first held
+error (a `@nocopy` payload's copy) raises after the warnings registered
+before it. A body whose walk fails emits none of its held diagnostics. The
+record's tests name the rows where a record still disagrees with the final
+diagnostics or with the render (`_DIAGNOSTIC_DISAGREEMENTS`,
+`_RENDER_DISAGREEMENTS`).
 
 `own_copy` holds the owning-slot copy contract of a body whose payload is
 still a type parameter. The sinks warn at the body line, hedged, at

@@ -10,7 +10,7 @@ main.py:110: warning: copies Box into owned storage; use copy() to make this exp
 main.py:119: warning: copies Box into owned storage; use copy() to make this explicit ('b' is bound to existing storage at line 116)
 main.py:127: warning: copies Box into owned storage; use copy() to make this explicit ('b' is bound to existing storage at line 124)
 main.py:134: warning: copies Box into owned storage; use copy() to make this explicit
-main.py:150: warning: copies Box into owned storage; use copy() to make this explicit ('b' is bound to existing storage at line 147)
+main.py:150: warning: each place gets its own copy of Box; create a separate value for each
 main.py:155: warning: copies Box into owned storage; use copy() to make this explicit
 main.py:175: warning: copies Box into owned storage; use copy() to make this explicit
 main.py:184: warning: copies Box into owned storage; use copy() to make this explicit ('p' is bound to existing storage at line 183)

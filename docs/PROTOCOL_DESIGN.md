@@ -454,7 +454,8 @@ No runtime vtables or dynamic dispatch—everything resolves to direct method ca
      - C++20 concept `tpy::MutableSequence<ElemT>`
    - `NativeRangeConstructible[T]` - types that can be constructed from a range
      - Unified `tpy::construct<Container>(arg)` dispatches via `if constexpr`:
-     `from_range` (begin/end) for ranges, `collect` (__next__) for iterators
+     `from_range` (begin/end) for ranges, `collect` (__next__) for iterators; an
+     overload takes a `std::array` handed over and moves each element once
      - Reserves capacity if container supports `reserve()` and range has known size
      - C++20 concept `tpy::NativeRangeConstructible<ElemT>`
      - list extends this protocol

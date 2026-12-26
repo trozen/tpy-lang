@@ -28,6 +28,13 @@ class Callable: ...
 # generator/async frame's for-loop binds the element instead of taking its
 # address. It goes away once the runtime picks that binding from the
 # iterator's reference type (TODO.md: "Remove `_iter_yields_ref_tuple_proxies`").
+# Method-level `_hidden_from_operators=True` is an INTERNAL stopgap, not API:
+# `a.__gt__(b)` and the operation records see the method, `a > b` does not.
+# The lowering prints an operator with no method as the bare C++ one and an
+# operator with a method as that method's call, so seeing it would change the
+# C++ (`i > n` over int32 and int would build a BigInt). It goes away once the
+# lowering reads the operation records (TODO.md: "`_hidden_from_operators`
+# hides a stub's comparison method").
 # Class-level `elements=True`: a value owns the values of its type arguments
 # as elements in storage of its own. The members are the type parameters its
 # readonly `__iter__` yields and its `__getitem__` returns; a borrow can point
@@ -92,6 +99,7 @@ def native(name: str = "", function: bool = False, binding: str = "",
            elements: bool = False,
            element_access: bool | Callable[[], None] = False,
            _iter_yields_ref_tuple_proxies: bool = False,
+           _hidden_from_operators: bool = False,
            cpp_template: str = "", *,
            result: dict[str, str], args: dict[str, str]): ...
 

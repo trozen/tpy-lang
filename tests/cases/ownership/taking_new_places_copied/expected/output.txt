@@ -1,0 +1,93 @@
+typed dict 1 1 1
+keywords 1
+argument 0
+local 0
+rebound 0
+field 0
+element 0
+optional 0
+ternary 0 0
+cast 1
+bound 1
+bound of a class and a method 1 33
+element 1
+box 1 1
+borrower 1 1
+passed on 11 1
+passed on twice 22 1
+lent 11 1
+nested result 1
+whole 1 2
+loop 1 1
+iterator 1
+used 1
+loop 1
+finally 1
+nested 5
+closure 1
+borrowed by call 0
+borrowed by field 0
+callers 1 1
+name 1 1
+source 1
+copy 1 1
+new 1
+parameter 1
+borrowed 1
+tuple 1
+nested 1
+argument 1
+typed dict 1
+keywords 1
+callable 0
+raise 1
+bound 1 2
+extend 1
+dead bound 23
+tuple member 1 1
+element 1 1 1 1 1
+two elements 1 2
+nested list 0
+tuple element 1 1 1 1
+known count 1 1
+unknown count 1 1 1 1
+field and return 1 1 1
+generic 2
+borrowed 1 1
+new 1 1
+local 1
+one owner 1 1
+setter and element 1 1
+tuple 1
+callables 1 0
+alias and ternary 0 0 0
+element 0 0
+generator 1
+generator 0
+generator 1
+generator 9
+generator 2
+generator 2
+coroutine 102
+raise in a coroutine 1
+checked 102
+lambda 11 5
+def 11 21
+tuple 1 12
+hedged 11 12
+nested 11 1
+closure 21
+comprehension 12 2
+string 3 3
+generator [11, 1]
+async 11 1
+shared 1
+shared 11
+open 4
+copied list 1
+slice 1
+concatenation 1
+comprehension 1
+yielded 1 1
+pointer field 1
+dying list 1 1

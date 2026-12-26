@@ -1,0 +1,9 @@
+part_builtin.py:5: warning: Method 'S.__lt__' hides 'str.__lt__' -- any 'str' reference will call 'str.__lt__', not 'S.__lt__' (differs from Python's dynamic dispatch)
+part_builtin.py:11: warning: Method 'T.__lt__' hides 'S.__lt__' -- any 'S' reference will call 'S.__lt__', not 'T.__lt__' (differs from Python's dynamic dispatch); make 'S' a @dynamic protocol for runtime dispatch
+part_builtin.py:21: warning: Method 'Never.__eq__' hides 'str.__eq__' -- any 'str' reference will call 'str.__eq__', not 'Never.__eq__' (differs from Python's dynamic dispatch)
+part_builtin.py:30: warning: Method 'I.__lt__' hides 'int.__lt__' -- any 'int' reference will call 'int.__lt__', not 'I.__lt__' (differs from Python's dynamic dispatch)
+part_builtin.py:58: warning: Method 'Loud.__lt__' hides 'int.__lt__' -- any 'int' reference will call 'int.__lt__', not 'Loud.__lt__' (differs from Python's dynamic dispatch)
+part_builtin.py:69: warning: 'Loud' passed as 'int': calls through parameter 'o' of Loud.__lt__ run 'int.__lt__', not 'Loud.__lt__' (static dispatch)
+part_builtin.py:74: warning: 'Loud' passed as 'int': calls through parameter 'o' of Loud.__lt__ run 'int.__lt__', not 'Loud.__lt__' (static dispatch)
+part_builtin.py:80: warning: 'Loud' passed as 'int': calls through parameter 'o' of Loud.__lt__ run 'int.__lt__', not 'Loud.__lt__' (static dispatch)
+part_builtin.py:81: warning: 'Loud' passed as 'int': calls through parameter 'o' of Loud.__lt__ run 'int.__lt__', not 'Loud.__lt__' (static dispatch)

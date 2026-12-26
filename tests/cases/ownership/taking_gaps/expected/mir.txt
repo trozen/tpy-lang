@@ -1,0 +1,38 @@
+main::__tpy_init: uncovered (module initialization)
+main::make@63:0: covered (storage: no_proof_required), summary: known
+main::make_mixed@67:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::make_union@71:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::key@75:0: covered (storage: no_proof_required), summary: known
+main::any_union@79:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
+main::fresh_copy@85:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::protocol_alias@90:0: uncovered (unsupported parameter type)
+main::iterator_alias@95:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::narrowed_member@104:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
+main::frame_union@112:0: uncovered (unsupported hoisted value)
+main::fresh_source@118:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::tuple_bind@122:0: uncovered (generic body)
+main::make_pair@127:0: uncovered (generic body)
+main::tuple_reseat@131:0: uncovered (generic body)
+main::captured@139:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::pointers@146:0: uncovered (container holds a borrow), summary: opaque (container holds a borrow)
+main::winner@154:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+main::handler@159:0: uncovered (try across a suspension)
+main::main@167:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::P.get@14:4: covered (storage: no_proof_required), summary: known
+main::Hooked.__copy__@31:4: uncovered (custom record special member)
+main::Steps.__iter__@53:4: uncovered (generic body)
+main::Steps.__next__@56:4: uncovered (generic body)
+main::P.__init__@11:4: covered (storage: no_proof_required), summary: known
+main::Q.__init__@21:4: covered (storage: no_proof_required), summary: known
+main::Hooked.__init__@28:4: uncovered (custom record special member), summary: opaque (custom record special member)
+main::Err.__init__@40:4: uncovered (missing record layout)
+main::Steps.__init__@49:4: uncovered (generic constructor)
+part_elements::__tpy_init: uncovered (module initialization)
+part_elements::pairs@16:0: uncovered (reference yield)
+part_elements::loop_target@20:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_elements::needle@28:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_elements::bump@32:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_elements::own_elements@36:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_elements::main@44:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_elements::P.__eq__@12:4: covered (storage: no_proof_required)
+part_elements::P.__init__@9:4: covered (storage: no_proof_required), summary: known

@@ -1,0 +1,53 @@
+typed dict 1 9 3 5
+keywords 101 1
+keywords 102 106
+callable 2 0 1 3
+callable 2
+cast 2 9 5 s -1
+bound 11 1
+bound 11 14 12
+bound 3 2
+nocopy bound 1 1
+element 1 1
+box 1 5 -1
+raise 0 2
+raise 1 3
+raise 2 4
+raise 3 8
+raise 4 6
+raise 5 value
+raise held 7
+name 1
+new 2
+copy 3
+nested 4
+argument 55
+constructor 6
+returned 7
+field 8
+local 5 5
+rebound 4
+old object 6 5
+number 3 3
+consumed 1 2 53
+returned 4
+member consumed 1 2
+returned member 3
+counts 9 3 0 0
+values 0 s 2 1
+lazy 2 8
+separate 1
+names 9
+pointers 9 9
+numbers 4 4
+separate 3 3
+reference 11 21 21
+reference 0 10 10
+lent 30 30
+moved 15 25 17 27 21 41
+nested 40 40
+comprehension [12] 12
+method 61 11 50
+generator 60 60
+generator 70 70
+async 80 80
