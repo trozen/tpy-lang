@@ -2138,8 +2138,6 @@ class CallAnalyzer:
                     # Lazy: methods.py imports calls at module load; cycle breaks here.
                     from .methods import MethodAnalyzer
                     return MethodAnalyzer._analyze_super_call_static(self.ctx, expr)
-                if qname == "builtins.print":
-                    return self._analyze_print_call(expr)
                 # Check for user module function (registered via _register_user_module_import)
                 if func_infos := self.ctx.registry.get_function(expr.func_name):
                     # from-imported asyncio.run / create_task keep the
@@ -2172,6 +2170,9 @@ class CallAnalyzer:
                                 and not overloads[0].is_builtin_function)):
                         return self._analyze_user_function_call(expr, overloads)
                     return self._analyze_builtin_function_overloads(expr, overloads)
+                # Without a library nothing declares it, and it still prints.
+                if qname == "builtins.print":
+                    return self._analyze_print_call(expr)
                 # Check for type constructor (e.g., int32 from tpy, int from builtins)
                 qname = f"{module_name}.{func_name}"
                 if record_info := self.ctx.registry.get_builtin_record(qname):
