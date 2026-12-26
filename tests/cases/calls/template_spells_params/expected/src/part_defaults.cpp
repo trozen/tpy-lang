@@ -174,6 +174,12 @@ void main() {
     std::cout << "native default" << " " << "done" << "\n" << ::tpy::check_signals;
 }
 
+// # A default's union landing is published only where a C++ declaration
+// # renders it, decided once every default of the signature is settled: an
+// # overload copy prunes a later default its type refuses, which takes the
+// # earlier union default out of the trailing suffix too.
+// from typing import Final, overload
+//
 // from tpy.extern import native
 void __tpy_init() {
 }

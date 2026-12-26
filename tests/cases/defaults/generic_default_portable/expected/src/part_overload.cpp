@@ -16,6 +16,9 @@ void main() {
     std::cout << "class" << " " << ::tpy::print_optional_val(Bin<int32_t>().take__int32__T_None(1)) << " " << ::tpy::print_optional_val(Bin<std::string>().take__str__T_None("a", "b")) << "\n" << ::tpy::check_signals;
 }
 
+// # `typing.overload` sets of generics whose defaults fill type-parameter-typed
+// # parameters, at the shapes that run under CPython.
+// from typing import overload
 void __tpy_init() {
 }
 

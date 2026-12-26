@@ -105,6 +105,11 @@ void main() {
     ::tpyapp::main::read_once();
 }
 
+// # Yield-by-reference of a frame-resident local: the consumer's in-place mutation
+// # of the yielded borrow is visible to the generator on resume (the os.walk
+// # topdown-prune contract). Each case mutates across the yield and observes it.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -39,6 +39,10 @@ void main() {
     }
 }
 
+// # A list literal first declared inside an if/else branch of a sync
+// # generator resolves in the frame field, surviving the yield.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

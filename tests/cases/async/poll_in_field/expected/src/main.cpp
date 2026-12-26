@@ -16,6 +16,10 @@ void main() {
     std::cout << "value:" << " " << std::move(p).value() << "\n" << ::tpy::check_signals;
 }
 
+// # Storing Poll[T] in a reference-type field -- exercises the storage-form
+// # path (Poll[T] is @nocopy, is_value_type=False).
+// from typing import Self
+//
 // from tpy.coro import Poll
 //
 // main()

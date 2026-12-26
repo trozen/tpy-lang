@@ -247,6 +247,7 @@ void main() {
 // # binder: a parameter, loop variables (function, generator, async,
 // # comprehension), unpack targets and match captures.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

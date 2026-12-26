@@ -73,6 +73,7 @@ from ..toolchain import PLATFORMS
 from ..typesys import FieldInfo, RecordInfo, own_default
 from .decorators import (
     DecoratorEntry, DecoratorRegistryError, DecoratorRoute, build_registry)
+from ..outer_names import OwnKind
 from .resolver_adapter import make_plugin_resolver
 from .nodes import (
     API_VERSION,
@@ -276,18 +277,13 @@ def lower_module(
         diags.append(_ir_invalid(plugin_name, fm, str(e)))
         return LoweredFrontend(module=None, diagnostics=diags)
 
-    # Imports: build the four dicts the parser/sema expect and emit
+    # Imports: build the dicts and records the parser/sema expect and emit
     # corresponding TpyImport statements at the head of top_level_stmts.
-    # `module_aliases` follows the parser convention -- canonical name
-    # keys the local alias -- not the reverse map used at lookup time.
-    module_imports: dict[str, set[tuple[str, str]] | None] = {}
+    module_imports: dict[str, set[tuple[str, str]]] = {}
     user_module_imports: dict[str, int] = {}
-    bare_module_imports: set[str] = set()
-    module_aliases: dict[str, str] = {}
     name_to_origin: dict[str, tuple[str, str]] = {}
     leading_imports: list[TpyImport] = []
     import_records: list[ImportRecord] = []
-    star_imports: set[str] = set()
 
     for imp in fm.imports:
         loc = _to_source_loc(imp.loc)
@@ -300,9 +296,6 @@ def lower_module(
             if imp.module not in module_imports:
                 module_imports[imp.module] = set()
             user_module_imports[imp.module] = lineno
-            bare_module_imports.add(imp.module)
-            if imp.alias is not None:
-                module_aliases[imp.module] = imp.alias
             leading_imports.append(TpyImport(
                 module_name=imp.module, alias=imp.alias, loc=loc))
             import_records.append(ImportRecord(
@@ -314,7 +307,6 @@ def lower_module(
                     plugin_name, fm, "FromImport.module is empty"))
                 continue
             bucket = module_imports.setdefault(imp.module, set())
-            assert isinstance(bucket, set)  # never None for FromImport
             for nm in imp.names:
                 bucket.add((nm.original, nm.local))
                 name_to_origin[nm.local] = (imp.module, nm.original)
@@ -330,17 +322,9 @@ def lower_module(
                 diags.append(_ir_invalid(
                     plugin_name, fm, "StarImport.module is empty"))
                 continue
-            # The compiler's `_expand_star_imports_for_module` consumes
-            # `star_imports` + `module_imports[mod] = set()` and fans
-            # the imported module's public surface into the importer.
-            # Implicit-stdlib star imports (`tpy` / `builtins` /
-            # `typing`) are handled at parse time by the .py parser
-            # itself; plugin lowering doesn't take that path because
-            # source-language plugins would name a non-implicit
-            # module here.
+            # `Compiler._complete_chains` fills what the star brings.
             module_imports.setdefault(imp.module, set())
             user_module_imports[imp.module] = lineno
-            star_imports.add(imp.module)
             leading_imports.append(TpyImport(
                 module_name=imp.module, loc=loc))
             import_records.append(ImportRecord(
@@ -359,11 +343,7 @@ def lower_module(
     # attributes/methods exposed on the adapter object.
     resolver = make_plugin_resolver(
         module_name=fm.qname,
-        imports=dict(module_imports),
-        name_index=tuple(
-            (local, mod, original)
-            for local, (mod, original) in name_to_origin.items()
-        ),
+        records=import_records,
     )
 
     # Records: lower each and register the resulting RecordInfo into
@@ -373,9 +353,15 @@ def lower_module(
     # follows the same rule for the entry module, so this keeps
     # parser-side and sema-side qnames in lockstep.
     qname_prefix = "__main__" if is_entry_point else fm.qname
-    resolver._parser._local_defs = _module_local_defs(fm)
+    # What a frontend spells for the types it synthesizes (Pascal `integer`
+    # -> `int32`) must not be captured by a source variable of that name, so
+    # functions and variables are `emitted`, looked up last.
+    chain = resolver.chain
+    chain.scanned = {d.name: OwnKind.CLASS for d in (*fm.records, *fm.enums)}
+    chain.emitted = {f.name: OwnKind.FUNCTION for f in fm.functions}
+    chain.emitted |= {s.name: OwnKind.VARIABLE for s in fm.top_level_stmts
+                      if isinstance(s, VarDecl)}
     tpy_records: list[TpyRecord] = []
-    record_class_names: set[str] = set()
     for rec in fm.records:
         lowered_rec, rinfo = _lower_record(
             rec, plugin_name, fm, diags, qname_prefix, registry)
@@ -383,13 +369,6 @@ def lower_module(
             continue
         tpy_records.append(lowered_rec)
         resolver.registry.register_record(rinfo)
-        record_class_names.add(rec.name)
-    if record_class_names:
-        # Adapter exposes a `frozenset` here; merge with whatever the
-        # resolver-adapter constructor pre-populated (currently empty).
-        resolver._parser._module_class_names = frozenset(
-            resolver._parser._module_class_names | record_class_names
-        )
 
     # Enums: lower each and register a placeholder NominalType so the
     # resolver can route `EnumName` and `EnumName.Member` references.
@@ -447,25 +426,12 @@ def lower_module(
         source_lines=list(fm.source_lines),
         imports=module_imports,
         user_module_imports=user_module_imports,
-        module_aliases=module_aliases,
-        bare_module_imports=bare_module_imports,
-        star_imports=star_imports,
         import_records=import_records,
         directives=directives,
         resolver=resolver,
         macro_data=fm.macro_data,
     )
     return LoweredFrontend(module=module, diagnostics=diags)
-
-
-def _module_local_defs(fm: FrontendModule) -> frozenset[str]:
-    """The type names the module declares: a record or enum named like a
-    builtin or an import names the module's own type. Functions and
-    variables stay out: a frontend spells the types it synthesizes by name
-    (Pascal `integer` -> `int32`), and a source variable of that name must
-    not capture them."""
-    return frozenset(
-        [rec.name for rec in fm.records] + [en.name for en in fm.enums])
 
 
 def _lower_stmt(

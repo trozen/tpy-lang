@@ -189,6 +189,20 @@ void main() {
     }
 }
 
+// # What stays legal once a borrow return off a REBOUND module global is
+// # rejected: an owned return of a rebound global (whatever spells the rebind --
+// # `=`, a walrus), a borrow return of a global nothing rebinds, a value element
+// # COPIED out of a rebound global into a tuple (the reference-typed twin of
+// # that read is `error_reference_global_rebind_value_tuple`), a `global`
+// # declaration whose body only reads the slot, and a global that already holds
+// # a HANDLE (the return copies the handle, so the rebind cannot free what it
+// # points at).
+// # The `+=` spelling of a rebind is pinned where it asserts something -- as the
+// # rebind of `error_view_returned_off_rebound_global`; an owned return compiles
+// # whether or not the walk counts it.
+// # Both global spellings appear (BANNER inferred, LABEL annotated).
+// from typing import Iterator
+//
 // BANNER = "banner text long enough that no small-string buffer hides a reuse"
 // MOTTO = "onward"
 // LABEL: str = "label text long enough that no small-string buffer hides a reuse"

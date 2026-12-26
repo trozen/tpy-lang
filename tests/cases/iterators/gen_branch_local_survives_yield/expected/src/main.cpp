@@ -69,6 +69,12 @@ void main() {
     }
 }
 
+// # Regression: a local first-assigned inside an if/match branch (the branch
+// # itself carries no suspension) in a resumable generator must resolve to its
+// # frame field, not a shadowing C++ local pre-declared at the branch site --
+// # otherwise the value is lost across a later yield. See BUGS.md.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -44,6 +44,8 @@ void main() {
     std::cout << "plain dyn after:" << " " << h.dyn(::tpy::as_mut_lvalue(::tpy::RefAdapter<::tpyapp::fixtures::Shape, ::tpyapp::fixtures::Sq>{sq})) << " " << t.dyn(::tpy::as_mut_lvalue(::tpy::RefAdapter<::tpyapp::fixtures::Shape, ::tpyapp::fixtures::Sq>{sq})) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Self
+//
 // from tpy.extern import native
 // from fixtures import P, Shape, Sq
 void __tpy_init() {

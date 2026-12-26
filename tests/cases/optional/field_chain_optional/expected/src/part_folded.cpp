@@ -138,6 +138,10 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Mid_g::__next__() {
 }
 
 
+// # A None test through two plain links and through a narrowed Optional link,
+// # a walrus re-bound over a nested Optional field in a generator loop, and a
+// # walrus binding a record field through a plain link.
+// from typing import Iterator
 void __tpy_init() {
 }
 

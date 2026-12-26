@@ -143,6 +143,7 @@ void main() {
 // # open-result local read under a view or appended; its direct return moves).
 // # A protocol view return of a local builds, as on the hand-written function.
 // import asyncio
+// from typing import Callable, Protocol
 //
 // from fixtures import Named, V
 void __tpy_init() {

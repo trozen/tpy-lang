@@ -93,7 +93,7 @@ from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultCallee,
                           is_base_init_call, walk_body_stmts, written_names)
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.parser import auto_declare_fields_from_init, order_fields_by_init
-from ..run_bindings import RunBindingKind, pair_overload_stubs
+from ..run_bindings import pair_overload_stubs
 from ..namespace import (BindingKind, BodyBinding, ConstantDecl, NameBinding,
                          Namespace, body_binding_note)
 from .send_chain import why_not_send, why_not_sync, render_chain
@@ -102,7 +102,7 @@ from ..type_def_registry import (
     is_fixed_int_type, int_traits_of,
     attach_dynamic_type_def, TypeCategory, EnumInfo, enum_info_of, type_def_of,
     get_type_def, NativeMembers, latch_native_members, TypeDef, ParamPassing,
-    factory_qnames_in_module, protocol_info_of, return_exception_marker,
+    protocol_info_of, return_exception_marker,
     protocol_registered, protocol_ancestors,
     is_str_type, is_borrowing_view_type, is_bool_type, is_int_enum_type,
 )
@@ -920,12 +920,6 @@ def default_scope_name(ctx: 'SemanticContext', name: str,
             name, level.type_params_of.name, call, of_call=level is where),
             here)
     bound = ctx.global_ns.lookup(name)
-    assert ctx.module_bindings is not None
-    if bound is None and any(
-            b.kind is RunBindingKind.IMPORT
-            for b in ctx.module_bindings.of(name)):
-        # `import pkg.sub`, bound under its whole name, binds `pkg`.
-        bound = NameBinding(BindingKind.MODULE, name)
     return DefaultScopeName(ctx, module=bound, at=at)
 
 
@@ -1788,36 +1782,6 @@ class TypeRegistrar:
                     if hit is not None:
                         return hit
         return None
-
-    def register_tpy_star_import(self) -> None:
-        """Register all tpy exports for 'from tpy import *'.
-
-        Registers all exported types and functions from the tpy module
-        into the global namespace and imported_names tracking.
-        """
-        # Register tpy types from type factories (int32, Array, Span, etc.)
-        for qname in factory_qnames_in_module("tpy"):
-            simple_name = bare_name(qname)
-            if simple_name not in self.ctx.imported_names:
-                self.ctx.imported_names[simple_name] = ("tpy", simple_name)
-                self.ctx.global_ns.bind_imported_name(simple_name, "tpy", simple_name)
-
-        # Register compiled tpy module exports (functions, protocols, type aliases)
-        tpy_info = self.ctx.registry.get_module("tpy")
-        if tpy_info:
-            for name in tpy_info.functions:
-                if name not in self.ctx.imported_names:
-                    self.ctx.imported_names[name] = ("tpy", name)
-                    self.ctx.global_ns.bind_imported_name(name, "tpy", name)
-            for name in tpy_info.protocols:
-                if name not in self.ctx.imported_names:
-                    self.ctx.imported_names[name] = ("tpy", name)
-                    self.ctx.global_ns.bind_imported_name(name, "tpy", name)
-            if tpy_info.type_aliases:
-                for name in tpy_info.type_aliases:
-                    if name not in self.ctx.imported_names:
-                        self.ctx.imported_names[name] = ("tpy", name)
-                        self.ctx.global_ns.bind_imported_name(name, "tpy", name)
 
     def get_module_function_overloads(self, module_name: str, func_name: str) -> list[FunctionInfo] | None:
         """Look up function overloads in a module using the unified registry."""

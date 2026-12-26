@@ -381,6 +381,7 @@ void main() {
 // # A protocol argument takes its concrete twin's form at every call kind: a storage
 // # Optional / union lends its borrow form, a value record at a written parameter its copy.
 // import asyncio
+// from typing import Iterator, Protocol
 //
 // gv = V(1)
 //

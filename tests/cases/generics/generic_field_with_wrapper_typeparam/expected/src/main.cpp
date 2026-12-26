@@ -12,6 +12,12 @@ void main() {
     std::cout << w.tag << "\n" << ::tpy::check_signals;
 }
 
+// # Regression: TypeParamRef buried in `int32 | T` and
+// # `Callable[[T], int32]` field annotations must be detected so the
+// # generic-record field-init check skips them (the C++ template resolves
+// # at instantiation).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

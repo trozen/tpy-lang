@@ -173,6 +173,7 @@ void main() {
 // # Sections cover each position the imported global is read from, plus the
 // # inverse: a function-local write to a module global's name stays local.
 // import consts
+// from typing import Iterator
 //
 // from starmod import *
 //

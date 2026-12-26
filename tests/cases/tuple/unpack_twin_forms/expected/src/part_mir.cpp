@@ -284,6 +284,10 @@ void main() {
 
 
 
+// # The lifetime analysis reads an unpack as its scalar twin `p = t[i]`: the
+// # same warning at a block's end, the same verdict in a generator.
+// from typing import Iterator
+//
 // from fixtures import P
 void __tpy_init() {
 }

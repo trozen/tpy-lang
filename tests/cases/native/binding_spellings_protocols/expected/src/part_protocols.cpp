@@ -261,6 +261,8 @@ void main() {
     std::cout << "protocols: cup after" << " " << c.v << " " << ::tpyapp::part_protocols::dyn_twin(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynPeeks, Cup>{c})) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable, Iterator, Protocol, Self
+//
 // from tpy.extern import native
 void __tpy_init() {
 }

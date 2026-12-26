@@ -22,6 +22,7 @@
 #   - getvalue() does not collapse chunks (avoids unsolicited mutation).
 #
 __tpy__ = {"cpp_namespace": "tpystd::io"}
+from builtins import BlockingIOError
 from typing import Final, Iterator, Protocol
 from tpy import (
     int32, int64, Own, nocopy, dynamic, readonly,

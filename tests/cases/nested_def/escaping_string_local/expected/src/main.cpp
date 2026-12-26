@@ -25,6 +25,10 @@ void main() {
     greeter();
 }
 
+// # Test escaping closure with String local: moved at last use (no extra copy).
+// # Workaround for str param capture: convert to owned String, capture that.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

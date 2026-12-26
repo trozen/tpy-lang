@@ -145,6 +145,12 @@ void main() {
     std::cout << "gen.yield" << " " << ::tpy::ListPrinter(lengths) << "\n" << ::tpy::check_signals;
 }
 
+// # print(*xs): a list / Array / Span / *args / temporary list unpacked into print,
+// # mixed with positional args, sep=/end=, empty sources and per-type element
+// # formatting, in a free function, a method and a loop body. The source is only
+// # read, so copy-vs-alias is not observable here; the snapshot pins the borrow.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

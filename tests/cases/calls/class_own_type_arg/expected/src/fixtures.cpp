@@ -10,6 +10,7 @@ P mk() {
     return P(2);
 }
 
+// from typing import Callable, Iterator
 void __tpy_init() {
 }
 

@@ -87,6 +87,9 @@ void main() {
     std::cout << ((::tpy::truthy(s)) ? ((*s)) : ("empty")) << "\n" << ::tpy::check_signals;
 }
 
+// # Ternary expression: Optional narrowing and None branches
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

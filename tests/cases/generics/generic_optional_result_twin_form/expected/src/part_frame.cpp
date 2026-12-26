@@ -380,6 +380,7 @@ void main_const() {
 // # field of the instantiation's form, and an async result is `Poll` of it;
 // # and the const trait-form locals and None spellings of a trait slot.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import C, opt, nothing, show
 void __tpy_init() {

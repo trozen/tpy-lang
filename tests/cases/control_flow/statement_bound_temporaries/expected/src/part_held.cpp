@@ -375,6 +375,12 @@ void main() {
     std::cout << "held-xvalue-param" << " " << ::tpy::print_bool(::tpyapp::part_held::xvalue_param(x, true)) << " " << ::tpy::print_bool(::tpyapp::part_held::xvalue_param(x, false)) << " " << x << "\n" << ::tpy::check_signals;
 }
 
+// # A held `and` / `or` operand banked under a guard: its slot takes the
+// # type and value category the C++ compiler gives the operand -- an lvalue
+// # or an xvalue held by its address (no copy, no move), a prvalue built in
+// # place -- and it runs only when the guard passes.
+// from typing import ClassVar, Final, Iterator
+//
 // from fixtures import P, side
 // from tpy.extern import cpp_template
 //

@@ -466,6 +466,9 @@ void main() {
     }
 }
 
+// # Test and/or returning operand values (Python semantics), not bool.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

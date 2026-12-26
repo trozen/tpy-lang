@@ -140,6 +140,10 @@ void main() {
     ::tpyapp::part_unproven::main();
 }
 
+// # A slot declared ahead of its first value runs a zero-arg `__init__`; one
+// # that does real work warns, with the position's escape (LANGUAGE_FEATURES).
+// from typing import Iterator
+//
 // from fixtures import Noisy, Quiet
 // import part_classes
 // import part_frames

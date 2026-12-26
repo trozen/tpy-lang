@@ -107,6 +107,7 @@ void main() {
     std::cout << "default protocol" << " " << ::tpyapp::part_defaults::via_protocol(::tpy::as_mut_lvalue(E())) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator, Protocol
 // from fixtures import Expr
 void __tpy_init() {
 }

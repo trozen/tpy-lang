@@ -135,6 +135,7 @@ void main() {
 // # comprehension in a @readonly body pass a parameter on, and a generator
 // # callee takes a readonly `P | None`.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import P, area
 void __tpy_init() {

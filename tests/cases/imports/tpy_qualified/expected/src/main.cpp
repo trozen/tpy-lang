@@ -20,6 +20,9 @@ void main() {
     std::cout << ::tpyapp::main::add(x, y) << "\n" << ::tpy::check_signals;
 }
 
+// # Test qualified tpy type access in annotations (tpy.int32, tpy.char)
+// import tpy
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

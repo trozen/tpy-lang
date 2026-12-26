@@ -536,6 +536,7 @@ void main() {
 // # A rebound, tuple-captured or yielded borrow marks its sources' roots written at
 // # every position; a tuple bound once from const storage keeps const pointers.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

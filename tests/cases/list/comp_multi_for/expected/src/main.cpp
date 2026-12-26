@@ -4030,6 +4030,7 @@ __genexpr_module_1_frame __genexpr_module_1(int32_t __r0, int32_t __r1) {
 // # Comprehensions and generator expressions with several `for` clauses, at
 // # every position, over every source family and range step.
 // import asyncio
+// from typing import Callable, Iterable, Iterator
 //
 // main()
 // # module level: a two-clause genexpr consumed in place

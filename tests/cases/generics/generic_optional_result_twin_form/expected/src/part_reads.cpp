@@ -193,6 +193,12 @@ void main() {
     std::cout << "truth param" << " " << ::tpyapp::part_reads::param_truth(::tpy::Bytes{}) << " " << ::tpyapp::part_reads::param_truth(::tpy::bytes_literal_owned("x", 1)) << " " << ::tpyapp::part_reads::param_truth(std::nullopt) << "\n" << ::tpy::check_signals;
 }
 
+// # The caller's reads of a generic `T | None` result, and `dict.get`, whose
+// # stub declares `-> V | None`: a value copy at a value instantiation (CPython's
+// # answer once the source changes), the alias at a class; and the truth of a
+// # value Optional over bytes and scalars.
+// from typing import Callable
+//
 // from fixtures import C, opt, nothing, show
 void __tpy_init() {
 }

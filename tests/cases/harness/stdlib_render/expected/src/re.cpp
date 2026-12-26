@@ -552,6 +552,8 @@ std::vector<std::string> Pattern::split(std::string_view subject, int32_t maxspl
 //     to avoid asymmetric support.
 // """
 //
+// from typing import Final, Iterator, Optional
+//
 // from tpy.extern import cpp_template
 // from tpy.mem import UninitArrayStorage, UninitHeapStorage
 // from tpy.unsafe import unsafe_ptr, unsafe_cast, unsafe_load, unsafe_str_from_buf

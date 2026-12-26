@@ -77,7 +77,13 @@ void test_shadow() {
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 
+// # float("nan") / float("inf") / float("-inf") -- special string tokens fold
+// # to constexpr std::numeric_limits at codegen so Final[float] initializers
+// # work without going through the non-constexpr tpy::float_from_str runtime.
+// # Case-insensitive; whitespace trimmed; also accepts "infinity", "+inf", etc.
+// from typing import Final
 // import math
+// import builtins
 //
 // main()
 // test_shadow()

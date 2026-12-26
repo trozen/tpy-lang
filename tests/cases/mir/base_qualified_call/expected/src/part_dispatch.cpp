@@ -24,6 +24,10 @@ void main() {
     std::cout << "nested generic:" << " " << tw.via_super() << " " << tw.via_base() << "\n" << ::tpy::check_signals;
 }
 
+// # Base-qualified calls whose C++ is pinned: a narrowed `self` in a @dynamic hierarchy (the receiver
+// # stays the un-narrowed `this`), a user operator dunder (the member, never the operator) and a
+// # static target (stays a free call with its `this->Base::` prefix).
+// from typing import Protocol
 void __tpy_init() {
 }
 

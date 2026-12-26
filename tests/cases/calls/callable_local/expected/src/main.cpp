@@ -22,6 +22,9 @@ void main() {
     std::cout << h() << "\n" << ::tpy::check_signals;
 }
 
+// # Test Callable as local variable type annotation
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -52,6 +52,14 @@ void main() {
     std::cout << ::tpy::print_bool((rp != nullptr)) << "\n" << ::tpy::check_signals;
 }
 
+// # A `@dynamic` protocol value (lowered as `Base&`) coerces to `Ptr[Protocol]`
+// # by address-take. Mirrors the existing `record -> Ptr[Parent]` upcast path
+// # for the identity case (`P -> Ptr[P]`) -- needed when a function takes a
+// # protocol value as a param and stores its address (or forwards it to a
+// # `Ptr[P]` callee). Without this, sema rejects the address-take and the
+// # caller has to spell the outer param as `Ptr[P]` themselves.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

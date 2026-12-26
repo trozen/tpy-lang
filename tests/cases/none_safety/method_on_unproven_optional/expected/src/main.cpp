@@ -28,6 +28,12 @@ void main() {
     std::cout << ::tpyapp::main::dyn_on_optional(&(d)) << "\n" << ::tpy::check_signals;
 }
 
+// # A method call on an UNPROVEN Optional receiver null-checks the pointer at
+// # runtime. Two receiver flavors join the plain-record one: a GENERIC method,
+// # whose template args ride the checked deref, and a @dynamic-protocol pointee,
+// # where the check is pointee-blind.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

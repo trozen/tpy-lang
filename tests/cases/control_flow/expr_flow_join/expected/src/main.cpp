@@ -1578,6 +1578,20 @@ void back_gi() {
     gi = 1;
 }
 
+// # Expression-level control flow joins its paths as an `if` statement joins
+// # its branches: each operand of `and` / `or`, a ternary's arms, a chained
+// # comparison's later operands, an `assert` message, a comprehension's clauses
+// # and a `match` guard start from what the operands before them proved, a
+// # later operand's writes kill those facts, and what holds after the
+// # expression is what held on every path out of it. A `while` head runs again
+// # before every pass, so it is analyzed in the loop-entry state, and the loop
+// # is left from its FALSE path or from a `break` (after the `finally` bodies
+// # the break unwinds through); a name the body only steps one way keeps the
+// # bound on the other side.
+// # There is no section where a later operand kills an `isinstance` narrowing
+// # by rebinding the union: a walrus rebinding a non-value union is refused.
+// from typing import Iterator, Literal, Optional
+//
 // o_glob: Optional[int32] = 5
 //
 // dm = 1

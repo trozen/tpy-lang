@@ -596,6 +596,8 @@ void main() {
 // # the function has returned.
 // import asyncio
 //
+// from typing import Iterator
+//
 // DROPS: list[str] = []
 //
 // main()

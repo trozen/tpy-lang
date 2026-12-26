@@ -117,6 +117,12 @@ void main() {
     }
 }
 
+// # with-statement `as`-target in a resumable generator where the bound value
+// # is a non-value type used after a yield. It is hoisted into the frame as a
+// # tpy::frame_slot<T> (deleted operator=), so _emit_with_enter must bind it via
+// # .emplace(...) rather than a plain `=`. Regression guard for that dispatch.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

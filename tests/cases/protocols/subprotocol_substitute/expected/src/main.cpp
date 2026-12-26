@@ -87,6 +87,7 @@ void main() {
 // # A sub-protocol is usable wherever each protocol it names is: every valid
 // # redeclaration shape below is accepted and forwarded child -> parent.
 // from dataclasses import dataclass
+// from typing import Iterable, Iterator, Protocol, Self
 //
 // main()
 void __tpy_init() {

@@ -191,6 +191,7 @@ void main() {
 
 
 // import asyncio
+// from typing import Iterable, Iterator, Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -384,6 +384,7 @@ void main() {
 // # A `@dispatch` `__getitem__` takes a fresh key's view as the call argument
 // # it is; a view out of an owned element of a fresh bag warns.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

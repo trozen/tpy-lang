@@ -471,6 +471,9 @@ void main() {
     std::cout << "enclosed gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::part_head_enclosed::gen(3))) << "\n" << ::tpy::check_signals;
 }
 
+// # A name a `with` binds and reads after the statement keeps only the head
+// # object it borrows -- the manager, or the root of a borrowed manager's chain.
+// from typing import Iterator, Self
 void __tpy_init() {
 }
 

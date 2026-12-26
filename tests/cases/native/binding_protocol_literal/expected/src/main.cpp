@@ -76,6 +76,10 @@ void main() {
     ::tpyapp::part_positions::main();
 }
 
+// # A str / bytes literal at a binding's structural protocol parameter is
+// # handed as its TPy twin hands it -- the view over its static storage --
+// # at every spelling, so the binding sees Python's len, not the C++ array's.
+// from typing import Sized
 // from native_lib import (ext_len, ext_len_ro, ext_len_tpl, Reader, Bag, BagMut,
 //                         ViewReader, NamedBag, RwBag, EqBag, FreeBag)
 //

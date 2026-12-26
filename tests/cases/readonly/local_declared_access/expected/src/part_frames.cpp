@@ -286,6 +286,7 @@ void main() {
 // # A declared readonly local in a generator and an async frame under every
 // # binder, and a generic beside its concrete twin.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import A, Pair, find, take
 void __tpy_init() {

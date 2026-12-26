@@ -41,6 +41,12 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(::tpystd::tplib::box::Box<Pet>(::tpystd::tplib::box::Box<Bird>(Bird())))) << "\n" << ::tpy::check_signals;
 }
 
+// # match/case polymorphic dispatch on the object an owning Box[Pet] holds
+// # (`match b.get():`) plus guards. The arms dispatch on the object's dynamic
+// # type, and a failed guard falls through to the next arm via the goto-label
+// # mechanism.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

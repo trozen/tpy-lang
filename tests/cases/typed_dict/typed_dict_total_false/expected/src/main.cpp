@@ -27,6 +27,9 @@ void main() {
     std::cout << "ok" << "\n" << ::tpy::check_signals;
 }
 
+// # TypedDict with total=False: all fields Optional, d["key"] panics if absent
+// from typing import TypedDict
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

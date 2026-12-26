@@ -40,6 +40,10 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Cat{Cat()})) << "\n" << ::tpy::check_signals;
 }
 
+// # A literal field sub-pattern on a @dynamic / polymorphic arm (`Dog(legs=4)`)
+// # compares the field after the dynamic_cast, falling through to a bare `Dog()`.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

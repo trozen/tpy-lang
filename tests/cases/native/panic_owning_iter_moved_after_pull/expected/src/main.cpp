@@ -14,6 +14,8 @@ void main() {
     std::cout << ::tpy::ListPrinter(::tpy::construct<std::vector<char>>(::probe::moved_prefix())) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
+//
 // from tpy.extern import native
 //
 // main()

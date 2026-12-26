@@ -62,6 +62,9 @@ void main() {
     std::cout << ::tpyapp::main::unwrap_string_with_print("test") << "\n" << ::tpy::check_signals;
 }
 
+// # Auto-move from value-optional params on return (std::move(*x) instead of (*x)).
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

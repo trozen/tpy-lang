@@ -82,6 +82,11 @@ void main() {
     ::tpyapp::main::branch_block_local();
 }
 
+// # Generator-frame shapes no other case reaches: a walrus over a record local
+// # at the yield, and branch-local writes inside a generator body (a `global`
+// # assigned under an `if`, a protocol-typed local forwarding a parameter).
+// from typing import Iterable, Iterator
+//
 // G = 0
 //
 // main()

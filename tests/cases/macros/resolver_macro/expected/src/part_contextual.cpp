@@ -71,6 +71,11 @@ void main() {
     std::cout << "pending" << " " << i << "\n" << ::tpy::check_signals;
 }
 
+// # Resolver operands: keywords forwarded as written, operands typed only by
+// # their slot (an empty literal, a lambda, a generic call), a slot-typed
+// # answer, a pending-number operand.
+// from typing import Callable
+//
 // from rq import q_apply, q_empty, q_first, q_inc, q_kw, q_put
 void __tpy_init() {
 }

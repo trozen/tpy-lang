@@ -4,7 +4,7 @@ body local from one of the record's field types -- the pattern a
 plugin-hosted resolver macro uses to type locals in method bodies.
 """
 __tpy__ = {"mod": "macro"}
-from tpyc.macro_api import function_macro, FunctionMacroContext
+from tpyc.macro_api import ast, function_macro, FunctionMacroContext
 
 
 @function_macro
@@ -20,3 +20,8 @@ def probe(ctx: FunctionMacroContext) -> None:
         ctx.warning(
             f"macro on {ctx.function_name}: no self "
             f"(is_method={ctx.is_method})")
+
+
+@function_macro
+def property(ctx: FunctionMacroContext) -> None:
+    ctx.body[:] = ast.quote("return 42")

@@ -386,6 +386,14 @@ void main() {
     std::cout << "adapters tagged dead" << " " << ::tpyapp::part_adapters::take_tagged(d) << "\n" << ::tpy::check_signals;
 }
 
+// # Iteration adapters (a generator expression, copy_iter, own_iter, an
+// # iterator) at a protocol whose whole contract they meet: a non-owning
+// # `Rows[T]`, an owning `OwnRows[T]`, a non-generic `FixedRows`, a
+// # sub-protocol of Iterator, protocols naming no Iterable / Iterator base, a
+// # constructor's protocol parameter; the protocol's type argument inferred
+// # through the step (`Own` peeled, a tuple element). An owning protocol with
+// # a field takes a conforming record, lent, with the `copy()` hint.
+// from typing import Iterable, Iterator, Protocol
 void __tpy_init() {
 }
 

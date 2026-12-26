@@ -381,6 +381,7 @@ void main() {
 // # out -- one section per position the exception unwinds through.
 // import asyncio
 // import signal
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

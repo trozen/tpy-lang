@@ -78,6 +78,11 @@ void main() {
     }
 }
 
+// # Open-result locals whose warned copies differ from CPython's aliasing: a
+// # non-last read into an owning sink copies at every T (the declaration's
+// # hedge) where CPython stores the object itself; at T = Own[Q] a read that
+// # is not the last use copies, warned at the instantiating call.
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -1,5 +1,6 @@
 __tpy__ = {"mod": "native",
            "cpp_namespace": "tpystd::tpy"}
+from tpy import basic_slice
 from .._typing import Iterator, Iterable
 from .._bootstrap._decorators import readonly, pure, dispatch
 from .._bootstrap._decorators import Own

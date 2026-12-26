@@ -343,6 +343,7 @@ void main() {
 // # single-yield peephole, an async def) holds the local as a frame field whose
 // # pointee storage the frame owns, so it moves the same way.
 // import asyncio
+// from typing import Iterator, Optional
 //
 // main()
 void __tpy_init() {

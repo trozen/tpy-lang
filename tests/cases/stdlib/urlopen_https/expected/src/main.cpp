@@ -121,6 +121,14 @@ void main() {
     srv.close();
 }
 
+// # urlopen over HTTPS: an https URL routes to HTTPSConnection and reads the
+// # response over a real SSLSocket, driven through the internal `_urlopen` with a
+// # pre-connected Box[_Connection] (the offline seam). Single-threaded: the server
+// # pre-sends its response before _urlopen runs and stays open so the client's TLS
+// # write lands; the response (Rc-shared session) outlives the dropped connection.
+// # no_cpython: needs a real mbedTLS handshake + internal server peer.
+// from typing import Final
+//
 // from tplib import Box
 // import socket
 // import ssl

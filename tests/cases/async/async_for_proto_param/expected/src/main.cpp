@@ -21,6 +21,7 @@ void main() {
 // # distinction: the coro must BORROW the param (a silent copy is a compile
 // # error). Driven via asyncio.run (Adapter-wrapped).
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

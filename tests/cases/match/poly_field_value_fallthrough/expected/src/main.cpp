@@ -58,6 +58,10 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog(::tpy::BigInt(2), ::tpy::BigInt(5))})) << "\n" << ::tpy::check_signals;
 }
 
+// # Multiple literal field arms on one polymorphic type, a field arm plus guard,
+// # and a bare-type catch-all -- a non-matching value falls through to the next arm.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -264,6 +264,10 @@ void main() {
     std::cout << "call_virtual_getter:" << " " << ::tpyapp::main::call_virtual_getter(b) << "\n" << ::tpy::check_signals;
 }
 
+// # MIR pins for property accessors and @auto_readonly twins as user calls: bodies, results
+// # rooted in a receiver field, callers per result kind, conflicts and kept refusals.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

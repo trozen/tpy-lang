@@ -27,6 +27,12 @@ void main() {
     }
 }
 
+// # Generator lowered onto the resumable-frame path (free fn, no params,
+// # linear body, multiple yields, a local live across yields). Validates the
+// # migrated `yield` -> `__next__` codegen (Phase C of the generator ->
+// # resumable-frame migration).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

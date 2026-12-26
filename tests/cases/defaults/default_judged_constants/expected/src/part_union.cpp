@@ -43,6 +43,9 @@ void main() {
     (void)(G());
 }
 
+// # A union slot's default lands in the member its expression names, also
+// # when a call omitting it fills it.
+// from typing import Final
 void __tpy_init() {
 }
 

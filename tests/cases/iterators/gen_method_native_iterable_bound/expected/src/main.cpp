@@ -24,6 +24,12 @@ void main() {
     }
 }
 
+// # Generator method on a class with a `NativeIterable`-bounded type param.
+// # The non-suspending for-loop is what reads `current_type_param_bounds`
+// # and picks the begin/end peephole; without Fix B threading bounds,
+// # falls back to the universal `::tpy::__iter__` shape.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

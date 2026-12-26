@@ -28,6 +28,9 @@ void main() {
     std::cout << "module alias:" << " " << e.code << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
 }
 
+// # The parent initializer spelled through a module alias is the parent call:
+// # `message` is initialized at it, before `code`.
+// import builtins as b
 void __tpy_init() {
 }
 

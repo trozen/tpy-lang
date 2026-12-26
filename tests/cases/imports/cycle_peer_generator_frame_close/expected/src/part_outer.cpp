@@ -136,6 +136,9 @@ void main() {
     std::cout << "frame close: total" << " " << total << "\n" << ::tpy::check_signals;
 }
 
+// # Generators holding frames, beside the cycle peer's generators.
+// from typing import Iterator
+//
 // import part_inner
 void __tpy_init() {
 }

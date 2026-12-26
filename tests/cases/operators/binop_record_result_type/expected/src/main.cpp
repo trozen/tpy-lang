@@ -55,6 +55,8 @@ void main() {
     std::cout << ::tpy::print_float((::tpy::truediv(ai, bi))) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

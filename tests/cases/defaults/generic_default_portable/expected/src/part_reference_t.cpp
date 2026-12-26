@@ -13,6 +13,9 @@ void main() {
     std::cout << "ref explicit" << " " << ::tpyapp::part_reference_t::bump_through<Cell>(shared) << " " << ::tpyapp::part_reference_t::bump_through<Cell>(shared) << " " << shared.n << "\n" << ::tpy::check_signals;
 }
 
+// # A generic parameter at a reference `T`: an explicit argument is the
+// # caller's object, which the callee writes in place.
+// from typing import Protocol
 void __tpy_init() {
 }
 

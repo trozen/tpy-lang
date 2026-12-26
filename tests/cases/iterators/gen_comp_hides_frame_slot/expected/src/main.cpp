@@ -323,6 +323,7 @@ void main() {
 // # async function (a local, a with target, a match capture) is its own binding:
 // # its reads do not deref the slot, and the slot keeps its object.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

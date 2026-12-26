@@ -52,6 +52,8 @@ void _require_locked(bool locked) {
 // docs/SEND_SYNC_DESIGN.md (RwLock Sync bound) and BUGS.md.
 // """
 //
+// from typing import Protocol, Self
+//
 // from tpy.mem import UninitStorage
 // from tpy.unsafe import unsafe_take, unsafe_release, unsafe_store
 // from tpy.extern import native

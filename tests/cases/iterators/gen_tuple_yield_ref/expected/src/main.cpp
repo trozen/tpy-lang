@@ -40,6 +40,12 @@ void main() {
     }
 }
 
+// # Borrow ABI for a tuple yield: the non-value member is a live reference to the
+// # source element, not a copy. Mutating through the yielded element must be
+// # visible in the source list (CPython-faithful) -- a read-only test could not
+// # distinguish a reference from a copy.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

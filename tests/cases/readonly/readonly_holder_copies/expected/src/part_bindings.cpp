@@ -152,6 +152,10 @@ void main() {
     std::cout << "tuple closure" << " " << (::tpyapp::part_bindings::tuple_closure())() << "\n" << ::tpy::check_signals;
 }
 
+// # The holder fact is each binding's own, from the type it binds: a walrus, an
+// # unpack target, a loop variable, a `with` target, a match capture.
+// from typing import Callable
+//
 // from fixtures import A, mk, show, take
 void __tpy_init() {
     static bool initialized = false;

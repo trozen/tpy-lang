@@ -29,6 +29,11 @@ void __gen_Tally_steps::push(int32_t v) {
     __self.total = ::tpy::add_check<int32_t>(__self.total, v);
 }
 
+// # A nested def in a generator METHOD mutating self across yields: the
+// # frame must classify non-const and the mutation is visible on the
+// # caller's object after iteration.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

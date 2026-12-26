@@ -197,9 +197,9 @@ class _Ctx:
     needed_imports: dict[str, set[tuple[str, str]]] = field(
         default_factory=dict)
     # Module names from Pascal `uses` clauses. Lowered to IR
-    # StarImports; the compiler's `_expand_star_imports_for_module`
-    # fans each module's public surface into the user's unqualified
-    # scope at compile time.
+    # StarImports; the compiler's `_complete_chains` brings each
+    # module's public surface into the user's unqualified scope at
+    # compile time.
     star_imports: set[str] = field(default_factory=set)
     # WorkspaceContext from the plugin's `parse()` call. Used by
     # `uses` resolution to locate `.pas` / `.py` units in the user's

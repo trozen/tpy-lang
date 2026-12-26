@@ -186,6 +186,16 @@ void main() {
     std::cout << "after_async:" << " " << ::tpy::__getitem__(o.inner.boxes, 0).n << " " << ::tpy::__getitem__(o.inner.boxes, 1).n << "\n" << ::tpy::check_signals;
 }
 
+// # A @property for-each iterable is a getter CALL wearing field syntax, so the
+// # sync route admits a property TAIL at any chain depth and binds the returned
+// # container as an lvalue the loop outlives; a resumable frame admits one hop.
+// # The loop's loan names the RECEIVER, not the container the getter returned, so
+// # a mutation through that storage during the loop is unwarned
+// # (BUGS.md#property-iter-loan-misses-getter-storage).
+// # Every section writes through the loop variable and the owner observes the
+// # write, so a silent copy would show in output.txt.
+// from typing import Iterator
+//
 // import asyncio
 //
 // main()

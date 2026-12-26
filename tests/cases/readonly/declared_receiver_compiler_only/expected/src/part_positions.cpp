@@ -58,6 +58,9 @@ void main() {
     std::cout << "dispatch mutable" << " " << bag.n << "\n" << ::tpy::check_signals;
 }
 
+// # Readonly-receiver positions CPython does not run: a `__deref__` hop, a
+// # `__span__` conversion, and the receiver-selected `@dispatch` `__iter__`.
+// from typing import Iterator
 void __tpy_init() {
 }
 

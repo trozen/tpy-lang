@@ -16,6 +16,14 @@ void main() {
     std::cout << b2.__deref__().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Box[P] deref shortcut -- `box.name()` instead of `box.get().name()`.
+// # Exercises Box's Deref[T] protocol routing through the @dynamic vtable for
+// # both inheritance (Parrot inherits Pet) and structural (Dog conforms via
+// # Adapter) conformers. CPython-only excluded: Box's __deref__ doesn't
+// # auto-passthrough attribute access in CPython (would need __getattr__);
+// # see LANGUAGE_FEATURES.md note on Rc[T]/Box[T] CPython behavior.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

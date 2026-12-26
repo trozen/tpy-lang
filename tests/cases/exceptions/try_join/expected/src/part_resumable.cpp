@@ -472,6 +472,7 @@ void main() {
 // # The try join in a generator and an async function: the joined name is one
 // # frame slot whatever arm bound it.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -1,0 +1,1 @@
+main.py:10: error: Record 'Optional' is not generic, but type arguments were provided

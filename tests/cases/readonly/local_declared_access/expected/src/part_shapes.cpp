@@ -248,6 +248,10 @@ void main() {
     ::tpyapp::part_shapes::own_param_receiver(rc.clone(), rc);
 }
 
+// # The escape forms in the parameter's canonical spellings, over every shape,
+// # and the spellings the refusals name.
+// from typing import Protocol
+//
 // from tplib import Rc
 //
 // from fixtures import A, find

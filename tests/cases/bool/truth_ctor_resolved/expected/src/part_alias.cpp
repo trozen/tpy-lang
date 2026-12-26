@@ -30,6 +30,9 @@ void main() {
     std::cout << "assert passed" << "\n" << ::tpy::check_signals;
 }
 
+// # The real constructor under another name, or module-qualified, folds like
+// # `int64(7)`.
+// import tpy
 void __tpy_init() {
 }
 

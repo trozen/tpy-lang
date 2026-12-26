@@ -239,6 +239,7 @@ void main() {
 // # A record argument at a structural protocol parameter binds the caller's object
 // # at every callee position (`Rect` is @nocopy, so a silent copy would not build).
 // import asyncio
+// from typing import Iterator, Protocol, Sized, overload
 //
 // main()
 void __tpy_init() {

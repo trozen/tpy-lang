@@ -33,6 +33,10 @@ int32_t hear(Speaker& s) {
     return s.n();
 }
 
+// # What the sections share: the @nocopy payload and its holders (a copy at
+// # any boundary fails the C++ build), a copyable record, and a @dynamic
+// # protocol whose argument conversion needs a statement temporary.
+// from typing import Protocol
 void __tpy_init() {
 }
 

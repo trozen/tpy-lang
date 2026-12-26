@@ -928,6 +928,7 @@ void main() {
     std::cout << "generator" << " " << ::tpy::ListPrinter(g) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
 // import asyncio
 //
 // # module-level statement

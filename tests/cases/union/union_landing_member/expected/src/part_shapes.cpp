@@ -263,6 +263,13 @@ void main() {
     ::tpyapp::part_shapes::float_exact();
 }
 
+// # Element paths and other value shapes: a tuple's elements each land in
+// # their own member, an Optional's payload union, a decided ternary's arms,
+// # an overload pair whose rejected union variant leaves no landing, a
+// # recursive alias's wrapper (a subscript store included), `*args` pack
+// # elements, narrow members, a member beside two that share one C++
+// # alternative, a pending `str` local and a pointer tuple's value element.
+// from typing import Literal, overload
 void __tpy_init() {
 }
 

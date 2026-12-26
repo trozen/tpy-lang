@@ -38,6 +38,8 @@ void main() {
     ::tpyapp::main::greet_pet((*parrot_np));
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

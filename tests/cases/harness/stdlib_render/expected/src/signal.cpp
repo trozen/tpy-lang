@@ -203,6 +203,8 @@ void raise_signal(int32_t sig) {
 // the process's own disposition.
 // """
 //
+// from typing import Callable, Final
+//
 // from tpy.extern import export, native, native_global
 // from types import FrameType
 // from _bindings import posix_signal

@@ -42,6 +42,9 @@ void main() {
 }
 
 
+// # A loop or a stored loan holding the caller's storage across a yield: the body is
+// # analyzed, but MIR proves nothing between two steps until the caller's half lands.
+// from typing import Iterator
 void __tpy_init() {
 }
 

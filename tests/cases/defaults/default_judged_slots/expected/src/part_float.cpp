@@ -80,6 +80,9 @@ void main() {
     std::cout << "float32-inf" << " " << ::tpy::print_float(static_cast<double>(::tpyapp::part_float::pow200())) << " " << ::tpy::print_float(static_cast<double>(static_cast<float>(static_cast<double>(::tpy::BigInt::from_str("1606938044258990275541962092341162602522202993782792835301376"))))) << " " << ::tpy::print_bool((::tpyapp::part_float::pow200() == static_cast<float>(static_cast<double>(::tpy::BigInt::from_str("1606938044258990275541962092341162602522202993782792835301376"))))) << "\n" << ::tpy::check_signals;
 }
 
+// # A float32 constructor of an int folds where every conversion path gives
+// # one value; a Final float32 built from an int is read by `-F` defaults.
+// from typing import Final
 void __tpy_init() {
 }
 

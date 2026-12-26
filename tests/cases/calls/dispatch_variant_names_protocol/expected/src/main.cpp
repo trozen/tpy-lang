@@ -80,6 +80,14 @@ void main() {
     ::tpyapp::main::protocol_section();
 }
 
+// # A free @dispatch set with protocol variants: each variant has its own C++
+// # name, so the call names the variant sema ranked first instead of leaving
+// # the choice to C++ overload resolution (template vs const concrete, or two
+// # unordered constrained templates). Under CPython the `dispatch` stub matches
+// # the protocol variants structurally, which the protocol-only and
+// # two-protocol sections exercise.
+// from typing import Iterable, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

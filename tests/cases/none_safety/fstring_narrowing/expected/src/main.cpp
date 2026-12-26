@@ -55,6 +55,11 @@ void main() {
     ::tpyapp::main::show_if_else(std::nullopt);
 }
 
+// # Optional narrowing propagates into f-string codegen: after
+// # proving a value is present, f-string interpolation uses the
+// # unwrapped type instead of std::optional<T>.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

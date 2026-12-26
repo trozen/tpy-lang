@@ -14,6 +14,9 @@ void main() {
     std::cout << c.scale__int__int(::tpy::BigInt(5), ::tpy::BigInt(3)) << "\n" << ::tpy::check_signals;
 }
 
+// # Arity-variant @overload methods with a single impl using defaults
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

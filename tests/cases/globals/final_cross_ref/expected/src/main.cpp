@@ -12,6 +12,9 @@ void main() {
     std::cout << ALIAS << "\n" << ::tpy::check_signals;
 }
 
+// # Final globals that reference other Final globals
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

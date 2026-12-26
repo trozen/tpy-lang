@@ -2273,7 +2273,8 @@ class AstBuilder:
              type_args: list[TpyType] | None = None) -> Expr:
         """A call. `func` is a name, an expression (a form, a lambda) or a
         handle; a keyword of an emitted helper's parameter is that
-        parameter's handle."""
+        parameter's handle. `call_type` is the class a construction builds;
+        a function takes `type_args`."""
         callee = func if isinstance(func, TpyExpr) else self.name(func)
         call = TpyCall(func=callee, args=args or [], call_type=call_type,
                        kwargs=dict(kwargs or {}))

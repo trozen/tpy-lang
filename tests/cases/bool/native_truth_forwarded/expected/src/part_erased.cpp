@@ -83,6 +83,15 @@ void main() {
     std::cout << "generic filter(None), free C int __bool__:" << " " << ::tpyapp::part_erased::keep<::IntFreeHost>(hs) << "\n" << ::tpy::check_signals;
 }
 
+// # Inside a generic -- all / any / filter(None) included -- the TPy type is
+// # erased, so the C++ type answers a
+// # binding's truth: its `explicit operator bool`, else a `__bool__` member,
+// # else a free `__bool__` (its result converted), else a `__len__` member,
+// # else True. Where that differs from
+// # the stub's operation the answer is not CPython's; each line below pins the
+// # C++ answer beside the concrete one.
+// from typing import Any, Protocol
+//
 // from tpy.extern import native
 // from fixtures import Bag, Flag
 // from fixtures_std import (Text, Mixed, MixedPlain, DualOn, IntVec, Lit,

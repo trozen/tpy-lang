@@ -16,6 +16,11 @@ void main() {
     std::cout << b.get().port() << "\n" << ::tpy::check_signals;
 }
 
+// # A freshly-constructed, never-rebound local of a nominal @dynamic root can be
+// # moved into Box[P] (dynamic type is provably its static type); a field mutation
+// # before boxing does not disqualify it.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

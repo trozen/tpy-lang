@@ -115,6 +115,8 @@ namespace tpystd::urllib::request {
     return conn->__deref__().getresponse();
 }
 
+// from typing import Final
+//
 // from tplib import Box
 // import ssl
 // from http.client import HTTPConnection, HTTPSConnection, HTTPResponse, _Connection

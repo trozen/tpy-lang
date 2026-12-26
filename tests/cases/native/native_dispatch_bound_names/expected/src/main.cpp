@@ -327,6 +327,7 @@ void main() {
     std::cout << "merged:" << " " << ::tpyapp::main::merged(a, o) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
 // import asyncio
 //
 // from tpy.extern import native, cpp_template

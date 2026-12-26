@@ -65,6 +65,13 @@ void main() {
     std::cout << "owning local alias" << " " << ::tpy::__len__(k) << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
 }
 
+// # A value hands its steps over by its own type: a cursor whose `__next__`
+// # returns `Own[...]` keeps doing so through a generic identity call; a named
+// # owning generator passed as an argument hands over as its call does; an
+// # alias of an owning local passes the container, never moves it; a bounded
+// # type parameter's value hands over as its bound declares, as its concrete twin.
+// from typing import Iterable, Iterator
+//
 // from fixtures import Cell, take
 void __tpy_init() {
 }

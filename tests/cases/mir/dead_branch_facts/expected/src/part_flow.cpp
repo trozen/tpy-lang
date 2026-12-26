@@ -223,6 +223,10 @@ void main() {
     std::cout << "flow: unseeded" << " " << ::tpyapp::part_flow::unseeded_join(u, ::tpy::as_mut_lvalue(Holder("j")), std::nullopt) << " " << u.s << "\n" << ::tpy::check_signals;
 }
 
+// # Control-flow shapes: narrowing by an early return, a stored bool, a dead
+// # `continue` or `break` in a loop, and a branch dead by a field test.
+// from typing import Optional
+//
 // from fixtures import Tok, ident, set_v
 void __tpy_init() {
 }

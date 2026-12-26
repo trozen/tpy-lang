@@ -16,6 +16,11 @@ void main() {
     std::cout << c.n << "\n" << ::tpy::check_signals;
 }
 
+// # Self passed as a positional arg to a generic free function whose body mutates
+// # its parameter. Auto-readonly inference must NOT mark the calling method as
+// # readonly: mutation propagates through the -1 sentinel in param_map.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

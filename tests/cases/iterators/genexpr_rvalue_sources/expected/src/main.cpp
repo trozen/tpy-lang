@@ -3690,6 +3690,7 @@ __genexpr_module_2_frame<std::invoke_result_t<F_make>> __genexpr_module_2(std::i
 
 }  // namespace
 
+// from typing import Iterator
 // import asyncio
 //
 // XS: list[int32] = [1, 2, 3]

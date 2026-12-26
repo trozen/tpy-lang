@@ -30,6 +30,10 @@ void main() {
     std::cout << "call_twin_final" << " " << ::tpy::print_bool(H_TWIN) << " " << twin.__call__() << "\n" << ::tpy::check_signals;
 }
 
+// # A quoted nested def a class macro installs as `__call__` is a method,
+// # also when a constant's overload resolution weighs it first.
+// from typing import Final
+//
 // from genmac import add_call
 void __tpy_init() {
 }

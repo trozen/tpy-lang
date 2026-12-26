@@ -36,6 +36,10 @@ void main() {
     std::cout << ::tpyapp::main::repeat__str__int("ab", ::tpy::BigInt(3)) << "\n" << ::tpy::check_signals;
 }
 
+// # Non-union impl param with a literal default narrows in the short stub so
+// # dead-branch elim can fold the `if count == 0` check in that specialization.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

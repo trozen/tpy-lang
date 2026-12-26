@@ -483,6 +483,14 @@ void main() {
     ::tpyapp::main::view_through_call_section();
 }
 
+// # The one alias clobber the slot model cannot avoid: a loan taken from a
+// # rebind site's OWN storage that is still live when that site runs again on
+// # the next iteration -- one slot per site cannot hold two iterations' objects.
+// # The rebind warns; `copy(p)` or a fresh name for the new value is the fix.
+// # The printed values are the WRONG ones the warning announces (CPython keeps
+// # the object the loan was given) -- hence no_cpython.txt.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

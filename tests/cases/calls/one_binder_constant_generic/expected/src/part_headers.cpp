@@ -18,6 +18,11 @@ void main() {
     std::cout << "forward decl return" << " " << h.m.get().u.make().cap << "\n" << ::tpy::check_signals;
 }
 
+// # Template headers of every kind render an `N: int` parameter as a value
+// # (`std::size_t N`): mixed-kind classes, free functions and forward
+// # declarations.
+// from typing import Iterator, Protocol
+//
 // from checker import Checker
 void __tpy_init() {
 }

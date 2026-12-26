@@ -95,6 +95,8 @@ bool Suppress::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, 
     }
     return false;
 }
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

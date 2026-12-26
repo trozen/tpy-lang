@@ -81,6 +81,7 @@ void main() {
 // # The field face at every position: method, constructor, generator, async, and
 // # a ValueType- and protocol-bounded `T`.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Box, Labeled, V
 void __tpy_init() {

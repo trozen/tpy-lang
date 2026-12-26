@@ -87,6 +87,12 @@ int32_t __tpy_m_keep(int32_t __tpy_m_v) {
     return __tpy_m_t;
 }
 
+// # Hygiene of a call macro's expansion: every binder it builds is renamed,
+// # so a caller name it pastes or keeps stays the caller's; a clone of a pasted
+// # argument is caller syntax; `first_param` refers to the innermost
+// # definition's parameter, even under a same-named module global.
+// from typing import Callable
+//
 // from hm import count_len, doubled, m_keep, peek_tag, show_tag, twice_list
 // import part_builtin_global
 // import part_builtin_modvar

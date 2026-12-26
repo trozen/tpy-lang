@@ -140,6 +140,10 @@ void main() {
     ::tpyapp::part_values::nonlocal_none();
 }
 
+// # The rebinding walrus over value locals (scalars, value Optionals, str,
+// # slot-hinted values) and the `nonlocal` rebind to None.
+// from typing import Callable
+//
 // from fixtures import A, take
 void __tpy_init() {
 }

@@ -30,6 +30,8 @@ void main() {
     std::cout << ::tpyapp::main::first(nums) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Sequence
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

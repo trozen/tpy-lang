@@ -14,6 +14,9 @@ void main() {
     std::cout << "underscore int:" << " " << _ << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
 }
 
+// # A module binding `_` to an int constant (through an aliased `Final`)
+// # binds a value, never a type: `_` stays a hole in its annotations.
+// from typing import Final as F
 void __tpy_init() {
 }
 

@@ -86,6 +86,7 @@ __gen_echoed echoed(int32_t n) {
 }
 
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

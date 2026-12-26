@@ -3,5 +3,5 @@ from enum import Enum, auto
 
 Enum = 42
 
-class Color(Enum):  # tpyc: error(/Unknown type/)
+class Color(Enum):  # tpyc: error(/'Enum' is a module variable here, not a type/)
     Red = auto()

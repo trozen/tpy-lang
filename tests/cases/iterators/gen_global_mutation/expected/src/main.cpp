@@ -28,6 +28,10 @@ void main() {
     }
 }
 
+// # Regression: a `global` mutated inside a generator must reach the module
+// # slot, not a frame-field copy, so the driver observes the write per resume.
+// from typing import Iterator
+//
 // seen: int = 0
 //
 // main()

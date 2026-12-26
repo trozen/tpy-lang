@@ -303,6 +303,7 @@ void main() {
 // # A fallback `+=` (`__add__`, no `__iadd__`) on an owned local updates the
 // # object in place where Python rebinds: warned (BUGS.md#borrow-unpack-target-rebind-writes-through).
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

@@ -1111,6 +1111,7 @@ void main() {
 // # union parameter borrows CONST pointees, so const-bound sources reach it
 // # and each source's binding picks its own conversion.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 //

@@ -135,6 +135,10 @@ void main() {
     std::cout << "setter-callee:" << " " << bx.size() << " " << ::tpy::ListPrinter(bx.items) << "\n" << ::tpy::check_signals;
 }
 
+// # Each @dispatch variant's signature follows its own body, whatever its declaration
+// # order: a parameter it only reads is a const borrow (rvalues bind), one it mutates is not.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

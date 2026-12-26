@@ -4,6 +4,7 @@
 namespace tpyapp::pet {
 
 
+// from typing import Protocol
 void __tpy_init() {
 }
 

@@ -392,6 +392,7 @@ void main() {
 // # the extraction alias belongs to the finally HELPER's own member function,
 // # which is walked statement by statement outside the frame's CFG blocks.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

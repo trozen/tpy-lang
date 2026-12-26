@@ -140,6 +140,11 @@ void main() {
     ::tpyapp::part_frames::captured(::tpyapp::fixtures::V((::tpy::str_repeat("d", 20))));
 }
 
+// # A view of a by-value parameter used inside the function stays a view: in a
+// # block, in a generator declared before a loop, in a generator expression
+// # capturing the enclosing parameter.
+// from typing import Iterator
+//
 // from fixtures import V
 void __tpy_init() {
 }

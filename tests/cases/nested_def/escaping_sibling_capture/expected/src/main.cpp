@@ -926,6 +926,10 @@ void main() {
     std::cout << "dead_sibling" << " " << f6() << "\n" << ::tpy::check_signals;
 }
 
+// # An escaping closure carries the nested defs it captures along: they escape
+// # too and own their captures (moved at last use, copied with a warning).
+// from typing import Callable
+//
 // G: list[Callable[[], int]] = []
 //
 // main()

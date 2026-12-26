@@ -223,18 +223,17 @@ class CallExpander:
         todo: list[str] = []
         for imported, names in module.imports.items():
             todo.append(imported)
-            if isinstance(names, set):
-                for original, _local in names:
-                    if self._chain_hit(imported, original) is not None:
-                        return True
-                    # A builder or class macro re-exported through a plain
-                    # module: its defining module's macro_deps count.
-                    other = walk_attribute_chain(
-                        self.ctx.registry, imported, original,
-                        lambda b: b.kind in (SymbolKind.BUILDER_MACRO,
-                                             SymbolKind.CLASS_MACRO))
-                    if other is not None:
-                        todo.append(other[0])
+            for original, _local in names:
+                if self._chain_hit(imported, original) is not None:
+                    return True
+                # A builder or class macro re-exported through a plain
+                # module: its defining module's macro_deps count.
+                other = walk_attribute_chain(
+                    self.ctx.registry, imported, original,
+                    lambda b: b.kind in (SymbolKind.BUILDER_MACRO,
+                                         SymbolKind.CLASS_MACRO))
+                if other is not None:
+                    todo.append(other[0])
         for record in module.all_records():
             for qname, _kwargs in record.pending_macros or ():
                 todo.append(qname.rsplit(".", 1)[0])
@@ -647,7 +646,7 @@ class CallExpander:
         attribute."""
         if any(name in names for names, _ in binders):
             return True
-        if _is_local(name, scopes) or name in self.ctx.module_bound_names \
+        if _is_local(name, scopes) or self.ctx.parser_resolver.chain.binds_variable(name) \
                 or name in self._global_decls():
             return True
         if not callee and self.ctx.bound_alias(name) is not None:
@@ -1413,7 +1412,7 @@ class _Install:
             # macro_deps module), which the caller's module does not have.
             binding = None
         if (binding is None
-                and name not in self.ex.ctx.module_bound_names
+                and not self.ex.ctx.parser_resolver.chain.binds_variable(name)
                 and not hasattr(_py_builtins, name)):
             raise self.err(
                 f"names '{name}' through ctx.caller_ref(), which the "

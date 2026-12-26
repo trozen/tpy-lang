@@ -324,6 +324,12 @@ void main() {
     }
 }
 
+// # An implicit dunder call that grows its receiver (`g[k]`, `g[k] = v`, `k in g`,
+// # `with g:`, `for x in g:`) warns while a borrow into the receiver is held, as
+// # the named method does. Each borrow is dead before the call, so this runs; the
+// # warning does not know that (BUGS.md#borrow-warning-not-last-use-aware).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -1,0 +1,21 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@8:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+pkg::__tpy_init: uncovered (module initialization)
+pkg.forms::__tpy_init: uncovered (module initialization)
+pkg.forms::grow@5:0: covered (storage: no_proof_required), summary: known
+pkg.forms::demo@17:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+pkg.forms::Box.__init__@13:4: covered (storage: no_proof_required), summary: known
+pkg.tools::__tpy_init: uncovered (module initialization)
+pkg.tools::cube@1:0: covered (storage: no_proof_required), summary: known
+shapes::__tpy_init: uncovered (module initialization)
+shapes::grow@7:0: covered (storage: no_proof_required), summary: known
+shapes::next_kind@13:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+shapes::half@18:0: covered (storage: no_proof_required), summary: known
+shapes::radius@26:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+shapes::fresh@57:0: covered (storage: no_proof_required), summary: known
+shapes::demo@62:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+shapes::Group.shrink@37:4: covered (storage: no_proof_required), summary: known
+shapes::Group.__init__@34:4: covered (storage: no_proof_required), summary: known
+shapes::Circle.__init__@44:4: covered (storage: no_proof_required), summary: known
+tools::__tpy_init: uncovered (module initialization)
+tools::square@4:0: covered (storage: no_proof_required), summary: known

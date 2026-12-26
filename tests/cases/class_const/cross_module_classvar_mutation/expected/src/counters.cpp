@@ -10,6 +10,7 @@ void bump_from_other_module() {
     Counters::total = ::tpy::add_check<int32_t>(Counters::total, 100);
 }
 
+// from typing import ClassVar
 void __tpy_init() {
 }
 

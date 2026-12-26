@@ -266,6 +266,7 @@ void main() {
 // # visible at the source (CPython aliasing); the all-value and dict-items
 // # sections pin the two neighbouring field forms as unchanged.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

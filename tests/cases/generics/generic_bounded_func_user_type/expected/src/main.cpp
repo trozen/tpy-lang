@@ -15,6 +15,10 @@ void main() {
     std::cout << result << "\n" << ::tpy::check_signals;
 }
 
+// # Test bounded generic function with user-defined type
+// # The user type implements __len__ so satisfies Sized
+// from typing import Sized
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

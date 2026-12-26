@@ -33,6 +33,11 @@ void main() {
     std::cout << shared.val << "\n" << ::tpy::check_signals;
 }
 
+// # A ternary where only one arm is a durable-member tuple local (the other is a
+// # param tuple). cond=False selects t (member b), so mutating the yielded element
+// # is visible in b -- the alias holds through the ternary.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -29,6 +29,10 @@ void main() {
     std::cout << "ref ctor copy" << " " << kept.v.n << " " << orig.n << "\n" << ::tpy::check_signals;
 }
 
+// # A defaulted reference `T`: each defaulted call builds its own object
+// # (`make_default()`), which no other object sees; a caller's object passed
+// # explicitly is the one the call mutates.
+// from typing import Protocol
 void __tpy_init() {
 }
 

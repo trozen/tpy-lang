@@ -203,6 +203,7 @@ void main() {
 // # Methods and constructors have no section: a call to one with a Literal param
 // # is not lowered yet (BUGS.md#literal-param-proxy-gates-reject-plain-call).
 // import asyncio
+// from typing import Iterator, Literal, overload
 //
 // main()
 void __tpy_init() {

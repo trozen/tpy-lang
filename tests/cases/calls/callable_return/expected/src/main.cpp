@@ -31,6 +31,9 @@ void main() {
     std::cout << mul3(7) << "\n" << ::tpy::check_signals;
 }
 
+// # Test Callable as function return type (captures by value)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

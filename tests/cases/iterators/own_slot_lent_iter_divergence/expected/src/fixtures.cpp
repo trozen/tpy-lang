@@ -18,6 +18,9 @@ bool keep(std::vector<int32_t>& x) {
     return true;
 }
 
+// # The element types, pass-through generic and owning-slot consumers the
+// # sections share.
+// from typing import Iterable, Iterator
 void __tpy_init() {
 }
 

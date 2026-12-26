@@ -51,6 +51,7 @@ void counted_receiver() {
     std::cout << "plain write:" << " " << h.calls << " " << h.p.v << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any, cast
 // from tplib.box import Box
 //
 // main()

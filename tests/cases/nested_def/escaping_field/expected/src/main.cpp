@@ -16,6 +16,9 @@ void main() {
     std::cout << h2.callback(42) << "\n" << ::tpy::check_signals;
 }
 
+// # Test escaping closure stored in a class field (must capture by value)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

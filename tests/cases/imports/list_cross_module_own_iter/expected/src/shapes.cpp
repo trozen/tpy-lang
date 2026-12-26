@@ -11,6 +11,7 @@ __gen_points points() {
     return __gen_points();
 }
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

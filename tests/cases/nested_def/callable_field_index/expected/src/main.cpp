@@ -324,6 +324,7 @@ void main() {
 // # Lists created at the call site must also work as mutable callback arguments.
 // # Calls that may mutate a list must invalidate earlier proofs that an index is in range.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // # Module scope uses a distinct global-variable representation.
 // global_app = App()

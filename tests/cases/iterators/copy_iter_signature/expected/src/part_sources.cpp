@@ -38,6 +38,13 @@ void main() {
     std::cout << "generic int32" << " " << ::tpy::ListPrinter(gn) << " " << ::tpy::ListPrinter(cn) << " " << ::tpy::ListPrinter(ns) << "\n" << ::tpy::check_signals;
 }
 
+// # Where an owned step's source is a parameter: a local bound from an
+// # `Iterable[Own[Cell]]` parameter forwards it, under an alias too and
+// # rebound from its alias, and the caller's list is copied, not consumed;
+// # an owned step of a `T: ValueType` parameter binds as its concrete twin
+// # does.
+// from typing import Iterable
+//
 // from fixtures import Cell, take
 void __tpy_init() {
 }

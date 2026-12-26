@@ -31,6 +31,17 @@ void main() {
 }
 
 
+// # Method-bound generator yielding tuple[T | None, ...] over a local list
+// # parameter. Exercises the `record_name` codepath in _gen_simple_for_generator
+// # alongside the storage-form lift. The `extra=1` indentation offset (from
+// # record_name) and the `this` capture are both active; yield_storage_form=True
+// # selects the storage-form slot type independently.
+// #
+// # The iteration source is the method's `items` parameter (a non-const local),
+// # not `self.field` -- BUGS.md tracks the const-source iteration bug that fires
+// # when `self.list_field` or `dict.values()` are the iterable.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

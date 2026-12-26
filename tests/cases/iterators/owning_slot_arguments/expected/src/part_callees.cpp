@@ -194,6 +194,10 @@ void main() {
     std::cout << "fresh subclass" << " " << ::tpyapp::part_callees::take(__tmp_1) << "\n" << ::tpy::check_signals;
 }
 
+// # A method's and a constructor's owning element slot: the same rule as a free
+// # callee's; a free callee's arguments whose container keeps its elements; and
+// # a set / dict handed over to a plain, a generator and a comprehension callee.
+// from typing import Iterable, Iterator
 void __tpy_init() {
 }
 

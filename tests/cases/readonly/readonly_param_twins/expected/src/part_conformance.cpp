@@ -101,6 +101,9 @@ void main() {
     std::cout << "infer: pending receiver" << " " << ::tpyapp::part_conformance::collect() << "\n" << ::tpy::check_signals;
 }
 
+// # Protocol conformance: a readonly parameter of a requirement and of its
+// # member is one declaration, spelled `@readonly` or `readonly[...]`.
+// from typing import Any, Protocol, Self, Callable
 void __tpy_init() {
 }
 

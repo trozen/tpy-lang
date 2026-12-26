@@ -16,6 +16,11 @@ void main() {
     ::tpyapp::label_infra::emit("hello {} v{} ({})", ::tpy::as_mut_lvalue(std::vector<std::string>{::tpyapp::label_infra::tag("static", NAME), ::tpyapp::label_infra::tag("static", ::tpyapp::const_mod::VERSION), ::tpyapp::label_infra::tag("dynamic", dynamic)}));
 }
 
+// # macro_api._is_static_str should recognise Name references that resolve to
+// # module-level Final[str] constants (local or imported), not just literals and
+// # ternaries of literals. Each f-string part is tagged [static] or [dynamic] by
+// # the label macro; printed output makes the classification observable.
+// from typing import Final
 // from label_macro import label
 // from const_mod import VERSION
 //

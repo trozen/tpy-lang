@@ -291,6 +291,15 @@ void main() {
     std::cout << "nested:" << " " << ::tpy::print_bool(::n::Outer::Inner(true).b) << "\n" << ::tpy::check_signals;
 }
 
+// # Bindings named through std, a template-id, a typedef, one C++ type bound
+// # twice with opposite operations, and a C++ class with a truth of its own
+// # beside the stub's, at every position where the class is known (all / any /
+// # filter(None) answer by the C++ type,
+// # BUGS.md#native-truth-erased-in-generics). A union of
+// # the two bindings of one C++ type is not built
+// # (BUGS.md#truth-test-lowering-shapes).
+// from typing import Any
+//
 // from fixtures_std import (Text, IntBox, Aliased, DualOn, DualOff, Inner, Mixed,
 //                           word)
 void __tpy_init() {

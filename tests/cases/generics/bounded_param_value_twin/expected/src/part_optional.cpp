@@ -107,6 +107,11 @@ void main() {
     ::tpyapp::part_optional::reassigned_backing();
 }
 
+// # `T | None` of a ValueType-bounded `T`: None tests (free, method), match,
+// # varargs, a `T` into a `T | None` return with literal and local arguments,
+// # print (at a tuple `T` too), a generator over the parameter, and the bare
+// # `-> T` twin of a view argument whose backing is reassigned.
+// from typing import Iterator
 void __tpy_init() {
 }
 

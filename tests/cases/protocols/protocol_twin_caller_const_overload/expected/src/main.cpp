@@ -58,6 +58,14 @@ void main() {
     std::cout << "unreached" << " " << ::tpyapp::main::k_unreached(u, xs) << " " << u.hits << "\n" << ::tpy::check_signals;
 }
 
+// # A protocol member counts as written when ANY same-name overload of the
+// # argument type writes (C++ picks the overload inside the protocol template):
+// # the caller stays non-const whatever the overloads return or take (twice,
+// # widen, broad), even when only a const overload is reachable (unreached, the
+// # rule's cost). Writers are declared first where CPython's dispatch stand-in
+// # must run them too.
+// from typing import Protocol, Sized
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

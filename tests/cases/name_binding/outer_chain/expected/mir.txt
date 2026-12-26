@@ -1,0 +1,77 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::len@44:0: covered (storage: no_proof_required), summary: known
+fixtures::unrelated@48:0: covered (storage: no_proof_required), summary: known
+fixtures::Guard.__enter__@33:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::Guard.__exit__@36:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+fixtures::TimeoutError.__init__@23:4: covered (storage: no_proof_required), summary: known
+fixtures::Guard.__init__@30:4: covered (storage: no_proof_required), summary: known
+kept::__tpy_init: uncovered (module initialization)
+kept::Box.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::lighten@35:0: covered (storage: no_proof_required), summary: known
+main::walk@53:0: certified, summary: known
+main::darken@74:0: covered (storage: no_proof_required), summary: known
+main::widen@78:0: covered (storage: no_proof_required), summary: known
+main::expire@83:0: covered (storage: no_proof_required), summary: known
+main::reach@88:0: covered (storage: no_proof_required), summary: known
+main::main@97:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::slice.moved@69:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Shade.__init__@16:4: covered (storage: no_proof_required), summary: known
+main::Pair.__init__@28:4: covered (storage: no_proof_required), summary: known
+main::Walker.__init__@49:4: covered (storage: no_proof_required), summary: known
+main::Span.__init__@60:4: covered (storage: no_proof_required), summary: known
+main::slice.__init__@66:4: covered (storage: no_proof_required), summary: known
+main::Later.__init__@93:4: covered (storage: no_proof_required), summary: known
+part_declared::__tpy_init: uncovered (module initialization)
+part_declared::grow@7:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_declared::main@13:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_list::__tpy_init: uncovered (module initialization)
+part_list::drain@19:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_list::main@23:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_list::list.get@14:4: uncovered (generic body)
+part_list::list.__init__@10:4: uncovered (generic constructor)
+part_markers::__tpy_init: uncovered (module initialization)
+part_markers::main@23:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_markers::Holder.get@19:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_markers::Holder.get@19:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_markers::Cell.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_markers::Holder.__init__@15:4: covered (storage: no_proof_required), summary: known
+part_markers_back::__tpy_init: uncovered (module initialization)
+part_markers_back::half@25:0: covered (storage: no_proof_required), summary: known
+part_markers_back::main@29:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_markers_back::Holder.get@21:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_markers_back::Holder.get@21:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_markers_back::Cell.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_markers_back::Holder.__init__@17:4: covered (storage: no_proof_required), summary: known
+part_modules::__tpy_init: uncovered (module initialization)
+part_modules::extend@25:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_modules::run@74:0: uncovered (container holds a borrow)
+part_modules::bump@83:0: covered (storage: no_proof_required), summary: known
+part_modules::bump_again@87:0: covered (storage: no_proof_required), summary: known
+part_modules::bump_through@91:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_modules::flip@96:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_modules::main@100:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+part_modules::Post.step@38:4: covered (storage: no_proof_required)
+part_modules::Dial.read@60:4: covered (storage: no_proof_required)
+part_modules::Clock.tick@69:4: covered (storage: no_proof_required)
+part_modules::Post.__init__@35:4: covered (storage: no_proof_required), summary: known
+part_modules::Watch.__init__@46:4: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
+part_modules::Dial.__init__@57:4: covered (storage: no_proof_required), summary: known
+part_modules::Clock.__init__@66:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::late@32:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::each@40:0: uncovered (reference yield)
+part_positions::later@46:0: uncovered (async body)
+part_positions::checked@57:0: uncovered (error-return body)
+part_positions::kind@66:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::main@76:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_positions::Owner.bump@22:4: covered (storage: no_proof_required), summary: known
+part_positions::Owner.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_vars::__tpy_init: uncovered (module initialization)
+part_vars::refill@18:0: covered (storage: no_proof_required), summary: known
+part_vars::measured@22:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+part_vars::shadowed@34:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_vars::pick@43:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_vars::shadowed_locals@47:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
+part_vars::main@57:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_vars::Reader.second@29:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)

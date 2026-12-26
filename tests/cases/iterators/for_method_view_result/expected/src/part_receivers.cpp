@@ -115,6 +115,11 @@ void main() {
     std::cout << "qualified:" << " " << t << "\n" << ::tpy::check_signals;
 }
 
+// # Receiver families of a view-returning method at a `for` head: Ptr, Box, Rc,
+// # structural and @dynamic protocols, a module-qualified call, a staticmethod
+// # and a classmethod.
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 // from fixtures import L
 void __tpy_init() {

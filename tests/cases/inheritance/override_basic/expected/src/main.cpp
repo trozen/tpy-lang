@@ -14,6 +14,8 @@ void main() {
     std::cout << s.describe() << "\n" << ::tpy::check_signals;
 }
 
+// from typing import override
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

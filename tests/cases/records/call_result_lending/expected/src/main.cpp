@@ -389,6 +389,7 @@ void main() {
 // # the binding it invalidates only where the write stores an equal value
 // # (field: BUGS.md#field-off-call-unkeyed).
 // import asyncio
+// from typing import Callable, Iterator, overload
 //
 // from lib import Cell, Chooser, Crate, opt_cell
 //

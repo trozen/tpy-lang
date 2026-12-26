@@ -87,6 +87,11 @@ void main() {
     ::tpyapp::part_repeat::separate();
 }
 
+// # A list repeat that needs one object at most, or holds nothing a copy could
+// # show, is silent. A read-only output is no evidence of sharing here: each
+// # line pins that nothing warns.
+// from typing import Final, Iterable
+//
 // from fixtures import P
 void __tpy_init() {
 }

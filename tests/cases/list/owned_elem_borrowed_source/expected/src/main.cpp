@@ -94,6 +94,12 @@ void main() {
     }
 }
 
+// # An inferred container element is OWNED storage even when its source hands
+// # back a borrow (a borrow-returning method, a class parameter): the element
+// # holds a warned copy, never a C++ reference. Copies by design, so each
+// # section only reads through the element (CPython would alias it).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

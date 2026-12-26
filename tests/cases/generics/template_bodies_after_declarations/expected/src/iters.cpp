@@ -4,6 +4,7 @@
 namespace tpyapp::iters {
 
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

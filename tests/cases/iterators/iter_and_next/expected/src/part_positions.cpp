@@ -159,6 +159,7 @@ void main() {
 // # Loops over a class with both methods in a method, a constructor and a
 // # nested function; an inherited `__iter__`; one returning a type parameter.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

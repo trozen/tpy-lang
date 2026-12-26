@@ -832,6 +832,11 @@ void main() {
     ::tpyapp::part_shapes::forms(1, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
 }
 
+// # The variable takes its own element's form whatever the hidden name's:
+// # storage tuple, Optional[tuple] param, narrowed union, isinstance name,
+// # str / readonly params, rebound record, Optional element, unpack heads,
+// # set / dict / Array forms.
+// from typing import Callable, Iterable, Iterator, Optional
 void __tpy_init() {
 }
 

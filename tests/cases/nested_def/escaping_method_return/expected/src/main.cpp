@@ -18,6 +18,9 @@ void main() {
     std::cout << add100(42) << "\n" << ::tpy::check_signals;
 }
 
+// # Test escaping closure returned from a method (must capture by value)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

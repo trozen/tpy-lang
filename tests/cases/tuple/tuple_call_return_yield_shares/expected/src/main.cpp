@@ -37,6 +37,12 @@ void main() {
     std::cout << shared.val << "\n" << ::tpy::check_signals;
 }
 
+// # A call-returned reference-member tuple bound to a local and yielded: the
+// # returned tuple is already borrow form (std::tuple<..., Box*>), the local
+// # keeps the borrow, and the yield hands it out -- so a post-boundary mutation
+// # reaches the original object through the whole chain.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -164,6 +164,7 @@ void main() {
 // # At `T = readonly[C]` a generic's storage of `T` owns a `C`, as the twin's
 // # does (its copy warned); each section then clears the caller's list: ORIGINAL.
 // import asyncio
+// from typing import Callable
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

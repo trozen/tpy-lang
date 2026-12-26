@@ -373,6 +373,10 @@ void main() {
     return p;
 }
 
+// # The capture-root check of a lambda or nested def at a Callable slot:
+// # definition order, sibling defs, and nested defs capturing no state.
+// from typing import Callable
+//
 // from fixtures import P, Pair, ident, via
 void __tpy_init() {
 }

@@ -20,6 +20,10 @@ void main() {
     std::cout << "conformance:" << " " << p1->total(std::tuple<int32_t, const Box*>{1, &(b)}) << " " << p2->total(std::tuple<int32_t, const Box*>{1, &(b)}) << "\n" << ::tpy::check_signals;
 }
 
+// # A receiver-only method meets a `@readonly` requirement when each other
+// # parameter already is what `@readonly` makes it: here a tuple whose one
+// # reference element is `readonly[...]`, as its `@readonly` twin does.
+// from typing import Protocol, Self
 void __tpy_init() {
 }
 

@@ -218,6 +218,7 @@ void main() {
 // # The tuple-literal sections are the inverse at a call lending from a
 // # temporary argument: the local copies, as the inferred form does.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // main()
 void __tpy_init() {

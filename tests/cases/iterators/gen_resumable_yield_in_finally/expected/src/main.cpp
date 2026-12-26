@@ -84,6 +84,11 @@ void main() {
     std::cout << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_exception_then_finally_yield(::tpy::BigInt(-1)))) << "\n" << ::tpy::check_signals;
 }
 
+// # yield inside a finally block (CFG-based finally on the resumable frame).
+// # A bare `return` sets the pending-return flag; the finally body runs as
+// # part of the state machine, yielding before StopIteration is raised.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

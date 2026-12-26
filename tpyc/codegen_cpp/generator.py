@@ -19,7 +19,7 @@ from ..typesys import default_read, TpyType, TypeAliasInfo, TypeRegistry, Nomina
 from ..identity_map import IdentityMap, IdentitySet
 from ..facts import is_published
 from ..compilation_context import get_current_compiler, rendering, require_current_compiler
-from ..type_def_registry import type_def_of, enum_info_of, protocol_info_of
+from ..type_def_registry import get_type_def, type_def_of, enum_info_of, protocol_info_of
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyVarDecl, VarLinkage, TpyFieldAccess, TpyEnum
 from ..parse.nodes import (TpyArrayLiteral, TpyAssign, TpyAugAssign,
                            TpyBinOp, TpyCall, TpyDictLiteral, TpyIfExpr,
@@ -1035,31 +1035,41 @@ class CodeGenerator:
                           frozenset(self.ctx.all_user_modules)))
         # A type rendered while the tables fill reads what is filled so far.
         with rendering(work):
-            for record in module.records:
-                record_info = self.analyzer.registry.get_record(record.name)
-                if record_info and record_info.is_native and record_info.native_name:
+            # A nested type ("Outer.Inner" -> "Outer::Inner") is written directly:
+            # `register_native` would add the "::" prefix of a cross-module
+            # reference.
+            registry = self.analyzer.registry
+            own_types: list[tuple[str, RecordInfo | TpyType | ProtocolInfo | None]] = []
+            for record in module.all_records():
+                record_info = registry.get_record(record.name)
+                if "." in record.name:
+                    native_cpp_names[record.name] = record.name.replace(".", "::")
+                elif record_info and record_info.is_native and record_info.native_name:
                     register_native(record.name, record_info.native_name)
+                own_types.append((record.name, record_info))
             # @native enums: register their canonical C++ qname so type-position
             # renderings (`Optional[E]`, `list[E]`, function signatures) resolve
             # to `ns::E` instead of `tpyapp::<module>::E`.
-            for enum in module.enums:
-                if not enum.is_native:
-                    continue
-                enum_type = self.analyzer.registry.get_enum(enum.name)
-                if enum_type is None:
-                    continue
-                einfo = enum_info_of(enum_type)
-                if einfo is not None and einfo.native_name:
-                    register_native(enum.name, einfo.native_name)
-            # Register nested type names: "Outer.Inner" -> "Outer::Inner" for C++ qualified access.
-            # Write the map directly to avoid ensure_qualified adding "::" prefix
-            # (these are module-local types, not cross-module references).
-            for record in module.all_records():
-                if "." in record.name:
-                    native_cpp_names[record.name] = record.name.replace(".", "::")
             for enum in module.all_enums():
+                enum_type = registry.get_enum(enum.name)
                 if "." in enum.name:
                     native_cpp_names[enum.name] = enum.name.replace(".", "::")
+                elif enum.is_native and enum_type is not None:
+                    einfo = enum_info_of(enum_type)
+                    if einfo is not None and einfo.native_name:
+                        register_native(enum.name, einfo.native_name)
+                own_types.append((enum.name, enum_type))
+            for protocol in module.protocols:
+                if protocol.is_dynamic and not protocol.cpp_concept:
+                    td = get_type_def(f"{self.analyzer.ctx.module_name}.{protocol.name}")
+                    own_types.append((protocol.name, td.protocol if td is not None else None))
+            # The module's own types by qname too: the loops below add other
+            # modules' types by short name, an unbound or star-hidden one
+            # included, which must not answer for an own type.
+            for name, info in own_types:
+                if info is not None and (qname := info.qualified_name()) not in (
+                        None, registry.get_builtin_type_key(name)):
+                    native_cpp_names[qname] = native_cpp_names.get(name, name)
             # Register C++ names for imported records/enums using their canonical
             # (declaring-module) qname. NominalType.to_cpp() consults these when it
             # has no qname-based formatter on hand. Iterate the full record/enum
@@ -1225,6 +1235,13 @@ class CodeGenerator:
                         continue
                     register_native(
                         qname, enum_cpp_name(enum_type, current_module, einfo=einfo))
+                # The same for a @dynamic protocol, whose short name another
+                # module's may take.
+                for proto_info in dep_module.protocols.values():
+                    if (proto_info.is_dynamic and not proto_info.cpp_concept
+                            and proto_info.module not in (None, "", current_module)):
+                        register_native(proto_info.qualified_name(), qualified_cpp_name(
+                            proto_info.module, proto_info.name))
             # A module-local enum declaration must win its own canonical name --
             # the "also map the canonical name" step below is unconditional
             # otherwise, so it would clobber `native_cpp_names[name]` with the

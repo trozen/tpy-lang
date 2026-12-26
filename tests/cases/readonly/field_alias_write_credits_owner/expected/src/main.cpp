@@ -1033,6 +1033,7 @@ P::P()
 // # reads, a member that points elsewhere (a Ptr, a getter returning a fresh
 // # object or a handle) or a rebound alias leaves the owner const.
 // import asyncio
+// from typing import Iterator
 //
 // from tplib import Box, Rc
 //

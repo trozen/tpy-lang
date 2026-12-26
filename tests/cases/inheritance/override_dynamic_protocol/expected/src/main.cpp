@@ -16,6 +16,8 @@ void main() {
     ::tpyapp::main::greet(::tpy::as_mut_lvalue(Dog{Dog()}));
 }
 
+// from typing import Protocol, override
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

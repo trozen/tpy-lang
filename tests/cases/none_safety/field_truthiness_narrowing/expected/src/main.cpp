@@ -57,6 +57,9 @@ void main() {
     std::cout << ::tpyapp::main::test_negated(c2) << "\n" << ::tpy::check_signals;
 }
 
+// # Test narrowing optional fields via truthiness (if obj.field:)
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -22,6 +22,9 @@ void main() {
 }
 
 
+// # Generator method: simple path (single yield in loop, lambda codegen)
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

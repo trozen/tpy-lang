@@ -164,6 +164,13 @@ void main() {
     ::tpyapp::part_finally::main();
 }
 
+// # A non-union value lands in the union member sema recorded at the place
+// # receiving it, converted as its scalar twin `x: M = value` would be. Each
+// # section prints an isinstance test CPython answers alike: the member
+// # itself where the value already has that type, else a member it must not
+// # have landed in.
+// from typing import Iterator
+//
 // from part_containers import main as containers_main
 // from part_records import main as records_main
 // from part_defaults import main as defaults_main

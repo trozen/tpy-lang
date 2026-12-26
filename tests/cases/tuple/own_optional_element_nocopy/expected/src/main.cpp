@@ -461,6 +461,10 @@ void main() {
     }
 }
 
+// # tuple/own_optional_element_param's sections that copy nothing, over a
+// # @nocopy P: an `Own[P] | None` element moves wherever a bare one does.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

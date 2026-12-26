@@ -37,6 +37,11 @@ void main() {
     }
 }
 
+// # A single-yield generator iterating a temporary rvalue list: the source is
+// # evaluated exactly once -- and lazily, on the
+// # first pull, not at generator construction (CPython body-deferral timing).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

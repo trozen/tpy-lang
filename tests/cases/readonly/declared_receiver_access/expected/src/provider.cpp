@@ -4,6 +4,8 @@
 namespace tpyapp::provider {
 
 
+// # Types main.py reaches through a readonly receiver from another module.
+// from typing import Self, overload
 void __tpy_init() {
 }
 

@@ -51,6 +51,9 @@ void main() {
     ::tpyapp::main::use_cat_result(cat_val);
 }
 
+// # @overload stubs with different return types per variant
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

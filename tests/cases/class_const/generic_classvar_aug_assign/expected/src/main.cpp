@@ -16,6 +16,12 @@ void main() {
     std::cout << C<int32_t>::counter << "\n" << ::tpy::check_signals;
 }
 
+// # Phase 9: aug-assign on a mutable ClassVar of a generic class. The
+// # parameterized qname is rendered once for the lvalue and once for the RHS;
+// # codegen splits non-name-receiver evaluation off so each instantiation's
+// # slot is mutated in place via `C<int32_t>::counter = ...(C<int32_t>::counter, ...)`.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

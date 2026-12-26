@@ -27,6 +27,12 @@ void main() {
     }
 }
 
+// # A plain-class subclass rvalue rebind of an Optional[Base] frame local
+// # is ACCEPTED with the declared upcast-narrows warning: the site slots
+// # are base-typed, so the value narrows to Animal on write -- pinned
+// # together with the @dynamic form's reject (error_gen_dyn_opt_rebind).
+// from typing import Iterator, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -155,6 +155,10 @@ void main() {
     ::tpyapp::part_local::qualified();
 }
 
+// # Locals in a generic body, and the qualified and bounded spellings: a
+// # `T | None` local holds the instantiation's form, as the twin's local does.
+// from typing import Protocol
+//
 // from fixtures import C, V, opt, nothing, show
 void __tpy_init() {
 }

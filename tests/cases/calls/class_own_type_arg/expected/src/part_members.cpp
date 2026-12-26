@@ -122,6 +122,8 @@ void main() {
     ::tpyapp::part_members::strings();
 }
 
+// from typing import Callable, Iterator
+//
 // from fixtures import P
 void __tpy_init() {
 }

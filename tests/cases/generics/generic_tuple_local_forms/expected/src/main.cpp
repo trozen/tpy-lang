@@ -346,6 +346,10 @@ void main() {
     std::cout << "src" << " " << a.v << " " << b.v << "\n" << ::tpy::check_signals;
 }
 
+// # A tuple local with an open-T element holds the form its source holds, so a
+// # copy of it shares the element object with its source as in CPython.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

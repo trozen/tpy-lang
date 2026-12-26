@@ -425,6 +425,7 @@ void main() {
 // # A truth-tested and/or and an awaited leaf inside resumable bodies and a
 // # loop head: each evaluation tests its own operands.
 // import asyncio
+// from typing import Any, Callable, Iterator
 //
 // made: list[int32] = []
 //

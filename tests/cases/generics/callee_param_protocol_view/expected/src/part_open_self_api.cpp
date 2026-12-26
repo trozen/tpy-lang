@@ -4,6 +4,9 @@
 namespace tpyapp::part_open_self_api {
 
 
+// # The imported half of part_open_self: its generic calls bind the
+// # requirements first, at their own binders' receivers.
+// from typing import Protocol, Self
 void __tpy_init() {
 }
 

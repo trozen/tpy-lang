@@ -806,6 +806,7 @@ void main() {
 // # their sections print only the owned side, since the copy is the warned
 // # divergence from CPython's alias.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // main()
 void __tpy_init() {

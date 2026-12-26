@@ -42,6 +42,11 @@ void main() {
     ::tpyapp::main::read_container(c);
 }
 
+// # @overload + @auto_readonly called on a readonly[T] receiver.
+// # Verifies that the implementation is not appended to the overload list
+// # when stubs already have mixed is_readonly (mutable + const clones).
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

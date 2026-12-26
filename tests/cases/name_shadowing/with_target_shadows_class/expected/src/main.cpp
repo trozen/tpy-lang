@@ -36,6 +36,13 @@ void main() {
     std::cout << Registry::code << "\n" << ::tpy::check_signals;
 }
 
+// # A `with ... as NAME` target whose name also names a module-level class: reads
+// # in the body must see the context manager, not the class. The body mutates
+// # through the target and the caller observes it via the original handle, so a
+// # silent copy at the `__enter__` boundary shows up as a wrong value rather than
+// # passing blind.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -1124,6 +1124,19 @@ void main() {
 
 
 
+// # A borrowing VIEW (`Span[T]`, `StrView`, `BytesView`) is an admitted
+// # resumable-frame parameter, and the storage it aliases outlives the frame:
+// # a frame never receives a temporary, so every temporary argument to a
+// # generator/coroutine factory is hoisted to a named local of the calling block
+// # and the view is taken over that. Inside a RESUMABLE body the calling block is
+// # a `case` block of the enclosing frame, which every handle built there
+// # outlives, so the name is a field of that enclosing frame instead.
+// # The rule is about the frame receiving a NAME rather than about views: a plain
+// # container (`T&`) slot hoists the same way, and a comprehension argument --
+// # which renders its own slot-typed temp at a plain argument position -- becomes
+// # THAT one hoisted local instead of being wrapped in a second one.
+// from typing import Iterator
+//
 // import asyncio
 //
 // main()

@@ -90,6 +90,9 @@ void main() {
     std::cout << "store_gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::part_field_store::store_gen(g, big))) << " " << ::tpy::print_optional_val(g.v) << "\n" << ::tpy::check_signals;
 }
 
+// # A value-typed parameter stored into a field moves only at its last use; a
+// # store the name is read after, or one inside a loop, keeps the copy.
+// from typing import Iterator
 void __tpy_init() {
 }
 

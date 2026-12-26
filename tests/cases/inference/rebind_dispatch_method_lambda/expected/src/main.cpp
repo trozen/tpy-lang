@@ -16,6 +16,11 @@ void rebind(M& m) {
     std::cout << ::tpy::print_float(x) << " " << r.v << "\n" << ::tpy::check_signals;
 }
 
+// # A lambda into a @dispatch method rebinding an inferred float local: the
+// # other argument leaves one candidate, whose Callable parameter types it. (A
+// # lambda reading `r` would copy it: BUGS.md#callable-local-lambda-copies-capture-silently.)
+// from typing import Callable
+//
 // rebind(M())
 void __tpy_init() {
     static bool initialized = false;

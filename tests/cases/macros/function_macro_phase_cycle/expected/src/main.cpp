@@ -160,6 +160,11 @@ void main() {
     std::cout << "macro_generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::b::pair())) << "\n" << ::tpy::check_signals;
 }
 
+// # A non-cycle importer of an import cycle reads the cycle's expanded
+// # facts: a macro-reordered constructor's member order and a macro-rewritten
+// # `__enter__`'s self-borrow verdict (seen through a generator frame).
+// from typing import Iterator
+//
 // import b
 // import a
 // from proto_a import Child, Grand

@@ -38,6 +38,10 @@ void main() {
     ::tpyapp::part_frame::main();
 }
 
+// # A type parameter binds its name in the generic's body: a read there finds
+// # the type parameter, never the module's binding of the same spelling.
+// from typing import cast
+//
 // import part_resumable
 // import part_flow
 // import part_defaults

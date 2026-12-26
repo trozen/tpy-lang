@@ -41,6 +41,10 @@ void main() {
 }
 
 
+// # A generator matching a scalar field off `self`: the subject binds the
+// # frame's receiver member directly.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -471,6 +471,16 @@ void main() {
     std::cout << "unwraps-c tpl" << " " << ::tpyapp::part_lowered::tpl(true, 0) << " " << ::tpyapp::part_lowered::tpl(false, 0) << " " << ::tpyapp::part_lowered::tpl_unlikely(true, 0) << " " << ::tpyapp::part_lowered::tpl_unlikely(false, 0) << " " << ::tpyapp::part_lowered::tpl_break(true, ::tpy::as_mut_lvalue(std::vector<int32_t>{0, 0})) << " " << ::tpyapp::part_lowered::tpl_break(false, ::tpy::as_mut_lvalue(std::vector<int32_t>{0})) << "\n" << ::tpy::check_signals;
 }
 
+// # A held select's type and value category are the C++ compiler's: a
+// # select naming an arm is held by its address (no copy, no frame storage),
+// # one whose arm is converted is a fresh value built in place.
+// # A held operand whose `@error_return` unwrap is nested inside it is
+// # evaluated before the guard with that operand
+// # (BUGS.md#held-operand-nested-unwrap-eager), as is a template whose
+// # pattern names a jump: those sections run with the guard taken, or over a
+// # pure call, where that is unseen.
+// from typing import Iterator
+//
 // from tpy.extern import cpp_template
 // from part_unwraps import E, er_i
 void __tpy_init() {

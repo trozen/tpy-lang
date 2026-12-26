@@ -432,6 +432,9 @@ void main() {
     ::tpyapp::part_heads::frames();
 }
 
+// # A compound head (`for`, comprehension, `with`, `match`) keeps its fresh
+// # arguments until the statement ends, in a plain function and in a generator.
+// from typing import Iterator
 void __tpy_init() {
 }
 

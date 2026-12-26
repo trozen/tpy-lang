@@ -56,6 +56,11 @@ void main() {
 }
 
 
+// # Protocol values forwarded to an owning slot: the forward passes the
+// # argument on, so a live list's element copies are warned at the caller that
+// # passes it, not at the forward.
+// from typing import Iterable, Iterator, Protocol
+//
 // from fixtures import Bag, Cell, Counter, take
 void __tpy_init() {
 }

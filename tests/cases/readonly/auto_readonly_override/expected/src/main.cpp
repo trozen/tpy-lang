@@ -43,6 +43,8 @@ void main() {
     ::tpyapp::main::read_child(c);
 }
 
+// from typing import override
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

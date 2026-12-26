@@ -69,6 +69,8 @@ void main() {
     ::tpyapp::main::in_try_finally();
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

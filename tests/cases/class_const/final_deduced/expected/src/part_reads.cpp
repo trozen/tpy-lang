@@ -14,6 +14,10 @@ void main() {
     std::cout << "reads classvar:" << " " << Mixed::Y << "\n" << ::tpy::check_signals;
 }
 
+// # What a constant's initializer reads: literals, callees and earlier
+// # constants, decided on the binding the read resolves to.
+// from typing import ClassVar, Final
+//
 // from part_consts import STEP
 void __tpy_init() {
 }

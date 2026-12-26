@@ -47,6 +47,7 @@ void main() {
 // # sub-coroutine borrows across the suspension. Pairs with
 // # async_await_proto_param (lvalue) and async_await_proto_param_rvalue (owned).
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

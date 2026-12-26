@@ -484,6 +484,7 @@ void main() {
 // # bodies, with exits and handlers see it, `except Exception` does not catch it,
 // # and its `code` is the int / str / None it was raised with.
 // import sys
+// from typing import Iterator
 //
 // main()
 //

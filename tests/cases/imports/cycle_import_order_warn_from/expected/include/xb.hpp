@@ -5,6 +5,7 @@
 #include "xb_fwd.hpp"
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "nrt.hpp"
 #include "rt.hpp"
 #include "xa_fwd.hpp"
 #include "xd.hpp"

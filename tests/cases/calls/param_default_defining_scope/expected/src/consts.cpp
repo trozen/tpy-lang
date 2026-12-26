@@ -4,6 +4,8 @@
 namespace tpyapp::consts {
 
 
+// # Constants a default in defs.py names through its module (`consts.Q`).
+// from typing import Final
 void __tpy_init() {
 }
 

@@ -92,6 +92,10 @@ void main() {
     ::tpyapp::part_qualified::bound<::tpyapp::fixtures::P>(&(p));
 }
 
+// # A qualified open `T | None` is the same per-instantiation trait as a bare one:
+// # the None test and the print, at a value, BigInt, ValueType, str and class `T`.
+// from typing import Optional
+//
 // from fixtures import Named, P, V
 void __tpy_init() {
 }

@@ -72,6 +72,9 @@ void main() {
     ::tpyapp::part_dispatch::dyn_override();
 }
 
+// # Static dispatch through a base parameter: the lost-override warning at a
+// # function, method and constructor argument; @dynamic overrides dispatch.
+// from typing import Protocol, override
 void __tpy_init() {
 }
 

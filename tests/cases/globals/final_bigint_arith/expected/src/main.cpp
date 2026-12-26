@@ -14,6 +14,11 @@ void main() {
     std::cout << NESTED << "\n" << ::tpy::check_signals;
 }
 
+// # Final[int] (BigInt) with arithmetic between Finals and literals.
+// # BigInt Finals are runtime-initialized (extern const), so no compile-time
+// # overflow check -- but the initializer must still reduce to constant operands.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

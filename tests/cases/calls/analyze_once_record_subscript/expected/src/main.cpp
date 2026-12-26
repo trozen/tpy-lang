@@ -27,6 +27,10 @@ void main() {
     std::cout << "select-arm:" << " " << t.__getitem____int32(std::move(*c).take().v) << "\n" << ::tpy::check_signals;
 }
 
+// # A record subscript's key is analyzed once: the dunder's winner receives
+// # it, so a consuming call in the key is consumed once.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

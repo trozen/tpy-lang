@@ -78,6 +78,11 @@ void main() {
     std::cout << "empty" << " " << ::tpy::__len__(zs) << " " << ::tpy::print_bool((xs == ys)) << "\n" << ::tpy::check_signals;
 }
 
+// # Multi-iterable map whose callback takes an `Own[Point]` element: the
+// # iterable feeding it is an owning element slot, handed over when dead or
+// # fresh, copied (and warned) when the caller keeps it.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

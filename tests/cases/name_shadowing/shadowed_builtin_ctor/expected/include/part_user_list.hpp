@@ -17,24 +17,24 @@ inline constexpr std::string_view __name__ = "part_user_list";
 struct __gen_gen;
 struct __coro_fill;
 
-// def list() -> Own[list[int32]]:
+// def list() -> Own[builtins.list[int32]]:
 std::vector<int32_t> list();
-// def make() -> Own[list[int32]]:
+// def make() -> Own[builtins.list[int32]]:
 std::vector<int32_t> make();
-// def count(xs: list[int32]) -> int32:
+// def count(xs: builtins.list[int32]) -> int32:
 int32_t count(std::vector<int32_t>& xs);
 // def gen() -> Iterator[int32]:
 __gen_gen gen();
 // def outer() -> int32:
 int32_t outer();
-// async def fill() -> Own[list[int32]]:
+// async def fill() -> Own[builtins.list[int32]]:
 __coro_fill fill();
 // def main() -> None:
 void main();
 
 // class Holder:
 struct Holder {
-    // xs: list[int32]
+    // xs: builtins.list[int32]
     std::vector<int32_t> xs;
 
     // def __init__(self) -> None:
@@ -47,7 +47,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
     return os;
 }
 
-// async def fill() -> Own[list[int32]]:
+// async def fill() -> Own[builtins.list[int32]]:
 struct __coro_fill {
     ::tpy::frame_state __state;
     bool __cancel_pending;

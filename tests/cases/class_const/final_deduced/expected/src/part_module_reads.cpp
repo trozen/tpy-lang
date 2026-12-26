@@ -18,6 +18,11 @@ void main() {
     std::cout << "module reads field:" << " " << FieldShadow::V << " " << FieldShadow::BARE << " " << FieldShadow().K << "\n" << ::tpy::check_signals;
 }
 
+// # A class constant reading a module Final reads the module's binding, as
+// # Python's class-body lookup does, even where the class's C++ scope has a
+// # member of the same name: an inherited constant, an enclosing class's, a
+// # later one of the same body, or an annotation-only field.
+// from typing import Final
 void __tpy_init() {
 }
 

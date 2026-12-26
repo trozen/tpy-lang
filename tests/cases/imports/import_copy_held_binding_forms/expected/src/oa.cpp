@@ -17,6 +17,9 @@ namespace tpyapp::oa {
     return ::tpy::BigInt(1);
 }
 
+// # `typing.overload` stubs bind the name to each stub in turn under CPython.
+// from typing import overload
+//
 // import ob  # noqa: E402
 void __tpy_init() {
 }

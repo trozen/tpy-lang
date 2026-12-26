@@ -91,6 +91,7 @@ void main() {
 // # an owned default -- the element test `xs[0] is None` and a guarded
 // # `case None`, at a reference `T` (`Rec`) and at value ones (`int32`, `str`).
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Rec
 void __tpy_init() {

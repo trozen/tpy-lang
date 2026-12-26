@@ -167,6 +167,10 @@ void main() {
     ::tpyapp::part_elements::main();
 }
 
+// # One line per filed disagreement between a copy decision and the C++, but for
+// # those named only in tests/copy_verdict_known.txt. No output shows the copy.
+// from typing import Any, Iterator, Protocol, Self
+//
 // import part_elements
 //
 // main()

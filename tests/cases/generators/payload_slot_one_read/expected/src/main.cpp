@@ -1275,6 +1275,11 @@ void main() {
 
 
 
+// # A generator's yield converts its value as `return` does: fresh and last-use
+// # sources move out of the frame, references alias. Each section mutates
+// # what it received and prints whether the mutation reached the original.
+// from typing import Callable, Iterator
+//
 // picks: list[int32] = []
 //
 // main()

@@ -28,6 +28,11 @@ void main() {
     }
 }
 
+// # Regression: a simple for-generator over an Iterator[T] source (the
+// # direct-iterator path through _gen_simple_for_yield_body) yielding a
+// # move-only Own[@nocopy] -- the owned yield must be moved, not copied.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

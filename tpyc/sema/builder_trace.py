@@ -34,6 +34,7 @@ from ..typesys import (
     make_list,
 )
 from ..diagnostics import SemanticError
+from ..outer_names import OwnKind
 from ..run_bindings import defined_by, redefinition_message
 from .macros import admit_macro_methods
 from .name_alloc import install_handles
@@ -592,6 +593,7 @@ class BuilderTraceExpander:
         # Append to module so codegen sees it; register with the registrar
         # so subsequent sema lookups find it.
         self.module.records.append(record)
+        self.module.resolver.chain.emitted[name] = OwnKind.CLASS
         self.registrar.register_record(record)
         # Promote the bare NominalType to qname-bearing form so type
         # equality with the registered RecordInfo holds in compatibility
@@ -636,6 +638,7 @@ class BuilderTraceExpander:
             func.return_type = OwnType(return_type)
         func.loc = loc
         self.module.functions.append(func)
+        self.module.resolver.chain.emitted[name] = OwnKind.FUNCTION
         self.registrar.register_function(func)
         self._group.functions.append(func)
         return name

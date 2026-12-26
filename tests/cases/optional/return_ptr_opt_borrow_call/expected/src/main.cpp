@@ -174,6 +174,19 @@ void main() {
     std::cout << "readonly_opt" << " " << (((ro != nullptr)) ? (ro->x) : (-1)) << "\n" << ::tpy::check_signals;
 }
 
+// # A call that BORROWS a pointer-repr `Optional` result already is the `T*` the
+// # return spells, so it passes through bare. The sections mutate through the
+// # returned pointer and read the source afterwards, so a copy instead of the
+// # alias would show. A record METHOD lending a PARAMETER's Optional is inferred
+// # const for its receiver only, so its result stays a mutable `R*`; the
+// # DECLARED `@readonly` twin with a readonly return is the other half -- its
+// # result binds `const R*` and the section reads through it while the source
+// # is mutated by another path. (A method
+// # relaying a FREE function's result is left out: free functions are analyzed
+// # after methods, so the relay's borrow source is not recorded yet --
+// # BUGS.md#return-borrow-of-pending-callee-unrecorded.)
+// from typing import Iterator, Optional
+//
 // import asyncio
 //
 // main()

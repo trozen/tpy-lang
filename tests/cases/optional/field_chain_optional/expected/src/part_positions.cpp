@@ -130,6 +130,7 @@ void main() {
 // # The chain binding at other positions: a method (`self.o.q`), a generator
 // # (bound before a yield, written after resume), an async body, a closure.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Mid, Holder
 void __tpy_init() {

@@ -661,6 +661,8 @@ void main() {
     std::cout << "joined_inner" << " " << ::tpyapp::main::joined_inner(true, ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}}), ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{3}})) << " " << ::tpyapp::main::joined_inner(false, ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}}), ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{3}})) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

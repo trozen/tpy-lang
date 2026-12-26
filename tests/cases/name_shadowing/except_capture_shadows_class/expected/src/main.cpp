@@ -29,6 +29,11 @@ void main() {
     std::cout << Registry::code << "\n" << ::tpy::check_signals;
 }
 
+// # An `except ... as NAME` capture whose name also names a module-level class:
+// # reads inside the handler must see the caught exception, not the class, and the
+// # class name must mean the class again after the handler ends.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

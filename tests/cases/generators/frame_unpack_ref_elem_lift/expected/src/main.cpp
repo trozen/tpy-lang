@@ -606,6 +606,7 @@ void main() {
 // # source lvalue, never into an `auto` holder); ASAN is the only other way to
 // # see it.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

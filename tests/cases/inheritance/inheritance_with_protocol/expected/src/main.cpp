@@ -5,6 +5,8 @@ namespace tpyapp::main {
 
 Person* p{};
 
+// from typing import Protocol
+//
 // # Test combined inheritance
 // p = Person("Alice", 42, 30)
 //

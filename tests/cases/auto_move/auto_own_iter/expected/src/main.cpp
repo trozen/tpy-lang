@@ -15,6 +15,8 @@ void main() {
     std::cout << s.consume() << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

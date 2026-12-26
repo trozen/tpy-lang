@@ -93,6 +93,11 @@ void main() {
     std::cout << "junk" << " " << ::tpy::__len__(junk) << "\n" << ::tpy::check_signals;
 }
 
+// # Further shapes: a constructor storing the closure in a field, T = bytes,
+// # Send / Sync parameters, a sibling closure, and names that collide with the
+// # synthesized capture holder.
+// from typing import Callable, Protocol
+//
 // from fixtures import C, make_str
 void __tpy_init() {
 }

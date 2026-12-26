@@ -301,6 +301,12 @@ void main() {
     ::tpyapp::part_guards::false_guard(true);
 }
 
+// # Held operands and packs under a guard: a wide literal, packs in a held
+// # operand, in an `assert` condition and in a match guard; frame and
+// # comprehension-source temporaries in a match guard and an `assert`, fed
+// # by a class-pattern capture; a mutating callee under a false guard.
+// from typing import Iterator
+//
 // from fixtures import P, total
 void __tpy_init() {
 }

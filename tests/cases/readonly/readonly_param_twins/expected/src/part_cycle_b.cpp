@@ -22,6 +22,8 @@ int32_t read__PointA__int32(::tpyapp::part_cycle_a::PointA p, int32_t delta) {
 // def __init__(self, value: int32) -> None:
 //     self.value = value
 PointB::PointB(int32_t value) : value(value) {}
+// from typing import overload
+//
 // import part_cycle_a
 void __tpy_init() {
 }

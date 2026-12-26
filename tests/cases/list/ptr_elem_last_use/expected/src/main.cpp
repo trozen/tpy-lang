@@ -261,6 +261,7 @@ void main() {
 // # record's address (`&a`), so nothing is moved out of it. Likewise what
 // # lands in a union's view member: the view refers to its buffer.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

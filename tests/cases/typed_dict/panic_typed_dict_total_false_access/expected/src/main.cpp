@@ -12,6 +12,9 @@ void main() {
     std::cout << ::tpy::typed_dict_field_check(partial.age) << "\n" << ::tpy::check_signals;
 }
 
+// # TypedDict total=False: accessing absent field panics (like CPython KeyError)
+// from typing import TypedDict
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

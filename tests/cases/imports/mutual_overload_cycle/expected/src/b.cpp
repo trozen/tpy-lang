@@ -30,6 +30,8 @@ int32_t relay(int32_t n) {
 // # Defines an @overload-grouped function `g` and imports back from `a`
 // # to close the cycle.
 // from a import use_g_int
+//
+// from typing import overload
 void __tpy_init() {
 }
 

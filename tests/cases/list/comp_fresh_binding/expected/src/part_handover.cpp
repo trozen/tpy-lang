@@ -459,6 +459,11 @@ void main() {
     ::tpyapp::part_handover::union_reads();
 }
 
+// # Heads unpacking a step that hands its members over: every write, move or
+// # consumption of a target reaches the member the step holds, for and
+// # comprehension heads alike; a read-only head is the neighbour. The `int`
+// # member makes the holder worth a const reference.
+// from typing import Iterator
 void __tpy_init() {
 }
 

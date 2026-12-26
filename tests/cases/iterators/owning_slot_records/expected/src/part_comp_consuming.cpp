@@ -295,6 +295,12 @@ void main() {
 
 
 
+// # A comprehension gives its source up by the `for` loop's rule: a dead or fresh
+// # source with a consuming `__iter__` is consumed when the element moves the
+// # clause variable out (the source's elements are not value types); one whose
+// # element only reads it is lent. Each section beside its `for` twin. `@nocopy`
+// # elements make a silent copy a build error.
+// from typing import Iterator, Self
 void __tpy_init() {
 }
 

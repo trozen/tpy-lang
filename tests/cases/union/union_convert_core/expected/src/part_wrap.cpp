@@ -252,6 +252,7 @@ void main() {
 // # A recursive alias's wrapper local re-pointed at another wrapper value takes
 // # its address (a plain `T*`), in a generator, `async def` and plain function.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Json, MaybeTree, mk
 void __tpy_init() {

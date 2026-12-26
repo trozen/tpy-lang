@@ -1066,6 +1066,7 @@ void __coro_Counter_async_method::__finally_0() {
 // # (the frame's finally member function) is registered as a frame local and
 // # reads, writes and aliases like any other local, in every frame shape.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

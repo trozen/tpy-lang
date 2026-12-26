@@ -58,6 +58,13 @@ void main() {
     Reader("r").show();
 }
 
+// # Final[tuple[...]] class constant: emit as static constexpr std::tuple<...>.
+// # Beyond the unpack source, the constant is also bound WHOLE (`v =
+// # Version.SEMVER`) and subscripted in place (`Version.SEMVER[0]`); both read the
+// # bare qualified static, from a free function, a method and a nested-tuple
+// # constant alike.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

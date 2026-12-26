@@ -18,6 +18,11 @@ void main() {
     std::cout << ::tpyapp::main::first_x(nullptr) << "\n" << ::tpy::check_signals;
 }
 
+// # The null path of an element read off an unproven pointer-repr
+// # `Optional[list]` receiver: `::tpy::deref_check(d)` panics before the element
+// # is read, so the null pointer is never dereferenced.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

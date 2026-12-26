@@ -16,6 +16,9 @@ void main() {
     std::cout << ::tpy::__len__(b._data) << "\n" << ::tpy::check_signals;
 }
 
+// # D16 Phase 3: delattr(obj, "literal") routes through __delattr__ for undeclared names.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -7,7 +7,7 @@ Constants and logic for handling import statements during parsing.
 from __future__ import annotations
 import ast
 from enum import Enum
-from typing import Callable
+from functools import cache
 
 from .nodes import (
     AllUpdate,
@@ -15,6 +15,7 @@ from .nodes import (
     TpyImport, ParseWarning, ImportRecord,
 )
 from ..module_names import public_module_name
+from ..outer_names import OuterNames, Target
 from ..modules.resolver import ModuleResolver
 
 # Implicit stdlib modules -- always compiled by the compiler, so imports from
@@ -28,13 +29,6 @@ _PRIVATE_MODULE_PUBLIC_NAMES: dict[str, str] = {
     "tpy._bootstrap._extern": "tpy.extern",
     "tpy._typing": "typing",
 }
-
-
-class ReexportStop(Enum):
-    """Where a re-export chase (`Compiler._lookup_in_module`) ends at a
-    module's own binding that is no type: a function or a variable, which
-    replaces whatever that module imports under the name."""
-    VALUE = "value"
 
 
 class EvalKind(Enum):
@@ -113,8 +107,6 @@ def read_module_all(tree: ast.Module) -> 'tuple[frozenset[str], SourceLocation] 
 
     Mirrors the `__all__` branch of `scan_star_exports`; lives next to
     it so the parser can capture this without re-walking the source.
-    Consumed by `Compiler._expand_star_imports_for_module` to filter
-    `from M import *` against the source's per-attribute table.
     """
     return module_all_run(tree)[0]
 
@@ -251,20 +243,27 @@ def get_typing_exports() -> frozenset[str]:
     return _get_module_all("typing.py")
 
 
-def route_stdlib_name(name: str) -> 'tuple[str, str] | None':
-    """Return `(stdlib_module, name)` if `name` is exported by one of
-    the implicit stdlib modules (`tpy` / `builtins` / `typing`), else
-    `None`. Lets cross-module re-exports of stdlib names canonicalize
-    against the public stdlib module rather than the source module
-    (so e.g. `int32` re-exported through `utils` still resolves at
-    `tpy.int32`, not `utils.int32`).
-    """
-    if name in get_tpy_exports():
-        return ("tpy", name)
-    if name in get_builtins_exports():
-        return ("builtins", name)
-    if name in get_typing_exports():
-        return ("typing", name)
+def _exports_layer(module: str, names: frozenset[str]) -> dict[str, Target]:
+    return {n: Target(module, n) for n in names}
+
+
+@cache
+def builtins_layer() -> dict[str, Target]:
+    """The lowest layer of every module's chain: what `builtins` exports."""
+    return _exports_layer("builtins", get_builtins_exports())
+
+
+def fragment_layer() -> dict[str, Target]:
+    """What a macro's source fragment names without an import."""
+    return (_exports_layer("typing", get_typing_exports())
+            | _exports_layer("tpy", get_tpy_exports()) | builtins_layer())
+
+
+def outer_name_miss(name: str) -> str | None:
+    """What to say of a name nothing binds that `typing` or `tpy` exports."""
+    for module in ("typing", "tpy"):
+        if name in get_implicit_module_exports(module):
+            return f"'{name}' requires: from {module} import {name}"
     return None
 
 
@@ -314,191 +313,62 @@ class ImportProcessor:
         self._warn = warn_fn
         self._module_name = module_name
         self._is_package_init = is_package_init
-        self.tpy_import_aliases: dict[str, str] = {}
-        self.tpy_star_import: bool = False
-        # Set of module names that had 'from X import *'
-        self.star_imports: set[str] = set()
-        # Reference to the module's imports dict, set during process_import_from.
-        # Used by the parser for type resolution of imported builtin submodule types.
-        self.imports: dict[str, set[tuple[str, str]] | None] | None = None
-        # Reverse index: local_name -> (module_name, original_name) for O(1) lookup
-        self._name_index: dict[str, tuple[str, str]] = {}
-        # Local names whose import tuple has been rewritten by
-        # `canonicalize_name_index` to point at the defining module
-        # rather than a re-export facade.  `TypeResolver` consults this
-        # set to gate `_module_qname` minting: parser-level aliases and
-        # builtin-module lookups are NOT canonicalized and so stay as
-        # bare `NominalType` without a qname.
-        self._canonical_imports: set[str] = set()
-        # Local names whose import chain ends at a function or variable
-        # binding (`ReexportStop.VALUE`): they name no type.
-        self._value_imports: set[str] = set()
+        self.chain = OuterNames(builtins_layer)
         self.records: list[ImportRecord] = []
         self.future_annotations = False
 
-    def _resolve_placeholder_module(self, key: str) -> str:
-        """Resolve a relative import placeholder to a public module name.
-
-        Uses the current module_name to compute the absolute path, then
-        applies public_module_name to map private submodules to public parents.
-        Falls back to the raw key if module_name is not set.
-
-        For package __init__.py files, the module name IS the package, so
-        level=1 means "within this package" (0 levels up from the package).
-        For regular files, the module name includes the filename, so level=1
-        means "same directory" (1 component stripped).
-        """
-        if not self._module_name:
-            return key
-        decoded = RelativeImportKey.decode(key)
+    def _import_target(self, module_name: str, original: str) -> Target:
+        """What `from module_name import original` binds. A relative import
+        has no resolved module yet: it is computed from the module's own name
+        (a package `__init__.py` names its package, so level 1 is that package
+        itself), and a private stdlib submodule goes by its public name."""
+        if not RelativeImportKey.is_placeholder(module_name) or not self._module_name:
+            return Target(module_name, original)
+        decoded = RelativeImportKey.decode(module_name)
         parts = self._module_name.split(".")
-        # For __init__.py, package = module name; for regular files, package = parent
-        package_parts = parts if self._is_package_init else parts[:-1]
-        levels_up = decoded.level - 1
-        if levels_up > len(package_parts):
-            return key
-        base_parts = package_parts[:len(package_parts) - levels_up]
-        if decoded.partial:
-            absolute = ".".join(base_parts + [decoded.partial])
-        else:
-            absolute = ".".join(base_parts)
-        return _PRIVATE_MODULE_PUBLIC_NAMES.get(absolute) or public_module_name(absolute)
+        package = parts if self._is_package_init else parts[:-1]
+        up = decoded.level - 1
+        if up > len(package):
+            return Target(module_name, original)
+        base = package[:len(package) - up]
+        absolute = ".".join(base + [decoded.partial] if decoded.partial else base)
+        return Target(_PRIVATE_MODULE_PUBLIC_NAMES.get(absolute)
+                      or public_module_name(absolute), original, held_by=absolute)
 
-    def get_import_source(self, local_name: str) -> tuple[str, str] | None:
-        """Find source module and original name for an imported name.
-
-        Returns (module_name, original_name) or None.
-        For relative imports from private submodules, the module name is
-        resolved to the public parent (e.g. tpy._core._types -> tpy, tpy._builtins._list -> tpy).
-        """
-        return self._name_index.get(local_name)
-
-    def canonicalize_name_index(
-        self,
-        lookup: Callable[[str, str], tuple[str, str] | ReexportStop | None],
-    ) -> None:
-        """Rewrite name-index entries to point at defining modules.
-
-        For each `(surface_module, original_name)` tuple, call `lookup`.
-        When it returns a tuple, record the name as canonical
-        (`is_canonical()` becomes True) and replace the entry if the
-        lookup changed it.  Called by the compiler between parse and
-        sema to redirect re-export facades to the module that actually
-        declares the symbol, so `TypeResolver` can mint canonical
-        `_module_qname` on its first pass -- but only for names whose
-        lookup succeeded (records / enums / protocols), keeping aliases
-        and other non-type imports free of qname pollution that would
-        suppress downstream resolution passes. A chain ending at a
-        function or variable (`ReexportStop.VALUE`) marks the name as
-        binding no type (`imports_value`).
-        """
-        for local_name, (surface, original) in list(self._name_index.items()):
-            target = lookup(surface, original)
-            if target is ReexportStop.VALUE:
-                self._value_imports.add(local_name)
-                continue
-            if target is None:
-                continue
-            if target != (surface, original):
-                self._name_index[local_name] = target
-            self._canonical_imports.add(local_name)
-
-    def imports_value(self, local_name: str) -> bool:
-        """True if `local_name`'s import chain ends at a module's own
-        function or variable binding, so the name binds no type."""
-        return local_name in self._value_imports
-
-    def is_canonical(self, local_name: str) -> bool:
-        """True if `local_name`'s import tuple was canonicalized and
-        points at the defining module for a record / enum / protocol."""
-        return local_name in self._canonical_imports
-
-    def _index_import(self, module_name: str, original: str, local: str) -> None:
-        """Add a name to the reverse lookup index."""
-        if RelativeImportKey.is_placeholder(module_name):
-            resolved = self._resolve_placeholder_module(module_name)
-            self._name_index[local] = (resolved, original)
-        else:
-            self._name_index[local] = (module_name, original)
-
-    def _index_star_import(self, module_name: str, name: str) -> None:
-        """Index a star-imported name, attributing stdlib re-exports correctly.
-
-        If the name is a known tpy/builtins/typing export, bind it from the
-        original stdlib module so the parser resolves types correctly (e.g.
-        int32 should always resolve as a tpy type, even when re-exported
-        through a user module).
-        """
-        stdlib = route_stdlib_name(name)
-        if stdlib is not None:
-            self._name_index[name] = stdlib
-        else:
-            self._index_import(module_name, name, name)
-
-    def index_imported_name(
-        self, local_name: str, source_module: str, original_name: str,
-    ) -> None:
-        """Add a `(source_module, original_name)` entry for `local_name`
-        if not already present. Lets external callers (compile-time
-        star-import expansion in particular) extend the name index
-        without touching `_name_index` directly."""
-        if local_name not in self._name_index:
-            self._name_index[local_name] = (source_module, original_name)
-
-    def _resolve_star_import(self, module_name: str) -> frozenset[str] | None:
-        """Resolve star import exports for an implicit-stdlib module
-        (`tpy` / `builtins` / `typing`).
-
-        Reads the module's `__all__` straight from the corresponding
-        `lib/tpy/.../__init__.py`. Non-stdlib star imports never reach
-        this method -- they are deferred to compile time via
-        `Compiler._expand_star_imports_for_module`.
-        """
-        assert module_name in _IMPLICIT_MODULES, (
-            f"_resolve_star_import called for non-implicit module "
-            f"{module_name!r}; user-module star imports are expanded "
-            f"at compile time, not parse time."
-        )
-        return get_implicit_module_exports(module_name)
-
-    def _resolve_relative_to_absolute(self, level: int, partial: str | None) -> str | None:
-        """Resolve a relative import to an absolute module name.
-
-        Pure path computation without public_module_name mapping,
-        so the result can be passed to the star import resolver.
-        """
-        if not self._module_name:
-            return None
-        parts = self._module_name.split(".")
-        package_parts = parts if self._is_package_init else parts[:-1]
-        levels_up = level - 1
-        if levels_up > len(package_parts):
-            return None
-        base_parts = package_parts[:len(package_parts) - levels_up]
-        if partial:
-            return ".".join(base_parts + [partial])
-        return ".".join(base_parts)
+    def add_record(self, record: ImportRecord) -> None:
+        """Keep import statement `record` and add what it binds to the chain.
+        Only an implicit module's star is filled here, as the parser reads
+        those names (`@readonly`, `Protocol`); another's names are known when
+        the import component completes (`Compiler._complete_chains`)."""
+        self.records.append(record)
+        if record.star:
+            assert record.from_module is not None
+            self.chain.stars.append(record)
+            if record.from_module in _IMPLICIT_MODULES:
+                record.star_names = _exports_layer(
+                    record.from_module, get_implicit_module_exports(record.from_module))
+        for original, local in record.names:
+            assert record.from_module is not None
+            self.chain.imports[local] = self._import_target(record.from_module, original)
+        for module, alias in record.modules:
+            local = alias or module.split(".", 1)[0]
+            self.chain.imports[local] = Target(module if alias else local, None)
 
     def process_import(self, node: ast.Import, imports: dict, user_module_imports: dict,
-                       top_level_stmts: list, module_aliases: dict,
-                       bare_module_imports: set) -> None:
+                       top_level_stmts: list) -> None:
         """Process 'import X' or 'import X as Y' statement."""
-        self.records.append(ImportRecord(
+        self.add_record(ImportRecord(
             loc=SourceLocation(node.lineno, node.col_offset),
             modules=tuple((a.name, a.asname) for a in node.names)))
         for alias in node.names:
             module_name = alias.name
             local_name = alias.asname or module_name
             user_module_imports[module_name] = node.lineno
-            bare_module_imports.add(module_name)
             if module_name not in imports:
                 imports[module_name] = set()
-            if local_name != module_name:
-                module_aliases[module_name] = local_name
-            if module_name not in _IMPLICIT_MODULES:
-                if not any(isinstance(s, TpyImport) and s.module_name == module_name for s in top_level_stmts):
-                    import_alias = local_name if local_name != module_name else None
-                    top_level_stmts.append(TpyImport(module_name=module_name, alias=import_alias, loc=SourceLocation(node.lineno, node.col_offset)))
+            if not any(isinstance(s, TpyImport) and s.module_name == module_name for s in top_level_stmts):
+                import_alias = local_name if local_name != module_name else None
+                top_level_stmts.append(TpyImport(module_name=module_name, alias=import_alias, loc=SourceLocation(node.lineno, node.col_offset)))
 
     def _check_implicit_module_names(self, module_name: str, node: ast.ImportFrom) -> None:
         """Reject a `from tpy|typing|builtins import X` naming no export.
@@ -520,9 +390,8 @@ class ImportProcessor:
                 f"'{name}' not found in module '{module_name}'", alias)
 
     def process_import_from(self, node: ast.ImportFrom, imports: dict, user_module_imports: dict,
-                            top_level_stmts: list, module_aliases: dict) -> None:
+                            top_level_stmts: list) -> None:
         """Process 'from X import Y' statement."""
-        self.imports = imports
         module_name = node.module
         level = node.level
         record_loc = SourceLocation(node.lineno, node.col_offset)
@@ -534,7 +403,7 @@ class ImportProcessor:
         if level > 0:
             key = RelativeImportKey(level=level, line=node.lineno, col=node.col_offset, partial=module_name or "")
             placeholder = key.encode()
-            self.records.append(ImportRecord(
+            self.add_record(ImportRecord(
                 loc=record_loc, from_module=placeholder,
                 names=record_names, star=star))
 
@@ -544,13 +413,6 @@ class ImportProcessor:
             imports[placeholder] = set()
             for alias in node.names:
                 if alias.name == "*":
-                    # Star imports of (resolved-to-)user modules are
-                    # expanded at compile time against the source's
-                    # per-module attribute table -- see
-                    # `Compiler._expand_star_imports_and_propagate_reexports`.
-                    # The parser leaves the imports[placeholder] set
-                    # empty as a deferred-expansion marker.
-                    self.star_imports.add(placeholder)
                     top_level_stmts.append(TpyImport(
                         module_name=placeholder, level=level,
                         relative_name=module_name,
@@ -558,7 +420,6 @@ class ImportProcessor:
                     return
                 local_name = alias.asname or alias.name
                 imports[placeholder].add((alias.name, local_name))
-                self._index_import(placeholder, alias.name, local_name)
 
             # Each relative import statement gets its own TpyImport
             top_level_stmts.append(TpyImport(
@@ -579,85 +440,33 @@ class ImportProcessor:
             if any(alias.name == "annotations" for alias in node.names):
                 self.future_annotations = True
             return
-        self.records.append(ImportRecord(
+        self.add_record(ImportRecord(
             loc=record_loc, from_module=module_name,
             names=record_names, star=star))
 
         if module_name in _IMPLICIT_MODULES:
             self._check_implicit_module_names(module_name, node)
 
-        # tpy has special star-import and alias tracking. Cannot collapse
-        # into the generic `_IMPLICIT_MODULES` branch below because (a) the
-        # `tpy_star_import` flag drives sema's `register_tpy_star_import`
-        # (which registers all tpy type aliases), and (b) the name_index
-        # entries route directly to `("tpy", name)` rather than the
-        # `_index_star_import` stdlib-routing dispatch the generic branch
-        # uses for re-exports of stdlib names.
-        if module_name == "tpy":
-            if any(alias.name == "*" for alias in node.names):
-                exports = self._resolve_star_import("tpy")
-                if not exports:
-                    exports = frozenset()
-                imports["tpy"] = {(name, name) for name in exports}
-                for name in exports:
-                    self._name_index[name] = ("tpy", name)
-                self.tpy_star_import = True
-                self.star_imports.add("tpy")
-                return
-            if "tpy" not in imports:
-                imports["tpy"] = set()
-            current = imports["tpy"]
-            if current is not None:
-                for alias in node.names:
-                    original_name = alias.name
-                    local_name = alias.asname if alias.asname else alias.name
-                    current.add((original_name, local_name))
-                    self._index_import("tpy", original_name, local_name)
-                    self.tpy_import_aliases[local_name] = original_name
+        if module_name == "tpy" and not star:
+            imports.setdefault("tpy", set()).update(
+                (alias.name, alias.asname or alias.name) for alias in node.names)
             return
 
-        # Handle star imports for non-tpy modules. `from tpy import *`
-        # is handled above; `builtins` / `typing` keep parser-time
-        # resolution because the standalone parser (no compiler
-        # context) still needs to see those names. Every other star
-        # import (user modules, relative resolved to a non-implicit
-        # name) is expanded at compile time against the source
-        # module's per-attribute table.
-        if any(alias.name == "*" for alias in node.names):
-            if module_name in _IMPLICIT_MODULES:
-                star_exports = self._resolve_star_import(module_name)
-                if star_exports is None:
-                    raise ParseError(
-                        f"'from {module_name} import *': could not resolve module exports", node)
-                imports[module_name] = {(name, name) for name in star_exports}
-                for name in star_exports:
-                    if name not in self._name_index:
-                        self._index_star_import(module_name, name)
-            else:
-                imports[module_name] = set()
-            self.star_imports.add(module_name)
+        if star:
+            imports.setdefault(module_name, set())
+            if module_name == "tpy":
+                return
             user_module_imports[module_name] = node.lineno
-            if module_name not in _IMPLICIT_MODULES:
-                if not any(isinstance(s, TpyImport) and s.module_name == module_name for s in top_level_stmts):
-                    top_level_stmts.append(TpyImport(module_name=module_name, loc=SourceLocation(node.lineno, node.col_offset)))
+            if not any(isinstance(s, TpyImport) and s.module_name == module_name for s in top_level_stmts):
+                top_level_stmts.append(TpyImport(module_name=module_name, loc=SourceLocation(node.lineno, node.col_offset)))
             return
 
         # Track all imported names in the imports dict
-        if module_name not in imports:
-            imports[module_name] = set()
-        current = imports[module_name]
-        has_non_keyword = False
-        if current is not None:
-            for alias in node.names:
-                local_name = alias.asname if alias.asname else alias.name
-                current.add((alias.name, local_name))
-                self._index_import(module_name, alias.name, local_name)
-                if not is_parser_keyword(module_name, alias.name):
-                    has_non_keyword = True
+        imports.setdefault(module_name, set()).update(
+            (alias.name, alias.asname or alias.name) for alias in node.names)
 
         # Trigger file resolution for any module with non-keyword names.
-        if has_non_keyword or not any(is_parser_keyword(module_name, a.name) for a in node.names):
+        if not all(is_parser_keyword(module_name, a.name) for a in node.names):
             user_module_imports[module_name] = node.lineno
-            if module_name not in _IMPLICIT_MODULES:
-                if not any(isinstance(s, TpyImport) and s.module_name == module_name for s in top_level_stmts):
-                    top_level_stmts.append(TpyImport(module_name=module_name, loc=SourceLocation(node.lineno, node.col_offset)))
+            if not any(isinstance(s, TpyImport) and s.module_name == module_name for s in top_level_stmts):
+                top_level_stmts.append(TpyImport(module_name=module_name, loc=SourceLocation(node.lineno, node.col_offset)))

@@ -43,6 +43,14 @@ void main() {
     std::cout << ::tpy::__len__(comp) << "\n" << ::tpy::check_signals;
 }
 
+// # A list literal (and comprehension) whose elements are a covariant-generic
+// # wrapper upcast to the annotated element type: Box[Dog]/Box[Cat] -> Box[Pet],
+// # Rc[Dog] -> Rc[Pet]. The element guard exempts covariant generics (a
+// # representation-preserving converting move, not slicing), matching what the
+// # .append() path already accepts. Value-record Child->Base stays rejected
+// # (see list/error_list_assign_subclass).
+// from typing import Protocol
+//
 // from tplib.box import Box
 // from tplib.rc import Rc
 //

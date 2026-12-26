@@ -133,6 +133,13 @@ class ParseError(Exception):
         return f"{filename}: error: {self.message}"
 
 
+class IntSlotRefusal(ParseError):
+    """Argument `i` of generic `name`, an integer parameter, is no integer."""
+    def __init__(self, name: str, i: int, *, loc: 'SourceLocation | None' = None):
+        super().__init__(f"{name} parameter {i + 1} must be an integer literal "
+                         f"or int type parameter", loc=loc)
+
+
 class ResolutionFailure(ParseError):
     """Recoverable name-resolution failure raised by `TypeResolver`.
 
@@ -390,6 +397,7 @@ class TruthTest:
 
 if TYPE_CHECKING:
     from ..coercions import Coercion
+    from ..outer_names import Target
     from ..run_bindings import ModuleBindings
     from ..sema.arg_binding import ArgBinding
     from ..holders import Holder
@@ -947,6 +955,8 @@ class TpyMethodCall(TpyCallLike, NoneChecked):
     # May hold TypeRefNode pre-sema-pre-pass.
     type_args: 'tuple[TpyType | TypeRefNode | None, ...]' = ()  # Explicit type args for module.func[T](args) syntax
     type_args_parse_error: str | None = None  # Set if subscript had args that couldn't be parsed as types
+    # Set by parser: the class as written, where the brackets are its own (`Base[3].m(self)`).
+    receiver_type: 'TpyType | TypeRefNode | None' = None
     subscript_callee: 'TpyExpr | None' = None  # Indexed field alternative to an explicit generic method call
     is_static_call: bool = False  # Set by sema for ClassName.staticmethod() calls
     # Set by sema alongside is_static_call: the resolved owning record. Codegen
@@ -2661,6 +2671,11 @@ class ImportRecord:
     carrier: 'TpyImport | None' = field(default=None, repr=False, compare=False)
     # A relative `from` module as written (`.q`, `.`), kept for messages.
     written_from: str | None = field(default=None, compare=False)
+    # What a star import brings, a name another binding of the module hides
+    # included. Filled at the parse for TPy's implicit modules, else when the
+    # module's import component completes (`Compiler._complete_chains`).
+    star_names: 'dict[str, Target]' = field(default_factory=dict, repr=False,
+                                            compare=False)
 
 
 @dataclass(frozen=True)
@@ -3771,12 +3786,8 @@ class TpyModule:
     docstring: str | None = None
     source_lines: list[str] = field(default_factory=list)  # Original source lines for source mapping
     # Import tracking: module_name -> set of (original_name, local_name) tuples (for "from X import Y as Z")
-    #                  module_name -> None (for "import X")
-    imports: dict[str, set[tuple[str, str]] | None] = field(default_factory=dict)
-    # True when "from tpy import *" was used (triggers full tpy registration in sema)
-    tpy_star_import: bool = False
-    # Set of module names that had 'from X import *'
-    star_imports: set[str] = field(default_factory=set)
+    #                  (none for "import X" and "from X import *")
+    imports: dict[str, set[tuple[str, str]]] = field(default_factory=dict)
     # Module's own `__all__` literal, captured at parse time. `None` when
     # the module does not define `__all__`; consumers treat that as "no
     # filter applied beyond the leading-underscore rule".
@@ -3797,10 +3808,6 @@ class TpyModule:
     future_annotations: bool = False
     # Modules to resolve as files: {module_name: line_number}
     user_module_imports: dict[str, int] = field(default_factory=dict)
-    # Module aliases from "from . import submod" -> {canonical_name: local_name}
-    module_aliases: dict[str, str] = field(default_factory=dict)
-    # Modules that had bare `import X` statements (needed for module binding in sema)
-    bare_module_imports: set[str] = field(default_factory=set)
     # Type aliases (e.g., Shape = Circle | Rect) -> (resolved type, source
     # location, type_params, type_param_kinds).  `type_params` /
     # `type_param_kinds` are non-empty only for generic aliases
@@ -3826,9 +3833,8 @@ class TpyModule:
     # sites) to a TpyType.  Sema invokes `resolver.resolve(ref, scope)`
     # via `TypeOperations.resolve_type_ref` when a writer encounters an
     # unresolved ref.  Holds a back-reference to the parser so it carries
-    # live resolution state (registry, imports, local_defs,
-    # module_class_names, type_alias_names, reverse_module_aliases,
-    # bare_module_imports).
+    # live resolution state (the registry, the class body being parsed); the
+    # module's outer names are its `chain`.
     resolver: 'Any | None' = None
     # Opaque, module-scoped payload a frontend plugin hands to its own
     # `@function_macro`s (set by lowering from `FrontendModule.macro_data`;

@@ -157,6 +157,7 @@ void main() {
 // # does not cover: async, a generator expression, a match guard, a generic class,
 // # a class constant.
 // import asyncio
+// from typing import Final
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

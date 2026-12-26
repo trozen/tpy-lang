@@ -18,6 +18,10 @@ void main() {
     std::cout << ::tpy::any_cast_or_panic<::tpy::BigInt>(a) << "\n" << ::tpy::check_signals;
 }
 
+// # D16 v1.5 phase 8: 3-arg getattr on an Any-returning dyn-readable class.
+// # The default is coerced into Any; result type stays Any.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

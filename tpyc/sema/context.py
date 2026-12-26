@@ -17,7 +17,7 @@ from ..holders import Holder, IterHolder
 from ..identity_map import SHARE, SKIP, IdentityMap, IdentitySet, seed_identity
 from ..macro_loader import MacroRegistry
 from .call_sites import ResolverSite
-from ..parse.nodes import (DefaultReferent, SourceLocation, TpyIfExpr, TryTier,
+from ..parse.nodes import (DefaultReferent, ImportRecord, SourceLocation, TpyIfExpr, TryTier,
                           binds_before, bound_callee, is_bound_callee,
                           name_path, visible_type_params, walk_expr_tree)
 from ..parse.imports import EvalKind
@@ -3461,7 +3461,6 @@ class SemanticContext:
     # an imported NAME can point at the import instead of the whole file
     # (the name tuples in `imports` carry no location of their own).
     user_module_import_lines: dict[str, int] = field(default_factory=dict)
-    bare_module_imports: set[str] = field(default_factory=set)
     imported_names: dict[str, tuple[str, str]] = field(default_factory=dict)
 
     # --- Cross-module support ---
@@ -3584,9 +3583,6 @@ class SemanticContext:
 
     # --- Final globals ---
     final_globals: set[str] = field(default_factory=set)
-    # The names the module's statements bind, nested defs aside: a constant
-    # initializer reading one that is not bound yet reads no constant.
-    module_bound_names: frozenset[str] = frozenset()
     # The module's one minter of compiler-introduced names (`name_alloc`),
     # and its call-macro expander (`call_expander`), once created.
     name_allocator: Any = None
@@ -4291,10 +4287,7 @@ class SemanticContext:
         if isinstance(obj, TpyCall):
             if (not isinstance(obj.func, TpyName) or obj.args or obj.kwargs):
                 return None
-            binding = lookup(obj.func.name)
-            if not (isinstance(binding, NameBinding)
-                    and binding.kind == BindingKind.IMPORTED_NAME
-                    and binding.import_source == ("builtins", "super")):
+            if self.builtin_target(lookup(obj.func.name)) != "super":
                 return None
             return ParentInitCall(
                 self.registry.super_init_direct_base(child), call.args)
@@ -6557,7 +6550,7 @@ class SemanticContext:
         if not reads.holds(owner):
             return
         if found is None:
-            if name in self.module_bound_names:
+            if self.parser_resolver.chain.binds_variable(name):
                 self.refuse_constant_read(
                     reads, name, node,
                     unbound=self._first_binds_later_final(name, reads.at))
@@ -6714,17 +6707,13 @@ class SemanticContext:
 
     def _star_binds(self, star: RunBinding, name: str,
                     found: NameBinding) -> bool:
-        """Whether star import `star` binds `name` to `found`: TPy's star
-        bucket of its module holds the name."""
-        assert star.target is not None
-        module = star.target.module
-        if found.import_source is None:
+        """Whether star import `star` binds `name` to `found`."""
+        assert isinstance(star.stmt.node, ImportRecord)
+        target = star.stmt.node.star_names.get(name)
+        if target is None or target.pair is None or found.import_source is None:
             return False
-        if found.import_source[0] == module:
-            return True
-        bucket = self.imports.get(module)
-        return (isinstance(bucket, set)
-                and any(local == name for _original, local in bucket))
+        return (resolve_definer(self.registry, *target.pair)
+                == resolve_definer(self.registry, *found.import_source))
 
     def _binding_is(self, binding: RunBinding, found: NameBinding) -> bool:
         """Whether module binding `binding` binds its name to `found`."""
@@ -7169,8 +7158,7 @@ class SemanticContext:
         a `cast` (`type_param`) takes and a runtime class test does not."""
         name = path[0]
         binding, owner = self._resolve(name, node, "read")
-        if binding is None or binding.kind in (BindingKind.RECORD,
-                                               BindingKind.ENUM):
+        if binding is not None and binding.kind in (BindingKind.RECORD, BindingKind.ENUM):
             return binding
         kind = type_param_kind(binding)
         if kind is TypeParamKind.INT:
@@ -7185,11 +7173,12 @@ class SemanticContext:
         if self._level_of(owner) != "module":
             raise self.error(
                 f"'{name}' is a local variable here, not a type", node)
-        if owner is self.global_ns:
-            what = self._non_type_kind(binding, name)
-            if what is not None and not (len(path) > 1 and what == "module"):
-                raise self.error(
-                    f"'{name}' is a {what} here, not a type", node)
+        if (self.parser_resolver is not None
+                and (refusal := self.parser_resolver.non_type_refusal(
+                         name, head=len(path) > 1)
+                     or self._module_of_path(name, path[1:-1]) == "builtins"
+                     and self.parser_resolver.non_type_refusal(".".join(path)))):
+            raise self.error(refusal, node)
         return binding
 
     def type_ref_of_head(self, path: 'list[str]',
@@ -7226,30 +7215,6 @@ class SemanticContext:
 
     _TYPE_SYMBOLS = (SymbolKind.RECORD, SymbolKind.ENUM, SymbolKind.TYPE_ALIAS,
                      SymbolKind.PROTOCOL_STATIC, SymbolKind.PROTOCOL_DYNAMIC)
-
-    def _non_type_kind(self, binding: NameBinding, name: str) -> str | None:
-        """How a module-level `binding` of `name` that names no type is
-        described -- a variable, a function, a module, defined here or what
-        an import resolves to (`lookup_imported`) -- or None when it is
-        none of those."""
-        kind = binding.kind
-        if kind == BindingKind.IMPORTED_NAME:
-            table = self.module_attributes
-            if lookup_imported(table, name, SymbolKind.FUNCTION) is not None:
-                return "module function"
-            if lookup_imported(table, name, SymbolKind.VARIABLE) is not None:
-                return "module variable"
-            if lookup_imported(table, name, SymbolKind.MODULE,
-                               SymbolKind.SUBMODULE) is not None:
-                return "module"
-            return None
-        if kind == BindingKind.VARIABLE:
-            return "module variable"
-        if kind == BindingKind.FUNCTION:
-            return "module function"
-        if kind == BindingKind.MODULE:
-            return "module"
-        return None
 
     def spelled_type_target(self, binding: 'NameBinding | None', name: str
                             ) -> 'tuple[str | None, str] | None':

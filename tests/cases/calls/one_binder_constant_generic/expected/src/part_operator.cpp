@@ -16,6 +16,10 @@ void main() {
     std::cout << "operator caller" << " " << table.value << " " << other.value << " " << table.n << "\n" << ::tpy::check_signals;
 }
 
+// # An operator dunder of a class with an `N: int` parameter binds the class's
+// # arguments once: a receiver `Table[B, int32, 3]` gives `A` the caller's `B`,
+// # never the class's own `B` (int32) a second substitution would.
+// from typing import Self
 void __tpy_init() {
 }
 

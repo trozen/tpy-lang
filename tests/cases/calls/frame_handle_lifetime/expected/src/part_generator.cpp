@@ -274,6 +274,7 @@ void main() {
 // # call: the frame holds it across the yields of its pass, one slot per pass.
 // # A view no operand stores and a borrow tuple's element need no holder.
 // import asyncio
+// from typing import Callable, Final, Iterator, Sized
 //
 // NAMES: list[str] = ["alpha", "beta"]
 // NUMS: list[int32] = [1, 2, 3]

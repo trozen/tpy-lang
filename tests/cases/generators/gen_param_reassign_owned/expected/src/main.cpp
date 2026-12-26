@@ -96,6 +96,15 @@ void main() {
 }
 
 
+// # Reassigning a parameter whose C++ slot is a const reference or a view
+// # (`str`, `bytes`, `int`/BigInt, `String`) inside a GENERATOR. A plain
+// # function hoists a mutable owned copy into its prologue; a resumable frame
+// # needs no prologue at all -- the skeleton spells the captured member owned
+// # (`std::string s;`), so the reassign is a plain member write that survives
+// # each yield. Every section reassigns BEFORE the first yield and again
+// # between yields, so a lost write shows in the second value.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -127,6 +127,8 @@ void main() {
     }
 }
 
+// from typing import Iterator
+//
 // G: int32 | None = 5
 //
 // main()

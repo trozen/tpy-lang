@@ -68,6 +68,7 @@ void main() {
     std::cout << "bounds-sync" << " " << ::tpyapp::part_bounds::f_sync<int32_t, ::tpy::own_arg<X>>(make_k, 1) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol, Self
 void __tpy_init() {
 }
 

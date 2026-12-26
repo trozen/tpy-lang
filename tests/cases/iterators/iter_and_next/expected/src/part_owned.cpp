@@ -66,6 +66,9 @@ void main() {
 }
 
 
+// # A comprehension over an `__iter__` that hands its elements over: each one is
+// # the loop's own, moved into the result.
+// from typing import Iterator
 void __tpy_init() {
 }
 

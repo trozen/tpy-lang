@@ -492,6 +492,7 @@ void main() {
 // # A consuming method on a comprehension variable moves the element only when its
 // # clause owns it (innermost, plain target, the receiver its sole read); else it copies, warned.
 // import asyncio
+// from typing import Iterable, Iterator, Self
 //
 // main()
 //

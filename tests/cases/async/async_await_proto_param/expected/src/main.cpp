@@ -21,6 +21,7 @@ void main() {
 // # than copies. The @nocopy iterable forces that: a silent copy anywhere along
 // # the await chain would be a compile error.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

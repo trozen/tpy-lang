@@ -87,6 +87,10 @@ void main() {
     ::tpyapp::part_raising::test("raising callable prop", []() -> bool { return (CallProp().__bool__())(); });
 }
 
+// # A TypeError CPython's truth test raises is raised in the arm that
+// # raises it, after the code CPython runs first: an Optional's None and a
+// # union's other member test as usual.
+// from typing import Any, Callable
 void __tpy_init() {
 }
 

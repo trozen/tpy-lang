@@ -133,6 +133,8 @@ void main() {
     std::cout << "call" << " " << ::tpy::any_cast_or_panic<std::string>(made) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any, cast
+//
 // # module-level position
 // gv = "g"
 // ga: Any = gv  # tpyc: ok

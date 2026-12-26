@@ -41,6 +41,12 @@ int32_t __tpy_builder_kept_1() {
     return inner();
 }
 
+// # A builder places a nested def analyzed in another module: the copy refers
+// # to the defs its calls resolved to, it does not copy them (or their callees).
+// # `overload_default`: an overload default holding a constructor call analyzed
+// # in another module, each overload copy calling the same constructor.
+// from typing import overload
+//
 // from chain import V, a2, base, make_v
 // from genmac import MakeKept, add_read
 void __tpy_init() {

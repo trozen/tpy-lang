@@ -519,6 +519,11 @@ int32_t Opt::operator()(int32_t x) {
 int32_t Opt::operator()(std::optional<::tpyapp::cyc_b::Val> x) {
     return __call__(std::move(x));
 }
+// # Import-cycle member: its non-template member bodies are defined in the .cpp,
+// # where the peer is complete (the header sees only the peer's forward decls),
+// # so their signatures may take the peer's classes by value.
+// from typing import Any, Iterable, Iterator, Protocol, overload
+//
 // import cyc_b
 void __tpy_init() {
 }

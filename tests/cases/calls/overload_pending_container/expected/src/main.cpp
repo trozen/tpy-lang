@@ -1139,6 +1139,7 @@ void main() {
 // # dispatch emulation cannot follow (declaration order) live in
 // # `calls/overload_pending_container_rank`.
 // import asyncio
+// from typing import Callable, Iterable, Iterator
 //
 // # position: module level -- a global is decided at its binding (int32 here),
 // # so only a candidate taking it as it is applies

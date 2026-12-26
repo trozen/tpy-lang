@@ -213,6 +213,8 @@ void main() {
 }
 
 
+// from typing import Iterator, Protocol
+//
 // # global: a module-global argument outlives every frame that borrows it.
 // GLOBAL_SRC = Impl(80)
 //

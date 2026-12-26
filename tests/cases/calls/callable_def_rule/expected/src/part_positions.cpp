@@ -302,6 +302,11 @@ void main() {
     ::tpyapp::part_positions::sec_rebind();
 }
 
+// # The callable-call sections at every covered position: method, constructor,
+// # generator, async, comprehension, closure, match / try, @error_return, field
+// # / subscript / call-result callees and a rebind.
+// from typing import Callable, Iterator
+//
 // import asyncio
 // from fixtures import P, Lender, Holder, Failed, ident, make_cb, ret, via0
 void __tpy_init() {

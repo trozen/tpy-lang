@@ -361,6 +361,7 @@ void main() {
     std::cout << "nested_def:" << " " << ::tpyapp::part_positions::nested_def(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
 // import asyncio
 // from fixtures import grow, grow_set, grow_strs, pick, pick_strs
 void __tpy_init() {

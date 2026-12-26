@@ -16,6 +16,8 @@ void main() {
     ::tpyapp::main::use_calc(::tpy::as_mut_lvalue(SimpleCalc(0)));
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

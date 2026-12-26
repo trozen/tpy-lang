@@ -44,6 +44,12 @@ void main() {
     }
 }
 
+// # H1: binding a pointer-repr `Optional` field (`maybe: Inner | None`) in a
+// # generator `match`, read across a yield. The binding bridges the optional
+// # field (storage form) to the `T*` frame slot via optional_to_ptr; the lvalue
+// # subject (param) keeps the pointer stable across the suspension.
+// from typing import Iterator, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -449,6 +449,7 @@ void main() {
 // # inner loop's last element, so they print CPython's values; holder-two-hop-loop
 // # rebinds on its first pass only, for the same reason.
 // import asyncio
+// from typing import Iterator
 //
 // loop_retain(Box(5))
 //

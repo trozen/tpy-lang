@@ -81,6 +81,10 @@ void main() {
     std::cout << ::tpy::__len__(h.b) << " " << h.s << "\n" << ::tpy::check_signals;
 }
 
+// # A view-form source (BytesView slice) materialized into an owned sink must
+// # evaluate the source ONCE -- regression for a codegen that double-evaluated it.
+// from typing import Any
+//
 // calls = 0
 //
 // main()

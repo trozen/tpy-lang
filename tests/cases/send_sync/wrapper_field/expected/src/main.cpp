@@ -18,6 +18,8 @@ void main() {
     ::tpyapp::main::run_handler(h);
 }
 
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

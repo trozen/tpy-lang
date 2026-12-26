@@ -350,6 +350,12 @@ void main() {
     }
 }
 
+// # A str/bytes tuple-unpack target off a tuple NAME views that tuple's element,
+// # like `a = t[0]`: a reseat of the tuple while the target is live (a rebind,
+// # a nested def's nonlocal rebind, a `del`) makes the target own its buffer
+// # (std::string), and without a reseat it stays a view.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

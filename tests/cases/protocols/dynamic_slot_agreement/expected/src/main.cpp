@@ -311,6 +311,10 @@ void main() {
     std::cout << "redecl_own_value:" << " " << ::tpyapp::main::via_own_caption(::tpy::as_mut_lvalue(::tpy::Adapter<OwnCaption, Sign>{Sign()})) << " " << ::tpyapp::main::via_caption(::tpy::as_mut_lvalue(::tpy::Adapter<Caption, Sign>{Sign()})) << "\n" << ::tpy::check_signals;
 }
 
+// # In the @dynamic protocols a class combines a method name is one slot;
+// # filled with its receiver form it keeps dispatching through a base-typed caller.
+// from typing import Protocol, Self, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -84,6 +84,9 @@ void main() {
     }
 }
 
+// # A class with both methods whose `__iter__` hands out a view of its own
+// # storage: a loop, a comprehension and a generator call it.
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -24,6 +24,11 @@ void main() {
     }
 }
 
+// # Generic generator with two type params yielding tuple[K, V], wrapped in a
+// # try/finally -- exercises a multi-type-param template generator plus the
+// # borrow-form tuple yield slot and finally on the resumable frame.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

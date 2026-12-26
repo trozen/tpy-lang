@@ -29,6 +29,8 @@ void main() {
     ::tpyapp::main::print_area(::tpy::as_mut_lvalue(::tpy::Adapter<Shape, Rect>{Rect(3, 4)}));
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

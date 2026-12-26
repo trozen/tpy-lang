@@ -48,6 +48,7 @@ void main() {
 // # constructor computed at each call. A protocol method's default stays a
 // # constant.
 // from math import *
+// from typing import Final, Protocol
 //
 // import durs
 // import reexport

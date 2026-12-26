@@ -23,6 +23,8 @@ void main() {
     std::cout << "scope:" << " " << Shadow::A << " " << Reader::K << "\n" << ::tpy::check_signals;
 }
 
+// # Class-body `Final` / `ClassVar` constants taking their type from the value.
+// from typing import ClassVar, Final
 void __tpy_init() {
 }
 

@@ -512,6 +512,12 @@ void main(bool c) {
     ::tpyapp::part_bindings::named_functions(c);
 }
 
+// # Hoist forms of binding statements: a record or list unpack target, a
+// # walrus, a lending `with` target (a native manager kept for it, in a
+// # function, a method, a try/finally and a generator), a typed lambda (in if,
+// # match, try/except and while blocks) and a named function.
+// from typing import Callable, Iterator
+//
 // from fixtures import P, make_dict, make_list, make_mixed, make_pair, make_set
 void __tpy_init() {
 }

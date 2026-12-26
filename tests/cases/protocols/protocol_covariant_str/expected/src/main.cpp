@@ -14,6 +14,9 @@ void main() {
     ::tpyapp::main::greet(::tpy::as_mut_lvalue(Bird("Tweety")));
 }
 
+// # Protocol -> str accepts implementations returning str, StrView, or String.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -14,6 +14,13 @@ void main() {
     std::cout << r.get().get().greet() << "\n" << ::tpy::check_signals;
 }
 
+// # Bidir-hint seed on the methods.py path where the receiver is a generic
+// # class AND the method introduces its own type params. Exercises the
+// # class_subst-applied `partial_func` interaction with `seed_subst_from_return_hint`:
+// # class T is pre-substituted before the seed runs, so the seed should only
+// # bind method-introduced U from the LHS hint.
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

@@ -62,6 +62,9 @@ void main() {
     std::cout << "unanswered" << " " << ::tpyapp::part_receivers::unanswered(b, b) << "\n" << ::tpy::check_signals;
 }
 
+// # Receivers that are not user classes, and the questions with no answer.
+// from builtins import dict as Mapping
+//
 // from fixtures import Box
 // from member_mac import check_members
 void __tpy_init() {

@@ -320,6 +320,7 @@ void container_needle(bool flag) {
 
 // # The same short-circuit copy at the other positions a condition takes.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

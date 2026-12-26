@@ -51,7 +51,7 @@ std::string machine() {
 }
 
 // import sys
-//
+// from typing import Final
 // from tpy.extern import native_global
 void __tpy_init() {
     static bool initialized = false;

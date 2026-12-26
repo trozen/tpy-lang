@@ -211,6 +211,13 @@ void main() {
     ::tpyapp::main::walrus_alias();
 }
 
+// # The inverse of tuple_literal_member_copy_sinks: a tuple literal member that
+// # does NOT copy where CPython aliases stays quiet -- a copy(), a fresh rvalue,
+// # an owned local at its last use (it moves), a borrow-form member (it aliases,
+// # and a write through it reaches the source, at a yield, a local, a walrus or
+// # a plain argument element), a value-only nested tuple.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

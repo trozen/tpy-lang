@@ -88,6 +88,10 @@ void main() {
     ::tpyapp::part_slots::main();
 }
 
+// # An escaping nested def capturing a generic `T` parameter holds its storage
+// # form: its own value at a value type, the caller's object at a reference type.
+// from typing import Callable
+//
 // from fixtures import C, HasGet, V, make_str
 // import part_method
 // import part_shapes

@@ -613,6 +613,7 @@ void main() {
 // # for every type TPy emits: Optional / union / Ptr / alias / tuple part-wise.
 // import asyncio
 // from enum import Enum, IntEnum
+// from typing import Iterable, Iterator, Protocol, Sized
 //
 // main()
 void __tpy_init() {

@@ -478,6 +478,7 @@ void main() {
     ::tpyapp::main::constants();
 }
 
+// from typing import Iterator
 // import zlib
 //
 // RAW = b"hello hello hello hello\n" * 3

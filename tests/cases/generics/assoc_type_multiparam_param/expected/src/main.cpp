@@ -14,6 +14,11 @@ void main() {
     std::cout << ((::tpyapp::main::show_k<::tpy::BigInt, std::string>(p)) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
 }
 
+// # A parameter typed as a 2-param protocol (not a bound) shares the same
+// # inference helper: K and V are solved positionally from the argument, not
+// # broadcast to a single type.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

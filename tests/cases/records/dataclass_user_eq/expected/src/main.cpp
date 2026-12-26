@@ -16,6 +16,7 @@ void main() {
 
 // # @dataclass with user-defined __eq__ (user wins, no synthesis)
 // from dataclasses import dataclass
+// from typing import Self
 //
 // main()
 void __tpy_init() {

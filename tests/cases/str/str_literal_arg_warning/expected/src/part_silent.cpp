@@ -47,6 +47,9 @@ void main() {
     std::cout << "losing" << " " << ::tpyapp::part_silent::f__int64(static_cast<int64_t>(5000000000)) << "\n" << ::tpy::check_signals;
 }
 
+// # Positions that state the type, or do not reach a protocol parameter, stay
+// # silent.
+// from typing import overload
 void __tpy_init() {
 }
 

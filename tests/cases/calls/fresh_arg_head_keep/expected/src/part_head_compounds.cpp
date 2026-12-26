@@ -509,6 +509,7 @@ void main() {
 // # the outer statement: the manager is kept where the target is declared, and
 // # rebuilt from the previous pass's target before that one is destroyed.
 // import asyncio
+// from typing import Iterator, Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

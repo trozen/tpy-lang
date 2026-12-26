@@ -195,7 +195,7 @@ Outer::Inner::Inner(int32_t k) : k(k) {}
 // # Cycle peer sorting after a_user: defines the enums a_user's declarations
 // # read, plus a nested enum and a nested class no peer uses.
 // import enum
-//
+// from typing import Protocol
 // import a_user
 void __tpy_init() {
 }

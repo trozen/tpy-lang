@@ -52,6 +52,10 @@ void main() {
     ::tpyapp::main::show(::tpy::Union<Other*, WithScalar*, WithStr*>{&(::tpy::as_mut_lvalue(Other(9)))});
 }
 
+// # Keyword captures of value-repr Optional fields on the union tier: the scalar
+// # capture's narrowed print and the view capture's narrowed concat.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

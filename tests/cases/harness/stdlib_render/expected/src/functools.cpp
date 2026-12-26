@@ -4,6 +4,8 @@
 namespace tpystd::functools {
 
 
+// from typing import Iterable
+//
 // from _functools_macros import total_ordering
 void __tpy_init() {
 }

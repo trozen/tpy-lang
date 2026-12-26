@@ -329,6 +329,7 @@ void main() {
 
 // # The same places inside a generator, a coroutine and an `@error_return` body.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import Count, D, E, P, W, fields, twice
 void __tpy_init() {

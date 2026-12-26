@@ -83,6 +83,8 @@ void main() {
     std::cout << ::tpyapp::main::narrow_list_hits(&(data)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable
+//
 // NEEDLE = "transfer-encoding-very-long-key"
 //
 // main()

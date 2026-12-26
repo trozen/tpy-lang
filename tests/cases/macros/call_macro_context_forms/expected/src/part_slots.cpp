@@ -19,6 +19,11 @@ void main() {
     std::cout << "dependency named str" << " " << std::string(::tpy::__str__(7)) << " " << std::string(::tpy::__str__(8)) << "\n" << ::tpy::check_signals;
 }
 
+// # ctx.first_param in a classmethod; a class constant's static string part
+// # read in its class body; a dropped argument; a macro_deps module named
+// # `str`.
+// from typing import Final
+//
 // from tmac import first, first_name, is_static, str_of
 //
 // holder = Holder()

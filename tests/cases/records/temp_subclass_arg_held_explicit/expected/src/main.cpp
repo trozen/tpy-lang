@@ -10,6 +10,10 @@ void main() {
     std::cout << "generic_explicit" << " " << ::tpyapp::main::two<Mat>(::tpy::as_mut_lvalue(Mat()), ::tpy::as_mut_lvalue(Chrome())) << "\n" << ::tpy::check_signals;
 }
 
+// # An explicit type argument at a generic call binds a base parameter: the
+// # subclass temporary held for it is declared at its own type, not sliced.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

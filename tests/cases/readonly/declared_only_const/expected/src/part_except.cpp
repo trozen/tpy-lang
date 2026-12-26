@@ -104,6 +104,8 @@ void main() {
     }
 }
 
+// # `except E as e` binds the caught exception as a mutable variable.
+// from typing import Iterator
 void __tpy_init() {
 }
 

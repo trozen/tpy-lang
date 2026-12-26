@@ -36,6 +36,12 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Hamster{Hamster()})) << "\n" << ::tpy::check_signals;
 }
 
+// # match/case polymorphic dispatch on a bare @dynamic protocol: class
+// # patterns lower to dynamic_cast, the subject narrows to the matched
+// # subclass inside the arm (so `p.speak()` virtual-dispatches), and field
+// # bindings / or-patterns / wildcard all work.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

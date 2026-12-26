@@ -207,6 +207,7 @@ void main() {
 // # instantiation's form: a class argument stays the caller's object, so a
 // # mutation made after the generator was created shows through it.
 // import asyncio
+// from typing import Iterator, Optional
 //
 // from fixtures import P, V
 void __tpy_init() {

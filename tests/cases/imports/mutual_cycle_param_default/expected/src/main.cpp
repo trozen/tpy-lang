@@ -4,6 +4,11 @@
 namespace tpyapp::main {
 
 
+// # Defaults of an import-cycle member resolve once every peer is finalized,
+// # in the module they are written in: a later peer's enum member, and a
+// # constant read from a module that depends on the cycle and names its own.
+// from typing import Final
+//
 // from a_user import Q, f, own_call
 // from z_peer import peer_call
 //

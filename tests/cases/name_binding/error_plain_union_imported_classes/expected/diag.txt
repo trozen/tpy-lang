@@ -1,0 +1,1 @@
+main.py:9: error: Unknown type: Figure; 'Figure = Circle | Rect' over imported classes is not read as a type yet, write 'type Figure = Circle | Rect'

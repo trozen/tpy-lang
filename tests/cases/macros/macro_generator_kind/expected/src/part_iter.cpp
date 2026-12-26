@@ -54,6 +54,10 @@ void main() {
 
 
 
+// # A class macro's `__iter__` built without `is_method`, yielding through `self`, is a
+// # method iterated as a generator, beside its hand-written twin.
+// from typing import Iterator
+//
 // from genmac import add_yield_iter
 void __tpy_init() {
 }

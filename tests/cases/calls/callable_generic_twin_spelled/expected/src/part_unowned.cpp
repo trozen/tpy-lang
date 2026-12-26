@@ -17,6 +17,10 @@ void main() {
     std::cout << "unowned" << " " << ::tpy::__len__(out) << " " << ::tpy::__getitem__(out, 0).n << " " << ::tpy::__getitem__(out, 4).n << "\n" << ::tpy::check_signals;
 }
 
+// # One body calling a generic both inferred and spelled at its own `T`: the
+// # inferred call takes `T`'s storage form (`store2<::tpy::storage_t<T>>`), the
+// # spelled one `T` itself (`store2<T>`); the two instantiations stay distinct.
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -4,6 +4,7 @@
 namespace tpystd::collections {
 
 
+// from typing import Iterable
 void __tpy_init() {
 }
 

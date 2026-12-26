@@ -173,6 +173,9 @@ void main() {
     ::tpyapp::part_placement::mixed_filters();
 }
 
+// # A decided ternary's live part replaces it in every slot of its holder,
+// # including the nodes analysis builds from the holder's operands.
+// from typing import Callable
 void __tpy_init() {
 }
 

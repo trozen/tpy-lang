@@ -1,0 +1,1 @@
+main.py:8: error: 'tuple' on line 8 is read as 'builtins.tuple', but the import on line 12 binds it to 'supply.tuple'

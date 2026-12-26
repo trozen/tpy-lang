@@ -939,6 +939,22 @@ __genexpr_async_genexpr_6_frame __genexpr_async_genexpr_6(std::vector<int32_t>& 
 
 
 
+// # A `for` inside a resumable frame evaluates its iterable exactly ONCE: an
+// # rvalue source is kept in the frame for the loop's whole life, an lvalue
+// # source is captured by reference exactly as in a plain function, and an
+// # iterator OBJECT reached through a call on a param is held by reference.
+// # Every field of the loop is spelled off the source expression's own type
+// # (`decltype`), so a lazy combinator, a generator expression, a view of a
+// # readonly dict, a `T&` method on a const receiver and a conditional of two
+// # const params all take the frame route.
+// #
+// # Every section's loop body SUSPENDS. The lvalue sections mutate an element
+// # through the loop variable and the caller reads the change back, so a copy
+// # would be visible; the rvalue sections allocate between the yields, so a
+// # holder that died at the end of its state block would be disturbed. The
+// # accessor sections count their calls -- one, as CPython counts them.
+// from typing import Iterable, Iterator
+//
 // import asyncio
 //
 // main()

@@ -345,6 +345,17 @@ void main() {
     std::cout << "deep async" << " " << n_async << " " << ::tpy::ListPrinter(::tpy::__getitem__(::tpy::__getitem__(ac, 0), 0)) << "\n" << ::tpy::check_signals;
 }
 
+// # Nested-container element reads (`g["a"]` off dict[str, list[int32]]) in
+// # value positions, and the same read one receiver level deeper
+// # (`cube[i][j]`), whose receiver is itself a container-element lvalue.
+// # Reference semantics are the point: the element read is a
+// # borrow into the dict's own storage, so a local bound from it and a callee
+// # that mutates its param must both be visible through the dict afterwards.
+// # The dicts here are built by ASSIGNMENT so the alias is what the section
+// # tests; the nested-literal build of the same shape is
+// # `dict/dict_annotated_nested_literal`.
+// from typing import Iterator
+//
 // import asyncio
 //
 // # module level: the root is a global pointer slot, so the nested read has to

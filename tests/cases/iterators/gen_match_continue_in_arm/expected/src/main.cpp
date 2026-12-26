@@ -28,6 +28,10 @@ void main() {
     }
 }
 
+// # H1: `continue` in a match arm inside a generator loop targets the loop (a
+// # CFG state transition, not a C++ continue in the dispatch switch).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

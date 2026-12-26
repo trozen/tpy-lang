@@ -215,6 +215,21 @@ void main() {
     ::tpyapp::main::closure(p);
 }
 
+// # A list / dict / set comprehension written into CONTAINER STORAGE: a plain
+// # container field (in a method, a free function, a constructor body past its
+// # member-init prefix -- the doom shape -- a generator, a closure and a
+// # module-level statement), a storage-form `Optional[container]` field, and a
+// # list / dict / field-container element setitem. The stmt-expr builds the
+// # slot's own container in place and assigns bare (`this->data = ({ ... });`),
+// # the render the member-init prefix already had. Every stored container is
+// # grown afterwards through the slot so a silent copy would show. A nested
+// # field target (`p.inner.data = ...`) takes the same render
+// # (records/field_through_ptr_receiver). The with, try,
+// # match, async and @error_return positions are not sectioned: the write sinks
+// # are position-independent, and the generator, closure and module-level
+// # sections cover the positions with a different variable model.
+// from typing import Iterator, Optional
+//
 // main()
 //
 // # Module-level statement.

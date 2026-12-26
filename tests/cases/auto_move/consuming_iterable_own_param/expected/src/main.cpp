@@ -21,6 +21,8 @@ void main() {
     }
 }
 
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

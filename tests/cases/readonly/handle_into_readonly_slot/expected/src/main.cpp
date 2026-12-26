@@ -97,6 +97,10 @@ void main() {
     ::tpyapp::part_base_call::main();
 }
 
+// # A handle passed straight into a declared-readonly slot (`readonly[...]`, `len`, `sum`, `in`)
+// # keeps the lending call's receiver const; any other consumer makes it mutable.
+// from typing import Callable, Iterable
+//
 // from part_more import main as more_main
 // from part_writes import main as writes_main
 // from part_base_call import main as base_call_main

@@ -100,6 +100,10 @@ void main() {
     ::tpyapp::part_callbacks::main();
 }
 
+// # A readonly argument lands at a concrete parameter of a TPy-bodied
+// # @readonly callee as at `readonly[P]` (readonly by declaration).
+// from typing import Self
+//
 // from fixtures import P, area, same
 // import part_frames
 // import part_shapes

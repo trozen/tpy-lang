@@ -192,6 +192,7 @@ void main() {
 // # when the destination spells it, and no width, default or other type
 // # argument changes.
 // import asyncio
+// from typing import Callable
 //
 // from tpy.extern import DefaultInt, type_param_default
 // from part_callbacks import P, Q, area_ex, area_ro, keep

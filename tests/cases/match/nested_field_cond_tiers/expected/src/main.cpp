@@ -109,6 +109,16 @@ void main() {
     }
 }
 
+// # A NESTED class sub-pattern that carries only a CONDITION
+// # (`case Outer(inner=Inner(v=1)):`) composes into the arm's condition exactly
+// # like a flat field test, so the tiers whose emit passes no base-name map --
+// # the Optional chain and the polymorphic tier -- admit it. A nested
+// # sub-pattern that would BIND a name still rejects there, since the binding
+// # would be spelled relative to a base only the record tiers thread
+// # (tests/cases/match/error_opt_nested_field_bind). Sections: Optional chain,
+// # polymorphic subject, the record tier that already had it, method, generator.
+// from typing import Iterator, Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

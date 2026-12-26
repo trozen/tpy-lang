@@ -14,6 +14,11 @@ void main() {
     std::cout << m << "\n" << ::tpy::check_signals;
 }
 
+// # Class method returning `Literal[str]` -- the method returns as `-> str`
+// # does (an owned string, same as free functions), and the receiving local
+// # owns it, exactly as a `str` local bound to a `-> str` method call does.
+// from typing import Literal
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

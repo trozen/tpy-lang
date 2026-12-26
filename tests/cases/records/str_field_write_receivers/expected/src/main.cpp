@@ -319,6 +319,21 @@ void main() {
     ::tpyapp::main::nested_def();
 }
 
+// # A `str` / `bytes` FIELD write lands at six receivers: a name, `self`, a
+// # nested field, a loop variable, an unproven Optional name and an unproven
+// # Optional over a field -- each measured to DEMOTE a live view of the written
+// # field to an owned copy -- plus a user `__getitem__` element, which does NOT
+// # demote and is admitted only because master's write gate admits it
+// # (BUGS.md#field-view-escape-needs-place). The `Ptr`, tuple-element,
+// # container-element, borrow-returning-call and `@property`-getter receivers
+// # are rejected at the write (own `error_` cases, and the workaround is to bind
+// # the element / call / getter result to a local first, which this case also
+// # exercises); the `int32` field beside each write keeps the full ladder,
+// # because no view borrows a scalar. One section per position; each writes
+// # through the nested receiver and reads back through the ROOT, so a write into
+// # a copied element would print the old text.
+// from typing import Iterator
+//
 // from tplib import Box
 //
 // # module level: the receiver is a global pointer slot, so the write travels a

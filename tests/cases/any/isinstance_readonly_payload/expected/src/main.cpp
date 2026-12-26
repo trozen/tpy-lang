@@ -95,6 +95,10 @@ void main() {
     std::cout << "closure" << " " << ::tpyapp::main::closure(::tpy::make_any(Q(::tpy::BigInt(8)))) << "\n" << ::tpy::check_signals;
 }
 
+// # An `Any` narrowed by isinstance is a readonly view of its payload: reads,
+// # @readonly methods and readonly[P] parameters take it at every position.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

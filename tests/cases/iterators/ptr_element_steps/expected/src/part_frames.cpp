@@ -124,6 +124,7 @@ void main() {
 // # open `Iterable[T]`, and the itertools functions written that way.
 // import asyncio
 // import itertools
+// from typing import Iterable, Iterator
 //
 // from fixtures import Box, bump, ptrs, put
 void __tpy_init() {

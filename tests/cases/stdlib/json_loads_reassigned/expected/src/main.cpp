@@ -96,6 +96,13 @@ void main() {
     ::tpyapp::main::in_closure();
 }
 
+// # A recursive-union WRAPPER result (`json.loads`) bound to a local that is
+// # assigned again: the wrapper is a plain value slot, so the second assignment
+// # is an ordinary value assign -- no slot or pointer to rebind, which is what
+// # the container family beside it needs. One section per position; each one
+// # reads the SECOND value so a decl that kept the first would show.
+// from typing import Iterator
+//
 // import asyncio
 // import json
 //

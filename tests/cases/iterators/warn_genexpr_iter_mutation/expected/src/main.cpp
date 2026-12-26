@@ -1560,6 +1560,7 @@ __genexpr_module_1_frame __genexpr_module_1(std::vector<int32_t>& __src) {
 
 }  // namespace
 
+// from typing import Iterator
 // import asyncio
 //
 // big_module = False

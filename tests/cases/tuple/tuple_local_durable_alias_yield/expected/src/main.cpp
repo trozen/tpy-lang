@@ -31,6 +31,11 @@ void main() {
     std::cout << shared.val << "\n" << ::tpy::check_signals;
 }
 
+// # A durable reference member shared through a local-to-local alias (u = t):
+// # yielding the alias now aliases the member, so a post-boundary mutation reaches
+// # the caller's object.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

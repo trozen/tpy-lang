@@ -18,6 +18,9 @@ void main() {
     }
 }
 
+// # D16 Phase 1: narrow Any-typed dyn-attr returns by binding to a local first.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -141,6 +141,11 @@ void main() {
     ::tpyapp::part_dead::inline_field(a, ::tpy::as_mut_lvalue(Box("q")), "xy", true, true, false);
 }
 
+// # Dead branches (contradictory tests on one Optional) decide nothing: an alias
+// # of a loop temporary taken only there keeps no older record; and a view read
+// # through a local bound to a parameter's inline record field.
+// from typing import Optional
+//
 // from fixtures import Tok, ident, set_v
 void __tpy_init() {
 }

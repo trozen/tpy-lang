@@ -159,6 +159,11 @@ void main() {
     std::cout << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_return_in_loop())) << "\n" << ::tpy::check_signals;
 }
 
+// # Tests `return` inside a non-suspending finally body of a resumable-frame
+// # generator: sets __finally_stop so __next__() emits StopIteration instead of
+// # re-throwing (Python: `return` in `finally` suppresses any pending exception).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

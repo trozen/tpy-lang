@@ -111,6 +111,11 @@ void main() {
     std::cout << p.v << " " << ::tpy::__len__(a) << " " << ::tpy::__len__(d) << " " << ::tpy::__len__(e) << " " << ::tpy::__len__(r) << " " << ::tpy::__len__(s) << " " << row.p.v << " " << ::tpy::__len__(c1) << "\n" << ::tpy::check_signals;
 }
 
+// # Copies a callee makes of its argument, counted by `__copy__`; `callee_copies`
+// # of tests/copy_verdict.py must answer the same. CPython runs the hook for the
+// # written `copy(p)` alone.
+// from typing import Any, Callable, TypedDict, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

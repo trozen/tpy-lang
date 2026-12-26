@@ -31,6 +31,10 @@ void main() {
     }
 }
 
+// # Regression: @readonly free-function generator with a union param -- factory
+// # field, signature, body, and call site all read the one deep-const verdict.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

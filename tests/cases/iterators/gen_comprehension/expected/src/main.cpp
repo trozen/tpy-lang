@@ -174,6 +174,12 @@ void main() {
 }
 
 
+// # A resumable generator frame is iterable in list/set/dict comprehensions, not
+// # just for-loops.
+// # The Own[Node] case collects into list[Node] by moving each owned element
+// # (the consuming-for-append move, applied to comprehension element sinks).
+// from typing import Iterator, Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

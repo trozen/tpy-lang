@@ -159,6 +159,11 @@ void main() {
     }
 }
 
+// # Iteration and handler targets returned at a union: a loop-head unpack
+// # target's own copy moves, a reference one copies, as does an `except`
+// # target and a generator's yield while an iterator over it is suspended.
+// from typing import Iterator
+//
 // from part_subclass import VBase, VSub, show_v
 // from part_values import RBase, RSub
 // from part_handover import VIt, first

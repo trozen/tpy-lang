@@ -49,6 +49,11 @@ void main() {
     std::cout << Registry::code << "\n" << ::tpy::check_signals;
 }
 
+// # The return tier of try/except (a ReturnException handler) registers and retires
+// # its `as` capture on a separate code path from the throw tier, so shadowing must
+// # work there too. The tier accepts only one handler, hence no sibling arm here.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

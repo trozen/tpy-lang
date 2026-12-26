@@ -455,6 +455,7 @@ void main() {
 // # mutates it in place, and an `Own[T]` slot moves it out at the tuple's last
 // # use. Each section mutates after the boundary and prints, so a copy shows.
 // from enum import Enum
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

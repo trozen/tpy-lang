@@ -35,6 +35,10 @@ void main() {
     }
 }
 
+// # A str generator parameter is captured owned in the frame, so passing a
+// # temporary argument is safe across iteration (no borrow, no warning).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

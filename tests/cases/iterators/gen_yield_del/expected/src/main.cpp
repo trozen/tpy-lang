@@ -38,6 +38,12 @@ void main() {
     }
 }
 
+// # A type with __del__ is non-copyable (codegen deletes the copy ctor), but fine
+// # under Iterator[T]: the borrow ABI references the element instead of copying it,
+// # so the deleted copy ctor is never invoked. Exercises the non-@nocopy
+// # "non-copyable type" path. Mutation through the borrow reaches the source.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

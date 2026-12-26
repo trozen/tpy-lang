@@ -12,6 +12,10 @@ void main() {
     std::cout << box.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Box[P] for @dynamic protocol P via explicit inheritance.
+// # Heap-owns a Parrot through Box<Pet>, dispatches name() virtually.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

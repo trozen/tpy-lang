@@ -26,6 +26,11 @@ void main() {
 }
 
 
+// # A resumable generator method iterating self.<field> must BORROW the field,
+// # not copy it into the frame: element mutations through the loop var persist
+// # after iteration (CPython aliasing; was silently lost on a frame copy).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

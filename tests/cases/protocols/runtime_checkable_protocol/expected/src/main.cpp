@@ -41,6 +41,10 @@ void main() {
     std::cout << "twice" << " " << ::tpy::__getitem__(s, 0) << " " << ::tpy::__getitem__(s, 1) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance() against a @runtime_checkable protocol -- declared, inherited
+// # from a decorated parent, or on a stub -- compiles with no warning.
+// from typing import Iterable, Protocol, Sized, runtime_checkable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -4,6 +4,8 @@
 namespace tpyapp::fixtures {
 
 
+// # The protocols the selection sections rank against.
+// from typing import Protocol
 void __tpy_init() {
 }
 

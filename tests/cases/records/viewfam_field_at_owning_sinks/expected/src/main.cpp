@@ -316,6 +316,18 @@ void main() {
     ::tpyapp::main::sec_blocks(::tpy::as_mut_lvalue(Outer(Inner(::tpy::bytes_literal_owned("b2", 2), "s2", "v2", 2))));
 }
 
+// # A `str`/`bytes` FIELD read at the OWNING sinks that take a copy of it: the
+// # insert argument (`append` / `insert`), the container-literal element, the
+// # comprehension element, and the subscript-assign KEY and VALUE. All five route
+// # through the one shared element / view->owned chokepoint, so an ordinary
+// # `parts = [r.name for r in rows]` lands the member read bare and the owned
+// # slot constructs from it (a VIEW-form member -- the `StrView` field below --
+// # takes the `std::string(v)` copy there).
+// # `str`/`bytes` are value types and the sink copies, so every section MUTATES
+// # the source field afterwards and prints both: the container keeps the
+// # pre-write value, which is what CPython's rebind-the-attribute does too.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

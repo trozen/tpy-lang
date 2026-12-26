@@ -116,6 +116,14 @@ void main() {
     std::cout << "inherited op:" << " " << ::tpy::print_bool(((std::holds_alternative<Shadow*>(u)) ? (static_cast<bool>((*std::get<Shadow*>(u)).is_on())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ((::tpy::truthy(w)) ? (1) : (0)) << " " << ::tpy::print_bool(::tpy::builtin_all(ss)) << " " << ::tpy::print_bool(::tpy::builtin_any(ss)) << "\n" << ::tpy::check_signals;
 }
 
+// # The truth test runs the call the explicit `x.__bool__()` / `x.__len__()`
+// # resolves to: its TPy defaults (a Final constant), its declared result
+// # type, the definer's binding at the class's type arguments, through an
+// # inherited generic base too. The binding's C++ member is named
+// # unqualified, so a subclass's own member of the bound name answers
+// # (TODO.md "Call an inherited binding through its declaring base").
+// from typing import Any, Final
+//
 // from tpy.extern import native, cpp_template
 // from fixtures import Flag
 void __tpy_init() {

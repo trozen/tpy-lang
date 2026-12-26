@@ -112,6 +112,10 @@ void main() {
     std::cout << "only_lit:" << " " << (::tpy::add_check<int32_t>(::tpyapp::main::only_lit__lit_1(1), 1)) << " " << (::tpy::str_concat(::tpyapp::main::only_lit__lit_2(2), "!")) << "\n" << ::tpy::check_signals;
 }
 
+// # Literal[int] in @overload parameter annotations: parsing, sema validation,
+// # and codegen for integer literal dispatch (compilation + execution)
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

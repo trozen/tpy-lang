@@ -1,1 +1,1 @@
-main.py:7: error: Unknown type: bridge.list
+main.py:7: error: 'bridge.list' is a module function here, not a type

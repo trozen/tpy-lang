@@ -239,6 +239,11 @@ void main() {
     ::tpyapp::part_ro_forms::template_ro_n(e, e);
 }
 
+// # Each position spells `T = readonly[C]` in its own form, as the twin does:
+// # an expected payload or a view borrows `const C`, a `{T}` template argument
+// # is `const C`, and a binding constructing a `T` holds `storage_t<T>`'s `C`.
+// from typing import Callable, Protocol
+//
 // from tpy.unsafe import (unsafe_alloc, unsafe_alloc_n, unsafe_free, unsafe_init,
 //                         unsafe_const_cast, unsafe_drop, unsafe_load)
 void __tpy_init() {

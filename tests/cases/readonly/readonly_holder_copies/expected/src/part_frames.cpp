@@ -88,6 +88,7 @@ void main() {
 // # an awaited readonly result bound to a name, returned at a mutable owned
 // # result (a fresh `return await` is refused).
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import A, show, take
 void __tpy_init() {

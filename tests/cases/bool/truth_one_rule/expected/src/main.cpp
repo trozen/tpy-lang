@@ -146,6 +146,10 @@ void main() {
     ::tpyapp::part_calls::main();
 }
 
+// # bool(x) is the truth test `if x:` applies, for every value: CPython's
+// # __bool__, else __len__() != 0, else True. str defines no __bool__.
+// from typing import Any
+//
 // from fixtures import Plain, Flag, Bag, Mode, Color
 // import part_boundaries
 // import part_optionals_unions

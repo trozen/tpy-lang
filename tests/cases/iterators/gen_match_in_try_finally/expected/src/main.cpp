@@ -120,6 +120,10 @@ void main() {
     }
 }
 
+// # H1: a suspending `match` nested inside a try/finally -- the arm-body BBs
+// # inherit the enclosing try region, so the finally runs on every exit path.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

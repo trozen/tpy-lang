@@ -31,6 +31,12 @@ void main() {
     std::cout << ::tpy::__getitem__(items, 0).n << "\n" << ::tpy::check_signals;
 }
 
+// # Single-assign reference alias held across a yield: `a` aliases a live list
+// # element and must survive as a `Box*` frame field, so mutating it between
+// # yields is visible through the source list (generator sibling of the
+// # single-assign async case).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

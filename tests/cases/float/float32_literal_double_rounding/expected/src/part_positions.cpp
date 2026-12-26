@@ -107,6 +107,7 @@ void main() {
 // # Generator and async bodies: the constructor and a call argument take the
 // # same conversion there.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

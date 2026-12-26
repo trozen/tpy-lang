@@ -12,7 +12,7 @@ class Renamed:
         self.x = x
 
 
-def f(v: bridge.Renamed) -> int32:  # tpyc: error(/Unknown type: bridge.Renamed/)
+def f(v: bridge.Renamed) -> int32:  # tpyc: error(/'bridge.Renamed' is a module function here, not a type/)
     return v.x
 
 

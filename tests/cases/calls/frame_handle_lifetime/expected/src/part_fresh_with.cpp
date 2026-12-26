@@ -296,6 +296,7 @@ void main() {
 // # container and is read after the block, or across a `yield`: the container
 // # is held in an enclosing slot (a frame slot in a generator) until then.
 // import asyncio
+// from typing import Iterator, Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

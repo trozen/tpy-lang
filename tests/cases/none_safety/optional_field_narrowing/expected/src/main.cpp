@@ -61,6 +61,9 @@ void test_method_call() {
     }
 }
 
+// # Optional[non-value-type] field narrowing: dereference std::optional after is-not-None check
+// from typing import Optional
+//
 // test_field_narrowing()
 // test_nested_field()
 // test_alias()

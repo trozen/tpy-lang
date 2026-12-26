@@ -37,6 +37,12 @@ int64_t Ruler::length(Side w) {
 }
 
 Mark::Mark() : Mark(::tpy::Union<int64_t, std::string>(::tpyapp::cyc_b::Pt::ORIGIN), static_cast<std::nullptr_t*>(nullptr)) {}
+// # Per-call defaults reading an import-cycle peer's constant, built into a
+// # class of this module: each is filled at the call, here and in the peer.
+// # (A peer's class passed whole is refused, written or defaulted:
+// # BUGS.md#cycle-peer-record-rvalue-arg-rejects.)
+// from typing import Protocol
+//
 // import cyc_b
 void __tpy_init() {
 }

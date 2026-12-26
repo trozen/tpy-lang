@@ -4,6 +4,8 @@
 namespace tpyapp::other {
 
 
+// # An imported ValueType whose first default names this module's constant.
+// from typing import Final
 void __tpy_init() {
 }
 

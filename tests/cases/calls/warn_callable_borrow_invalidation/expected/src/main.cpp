@@ -66,6 +66,22 @@ void main() {
     ::tpyapp::main::use_direct();
 }
 
+// # A callback through a callable value is an opaque, potentially-mutating
+// # callee: passing a container that has an element borrow to a non-readonly
+// # callable param warns exactly like the direct call (previously the callable
+// # path was silently readonly). Covers the Fn (template) param, the Callable
+// # (std::function) param, and a Callable-typed local -- all three shapes.
+// #
+// # Note: each `p = xs[0]` borrow's last read is BEFORE the call, so the
+// # mutation is in fact safe here -- the warning is conservative (the
+// # borrow-conflict check is not last-use aware: it fires while any element
+// # borrow is registered in scope, live across the call or not; see the
+// # borrow-checker precision TODO). The test asserts the diagnostic fires on
+// # every callable shape, not that a live-across-call UAF is caught; the read
+// # is kept before the call so runtime output stays deterministic and matches
+// # CPython (a genuine cross-call UAF would read reallocated storage).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

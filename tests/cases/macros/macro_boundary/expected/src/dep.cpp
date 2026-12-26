@@ -89,6 +89,9 @@ int32_t summed(std::vector<std::tuple<int32_t, int32_t>>& xs) {
 // from enum import Enum
 // import os.path
 // import random as m
+// from typing import Final
+//
+// import tpy
 //
 // from tpy.extern import cpp_template
 // from cmac import clear, keep, keep_deferred, make_from, make_generic, make_pair, place

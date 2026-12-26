@@ -171,6 +171,10 @@ void main() {
     ::tpyapp::part_generic::sec_hatches();
 }
 
+// # Callables at generic slots: the instantiation's convention, a lambda at an
+// # open return, map, a generic's Callable result and the refusals' spellings.
+// from typing import Callable
+//
 // from fixtures import P, ident, mk
 void __tpy_init() {
 }

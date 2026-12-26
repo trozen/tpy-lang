@@ -622,6 +622,7 @@ void module_read() {
 // # owns a fresh copy (writes through it never reach the source), a dead name
 // # hands its storage over, and a borrowed member aliases.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // # module: a copy() of a module tuple, written and read from a function
 // mt = (A(1), 2)

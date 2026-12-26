@@ -44,6 +44,12 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(R())) << "\n" << ::tpy::check_signals;
 }
 
+// # A literal sub-pattern on a field whose type composes BOTH qualifier layers.
+// # `Optional[readonly[str]]` is the nesting that forces the descent to the
+// # compared type to repeat: peeling once leaves the readonly view in place, and
+// # the literal's kind check then rejects a field that is plainly a str.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

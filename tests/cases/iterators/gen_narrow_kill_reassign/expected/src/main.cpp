@@ -87,6 +87,11 @@ void main() {
     }
 }
 
+// # Regression: a narrowed value-union var rebound via tuple-unpack inside the
+// # narrowed block loses its narrowing, so the resume case after the rebind does
+// # not re-cast the stale variant alternative (would throw bad_variant_access).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -347,6 +347,7 @@ void main() {
 // # A caller passing its parameter to a structural-protocol parameter keeps it
 // # const when every protocol member its argument's type implements is read-only.
 // import asyncio
+// from typing import Iterable, Iterator, Protocol, Sequence, Sized
 //
 // main()
 // # module level: no const to decide, the call behaves as in a function

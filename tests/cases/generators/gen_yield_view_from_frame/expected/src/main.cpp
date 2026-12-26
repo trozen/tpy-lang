@@ -189,6 +189,24 @@ void main() {
     }
 }
 
+// # The yield is the fifth sink of the str/bytes view->owned chokepoint (the
+// # others being a return, a var-init, container literals/comprehensions and
+// # container inserts). A value that is STILL a view when it reaches the owning
+// # iterator slot must be copied there: string_view -> string is explicit, and
+// # span -> vector has no conversion at all.
+// #
+// # Most view locals never reach that sink any more -- a frame-unsafe source is
+// # promoted to owned during view deduction -- so what this case pins is the
+// # sources that are still views there: a literal source (static storage, so
+// # deduction leaves it a view), an annotated StrView (promotion must not touch a
+// # user's declared view contract), and the same two on the bytes side and at a
+// # single yield inside a trailing loop.
+// #
+// # The inverse is `owned_param_stays_bare`: a str param is copied into owned
+// # frame storage on the way in, so the sink must leave it alone rather than copy
+// # an owned string twice.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

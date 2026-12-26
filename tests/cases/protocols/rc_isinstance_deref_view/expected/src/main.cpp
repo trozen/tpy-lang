@@ -33,6 +33,12 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Rc<Pet>::new_<::tpy::Adapter<Pet, Cat>>(Cat("felix")))) << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance on the object an Rc[Pet] holds, bound by name (`pet = rc.get()`):
+// # pet.bark() (a Dog method, not on the Pet protocol) resolves against Dog
+// # through the cast, while rc.clone() stays an Rc method. A structural
+// # conformer (Cat) routes through the adapter cast.
+// from typing import Protocol
+//
 // from tplib.rc import Rc
 //
 // main()

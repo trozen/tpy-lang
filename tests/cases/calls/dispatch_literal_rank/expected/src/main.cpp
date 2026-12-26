@@ -633,6 +633,7 @@ void main() {
 // # `float`) and renders as the picked parameter's type, so C++ binds sema's pick.
 // import asyncio
 // import math
+// from typing import Callable, Iterator, overload
 //
 // v = V()
 // # At module level.

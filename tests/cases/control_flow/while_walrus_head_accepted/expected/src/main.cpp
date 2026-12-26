@@ -287,6 +287,7 @@ void main() {
 // # While heads with a walrus beside a temporary that is not the head's own
 // # (a comprehension body, a banked held operand) keep compiling, in every arm.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

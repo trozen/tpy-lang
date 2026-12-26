@@ -137,6 +137,17 @@ void main() {
     reader.close();
 }
 
+// # SSLSocket.makefile() -- a buffered binary reader over a shared TLS session.
+// # The reader holds an Rc clone of the @nocopy _SslSession (session handle +
+// # socket), so the connection's fd is kept alive by the reader independently
+// # of the SSLSocket; a silent copy of the session would be a compile error
+// # (@nocopy). Drives the handshake step-wise over a socketpair with the
+// # internal server peer, then reads a multi-line payload through readline()
+// # and read() -- including reads issued AFTER the SSLSocket is closed, proving
+// # the shared session/fd outlives close() (deferred to the last Rc holder) --
+// # and confirms a clean close_notify surfaces as EOF (b"").
+// # no_cpython: same as ssl/tls_handshake (needs a real server/threads).
+// from typing import Final
 // import ssl
 //
 // import socket

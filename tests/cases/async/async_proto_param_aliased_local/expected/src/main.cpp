@@ -49,6 +49,7 @@ void main() {
 // # deduced template arg T_it. The iterable + iterator are @nocopy, so a silent
 // # copy on the alias path -- not just a spelling regression -- is a compile error.
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

@@ -3,7 +3,7 @@
 import tpy
 
 
-def f(x: tpy.varargs[int]) -> None:  # tpyc: error(/'varargs' is a compiler-internal type/)
+def f(x: tpy.varargs[int]) -> None:  # tpyc: error(/'varargs' not found in module 'tpy'/)
     pass
 
 

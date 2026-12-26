@@ -118,6 +118,13 @@ __coro_amain amain() {
 }
 
 
+// # isinstance(self, Sub) inside an async method body on a polymorphic class.
+// # Async methods run after construction completes, so the dynamic type of
+// # self is the real runtime type (unlike __init__/__del__). The async frame
+// # captures `__self: T&` (or `const T&`); polymorphic_cast_arg returns
+// # `&__self` so the cast input is correctly `T*`.
+// from typing import Protocol
+//
 // import asyncio
 //
 // asyncio.run(amain())

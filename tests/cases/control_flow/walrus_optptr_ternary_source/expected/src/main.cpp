@@ -65,6 +65,11 @@ void main() {
     std::cout << ::tpy::__getitem__(nodes, 0).v << " " << ::tpy::__getitem__(nodes, 1).v << "\n" << ::tpy::check_signals;
 }
 
+// # A pointer-Optional walrus whose SOURCE is a ternary: both arms already render
+// # as the `T*` the target holds, so the select lands bare -- in a plain function
+// # and in a generator, where the target is a frame field instead of a local.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -257,6 +257,12 @@ void main() {
     }
 }
 
+// # The block positions beyond if / for / while: else, try (no finally),
+// # except handler, a try's else, with, match arm, @error_return body,
+// # nested def, generator. Each writes through the local and prints through
+// # the owner.
+// from typing import Iterator
+//
 // from fixtures import M, get, head
 void __tpy_init() {
 }

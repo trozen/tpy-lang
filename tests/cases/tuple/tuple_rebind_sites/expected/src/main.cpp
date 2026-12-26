@@ -152,6 +152,14 @@ void main() {
     }
 }
 
+// # Tuple bindings are rebind sites: a rebind of a tuple that holds an object of
+// # its own is decided as the scalar's is -- in place when nothing can observe
+// # the old tuple's objects, warned where a module loop's one slot cannot keep
+// # what an earlier pass bound -- while a tuple of borrowed names only re-points.
+// # Each section mutates through a name after the rebind and prints what the
+// # other names see, so a silent copy or clobber would show.
+// from typing import Iterator
+//
 // V = Box(2)
 // W = Box(3)
 //

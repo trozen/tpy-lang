@@ -56,6 +56,13 @@ void main() {
     }
 }
 
+// # Tuple-yield generator on the resumable path. The iterator slot is
+// # borrow form (`std::tuple<P*, P*>`); exercises multi-yield through
+// # while + if/else decomposition with pointer-form Optional tuple
+// # elements. Distinct from tuple_optional_yield_prev (for-loop +
+// # sentinel reset + trailing yield).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

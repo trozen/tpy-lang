@@ -73,6 +73,14 @@ void main() {
     std::cout << "method" << " " << Reader("r").sum_of(&::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20})) << "\n" << ::tpy::check_signals;
 }
 
+// # A None-narrowed pointer-repr `Optional[container]` NAME at a structural
+// # `Iterable`/`Sequence` slot: the argument must carry its `(*name)` deref. The
+// # arm that binds a container name bare at that slot asks containerhood first,
+// # like its sibling predicates: a name whose C++ form is not itself a range needs
+// # the indirection, and the bare read would drop it. No FIELD section: the same
+// # narrowed read off `self.items` rejects earlier, at `field.result_type`.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

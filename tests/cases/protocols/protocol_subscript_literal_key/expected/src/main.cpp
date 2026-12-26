@@ -29,6 +29,10 @@ void main() {
     ::tpyapp::part_written_keys::main();
 }
 
+// # A literal key of a subscript on a protocol receiver runs the `@dispatch`
+// # variant that takes the protocol's key type, as the call by name does.
+// from typing import Protocol
+//
 // import part_loop_keys
 // import part_written_keys
 //

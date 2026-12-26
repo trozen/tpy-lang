@@ -23,6 +23,8 @@ void main() {
     std::cout << "ro receiver: after" << " " << h.via_bind(xs) << " " << h.via_twin(xs) << " " << s.via_self(xs) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // from tpy.extern import native
 void __tpy_init() {
 }

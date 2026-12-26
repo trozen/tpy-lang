@@ -16,6 +16,7 @@ namespace tpystd::tpy::version {
 // come from the _version.py macros, which read tpyc.__version__ and
 // tpyc.VERSION_INFO at compile time.
 // """
+// from typing import Final
 //
 // from ._version import version as _version, version_info as _version_info
 void __tpy_init() {

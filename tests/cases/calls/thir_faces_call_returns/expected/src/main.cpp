@@ -76,6 +76,8 @@ void main() {
     ::tpyapp::main::ptr_opt_lift();
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

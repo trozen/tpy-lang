@@ -20,6 +20,11 @@ void main() {
     std::cout << Child::counter << "\n" << ::tpy::check_signals;
 }
 
+// # Three-level shadow chain: Child -> Parent -> Grandparent each declares
+// # the same ClassVar. Phase 8's BFS-with-discard validates Child against
+// # the nearest declaring ancestor (Parent) only -- not against Grandparent.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

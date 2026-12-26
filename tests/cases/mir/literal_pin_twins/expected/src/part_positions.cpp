@@ -49,6 +49,9 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
 }
 
+// # The str and float32 pins at the body positions MIR lowers beside the free
+// # function: a constructor's member-inits, a comprehension, a generator body.
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -415,6 +415,17 @@ void main() {
     ::tpyapp::main::sec_comp(::tpy::as_mut_lvalue(std::vector<Outer>{::tpyapp::main::mk(), ::tpyapp::main::mk()}));
 }
 
+// # A `bytes` FIELD read off a CHAINED receiver -- `o.inner.tag`, `rows[0].tag`,
+// # `d["k"].tag`, `self.o.inner.tag`, three hops -- at every read sink, with the
+// # `str` twin (`.name`) read beside each subject line as the control. Storage
+// # rule: a field read of either family, at any depth, takes an owned copy (the
+// # one view rule), so each section below prints the pre-mutation value CPython
+// # prints across a write to the field, a mutating method, an alias bind, a
+// # callee at a mutable parameter, and the write paths no tracker sees (a callee
+// # writing a global, a `*args` pack, a closure capture, a second name aliasing
+// # the same container element -- BUGS.md#field-view-escape-needs-place).
+// from typing import Iterator
+//
 // GLOB = Inner(b"g1", "g2")
 //
 // main()

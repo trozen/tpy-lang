@@ -241,6 +241,7 @@ void main() {
 // # A list or a comprehension at a frame's `Iterable` parameter is held as
 // # any fresh argument is.
 // import asyncio
+// from typing import Iterable, Iterator, Self
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -178,6 +178,7 @@ void main() {
 // # so a loop target passed through the borrowed leaf of a consumed call is
 // # no escape. The copies the slots warn of are the intended semantics.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

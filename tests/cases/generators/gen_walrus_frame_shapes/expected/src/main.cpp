@@ -405,6 +405,13 @@ void main() {
 }
 
 
+// # A walrus target inside a RESUMABLE generator is a frame field, so no C++ local
+// # may be declared for it -- a same-named block-scoped local would shadow the
+// # field and the write would die at the next suspension. Every generator here
+// # forces the resumable path (two yields) and reads the walrus target ACROSS a
+// # suspension, which is the only way the shadow is observable.
+// from typing import Iterator
+//
 // import part_sibling_arms
 // import part_frame_writes
 // import part_frame_writes_async

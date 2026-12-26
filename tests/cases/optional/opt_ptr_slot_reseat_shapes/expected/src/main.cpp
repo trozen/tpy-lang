@@ -148,6 +148,14 @@ void main() {
     std::cout << "call ternary" << " " << ::tpyapp::main::call_ternary(::tpy::as_mut_lvalue(Cell(6)), ::tpy::as_mut_lvalue(Cell(7)), false) << "\n" << ::tpy::check_signals;
 }
 
+// # Reseating a pointer-repr Optional local: two rvalue reseats reuse the same
+// # hidden slot, and an lvalue reseat from a field aliases it -- so mutating
+// # through the reseated name is visible on the record it came from. The
+// # lvalue sources a plain pointer local reseats from re-point an Optional
+// # local too: a parameter, `self`, a borrow call, a dunder result, a call
+// # ternary.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

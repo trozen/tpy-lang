@@ -25,6 +25,10 @@ void main() {
     ::tpyapp::part_own::main();
 }
 
+// # Generic @dynamic protocol with direct inheritance: the C++ struct
+// # inherits Container<int32_t> directly, so no adapter wrap is emitted.
+// from typing import Protocol
+//
 // import part_own
 //
 // main()

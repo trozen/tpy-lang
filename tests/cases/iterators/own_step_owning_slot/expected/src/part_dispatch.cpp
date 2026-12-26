@@ -40,6 +40,12 @@ void main() {
 
 
 
+// # `@dispatch` and argument-taking `__next__` / `__iter__`: an owning
+// # generator resolves to the owning variant of a pair; a `__next__(index)`
+// # or `__iter__(mode)` is no step, nor is an `__iter__(*, mode)`; a
+// # defaulted keyword-only parameter keeps the member a step.
+// from typing import Iterable, Iterator, Protocol, Self
+//
 // from fixtures import Cell, Tok, make, take_tok
 //
 // ARG_CELL = Cell(42)

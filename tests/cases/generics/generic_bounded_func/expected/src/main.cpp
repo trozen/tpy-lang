@@ -22,6 +22,9 @@ void main() {
     std::cout << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
 }
 
+// # Test bounded type parameters on a function
+// # This tests that bounds are validated during type inference
+// from typing import Sized
 void __tpy_init() {
 }
 

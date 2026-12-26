@@ -12,6 +12,11 @@ void main() {
     std::cout << Totals::shadowing_nested() << "\n" << ::tpy::check_signals;
 }
 
+// # A `cls` bound by a nested function's parameter is an ordinary inner-scope
+// # shadow, not a rebind of the defining-class alias: the nested body sees its own
+// # `cls` while the enclosing classmethod still resolves `cls` to the class.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

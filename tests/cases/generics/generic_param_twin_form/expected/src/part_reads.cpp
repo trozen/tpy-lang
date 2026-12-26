@@ -101,6 +101,7 @@ void main() {
 // # `Send[T]` / `Sync[T]` parameters: reassigned ones at `str` and `bytes`, a
 // # shim's at a ValueType.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import C, Labeled, V
 void __tpy_init() {

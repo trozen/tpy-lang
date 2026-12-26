@@ -26,6 +26,9 @@ void main() {
     std::cout << "sibling" << " " << ::tpyapp::part_lib::size__int(::tpy::BigInt(3)) << " " << ::tpyapp::part_lib::size__str("abcd") << " " << ::tpy::BigInt::from_floor(2.5) << "\n" << ::tpy::check_signals;
 }
 
+// # A sibling module's own overload set and repeated import: checked the
+// # same way as the entry module.
+// from typing import overload
 // from math import floor
 void __tpy_init() {
 }

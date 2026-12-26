@@ -41,6 +41,11 @@ void main() {
     }
 }
 
+// # H1: a `yield` inside a `match` lowers on the resumable frame -- `match` is
+// # decomposed by the CFG builder (arm bodies become states; the type-aware
+// # dispatch is reused unchanged). Each arm may suspend.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

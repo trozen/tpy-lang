@@ -24,6 +24,10 @@ void main() {
     std::cout << ::tpyapp::main::forward(c) << "\n" << ::tpy::check_signals;
 }
 
+// # Sibling of `dyn_value_to_ptr/` (identity case): covers the
+// # protocol-to-parent-@dynamic-protocol upcast variant of the same coercion.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

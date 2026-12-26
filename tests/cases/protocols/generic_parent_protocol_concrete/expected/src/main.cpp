@@ -18,6 +18,12 @@ void main() {
     std::cout << ::tpyapp::main::total(xs) << "\n" << ::tpy::check_signals;
 }
 
+// # Concrete-type re-parameterization of a generic parent. `IntCounted`
+// # fixes Iterable's T to int32 -- inherited `__iter__(self) -> Iterator[T]`
+// # is substituted to `Iterator[int32]`. Conformance only matches types
+// # whose `__iter__` returns an Iterator over int32.
+// from typing import Iterable, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -203,6 +203,13 @@ void main() {
     std::cout << ::tpyapp::main::hoisted() << "\n" << ::tpy::check_signals;
 }
 
+// # A container local whose first init is a container-RETURNING call and which is
+// # later rebound by name, or hoisted out of a try, takes the same pointer-slot
+// # decl a record local takes -- `T __slot_N = init;` + `T* x = &__slot_N;`, or
+// # `T* x = &*(__slot_N = init);` for the hoisted flavour. A BORROW-returning
+// # first init takes the record's other pointer form, `T* x = &(call);`.
+// from typing import Sized
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

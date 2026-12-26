@@ -24,6 +24,12 @@ void main() {
     }
 }
 
+// # Generator method on a generic class with a BOUNDED type param. The
+// # out-of-class factory definition has to spell the same constraint as the
+// # in-class declaration (`Iterable<int32> T`, not bare `typename T`), and
+// # the body's for-loop has to see the bound to pick the iteration strategy.
+// from typing import Iterable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -505,6 +505,7 @@ void main() {
 
 // # A callable fits a callback parameter when C++ receives each value unchanged (docs/LANGUAGE_FEATURES.md "Lambda / Closures", Callable -> Fn).
 // import asyncio
+// from typing import Callable, Protocol
 //
 // from tpy.coro import Cancellable
 // from helper import h_wide

@@ -1,0 +1,28 @@
+named empty: 0 5 3
+named as: 2
+named containers: [1] {'k': 2} 1
+named Span: [9]
+named user generic: [7] 6
+named values: 10 2 8
+named values changed: 2 8
+star empty: 0 5 3
+star value: 3 9
+star containers: [4] 2 {'a': 1}
+star Span: [6]
+star Ptr: True
+star user generic: [7] 6
+star values: 6 3 9
+star values changed: 3 9
+star handler: 2
+star handler: 2
+parameter: {'int': {}, 'b': {'c': 2}} [[1, 5], [2]]
+parameter named list: {'int': {}, 'b': {'c': 2}} 4
+local: [[1], [2, 3]] {'int': {}, 'b': {'c': 2}}
+loop: [[[1, 6], [2]], [[3, 6]]]
+comprehension: [6, 6] [[[1], [2]], [[3]]]
+closure: [[1, 7]] {'int': {}, 'b': {'c': 2}}
+called: 5 6 2
+method: [[1, 8], [2]] {'int': {}, 'b': {'c': 2}}
+generator: [1, 1]
+not bound: 0 0
+cycle: 22 6

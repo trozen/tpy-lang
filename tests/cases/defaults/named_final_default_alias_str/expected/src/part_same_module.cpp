@@ -35,6 +35,10 @@ void main() {
     std::cout << "same-module generic fn" << " " << ::tpyapp::part_same_module::g<int32_t>(1, L(static_cast<::std::string>("lgf"))) << " " << ::tpyapp::part_same_module::g<std::string>("s", L(static_cast<::std::string>("lgf"))) << " " << ::tpyapp::part_same_module::g<int32_t>(1, L(static_cast<std::string>("lgf"))) << "\n" << ::tpy::check_signals;
 }
 
+// # A default building the wrapper of a recursive alias declared in the SAME
+// # module: the wrapper follows the module's records and prototypes, so no C++
+// # default argument spells it and every call fills it as its explicit twin.
+// from typing import Final
 void __tpy_init() {
 }
 

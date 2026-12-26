@@ -1959,6 +1959,7 @@ void main() {
 // # `_retain`, `_setter_retain` and `_list_of_tuples_alias` sections bind holders
 // # by paths no tracked loan records; the rebind's own field keeps the old object.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

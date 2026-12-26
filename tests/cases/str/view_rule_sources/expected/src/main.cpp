@@ -1458,6 +1458,7 @@ CtorViews::CtorViews(std::string_view s, ::tpy::BytesView b, H& h) {
 // # a container element or an rvalue-tuple element is OWNED.
 // import asyncio
 // from enum import Enum
+// from typing import Final, Iterator
 //
 // GBA = bytearray(b"abcd")
 //

@@ -58,6 +58,9 @@ void main() {
     std::cout << ::tpyapp::main::describe("hello") << "\n" << ::tpy::check_signals;
 }
 
+// # capture on Optional subject gets inner type, not Optional
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

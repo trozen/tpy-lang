@@ -61,6 +61,7 @@ void main() {
 // # A resumable frame's head declares a deduced parameter as its plain twin's
 // # head does: a bare marker protocol parameter and a genexpr's protocol capture.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Job
 // import part_marker_methods

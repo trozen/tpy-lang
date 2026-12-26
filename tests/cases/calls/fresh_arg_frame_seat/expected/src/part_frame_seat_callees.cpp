@@ -465,6 +465,8 @@ void main() {
 // # decides how long the argument lives: printed, bound and sliced, counted
 // # by a function, formatted by a harmless `__str__` -- each keeps nothing.
 // import asyncio
+//
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

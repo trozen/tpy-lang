@@ -441,6 +441,10 @@ void main() {
     ::tpyapp::main::inv_store();
 }
 
+// # An unpack target off a call that hands its element over owns it and moves at
+// # a consuming read, as `a = st.pop()` does; a lending source keeps its alias.
+// from typing import Iterator
+//
 // # module level: the target is a global slot the element moves into.
 // ga, gn = mk()  # tpyc: ok
 //

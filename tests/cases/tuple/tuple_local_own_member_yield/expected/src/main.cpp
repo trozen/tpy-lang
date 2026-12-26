@@ -202,6 +202,18 @@ void main() {
 }
 
 
+// # The escape the dangle diagnostic points to: annotate the tuple element
+// # Own[Box]. The fresh Box then moves into the storage-form yield slot, so a
+// # bare-name yield of the owning local is valid (no borrow taken). Also confirms
+// # the owns-fresh flag does NOT fire when the element type is Own. One section per
+// # position; a two-yield generator is not "simple", so those sections take the
+// # resumable frame, where a slot dead after its yield MOVES out and a slot still
+// # live copies (warned). Copy-vs-move is unobservable here by construction: the
+// # consumer owns the handed-out Box either way -- except in the warned sections,
+// # where the generator keeps reading its slot after the resume, so the copy is
+// # what makes the read valid.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

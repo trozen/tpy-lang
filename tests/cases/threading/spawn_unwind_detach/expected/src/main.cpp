@@ -102,6 +102,7 @@ void main() {
 // # An unjoined JoinHandle dropped while an exception is propagating detaches its
 // # thread (dropping always detaches), so the exception reaches its handler.
 // import time
+// from typing import Iterator
 //
 // from tpy.thread import spawn
 //

@@ -140,6 +140,11 @@ void main() {
     std::cout << "relay fresh" << " " << ::tpy::__len__(::tpyapp::part_bindings::relay(std::array<R, 1>{R(7)})) << "\n" << ::tpy::check_signals;
 }
 
+// # Arguments through a binding: a narrowed Optional at its last use hands over
+// # the container it owns, while one bound to existing storage (a parameter, a
+// # walrus over a live local) is lent; a forwarding alias lends what its caller
+// # lent. A lent section's warned copy prints only what CPython agrees on.
+// from typing import Iterable
 void __tpy_init() {
 }
 

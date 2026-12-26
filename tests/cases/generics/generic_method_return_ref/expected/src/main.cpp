@@ -14,6 +14,7 @@ void test() {
     std::cout << b.get().x << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
 // from tplib import Box
 //
 // test()

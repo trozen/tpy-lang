@@ -29,6 +29,7 @@ void main() {
 // This tests that protocol type parameters (e.g., T in Container[T]) are
 // properly substituted when the protocol is used as a bound.
 // """
+// from typing import Protocol
 //
 // main()
 void __tpy_init() {

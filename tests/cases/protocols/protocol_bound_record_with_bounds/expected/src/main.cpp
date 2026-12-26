@@ -16,6 +16,8 @@ void main() {
     wrapper.print_wrapped();
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

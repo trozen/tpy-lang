@@ -47,6 +47,14 @@ void main() {
     }
 }
 
+// # Regression: a single-yield generator yielding a move-only Own[T] (T is
+// # @nocopy). The generator emit once wrapped the yield value as
+// # std::optional<T>(__val) -- a copy -- so a move-only yield type (deleted
+// # copy ctor) failed the C++ build; the yield has to move the owned value out.
+// # Using @nocopy is deliberate: a silent copy at the yield boundary would be
+// # a compile error, not a parity-blind pass.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

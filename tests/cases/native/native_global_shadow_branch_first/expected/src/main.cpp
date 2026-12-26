@@ -169,6 +169,7 @@ void main() {
 // import asyncio
 // from tpy.extern import native_global
 //
+// from typing import Iterator
 // import part_import_cycle
 //
 // frame_count: int32 = native_global("DG_FrameCount", binding="C")

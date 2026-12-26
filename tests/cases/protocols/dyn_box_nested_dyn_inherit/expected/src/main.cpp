@@ -12,6 +12,12 @@ void main() {
     std::cout << b.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Multi-hop @dynamic inheritance: NamedPet extends Pet (both @dynamic).
+// # Cat inherits NamedPet (which inherits Pet). Box[Pet] = Box(Cat()) should
+// # pick the Covariant uplift path, not the structural wrapping path,
+// # because Cat transitively inherits Pet.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

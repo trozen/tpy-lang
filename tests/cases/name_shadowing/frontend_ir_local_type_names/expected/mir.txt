@@ -5,5 +5,8 @@ shapes::__tpy_init: uncovered (module initialization)
 shapes::first: covered (storage: no_proof_required), summary: known
 shapes::builtin_list: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
 shapes::read_int32: covered (storage: no_proof_required), summary: known
+shapes::pick: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+shapes::stock: covered (storage: no_proof_required), summary: known
 shapes::Range.__init__: covered (storage: no_proof_required), summary: known
 shapes::Holder.__init__: covered (storage: no_proof_required), summary: known
+store::__tpy_init: uncovered (module initialization)

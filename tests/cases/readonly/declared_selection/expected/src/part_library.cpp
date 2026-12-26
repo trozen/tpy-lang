@@ -27,6 +27,7 @@ void main() {
 // # readonly, so the Fallback variant runs; a local provider declaring it runs
 // # the HasGetValue variant. A readonly argument takes the readonly variant.
 // import io
+// from typing import Protocol
 //
 // from fixtures import Reader, Tagged
 // from provider import Gauge

@@ -230,6 +230,7 @@ void main() {
 // # the `.empty()` / `__len__` / `__bool__` dispatch the sync path applies
 // # was skipped for a frame-resident read.
 // from enum import Enum, IntEnum, auto
+// from typing import Any, Iterator
 //
 // main()
 void __tpy_init() {

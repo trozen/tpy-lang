@@ -55,6 +55,14 @@ void main() {
     ::tpyapp::part_selection::run_declared_task(DeclaredTask());
 }
 
+// # Overload selection by declaration with the variant order fixed (Reader
+// # first, where CPython's dispatch stand-in would run it): only the
+// # provider's declaration decides. An operator's forward dunder met only by
+// # an undeclared readonly does not take the operand, and the reflected one
+// # answers (CPython runs __add__: BUGS.md#operator-annotation-refusal-acts-as-notimplemented).
+// # A class-shadowed bound and a readonly callable object's undeclared
+// # __call__ keep a variant out of the ranking the same way.
+// from typing import Protocol
 void __tpy_init() {
 }
 

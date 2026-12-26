@@ -232,7 +232,7 @@ void main() {
 // # mutates the object between the yields, and before the task's frame reads
 // # it after its await; a copy made at the call would not show the change.
 // import asyncio
-//
+// from typing import Iterator
 // from fixtures import HasW, P
 void __tpy_init() {
     static bool initialized = false;

@@ -36,6 +36,12 @@ void main() {
     std::cout << ::tpyapp::main::size_of(::tpy::as_mut_lvalue(Dog{Dog("d")}), true) << "\n" << ::tpy::check_signals;
 }
 
+// # The guarded polymorphic-match tier: an or-arm ANDs its guard into the block
+// # condition, and a guarded wildcard gates its body: `case Cat() | Hamster()
+// # if flag` and `case _ if not flag` in `size_of`, printing "small",
+// # "unflagged", and "?".
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

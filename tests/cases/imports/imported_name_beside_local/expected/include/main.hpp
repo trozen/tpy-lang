@@ -15,7 +15,6 @@
 
 namespace tpyapp::main {
 
-using B = ::tpyapp::defs::Renamed;
 using P = ::tpyapp::defs::Point;
 
 // class Point(Protocol):

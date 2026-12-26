@@ -12,6 +12,10 @@ void main() {
     std::cout << ::tpyapp::main::count(data) << "\n" << ::tpy::check_signals;
 }
 
+// # Test typing.Sized via qualified access (bare `import typing`)
+// # Verifies same codegen as `from typing import Sized`
+// import typing
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

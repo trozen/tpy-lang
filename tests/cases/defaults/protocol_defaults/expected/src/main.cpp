@@ -14,6 +14,9 @@ void main() {
     ::tpyapp::main::use_one_arg(impl);
 }
 
+// # Protocol conformance when implementation has default params
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

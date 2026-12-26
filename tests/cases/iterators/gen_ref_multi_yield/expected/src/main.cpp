@@ -41,6 +41,10 @@ void main() {
     }
 }
 
+// # Resumable-frame generator (two yields per element) yields a borrowed non-value
+// # loop var: the yield-return must deref the stored Box*, not return the pointer.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -4,6 +4,7 @@
 namespace repro::pkg::constants {
 
 
+// from typing import Final
 void __tpy_init() {
 }
 

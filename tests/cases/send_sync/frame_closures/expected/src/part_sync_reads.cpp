@@ -84,6 +84,7 @@ void main() {
     ::tpyapp::part_sync_reads::run(read_p, inc);
 }
 
+// from typing import Callable
 void __tpy_init() {
 }
 

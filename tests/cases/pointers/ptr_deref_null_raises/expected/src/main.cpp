@@ -157,6 +157,10 @@ void main() {
     ::tpyapp::main::non_null(7);
 }
 
+// # An explicit dereference of a null Ptr raises AttributeError, CPython's
+// # error for `None.__deref__()`, under both interpreters.
+// from typing import Iterator
+//
 // from tpy.unsafe import unsafe_const_cast, unsafe_ptr_add
 //
 // main()

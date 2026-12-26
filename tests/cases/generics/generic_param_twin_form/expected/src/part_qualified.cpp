@@ -193,6 +193,7 @@ void main() {
 // # `readonly[U]` meets a bound that declares no member (ReferenceType, Default,
 // # AnyFixedInt) as `U` does: there is nothing to write through.
 // import asyncio
+// from typing import Callable, Iterator, Protocol
 //
 // from fixtures import Box, C, V
 void __tpy_init() {

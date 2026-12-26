@@ -218,6 +218,7 @@ void warn() {
 // # A container / record argument read from a name, field or element binds a
 // # generic protocol parameter as its concrete twin would: by reference, no copy.
 // import asyncio
+// from typing import Iterable, Iterator, Protocol, Sequence, Sized
 //
 // main()
 // asyncio.run(amain())

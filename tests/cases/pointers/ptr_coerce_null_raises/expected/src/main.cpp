@@ -146,6 +146,10 @@ void main() {
     }
 }
 
+// # A null Ptr[T] coerced to T (argument, return, initializer, value-union
+// # argument) raises AttributeError at the coercion, as an explicit deref does.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

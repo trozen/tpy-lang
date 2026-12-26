@@ -142,6 +142,8 @@ void main() {
     ::tpyapp::part_implicit::captures();
 }
 
+// from typing import Callable, Iterator, Protocol
+//
 // from fixtures import P
 void __tpy_init() {
 }

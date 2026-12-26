@@ -1,0 +1,41 @@
+never bound, at module level: 42
+loop over a star's module: 2
+own class over star enum: 2
+base, field, type body: 6 4 0 5 5
+raised and caught
+own class over star protocol: 17
+own Span: 8
+class naming itself: 13
+star class over builtin: 10
+star function over builtin: 42
+forward reference: 1
+declared only: [1, 7] s [2, 3]
+declared only, after: [1, 7]
+own generic list: 10 2
+marker, the star of tpy below: 2
+marker, the star of tpy above: 2
+kept by the star of tpy: 1.5
+two aliases of one module: 12 3
+generic type through a module: 1112
+conditional del: 3
+own enum, class of a module: FLAT 42
+own enum, class of the star: LONG
+own protocol, class of the star: 5 5
+own protocol, generic one of a module: 17 11 6
+module level: 2
+constructor, method: 4
+generator: 5
+union alias: 7
+async: 8
+error_return: 9
+match: class of the star 10 other class of the star
+comprehension: [6, 2]
+closure: 12
+with, finally: 102 11
+never bound, in a body: 42 7
+import kept by the star of its module: True 1.0
+parameter, nested, method: 20 1 20
+written through: [2, 20]
+local, comprehension: 5 [2, 4]
+loop target: 9
+lambda parameter: 5

@@ -39,6 +39,9 @@ void generic_opt_use() {
     std::cout << "generic_opt P" << " " << ::tpyapp::part_generic::generic_opt<::tpyapp::fixtures::P>(po, "a", "n", read_p) << " " << ::tpyapp::part_generic::generic_opt<::tpyapp::fixtures::P>(po, "z", "s", read_p) << " " << ::tpyapp::part_generic::generic_opt<::tpyapp::fixtures::P>(po, "z", "n", read_p) << "\n" << ::tpy::check_signals;
 }
 
+// # dict.get(key, default) in generic bodies.
+// from typing import Callable
+//
 // from fixtures import P
 void __tpy_init() {
 }

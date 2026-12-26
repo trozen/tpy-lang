@@ -142,6 +142,8 @@ void main() {
     ::tpyapp::main::branch_in_loop(3);
 }
 
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

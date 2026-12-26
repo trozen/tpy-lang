@@ -138,6 +138,10 @@ void main() {
     }
 }
 
+// # H1: `yield` inside a `match` on an enum subject (switch-based dispatch).
+// # The arm bodies suspend; the dispatch keeps its switch shape and each arm
+// # body is routed through the resumable state machine.
+// from typing import Iterator
 // from enum import Enum
 //
 // main()

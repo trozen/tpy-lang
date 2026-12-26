@@ -40,6 +40,8 @@ void main() {
 // # @dataclass auto-generated __eq__ (field-by-field comparison)
 // from dataclasses import dataclass
 //
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -56,6 +56,13 @@ void main() {
     }
 }
 
+// # Generator with `prev: T | None = None` local surviving a yield, used
+// # as a pointer-form Optional tuple element. Covers the initial None
+// # init, value -> value carry, and a mid-flight reset to None on a
+// # sentinel element so we exercise the `prev = None` re-assignment path
+// # (not just the initial decl).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

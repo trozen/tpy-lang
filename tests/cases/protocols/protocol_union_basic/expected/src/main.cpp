@@ -15,6 +15,10 @@ void main() {
     std::cout << ::tpyapp::main::get_value(nums) << "\n" << ::tpy::check_signals;
 }
 
+// # Required protocol union (2 protocols): isinstance dispatch
+// # on a param typed as a union of two static protocols.
+// from typing import Protocol, Sized, Sequence
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

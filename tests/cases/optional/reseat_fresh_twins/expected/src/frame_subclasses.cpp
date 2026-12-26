@@ -16,6 +16,9 @@ GenSub<int32_t> make_gen_sub(int32_t n) {
     return GenSub<int32_t>(n);
 }
 
+// # A @dynamic base whose subclass lives in another module than the frame
+// # that holds it, and a generic subclass.
+// from typing import Protocol
 void __tpy_init() {
 }
 

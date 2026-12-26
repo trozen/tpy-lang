@@ -6,6 +6,8 @@ namespace tpyapp::main {
 std::string s;
 std::string u;
 
+// import tpy as t
+//
 // s: str = "hello"
 // u = t.copy(s)
 // print(u)

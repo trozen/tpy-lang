@@ -39,6 +39,9 @@ void show(std::string_view tag, std::vector<std::vector<P>>& rows) {
     })) << "\n" << ::tpy::check_signals;
 }
 
+// # What the modules share: a class whose list shows a moved-out object, and a
+// # source that gives its elements up.
+// from typing import Iterator, Self
 void __tpy_init() {
 }
 

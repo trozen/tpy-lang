@@ -219,6 +219,7 @@ void main() {
 // # A temporary held for a reference parameter is declared at its own object's
 // # type, so a subclass held for a base parameter is never sliced.
 // import asyncio
+// from typing import Iterator
 //
 // from tplib import Box
 //

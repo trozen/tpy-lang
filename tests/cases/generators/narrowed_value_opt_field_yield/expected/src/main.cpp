@@ -182,6 +182,8 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Box_gen_try_body::__next__() 
 
 
 
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

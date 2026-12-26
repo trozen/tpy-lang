@@ -52,6 +52,11 @@ void main() {
 }
 
 
+// # Generators (simple and resumable) iterating a TEMPORARY user iterable via
+// # the universal __iter__ strategy: the temp must be stored (capture / frame
+// # field) before __iter__ borrows it, or the iterator dangles.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

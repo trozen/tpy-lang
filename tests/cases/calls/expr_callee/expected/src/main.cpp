@@ -54,6 +54,9 @@ void main() {
     std::cout << (::tpy::__getitem__(Handlers, 0))(5) << "\n" << ::tpy::check_signals;
 }
 
+// # Test expression callees: calling results of expressions, not just named functions.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

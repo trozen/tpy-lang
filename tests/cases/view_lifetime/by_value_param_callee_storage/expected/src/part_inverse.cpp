@@ -244,6 +244,7 @@ void main() {
 // # Parameters that are the caller's storage, or views of it: a view of them
 // # still leaves the function.
 // import asyncio
+// from typing import Callable, Iterable, Protocol
 //
 // from fixtures import V, P
 void __tpy_init() {

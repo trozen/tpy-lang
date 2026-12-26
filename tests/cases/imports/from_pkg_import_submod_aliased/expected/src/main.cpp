@@ -20,8 +20,7 @@ void main() {
 
 // # `from pkg import submod as alias` -- the alias must work as a namespace
 // # qualifier for both calls and type annotations, just like the un-aliased
-// # form. Pre-fix the alias rebuild for `_reverse_module_aliases` only fired
-// # for the un-aliased case; this pins the aliased path.
+// # form.
 // from pkg import state as p
 //
 // main()

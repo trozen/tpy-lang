@@ -11,6 +11,9 @@ int32_t tag() {
     return 5;
 }
 
+// # Import-cycle member: a bounded protocol inheriting its peer's bounded protocol.
+// from typing import Protocol
+//
 // import bnd_cyc_p
 void __tpy_init() {
 }

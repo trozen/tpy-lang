@@ -68,6 +68,10 @@ void main() {
     }
 }
 
+// # An @overload-ed generator: the impl carries the `yield`, the stubs declare
+// # the two callable arms. Both arms are exercised.
+// from typing import overload, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

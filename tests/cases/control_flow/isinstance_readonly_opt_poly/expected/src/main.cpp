@@ -39,6 +39,10 @@ void main() {
     std::cout << ::tpyapp::main::classify(&::tpy::as_mut_lvalue(::tpy::KeyError("k"))) << "\n" << ::tpy::check_signals;
 }
 
+// # Regression: `isinstance(e, Sub)` on `readonly[Optional[Polymorphic]]`
+// # used to fall through to holds_alternative on a non-variant pointer.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -30,6 +30,10 @@ void main() {
     std::cout << "generic_both P" << " " << ::tpyapp::part_generic_branch::generic_both<P>(po, "a", "n", read_p) << " " << ::tpyapp::part_generic_branch::generic_both<P>(po, "z", "s", read_p) << " " << ::tpyapp::part_generic_branch::generic_both<P>(po, "z", "n", read_p) << "\n" << ::tpy::check_signals;
 }
 
+// # A generic `V | None` result of `get(k, default)` bound for the FIRST time in
+// # both arms of an if / else: each arm takes the hedged copy its straight-line
+// # twin takes.
+// from typing import Callable
 void __tpy_init() {
 }
 

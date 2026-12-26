@@ -96,6 +96,11 @@ void main() {
     std::cout << "head select comps" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_head_selects::gen_comps(true))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_head_selects::gen_comps(false))) << "\n" << ::tpy::check_signals;
 }
 
+// # A select handed to a generator call a loop head keeps is held in the
+// # frame like any other fresh argument: a ternary of a fresh f-string and a
+// # `str` parameter, of a literal and a fresh f-string, an `or` of fresh
+// # f-strings and of fresh lists, a ternary of two comprehensions.
+// from typing import Iterable, Iterator
 void __tpy_init() {
 }
 

@@ -45,6 +45,8 @@ void main() {
     ::tpyapp::part_sync_shadow::main();
 }
 
+// from typing import Callable
+//
 // import part_sync_reads
 // import part_sync_shadow
 //

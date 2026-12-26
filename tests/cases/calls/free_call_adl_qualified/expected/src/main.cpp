@@ -305,6 +305,7 @@ void main() {
 // # Same-module free calls must emit the namespace-qualified callee, so ADL cannot
 // # pull a same-named std::/::tpy:: template into the overload set and win.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from tpy.coro import Cancellable
 //

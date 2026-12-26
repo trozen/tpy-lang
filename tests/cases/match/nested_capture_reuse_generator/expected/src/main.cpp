@@ -29,6 +29,11 @@ void main() {
     }
 }
 
+// # A nested match reusing an outer arm's capture name inside a GENERATOR: the
+// # hoisted slot lives in the resumable frame, so the inner bind survives the
+// # suspension between the two yields and is what flows out afterwards.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

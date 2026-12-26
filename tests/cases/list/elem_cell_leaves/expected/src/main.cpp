@@ -764,6 +764,7 @@ void main() {
 // # elements of nested rows -- are decided as a scalar element is; reads follow.
 // import asyncio
 // from enum import Enum
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

@@ -15,6 +15,7 @@ void main() {
 }
 
 // from dataclasses import dataclass
+// from typing import ClassVar, Final
 void __tpy_init() {
 }
 

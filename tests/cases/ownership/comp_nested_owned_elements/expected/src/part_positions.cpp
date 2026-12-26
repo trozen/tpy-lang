@@ -112,6 +112,7 @@ void main() {
 
 // # The same copy in every kind of body.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import P, ps, show
 void __tpy_init() {

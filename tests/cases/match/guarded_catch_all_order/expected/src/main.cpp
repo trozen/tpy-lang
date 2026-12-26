@@ -350,6 +350,7 @@ void main() {
 // # arms (enum, fixed-int, the >=5-literal str discriminator, the Optional inner
 // # dispatch) and per position (method, generator).
 // from enum import Enum
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

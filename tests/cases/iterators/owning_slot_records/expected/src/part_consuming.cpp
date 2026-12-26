@@ -149,6 +149,7 @@ void main() {
 
 
 
+// from typing import Iterable, Iterator, Self
 void __tpy_init() {
 }
 

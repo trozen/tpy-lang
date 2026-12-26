@@ -1710,6 +1710,8 @@ __coro_main main() {
 // # owned payloads copy warned or move), one section per position.
 // import asyncio
 //
+// from typing import Self
+//
 // asyncio.run(main())
 void __tpy_init() {
     static bool initialized = false;

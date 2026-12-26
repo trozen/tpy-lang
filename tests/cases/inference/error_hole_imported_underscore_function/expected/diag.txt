@@ -1,1 +1,1 @@
-main.py:7: error: Unknown type: _
+main.py:7: error: '_' is a module function here, not a type

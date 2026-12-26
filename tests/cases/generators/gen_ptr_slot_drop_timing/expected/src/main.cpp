@@ -38,6 +38,12 @@ void main() {
     std::cout << "done" << "\n" << ::tpy::check_signals;
 }
 
+// # A pointer-form frame local rebound while nothing else holds its payload
+// # takes a per-site frame field of its own: each payload drops exactly once,
+// # the superseded one when the frame dies (CPython drops it at the rebind, a
+// # timing Python does not promise), the current one at an explicit `del`.
+// from typing import Iterator, Optional
+//
 // DROPPED: list[int32] = []
 //
 // main()

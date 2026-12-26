@@ -261,6 +261,7 @@ void main() {
 // # inside it, under every carrier and at every position, is consumed once
 // # and the winner receives what the overload probe analyzed.
 // import asyncio
+// from typing import Iterator, Self
 //
 // main()
 void __tpy_init() {

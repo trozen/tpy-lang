@@ -23,6 +23,15 @@ void main() {
     std::cout << "kwargs-default-ctor" << " " << ::tpy::storage_t<Keyed>{}.n << " " << Keyed(static_cast<std::nullptr_t*>(nullptr), ::tpy::as_mut_lvalue(Opt(2))).n << " " << ::tpy::storage_t<EmptyKeyed>{}.n << "\n" << ::tpy::check_signals;
 }
 
+// # A method taking a @dynamic protocol (bare or `Send[...]`) before a
+// # defaulted parameter and a `*args` pack declares the pack's empty C++
+// # default, as a method without the protocol does: a binding's C++ calling
+// # it with the trailing arguments omitted builds. The same holds for a
+// # constructor taking an optional structural protocol before a `*args` pack
+// # or a `**kwargs` TypedDict: its zero-argument delegating constructor
+// # builds.
+// from typing import Protocol, TypedDict, Unpack
+//
 // from tpy.extern import cpp_template
 void __tpy_init() {
 }

@@ -278,6 +278,7 @@ void main() {
 // # the parameter forms the plain function spells, an `Fn` as a
 // # `std::function`.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import P
 // from part_errors import Bad, inner

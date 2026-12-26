@@ -78,6 +78,10 @@ void main() {
     }
 }
 
+// # Generators: the caller runs at every `yield` and may write any field it
+// # reaches, so a field selection never outlives a suspension.
+// from typing import Iterator
+//
 // from fixtures import Tok
 void __tpy_init() {
 }

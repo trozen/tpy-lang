@@ -350,6 +350,7 @@ void main() {
 // # An rvalue at a generic `T` parameter hoists the `__tmp_N` temp only where the
 // # INSTANTIATED slot cannot bind it -- one section per position, twins beside.
 // import asyncio
+// from typing import Iterator
 //
 // # module-level statement: the same inline rvalue at file scope.
 // top_flag = anyslot("module", 5)  # tpyc: ok

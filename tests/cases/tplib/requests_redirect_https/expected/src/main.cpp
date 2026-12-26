@@ -144,6 +144,14 @@ void main() {
     srv.close();
 }
 
+// # requests follows an http -> https redirect: hop 0 (plaintext) returns a 302 to
+// # an https Location, hop 1 runs through an injected pre-handshaken SSLSocket (the
+// # _tls seam). Single-threaded: the TLS server pre-sends its response before
+// # requests.get runs (else the atomic request+getresponse deadlocks against an
+// # idle peer) and stays open so the client's TLS write lands.
+// # no_cpython: needs a real mbedTLS handshake + internal server peer.
+// from typing import Final
+//
 // from tplib import Box
 // import socket
 // import ssl

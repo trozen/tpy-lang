@@ -833,6 +833,9 @@ void main() {
     std::cout << ::tpyapp::main::sum_items(__tmp_13) << "\n" << ::tpy::check_signals;
 }
 
+// # Generator expressions: lazy iterators passed to functions accepting Iterable[T].
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

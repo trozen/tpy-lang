@@ -200,6 +200,7 @@ void main() {
 // # Body positions: generator, nested def, with / try / match, coroutine,
 // # @error_return body and an @auto_readonly method pair.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import P
 void __tpy_init() {

@@ -22,6 +22,10 @@ void main() {
     ::tpyapp::main::f("rb");
 }
 
+// # A comparison chain over a `Literal` value in a VALUE position: inside the
+// # arm the whole chain is decided, so it renders as a bare bool.
+// from typing import Literal
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

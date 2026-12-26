@@ -590,6 +590,10 @@ void main() {
     std::cout << "call_all_items:" << " " << ::tpyapp::main::call_all_items(c) << " " << ::tpy::__len__(c.items) << "\n" << ::tpy::check_signals;
 }
 
+// # MIR pins for user record method calls through per-method summaries (receiver = parameter 0):
+// # bodies, callers per result position, conflicts beside safe siblings, kept refusals.
+// from typing import Protocol, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

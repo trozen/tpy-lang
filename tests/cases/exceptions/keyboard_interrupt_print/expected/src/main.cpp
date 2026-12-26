@@ -367,7 +367,7 @@ void main() {
 // # marks one without consuming it) is raised once the line is written, in every
 // # position a print chain renders, and a user file= sink cannot swallow it.
 // import asyncio
-//
+// from typing import Callable, Iterator
 // from _bindings.posix_signal import request_interrupt
 //
 // from tpy.thread import spawn

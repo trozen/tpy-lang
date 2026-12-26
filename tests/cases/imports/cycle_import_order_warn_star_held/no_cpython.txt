@@ -1,0 +1,1 @@
+Import warnings pinned here: CPython raises NameError for F, which is never bound in `pb`.

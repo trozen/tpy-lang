@@ -11,6 +11,10 @@ void main() {
     std::cout << "module reads macro:" << " " << MacroWrapped::READ << " " << MacroWrapped::SPELLED << " " << MacroWrapped::K << "\n" << ::tpy::check_signals;
 }
 
+// # A class constant's module read through nested call macros: the macro
+// # argument reads the module's K, not the body's later one.
+// from typing import Final
+//
 // from id_macro import same
 void __tpy_init() {
 }

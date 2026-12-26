@@ -135,6 +135,11 @@ __genexpr_module_1_frame<F_shapes> __genexpr_module_1(int32_t __r0, F_shapes&& s
 
 }  // namespace
 
+// # How a nested def's and a lambda's parameters and result are spelled: the
+// # plain form of each parameter kind, and module-level closures whose own
+// # names hide a type their signature spells.
+// from typing import Callable
+//
 // from fixtures import P
 // import part_aliases
 // import part_error_forms

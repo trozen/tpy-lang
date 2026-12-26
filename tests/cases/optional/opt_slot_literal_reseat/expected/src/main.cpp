@@ -416,6 +416,7 @@ void main() {
 // # method returning a pointer into its receiver) on a const receiver keeps the
 // # frame field `const Node*`.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

@@ -211,6 +211,12 @@ void main() {
     ::tpyapp::part_callables::bodies();
 }
 
+// # Callable holes as their spelled twins, printed beside them: a `None`
+// # result, a Send / Sync marker over the callable, an open composite result
+// # keeping its spelled children, a lambda nested in an open result, a class
+// # constructing an open result, a body building a generator expression, a
+// # wide literal result.
+// from typing import Callable
 void __tpy_init() {
 }
 

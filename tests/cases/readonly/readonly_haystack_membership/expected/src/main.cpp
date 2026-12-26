@@ -106,6 +106,10 @@ void main() {
     std::cout << "alias:" << " " << ::tpy::print_bool(::tpyapp::main::via_alias(c)) << "\n" << ::tpy::check_signals;
 }
 
+// # `in` on a readonly dict/set haystack takes the hashed `__contains__` (a dict
+// # tests its KEYS) at every readonly position; a readonly list keeps the scan.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -39,6 +39,9 @@ void main() {
     std::cout << ::tpyapp::main::classify__int64(x) << "\n" << ::tpy::check_signals;
 }
 
+// # Literal[int] works with int64 impl param (not just int32)
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -112,6 +112,8 @@ void main() {
     std::cout << "closure: forward after" << " " << ::tpyapp::part_closure::call_flat(rp) << " " << ::tpyapp::part_closure::call_nested(rp) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // from tpy.extern import cpp_template, native
 void __tpy_init() {
 }

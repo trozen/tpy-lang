@@ -10,6 +10,7 @@ void main() {
     std::cout << "holes:" << " " << std::get<0>(WIDE) << " " << std::get<1>(WIDE) << " " << std::get<0>(Span::WIDE) << " " << std::get<1>(Span::WIDE) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Final
 void __tpy_init() {
 }
 

@@ -10,6 +10,8 @@ Sq make_sq(int32_t n) {
     return Sq(n);
 }
 
+// # The protocols, conformers and helpers the sections share.
+// from typing import Protocol
 void __tpy_init() {
 }
 

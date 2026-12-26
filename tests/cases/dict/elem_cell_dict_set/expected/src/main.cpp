@@ -895,6 +895,7 @@ void main() {
 // # leaves -- key, value, element, tuple members, rows -- as a list's do.
 // import asyncio
 // from enum import Enum
+// from typing import Iterator, Optional
 //
 // main()
 void __tpy_init() {

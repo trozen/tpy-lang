@@ -77,6 +77,13 @@ void main() {
     ::tpyapp::part_landing::main();
 }
 
+// # Field and parameter defaults are compile-time constants the analyzer
+// # judges once, as the same expression in a local: whatever folds is the
+// # default (nested minus, integer literal arithmetic, a numeric constructor
+// # under any name, a Final read), and every use spells that one value.
+// from typing import Final
+// import tpy
+//
 // import part_dataclass
 // import part_child
 // import part_holes

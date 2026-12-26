@@ -18,6 +18,9 @@ void main() {
     std::cout << ::tpy::__len__(b._data) << "\n" << ::tpy::check_signals;
 }
 
+// # D16 Phase 3: del obj.foo on undeclared name routes through __delattr__.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

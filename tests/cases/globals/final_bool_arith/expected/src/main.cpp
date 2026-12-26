@@ -10,6 +10,9 @@ void main() {
     std::cout << ::tpy::print_bool(AND_) << " " << ::tpy::print_bool(OR_) << " " << ::tpy::print_bool(EQ) << " " << ::tpy::print_bool(NE) << "\n" << ::tpy::check_signals;
 }
 
+// # Final[bool] with logical and comparison ops between Finals and literals.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

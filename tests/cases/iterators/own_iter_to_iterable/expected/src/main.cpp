@@ -50,6 +50,8 @@ void main() {
     std::cout << "frame_scalar" << " " << ::tpyapp::main::total(::tpyapp::main::each_twice<int32_t>(nums)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator, Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

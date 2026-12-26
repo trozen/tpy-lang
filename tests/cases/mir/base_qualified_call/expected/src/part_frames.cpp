@@ -30,6 +30,9 @@ void main() {
 
 
 
+// # Base-qualified calls in a constructor body, an @auto_readonly pair and a generator frame
+// # (`__self.Acc::count()`).
+// from typing import Iterator
 void __tpy_init() {
 }
 

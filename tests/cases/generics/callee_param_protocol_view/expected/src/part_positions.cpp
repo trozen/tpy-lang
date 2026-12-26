@@ -50,6 +50,7 @@ void main() {
 // # Each passes the caller's record itself: the callee's write shows in the
 // # caller, and the caller's write after the call shows in the next callee.
 // import asyncio
+// from typing import Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

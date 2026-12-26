@@ -13,6 +13,9 @@ __gen_make make(int32_t n) {
 
 
 
+// # Element types, handover sources and owning-slot consumers the sections
+// # share.
+// from typing import Iterable, Iterator, Self
 void __tpy_init() {
 }
 

@@ -347,6 +347,7 @@ void main() {
 
 // # The rebinding walrus in generator and coroutine frames.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import A, H, OwnCtx, Ring
 void __tpy_init() {

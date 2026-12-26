@@ -31,6 +31,13 @@ void main() {
     std::cout << shared.val << "\n" << ::tpy::check_signals;
 }
 
+// # A tuple local with a durable reference member (a param), yielded by name,
+// # now ALIASES the member (pointer borrow form): mutating the yielded element
+// # after the boundary is visible in the caller's object, matching CPython's
+// # shared-reference semantics (no silent copy). Mutate-and-observe, not a
+// # read-only match, so a silent copy would diverge.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

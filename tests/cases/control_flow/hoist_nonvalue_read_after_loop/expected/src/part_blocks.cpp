@@ -712,6 +712,10 @@ void main() {
     ::tpyapp::part_blocks::blk_match(2);
 }
 
+// # The binding loop inside an if / with / try / match block, read after the
+// # block, and the resumable (generator, async) sibling and block shapes.
+// from typing import Iterator
+//
 // from fixtures import Flat, Pic, CM
 // import asyncio
 void __tpy_init() {

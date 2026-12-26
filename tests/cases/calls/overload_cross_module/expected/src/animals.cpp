@@ -21,6 +21,8 @@ std::string describe__Cat(Cat& animal) {
     }
 }
 
+// # Overloaded function in a separate module
+// from typing import overload
 void __tpy_init() {
 }
 

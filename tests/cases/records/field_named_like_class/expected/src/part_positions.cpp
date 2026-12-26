@@ -26,6 +26,10 @@ void main() {
     std::cout << "nested generic:" << " " << i.Inner << " " << b.Box << "\n" << ::tpy::check_signals;
 }
 
+// # Further reads of a field named like its class, each through the record's
+// # own C++ member: a protocol check, an exception field, a record with a field
+// # lacking a default, nested and generic records.
+// from typing import Protocol, runtime_checkable
 void __tpy_init() {
 }
 

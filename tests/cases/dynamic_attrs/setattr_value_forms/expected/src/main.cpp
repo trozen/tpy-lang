@@ -31,6 +31,15 @@ void main() {
     std::cout << s._n << " " << s._v << "\n" << ::tpy::check_signals;
 }
 
+// # A dynamic-attr write whose value is NOT a literal: an int local, a value
+// # already typed Any, and a local at a __setattr__ whose value param is a
+// # concrete str rather than Any.
+// #
+// # A str LOCAL into an Any value slot is the into-Any coerce's own concern,
+// # pinned at every sink (this one included, as the Any param) by
+// # tests/cases/any/str_local_storage_owns.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

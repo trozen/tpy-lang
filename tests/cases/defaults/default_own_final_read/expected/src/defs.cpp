@@ -15,6 +15,9 @@ Counter& bump() {
     return (*counter);
 }
 
+// # The Finals the other modules read through an import.
+// from typing import Final
+//
 // # Not Final: `bump` rebinds it; an importer declares the name Final later.
 // v: int32 = 7
 //

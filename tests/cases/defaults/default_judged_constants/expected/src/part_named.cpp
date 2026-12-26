@@ -26,6 +26,11 @@ void main() {
     std::cout << "named" << " " << n.a << " " << n.b << " " << ::tpy::BytesPrinter(n.c) << " " << n.s << " " << ::tpy::__len__(n.t) << " " << n.w << " " << n.k << " " << ::tpyapp::part_named::widened() << " " << ::tpyapp::part_named::widened(::tpy::int_cast_check<int64_t>(M), 1) << " " << ::tpy::print_float(static_cast<double>(::tpyapp::part_named::half())) << "\n" << ::tpy::check_signals;
 }
 
+// # Constant reads as defaults: a bare same-class or module Final, a bytes
+// # literal and a str Final in an owned field, a NUL-bearing str field, a
+// # widening constructor of a Final, a Final class constant read through its
+// # class.
+// from typing import Final
 void __tpy_init() {
 }
 

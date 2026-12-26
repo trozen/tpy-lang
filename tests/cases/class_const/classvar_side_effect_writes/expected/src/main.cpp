@@ -31,6 +31,11 @@ void main() {
     std::cout << Counter::instances << "\n" << ::tpy::check_signals;
 }
 
+// # When a ClassVar write target has a side-effecting receiver (function call,
+// # subscript), codegen evaluates the receiver exactly once before emitting the
+// # qualified `<owner>::<member>` lvalue -- no GCC stmt-expr wrap on the LHS.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

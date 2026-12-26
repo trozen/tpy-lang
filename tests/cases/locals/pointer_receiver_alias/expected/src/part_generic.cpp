@@ -136,6 +136,8 @@ void main() {
     std::cout << "generic cell value" << " " << ::tpyapp::part_generic::cell_value<int32_t>(::tpy::as_mut_lvalue(Cell<int32_t>(3))) << " " << rc.v.n << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // from fixtures import A, aptr
 void __tpy_init() {
 }

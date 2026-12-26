@@ -840,6 +840,7 @@ void main() {
 // # must beat the default.
 // import asyncio
 // import defmod
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

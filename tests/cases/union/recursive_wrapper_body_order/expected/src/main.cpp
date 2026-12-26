@@ -62,6 +62,8 @@ void main() {
     ::tpyapp::part_rebind::main();
 }
 
+// from typing import Iterable, Iterator
+//
 // import part_aliases
 // import part_rebind
 //

@@ -66,6 +66,10 @@ void main() {
     ::tpyapp::part_frame_seat_owned_params::main();
 }
 
+// # A temporary a generator or coroutine keeps lives as long as the value that
+// # keeps it: its statement, or the frame when it outlives the statement.
+// from typing import Iterator
+//
 // import part_frame_seat
 // import part_frame_seat_tasks
 // import part_frame_seat_lifted

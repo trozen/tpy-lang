@@ -31,6 +31,10 @@ void main() {
     std::cout << total << "\n" << ::tpy::check_signals;
 }
 
+// # A bytes parameter held across a yield is captured owned in the generator
+// # frame (the generator sibling of async_bytes_param).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

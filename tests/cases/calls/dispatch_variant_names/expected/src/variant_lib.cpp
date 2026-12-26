@@ -38,6 +38,8 @@ std::string grow__list_int(std::vector<::tpy::BigInt>& xs) {
     return ::tpy::BigInt(2);
 }
 
+// # Free overload sets defined in one module and called from another.
+// from typing import Literal, overload
 void __tpy_init() {
 }
 

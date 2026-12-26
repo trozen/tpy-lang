@@ -123,6 +123,7 @@ void main() {
 // # A resumable frame (generator/async) iterating a narrowed `bytes | None` /
 // # `str | None` across a yield/await iterates the contained value.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

@@ -319,6 +319,7 @@ void _GzipReader::_read_eof() {
 // import errno
 // import os
 // import time
+// from typing import Final, Iterator, Protocol
 //
 // from io import BufferedReader, BytesIO, FileIO
 // import zlib

@@ -583,6 +583,11 @@ void main() {
     }
 }
 
+// # Frame writes of pointer locals at positions the frame walks apart from a
+// # plain body: an f-string walrus, dead writes, a try-hoisted walrus
+// # binding, a `while` head walrus whose value takes a temporary, a walrus
+// # nested in another's value. The coroutine twins are part_frame_writes_async.
+// from typing import Iterator
 void __tpy_init() {
 }
 

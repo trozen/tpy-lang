@@ -181,6 +181,7 @@ void main() {
 // import platform
 // import sys
 // import reexport
+// from typing import Iterator
 //
 // # module level
 // print("module:", sys.platform != "" and plat == sys.platform)  # tpyc: ok

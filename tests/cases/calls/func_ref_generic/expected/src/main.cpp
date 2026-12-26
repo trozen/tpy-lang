@@ -58,6 +58,9 @@ void main() {
     ::tpyapp::main::run_void(identity<int32_t>, 0);
 }
 
+// # Test generic function references with type parameter inference from Fn/Callable hints
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

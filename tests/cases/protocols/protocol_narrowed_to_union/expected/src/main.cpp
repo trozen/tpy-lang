@@ -14,6 +14,10 @@ void main() {
     std::cout << ::tpyapp::main::maybe_total(static_cast<std::nullptr_t*>(nullptr)) << "\n" << ::tpy::check_signals;
 }
 
+// # Narrowed Optional[Protocol] passed to a required multi-protocol union param.
+// # Regression test: the narrowed variable (pointer in C++) must be dereferenced.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

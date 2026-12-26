@@ -43,6 +43,10 @@ void main() {
     std::cout << s.__getitem____int32(0) << "\n" << ::tpy::check_signals;
 }
 
+// # Generic record with @overload __getitem__ for both index and slice.
+// # Tests type parameter substitution in slice return type.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

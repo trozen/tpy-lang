@@ -13,7 +13,9 @@ void main() {
     std::cout << "holes" << " " << h.h << " " << h.h2 << " " << h.hw << " " << h.hw2 << " " << ::tpy::BytesPrinter(h.hb) << " " << ::tpy::BytesPrinter(h.hb2) << " " << h.v << " " << h.hk << " " << h.hn << " " << h.hq << " " << h.hf << " " << h.hf2 << " " << ::tpy::print_bool((h.he == ::tpyapp::shades::sub::Color::BLUE)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Final
 // import shades.sub
+// import tpy
 void __tpy_init() {
 }
 

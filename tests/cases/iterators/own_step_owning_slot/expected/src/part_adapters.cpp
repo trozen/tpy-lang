@@ -50,6 +50,7 @@ void main() {
 // # Named adapters and library iterators at an owning slot: `own_iter`,
 // # `copy_iter` and `heapq.merge` hand their steps over with no copy warning.
 // from heapq import merge
+// from typing import Iterable
 //
 // from fixtures import Cell, Tok, take, take_tok
 void __tpy_init() {

@@ -30,6 +30,10 @@ void main() {
     std::cout << ::tpyapp::main::spanned(1, 8, 9, ::tpy::as_mut_lvalue(Options("y"))) << "\n" << ::tpy::check_signals;
 }
 
+// # A **kwargs param has no default, so C++ requires every default before it to
+// # be dropped -- which means the call site must supply them.
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

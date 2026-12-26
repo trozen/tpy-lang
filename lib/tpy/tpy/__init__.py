@@ -43,7 +43,9 @@ from ._core import (
 # `tpystd/coro.hpp` transitively. Use `from tpy.coro import ...`.
 from ._builtins._exceptions import CancelledError
 from ._builtins._types import basic_slice
-from ._builtins._io import BinaryIO, open_text, open_binary
+from ._builtins._io import open_text, open_binary
+from ._builtins._range import Range
+from ._builtins._dict import dict_keys, dict_values, dict_items
 
 type float64 = float
 
@@ -60,8 +62,8 @@ __all__ = [
     "char", "String", "StrView", "BytesView",
     # Container types
     "Span", "Array", "Ptr", "SpanIter",
-    # Slice types
-    "basic_slice",
+    # Slice, range and dict view types
+    "basic_slice", "Range", "dict_keys", "dict_values", "dict_items",
     # Pointer / ownership
     "Own", "Fn",
     # Decorators / type modifiers
@@ -90,5 +92,5 @@ __all__ = [
     "assert_send", "assert_sync",
     "CancelledError",
     # I/O
-    "BinaryIO", "open_text", "open_binary",
+    "open_text", "open_binary",
 ]

@@ -53,6 +53,13 @@ void main() {
     ::tpyapp::main::owned_param(B(9));
 }
 
+// # A @dispatch method's argument is analyzed once, positional or keyword:
+// # a consuming call inside it is consumed once, and an Own[B] parameter
+// # read beside its own consume copies with a warning, as a local does (the
+// # copy is the warned divergence: CPython aliases, so nothing is printed
+// # through the second argument).
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

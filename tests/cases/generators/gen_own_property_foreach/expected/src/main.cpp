@@ -159,6 +159,21 @@ void main() {
 
 
 
+// # An `Own[...]`-returning @property iterated inside a resumable frame: the read
+// # is the getter call, so the frame materializes it into its own `__for_src_N`
+// # slot and the iterators walk storage the frame owns across every suspension.
+// # The COPY is the subject: the caller's append between two resumes must not
+// # reach what the frame walks. A DEEPER chain still rejects in a frame
+// # (tests/cases/generators/error_gen_foreach_property_chain).
+// # The `self_yield` sections cover the opposite direction: a record YIELDING
+// # its own borrow-returning getter hands out the receiver's storage, so the
+// # consumer's mutation must reach the field -- a copy there would be silent.
+// # `self_yield_own` is the same position at an `Own`-returning getter, where
+// # the transfer is DECLARED and the consumer's append must therefore NOT reach
+// # the field; the two together are what says the slot verdict follows the
+// # getter's return convention rather than the syntax.
+// from typing import Iterator
+//
 // import asyncio
 //
 // main()

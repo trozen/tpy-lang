@@ -140,6 +140,7 @@ void main() {
 // # expression, and a lambda analyzed once per overload candidate (which
 // # selects per candidate).
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from rq import q_inc, q_name
 void __tpy_init() {

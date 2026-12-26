@@ -5,6 +5,9 @@
 namespace tpyapp::holder {
 
 
+// # The cross-module half of iterators/genexpr_frames: frames that are templates
+// # (a capture, an `Fn` param) and that another module has to instantiate.
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -36,6 +36,10 @@ void main() {
     }
 }
 
+// # Generator method on a generic class. Two instantiations exercise
+// # template monomorphization.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -42,6 +42,10 @@ void main() {
     }
 }
 
+// # A generator over a Span param views the argument's storage: the
+// # signature-derived view-param borrow fact must gate a later consume.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

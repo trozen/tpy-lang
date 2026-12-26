@@ -14,6 +14,11 @@ void main() {
     std::cout << a.sides << " " << b.sides << "\n" << ::tpy::check_signals;
 }
 
+// # Reaching an INHERITED classmethod through a subclass is rejected (`cls` binds
+// # statically to the defining class); overriding it on the subclass is the
+// # supported way to get a per-class factory. See error_inherited_via_subclass.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

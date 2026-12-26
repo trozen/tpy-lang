@@ -83,6 +83,12 @@ void main() {
     std::cout << "done" << "\n" << ::tpy::check_signals;
 }
 
+// # Generic Optional codegen: a `T | None` parameter and result take their form
+// # per instantiation (the runtime's opt_val_or_ptr_t trait): std::optional at a
+// # value T, as the concrete twin (int32 | None) is, and a pointer at a
+// # reference T.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

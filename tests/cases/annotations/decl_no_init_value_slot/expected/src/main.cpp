@@ -168,6 +168,8 @@ void main() {
 // import asyncio
 // from enum import Enum
 //
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

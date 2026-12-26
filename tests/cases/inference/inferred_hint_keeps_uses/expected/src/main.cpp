@@ -707,6 +707,7 @@ void main() {
 // # a nested []) without converting ints; a declared float slot still converts.
 // import asyncio
 // import math
+// from typing import Callable, Iterator
 //
 // G: float = 0.5
 //

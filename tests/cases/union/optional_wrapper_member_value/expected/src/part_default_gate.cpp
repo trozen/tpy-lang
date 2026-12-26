@@ -31,6 +31,10 @@ void main() {
     std::cout << "gate super" << " " << Sub().got << "\n" << ::tpy::check_signals;
 }
 
+// # A member-value default beside a later defaulted parameter: the omitted
+// # call and the call that names only the later one agree (never `9 12`).
+// from typing import Final
+//
 // from fixtures import Expr
 void __tpy_init() {
 }

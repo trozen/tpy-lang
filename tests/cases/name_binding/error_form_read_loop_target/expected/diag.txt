@@ -1,0 +1,1 @@
+main.py:7: error: 'tuple' on line 7 is read as 'builtins.tuple', but the assignment on line 3 binds it

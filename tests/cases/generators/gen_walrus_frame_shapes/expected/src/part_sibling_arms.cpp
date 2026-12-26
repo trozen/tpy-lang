@@ -172,6 +172,7 @@ void main() {
 // # binding, as the plain function with the same body does, so each site fills
 // # its own slot.
 // import asyncio
+// from typing import Iterator, Optional
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

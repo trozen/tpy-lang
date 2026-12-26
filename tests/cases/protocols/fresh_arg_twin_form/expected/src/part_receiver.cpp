@@ -21,6 +21,12 @@ void main() {
     ::tpyapp::part_receiver::cond_repeat(0);
 }
 
+// # A fresh argument at a method called through a protocol-typed receiver: not
+// # a twin route (the receiver's type is a template), so it keeps its rows.
+// # Each receiver iterates what its method reads: the protocol's concept probes
+// # the method with the receiver itself (BUGS.md#protocol-param-structural-protocol-concept).
+// from typing import Iterable, Iterator, Protocol, Sized
+//
 // from fixtures import Acc
 void __tpy_init() {
 }

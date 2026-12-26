@@ -106,6 +106,8 @@ void main() {
 // # moved-in conformer by value, so the body is admitted at the frame-param gate.
 // import asyncio
 //
+// from typing import Iterable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

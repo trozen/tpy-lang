@@ -12,6 +12,11 @@ void main() {
     std::cout << ::tpy::print_float(static_cast<double>(QUOT)) << " " << ::tpy::print_float(static_cast<double>(FLR)) << " " << ::tpy::print_float(static_cast<double>(MODR)) << "\n" << ::tpy::check_signals;
 }
 
+// # Final[float32] with arithmetic between Finals and literals.
+// # Mirrors final_float_arith to exercise the constexpr path of
+// # truediv_f32 / floordiv_f32 / fmod_f32.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

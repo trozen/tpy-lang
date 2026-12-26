@@ -60,7 +60,7 @@ def genexpr_walrus_used_outside(
                for gx in ast.walk(tree) if isinstance(gx, ast.GeneratorExp)
                for n in ast.walk(gx)):
         return out
-    fresh = _FreshNames(source)
+    fresh = FreshNames(source)
     groups = _collect_groups(tree)
 
     # Run 1 also reports the programs Python itself refuses.
@@ -206,7 +206,7 @@ def _module_uses(top: symtable.SymbolTable, name: str) -> bool:
     return False
 
 
-class _FreshNames:
+class FreshNames:
     """Names no source identifier spells, and no mangled one (no `__`)."""
 
     def __init__(self, source: str) -> None:
@@ -229,7 +229,7 @@ class _Run:
     keyword-only parameter added per `params` entry; every function, lambda
     and comprehension carries a marker name so its table is found."""
 
-    def __init__(self, tree: ast.Module, source: str, fresh: _FreshNames,
+    def __init__(self, tree: ast.Module, source: str, fresh: FreshNames,
                  renames: IdentityMap[ast.AST, str],
                  params: list[tuple[ast.AST, str]] | None = None) -> None:
         copied = copy.deepcopy(tree)

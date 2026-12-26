@@ -254,6 +254,14 @@ void main() {
     ::tpyapp::main::cert_none();
 }
 
+// # ssl module end-to-end over a socketpair (single-threaded, step-wise, no
+// # threads): SSLContext.wrap_socket (verifying client) + the public server
+// # path (load_cert_chain + wrap_socket(server_side=True)). Covers cert+hostname
+// # verify (happy), send/sendall,
+// # recv-EOF on close_notify, a hostname mismatch rejected, and CERT_NONE.
+// # Self-signed localhost cert+key embedded + written at runtime (a committed
+// # fixture). no_cpython: CPython's ssl needs a real server/threads here.
+// from typing import Final
 // import ssl
 //
 // import socket

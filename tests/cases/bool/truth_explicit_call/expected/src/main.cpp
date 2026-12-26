@@ -101,6 +101,15 @@ void main() {
     ::tpyapp::part_fixed::main();
 }
 
+// # The truth test is the explicit dunder call at each position: a name, a
+// # borrowed Optional, a stored field holding a false object, a union, a call
+// # read once (receiver) or read twice (the test's callback), a value select,
+// # `not` of a select, any / filter(None) elements, an Any box, an element,
+// # a module-level union. Unions: part_unions; raising arms: part_raising;
+// # and/or: part_selects; nested calls, boxes, protocols, iterators,
+// # pointers, consuming dunders: part_positions.
+// from typing import Any
+//
 // from part_unions import main as unions_main
 // from part_raising import main as raising_main
 // from part_selects import main as selects_main

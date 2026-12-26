@@ -4,6 +4,7 @@
 namespace tpyapp::limits {
 
 
+// from typing import Final
 void __tpy_init() {
 }
 

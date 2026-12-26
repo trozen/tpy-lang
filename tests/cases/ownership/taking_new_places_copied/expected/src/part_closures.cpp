@@ -238,6 +238,7 @@ void main() {
 // # something else still reaches the object. "may keep" where the variable's form
 // # leaves open whether it is one.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from fixtures import P, ident
 void __tpy_init() {

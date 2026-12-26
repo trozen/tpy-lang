@@ -19,6 +19,7 @@ void main() {
 // # Dataclass defaults: one judgment serves the field initializer, the
 // # synthesized `__init__` and every keyword-filled construction.
 // from dataclasses import dataclass, field
+// from typing import Final
 void __tpy_init() {
 }
 

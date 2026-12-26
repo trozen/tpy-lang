@@ -57,6 +57,11 @@ void main() {
     ::tpyapp::part_slots::main();
 }
 
+// # A generic call's argument is typed by the parameter's closed parts while
+// # its type parameters are still inferred: a lambda or named function at
+// # `Callable[[int32], H]`, and the call twins of holed declarations.
+// from typing import Callable
+//
 // import part_slots
 //
 // main()

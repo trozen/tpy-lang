@@ -31,6 +31,10 @@ void main() {
     std::cout << shared.val << "\n" << ::tpy::check_signals;
 }
 
+// # A self-assignment (t = t) preserves the alias: the durable member is still
+// # shared, so yielding t and mutating the element reaches the caller's object.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

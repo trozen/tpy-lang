@@ -710,6 +710,7 @@ __genexpr_module_1_frame<F_G> __genexpr_module_1(int32_t __r0, F_G&& G) {
 // # through it and `main` prints the caller's `b` to show the alias. A @nocopy
 // # owned element (`Tok`) makes any silent copy of the transfer a build error.
 // import asyncio
+// from typing import Callable, Iterator, Protocol
 //
 // main()
 //

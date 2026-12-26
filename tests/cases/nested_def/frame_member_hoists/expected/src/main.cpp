@@ -230,6 +230,14 @@ int32_t __gen_Holder_gen::inner() {
     return rr->x;
 }
 
+// # A nested def inside a resumable frame is emitted as a MEMBER of the frame
+// # struct, and a member is a contiguous function with a top of its own -- so a
+// # body needing a function-top hoist (an OWN rebind slot, a kept `with`
+// # manager, a scope-escape hoist, a @dynamic rebind) compiles there exactly as
+// # it does in a plain function. The slots are the member's own locals, so two
+// # calls of the member never share one.
+// from typing import Iterator, Protocol
+//
 // import asyncio
 //
 // main()

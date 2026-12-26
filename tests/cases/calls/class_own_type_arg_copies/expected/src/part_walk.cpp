@@ -116,6 +116,8 @@ void main() {
     ::tpyapp::part_walk::genexpr_u();
 }
 
+// from typing import Callable
+//
 // from fixtures import Box, P
 void __tpy_init() {
 }

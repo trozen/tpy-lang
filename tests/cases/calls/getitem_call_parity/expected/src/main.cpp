@@ -509,6 +509,7 @@ void main() {
 // # result so the write shows in the container. A capture of a call subject
 // # writes through to the container as the subscript's does.
 // import asyncio
+// from typing import Iterator
 //
 // SHELL = Shell(1)
 //

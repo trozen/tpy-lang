@@ -231,6 +231,22 @@ void main() {
     }
 }
 
+// # A dict literal whose VALUE is itself a container literal, at an ANNOTATED
+// # slot: the nested literal takes its type from the enclosing slot's
+// # annotation, one level at a time, so `{"a": [1, 2]}` at a
+// # `dict[str, list[int32]]` slot builds a real list value. The subject line of
+// # every section is the literal; each section then mutates the stored inner
+// # container through the dict and prints, so a copy at the store would show.
+// # The positions differ only in the variable model, since the resolution is in
+// # the literal analysis: free function, method, constructor, module level,
+// # generator, comprehension, try/finally and match arm are sectioned, plus the
+// # sinks a value can reach (return, argument, append, setitem). The async
+// # position is the generator's variable model and is not repeated; the closure
+// # position rejects for an unrelated reason -- the plain `list[list[int32]]`
+// # sibling rejects there too, per
+// # BUGS.md#nested-def-pending-container-unresolved.
+// from typing import Iterator
+//
 // GLOBAL_ROWS: dict[str, list[int32]] = {"g": [1]}  # tpyc: ok
 //
 // main()

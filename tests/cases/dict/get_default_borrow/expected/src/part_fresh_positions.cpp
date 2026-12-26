@@ -53,6 +53,10 @@ void main() {
     ::tpyapp::part_fresh_positions::use_readonly(P(3));
 }
 
+// # A fresh write of a generic `V | None` local at further positions and type
+// # arguments: each takes the value at a value V and points into the write's own
+// # storage at a class V.
+// from typing import Callable
 void __tpy_init() {
 }
 

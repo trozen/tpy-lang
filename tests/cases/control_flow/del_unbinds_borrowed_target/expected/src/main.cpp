@@ -227,6 +227,10 @@ void main() {
     ::tpyapp::part_params::main();
 }
 
+// # `del` of a name that only refers to another name's object unbinds the name;
+// # the object stays, as in CPython. An owner's `del` still destroys its object.
+// from typing import Iterator
+//
 // from fixtures import Box, Drop, first, first_box
 // import part_params
 // import part_positions

@@ -294,6 +294,7 @@ void main() {
 // # and its `readonly[...]` twin have one callable type, so both pass at the
 // # same slots and bind a type parameter the same way.
 // import asyncio
+// from typing import Callable, Protocol
 //
 // from tpy.coro import Cancellable
 void __tpy_init() {

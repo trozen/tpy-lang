@@ -18,6 +18,8 @@ void main() {
     std::cout << ::tpyapp::main::add_one(::tpy::any_cast_or_panic<::tpy::BigInt>(a)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

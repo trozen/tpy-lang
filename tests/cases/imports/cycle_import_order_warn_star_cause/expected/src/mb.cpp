@@ -8,13 +8,13 @@ namespace tpyapp::mb {
 // def main() -> None:
 //     print("mixed:", E().v, F().w)
 void main() {
-    std::cout << "mixed:" << " " << ::tpyapp::ma::E().v << " " << ::tpyapp::ma::F().w << "\n" << ::tpy::check_signals;
+    std::cout << "mixed:" << " " << ::tpyapp::other::E().v << " " << ::tpyapp::ma::F().w << "\n" << ::tpy::check_signals;
 }
 
-// # `mb` holds other's E above the star import, but no F: under CPython a use of
-// # E reads other's E and a use of F raises NameError.
+// # `mb` holds other's E above the star import, but no F: E is other's, as under
+// # CPython, and the warning names F alone, whose use raises NameError there.
 // from other import E
-// from ma import *  # tpyc: warning(/'ma' is still being imported -- .* before it defines 'E', 'F'; CPython's star import binds none of them here, so a use of them raises NameError or reads the binding it had before that import\. Define them above that import in ma\.py, or import 'mb' before 'ma' in main\.py\./)
+// from ma import *  # tpyc: warning(/'ma' is still being imported -- .* before it defines 'F'; CPython's star import does not bind it here, so a use of it raises NameError\. Define 'F' above that import in ma\.py, or import 'mb' before 'ma' in main\.py\./)
 void __tpy_init() {
 }
 

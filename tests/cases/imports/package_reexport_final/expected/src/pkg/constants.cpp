@@ -4,6 +4,7 @@
 namespace tpyapp::pkg::constants {
 
 
+// from typing import Final
 void __tpy_init() {
 }
 

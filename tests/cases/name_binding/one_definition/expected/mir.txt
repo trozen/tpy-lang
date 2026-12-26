@@ -12,8 +12,8 @@ main::main@85:0: uncovered (call needs resolved ordinary callee), summary: opaqu
 main::Levels.raise_to@51:4: covered (storage: no_proof_required), summary: opaque (summary global access)
 main::Levels.Inner.reset@56:8: covered (storage: no_proof_required), summary: opaque (summary global access)
 part_cycle::__tpy_init: uncovered (module initialization)
-part_cycle::main@22:0: certified, summary: known
-part_cycle::Node.__init__@14:4: covered (storage: no_proof_required), summary: known
+part_cycle::main@20:0: certified, summary: known
+part_cycle::Node.__init__@12:4: covered (storage: no_proof_required), summary: known
 part_cycle_peer::__tpy_init: uncovered (module initialization)
 part_cycle_peer::make@8:0: covered (storage: no_proof_required), summary: known
 part_cycle_peer::label@12:0: covered (storage: no_proof_required), summary: known

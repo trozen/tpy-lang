@@ -85,6 +85,11 @@ void main() {
     std::cout << "bytearray:" << " " << ::tpy::ByteArrayPrinter(::tpyapp::part_more::fresh(b)) << " " << ::tpy::ByteArrayPrinter(b) << "\n" << ::tpy::check_signals;
 }
 
+// # More consumers of a handle: a loop in an inferred-readonly method, an
+// # overloaded callee whose winner takes the handle readonly, an
+// # `auto_readonly[V] | None` result (readonly as a whole off a readonly
+// # receiver), and fresh bytearray results (mutable whatever their source).
+// from typing import Iterable
 void __tpy_init() {
 }
 

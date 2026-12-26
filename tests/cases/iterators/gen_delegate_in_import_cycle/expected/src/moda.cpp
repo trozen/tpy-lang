@@ -41,6 +41,10 @@ int32_t ping(int32_t n) {
 // def __init__(self, n: int32) -> None:
 //     self.n = n
 Src::Src(int32_t n) : n(n) {}
+// # A cycle member: it calls into `modb`, which calls back into it. Its
+// # generators delegate only to same-module callees.
+// from typing import Iterator
+//
 // import modb
 void __tpy_init() {
 }

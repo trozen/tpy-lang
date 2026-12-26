@@ -75,6 +75,7 @@ void main() {
 }
 
 // from dataclasses import dataclass
+// from typing import ClassVar, Final
 //
 // # A non-Final global: an annotated slot, so the `global` writer appends to it.
 // G: list[_] = [1]  # tpyc: type(/list\[int32\]/)

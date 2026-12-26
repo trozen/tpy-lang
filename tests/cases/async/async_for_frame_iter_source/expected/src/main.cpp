@@ -99,6 +99,8 @@ __coro_amain amain() {
 // # generator methods, so this one is mis-ordered whatever the declaration order.
 // import asyncio
 //
+// from typing import Iterator
+//
 // asyncio.run(amain())
 void __tpy_init() {
     static bool initialized = false;

@@ -120,6 +120,7 @@ void main() {
 // # (storing it into a `T | None` field is a separate, refused shape:
 // # BUGS.md#generic-send-optional-to-optional-mismatch).
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import P, V
 void __tpy_init() {

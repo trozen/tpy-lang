@@ -1487,6 +1487,10 @@ void Holder::method() {
         }
     }
 }
+// # A rebound reference local whose first binding is an unpack target, a walrus
+// # binder, an owning for target or an @error_return bind keeps its first object
+// # for the aliases that hold it: a rebind re-points the name, at every position.
+// from typing import Iterator
 // from tplib import Box
 //
 // free_function()

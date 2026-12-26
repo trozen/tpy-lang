@@ -39,6 +39,8 @@ void main() {
 // The compiler generates temp variables for these cases.
 // """
 //
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

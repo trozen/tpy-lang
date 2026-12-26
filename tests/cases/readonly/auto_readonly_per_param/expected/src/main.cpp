@@ -32,6 +32,10 @@ void main() {
     ::tpyapp::main::read_buf(b);
 }
 
+// # Per-param auto_readonly: self: auto_readonly[Self] gives finer control
+// # than @auto_readonly decorator -- only marked params become readonly in const overload.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

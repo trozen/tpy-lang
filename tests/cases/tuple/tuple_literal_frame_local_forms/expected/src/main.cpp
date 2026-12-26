@@ -448,6 +448,7 @@ void main() {
 // # mutation made after the suspension is read back through the tuple. The
 // # lvalue-only sections pin the borrow field as unchanged.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

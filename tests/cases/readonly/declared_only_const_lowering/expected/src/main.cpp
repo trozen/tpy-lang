@@ -170,6 +170,10 @@ void main() {
     ::tpyapp::part_ptr_arg::main();
 }
 
+// # Lowering sites that spell C++ const on a reference follow the declared
+// # access of what they bind.
+// from typing import Any
+//
 // from part_proto import main as proto_main
 // from part_borrowed import main as borrowed_main
 // from part_union_eq import main as union_eq_main

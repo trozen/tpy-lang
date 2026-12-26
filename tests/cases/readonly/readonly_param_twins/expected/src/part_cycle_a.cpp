@@ -32,6 +32,8 @@ void main() {
 // def __init__(self, value: int32) -> None:
 //     self.value = value
 PointA::PointA(int32_t value) : value(value) {}
+// from typing import overload
+//
 // import part_cycle_b
 void __tpy_init() {
 }

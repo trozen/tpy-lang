@@ -65,6 +65,10 @@ void main() {
     std::cout << "consumed sized" << " " << ::tpy::print_bool(::tpyapp::part_positions::tok_sized(t)) << " " << ::tpy::print_bool(::tpyapp::part_positions::tok_sized(::tpy::as_mut_lvalue(Tok(true)))) << "\n" << ::tpy::check_signals;
 }
 
+// # Truth tests a call nests in another call's argument, boxes, protocols,
+// # iterators, pointers and consuming dunders, each the explicit call.
+// from typing import Any, Self, Sized
+//
 // # Every M.__bool__ call counts here: a truth dunder reads its object.
 // calls: list[int32] = [0]
 void __tpy_init() {

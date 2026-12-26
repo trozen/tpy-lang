@@ -44,6 +44,12 @@ void main() {
     ::tpyapp::main::escaping_value_position(::tpy::Union<double, std::string>(2.5));
 }
 
+// # A lambda capturing an isinstance-NARROWED union subject: the entry names the
+// # extraction alias, not the subject. The two lanes differ by what the entry
+// # would copy, so each is covered here; the escaping lane over a REFERENCE-typed
+// # member rejects instead (nested_def/error_lambda_narrowed_escaping_capture).
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

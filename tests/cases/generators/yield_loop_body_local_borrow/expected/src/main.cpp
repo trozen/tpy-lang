@@ -130,6 +130,13 @@ void main() {
 }
 
 
+// # A generator (single yield in a tail loop) that yields a borrow of a local
+// # declared INSIDE the loop body: the borrow must survive the suspension, so the
+// # local has to live on the resumable frame rather than on the `__next__` stack,
+// # where it would dangle. Consumer mutation must be visible to the generator on
+// # resume (aliasing), matching CPython.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -37,6 +37,9 @@ void main() {
     ::tpyapp::main::collect_pairs(__tmp_3);
 }
 
+// # Dict types conform to Iterable[T], passable to generic functions
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

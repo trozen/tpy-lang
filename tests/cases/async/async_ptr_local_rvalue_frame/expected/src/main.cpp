@@ -63,6 +63,7 @@ void main() {
 // # Async sibling of generators/gen_ptr_local_rvalue_frame: rvalue writes
 // # into a pointer-form coro-frame local materialize in frame slots.
 // import asyncio
+// from typing import Optional
 //
 // main()
 void __tpy_init() {

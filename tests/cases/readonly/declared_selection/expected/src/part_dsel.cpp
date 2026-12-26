@@ -49,6 +49,10 @@ void main() {
     std::cout << "dsel lambda gen loser" << " " << ::tpyapp::part_dsel::outer_gen__Fn_float_T__float<int32_t>([&d](double x) -> int32_t { return ::tpyapp::part_dsel::choose__Tagged__float(d, x); }, 2.5) << "\n" << ::tpy::check_signals;
 }
 
+// # Overload selection reads the declaration at a callback slot and inside a
+// # candidate's trial, alike for a local and an imported provider.
+// from typing import Protocol
+//
 // from provider import Dial
 void __tpy_init() {
 }

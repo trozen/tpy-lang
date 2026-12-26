@@ -33,6 +33,12 @@ void main() {
     std::cout << "owned:" << " " << ::tpyapp::main::read((*g)) << " " << ::tpyapp::main::step((*g)) << " " << ::tpyapp::main::read((*g)) << "\n" << ::tpy::check_signals;
 }
 
+// # A structural conformer with a mutable and a @readonly @dispatch variant of
+// # one name, reached through a @dynamic protocol: the @readonly slot runs the
+// # @readonly variant (the ref adapter forwards through a const view), the
+// # mutable slot the mutable one, through the ref and the owning adapter.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

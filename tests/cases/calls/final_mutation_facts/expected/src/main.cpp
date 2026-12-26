@@ -300,6 +300,10 @@ void later_sections() {
     std::cout << "pending_generic_receiver" << " " << t << " " << k.bag.name << "\n" << ::tpy::check_signals;
 }
 
+// # A call site's copy of its callee's signature (a constructor, a generic
+// # instantiation) reads the callee's FINAL mutation facts, wherever it is defined.
+// from typing import Iterator, Self
+//
 // from tpy.extern import cpp_template
 //
 // from imported import Item, Shelf, Stacker

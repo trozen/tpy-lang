@@ -82,6 +82,10 @@ void main() {
     ::tpyapp::part_str_slots::test_literal_slot();
 }
 
+// # `-> str` slots filled further down the class tree, and slots that spell
+// # their `str` as `readonly[str]` or a `Literal`.
+// from typing import Literal, Protocol
+//
 // from fixtures import churn
 void __tpy_init() {
 }

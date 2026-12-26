@@ -60,6 +60,11 @@ void main() {
     ::tpyapp::part_positions::main();
 }
 
+// # A plain record with a field named like its class keeps no declared default
+// # constructor (C++ forbids that member once one is declared), so every read of
+// # the field reaches the record's own member.
+// from typing import Callable
+//
 // import part_positions
 //
 // main()

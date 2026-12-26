@@ -33,6 +33,12 @@ void main() {
     }
 }
 
+// # Generic free-function generator with multiple linear yields (explicit type
+// # params). Routes onto the resumable frame: the templated struct + __next__ +
+// # factory emit inline in the header (the legacy struct path can't link an
+// # out-of-line template __next__).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

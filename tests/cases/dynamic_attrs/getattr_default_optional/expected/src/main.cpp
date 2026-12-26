@@ -28,6 +28,10 @@ void main() {
     }
 }
 
+// # 3-arg getattr with Optional return type and None default: exercises the
+// # default coercion path (None -> Optional[str]).
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

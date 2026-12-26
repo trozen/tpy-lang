@@ -46,7 +46,7 @@ from .. import qnames
 from ..type_def_registry import (
     is_array, is_span, is_list, is_dict, is_set,
     is_enum_type, is_str_type, is_borrowing_view_type,
-    get_type_def, find_factory_by_simple_name, protocol_info_of, is_subtype,
+    get_type_def, protocol_info_of, is_subtype,
     is_fixed_int_type, protocol_ancestor_at, type_def_of,
 )
 from ..parse import TpyFunction, SourceLocation, ParseError
@@ -956,12 +956,8 @@ class TypeOperations:
             kinds = (protocol_info.type_param_kinds
                      or [TypeParamKind.TYPE] * len(protocol_info.type_params))
             return kinds, protocol_info.type_params, protocol_info.type_param_bounds
-        # Parser leaves some bare-name builtins without _module_qname (e.g.
-        # `def f(x: list)`), so the simple-name scan is the factory fallback.
         qn = typ.qualified_name()
         td = get_type_def(qn) if qn else None
-        if td is None or td.type_factory is None:
-            td = find_factory_by_simple_name(typ.name)
         if td is not None and td.type_factory is not None:
             return td.param_kinds, td.param_names, {}
         return None

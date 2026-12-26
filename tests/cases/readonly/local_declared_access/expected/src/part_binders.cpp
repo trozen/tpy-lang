@@ -221,6 +221,10 @@ void main() {
     std::cout << "method" << " " << h.pick(ro, false) << " " << h.pick(ro, true) << "\n" << ::tpy::check_signals;
 }
 
+// # Every binder of a declared readonly local, in a function, a method and a
+// # constructor; the typing spelling at a parameter and a sibling arm.
+// from typing import Optional
+//
 // from fixtures import A
 void __tpy_init() {
 }

@@ -144,8 +144,9 @@ __coro_coro_over coro_over() {
 // # exception class are the ones the case imports into type positions, and it
 // # re-exports the builtin `len` as `size`.
 // import asyncio
-//
+// from builtins import len as size
 // from enum import Enum
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

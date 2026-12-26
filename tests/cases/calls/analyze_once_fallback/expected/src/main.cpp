@@ -32,6 +32,12 @@ void main() {
     std::cout << "fallback-consume:" << " " << ::tpyapp::main::kw__list_T__T<int64_t>(zs, ::tpyapp::main::val(std::move(b).take())) << " " << ::tpy::ListPrinter(zs) << "\n" << ::tpy::check_signals;
 }
 
+// # The @dispatch generic fallback after a refused candidate: the first
+// # generic candidate is refused, the next one takes the call, and what its
+// # arguments decide (a pending list's cells, a consuming call) is decided
+// # once, at that winner.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

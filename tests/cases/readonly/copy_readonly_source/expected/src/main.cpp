@@ -273,6 +273,7 @@ void main() {
 }
 
 // import asyncio
+// from typing import Iterator
 //
 // # module-level statement: globals use pointer slots, so the copy is spelled
 // # against a different variable model than the function sections above.

@@ -764,6 +764,7 @@ void main() {
 // # Leaves an ownership record copies warn where it copies; `A.__copy__` prints
 // # each copy, and each section mutates the original after the boundary.
 // import asyncio
+// from typing import Any, Callable, Iterator, Self
 //
 // # While `recording[0]` is set, copies are collected in `recorded` instead of
 // # printed: a tuple built with several copies constructs its elements in the

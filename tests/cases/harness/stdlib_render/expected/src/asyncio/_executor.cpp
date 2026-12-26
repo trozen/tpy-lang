@@ -429,6 +429,8 @@ void Executor::drain_spawned_with_cancel(int32_t skip_id, int32_t max_polls) {
 //
 // import heapq
 //
+// from typing import Final, Protocol
+// from builtins import BaseException
 // from time import monotonic, sleep_until_steady
 //
 // from tpy.extern import builtin_type, cpp_template

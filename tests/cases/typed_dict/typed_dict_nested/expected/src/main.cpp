@@ -24,6 +24,9 @@ void main() {
     std::cout << p.addr.zip_code << "\n" << ::tpy::check_signals;
 }
 
+// # TypedDict as a field inside another struct, chained access
+// from typing import TypedDict
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

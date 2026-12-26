@@ -56,6 +56,8 @@ void main() {
 }
 
 
+// from typing import Iterator, Self
+//
 // LIMITS: list[int32] = [7, 8]
 void __tpy_init() {
     static bool initialized = false;

@@ -318,6 +318,8 @@ void main() {
 // # target over an `Own` step and an owned local at an instantiation hand their
 // # container over at their last use.
 // import asyncio
+//
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

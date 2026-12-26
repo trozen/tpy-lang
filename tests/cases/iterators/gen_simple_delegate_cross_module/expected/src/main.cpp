@@ -28,6 +28,10 @@ void main() {
     }
 }
 
+// # A single-yield generator delegating to a cross-module generator call; the
+// # two-yield twin is gen_resumable_delegate_cross_module.
+// from typing import Iterator
+//
 // from itersrc import walk
 //
 // main()

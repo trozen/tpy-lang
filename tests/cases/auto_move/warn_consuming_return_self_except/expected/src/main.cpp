@@ -10,6 +10,14 @@ void main() {
     std::cout << Widget(5).consume().n << "\n" << ::tpy::check_signals;
 }
 
+// # The except-handler sibling of consuming_return_self_finally. A consuming
+// # method's `self` is an owned source, but a `return self` the HANDLER can still
+// # read past is not its last use, so it cannot move: it copies and says so,
+// # exactly as any other non-last-use owned source at an owning slot does. Only
+// # the handler's own `return self` is the last use and moves silently. The copy
+// # is the acknowledged divergence, so main prints only what both sides agree on.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

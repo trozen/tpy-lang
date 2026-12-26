@@ -23,6 +23,8 @@ void main() {
     std::cout << "capture-plain" << " " << g().n << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // from fixtures import P
 void __tpy_init() {
 }

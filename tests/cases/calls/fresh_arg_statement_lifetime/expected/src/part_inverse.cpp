@@ -59,6 +59,11 @@ void main() {
     std::cout << "varargs" << " " << ::tpyapp::part_inverse::count(::tpy::varargs<int32_t>(__tmp_3)) << "\n" << ::tpy::check_signals;
 }
 
+// # What stays a named local: a fresh argument a generator's frame keeps past
+// # the statement, the copy an owned parameter takes of a live object, and a
+// # `*args` pack's backing array.
+// from typing import Iterator
+//
 // from fixtures import Bag, mk
 void __tpy_init() {
 }

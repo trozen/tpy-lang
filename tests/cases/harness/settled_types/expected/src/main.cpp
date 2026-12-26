@@ -82,6 +82,11 @@ void main() {
     ::tpyapp::part_cast::main();
 }
 
+// # The settled type sema records for each number literal at each slot it
+// # enters (TpyModule.settled_types), pinned by `# tpyc: settled(...)`: one
+// # section per position; the other positions live in the part modules.
+// from typing import Any, Final
+//
 // import part_compare
 // import part_positions
 // import part_stores

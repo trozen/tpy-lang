@@ -16,6 +16,10 @@ int32_t get(Opts& kw) {
     return kw.dose;
 }
 
+// # TypedDicts unpacked as `**kw` whose names collide where they are called:
+// # one with a builtin, which the callers' modules do not import; one with a
+// # `@native` class a caller's module declares.
+// from typing import TypedDict, Unpack
 void __tpy_init() {
 }
 

@@ -79,7 +79,7 @@ void main() {
 // # can stand in: a method body, a generator, a coroutine, a comprehension,
 // # a closure.
 // import asyncio
-//
+// from typing import Iterator
 // from native_lib import ext_len, Reader, Bag
 void __tpy_init() {
     static bool initialized = false;

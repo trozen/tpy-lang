@@ -71,6 +71,10 @@ void main() {
     std::cout << "shadowed" << " " << ::tpyapp::part_classes::shadowed(::tpy::as_mut_lvalue(Near())) << "\n" << ::tpy::check_signals;
 }
 
+// # Which class and which declaration answer: renamed and forwarded type
+// # parameters, a size parameter, a same-named class, a redeclared field.
+// from typing import Iterator
+//
 // from fixtures import Box
 // from member_mac import check_members, through_field, value_bound
 // from other import Holder

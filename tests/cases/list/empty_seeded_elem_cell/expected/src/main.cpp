@@ -666,6 +666,7 @@ void main() {
 // # store or typed container, as if written in the literal; reads follow it.
 // import asyncio
 // from enum import Enum
+// from typing import Iterable, Iterator
 //
 // main()
 void __tpy_init() {

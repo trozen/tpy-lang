@@ -325,6 +325,12 @@ void main() {
     ::tpyapp::part_signatures::main();
 }
 
+// # A subclass is its base whatever the base is: a user generic or concrete
+// # record, a multi-level chain, or a builtin dict / list / set -- at a param,
+// # isinstance, a class pattern, an Optional / union, a bound, readonly -- and
+// # every inherited method, dunder and initializer resolves through the MRO.
+// from typing import Iterator
+//
 // from fixtures import DSub, LSub, SSub, put_dict, put_list, put_set
 // import part_dispatch
 // import part_containers

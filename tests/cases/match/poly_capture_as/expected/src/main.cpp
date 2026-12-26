@@ -31,6 +31,11 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Cat{Cat()})) << "\n" << ::tpy::check_signals;
 }
 
+// # Polymorphic match capture (`case x:` binds the base type) and as-pattern
+// # (`case Dog() as d:` binds the narrowed subclass), over a const (readonly)
+// # borrow -- the cast and bindings stay const.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

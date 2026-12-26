@@ -119,6 +119,11 @@ void main_sources() {
     std::cout << "src truthy" << " " << ((({ auto&& __truth_0 = ::tpyapp::fixtures::opt<Sz>(Sz(0)); ((__truth_0.has_value()) && ::tpy::len_truth((*__truth_0).__len__())); })) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((({ auto&& __truth_1 = ::tpyapp::fixtures::opt<Sz>(Sz(2)); ((__truth_1.has_value()) && ::tpy::len_truth((*__truth_1).__len__())); })) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((({ auto&& __truth_2 = ::tpyapp::fixtures::opt<Bo>(Bo(1)); ((__truth_2.has_value()) && (*__truth_2).__bool__()); })) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((({ auto&& __truth_3 = ::tpyapp::fixtures::opt<Bo>(Bo(2)); ((__truth_3.has_value()) && (*__truth_3).__bool__()); })) ? (std::string_view("t")) : (std::string_view("f"))) << "\n" << ::tpy::check_signals;
 }
 
+// # None at a `T | None` parameter from concrete callers, at every call form:
+// # the twin's spelling, or the trait's where the argument makes the two
+// # differ (a `readonly[C]`); and the sources a trait slot converts from.
+// from typing import Iterator, Optional
+//
 // import fixtures
 //
 // from part_frame import take_none

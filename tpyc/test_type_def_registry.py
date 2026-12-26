@@ -1121,31 +1121,13 @@ def test_structural_wrapper_category_only_holds_ptr():
     )
 
 
-def test_find_factory_helpers_match_old_lookup():
-    """`find_factory_by_simple_name` and `find_factory_in_module` must
-    resolve to the same qname as the old `lookup_generic_type` /
-    `lookup_generic_type_in_module` factory table."""
-    from tpyc.type_def_registry import (
-        find_factory_by_simple_name, find_factory_in_module,
-        factory_qnames_in_module,
-    )
-    # Simple-name lookup scans builtins then tpy.
-    assert find_factory_by_simple_name("list").qname == "builtins.list"
-    assert find_factory_by_simple_name("Span").qname == "tpy.Span"
-    assert find_factory_by_simple_name("Ptr").qname == "tpy.Ptr"
-    assert find_factory_by_simple_name("definitely_unknown") is None
-
-    # Module-qualified lookup.
+def test_find_factory_in_module():
+    from tpyc.type_def_registry import find_factory_in_module
     assert find_factory_in_module("Array", "tpy").qname == "tpy.Array"
     assert find_factory_in_module("list", "builtins").qname == "builtins.list"
     # Wrong module -> None.
     assert find_factory_in_module("Array", "builtins") is None
     assert find_factory_in_module("list", "tpy") is None
-
-    # Enumeration helper: every tpy.* factory qname must appear.
-    tpy_factories = set(factory_qnames_in_module("tpy"))
-    expected_tpy = {qn for qn in FACTORY_SNAPSHOT if qn.startswith("tpy.")}
-    assert tpy_factories == expected_tpy
 
 
 def test_fixed_int_names_stay_in_sync():

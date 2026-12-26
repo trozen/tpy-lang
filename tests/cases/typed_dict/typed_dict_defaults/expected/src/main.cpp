@@ -19,6 +19,9 @@ void main() {
     ::tpyapp::part_qualified::main();
 }
 
+// # TypedDict: field default values are ignored (warning emitted), all fields required
+// from typing import TypedDict
+//
 // import part_qualified
 //
 // main()

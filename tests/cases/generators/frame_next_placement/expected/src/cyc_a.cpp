@@ -12,6 +12,8 @@ __gen_countdown countdown(int32_t n) {
     return __gen_countdown(n);
 }
 
+// from typing import Iterator
+//
 // import cyc_b
 void __tpy_init() {
 }

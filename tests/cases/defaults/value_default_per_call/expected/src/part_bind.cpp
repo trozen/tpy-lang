@@ -140,6 +140,7 @@ void main() {
 // # spelled like the class does not capture the filled construction, and a
 // # class body's own nested class is what a bare name there names.
 // from enum import Enum
+// from typing import Callable, Iterator
 //
 // from durs import Dur as Alias
 void __tpy_init() {

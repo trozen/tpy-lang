@@ -47,6 +47,9 @@ void main() {
     std::cout << ::tpyapp::main::apply(handler.cb, 10) << "\n" << ::tpy::check_signals;
 }
 
+// # Callable values passed to Fn parameters (implicit coercion)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

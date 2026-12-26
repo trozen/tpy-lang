@@ -105,6 +105,14 @@ void main() {
     }
 }
 
+// # An OWNED (rvalue) manager must be frame-homed whenever the target's field points
+// # INTO it, which is broader than "the field is a plain alias". Two families answer
+// # alias-vs-own by themselves and so take their own field kinds, but still point at
+// # the manager: a pointer-repr `Optional` (a pointer field) and an explicit
+// # `StrView` (a view field). Both are read here after a suspension the `with` body
+// # does not contain, which is where a case-block manager would already be dead.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -36,6 +36,11 @@ void main() {
     std::cout << "returned generic substituted Own at owning slot" << " " << ::tpyapp::fixtures::take(__tmp_4) << "\n" << ::tpy::check_signals;
 }
 
+// # Further owning source shapes: an `__iter__` overload set, a whole
+// # `Own[tuple[...]]` step, a class naming `Iterable[Own[Cell]]` as base, and
+// # a returned generic iterator, whose own declaration alone hands over.
+// from typing import Iterable, Self
+//
 // from fixtures import Cell, Tok, TokCursor, take, take_tok
 void __tpy_init() {
 }

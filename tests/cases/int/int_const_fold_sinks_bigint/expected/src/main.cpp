@@ -348,6 +348,7 @@ void main() {
 // # (BUGS.md#intenum-lookup-bigint-default-rejects), which reject at this width
 // # for the hand literal too.
 // from enum import IntEnum
+// from typing import Callable, Iterator
 //
 // G = 2**40  # module-level binding of a folded value
 //

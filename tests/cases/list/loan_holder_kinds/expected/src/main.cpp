@@ -283,6 +283,10 @@ void main() {
     ::tpyapp::main::slice_store_holder(::tpy::as_mut_lvalue(std::vector<P>{P(1), P(2)}), false);
 }
 
+// # A loan's holder is a binding (by its name) or one loop's running iterator.
+// # Warned reads and mutations of borrowed storage are guarded by `go` (False).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

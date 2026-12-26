@@ -17,6 +17,7 @@ std::vector<std::string> mk_labels() {
 }
 
 // """Value globals of every family the importing module reads bare."""
+// from typing import Final
 //
 // G: int32 = 5
 // label: StrView = "hello"

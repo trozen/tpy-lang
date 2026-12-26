@@ -621,6 +621,10 @@ void main() {
     std::cout << "call borrowed" << " " << keep.x << "\n" << ::tpy::check_signals;
 }
 
+// # An `Own[P] | None` tuple element is owned as a bare `Own[P]` one: the
+// # sections of tuple/own_optional_element_bare, nullable, plus None ones.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

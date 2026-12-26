@@ -45,12 +45,14 @@ def compute_reached_symbols(
     module: TpyModule,
     analyzer: "SemanticAnalyzer",
     self_module: str,
+    cycle_peers: frozenset[str] = frozenset(),
 ) -> set[str]:
     """Return defining modules this module's generated code references.
 
     Covers only non-builtin user modules other than `self_module`.
     `user_module_imports` are seeded unconditionally so existing import-driven
     inclusion semantics carry over; type-graph reaches add on top of that.
+    `cycle_peers` are the modules of its import cycle.
     """
     registry = analyzer.registry
     reached: set[str] = set()
@@ -158,17 +160,20 @@ def compute_reached_symbols(
     # include set too. Critical for cycle re-exports where the
     # intermediate's `<peer>.hpp` suppresses the `using` line that
     # would otherwise route the call back through it.
-    for src_mod, names in (module.imports or {}).items():
-        if not isinstance(names, set):
-            continue
+    for src_mod, names in module.imports.items():
         src_info = registry.get_module(src_mod)
         if src_info is None:
             continue
         for original_name, _local in names:
+            cell = (src_info.module_attributes or {}).get(original_name)
             finfos = src_info.functions.get(original_name)
-            if not finfos:
+            if finfos:
+                ult = finfos[0].originating_module
+            elif src_mod in cycle_peers and cell is not None:
+                # A peer's forward header does not bring what it relays.
+                ult = cell.binding.defining_module
+            else:
                 continue
-            ult = finfos[0].originating_module
             if ult and ult != src_mod:
                 add_module(ult)
 

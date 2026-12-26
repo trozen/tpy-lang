@@ -32,6 +32,14 @@ void main() {
     std::cout << p.mutate_then_describe("?") << "\n" << ::tpy::check_signals;
 }
 
+// # isinstance(self, Sub) in a method body on a polymorphic class. Sema routes
+// # through polymorphic-dispatch (self's declared type is the enclosing record,
+// # which inherits a @dynamic protocol); codegen's `lookup_var_type('self')`
+// # now surfaces the record type via `current_method_record_type`, and the
+// # `polymorphic_cast_arg` helper returns `this` for self (already pointer-
+// # shaped). dynamic_cast<Sub*>(this) lets the body call subclass-only methods.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

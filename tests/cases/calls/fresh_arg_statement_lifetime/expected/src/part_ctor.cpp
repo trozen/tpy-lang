@@ -36,6 +36,11 @@ void main() {
     std::cout << "ctor body" << " " << b.n << "\n" << ::tpy::check_signals;
 }
 
+// # Constructor positions: a fresh argument in a member initializer stays in the
+// # initializer (no default construction first), in a base initializer, and in
+// # the constructor body.
+// from typing import Protocol
+//
 // from fixtures import mk, total, grow, P, bump
 void __tpy_init() {
 }

@@ -142,6 +142,10 @@ void main() {
     std::cout << "element kept" << " " << ::tpy::print_bool(((std::holds_alternative<Plain*>(kept)) ? (true) : ((*std::get<Tested*>(kept)).__bool__()))) << "\n" << ::tpy::check_signals;
 }
 
+// # A lambda's parameter forms: declared (`Fn`), the element an iterable hands
+// # it, and a `Callable`'s.
+// from typing import Any, Callable
+//
 // from fixtures import P
 void __tpy_init() {
 }

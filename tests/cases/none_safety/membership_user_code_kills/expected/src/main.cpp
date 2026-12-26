@@ -141,6 +141,12 @@ void main() {
     ::tpyapp::main::everyday(1, 1, "a", ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Needle>({{"a", Needle()}})), ::tpy::as_mut_lvalue(std::vector<int32_t>{1}), std::tuple<int32_t, int32_t>{1, 2}, ::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}}));
 }
 
+// # A membership test reaching a class's `__contains__` ends the enclosing
+// # narrowings as its explicit call does, `@pure` or not, at every param kind;
+// # a builtin container's lookup keeps them, even when an element's `__eq__` is
+// # user code (BUGS.md#membership-element-eq-keeps-narrowing).
+// from typing import Protocol
+//
 // G: int32 | None = 5
 //
 // main()

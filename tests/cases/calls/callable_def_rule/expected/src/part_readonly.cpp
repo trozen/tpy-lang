@@ -74,6 +74,9 @@ void main() {
     ::tpyapp::part_readonly::sec_nocopy();
 }
 
+// # A readonly-borrow return and a @nocopy argument through a callable.
+// from typing import Callable
+//
 // from fixtures import P, Pin
 void __tpy_init() {
 }

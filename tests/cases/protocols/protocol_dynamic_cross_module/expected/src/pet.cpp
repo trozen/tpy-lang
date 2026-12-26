@@ -4,6 +4,8 @@
 namespace tpyapp::pet {
 
 
+// # Defines a @dynamic protocol in a separate module for cross-module import testing.
+// from typing import Protocol
 void __tpy_init() {
 }
 

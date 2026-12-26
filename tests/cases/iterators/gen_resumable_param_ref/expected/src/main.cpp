@@ -29,6 +29,12 @@ void main() {
     }
 }
 
+// # Resumable-path generator with a reference-type (list) parameter,
+// # captured into the coro frame by reference (`T&`) -- same capture shape
+// # as the legacy generator path. Flat body (no loop) so it routes through
+// # the resumable emitter. (Phase D: params widening.)
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

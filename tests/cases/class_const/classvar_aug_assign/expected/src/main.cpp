@@ -20,6 +20,9 @@ void main() {
     std::cout << Counter::instances << "\n" << ::tpy::check_signals;
 }
 
+// # Aug-assign on a mutable ClassVar updates the class-scoped storage in place.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

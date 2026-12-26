@@ -343,6 +343,7 @@ void main() {
 // # copies its argument in (`str` at an open `T`) seats nothing, and an
 // # `async def` named at a `Callable` slot is wrapped as a factory.
 // import asyncio
+// from typing import Callable
 //
 // from tpy.coro import Cancellable
 void __tpy_init() {

@@ -250,6 +250,9 @@ void main() {
 
 
 
+// # A comprehension over a Bag the settled body keeps (rebound later, re-read in
+// # a loop) is lent: each element copy is warned, so only lengths are printed.
+// from typing import Iterator, Self
 void __tpy_init() {
 }
 

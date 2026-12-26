@@ -1,0 +1,1 @@
+main.py:8: error: Type alias 'echo' is not callable. Use int directly, or import it under that name: from builtins import int as echo

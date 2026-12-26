@@ -5,7 +5,7 @@ from bridge import Renamed
 from leaf import Original
 
 
-def ident(x: Renamed) -> Renamed:  # tpyc: error(/Unknown type: Renamed/)
+def ident(x: Renamed) -> Renamed:  # tpyc: error(/'Renamed' is a module function here, not a type/)
     return x
 
 

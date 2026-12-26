@@ -738,6 +738,7 @@ void main() {
 // # itself, not a copy: every section writes through the result and reads the
 // # operand back.
 // import asyncio
+// from typing import Iterator
 //
 // # module level: a global bound to the result is the operand itself
 // GA = P(1)

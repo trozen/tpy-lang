@@ -39,6 +39,8 @@ void main() {
     std::cout << ::tpyapp::main::keysum__Iterable_Own_Item(::tpyapp::main::each_twice<Item>(items)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator, Iterable, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

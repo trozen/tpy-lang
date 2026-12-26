@@ -65,6 +65,7 @@ void main() {
 // # suffix); a TPy call passes them. A default construction meets a
 // # delegating zero-argument constructor.
 // from dataclasses import dataclass, field
+// from typing import Final
 //
 // from durs import Dur
 void __tpy_init() {

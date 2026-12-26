@@ -11,6 +11,7 @@ __gen_walk walk() {
     return __gen_walk();
 }
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

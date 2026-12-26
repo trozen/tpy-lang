@@ -241,6 +241,10 @@ void main() {
     ::tpyapp::part_default_gate::main();
 }
 
+// # A member value at the pointer form `Expr | None` is built into the `Expr`
+// # temporary the plain `Expr` parameter binds, never a null pointer.
+// from typing import Callable
+//
 // from fixtures import Expr, check, grow, peek
 // from part_default_gate import main as gate_main
 // from part_defaults import main as defaults_main

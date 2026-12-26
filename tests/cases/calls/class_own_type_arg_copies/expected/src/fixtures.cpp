@@ -4,6 +4,7 @@
 namespace tpyapp::fixtures {
 
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -52,6 +52,7 @@ void main() {
 // # free coro orders correctly -- the concrete-method form is blocked by a
 // # separate, pre-existing struct-ordering bug (see BUGS.md).
 // import asyncio
+// from typing import Iterable
 //
 // main()
 void __tpy_init() {

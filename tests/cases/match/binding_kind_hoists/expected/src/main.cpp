@@ -949,6 +949,7 @@ void main() {
 // # A match binding reads the record the planner decides for its name; each
 // # section writes the bound object afterwards.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

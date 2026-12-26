@@ -6,6 +6,11 @@ namespace tpystd::os::_environ {
 
 _Environ* environ{};
 
+// # os._environ -- the os.environ mapping and its process-environment snapshot.
+// # A leaf module (imports only os._native) so both os/__init__ and os/path can
+// # read `environ` without an os <-> os.path cycle. Internal: import via `os`.
+// from typing import Iterator
+//
 // from ._native import (
 //     environ_keys, env_get, setenv as _setenv, unsetenv as _unsetenv,
 // )

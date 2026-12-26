@@ -18,6 +18,8 @@ void main() {
     std::cout << ::tpyapp::main::proc<int32_t>([](Box<int32_t>& b) -> int32_t { return b.val; }, ::tpy::varargs<Box<int32_t>>(::tpy::as_mut_span(items))) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

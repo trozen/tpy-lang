@@ -730,6 +730,7 @@ void main() {
 // # as the direct argument of an awaited call when each arm is such a value, a
 // # name or a literal.
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // import part_plan_reads_holders
 void __tpy_init() {

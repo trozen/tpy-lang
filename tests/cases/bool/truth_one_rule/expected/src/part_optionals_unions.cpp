@@ -384,6 +384,7 @@ void main() {
 // # The truth test of an Optional (has a value AND the payload's truth) and of a
 // # union (the active member's truth), through bool() and `if`.
 // from enum import IntEnum
+// from typing import Any, Iterator
 //
 // from fixtures import Plain, Flag, Bag, Mode, Color
 //

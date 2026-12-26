@@ -31,6 +31,10 @@ void main() {
     std::cout << shared.val << "\n" << ::tpy::check_signals;
 }
 
+// # The escape the durable-member diagnostic points to: yielding the tuple literal
+// # directly keeps borrow form and SHARES the member (mutation propagates back).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

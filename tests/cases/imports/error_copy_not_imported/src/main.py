@@ -8,7 +8,7 @@ class Point:
 
 def make_point() -> Own[Point]:
     p: Point = Point()
-    return copy(p)  # tpyc: error(/Unknown function.*copy/)
+    return copy(p)  # tpyc: error(/'copy' requires: from tpy import copy/)
 
 def main() -> None:
     pass

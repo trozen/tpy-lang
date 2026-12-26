@@ -1747,6 +1747,7 @@ void main() {
 // # A rebound frame reference local (a `T*` over per-site storage) at the yield
 // # ternary, print, walrus, unpack and with-as arms, and a loop variable at them.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

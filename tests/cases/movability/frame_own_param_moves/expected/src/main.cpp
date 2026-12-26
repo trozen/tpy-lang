@@ -125,6 +125,7 @@ void main() {
 // # pins how many moves each handoff into the frame runs (the frame
 // # constructor takes the owned parameter as an rvalue reference).
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

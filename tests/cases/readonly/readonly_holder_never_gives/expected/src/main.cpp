@@ -163,6 +163,7 @@ void main() {
 // # A holder of a readonly object never gives it away: every owning sink copies
 // # it (warned); the sections here show the copies in their output.
 // import asyncio
+// from typing import Iterable
 //
 // from fixtures import A, C, keep, mk, mkc, show, take, takec
 // import part_optional

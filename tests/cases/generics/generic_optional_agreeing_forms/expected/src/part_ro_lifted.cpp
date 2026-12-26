@@ -69,6 +69,10 @@ void main() {
     ::tpyapp::part_ro_lifted::ro_frame(::tpy::__getitem__((*ys), 0), ::tpy::__getitem__((*ys), 0));
 }
 
+// # Dict, list-argument, tuple-result and generator-frame `T`s at
+// # `T = readonly[C]`: storage owns a `C` (the caller's list then cleared), a
+// # borrow sees the object change.
+// from typing import Iterator
 void __tpy_init() {
 }
 

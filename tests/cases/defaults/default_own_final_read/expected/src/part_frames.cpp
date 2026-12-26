@@ -296,6 +296,7 @@ void main() {
 // # constructor takes an owned parameter as an rvalue reference, so the Final
 // # passes as its prvalue copy, explicit and as a default alike.
 // import asyncio
+// from typing import Final, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

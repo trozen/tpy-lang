@@ -20,6 +20,10 @@ void main() {
     std::cout << b.total() << "\n" << ::tpy::check_signals;
 }
 
+// # Reading a dict field from auto-readonly methods (self._data is
+// # readonly[dict[T,int]]): .get(key, default), `in`, for-iteration, d[key].
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

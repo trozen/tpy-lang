@@ -11,6 +11,10 @@ int32_t bump() {
     return ::tpyapp::proto_a::touch();
 }
 
+// # Import-cycle peer of `proto_a`: declares the protocols `Child` and
+// # `Grand` inherit.
+// from typing import Protocol
+//
 // from proto_a import touch
 void __tpy_init() {
 }

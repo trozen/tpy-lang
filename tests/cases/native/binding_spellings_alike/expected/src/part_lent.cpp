@@ -173,6 +173,8 @@ void main2() {
     std::cout << "lent2: iter" << " " << ::tpyapp::part_lent::own_iter(__tmp_1) << " " << "floats" << " " << ::tpyapp::part_lent::ro_floats(::tpy::as_mut_lvalue(std::vector<double>{1.0})) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable, Iterator, MutableSequence, Protocol, Sequence
+//
 // from tpy.extern import native
 void __tpy_init() {
 }

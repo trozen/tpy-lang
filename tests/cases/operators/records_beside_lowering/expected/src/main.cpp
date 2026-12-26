@@ -95,6 +95,10 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
 }
 
+// # One shape of each defect in `EXCEPTIONS` (tests/lowered_operations.py), with
+// # values whose result is CPython's: a fix fails the check, not the output.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -7,4 +7,4 @@ def first[T](items: list[T]) -> T:
 
 nums = [1, 2, 3]
 x = 42
-first[x](nums)  # tpyc: error(/Unknown type: x/)
+first[x](nums)  # tpyc: error(/'x' is a module variable here, not a type/)

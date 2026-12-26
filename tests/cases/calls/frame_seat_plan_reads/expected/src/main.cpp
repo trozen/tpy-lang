@@ -195,6 +195,7 @@ __genexpr_genexpr_awaited_2_frame __genexpr_genexpr_awaited_2(int32_t __r0) {
 // # is no holder.
 // import asyncio
 // import itertools
+// from typing import Iterable, Iterator
 //
 // import part_plan_reads_frames
 // import part_plan_reads_fresh

@@ -17,6 +17,8 @@ int32_t make() {
     return ::tpy::storage_t<Outer::G<int32_t>>{}.x;
 }
 
+// from typing import Protocol
+//
 // import gb
 void __tpy_init() {
 }

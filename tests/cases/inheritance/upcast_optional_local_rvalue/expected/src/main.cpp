@@ -125,6 +125,8 @@ void main() {
 // # narrows" on every line below, and the sections read only Base-visible state.
 // import asyncio
 //
+// from typing import Iterator, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -42,6 +42,8 @@ void main() {
     std::cout << "value elements untouched:" << " " << ::tpy::__getitem__(ns, 0) << " " << ::tpy::__getitem__(ns, 1) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

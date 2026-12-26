@@ -1158,6 +1158,13 @@ void main() {
 }
 
 
+// # A str/bytes view first bound in a block (loop body, if/elif/match arm, try
+// # body, except handler, loop else) and read after it is declared outside that
+// # block: it stays a zero-copy view only when every source is static or bound
+// # in that outer scope (a param, a local bound before the block, a loop
+// # variable over such storage, a view that qualifies); anything else owns.
+// from typing import Final, Iterator
+//
 // import store
 //
 // shadowed = mk(100)

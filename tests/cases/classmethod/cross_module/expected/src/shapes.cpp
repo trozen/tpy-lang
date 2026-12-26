@@ -4,6 +4,7 @@
 namespace tpyapp::shapes {
 
 
+// from typing import Self
 void __tpy_init() {
 }
 

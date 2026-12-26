@@ -38,6 +38,11 @@ void main() {
     }
 }
 
+// # A @nocopy element is fine under Iterator[T]: the declaration-driven borrow ABI
+// # hands out a reference (no copy), so the deleted copy ctor is never invoked.
+// # Consumer mutation reaches the source elements -- CPython reference semantics.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

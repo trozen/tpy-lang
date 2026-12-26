@@ -22,6 +22,10 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::isrw__lit_r__w("r")) << " " << ::tpy::print_bool(::tpyapp::main::isrw__lit_x__y("x")) << "\n" << ::tpy::check_signals;
 }
 
+// # An `&&`/`||` chain at EXPRESSION position over Literal stub facts folds whole:
+// # the {r,w} stub renders `true`, the {x,y} stub `false`.
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

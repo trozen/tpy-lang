@@ -392,6 +392,7 @@ void test_as_binding() {
     }
 }
 
+// from typing import Self
 // from dataclasses import dataclass
 //
 // main()

@@ -1638,6 +1638,8 @@ void Session::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, s
     }
     this->_pool.clear();
 }
+// from typing import Final, Iterator
+//
 // from tpy.version import version_info as _tpy_version_info
 // from tplib import Box
 // from http.client import HTTPConnection, HTTPSConnection, HTTPResponse, _Connection

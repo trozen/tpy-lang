@@ -3,11 +3,7 @@ plugin-lowered modules unchanged.
 
 `TypeResolver` reads a handful of attributes off its owning `Parser`
 (see the TypeResolver docstring for the contract): `registry`,
-`_imports`, `_type_param_scope`, `_module_class_names`,
-`_module_type_alias_names`, `_live_type_aliases`, `_module_aliases`, `_reverse_module_aliases`,
-`_nested_type_scope`, `_local_defs`, `_bare_module_imports`. Plus
-three methods: `_resolve_type_name`, `_raise_unresolved_import_error`,
-`_warn_at_loc`.
+`_imports`, `_type_param_scope`, `_nested_type_scope`. Plus `_warn_at_loc`.
 
 `_PluginParserAdapter` implements that contract for plugin modules
 without instantiating a real `Parser`. Plugin lowering populates it
@@ -20,10 +16,8 @@ from __future__ import annotations
 from typing import Iterable
 
 from ..parse import SourceLocation
-from ..parse.imports import (
-    ImportProcessor, get_builtins_exports, get_tpy_exports, get_typing_exports,
-)
-from ..parse.nodes import ParseError
+from ..parse.imports import ImportProcessor
+from ..parse.nodes import ImportRecord
 from ..parse.type_resolver import TypeResolver
 from ..typesys import TypeRegistry
 from ..module_names import public_module_name
@@ -47,21 +41,12 @@ class _PluginParserAdapter:
     ) -> None:
         self.registry = TypeRegistry(shared_modules=shared_modules)
         self._imports = ImportProcessor(self._warn, module_name=module_name)
-        self._imports.imports = {}
         self._module_name = module_name
         self._is_entry_point = is_entry_point
 
         # Parser-only bookkeeping. Plugin lowering produces no `ast` to
         # walk, so all of these stay empty -- TypeResolver still consults
         # them but they correctly answer "nothing here" in every case.
-        self._local_defs: frozenset[str] = frozenset()
-        self._underscore_imported = False
-        self._module_class_names: frozenset[str] = frozenset()
-        self._module_type_alias_names: frozenset[str] = frozenset()
-        self._live_type_aliases: set[str] = set()
-        self._module_aliases: dict[str, str] = {}
-        self._reverse_module_aliases: dict[str, str] = {}
-        self._bare_module_imports: set[str] = set()
         self._nested_type_scope: dict[str, str] = {}
         self._type_param_scope: dict[str, object] | None = None
 
@@ -71,51 +56,13 @@ class _PluginParserAdapter:
         self._warnings: list[tuple[str, SourceLocation | None]] = []
 
     # ------------------------------------------------------------------
-    # Methods TypeResolver calls on the parser
+    # What TypeResolver calls on the parser
 
     def _public_module(self) -> str:
         # The parser's rule: a plugin module has no `__tpy__` namespace.
         if self._is_entry_point:
             return "__main__"
         return public_module_name(self._module_name, None) or "__main__"
-
-    def _resolve_type_name(self, local_name: str) -> tuple[str, str] | None:
-        """Mirror `Parser._resolve_type_name` for plugin-lowered modules.
-
-        Plugin modules have no locally-registered builtins, so the parser
-        version's last branch is a no-op here. `_local_defs` is filled by
-        lowering from the module's own definitions.
-        """
-        if local_name in self._local_defs:
-            return None
-        source = self._imports.get_import_source(local_name)
-        if source:
-            return source
-        # `get_builtins_exports` is the Python `builtins` surface (`int`,
-        # `str`, ...). Plugin modules can reference these without an
-        # explicit import, exactly as Python source can.
-        if local_name in get_builtins_exports():
-            return ("builtins", local_name)
-        return None
-
-    def _raise_unresolved_import_error(
-        self,
-        raw_name: str,
-        node: object | None = None,
-        *,
-        loc: SourceLocation | None = None,
-    ) -> None:
-        """Mirror the parser's import-hint diagnostic."""
-        if raw_name in get_typing_exports():
-            raise ParseError(
-                f"'{raw_name}' requires: from typing import {raw_name}",
-                loc=loc,
-            )
-        if raw_name in get_tpy_exports():
-            raise ParseError(
-                f"'{raw_name}' requires: from tpy import {raw_name}",
-                loc=loc,
-            )
 
     def _warn_at_loc(self, message: str, loc: SourceLocation | None) -> None:
         self._warnings.append((message, loc))
@@ -131,30 +78,18 @@ def make_plugin_resolver(
     is_entry_point: bool = False,
     shared_modules: 'dict | None' = None,
     *,
-    imports: 'dict[str, set[tuple[str, str]] | None] | None' = None,
-    name_index: 'Iterable[tuple[str, str, str]]' = (),
+    records: 'Iterable[ImportRecord]' = (),
 ) -> TypeResolver:
     """Build a `TypeResolver` for a plugin-lowered module.
 
-    `imports` and `name_index` mirror the parser's two-tier import
-    bookkeeping:
-      - `imports`: module-name -> set of `(original, local)` tuples
-        (or None for whole-module imports). Mirrors `TpyModule.imports`.
-      - `name_index`: each entry is `(local_name, source_module,
-        original_name)`. Mirrors what `ImportProcessor._index_import`
-        would have produced during parsing.
-
-    The two tables exist for distinct lookup needs in TypeResolver --
-    `imports` is consulted for whole-module imports while resolving
-    qualified names; `name_index` is consulted for the bare-name path.
+    `records` are the module's import statements, which fill its outer-name
+    chain.
     """
     adapter = _PluginParserAdapter(
         module_name=module_name,
         is_entry_point=is_entry_point,
         shared_modules=shared_modules,
     )
-    if imports is not None:
-        adapter._imports.imports = imports
-    for local, src_mod, orig in name_index:
-        adapter._imports.index_imported_name(local, src_mod, orig)
+    for record in records:
+        adapter._imports.add_record(record)
     return TypeResolver(adapter)

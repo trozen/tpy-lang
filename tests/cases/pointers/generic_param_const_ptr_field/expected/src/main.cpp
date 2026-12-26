@@ -14,6 +14,11 @@ void main() {
     std::cout << ROView<Counter>(c).read() << "\n" << ::tpy::check_signals;
 }
 
+// # Address-of a reference-bound generic param into a Ptr[readonly[W]] slot --
+// # both arms: a mutable `W` param narrowed to a readonly Ptr, and a
+// # readonly[W] param to a readonly Ptr (distinct coercion paths).
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

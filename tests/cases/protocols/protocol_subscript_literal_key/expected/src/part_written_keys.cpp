@@ -36,6 +36,10 @@ void main() {
     }
 }
 
+// # A key whose number is written in it, through a sign, a walrus or a select,
+// # at a narrow protocol key; the key at an Optional and at a float32; the
+// # positions beside a function's statement; a typed key.
+// from typing import Iterator, Protocol
 void __tpy_init() {
 }
 

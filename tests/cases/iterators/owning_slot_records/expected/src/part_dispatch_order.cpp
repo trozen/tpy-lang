@@ -124,6 +124,8 @@ void main() {
 
 
 
+// import typing
+//
 // from part_records import R
 void __tpy_init() {
     static bool initialized = false;

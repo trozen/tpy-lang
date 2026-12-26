@@ -300,6 +300,11 @@ void main() {
     }
 }
 
+// # Regression: outer with.__exit__ must be called when inner finally has return.
+// # With the C1 bug, the inline stop-check after the inner finally helper would
+// # return StopIteration before calling outer with.__exit__.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

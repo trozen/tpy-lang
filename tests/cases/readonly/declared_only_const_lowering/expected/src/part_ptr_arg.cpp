@@ -36,6 +36,9 @@ void main() {
     f("ptr capture");
 }
 
+// # A generic slot at `T = Ptr[C]` takes the pointer by value, as the
+// # monomorphic `Ptr[C]` parameter does (constructor and escaping closure).
+// from typing import Callable
 void __tpy_init() {
 }
 

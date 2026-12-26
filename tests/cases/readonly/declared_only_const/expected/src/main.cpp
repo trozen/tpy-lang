@@ -189,6 +189,10 @@ void main() {
     ::tpyapp::part_fixed::main();
 }
 
+// # C++ const follows the declared access: a key callback that writes the
+// # operand min / max / sorted hand it builds; the parts cover other positions.
+// from typing import Callable, Iterator
+//
 // import part_box
 // import part_class_arg
 // import part_closure

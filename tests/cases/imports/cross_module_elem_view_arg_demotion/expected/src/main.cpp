@@ -160,6 +160,16 @@ void main() {
     ::tpyapp::main::sec_field(::tpy::as_mut_lvalue(::tpyapp::viewmod::Outer("f1")));
 }
 
+// # A `str` element read off a NAME container, held across a call that hands the
+// # container to an imported callee or its local twin. Under the one view rule an
+// # element (and a record field) never lends a view, so every leg binds an owned
+// # copy whatever the callee's signature, and its C++ form cannot depend on where
+// # the callee lives. The legs pin that the copy keeps CPython's value across the
+// # write, the `nowrite` and `readonly` callees and a second NAME bound to the
+// # container. The `readonly` legs and the field section own like the others (an
+// # element or a field read could stay a view; they own too and contrast nothing.
+// from typing import Iterator
+//
 // from viewmod import Outer, bump, touch, peek, peek_rec
 //
 // main()

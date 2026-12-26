@@ -18,6 +18,10 @@ void reset() {
     PLAIN = "store-plain-REPLACED-long-enough-to-defeat-sso-yyyy";
 }
 
+// # A module-level str the hoist sections read through a module qualifier: a
+// # plain variable (rebindable through `global`) and a Final constant.
+// from typing import Final
+//
 // PLAIN = "store-plain-module-variable-long-enough-to-defeat-sso"
 void __tpy_init() {
     static bool initialized = false;

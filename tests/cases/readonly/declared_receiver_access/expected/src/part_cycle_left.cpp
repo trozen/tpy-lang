@@ -23,6 +23,8 @@ Left::Left(int32_t n) : n(n) {}
 void Left::fill(std::vector<int32_t>& out) const {
     out.push_back(this->n);
 }
+// from typing import Self
+//
 // import part_cycle_right
 void __tpy_init() {
 }

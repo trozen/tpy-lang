@@ -4,6 +4,9 @@
 namespace tpyapp::pa {
 
 
+// # A @dynamic protocol `P` and a class implementing it; pc.py declares
+// # another protocol of the same name.
+// from typing import Protocol
 void __tpy_init() {
 }
 

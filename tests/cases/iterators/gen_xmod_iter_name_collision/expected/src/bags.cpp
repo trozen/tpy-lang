@@ -6,6 +6,8 @@ namespace tpyapp::bags {
 
 
 
+// # A frame-emitting iterable whose bare name collides with main.py's own Bag.
+// from typing import Iterator
 void __tpy_init() {
 }
 

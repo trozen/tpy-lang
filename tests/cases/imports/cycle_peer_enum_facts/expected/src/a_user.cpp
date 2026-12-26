@@ -88,6 +88,7 @@ TN::TN() {
 // # Import-cycle member whose declarations read the enums of z_peer, a peer
 // # that registers later: field defaults, field types, a template body.
 // from dataclasses import dataclass
+// from typing import TypedDict, overload
 //
 // import z_peer
 void __tpy_init() {

@@ -21,6 +21,10 @@ void main() {
     std::cout << "after" << " " << pin.n << " " << plain.n << "\n" << ::tpy::check_signals;
 }
 
+// # A marker isinstance on a written protocol parameter tests the argument's type,
+// # not the reference the forwarding parameter deduces for an lvalue.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

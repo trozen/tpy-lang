@@ -115,6 +115,7 @@ void main() {
 // # A live or repeated tuple NAME inside a tuple literal warns each owned leaf it
 // # copies by its full path: return, async / method / nested return, arg, yield.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

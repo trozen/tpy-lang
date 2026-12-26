@@ -211,6 +211,7 @@ void main() {
 // # An enum value on the left of `in` / `not in`: every membership arm takes it
 // # as a by-value needle, compared by `==`, as CPython does.
 // from enum import Enum, IntEnum
+// from typing import Iterator
 //
 // from shades import Shade
 //

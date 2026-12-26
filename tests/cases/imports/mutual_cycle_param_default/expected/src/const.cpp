@@ -4,6 +4,8 @@
 namespace tpyapp::const_ {
 
 
+// # A constant a cycle member's default names, outside the cycle.
+// from typing import Final
 void __tpy_init() {
 }
 

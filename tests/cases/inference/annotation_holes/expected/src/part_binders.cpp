@@ -25,6 +25,11 @@ void main() {
     std::cout << "binders:" << " " << ::tpyapp::part_binders::holed() << " " << ::tpyapp::part_binders::outer<int32_t>(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << " " << r.s << "\n" << ::tpy::check_signals;
 }
 
+// # A module binding `_` to no type (a discard) leaves `_` a hole;
+// # a type parameter shadows an import of the same name in a nested def; a
+// # class constant of another module fills a field with its written type.
+// from typing import Final as T
+//
 // from part_twins import Other
 //
 // # A discard: `_` names a value, not a type.

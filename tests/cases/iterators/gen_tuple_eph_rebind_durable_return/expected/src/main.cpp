@@ -47,6 +47,12 @@ void main() {
     std::cout << std::get<1>(h.pair).val << "\n" << ::tpy::check_signals;
 }
 
+// # Rebinding an ephemeral-alias tuple local to DURABLE storage clears the
+// # ephemeral fact and retargets the borrow, so the return is sound: the
+// # local keeps the borrow C++ shape across rebinds (first init was borrow
+// # form), and the storage RHS takes the element-wise lift.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

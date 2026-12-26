@@ -10,6 +10,8 @@ import ast
 import dataclasses
 import re
 import textwrap
+import warnings
+from contextlib import suppress
 from typing import Any, Literal, NoReturn, TYPE_CHECKING
 
 from ..typesys import (
@@ -19,12 +21,13 @@ from ..typesys import (
     async_error_return_refusal, bare_name, implicit_error_return, unwrap_own,
 )
 from ..module_names import public_module_name
-from ..identity_map import IdentityMap
+from ..outer_names import OuterNames, OwnKind, Pair, ParseView
+from ..identity_map import IdentityMap, IdentitySet
 from ..cpp_template import scan_template_placeholders
 from ..type_def_registry import (
     is_bool_type, is_str_type, type_def_of,
-    find_factory_by_simple_name, find_factory_in_module,
 )
+from .open_calls import BracketCall, OpenCall, brackets_on_own_names
 from .type_resolver import TypeResolver, BARE_WRAPPER_HOLE
 from .genexpr_walrus import genexpr_walrus_used_outside
 from .walrus_order import check_walrus_order_tree, python_walrus_errors
@@ -59,13 +62,14 @@ from .nodes import (
 )
 from .imports import (
     ImportProcessor, _PRIVATE_MODULE_PUBLIC_NAMES, _IMPLICIT_MODULES,
-    get_builtins_exports, get_typing_exports, get_tpy_exports, module_all_run,
+    fragment_layer, get_tpy_exports, module_all_run, outer_name_miss,
     NonLiteralAllError, EvalKind,
 )
 from .module_settings import (
     SETTINGS_NAME, find_settings_header, read_module_settings,
 )
 from .. import qnames
+from ..compilation_context import get_current_compiler
 
 # Modules whose names the parser resolves structurally (base class detection,
 # enum auto(), Unpack).  A local def/class/assignment that shadows one of these
@@ -75,7 +79,7 @@ from .. import qnames
 _PARSER_KEYWORD_MODULES = frozenset({"typing", "enum"})
 
 
-# Definitions with these decorators are excluded from _local_defs because they
+# Definitions with these decorators are the module's stubs (`OuterNames.stubs`): they
 # intentionally re-define imported names (e.g. @builtin_type class Protocol).
 # Checked via raw AST name (_decorator_raw_name) since import resolution hasn't
 # run yet during pre-scan.
@@ -111,6 +115,14 @@ class _UnparsedAnnotation(ParseError):
     """An annotation of no shape the parser knows as a type."""
     def __init__(self, node: ast.AST) -> None:
         super().__init__(f"Cannot parse type annotation: {ast.dump(node)}", node)
+
+
+class _NonTypeArgument(ParseError):
+    """Type argument `index` of a call, of no shape the parser knows as a type."""
+    def __init__(self, index: int, node: ast.expr) -> None:
+        super().__init__(f"type argument '{ast.unparse(node)}' is not a type; type "
+                         f"arguments must be static types", node)
+        self.index = index
 
 
 def _parse_fstring_format_spec(spec: str) -> 'FormatSpecFields | str':
@@ -288,6 +300,30 @@ def split_source_lines(source: str) -> list[str]:
     return lines
 
 
+# The wrappers an annotation's syntax tells apart (`_parse_subscript_type_ref`).
+_BARE_WRAPPERS = (("typing", "Final"), ("typing", "ClassVar"))
+_WRAPPERS = frozenset(
+    {("tpy", n) for n in ("Ptr", "Own", "readonly", "auto_readonly", "auto_own",
+                          "Send", "Sync", "unsafe_interior_mutable", "Fn")}
+    | {("typing", n) for n in ("Optional", "Callable", "Literal")}
+    | {("builtins", "tuple"), *_BARE_WRAPPERS})
+
+
+class _AliasArms:
+    """What makes `X = A | B` a type alias when an arm means it: what `tpy`
+    exports and the classes of the other implicit modules."""
+
+    def __contains__(self, pair: object) -> bool:
+        if not isinstance(pair, tuple) or pair[0] not in _IMPLICIT_MODULES:
+            return False
+        compiler = get_current_compiler()
+        return (pair[1] in get_tpy_exports() or pair[1] in ("tuple", "Self")
+                or compiler is not None and compiler.names_class(*pair))
+
+
+_ALIAS_ARMS = _AliasArms()
+
+
 def _bare_class_constant_ref(resolved: tuple[str, str] | None,
                              loc: SourceLocation | None) -> TpyTypeRef | None:
     """A bare `Final` / `ClassVar` (any import spelling) as the wrapper it
@@ -298,6 +334,11 @@ def _bare_class_constant_ref(resolved: tuple[str, str] | None,
         return None
     hole = TpyTypeRef(BARE_WRAPPER_HOLE, (), loc)
     return TpyTypeRef(f"typing:{resolved[1]}", (hole,), loc)
+
+
+# The integer base of `class P(int, Enum)`.
+_INT_MIXINS: tuple[Pair, ...] = (("builtins", "int"), *(
+    ("tpy", f"{sign}int{bits}") for sign in ("", "u") for bits in (8, 16, 32, 64)))
 
 
 def _collect_bitor_arms(node: ast.BinOp) -> list[ast.expr]:
@@ -507,14 +548,15 @@ class Parser:
         self._type_param_scope: dict[str, TypeParamKind] | None = None
         self._warnings: list[ParseWarning] = []
         self._imports = ImportProcessor(self._warn)
-        self._module_aliases: dict[str, str] = {}
-        self._bare_module_imports: set[str] = set()
-        self._reverse_module_aliases: dict[str, str] = {}
+        self._view = ParseView(self._imports.chain)
         # `genexpr_walrus_used_outside` of the tree being parsed, and the
         # walrus nodes built so far by their ast node.
         self._genexpr_walrus_outside: IdentityMap[ast.GeneratorExp, list[ast.NamedExpr]] = \
             IdentityMap()
         self._walrus_nodes: IdentityMap[ast.NamedExpr, TpyNamedExpr] = IdentityMap()
+        # `brackets_on_own_names` of a module; a fragment's names are not
+        # looked up.
+        self._own_brackets: IdentitySet[ast.Subscript] = IdentitySet()
         self._for_unpack_counter: int = 0
         self._multi_assign_counter: int = 0
         self._chain_counter: int = 0
@@ -522,34 +564,17 @@ class Parser:
         # Schemas derived from @builtin_decorator stubs (populated by compiler
         # from previously-parsed modules, or from same-file definitions)
         self._decorator_schemas: dict[str, _DecoratorArgSchema] = dict(decorator_schemas) if decorator_schemas else {}
-        # Top-level class names pre-scanned from the module body, used to
-        # resolve forward references in type annotations.
-        self._module_class_names: frozenset[str] = frozenset()
-        # Top-level type alias names pre-scanned, for forward references
-        # (e.g. Box[Expr] in a record field before `type Expr = ...` is parsed)
-        self._module_type_alias_names: frozenset[str] = frozenset()
-        # Union aliases detected as recursive (self-referencing)
         self._recursive_union_names: set[str] = set()
         self._alias_eval_kinds: dict[str, EvalKind] = {}
-        # All module-level definitions (def, class, assignment) pre-scanned
-        # to detect when local names shadow imports for parser keyword resolution.
-        self._local_defs: frozenset[str] = frozenset()
-        # Module `type` aliases bound at the statement being parsed: unlike
-        # the other definitions, an alias shadows an import only from its
-        # statement until a later import rebinds the name.
-        self._live_type_aliases: set[str] = set()
-        # Whether the module imports a name as `_`, which an annotation's
-        # `_` then names rather than leaving a hole (as a class or a `type`
-        # alias named `_` does).
-        self._underscore_imported = False
         # Maps short nested type names to dotted names while inside a class body.
         # E.g., while parsing class Message: class Kind(Enum): ..., maps "Kind" -> "Message.Kind"
         self._nested_type_scope: dict[str, str] = {}
-        # The names a class body binds above the field annotation being
-        # parsed: there `Final` / `ClassVar` may name the class's own value.
-        self._class_bound_names: frozenset[str] = frozenset()
+        # The names of the innermost class a type position in its body sees:
+        # the classes nested in it so far, and at a field annotation, which
+        # CPython evaluates there, everything it binds above.
+        self._class_names: set[str] = set()
         # Type-ref resolver: holds a back-reference to this parser so it
-        # reads live state (registry, imports, local_defs, ...) each call.
+        # reads live state (registry, class scope, ...) each call.
         # Attached to TpyModule.resolver at end of parse(); sema delegates
         # here.
         self._resolver = TypeResolver(self)
@@ -629,50 +654,14 @@ class Parser:
             self._directives.cpp_namespace,
         ) or "__main__"
 
-    def _resolve_type_name(self, local_name: str) -> tuple[str, str] | None:
-        """Resolve annotation name -> (module, original_name) or None.
-
-        Checks explicit imports, then Python builtins, then local @builtin_type
-        definitions. Returns None when the name is shadowed by a module-level
-        def/class/assignment (excluding @builtin_type/decorator/function stubs)
-        or by a module `type` alias live at the statement being parsed
-        (`_live_type_aliases`; every alias of the module after the walk).
-        """
-        if local_name in self._local_defs or local_name in self._live_type_aliases:
-            return None
-        source = self._imports.get_import_source(local_name)
-        if source:
-            return source
-
-        if local_name in get_builtins_exports():
-            return ("builtins", local_name)
-
-        # Check for @builtin_type / @builtin_decorator defined locally in this file
-        builtin_key = self.registry.get_builtin_type_key(local_name) or self.registry.get_builtin_decorator_key(local_name)
-        if builtin_key:
-            parts = builtin_key.rsplit(".", 1)
-            if len(parts) == 2:
-                return (parts[0], parts[1])
-
-        # Auto-resolve builtin_decorator within tpy.extern's own module
-        if local_name == "builtin_decorator" and self._imports._module_name:
-            pub = _PRIVATE_MODULE_PUBLIC_NAMES.get(self._imports._module_name) or public_module_name(self._imports._module_name)
-            if pub == "tpy.extern":
-                return ("tpy.extern", local_name)
-
-        return None
-
-    def _resolve_parser_keyword(self, node: ast.expr) -> tuple[str, str] | None:
-        """Resolve a Name or Attribute node through import resolution.
-
-        Convenience wrapper that dispatches to _resolve_type_name (for bare
-        names) or _resolve_qualified_type_name (for module.attr). Both
-        underlying methods already respect _local_defs shadowing.
-        """
+    def _names_form(self, node: ast.expr, *forms: Pair) -> Pair | None:
+        """Which of `forms`, the stdlib names that give a statement its form
+        (a base, a decorator, a wrapper), `node` means, if one."""
         if isinstance(node, ast.Name):
-            return self._resolve_type_name(node.id)
-        elif isinstance(node, ast.Attribute):
-            return self._resolve_qualified_type_name(node)
+            return self._view.ask(node.id, forms, self._loc(node))
+        if isinstance(node, ast.Attribute):
+            qualified = self._resolve_qualified_type_name(node)
+            return qualified if qualified in forms else None
         return None
 
     def _resolve_qualified_type_name(self, node: ast.Attribute) -> tuple[str, str] | None:
@@ -682,26 +671,6 @@ class Parser:
             return None
         module = self._resolver.module_head(node.value.id)
         return (module, node.attr) if module is not None else None
-
-    def _raise_unresolved_import_error(
-        self, raw_name: str, node: ast.expr | None = None,
-        *, loc: SourceLocation | None = None,
-    ) -> None:
-        """Raise a helpful error for unresolved type names with import hints."""
-        if raw_name in get_typing_exports():
-            raise ParseError(
-                f"'{raw_name}' requires: from typing import {raw_name}", node, loc=loc,
-            )
-        # In stdlib _core modules, unresolved names may be forward references
-        # to types defined later in the same file. Let them through.
-        mod = self._imports._module_name
-        if mod and "._" in mod and raw_name in self._module_class_names:
-            if public_module_name(mod) in _IMPLICIT_MODULES:
-                return
-        if raw_name in get_tpy_exports():
-            raise ParseError(
-                f"'{raw_name}' requires: from tpy import {raw_name}", node, loc=loc,
-            )
 
     def parse(self, source: str, module_name: str | None = None,
               is_package_init: bool = False,
@@ -727,14 +696,17 @@ class Parser:
         self._is_entry_point = is_entry_point
         self._imports = ImportProcessor(self._warn, module_name=module_name,
                                         is_package_init=is_package_init)
-        self._module_aliases = {}
-        self._bare_module_imports = set()
-        self._reverse_module_aliases = {}
+        if module_name and (_PRIVATE_MODULE_PUBLIC_NAMES.get(module_name)
+                            or public_module_name(module_name)) == "tpy.extern":
+            # The decorator that declares decorators, read before its own stub.
+            self._imports.chain.stub("builtin_decorator", qnames.BUILTIN_DECORATOR)
+        self._view = ParseView(self._imports.chain)
         if tree is None:
             tree = ast.parse(source)
         python_walrus_errors(tree, source)
         self._genexpr_walrus_outside = genexpr_walrus_used_outside(tree, source)
         self._walrus_nodes = IdentityMap()
+        self._own_brackets = brackets_on_own_names(tree, source)
         # `clean=False` keeps the raw literal -- what CPython puts in `__doc__`.
         self._module_docstring = ast.get_docstring(tree, clean=False)
         # Settings first so cpp_namespace is available while _parse_module
@@ -762,65 +734,42 @@ class Parser:
         # Attach the ref resolver so sema can resolve TypeRefNodes emitted
         # at annotation sites.  The TypeResolver instance holds a back-ref
         # to this parser and reads parser state each call, so sema sees
-        # live containers (registry, imports, local_defs, ...).
+        # live containers (registry, class scope, ...).
         module.resolver = self._resolver
         return module
 
-    # Names that _parse_type_annotation resolves directly (not through registry)
-    _BUILTIN_TYPE_NAMES = frozenset({
-        "int", "float", "bool", "str", "None", "tuple",
-    })
-
     def _is_type_name(self, name: str) -> bool:
         """Check if a name is recognizable as a type by _parse_type_annotation."""
-        resolved = self._resolve_type_name(name)
-        if resolved:
-            original = resolved[1]
-            if original in self._BUILTIN_TYPE_NAMES or original in get_tpy_exports():
-                return True
-            if original == "Self":
-                return True
-        # Also check registry directly for user-defined types; a module
-        # alias counts once its declaration is reached.
-        return self.registry.is_known_type(name) or name in self._live_type_aliases
-
-    def _could_be_type(self, name: str) -> bool:
-        """Check if a name could plausibly refer to a type.
-
-        Checks the local class pre-scan, the parser registry, and import
-        resolution. Used at call-parsing sites where the parser needs to
-        decide whether Name[args](...) could be a type instantiation.
-        """
-        return (name in self._module_class_names
-                or name in self._module_type_alias_names
-                or self.registry.is_known_type(name)
-                or self._resolve_type_name(name) is not None)
+        # A module alias counts once its declaration is reached.
+        chain = self._imports.chain
+        return (self._view.chain.pair(name) in _ALIAS_ARMS
+                or chain.own_kind(name) is OwnKind.CLASS
+                or name in chain.live_aliases)
 
     def _is_type_alias_assign(self, node: ast.Assign) -> bool:
         """Check if an assignment is an old-style type alias (e.g., Shape = Circle | Rect).
 
         Triggers when ALL arms are Names/None AND at least one arm is a
-        confirmed type (registered or builtin). Pure forward-ref aliases
-        (all arms are class names defined in this module) also match.
+        type (registered, builtin, or a class of this module, one below
+        included).
         """
         if len(node.targets) != 1 or not isinstance(node.targets[0], ast.Name):
             return False
         if not (isinstance(node.value, ast.BinOp) and isinstance(node.value.op, ast.BitOr)):
             return False
         arms = _collect_bitor_arms(node.value)
-        has_confirmed_type = False
-        all_module_classes = True
+        is_alias = False
         for arm in arms:
             if isinstance(arm, ast.Constant) and arm.value is None:
-                has_confirmed_type = True
+                is_alias = True
                 continue
             if not isinstance(arm, ast.Name):
                 return False
             if self._is_type_name(arm.id):
-                has_confirmed_type = True
-            elif arm.id not in self._module_class_names:
-                all_module_classes = False
-        return has_confirmed_type or all_module_classes
+                is_alias = True
+        self._view.ask_union([(arm.id, self._loc(arm)) for arm in arms
+                              if isinstance(arm, ast.Name)], _ALIAS_ARMS, is_alias)
+        return is_alias
 
     def _parse_alias_type_params(
         self, node: ast.TypeAlias,
@@ -908,69 +857,56 @@ class Parser:
     def _parse_module(self, tree: ast.Module,
                       all_updates: list[AllUpdate | None]) -> TpyModule:
         """Parse a module."""
-        self._module_class_names = frozenset(
-            node.name for node in tree.body if isinstance(node, ast.ClassDef)
-        )
-        self._module_type_alias_names = frozenset(
-            node.name.id for node in tree.body if isinstance(node, ast.TypeAlias)
-        )
-        # Pre-scan all module-level definitions (def, class, assignment)
-        # so that _resolve_type_name returns None for
-        # shadowed imports.  This prevents
-        # parser keywords (Enum, Protocol, auto, decorators, type names) from
-        # being misresolved when shadowed by a local name. An import of `_`
-        # makes an annotation's `_` name it (`TypeResolver.spells_hole`).
-        local_defs: set[str] = set()
-        underscore_imported = False
+        # The names the module's own statements bind, before the walk reads
+        # one: a definition below a base, a decorator or an annotation gives
+        # its name the module's meaning there too. One bound inside a block,
+        # by a loop or by an unpacking is left out: a read of it that chose a
+        # form is refused once the bindings are known (`ParseView.ask`).
+        chain = self._imports.chain
+        chain.native = self._directives.native_module
         for node in tree.body:
+            kind, names = OwnKind.VARIABLE, []
             if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-                if not any(self._decorator_raw_name(d) in _BUILTIN_DEC_NAMES
-                           for d in node.decorator_list):
-                    local_defs.add(node.name)
+                kind, names = (OwnKind.CLASS if isinstance(node, ast.ClassDef)
+                               else OwnKind.FUNCTION), [node.name]
+                if any(self._decorator_raw_name(d) in _BUILTIN_DEC_NAMES
+                       for d in node.decorator_list):
+                    chain.stub(node.name)
+            elif isinstance(node, ast.TypeAlias):
+                kind, names = OwnKind.ALIAS, [node.name.id]
             elif isinstance(node, ast.Assign):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        local_defs.add(target.id)
+                names = [t.id for t in node.targets if isinstance(t, ast.Name)]
             elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-                local_defs.add(node.target.id)
-            elif isinstance(node, (ast.Import, ast.ImportFrom)):
-                underscore_imported |= any(
-                    (alias.asname or alias.name.split(".", 1)[0]) == "_"
-                    for alias in node.names)
-        self._local_defs = frozenset(local_defs)
-        self._underscore_imported = underscore_imported
+                kind = OwnKind.VARIABLE if node.value is not None else OwnKind.DECLARED
+                names = [node.target.id]
+            for name in names:
+                held = chain.scanned.get(name)
+                if held is None or kind.names_type or held is OwnKind.DECLARED:
+                    chain.scanned[name] = kind
         records = []
         functions = []
         protocols = []
         enums = []
         top_level_stmts = []
         type_aliases: 'dict[str, tuple[TpyType | TypeRefNode, SourceLocation | None, list[str], list[TypeParamKind]]]' = {}
-        imports: dict[str, set[tuple[str, str]] | None | str] = {}
+        imports: dict[str, set[tuple[str, str]]] = {}
         user_module_imports: dict[str, int] = {}
-        module_aliases: dict[str, str] = {}
-        bare_module_imports: set[str] = set()
-        self._module_aliases = module_aliases
-        self._bare_module_imports = bare_module_imports
-        # Set imports reference early so _resolve_qualified_type_name can check it
-        self._imports.imports = imports
 
         run_statements: list[RunStatement] = []
-        self._live_type_aliases = set()
         for node, all_update in zip(tree.body, all_updates):
             # What the statement binds when CPython runs it (`RunStatement`).
             run_node: RunNode = None
+            self._view.at = len(run_statements)
             parsed_from = len(top_level_stmts)
             if isinstance(node, (ast.Import, ast.ImportFrom)):
-                self._live_type_aliases.difference_update(
+                chain.live_aliases.difference_update(
                     alias.asname or alias.name.split(".", 1)[0]
                     for alias in node.names)
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                self._live_type_aliases.discard(node.name)
+                chain.live_aliases.discard(node.name)
             if isinstance(node, ast.ImportFrom):
                 recorded = len(self._imports.records)
-                self._imports.process_import_from(node, imports, user_module_imports, top_level_stmts, module_aliases)
-                # Rebuild reverse alias mapping after each import
-                self._reverse_module_aliases = {v: k for k, v in module_aliases.items()}
+                self._imports.process_import_from(node, imports, user_module_imports, top_level_stmts)
                 if len(self._imports.records) > recorded:
                     run_node = self._imports.records[-1]
                     run_node.anchor = top_level_stmts[-1] if top_level_stmts else None
@@ -980,9 +916,7 @@ class Parser:
                         self._loc(node), "__future__",
                         tuple((a.name, a.asname or a.name) for a in node.names))
             elif isinstance(node, ast.Import):
-                self._imports.process_import(node, imports, user_module_imports, top_level_stmts, module_aliases, bare_module_imports)
-                # Rebuild reverse alias mapping after each import
-                self._reverse_module_aliases = {v: k for k, v in module_aliases.items()}
+                self._imports.process_import(node, imports, user_module_imports, top_level_stmts)
                 run_node = self._imports.records[-1]
                 run_node.anchor = top_level_stmts[-1] if top_level_stmts else None
             elif isinstance(node, ast.ClassDef):
@@ -1029,6 +963,8 @@ class Parser:
                         iter_yields_ref_tuple_proxies=result.iter_yields_ref_tuple_proxies,
                         module=self._public_module(),
                     ))
+                    if result.builtin_type_key:
+                        chain.stub(result.name, result.builtin_type_key)
                     # Prefix nested type names with parent chain and register
                     self._prefix_nested_names(result, result.name)
                     self._register_nested_types(result)
@@ -1062,12 +998,13 @@ class Parser:
                         name=func.name, params=[], return_type=func.return_type,
                         builtin_decorator_key=func.builtin_decorator_key,
                     ))
+                    chain.stub(func.name, func.builtin_decorator_key)
                     # Derive arg schema from stub signature
                     schema = self._schema_from_stub(func)
                     if schema is not None:
                         self._decorator_schemas[func.builtin_decorator_key] = schema
             elif isinstance(node, ast.TypeAlias):
-                self._live_type_aliases.add(node.name.id)
+                chain.live_aliases.add(node.name.id)
                 tp_names, tp_kinds = self._parse_alias_type_params(node)
                 self._register_type_alias(
                     node.name.id, node.value, type_aliases,
@@ -1090,7 +1027,7 @@ class Parser:
             decorators = getattr(node, "decorator_list", None)
             # A statement that rebinds a name ends a `type` alias of it for
             # the statements after it.
-            self._live_type_aliases.difference_update(
+            chain.live_aliases.difference_update(
                 bound_names_in(top_level_stmts[parsed_from:]))
             run_statements.append(RunStatement(
                 SourceLocation(decorators[0].lineno, 0) if decorators
@@ -1100,25 +1037,27 @@ class Parser:
                 run_node))
         # Only the walk above decides a wrapper by the statement's binding;
         # a plain name resolved later sees every alias of the module.
-        self._live_type_aliases = set(self._module_type_alias_names)
+        chain.live_aliases = {
+            n for n, kind in chain.scanned.items() if kind is OwnKind.ALIAS}
+        self._view.at = None
 
-        return TpyModule(records=records, functions=functions, protocols=protocols, enums=enums, top_level_stmts=top_level_stmts, docstring=self._module_docstring, source_lines=self.source_lines, imports=imports, tpy_star_import=self._imports.tpy_star_import, star_imports=self._imports.star_imports, user_module_imports=user_module_imports, module_aliases=module_aliases, bare_module_imports=bare_module_imports, type_aliases=type_aliases, parse_warnings=self._warnings, recursive_union_names=self._recursive_union_names, alias_eval_kinds=self._alias_eval_kinds, run_statements=run_statements, import_records=list(self._imports.records), future_annotations=self._imports.future_annotations)
+        return TpyModule(records=records, functions=functions, protocols=protocols, enums=enums, top_level_stmts=top_level_stmts, docstring=self._module_docstring, source_lines=self.source_lines, imports=imports, user_module_imports=user_module_imports, type_aliases=type_aliases, parse_warnings=self._warnings, recursive_union_names=self._recursive_union_names, alias_eval_kinds=self._alias_eval_kinds, run_statements=run_statements, import_records=list(self._imports.records), future_annotations=self._imports.future_annotations)
 
     def _is_protocol_base(self, base: ast.expr) -> bool:
         """Check if a base class expression refers to typing.Protocol."""
-        return self._resolve_parser_keyword(base) == ("typing", "Protocol")
+        return self._names_form(base, ("typing", "Protocol")) is not None
 
     def _is_enum_base(self, base: ast.expr) -> bool:
         """Check if a base class expression refers to enum.Enum."""
-        return self._resolve_parser_keyword(base) == ("enum", "Enum")
+        return self._names_form(base, ("enum", "Enum")) is not None
 
     def _is_int_enum_base(self, base: ast.expr) -> bool:
         """Check if a base class expression refers to enum.IntEnum."""
-        return self._resolve_parser_keyword(base) == ("enum", "IntEnum")
+        return self._names_form(base, ("enum", "IntEnum")) is not None
 
     def _is_typed_dict_base(self, base: ast.expr) -> bool:
         """Check if a base class expression refers to typing.TypedDict."""
-        return self._resolve_parser_keyword(base) == ("typing", "TypedDict")
+        return self._names_form(base, ("typing", "TypedDict")) is not None
 
     def _parse_unpack_annotation(self, annotation: ast.expr, type_param_scope, error_node) -> 'TpyType | TypeRefNode':
         """Parse Unpack[TypedDict] annotation from **kwargs.
@@ -1129,23 +1068,14 @@ class Parser:
         """
         if not isinstance(annotation, ast.Subscript):
             raise ParseError("**kwargs must have Unpack[TypedDict] annotation", error_node)
-        resolved = self._resolve_parser_keyword(annotation.value)
-        if resolved != ("typing", "Unpack"):
+        if self._names_form(annotation.value, ("typing", "Unpack")) is None:
             raise ParseError("**kwargs must have Unpack[TypedDict] annotation", error_node)
         return self._parse_type_ref(annotation.slice, type_param_scope)
 
-    # Valid integer mixin types for IntEnum: class P(int, Enum) or class P(int8, Enum)
-    _INT_MIXIN_TYPES: dict[str, str] = {
-        "int": "int",
-        "int8": "int8", "int16": "int16", "int32": "int32", "int64": "int64",
-        "uint8": "uint8", "uint16": "uint16", "uint32": "uint32", "uint64": "uint64",
-    }
-
     def _resolve_int_mixin(self, base: ast.expr) -> str | None:
         """Resolve a base class to an integer mixin type name, or None."""
-        if isinstance(base, ast.Name):
-            return self._INT_MIXIN_TYPES.get(base.id)
-        return None
+        form = self._names_form(base, *_INT_MIXINS)
+        return form[1] if form is not None else None
 
     # Sentinels for _resolve_decorator arg_value
     _EMPTY_CALL = object()  # @name() -- call with zero args
@@ -1194,15 +1124,13 @@ class Parser:
         # Bare name: @name or @name(arg)
         if isinstance(func_node, ast.Name):
             name = func_node.id
-            # @staticmethod and @property are Python builtins, not resolved through imports
-            if name == "staticmethod":
-                return ("builtins", "staticmethod", arg_value)
-            if name == "classmethod":
-                return ("builtins", "classmethod", arg_value)
-            if name == "property":
-                return ("builtins", "property", arg_value)
-            resolved = self._resolve_type_name(name)
+            # What a star or a definition above binds is known once the chain
+            # is complete, which refuses another meaning.
+            resolved = self._view.chain.pair(name)
+            if resolved is None and f"builtins.{name}" in qnames.PYTHON_DECORATORS:
+                resolved = ("builtins", name)
             if resolved:
+                self._view.note_form(name, resolved, self._loc(func_node))
                 return (resolved[0], resolved[1], arg_value)
             return None
 
@@ -1245,11 +1173,9 @@ class Parser:
         binds `name`, which a definition then shadows. A definition over an
         explicit import is a second definition, refused once modules are
         known."""
-        source = self._imports.get_import_source(name)
-        if source is None or source[0] not in _PARSER_KEYWORD_MODULES or any(
-                local == name for r in self._imports.records for _, local in r.names):
-            return None
-        return source[0]
+        return next((star.star_names[name].module
+                     for star in self._imports.chain.muted(name)
+                     if star.star_names[name].module in _PARSER_KEYWORD_MODULES), None)
 
     @staticmethod
     def _decorator_local_name(dec: ast.expr) -> str | None:
@@ -1305,10 +1231,11 @@ class Parser:
             if not isinstance(kw.value, ast.Name):
                 raise ParseError(f"@type_param_default({kw.arg}=...) value must be a type name", dec)
             name = kw.value.id
-            resolved = self._resolve_type_name(name)
+            resolved = self._view.chain.pair(name)
             if resolved is None:
                 raise ParseError(
                     f"@type_param_default({kw.arg}={name}): unknown type '{name}'", dec)
+            self._view.note_form(name, resolved, self._loc(kw.value))
             result[kw.arg] = self._qualify(resolved)
         return result
 
@@ -1651,7 +1578,8 @@ class Parser:
         func = node.func
         source = None
         if isinstance(func, ast.Name):
-            source = self._resolve_type_name(func.id)
+            call.resolved_import = self._view.chain.pair(func.id)
+            self._view.note_call(OpenCall(func.id, call))
         elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
             source = self._resolve_qualified_type_name(func)
         if source is not None:
@@ -1679,9 +1607,13 @@ class Parser:
                     for base in node.bases:
                         if not self._is_enum_base(base):
                             mixin_type = self._resolve_int_mixin(base)
+                            self._note_type_head(base, None)
                             if mixin_type is None:
                                 base_name = base.id if isinstance(base, ast.Name) else ast.unparse(base)
+                                unbound = self._imports.chain.lookup(base_name) is None
                                 raise ParseError(
+                                    (outer_name_miss if unbound else
+                                     self._resolver.non_type_refusal)(base_name) or
                                     f"Invalid enum mixin type '{base_name}'; "
                                     f"expected int, int8..int64, or uint8..uint64",
                                     node)
@@ -1912,6 +1844,8 @@ class Parser:
         # What the body binds so far, in CPython's class namespace: a field
         # with a value, an assignment, a def, a nested class.
         class_bound: set[str] = set()
+        old_class_names = self._class_names
+        self._class_names = nested_names = set()
 
         for item in node.body:
             if isinstance(item, ast.AnnAssign):
@@ -1925,12 +1859,12 @@ class Parser:
                     class_bound.add(field_name)
                 # Emit a TypeRefNode.  The post-parse `resolve_refs` pass
                 # pre-pass resolves it before any reader consumes fld.type.
-                self._class_bound_names = frozenset(class_bound)
+                self._class_names = class_bound
                 try:
                     field_type = self._parse_type_ref(item.annotation,
                                                       type_param_scope)
                 finally:
-                    self._class_bound_names = frozenset()
+                    self._class_names = nested_names
                 default_expr = None
                 if item.value is not None:
                     default_expr = own_default(self._parse_expr(item.value))
@@ -2030,6 +1964,7 @@ class Parser:
                     self.registry.register_enum_placeholder(
                         dotted_name, module=self._public_module())
                     self._nested_type_scope[nested.name] = dotted_name
+                    nested_names.add(nested.name)
                     nested_enums.append(nested)
                 else:
                     if type_params:
@@ -2045,6 +1980,7 @@ class Parser:
                         module=self._public_module(),
                     ))
                     self._nested_type_scope[nested.name] = dotted_name
+                    nested_names.add(nested.name)
                     nested_records.append(nested)
             else:
                 raise ParseError(f"Unsupported construct in class '{node.name}'", item)
@@ -2077,6 +2013,7 @@ class Parser:
         # Restore scopes
         self._type_param_scope = old_scope
         self._nested_type_scope = old_nested_scope
+        self._class_names = old_class_names
         # `clean=False` keeps the raw literal -- that is what CPython puts in
         # `__doc__` (dedenting is `inspect.getdoc`'s job, on both sides).
         docstring = ast.get_docstring(node, clean=False)
@@ -2374,7 +2311,8 @@ class Parser:
             # enumerator name (for Python keywords like `None` or
             # naming-convention mismatches).
             if isinstance(value_node, ast.Call):
-                resolved = self._resolve_parser_keyword(value_node.func)
+                resolved = self._names_form(
+                    value_node.func, ("enum", "auto"), ("tpy.extern", "native_member"))
                 if resolved == ("enum", "auto"):
                     if has_explicit:
                         raise ParseError(
@@ -3007,7 +2945,7 @@ class Parser:
                     has_native_impl=(method_linkage != FunctionLinkage.DEFAULT
                                      or cpp_template is not None))
             else:
-                body = [] if is_stub else self._parse_body(node.body)
+                body = [] if is_stub else self._parse_function_body(node.body)
         finally:
             self._type_param_scope = class_scope
 
@@ -3389,9 +3327,9 @@ class Parser:
                 raise ParseError(
                     f"@export function '{node.name}' must have a body (it exports a TPy function)",
                     node)
-            body = self._parse_body(node.body)
+            body = self._parse_function_body(node.body)
         else:
-            body = self._parse_body(node.body)
+            body = self._parse_function_body(node.body)
 
         # Restore the scope
         self._type_param_scope = old_scope
@@ -3493,7 +3431,7 @@ class Parser:
                 f"its own implementation (a body, @native or @cpp_template); "
                 f"use @overload stubs with a trailing implementation instead",
                 node)
-        return ([] if bodyless else self._parse_body(node.body)), bodyless
+        return ([] if bodyless else self._parse_function_body(node.body)), bodyless
 
     def _check_stub_only_kwarg(self, dec: ast.expr | None,
                                node: ast.FunctionDef | ast.AsyncFunctionDef,
@@ -3578,10 +3516,11 @@ class Parser:
                 return TpyTypeRef(self._nested_type_scope[name], (), loc)
             # A type parameter shadows an imported name (`Final as T`), and
             # so does a class-body binding above a field.
-            if ((not type_param_scope or name not in type_param_scope)
-                    and name not in self._class_bound_names):
+            if self._reads_outer(name, type_param_scope):
+                self._view.note_type(name, loc)
                 bare = _bare_class_constant_ref(
-                    self._resolve_type_name(name), loc)
+                    self._view.chain.pair(name) if self._view.unordered
+                    else self._view.ask(name, _BARE_WRAPPERS, loc), loc)
                 if bare is not None:
                     return bare
             return TpyTypeRef(name, (), loc)
@@ -3590,6 +3529,7 @@ class Parser:
             return self._parse_subscript_type_ref(node, type_param_scope, loc)
 
         if isinstance(node, ast.Attribute):
+            self._note_type_head(node, type_param_scope)
             bare = _bare_class_constant_ref(
                 self._resolve_qualified_type_name(node), loc)
             if bare is not None:
@@ -3612,7 +3552,9 @@ class Parser:
             # the re-parsed nodes already have lineno=1, so we overwrite.)
             src = node.value
             try:
-                inner = ast.parse(src, mode='eval').body
+                # A subscript key read as a type warns of its text (`"3in"`).
+                with warnings.catch_warnings(action="ignore"):
+                    inner = ast.parse(src, mode='eval').body
             except SyntaxError as exc:
                 raise ParseError(
                     f"Cannot parse string type annotation {src!r}: {exc.msg}",
@@ -3632,6 +3574,26 @@ class Parser:
             return TpyUnionRef(members, loc)
 
         raise _UnparsedAnnotation(node)
+
+    def _reads_outer(self, name: str,
+                     type_param_scope: dict[str, TypeParamKind] | None) -> bool:
+        """Whether `name` in a type position is no type parameter and no
+        name of the innermost class, which a function body does not see."""
+        return (name not in (type_param_scope or ())
+                and (self._view.in_body or name not in self._class_names))
+
+    def _note_type_head(self, node: ast.expr,
+                        type_param_scope: dict[str, TypeParamKind] | None) -> None:
+        """Note the name a subscripted or dotted type position starts with.
+        A dotted one may start with any nested class around it
+        (`_dotted_type_ref_name`)."""
+        dotted = isinstance(node, ast.Attribute)
+        while isinstance(node, ast.Attribute):
+            node = node.value
+        if dotted and isinstance(node, ast.Name) and node.id in self._nested_type_scope:
+            return
+        if isinstance(node, ast.Name) and self._reads_outer(node.id, type_param_scope):
+            self._view.note_type(node.id, self._loc(node))
 
     def _dotted_type_ref_name(self, node: ast.Attribute) -> str | None:
         """The dotted spelling of an attribute-chain annotation, or None when
@@ -3655,8 +3617,11 @@ class Parser:
         loc: SourceLocation | None,
     ) -> ResolverInputNode:
         """Handle ast.Subscript: disambiguate structural wrappers from generics."""
+        self._note_type_head(node.value, type_param_scope)
         if isinstance(node.value, ast.Name):
-            resolved = self._resolve_type_name(node.value.id)
+            reads_outer = self._reads_outer(node.value.id, type_param_scope)
+            resolved = (self._view.ask(node.value.id, _WRAPPERS, self._loc(node.value))
+                        if reads_outer else None)
             raw_name: str | None = node.value.id
         elif isinstance(node.value, ast.Attribute):
             resolved = self._resolve_qualified_type_name(node.value)
@@ -3859,7 +3824,7 @@ class Parser:
 
         # Parse each type argument - raise error if any is structurally invalid.
         type_args: 'list[TpyType | TypeRefNode | None]' = []
-        for s in slices:
+        for i, s in enumerate(slices):
             # _ wildcard: infer this type argument
             if isinstance(s, ast.Name) and s.id == '_':
                 type_args.append(None)
@@ -3867,12 +3832,13 @@ class Parser:
             # Integer constants are not valid type arguments
             if isinstance(s, ast.Constant) and isinstance(s.value, int):
                 raise ParseError(f"Integer '{s.value}' is not a valid type argument", s)
+            self._view.unordered = True
             try:
                 type_args.append(self._parse_type_ref(s))
             except _UnparsedAnnotation:
-                raise ParseError(
-                    f"type argument '{ast.unparse(s)}' is not a type; type "
-                    f"arguments must be static types", s) from None
+                raise _NonTypeArgument(i, s) from None
+            finally:
+                self._view.unordered = False
         return tuple(type_args)
 
     def _parse_comprehension_generators(
@@ -3917,6 +3883,32 @@ class Parser:
         else:
             raise ParseError("Unsupported comprehension target", gen.target)
 
+    def _note_bracket_call(self, call: TpyCall | TpyMethodCall, node: ast.Subscript) -> None:
+        """Read the brackets of `call`'s callee `node` in every form, one of
+        which `call` takes once its name's meaning is known."""
+        assert isinstance(node.value, ast.Name)
+        brackets = BracketCall(node.value.id, call, node in self._own_brackets)
+        try:
+            brackets.indexed = self._parse_expr(node)
+        except ParseError as e:
+            brackets.index_error = e
+        # Until the call is settled, what the index binds is found in it.
+        if isinstance(call, TpyCall):
+            call.subscript_callee = brackets.indexed
+        elif brackets.indexed is not None:
+            call.obj = brackets.indexed
+            self._view.within = lambda: brackets.names_type
+        try:
+            brackets.type_args = self._parse_type_args_from_subscript(node)
+        except ParseError as e:
+            brackets.error = e.message
+            brackets.no_type = e.index if isinstance(e, _NonTypeArgument) else None
+        self._view.within = lambda: brackets.names_type
+        with suppress(ParseError):
+            brackets.as_type = self._parse_type_ref(node)
+        self._view.within = None
+        self._view.note_call(brackets)
+
     def _try_parse_type_args(self, node: ast.Subscript) -> 'tuple[tuple[TpyType | TypeRefNode | None, ...], str | None]':
         """Try to parse type args from a subscript, capturing parse errors.
 
@@ -3928,6 +3920,13 @@ class Parser:
             return self._parse_type_args_from_subscript(node), None
         except ParseError as e:
             return (), e.message
+
+    def _parse_function_body(self, nodes: list[ast.stmt]) -> list[TpyStmt]:
+        outer, self._view.in_body = self._view.in_body, True
+        try:
+            return self._parse_body(nodes)
+        finally:
+            self._view.in_body = outer
 
     def _parse_body(self, nodes: list[ast.stmt]) -> list[TpyStmt]:
         """Parse a list of statements, flattening any multi-statement expansions."""
@@ -4160,7 +4159,9 @@ class Parser:
         handlers: list[TpyExceptHandler] = []
         for h in node.handlers:
             h_loc = self._loc(h) if hasattr(h, 'lineno') else loc
+            first_open = len(self._imports.chain.open_calls)
             body = self._parse_body(h.body)
+            open_calls = self._imports.chain.open_calls[first_open:]
             if h.type is None:
                 # Bare except: -- must be last handler (Python enforces this)
                 handlers.append(TpyExceptHandler(
@@ -4168,13 +4169,17 @@ class Parser:
                 continue
             types = self._except_clause_types(h)
             for i, exception_type in enumerate(types):
+                if i > 0:
+                    body, open_calls = fresh_copy((body, open_calls))
+                    self._imports.chain.open_calls += open_calls
                 # C++ has no multi-type catch, so `except (A, B):` becomes one
                 # ordinary single-type handler per element. The body is copied
                 # (`fresh_copy`) per clone because sema records per-node facts (the binding's type
-                # differs per arm), so the arms must not share nodes.
+                # differs per arm), so the arms must not share nodes; its open calls are copied
+                # with it, to be settled in every arm.
                 handlers.append(TpyExceptHandler(
                     exception_type=exception_type, binding=h.name,
-                    body=body if i == 0 else fresh_copy(body), loc=h_loc,
+                    body=body, loc=h_loc,
                     from_tuple_clause=isinstance(h.type, ast.Tuple),
                     exception_path=tuple(exception_type.split("."))))
         try_body = self._parse_body(node.body)
@@ -4480,20 +4485,14 @@ class Parser:
                 self._resolve_call_import(call, node)
                 return call
             elif isinstance(node.func, ast.Attribute):
-                # ClassName[TypeArgs].method(args) -- static call with explicit class type args
+                # ClassName[TypeArgs].method(args), or variable[index].method(args)
                 if (isinstance(node.func.value, ast.Subscript)
-                        and isinstance(node.func.value.value, ast.Name)
-                        and self._could_be_type(node.func.value.value.id)):
-                    name = node.func.value.value.id
-                    type_args, type_args_parse_error = self._try_parse_type_args(node.func.value)
-                    if type_args or type_args_parse_error:
-                        return TpyMethodCall(
-                            TpyName(name, loc=loc), node.func.attr, args,
-                            kwargs=kwargs, double_star_unpack=double_star_unpack,
-                            type_args=type_args, type_args_parse_error=type_args_parse_error,
-                            loc=loc,
-                        )
-                    # No type args and no error: fall through (e.g., variable[index].method())
+                        and isinstance(node.func.value.value, ast.Name)):
+                    mcall = TpyMethodCall(TpyName(node.func.value.value.id, loc=loc),
+                                          node.func.attr, args, kwargs=kwargs,
+                                          double_star_unpack=double_star_unpack, loc=loc)
+                    self._note_bracket_call(mcall, node.func.value)
+                    return mcall
                 obj = self._parse_expr(node.func.value)
                 mcall = TpyMethodCall(obj, node.func.attr, args, kwargs=kwargs,
                                       double_star_unpack=double_star_unpack, loc=loc)
@@ -4504,46 +4503,11 @@ class Parser:
                 self._resolve_call_import(mcall, node)
                 return mcall
             elif isinstance(node.func, ast.Subscript):
-                # Could be generic type instantiation (Stack[int32]()) or generic function call (First[int32](x))
-                # Parse both call_type and type_args - sema decides which applies based on whether
-                # the name is a record or a function
                 if isinstance(node.func.value, ast.Name):
-                    name = node.func.value.id
-                    # Try to extract type_args for potential generic function call
-                    # (for type instantiations like Array[int32, 8], non-type args are valid
-                    # so parse error is stored and sema decides whether to report it)
-                    type_args, type_args_parse_error = self._try_parse_type_args(node.func)
-                    # Try to parse as a type annotation ref (for type
-                    # instantiation like ArrayList[int32]()). Sema
-                    # decides whether to use call_type or type_args
-                    # based on whether the name resolves to a type or a
-                    # function. Emits TypeRefNode; sema resolves in the
-                    # pre-pass body walker. try/except catches
-                    # structural parse errors (Callable/Fn/Literal
-                    # shape); name-resolution errors defer to sema,
-                    # which catches them per-call and falls back to
-                    # type_args / subscript_callee just like the
-                    # pre-flip behaviour.
-                    call_type = None
-                    if self._could_be_type(name):
-                        try:
-                            call_type = self._parse_type_ref(node.func)
-                        except ParseError:
-                            pass
-                    # Try to parse the subscript as an expression so sema can
-                    # fall back to expression callee when the name turns out to
-                    # be a variable, not a function/type (e.g., fns[0](args),
-                    # Handlers[MyType](args)). May fail for known generic types
-                    # (list[T], Array[T,N], etc. can't be used as values).
-                    subscript_callee = None
-                    try:
-                        subscript_callee = self._parse_expr(node.func)
-                    except ParseError:
-                        pass
-                    return TpyCall(TpyName(name, loc=loc), args, call_type=call_type, type_args=type_args,
-                                   type_args_parse_error=type_args_parse_error,
-                                   subscript_callee=subscript_callee, kwargs=kwargs,
+                    call = TpyCall(TpyName(node.func.value.id, loc=loc), args, kwargs=kwargs,
                                    double_star_unpack=double_star_unpack, loc=loc)
+                    self._note_bracket_call(call, node.func)
+                    return call
                 elif isinstance(node.func.value, ast.Attribute):
                     # module.func[T](args) -- method call with explicit type args
                     obj = self._parse_expr(node.func.value.value)
@@ -4616,21 +4580,6 @@ class Parser:
             return TpySetLiteral(elements=elements, loc=loc)
 
         elif isinstance(node, ast.Subscript):
-            # Subscript can be indexing (values[i]) or type annotation (Array[T, N])
-            # If the value is a name that's a known generic type, it's a type annotation context
-            # Otherwise, it's indexing
-            if isinstance(node.value, ast.Name):
-                name = node.value.id
-                # Type constructors that only exist in type annotations
-                if name in ("Own", "Fn"):
-                    raise ParseError(f"Generic type '{name}' cannot be used as a value", node)
-                # Module-defined generic types
-                if find_factory_by_simple_name(name) is not None:
-                    raise ParseError(f"Generic type '{name}' cannot be used as a value", node)
-                # Generic types from imported builtin submodules (tpy.mem, etc.)
-                if import_src := self._imports.get_import_source(name):
-                    if find_factory_in_module(import_src[1], import_src[0]) is not None:
-                        raise ParseError(f"Generic type '{name}' cannot be used as a value", node)
             obj = self._parse_expr(node.value)
             if isinstance(node.slice, ast.Slice):
                 sl = node.slice
@@ -4806,11 +4755,12 @@ class Parser:
             names.append(tp.name)
             if tp.bound is None:
                 kinds.append(TypeParamKind.TYPE)
-            elif isinstance(tp.bound, ast.Name) and tp.bound.id == 'int':
+            elif self._names_form(tp.bound, ("builtins", "int")) is not None:
                 if not allow_int:
                     raise ParseError(
                         f"{owner}: integer type parameters (`{tp.name}: int`) "
                         f"are not yet supported", tp)
+                self._note_type_head(tp.bound, None)
                 kinds.append(TypeParamKind.INT)
             elif isinstance(tp.bound, ast.Tuple):
                 raise ParseError(
@@ -4984,15 +4934,10 @@ class FragmentParser(Parser):
 
     _stamps_unpack_order = False
 
-    def _resolve_type_name(self, local_name: str) -> tuple[str, str] | None:
-        result = super()._resolve_type_name(local_name)
-        if result:
-            return result
-        if local_name in get_tpy_exports():
-            return ("tpy", local_name)
-        if local_name in get_typing_exports():
-            return ("typing", local_name)
-        return None
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._imports.chain = OuterNames(fragment_layer)
+        self._view = ParseView(self._imports.chain)
 
     def _parse_nested_def(self, node: ast.FunctionDef, loc: SourceLocation | None) -> TpyNestedDef:
         # A fragment is consumed after `resolve_refs` ran, so its nested
@@ -5001,16 +4946,6 @@ class FragmentParser(Parser):
         nested = super()._parse_nested_def(node, loc)
         self._finalize_function_refs(nested.func, outer_scope=self._type_param_scope)
         return nested
-
-    def _raise_unresolved_import_error(
-        self, raw_name: str, node: ast.expr | None = None,
-        *, loc: SourceLocation | None = None,
-    ) -> None:
-        # Lenient: unresolved imports are not errors in fragments. Override
-        # signature matches the base shape so TypeResolver's loc-based call
-        # path (`parser._raise_unresolved_import_error(name, loc=ref.loc)`)
-        # is compatible when a fragment's resolve hits an unresolvable name.
-        pass
 
     def _parse_type_annotation(
         self, node: ast.expr, type_param_scope: dict | None = None,

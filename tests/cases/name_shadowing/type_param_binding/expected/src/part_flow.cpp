@@ -38,6 +38,9 @@ void main() {
     }
 }
 
+// # Control-flow positions: a match arm, a try/finally and an @error_return
+// # body find the type parameter, not the module's binding.
+// from typing import cast
 void __tpy_init() {
 }
 

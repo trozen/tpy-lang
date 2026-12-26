@@ -33,6 +33,10 @@ void main() {
     }
 }
 
+// # A resumable generator delegating to a single-yield callee: the callee's
+// # frame struct is the `__for_src` field's type like any other generator's.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

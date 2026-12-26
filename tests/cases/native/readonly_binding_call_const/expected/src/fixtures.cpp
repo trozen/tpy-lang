@@ -4,6 +4,10 @@
 namespace tpyapp::fixtures {
 
 
+// # The argument types every section passes: two records and a @dynamic
+// # protocol with one implementation. All `@nocopy`, so a copy at a readonly
+// # call fails to compile.
+// from typing import Protocol
 void __tpy_init() {
 }
 

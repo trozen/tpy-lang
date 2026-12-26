@@ -405,6 +405,7 @@ void main(::tpyapp::fixtures::Box& b) {
 // # `del` of a rebound pointer local, at every binder and body kind, never moves
 // # out of what another binding owns.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Box, BoxErr, H, first
 void __tpy_init() {

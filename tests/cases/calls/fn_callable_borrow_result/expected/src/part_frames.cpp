@@ -85,6 +85,9 @@ void main() {
     ::tpyapp::part_frames::sec_lambda();
 }
 
+// # fn_callable_borrow_result: a generator body and a lambda argument.
+// from typing import Callable, Iterator
+//
 // from fixtures import Rec, pick
 void __tpy_init() {
 }

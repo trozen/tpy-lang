@@ -22,6 +22,11 @@ void main() {
     std::cout << ::tpyapp::main::dyn_on_optional(p) << "\n" << ::tpy::check_signals;
 }
 
+// # The null path of a @dynamic-protocol method call on an unproven Optional
+// # receiver: the check is pointee-blind, so a None receiver panics before any
+// # dispatch happens.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

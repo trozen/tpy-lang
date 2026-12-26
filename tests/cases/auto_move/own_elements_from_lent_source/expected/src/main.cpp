@@ -317,6 +317,8 @@ void main() {
 // # in what they are handed and copy what a source lends.
 // import asyncio
 //
+// from typing import Iterable, Iterator, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

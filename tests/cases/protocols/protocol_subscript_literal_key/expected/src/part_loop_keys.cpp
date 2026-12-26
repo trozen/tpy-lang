@@ -18,6 +18,9 @@ void main() {
     ::tpyapp::part_loop_keys::big_first(::tpy::as_mut_lvalue(IntOrInt64()));
 }
 
+// # A key read from a loop variable over a literal list: sema types it as the
+// # first element's literal, the key holds each element's own value.
+// from typing import Protocol
 void __tpy_init() {
 }
 

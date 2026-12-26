@@ -29,6 +29,10 @@ void main() {
     std::cout << ::tpyapp::main::fmt__int__Tag(::tpy::BigInt(42), ::tpy::as_mut_lvalue(Tag("temp"))) << "\n" << ::tpy::check_signals;
 }
 
+// # Arity-variant stubs where the missing impl param has a record-typed Optional
+// # default. Exercises the pointer-repr local registration (pointer_locals).
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

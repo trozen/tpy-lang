@@ -50,6 +50,10 @@ std::string_view below(std::string_view s) {
     return "below";
 }
 
+// # A view bound from a view-returning call over a temporary argument when
+// # the callee names no operand its view reads: the view is the callee's.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

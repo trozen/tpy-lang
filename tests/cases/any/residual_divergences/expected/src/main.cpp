@@ -42,6 +42,8 @@ void main() {
     }
 }
 
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

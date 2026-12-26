@@ -83,6 +83,7 @@ void main() {
 // # the body (an argument, a factory's pass) copies. Only the callee's own value
 // # ever moves: each caller's argument prints intact.
 // import asyncio
+// from typing import Callable, Iterator, Protocol
 //
 // from fixtures import V
 void __tpy_init() {

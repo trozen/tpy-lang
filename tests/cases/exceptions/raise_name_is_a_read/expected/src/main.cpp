@@ -429,6 +429,7 @@ void main() {
 // # `raise e` reads `e`: an owning use of `e` before it copies with a warning or
 // # shares, and the raised exception keeps its data. One section per position.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import E1, Store
 // import part_raise_forms

@@ -38,6 +38,9 @@ void main() {
     ::tpyapp::main::test_protocol();
 }
 
+// # Test: unnecessary copy() warning for static method and protocol method Own[T] params
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -160,6 +160,7 @@ void main() {
 
 // # Void call-macro statements inside control-flow and resumable positions.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Neg, sink
 // from stmt_macros import log

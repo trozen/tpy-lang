@@ -391,6 +391,8 @@ void main() {
     ::tpyapp::main::run("continue_exit", __tmp_7);
 }
 
+// from typing import Iterator
+//
 // _code = 0
 //
 // main()

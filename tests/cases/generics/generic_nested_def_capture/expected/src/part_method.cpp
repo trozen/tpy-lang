@@ -33,6 +33,11 @@ void main() {
     std::cout << "rebound made" << "\n" << ::tpy::check_signals;
 }
 
+// # Method positions: a method of a generic class capturing its `T` parameter,
+// # a method type parameter, and two `T` parameters in one closure; plus a
+// # reassigned ValueType-bounded parameter.
+// from typing import Callable
+//
 // from fixtures import C, make_str
 void __tpy_init() {
 }

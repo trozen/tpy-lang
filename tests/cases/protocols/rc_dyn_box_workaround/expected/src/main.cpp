@@ -26,6 +26,11 @@ void main() {
     std::cout << r2.get().get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Rc[Box[Pet]] two-level composition: Box owns the dyn-protocol payload,
+// # Rc shares the Box. Three heap allocations total.
+// # Intermediate-local form; nested-call form lives in rc_box_pet_nested.
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

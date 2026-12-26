@@ -271,6 +271,7 @@ void main() {
 // # Operator dunder sets rank like a call and pin a literal operand to the pick;
 // # winners declared first (loser-first twin: calls/dispatch_rank_declared_shape_order).
 // from datetime import timedelta
+// from typing import Callable, Iterator, Literal
 //
 // v_mod = L()
 // xs_mod = [1, 2]

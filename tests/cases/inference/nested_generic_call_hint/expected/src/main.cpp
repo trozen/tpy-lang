@@ -20,6 +20,12 @@ void main() {
     std::cout << rc2.get().get().greet() << "\n" << ::tpy::check_signals;
 }
 
+// # LHS hints flow inward through nested generic function calls. Each
+// # call's type params are seeded from the outer hint before any arg is
+// # analyzed, so the inner constructor sees the right contextual hint
+// # on its first pass.
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

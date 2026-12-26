@@ -268,6 +268,7 @@ void main() {
 // # value returned from a plain function, and a coroutine's finally-deferred
 // # return of a subclass object.
 // import asyncio
+// from typing import Iterator, Literal
 //
 // from part_records import Base, Leaf, Mid
 // from part_finally import FBase, FSub

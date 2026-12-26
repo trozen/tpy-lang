@@ -129,6 +129,7 @@ void main() {
 // # The remaining positions of the declared-only rule: each passes a temporary
 // # and an lvalue where it can, and observes a write after the boundary.
 // import asyncio
+// from typing import Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

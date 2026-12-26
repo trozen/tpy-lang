@@ -34,6 +34,12 @@ void main() {
 }
 
 
+// # The temporary-source sibling of gen_frame_iter_frame_source: the frame stores
+// # the temp in `__for_src` and then borrows it through `__iter__`, so BOTH the
+// # source type and its frame-emitted __iter__ struct must be complete at the
+// # field declaration.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

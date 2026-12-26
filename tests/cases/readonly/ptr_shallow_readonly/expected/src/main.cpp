@@ -648,7 +648,7 @@ void main() {
 // # instantiation, a handle) is dropped.
 // import asyncio
 // from dataclasses import dataclass
-//
+// from typing import Iterator, Protocol
 // from tpy.mem import UninitStorage
 //
 // main()

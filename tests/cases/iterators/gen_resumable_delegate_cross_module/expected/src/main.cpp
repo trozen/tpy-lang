@@ -261,6 +261,7 @@ void main() {
 // # A resumable frame delegating to a generator defined in ANOTHER module: the
 // # `__for_src` field spells the callee's frame struct through its namespace.
 // import asyncio
+// from typing import Iterator
 //
 // import gensrc
 //

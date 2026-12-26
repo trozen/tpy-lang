@@ -69,6 +69,9 @@ __coro_scaled__str scaled__str(std::string_view s) {
 
 
 
+// # Generator and coroutine @dispatch sets -- a method set, a free generator
+// # set, a free coroutine set -- defined in one module and called from another.
+// from typing import Iterator
 void __tpy_init() {
 }
 

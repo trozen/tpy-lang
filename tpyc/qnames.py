@@ -171,3 +171,5 @@ ENUM_AUTO = "enum.auto"
 STATICMETHOD = "builtins.staticmethod"
 CLASSMETHOD = "builtins.classmethod"
 PROPERTY = "builtins.property"
+PYTHON_DECORATORS = frozenset({STATICMETHOD, CLASSMETHOD, PROPERTY})
+SUPER = "builtins.super"

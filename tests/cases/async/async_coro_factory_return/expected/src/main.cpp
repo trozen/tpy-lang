@@ -77,6 +77,10 @@ void main() {
     std::cout << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::spawn_via(make, ::tpy::BigInt(20)))) << "\n" << ::tpy::check_signals;
 }
 
+// # Sync coroutine factories: `return f(...)` erases into the declared
+// # Own[Cancellable[T]] return slot; a factory result binds in sync context;
+// # a Callable-typed factory's result binds inside an async body and spawns.
+// from typing import Callable
 // import asyncio
 //
 // from tpy.coro import Cancellable

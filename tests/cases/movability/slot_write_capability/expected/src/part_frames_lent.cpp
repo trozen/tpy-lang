@@ -374,6 +374,7 @@ void main() {
 // # where the `await` is, an awaited tuple lending its record. Each value is
 // # mutated through its source after.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

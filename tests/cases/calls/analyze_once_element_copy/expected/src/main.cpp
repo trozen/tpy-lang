@@ -55,6 +55,13 @@ void main() {
     std::cout << "any-element-copy:" << " " << ::tpy::__len__(held) << " " << ::tpy::any_cast_or_panic<B>(::tpy::__getitem__(held, 0)).v << " " << q.v << "\n" << ::tpy::check_signals;
 }
 
+// # A container literal argument an overload probe analyzed: the copy of its
+// # element is warned once, for the winner's slot, the loser probed first. The
+// # copy is the warned divergence -- the list holds its own object, so a
+// # mutation after the call is not seen through it (CPython stores the very
+// # object).
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

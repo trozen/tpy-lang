@@ -22,6 +22,12 @@ void main() {
     std::cout << Child::counter << "\n" << ::tpy::check_signals;
 }
 
+// # Phase 8: a subclass may shadow a parent's non-final ClassVar with the
+// # same finality and type. Each declaring class gets its own `static inline`
+// # slot, so Child.X and Parent.X resolve to independent storage -- matching
+// # Python's per-`__dict__` shadowing.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

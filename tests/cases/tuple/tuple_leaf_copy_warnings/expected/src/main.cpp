@@ -145,6 +145,8 @@ void main() {
     std::cout << "s2d" << " " << std::get<0>(::tpy::__getitem__(ps, 0)).v << " " << std::get<0>(::tpy::__getitem__(out, 0)).v << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

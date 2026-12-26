@@ -67,6 +67,8 @@ void main() {
     std::cout << ::tpyapp::main::classify_direct(nullptr) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

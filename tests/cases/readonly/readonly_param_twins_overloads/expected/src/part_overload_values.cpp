@@ -60,6 +60,7 @@ void main() {
     std::cout << "value pack after" << " " << ::tpyapp::part_overload_values::pack__int32__Args(0, Args(q)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol, TypedDict, Unpack, overload
 void __tpy_init() {
 }
 

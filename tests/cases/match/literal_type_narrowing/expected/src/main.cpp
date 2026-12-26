@@ -47,6 +47,9 @@ void main() {
     ::tpyapp::main::dispatch("wb");
 }
 
+// # Match on Literal type with narrowing -- narrowed subject dispatches to correct overload
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

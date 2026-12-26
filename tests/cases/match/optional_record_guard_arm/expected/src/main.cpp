@@ -92,6 +92,14 @@ void main() {
     std::cout << "method:" << " " << Holder(Box(1)).describe(true) << " " << Holder(Box(1)).describe(false) << "\n" << ::tpy::check_signals;
 }
 
+// # A `match` over an Optional-of-record whose arms the null-split PARTITION
+// # cannot render -- a guarded class arm, or a value-type record inner, which
+// # the partition's inner dispatch has no shape for -- falls back to the
+// # Optional chain tier instead of rejecting. Sections: guarded class arm, a
+// # guarded capture that aliases (mutation observed after the match), a
+// # ValueType record inner, method.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

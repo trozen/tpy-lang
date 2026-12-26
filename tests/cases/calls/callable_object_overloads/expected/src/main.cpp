@@ -16,6 +16,11 @@ void main() {
     ::tpyapp::main::use([&a](int32_t x) -> int32_t { return a.__call____int32(x); });
 }
 
+// # A record with multiple __call__ overloads: direct calls dispatch per
+// # arity, and the instance reaches an Fn parameter through a lambda, since an
+// # object with several __call__ variants is refused at a callback slot.
+// from typing import overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

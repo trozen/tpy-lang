@@ -59,6 +59,9 @@ void main() {
     ::tpyapp::part_callable::nested_head(pairs);
 }
 
+// # A callable element unpacks by value like a scalar one, whatever types its
+// # signature names: a list parameter is no object the callable holds.
+// from typing import Callable
 void __tpy_init() {
 }
 

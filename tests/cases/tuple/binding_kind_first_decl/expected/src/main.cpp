@@ -291,6 +291,7 @@ std::tuple<int32_t, int32_t> __tpy_m_struct_unpack_none_le_i324_i324(::tpy::Byte
 // import struct
 // from dataclasses import dataclass
 // from enum import Enum
+// from typing import TypedDict, cast
 //
 // from pm import m_id
 //

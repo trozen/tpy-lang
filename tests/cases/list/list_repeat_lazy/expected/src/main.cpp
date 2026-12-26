@@ -55,6 +55,8 @@ void test_print_lazy_repeat() {
     std::cout << ::tpy::ListPrinter(r) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterable
+//
 // test_lazy_variable_count()
 // test_lazy_for_loop()
 // test_direct_iterable_arg()

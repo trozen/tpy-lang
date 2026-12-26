@@ -29,6 +29,11 @@ void main() {
     std::cout << r.x << "\n" << ::tpy::check_signals;
 }
 
+// # @classmethod as an alternate constructor: `cls(...)` builds the defining
+// # class, and the shared ClassVar counter is observed across calls (each factory
+// # call returns a freshly constructed object, so there is nothing to alias).
+// from typing import ClassVar, Final, Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

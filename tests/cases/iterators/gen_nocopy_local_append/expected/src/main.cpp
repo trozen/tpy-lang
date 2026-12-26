@@ -31,6 +31,8 @@ void main() {
 // # list moves out of the frame slot at its last use rather than copying.
 // from tplib.box import Box
 //
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -313,6 +313,7 @@ __genexpr_genexpr_co_head_1_frame __genexpr_genexpr_co_head_1(std::vector<int32_
 // # generator's `Iterable` parameter in a frame head, a generator expression in
 // # a coroutine head, and a `@dynamic` protocol adapter a record keeps.
 // import asyncio
+// from typing import Callable, Iterable, Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

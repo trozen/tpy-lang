@@ -112,6 +112,12 @@ void __gen_Source_windowed::__finally_0() {
 }
 
 
+// # Generator methods on the resumable frame: a method with a parameter and a
+// # try/finally (exercises method-shape finally helpers + param capture through
+// # the async _factory_args_forwarded seam), plus a readonly, no-param method
+// # (exercises the const factory + __self capture).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

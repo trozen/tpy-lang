@@ -710,18 +710,6 @@ def type_def_of(t: "TpyType") -> Optional[TypeDef]:
     return _dynamic_type_defs_view().get(qn)
 
 
-def find_factory_by_simple_name(name: str) -> Optional[TypeDef]:
-    """Scan the default search roots (`builtins`, then `tpy`) for a TypeDef
-    with the given simple name and a registered `type_factory`. Returns the
-    first match or None. Mirrors the old
-    `modules.type_resolution.lookup_generic_type` behavior."""
-    for module in ("builtins", "tpy"):
-        td = _type_defs.get(f"{module}.{name}")
-        if td is not None and td.type_factory is not None:
-            return td
-    return None
-
-
 def find_factory_in_module(name: str, module: str) -> Optional[TypeDef]:
     """Lookup a TypeDef by simple name within a specific module. Mirrors
     the old `modules.type_resolution.lookup_generic_type_in_module`."""
@@ -729,14 +717,6 @@ def find_factory_in_module(name: str, module: str) -> Optional[TypeDef]:
     if td is not None and td.type_factory is not None:
         return td
     return None
-
-
-def factory_qnames_in_module(module: str) -> list[str]:
-    """Enumerate qnames with a registered `type_factory` whose module
-    prefix matches. Replaces `modules.type_resolution.get_type_factory_names`."""
-    prefix = f"{module}."
-    return [qn for qn, td in _type_defs.items()
-            if qn.startswith(prefix) and td.type_factory is not None]
 
 
 def resolve_send_sync(field, type_args: tuple) -> Optional[bool]:
@@ -1936,9 +1916,8 @@ def _populate_factories() -> None:
     # `Ptr` imported from `tpy`; an annotation spelling a re-export of it
     # (`from side import Ptr`, where `side` imports it from `tpy`) misses
     # that branch and resolves through `_ptr_factory` in
-    # `_resolve_generic_type_from_ref`. The factory is also reached via
-    # `find_factory_by_simple_name` existence checks (parser
-    # subscript-as-value, sema "requires: from tpy import Ptr" hint), an
+    # `_resolve_generic_type_from_ref`. The factory is also reached via the
+    # parser's `find_factory_in_module` check of a subscripted callee, an
     # arg-less `Ptr()` at an annotated slot (sema's `factory_of_binding`
     # of the name's binding) and the FACTORY_SNAPSHOT conformance tests.
     # The ReadonlyType normalization above matches the resolver's own

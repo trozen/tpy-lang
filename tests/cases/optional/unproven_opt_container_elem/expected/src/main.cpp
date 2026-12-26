@@ -459,6 +459,7 @@ void main() {
 // # `::tpy::deref_optional_check(h.d)` on a storage optional), at every position.
 // # Every receiver here is non-None; the None faces are the panic_ cases.
 // import asyncio
+// from typing import Iterator, Optional
 //
 // G: Optional[list[P]] = make()
 //

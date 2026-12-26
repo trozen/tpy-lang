@@ -489,6 +489,13 @@ void main() {
 }
 
 
+// # A generator local first bound INSIDE a clause (loop body/else, if arm,
+// # try/except/finally, with, match arm, nested loop) by a tuple unpack, a
+// # walrus or a `with ... as` target is one frame field, written by the clause
+// # and readable from every later state block -- no shadowing second
+// # declaration.
+// from typing import Iterator
+//
 // from tplib import Box
 //
 // main()

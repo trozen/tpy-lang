@@ -38,6 +38,9 @@ void main() {
     std::cout << ::tpyapp::main::priority_label(3) << "\n" << ::tpy::check_signals;
 }
 
+// # Match on Literal int type -- exhaustive, switch codegen
+// from typing import Literal
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

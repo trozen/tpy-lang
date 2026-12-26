@@ -44,6 +44,9 @@ void main() {
     ::tpyapp::main::check_none(std::nullopt);
 }
 
+// # Optional[str] truthiness and None checks
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

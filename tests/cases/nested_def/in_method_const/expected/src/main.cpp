@@ -20,6 +20,11 @@ void main() {
     std::cout << c.scaled(2) << "\n" << ::tpy::check_signals;
 }
 
+// # A nested def (and a lambda) that only READ self, in methods not declared
+// # @readonly: the snapshot pins both methods non-const and the lambda/nested-def
+// # captures spelling `this`.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -27,6 +27,9 @@ void main() {
     ::tpyapp::main::show_port(::tpy::as_mut_lvalue(Config(std::nullopt)));
 }
 
+// # Test narrowing optional fields with is None / is not None
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

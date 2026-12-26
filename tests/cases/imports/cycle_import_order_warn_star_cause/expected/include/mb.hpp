@@ -10,7 +10,7 @@
 
 namespace tpyapp::mb {
 
-using ::tpyapp::ma::E;
+using ::tpyapp::other::E;
 using ::tpyapp::ma::F;
 
 inline constexpr std::string_view __name__ = "mb";

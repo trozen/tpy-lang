@@ -611,6 +611,10 @@ void main() {
     std::cout << "lam_param_mut" << " " << ::tpyapp::part_facts::lam_param_mut(::tpy::as_mut_lvalue(std::vector<int32_t>{5}), rows) << " " << ::tpy::ListPrinter(rows) << "\n" << ::tpy::check_signals;
 }
 
+// # Facts of the hidden name do not hold for the variable, and still hold for
+// # the enclosing name after the comprehension, less what the body kills.
+// from typing import Callable, Optional
+//
 // G: int32 = 7
 void __tpy_init() {
     static bool initialized = false;

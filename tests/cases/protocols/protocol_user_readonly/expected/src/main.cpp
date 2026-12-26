@@ -5,6 +5,8 @@ namespace tpyapp::main {
 
 GoodReader* g{};
 
+// from typing import Protocol
+//
 // g = GoodReader(42)
 // print(use_readable(g))
 void __tpy_init() {

@@ -33,6 +33,11 @@ void main() {
     }
 }
 
+// # A single-yield generator delegating to another generator via a call
+// # expression: the sub-iterator must be held once in the frame -- re-evaluating
+// # the call per pull would restart it.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

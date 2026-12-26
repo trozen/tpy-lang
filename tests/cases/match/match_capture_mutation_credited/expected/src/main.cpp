@@ -511,6 +511,7 @@ void main() {
 // # The three inverse sections at the end pin what must NOT move.
 // import asyncio
 // from dataclasses import dataclass
+// from typing import Iterator, Protocol
 //
 // main()
 void __tpy_init() {

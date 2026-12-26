@@ -140,6 +140,8 @@ void main() {
 // import asyncio
 // import os
 //
+// from typing import Iterable
+//
 // import fixtures
 void __tpy_init() {
     static bool initialized = false;

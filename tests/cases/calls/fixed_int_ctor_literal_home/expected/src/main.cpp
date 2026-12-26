@@ -166,6 +166,11 @@ void facts(int32_t n, uint32_t u) {
     }
 }
 
+// # A fixed-int constructor of a literal binds its generic conversion at the
+// # type it builds, and a conversion at its own type renders the value: one
+// # section per position, the subject line of each marked `ok`.
+// import tpy
+//
 // G = uint32(0xbb67ae85)  # tpyc: ok
 //
 // main()

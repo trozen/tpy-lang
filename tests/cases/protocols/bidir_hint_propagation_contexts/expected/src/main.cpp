@@ -59,6 +59,16 @@ void main() {
     }
 }
 
+// # Inward LHS-hint propagation works in every context where sema reaches
+// # ``analyze_expr_with_hint(arg, target_type)`` -- not just variable-with-
+// # annotation. This test exercises the four most common alternate sources
+// # of expr_type_hint: function-arg position, return statement, field
+// # assignment via ctor arg, and list-literal element under an annotated
+// # container type. Each one runs a 3-level Rc[Box[Box[Pet]]] chain (or
+// # 2-level for the list element case) that would fail to infer if the seed
+// # didn't reach the inner constructor.
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

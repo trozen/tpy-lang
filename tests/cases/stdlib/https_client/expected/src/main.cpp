@@ -157,6 +157,21 @@ void main() {
     conn.close();
 }
 
+// # http.client.HTTPSConnection over real TLS, exercised via the _tls injection
+// # seam (same offline pattern as http_client's conn.sock=): a handshaken
+// # ssl.SSLSocket is moved into conn._tls, so request()/getresponse() run the
+// # full HTTP/1.1 flow through mbedtls_ssl_read/write instead of a bare socket.
+// # SSLSocket is @nocopy, so the move into the Optional field is a real move (a
+// # silent copy would be a compile error). The peer is a server-side SSLSocket
+// # (load_cert_chain + wrap_socket(server_side=True)) over the other end of a
+// # socketpair; it reads the encrypted request and replies with a
+// # Content-Length response, which getresponse() parses through makefile().
+// # A second request/response cycle on the same connection pins TLS keep-alive
+// # (a fresh makefile reader per response over the shared Rc session).
+// # no_cpython: needs a real mbedTLS handshake + internal server peer (no CPython
+// # equivalent without a real server/threads), as in ssl/tls_handshake.
+// from typing import Final
+//
 // import socket
 // import ssl
 //

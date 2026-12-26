@@ -651,6 +651,7 @@ void main() {
 // # isinstance() takes any expression as its subject: the value is evaluated
 // # once, left to right, and tested; only a name or a walrus target narrows.
 // import asyncio
+// from typing import Protocol, Any, Iterator
 //
 // from tplib.rc import Rc
 // from tplib.box import Box

@@ -97,6 +97,7 @@ void main() {
 // # body local / genexpr target named like the parameter, keeps its meaning.
 // import asyncio
 // from enum import IntEnum, auto
+// from typing import Protocol
 //
 // main()
 void __tpy_init() {

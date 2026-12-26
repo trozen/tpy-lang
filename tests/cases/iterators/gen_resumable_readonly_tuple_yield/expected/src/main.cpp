@@ -31,6 +31,13 @@ void main() {
     }
 }
 
+// # Multi-yield generator with a readonly[tuple[P, P]] yield type on the
+// # resumable path. The __next__ slot must be the const-borrow form
+// # (std::expected<std::tuple<const P&, const P&>, StopIteration>) and the
+// # yielded tuple literal must construct const-ref element slots -- a regression
+// # guard for the GENERATOR_YIELD classification peeling ReadonlyType.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

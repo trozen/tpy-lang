@@ -51,6 +51,9 @@ void main() {
     std::cout << ::tpy::__iter__(s) << "\n" << ::tpy::check_signals;
 }
 
+// # Test iter() on Span/Span[readonly[T]]: manual iteration, Iterator[T] param, print.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

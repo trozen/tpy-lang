@@ -81,6 +81,13 @@ void main() {
     }
 }
 
+// # An `__enter__` returning `T | None` answers alias-vs-own by itself: the
+// # pointer-repr Optional IS a pointer, with null doubling as None. It must keep
+// # that field form rather than being wrapped in a source-spelled slot, whose
+// # reads would deref one level short. Mutating through the narrowed target and
+// # reading the manager after proves the field still aliases.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

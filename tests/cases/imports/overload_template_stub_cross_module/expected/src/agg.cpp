@@ -12,6 +12,7 @@ int32_t total__int32(int32_t xs) {
     }
 }
 
+// from typing import Iterable, overload
 void __tpy_init() {
 }
 

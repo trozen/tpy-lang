@@ -11,6 +11,9 @@ void main() {
     std::cout << "protocols:" << " " << ViaCopyable().x << " " << ViaSend().x << " " << ViaSync().x << " " << ViaDefault().x << "\n" << ::tpy::check_signals;
 }
 
+// # A class implementing a protocol that extends a trait protocol (Copyable,
+// # Send, Sync, Default): conformance is checked once the traits are solved.
+// from typing import Protocol
 void __tpy_init() {
 }
 

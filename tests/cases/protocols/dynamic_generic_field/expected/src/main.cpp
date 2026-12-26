@@ -12,6 +12,15 @@ void main() {
     std::cout << o.item.tag << "\n" << ::tpy::check_signals;
 }
 
+// # @dynamic protocol type used as generic type argument in record field.
+// # Verifies codegen emits the resolved type name, not literal "T".
+// # Uses Own[Tagged[Greeter]] to transfer ownership; an implicit copy of
+// # Tagged[Greeter] would be sema-rejected because Greeter (abstract
+// # @dynamic) is non-copyable and propagates through the type-args walk
+// # in is_type_non_copyable (a conservative over-approximation -- Tagged
+// # is phantom in T -- but the move-based pattern is idiomatic anyway).
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

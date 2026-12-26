@@ -325,6 +325,7 @@ void main() {
 // # The truth test at each body position and through an open T, map and
 // # a typed callable slot: every one renders the one runtime test.
 // import asyncio
+// from typing import Callable, Final, Iterable, Iterator
 //
 // from fixtures import Plain, Flag, Bag
 void __tpy_init() {

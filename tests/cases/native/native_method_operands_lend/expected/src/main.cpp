@@ -77,6 +77,12 @@ void main() {
     ::tpyapp::part_spellings::main();
 }
 
+// # A body-less native method declaring no `result=` whose result points
+// # (a reference type) is assumed to borrow its receiver AND every operand
+// # that can lend: a temporary argument is warned, a named one is lent
+// # (a write through the result reaches it).
+// from typing import Iterator
+//
 // from tpy.extern import native
 // from fixtures import Node
 // from part_twin import main as twin_main

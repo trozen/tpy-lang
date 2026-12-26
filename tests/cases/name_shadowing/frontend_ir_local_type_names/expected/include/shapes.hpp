@@ -4,8 +4,34 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "store.hpp"
 
 namespace tpyapp::shapes {
+
+enum class _ : int32_t {
+    First = 0,
+    Second = 1,
+};
+
+} // namespace tpyapp::shapes
+
+template<>
+struct tpy::EnumUtil<::tpyapp::shapes::_> {
+    static constexpr std::string_view type_name = "_";
+    static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
+    static std::string_view name(::tpyapp::shapes::_ e);
+    static const std::array<::tpyapp::shapes::_, 2> members;
+    static ::tpyapp::shapes::_ from_value(int32_t v);
+    static ::tpyapp::shapes::_ from_name(std::string_view s);
+    static std::optional<::tpyapp::shapes::_> try_parse(std::string_view s);
+};
+
+namespace tpyapp::shapes {
+
+inline std::ostream& operator<<(std::ostream& __os, _ __e) {
+    return ::tpy::detail::write_enum_str(__os, __e);
+}
 
 struct Range;
 struct Holder;
@@ -16,6 +42,8 @@ inline constexpr std::string_view __name__ = "shapes";
 int32_t first();
 int32_t builtin_list();
 int32_t read_int32();
+_ pick();
+int32_t stock();
 
 struct Range {
     int32_t First;

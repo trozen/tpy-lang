@@ -167,6 +167,11 @@ void main() {
     ::tpyapp::main::loop_capture_no_warn();
 }
 
+// # Escaping by-value closures warn when a captured local is reassigned after
+// # capture (the silent CPython-divergence case). Closures run before the
+// # reassignment so TPy and CPython agree on output -- the warning is what's pinned.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

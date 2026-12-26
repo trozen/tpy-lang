@@ -5,6 +5,8 @@ namespace tpyapp::main {
 
 Impl* obj{};
 
+// from typing import Protocol
+//
 // obj = Impl(42)
 // print(safe_read(obj))
 // print(use_both(obj))

@@ -489,6 +489,7 @@ void __gen_H_labeled_gen::__finally_0() {
 // # warns about.
 // import asyncio
 // from enum import Enum
+// from typing import Self, Callable, Iterator
 //
 // GP = P(7)
 //

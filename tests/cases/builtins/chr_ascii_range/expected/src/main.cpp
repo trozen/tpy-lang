@@ -56,6 +56,11 @@ void main() {
     std::cout << "class_const:" << " " << Glyphs::MARK << "\n" << ::tpy::check_signals;
 }
 
+// # chr(n) / char(n) over the ASCII range they accept (0..127), at int32 and
+// # int, in a free function, a constructor, a method, a comprehension, a
+// # module constant and a class constant.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

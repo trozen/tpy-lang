@@ -338,6 +338,12 @@ void main() {
     ::tpyapp::part_bind_int_rec::cells_nested();
 }
 
+// # The `int` (arbitrary precision) and record twins of part_bind_values: a
+// # loop variable over an owned step owns it whatever the body does. A record
+// # variable rebound through `nonlocal` is refused (a reference local), so its
+// # nested-def section writes a field instead.
+// from typing import Iterator
+//
 // from fixtures import Cell
 void __tpy_init() {
 }

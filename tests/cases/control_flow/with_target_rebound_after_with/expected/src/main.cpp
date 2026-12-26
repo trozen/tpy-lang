@@ -27,6 +27,13 @@ void main() {
     }
 }
 
+// # A `with ... as g` target REASSIGNED after the block and then read across a
+// # suspension must resolve to ONE storage location. Two locations (a frame field
+// # plus a shadowing body-local) let the write land on one and the post-resume read
+// # take the other, which is uninitialized memory rather than a wrong-but-stable
+// # value.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

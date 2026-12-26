@@ -81,6 +81,11 @@ void main() {
     }
 }
 
+// # `return` inside a suspending `finally` swallows a raise from the try
+// # body. Expected: "before", "in finally", StopIteration -- no exception
+// # propagates.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

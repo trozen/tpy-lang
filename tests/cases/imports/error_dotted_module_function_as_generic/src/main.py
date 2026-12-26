@@ -4,7 +4,7 @@ from tpy import int32
 import bridge
 
 
-def f(x: bridge.list[int32]) -> int32:  # tpyc: error(/Unknown type: bridge.list/)
+def f(x: bridge.list[int32]) -> int32:  # tpyc: error(/'bridge.list' is a module function here, not a type/)
     return x[0]
 
 

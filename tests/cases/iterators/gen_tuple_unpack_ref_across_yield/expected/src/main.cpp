@@ -37,6 +37,11 @@ void main() {
     std::cout << ::tpy::__getitem__(items, 0).n << " " << ::tpy::__getitem__(items, 1).n << "\n" << ::tpy::check_signals;
 }
 
+// # Reference-type tuple-unpack borrow aliases held across a yield in a generator:
+// # a, b must survive as `T*` aliases of the live list elements, so mutating them
+// # between yields is visible through the source list (generator sibling).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

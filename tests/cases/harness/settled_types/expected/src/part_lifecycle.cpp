@@ -207,6 +207,9 @@ void main() {
     ::tpyapp::part_lifecycle::lambdas(::tpy::as_mut_lvalue(std::vector<int64_t>{3, 6, 9}), ::tpy::as_mut_lvalue(std::vector<int8_t>{11, 13}));
 }
 
+// # Literals a call analyzes more than once (an overload probe and its winner, a
+// # generic call's lambda, a pack built per layout): the last analysis stands.
+// from typing import Callable, Final, TypedDict, Unpack, cast
 void __tpy_init() {
 }
 

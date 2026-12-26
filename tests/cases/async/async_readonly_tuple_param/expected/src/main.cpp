@@ -130,6 +130,7 @@ void main() {
 // # a @nocopy element + mutate-and-observe proves borrow-not-copy (async, generator,
 // # branch-aliased-local reads).
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

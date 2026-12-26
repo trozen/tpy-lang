@@ -294,6 +294,10 @@ void main() {
 }
 
 
+// # An element a source gives up, read by an inner comprehension's loop: every
+// # step but the first would read a moved-out object, so each one copies.
+// from typing import Iterator
+//
 // import part_positions
 // from fixtures import P, ps, show
 //

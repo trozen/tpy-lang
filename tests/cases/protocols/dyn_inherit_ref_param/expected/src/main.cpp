@@ -30,6 +30,10 @@ void main() {
     std::cout << box.get().width(tags) << "\n" << ::tpy::check_signals;
 }
 
+// # Nominal @dynamic-protocol conformer overriding methods with reference-type
+// # (dict/list) params -- regression for the override-param const-mismatch fix.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

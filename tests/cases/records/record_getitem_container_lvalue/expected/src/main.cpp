@@ -235,6 +235,10 @@ void main() {
     std::cout << "readonly records:" << " " << ::tpyapp::main::ro_records(pa) << "\n" << ::tpy::check_signals;
 }
 
+// # A user `__getitem__` returning a container by reference is a container lvalue
+// # rooted in the receiver, like a builtin nested element; `__setitem__` takes one in.
+// from typing import Callable, Iterator
+//
 // from tplib.array_list import ArrayList
 //
 // main()

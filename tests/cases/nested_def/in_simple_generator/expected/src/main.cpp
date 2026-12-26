@@ -30,6 +30,10 @@ void main() {
     }
 }
 
+// # A single-yield generator containing a nested def that its loop body calls:
+// # the closure has to be visible from inside the frame.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -40,6 +40,10 @@ void main() {
     }
 }
 
+// # A ctor param sharing its name with an earlier function's union param must
+// # classify against the ctor's own bindings (leaked set -> uncompilable MIL).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

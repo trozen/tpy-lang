@@ -176,6 +176,7 @@ void main_lend() {
 // # the callers whose result outlives a container edit; and what a result
 // # lends.
 // import asyncio
+// from typing import Iterator, Protocol
 //
 // from fixtures import C, opt, show
 void __tpy_init() {

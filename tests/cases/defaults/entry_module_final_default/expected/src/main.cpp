@@ -20,6 +20,11 @@ void main() {
     std::cout << Holder(STEP, 1).n << "\n" << ::tpy::check_signals;
 }
 
+// # A materialized default naming a Final declared in THIS module must emit the
+// # bare name: qualifying it would spell the sema module id, which is `__main__`
+// # for the entry module where the C++ namespace is the structural name.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

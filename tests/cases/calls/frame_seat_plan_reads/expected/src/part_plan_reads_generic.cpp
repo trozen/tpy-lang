@@ -355,6 +355,7 @@ void main() {
 // # protocol parameter that is no iterable at a coroutine kept by a task, and
 // # a fresh list at an `Iterable` parameter whose result a frame keeps.
 // import asyncio
+// from typing import Callable, Iterable, Iterator, Protocol
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

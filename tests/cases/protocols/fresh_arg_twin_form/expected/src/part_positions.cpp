@@ -210,6 +210,11 @@ void main() {
     ::tpyapp::part_positions::comp_pos(4);
 }
 
+// # The same fresh arguments at a protocol parameter in the other positions:
+// # method, constructor member-init, super().__init__, generator body, generator
+// # with-head and comprehension. Each section's concrete twin sits beside it.
+// from typing import Iterable, Iterator
+//
 // from fixtures import (Acc, Bag, bump_twice, bump_twice_c, total, total_b,
 //                       total_l)
 void __tpy_init() {

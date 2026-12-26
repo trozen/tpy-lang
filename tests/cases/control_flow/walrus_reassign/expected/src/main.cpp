@@ -659,6 +659,7 @@ std::string Picker::first_live(std::vector<std::string>& xs) {
 // # A value-typed walrus (and `@error_return` / statement-unpack) local binds as
 // # its declaration twin: rebinds assign in place, a last read copies.
 // import asyncio
+// from typing import Any, Iterator
 //
 // main()
 void __tpy_init() {

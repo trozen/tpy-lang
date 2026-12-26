@@ -12,6 +12,12 @@ void main() {
     std::cout << ::tpyapp::main::pick<std::string_view, StrBox>(::tpy::as_mut_lvalue(StrBox("hi"))) << "\n" << ::tpy::check_signals;
 }
 
+// # A generic type-param bound that names a sibling type parameter
+// # ([R, T: Container[R]]) must be checked with R resolved. Regression guard:
+// # the raw Container[R] was previously checked with R unbound, wrongly
+// # rejecting a conforming argument. Two instantiations prove R actually varies.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

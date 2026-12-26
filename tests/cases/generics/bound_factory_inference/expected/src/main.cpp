@@ -16,6 +16,10 @@ void main() {
     std::cout << b.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # A bounded factory `make[U: T]` is callable by inference: U from the arg,
+// # T from the LHS hint, U:T bound validated against the substituted form.
+// from typing import Protocol
+//
 // from tpy.unsafe import unsafe_take, unsafe_release
 //
 // main()

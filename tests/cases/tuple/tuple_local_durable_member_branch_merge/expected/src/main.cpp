@@ -33,6 +33,11 @@ void main() {
     std::cout << b.val << " " << c.val << "\n" << ::tpy::check_signals;
 }
 
+// # A durable reference-member tuple bound on each branch, yielded after the join:
+// # the yield aliases whichever member the taken branch bound (b for cond=True),
+// # so a post-boundary mutation reaches that object.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

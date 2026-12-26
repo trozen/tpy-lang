@@ -98,6 +98,11 @@ void main() {
     }
 }
 
+// # H1: `match` inside a for-loop -- a `break` in one arm targets the loop
+// # (becomes a CFG state transition, not a C++ break inside the dispatch
+// # switch), and a guarded arm yields. Exercises capture + guard + break.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

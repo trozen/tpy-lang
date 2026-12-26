@@ -46,6 +46,13 @@ void main() {
     }
 }
 
+// # Outer single-yield generator iterates an inner generator yielding
+// # tuple[T | None, ...]. Exercises the direct-iterator branch (the inner
+// # generator IS the iterator passed to `for`) and confirms borrow form
+// # survives composition: the loop var `auto&&` binds to the inner's
+// # __next__() return type without a storage-form type mismatch.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

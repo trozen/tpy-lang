@@ -221,6 +221,10 @@ void main() {
     ::tpyapp::main::reassign_clears_fold(1);
 }
 
+// # Equality narrowing on Literal types: == / != narrows LiteralType params,
+// # enabling dispatch to more specific overload stubs after narrowing
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

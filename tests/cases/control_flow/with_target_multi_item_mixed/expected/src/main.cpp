@@ -89,6 +89,16 @@ void main() {
     std::cout << SHARED->n << "\n" << ::tpy::check_signals;
 }
 
+// # One `with` statement, two managers with opposite verdicts: the first lends its
+// # own storage and its target is read afterwards (the manager is kept), the second
+// # lends a global (it keeps its ordinary lifetime and is destroyed at the end of
+// # the block). The decision is per item, so a statement-level answer would get one
+// # of them wrong -- the delegator's drop lands before the reads, while the owner's
+// # storage is still there to mutate. Only the delegator carries `__del__`: the kept
+// # manager's drop is deliberately late (see LANGUAGE_FEATURES.md `with` statement),
+// # and printing it here would pin that divergence in a parity-checked case.
+// from typing import Iterator
+//
 // SHARED: Item = Item(7)
 //
 // main()

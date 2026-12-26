@@ -33,6 +33,8 @@ namespace tpystd::_bindings::pcre2 {
 // are part of its public ABI and don't change between versions.
 // """
 //
+// from typing import Final
+//
 // from tpy.extern import native
 void __tpy_init() {
 }

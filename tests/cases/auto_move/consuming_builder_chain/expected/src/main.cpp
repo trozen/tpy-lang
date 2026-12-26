@@ -49,6 +49,14 @@ void main() {
     std::cout << t.id << "\n" << ::tpy::check_signals;
 }
 
+// # `return self` in a CONSUMING method relocates the receiver -- in a consuming
+// # method `self` IS the owner at its last use, so the owning return moves it
+// # (`return std::move((*this));`) with no copy and no diagnostic. Every receiver
+// # spelling a builder chain uses is covered: constructor temporary, owning free
+// # call, owning method call on a named param. The `@nocopy` leg is the proof
+// # that the move is real -- a copy there would be a compile error.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

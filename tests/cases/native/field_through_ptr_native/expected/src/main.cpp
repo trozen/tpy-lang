@@ -96,6 +96,8 @@ void main() {
     }
 }
 
+// from typing import Iterable, Iterator
+//
 // from tpy.extern import native, native_field
 //
 // main()

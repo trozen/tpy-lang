@@ -184,6 +184,11 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
 }
 
+// # Owning slot types beyond `Iterable[Own[R]]`: an iteration-only sub-protocol,
+// # a sub-protocol with `__len__`, `Iterator[Own[R]]`, a callable-fed `map`; a
+// # protocol that does not iterate (`Sequence[Own[R]]`) takes nothing over. A
+// # lent section's warned copy prints only what CPython agrees on.
+// from typing import Iterable, Iterator, Protocol, Sequence
 void __tpy_init() {
 }
 

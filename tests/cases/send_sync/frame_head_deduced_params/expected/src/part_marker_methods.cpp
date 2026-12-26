@@ -68,6 +68,7 @@ void main() {
 // # Marker-typed parameters of a generator method, an async method and a
 // # coroutine awaited inline.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Job
 void __tpy_init() {

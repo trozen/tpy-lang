@@ -364,6 +364,7 @@ void main() {
 // # coroutine. Their frames are the ones they have without the operand rules;
 // # a pack a plain callee reads (`gather`) is a local of the statement.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import P, mk, side, total
 void __tpy_init() {

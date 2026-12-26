@@ -36,6 +36,12 @@ void main() {
 }
 
 
+// # A str local reassigned from a narrowed str|None FIELD and yielded
+// # post-suspension: the frame view-local promotion resolves q owned, so
+// # the owned yield slot converts cleanly (was a string_view frame field
+// # failing the C++ build).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

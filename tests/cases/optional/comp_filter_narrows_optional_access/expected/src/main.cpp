@@ -27,6 +27,10 @@ void main() {
     std::cout << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
 }
 
+// # A comprehension's `if` clause narrows the element it tests for what
+// # follows it, so the filtered optional access is proven and unchecked.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

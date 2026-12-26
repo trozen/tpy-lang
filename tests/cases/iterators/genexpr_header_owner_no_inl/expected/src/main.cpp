@@ -28,6 +28,13 @@ __genexpr_proto_1_frame __genexpr_proto_1(std::vector<int32_t>& __src) {
     return __genexpr_proto_1_frame(__src);
 }
 
+// # A capture-free genexpr in a function templated only by a protocol-typed
+// # param: the frame struct sits in the header with that function's body, and a
+// # module with no generator of its own emits no `_inl.hpp`, so the frame's
+// # `__next__` is defined in the .cpp. (Its own case: any generator in the module
+// # would bring the inl header back.)
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

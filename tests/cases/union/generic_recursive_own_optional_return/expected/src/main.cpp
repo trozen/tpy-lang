@@ -36,6 +36,15 @@ void main() {
     std::cout << ::tpy::print_bool((n == nullptr)) << "\n" << ::tpy::check_signals;
 }
 
+// # Returning Optional[wrapper] by value requires Own[] because the
+// # default Optional[Wrapper] representation is `Tree<T>*` (pointer-repr),
+// # which would dangle when bound to a function-result rvalue. The Own
+// # wrapper triggers move/by-value return semantics for the whole
+// # Optional. This documents the working pattern; the parallel error
+// # case (`error_generic_recursive_optional_return_dangle`) shows the
+// # diagnostic users get without Own.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

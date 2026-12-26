@@ -33,6 +33,10 @@ void main() {
     std::cout << "cond" << " " << ::tpyapp::main::total(::tpy::as_mut_lvalue((((::tpy::__len__(std::vector<int32_t>{1, 2, 3}) > 1)) ? (std::vector<int32_t>{1, 2, 3}) : (std::vector<int32_t>{1, 2})))) << "\n" << ::tpy::check_signals;
 }
 
+// # A body-less producer's fresh result at a protocol parameter takes one form
+// # whether the producer is spelled bare or module-qualified.
+// from typing import Iterable
+//
 // import bind
 //
 // main()

@@ -369,7 +369,8 @@ void main() {
 // # REAL argument in every body position: `T(name);` in C++ statement position declares `name`.
 // from dataclasses import dataclass
 // from enum import Enum
-//
+// from typing import Iterator
+// import tpy
 // import shapes
 //
 // main()

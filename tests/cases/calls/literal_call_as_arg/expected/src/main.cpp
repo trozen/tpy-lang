@@ -28,6 +28,11 @@ void main() {
     std::cout << ::tpyapp::main::pick__lit_r__w(::tpyapp::main::get_r()) << "\n" << ::tpy::check_signals;
 }
 
+// # Passing a `Literal[str]`-returning call directly as an argument to a
+// # `Literal`-overloaded function dispatches to the Literal specialization
+// # without an intermediate local.
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

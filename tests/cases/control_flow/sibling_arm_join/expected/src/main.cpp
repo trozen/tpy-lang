@@ -555,6 +555,7 @@ int64_t big_value() {
 // # A name bound in sibling arms (match arms, try body and handlers, if arms) is one
 // # local typed by the join of every binding; pattern captures keep per-arm storage.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 //

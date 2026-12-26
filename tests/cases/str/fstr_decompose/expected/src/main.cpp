@@ -127,6 +127,10 @@ void main() {
     ::tpyapp::main::shadowed(h, "local");
 }
 
+// # f-string decomposition via call macros: explicit logger, wrapper macros
+// # (composed and chained), tuple dispatch, static strings, deferred copies.
+// from typing import Final
+//
 // from log_infra import LogHandle
 // from log_macro import log_debug, log
 // from log_wrap import log_free, log_free_chain

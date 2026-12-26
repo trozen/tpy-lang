@@ -28,6 +28,9 @@ void main() {
     std::cout << "unwritten phantom" << " " << ::tpyapp::part_unwritten::phantom<Impl>(i) << "\n" << ::tpy::check_signals;
 }
 
+// # A receiver-only method whose parameters already are what `@readonly` makes
+// # them meets a `@readonly` requirement and takes a readonly argument.
+// from typing import Protocol, Self, overload
 void __tpy_init() {
 }
 

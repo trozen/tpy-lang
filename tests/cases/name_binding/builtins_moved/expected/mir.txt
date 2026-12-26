@@ -1,0 +1,22 @@
+main::__tpy_init: uncovered (module initialization)
+main::log@12:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::first_line@17:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::dump@21:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::files@31:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::modes@49:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::keep@70:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+main::total@78:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::count@87:0: uncovered (view of container storage), summary: opaque (view of container storage)
+main::cut@99:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::main@103:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Journal.write_all@26:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Keeper.__init__@66:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_own_names::__tpy_init: uncovered (module initialization)
+part_own_names::open_text@19:0: covered (storage: no_proof_required), summary: known
+part_own_names::grow@23:0: covered (storage: no_proof_required), summary: known
+part_own_names::main@27:0: covered (storage: no_proof_required), summary: known
+part_own_names::TextIO.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_own_names::Range.__init__@15:4: covered (storage: no_proof_required), summary: known
+part_star::__tpy_init: uncovered (module initialization)
+part_star::size@6:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_star::main@10:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)

@@ -21,6 +21,8 @@ void main() {
     std::cout << ::tpyapp::main::seq_at(sp, -2) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Sequence
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

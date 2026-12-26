@@ -87,6 +87,8 @@ void main() {
     ::tpyapp::part_loop_frame::drain_inside();
 }
 
+// from typing import Iterator, Protocol
+//
 // from tpy.extern import cpp_template, native
 // from part_protocols import GrowRows, PeekRows, Peeks
 void __tpy_init() {

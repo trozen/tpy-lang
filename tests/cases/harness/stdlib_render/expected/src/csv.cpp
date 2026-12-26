@@ -48,6 +48,7 @@ std::string _format_row(std::vector<std::string>& row, std::string_view delimite
     return (::tpy::str_concat(::tpy::str_join(delimiter, cells), lineterminator));
 }
 
+// from typing import Iterator, Self
 void __tpy_init() {
 }
 

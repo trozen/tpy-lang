@@ -288,6 +288,7 @@ void main() {
 // # every position the `str` twin does, and the record element aliases the
 // # caller's object. Container inserts copy the record (warned, as for `str`).
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

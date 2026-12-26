@@ -579,6 +579,7 @@ void main() {
 // # Every call kind commits through one commit (a constructor binds as a function);
 // # no sole `@readonly __init__` section: BUGS.md#list-scalar-union-param-call-rejects.
 // import asyncio
+// from typing import Callable, Iterator, TypedDict, Unpack
 //
 // main()
 void __tpy_init() {

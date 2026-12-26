@@ -20,6 +20,11 @@ void main() {
     std::cout << "written" << " " << q.r << " " << q.t.get() << "\n" << ::tpy::check_signals;
 }
 
+// # A generic record's type-parameter bound that names a sibling parameter
+// # (`T: Getter[R]`) is checked with R substituted, for an inferred and a
+// # written construction alike.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

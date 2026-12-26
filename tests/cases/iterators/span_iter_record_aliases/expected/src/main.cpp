@@ -271,6 +271,7 @@ void main() {
 // # `__iter__` returning one) is the element itself, not a copy: every section
 // # writes through it and reads the container back. Value elements stay copies.
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // from tplib.array_list import ArrayList
 //

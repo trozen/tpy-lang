@@ -24,6 +24,9 @@ void main() {
     ::tpyapp::main::connect("example.com", ::tpy::as_mut_lvalue(Options(443, true)));
 }
 
+// # **kwargs: mixed positional params + Unpack[TypedDict] kwargs
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

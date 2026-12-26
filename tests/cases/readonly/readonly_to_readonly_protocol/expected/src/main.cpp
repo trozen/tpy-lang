@@ -20,6 +20,8 @@ void main() {
     ::tpyapp::main::observe(xs);
 }
 
+// from typing import Sized, Sequence
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

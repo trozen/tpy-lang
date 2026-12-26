@@ -16,6 +16,11 @@ void main() {
     std::cout << "rebound after class:" << " " << C::J << " " << same << "\n" << ::tpy::check_signals;
 }
 
+// # A call macro as a constant's head: the head reads the module's binding
+// # where the constant runs, by source order, so a rebinding of the macro's
+// # name after the constant does not refuse it.
+// from typing import Final
+//
 // import id_macro as h
 //
 // h = 7

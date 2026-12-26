@@ -36,6 +36,9 @@ void main() {
     std::cout << "own shape make" << " " << m.make()->area() << "\n" << ::tpy::check_signals;
 }
 
+// # An `Own[X]` argument of a `@dynamic` protocol base is not part of the
+// # protocol's identity: `Maker[Own[X]]` is the `Maker` a parameter names.
+// from typing import Protocol
 void __tpy_init() {
 }
 

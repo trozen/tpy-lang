@@ -4,6 +4,7 @@
 namespace tpyapp::imported {
 
 
+// from typing import overload
 void __tpy_init() {
 }
 

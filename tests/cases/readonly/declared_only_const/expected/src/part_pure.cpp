@@ -137,6 +137,9 @@ void main() {
     std::cout << "pure fresh" << " " << ::tpy::ListPrinter(xs) << " " << r.x << "\n" << ::tpy::check_signals;
 }
 
+// # Every parameter of a `@pure` or `@readonly` callable is const as declared,
+// # `*args` elements and `**kwargs` fields too, in its signature as at its calls.
+// from typing import Iterator, TypedDict, Unpack
 void __tpy_init() {
 }
 

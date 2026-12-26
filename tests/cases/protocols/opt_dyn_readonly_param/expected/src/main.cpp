@@ -24,6 +24,12 @@ void main() {
     std::cout << ::tpyapp::main::greet(nullptr) << "\n" << ::tpy::check_signals;
 }
 
+// # readonly[Optional[@dynamic protocol]] at a parameter position is allowed:
+// # readonly is a transparent same-position wrapper, so it lowers to a
+// # `const Pet*` borrow like a bare Optional[Pet] param. is-None narrowing and a
+// # @readonly protocol method dispatch through the const pointer.
+// from typing import Protocol, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -322,6 +322,8 @@ void main() {
     std::cout << "keys_read_store" << " " << ks.seen << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Iterator
+//
 // from tpy.extern import native, cpp_template
 //
 // main()

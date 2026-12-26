@@ -405,6 +405,10 @@ void main() {
     ::tpyapp::main::record_subscript();
 }
 
+// # `str` and `bytes` lower alike: each section pairs a `str` shape with its
+// # `bytes` twin at one lowering site.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

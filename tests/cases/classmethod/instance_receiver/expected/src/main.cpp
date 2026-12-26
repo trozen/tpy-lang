@@ -14,6 +14,10 @@ void main() {
     std::cout << p.x << " " << q.x << "\n" << ::tpy::check_signals;
 }
 
+// # A classmethod is callable through an instance, as in Python: the receiver is
+// # evaluated and discarded, and `cls` still binds to the defining class.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

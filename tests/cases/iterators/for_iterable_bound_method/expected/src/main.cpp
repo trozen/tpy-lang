@@ -14,6 +14,9 @@ void main() {
     std::cout << s.total() << "\n" << ::tpy::check_signals;
 }
 
+// # For-loop over T: Iterable[int32] inside a generic class method
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -159,6 +159,7 @@ void main() {
 // # No module-level `r = via(s)` section: it is refused
 // # (BUGS.md#bounded-optional-result-owned-str-local-rejects).
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // import part_optional
 // import part_reassign

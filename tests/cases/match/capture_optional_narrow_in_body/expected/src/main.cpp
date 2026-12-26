@@ -52,6 +52,15 @@ void main() {
     ::tpyapp::main::describe(::tpy::Union<Build*, Test*>{&(::tpy::as_mut_lvalue(Test(std::nullopt)))});
 }
 
+// # Regression: a class pattern's keyword capture binds the field's
+// # declared type. A subsequent `if v is not None:` inside the case body
+// # narrows v to the inner non-None type and the use site (e.g.
+// # `print("..." + v)`) must codegen with the deref applied.
+// # Before the fix, codegen treated the captured name as untyped and
+// # emitted str_concat with `std::optional<...>` directly, failing to
+// # compile.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

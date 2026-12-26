@@ -106,6 +106,14 @@ void main() {
 }
 
 
+// # A relay generator may re-yield a tuple loop var borrowed from an inner
+// # generator (delegation: the inner generator is materialized in the relay's
+// # frame and lives for the relay's whole lifetime). The borrow stays an
+// # alias: mutating through the relayed tuple on one iteration is visible on
+// # the next yield of the same element. The two-yield sections take the
+// # RESUMABLE FRAME, where the loop var is a borrow-tuple frame field.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

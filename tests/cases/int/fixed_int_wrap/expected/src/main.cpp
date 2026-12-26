@@ -244,6 +244,12 @@ void main() {
     ::tpyapp::main::comprehension();
 }
 
+// # Wrapping fixed-width spellings: T.wrap(x) reduces x modulo 2**bits into T,
+// # T.wrap_add / wrap_sub / wrap_mul reduce the Python result the same way, and
+// # T.wrap_shl / wrap_shr take the count modulo bits (a signed wrap_shr is
+// # arithmetic, as `>>` is). Each output line names its section.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

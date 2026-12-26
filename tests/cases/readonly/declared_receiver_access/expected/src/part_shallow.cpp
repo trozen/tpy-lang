@@ -12,6 +12,9 @@ void main() {
     ::tpyapp::part_shallow::run<ReceiverOnly>("receiver", ::tpy::as_mut_lvalue(ReceiverOnly()));
 }
 
+// # `readonly` is shallow through a handle: a receiver-only method and its
+// # `@readonly` twin both write through Span / Ptr / `Any` parameters alike.
+// from typing import Any, Protocol, Self, cast
 void __tpy_init() {
 }
 

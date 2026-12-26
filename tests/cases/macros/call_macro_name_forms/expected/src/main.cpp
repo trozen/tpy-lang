@@ -257,6 +257,7 @@ std::tuple<int16_t> __tpy_m_struct_unpack_from_rt_ob_le_i162(int32_t __tpy_m_off
 // # ctx.caller_ref): it means the same wherever the expansion lands and
 // # whatever the caller binds, as the macro's CPython fallback does.
 // import struct
+// from typing import Callable, Final
 //
 // from nm import (each_callback, sized, both_dep, call_kw, callkw, clone_arg, dep_size,
 //                 doubled, get_k, iterator, keep, m_id, quote_arg, typed_quote,

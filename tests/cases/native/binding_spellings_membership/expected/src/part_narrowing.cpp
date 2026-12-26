@@ -58,6 +58,8 @@ void main() {
     ::tpyapp::part_narrowing::walk_global(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
 }
 
+// from typing import Iterator, Protocol
+//
 // from tpy.extern import native
 //
 // G: int32 | None = 5

@@ -86,6 +86,9 @@ void main() {
     std::cout << ::tpy::print_optional_val(::tpyapp::main::normalize(std::nullopt)) << "\n" << ::tpy::check_signals;
 }
 
+// # Optional[str] params should use std::optional<std::string_view> (zero-copy, like str params)
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

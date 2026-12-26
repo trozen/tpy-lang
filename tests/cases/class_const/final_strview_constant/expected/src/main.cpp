@@ -12,6 +12,10 @@ void main() {
     std::cout << HttpClient::SCHEME << "\n" << ::tpy::check_signals;
 }
 
+// # Final[str] in a class body unwraps to StrView (PEP 591 implicit-ClassVar +
+// # the same str -> StrView treatment as module-level Final).
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

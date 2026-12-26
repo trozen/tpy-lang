@@ -19,6 +19,11 @@ void main() {
     std::cout << "shadow declared" << " " << ::tpyapp::part_nested::checked_first__Checked__int32(::tpy::as_mut_lvalue(Service<::tpyapp::provider::Sealed>()), 3) << "\n" << ::tpy::check_signals;
 }
 
+// # A requirement nested in a member's signature (Holder.get() -> Gauge at
+// # Provider's get() -> Reader) or in a class-shadowed bound (Service[Gauge]
+// # has check() only where Gauge meets Reader) is met only by declaration.
+// from typing import Protocol
+//
 // from fixtures import Reader, Tagged
 // from provider import Gauge, Sealed
 void __tpy_init() {

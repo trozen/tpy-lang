@@ -95,6 +95,13 @@ void main() {
     }
 }
 
+// # for-loop generator where the loop BODY has no `yield` but the `else`
+// # clause does (Phase D3). The prescan must register the loop's uid via the
+// # orelse suspension check, not just the body -- otherwise the CFG builder
+// # raises "no registered uid" and the generator falls back to legacy. break
+// # still skips the else.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

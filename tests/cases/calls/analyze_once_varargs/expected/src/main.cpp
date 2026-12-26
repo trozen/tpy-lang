@@ -39,6 +39,11 @@ void main() {
     std::cout << "generic:" << " " << ::tpyapp::main::count<int32_t>(::tpy::varargs<int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
 }
 
+// # A *args element is analyzed once and received by the one receive step,
+// # at a plain and at a generic variadic parameter: a consuming call inside
+// # it is consumed once.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

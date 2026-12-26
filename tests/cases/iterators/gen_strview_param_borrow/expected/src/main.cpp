@@ -49,6 +49,12 @@ void main() {
     }
 }
 
+// # An explicit StrView generator param stays a zero-copy string_view borrow in
+// # the frame (the escape hatch from str/bytes owned capture); a temporary arg is
+// # hoisted into a named local of the calling block, so the borrow is safe and no
+// # borrow-from-temporary warning is owed.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

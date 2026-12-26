@@ -54,6 +54,8 @@ int32_t take(P&& p) {
     return p.v;
 }
 
+// # The classes and callees the sibling modules use.
+// from typing import Any, Callable, TypedDict, Unpack
 void __tpy_init() {
 }
 

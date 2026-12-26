@@ -27,6 +27,9 @@ void main() {
     std::cout << add100(42) << "\n" << ::tpy::check_signals;
 }
 
+// # Test escaping nested def returned as Callable (factory pattern)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -188,6 +188,7 @@ void main() {
 // # `@nocopy` on the operand type so a silent copy at any of these reads is a
 // # compile error rather than a passing test.
 // import asyncio
+// from typing import Iterator, Optional
 //
 // # module level -- a top-level statement over a record field operand.
 // mod_h = Holder(7)

@@ -112,6 +112,12 @@ void main() {
     std::cout << "method" << " " << mm << "\n" << ::tpy::check_signals;
 }
 
+// # Under `--default-int=int64` a fixed-int constructor's literal still binds
+// # its generic conversion at the type it builds, while a free generic call's
+// # literal binds the default int (`int64`): the literal sections
+// # of `calls/fixed_int_ctor_literal_home`.
+// import tpy
+//
 // G = uint32(0xbb67ae85)  # tpyc: ok
 //
 // main()

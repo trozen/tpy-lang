@@ -87,6 +87,12 @@ void main() {
     ::tpyapp::part_members::main();
 }
 
+// # A generic class's Callable[..., T] field and method signature read as a
+// # function's Callable: a bare T result is a borrow at a reference
+// # instantiation (the caller sees the object the callable lends), Own[T] a
+// # fresh value. Each section mutates after the boundary to show the aliasing.
+// from typing import Callable, Iterator
+//
 // from fixtures import G, H, P, fresh_list, ident, lend, lend_h, seven
 // import part_members
 //

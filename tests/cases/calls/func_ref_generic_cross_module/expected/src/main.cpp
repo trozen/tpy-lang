@@ -21,6 +21,9 @@ void main() {
     std::cout << f(7) << "\n" << ::tpy::check_signals;
 }
 
+// # Test cross-module generic function references with qualified C++ names
+// from typing import Callable
+//
 // from helper import identity, swap
 //
 // main()

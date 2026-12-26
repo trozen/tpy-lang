@@ -180,6 +180,7 @@ void main() {
 // # position, and around an `await` (evaluated once); a walrus in an argument
 // # the expansion drops binds nothing at module level.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from pm import discard, m_id
 //

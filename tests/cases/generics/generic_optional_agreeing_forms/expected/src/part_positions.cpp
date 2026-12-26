@@ -23,6 +23,9 @@ void main() {
     std::cout << "dict formed" << " " << ::tpy::print_bool((!::tpy::__getitem__(d, "a").has_value())) << " " << ::tpy::print_optional_val(b) << "\n" << ::tpy::check_signals;
 }
 
+// # The positions the refusal covers, at agreeing arguments: a constructor
+// # local, a nested def's local, a walrus, a dict formed without `.get`.
+// from typing import Iterator
 void __tpy_init() {
 }
 

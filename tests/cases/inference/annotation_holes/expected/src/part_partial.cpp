@@ -151,6 +151,11 @@ void main() {
     ::tpyapp::part_partial::wide();
 }
 
+// # The spelled parts of a holed annotation type their positions as in the
+// # spelled twin, printed beside it: callables, a tuple's empty list, selects,
+// # markers, and wide literals that warn as the unannotated binding does. The
+// # module's function `_` binds no type: `_` stays a hole.
+// from typing import Callable, Optional
 void __tpy_init() {
 }
 

@@ -66,6 +66,10 @@ void main() {
     std::cout << "closure:" << " " << inner() << "\n" << ::tpy::check_signals;
 }
 
+// # The receiver copy at every call position: method, generator,
+// # comprehension, closure. Each copies silently
+// # (BUGS.md#list-copy-concat-elements-copy-unwarned).
+// from typing import Iterator
 void __tpy_init() {
 }
 

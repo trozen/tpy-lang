@@ -236,6 +236,8 @@ void main() {
 // # (str / bytes) are both covered.
 // import asyncio
 //
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

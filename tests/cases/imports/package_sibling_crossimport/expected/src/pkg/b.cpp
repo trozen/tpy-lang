@@ -49,6 +49,7 @@ int32_t g(int32_t n) {
 }
 
 // from enum import Enum
+// from typing import Final, Protocol
 void __tpy_init() {
 }
 

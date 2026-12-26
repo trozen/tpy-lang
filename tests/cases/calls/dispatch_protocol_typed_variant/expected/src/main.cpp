@@ -19,6 +19,11 @@ void main() {
     std::cout << "cat:" << " " << c.m__Named(cat) << " " << cat.name() << "\n" << ::tpy::check_signals;
 }
 
+// # A @dispatch method set holding a protocol-typed variant beside a concrete
+// # one builds: `c.m(d)` names the concrete variant (`m__Dog`) and `c.m(cat)`
+// # the protocol one, deduced at `Cat`. The Dog variant renames its argument.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

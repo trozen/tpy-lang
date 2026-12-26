@@ -563,6 +563,12 @@ void main() {
 
 
 
+// # A `*args` pack is an admitted resumable-frame parameter: the frame field is
+// # the same `varargs<E>` view the sync signature spells, and a suspending loop
+// # over the pack aliases its elements (`const E*` / `E*`) instead of copying
+// # them into the frame. Covers every element family and every body position.
+// from typing import Iterator, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

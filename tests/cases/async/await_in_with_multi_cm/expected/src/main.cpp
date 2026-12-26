@@ -254,6 +254,7 @@ void main() {
 // # `with` items around an `await` in an async def: two managers exit innermost
 // # first; item targets and comprehensions in a manager expression bind correctly.
 // import asyncio
+// from typing import Callable
 //
 // main()
 void __tpy_init() {

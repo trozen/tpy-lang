@@ -79,6 +79,11 @@ void main() {
     std::cout << "temp generic" << " " << ::tpyapp::part_temporary::gcopy<::tpyapp::fixtures::C>(make).v << "\n" << ::tpy::check_signals;
 }
 
+// # copy() of a temporary runs the user `__copy__` exactly once at every
+// # spelling: into `Any`, an Optional result, a constructor, a tuple literal,
+// # a container literal's element, and a generic `copy()`.
+// from typing import Any, Callable, cast
+//
 // from fixtures import C
 void __tpy_init() {
 }

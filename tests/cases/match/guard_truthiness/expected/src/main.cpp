@@ -353,6 +353,7 @@ void main() {
 // # the value raw: a str/list guard did not compile, and a value-repr
 // # `Optional[scalar]` guard tested engagement only, so `Some(0)` matched.
 // from enum import Enum, IntEnum, auto
+// from typing import Any
 //
 // main()
 void __tpy_init() {

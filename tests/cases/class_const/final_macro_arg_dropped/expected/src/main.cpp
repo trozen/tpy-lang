@@ -7,6 +7,13 @@ int32_t x{};
 int32_t y{};
 int32_t K{};
 
+// # A call macro's argument it drops is never analyzed (the macro sees only
+// # its syntax): a constant initializer whose macro discards a non-constant
+// # argument compiles. CPython would evaluate the argument; a macro that drops
+// # a runtime argument breaks its CPython-fallback contract (TODO.md "call-macro
+// # argument paste lint").
+// from typing import ClassVar, Final
+//
 // from counter_source import counter
 // from shape_macro import is_binop
 //

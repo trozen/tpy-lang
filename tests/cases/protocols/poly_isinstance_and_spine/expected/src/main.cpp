@@ -16,6 +16,10 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::check_and(::tpy::as_mut_lvalue(Dog()), 2)) << " " << ::tpy::print_bool(::tpyapp::main::check_and(::tpy::as_mut_lvalue(Dog()), 9)) << " " << ::tpy::print_bool(::tpyapp::main::check_and(::tpy::as_mut_lvalue(Pet()), 0)) << "\n" << ::tpy::check_signals;
 }
 
+// # An inline poly isinstance under `and`: the left operand's dynamic cast proves
+// # the narrowing, so the right operand reads the derived method directly.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

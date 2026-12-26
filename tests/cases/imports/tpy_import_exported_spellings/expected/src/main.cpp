@@ -65,6 +65,10 @@ void main() {
     std::cout << "throwable" << " " << ::tpy::__len__(stored) << "\n" << ::tpy::check_signals;
 }
 
+// # Every spelling of an import that names a real `tpy` export still binds now
+// # that the import itself is checked: an alias, a parser keyword, a function,
+// # a parenthesized multi-line list, `Throwable`, and a typing name beside them.
+// from typing import Optional  # tpyc: ok
 // from tplib import Box
 //
 // main()

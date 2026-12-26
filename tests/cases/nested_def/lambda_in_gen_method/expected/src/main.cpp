@@ -156,6 +156,13 @@ void main() {
 
 
 
+// # A lambda inside a generator body captures names the resumable FRAME stores
+// # as members. A member is not a variable, so the capture NAMES it in an
+// # init-capture, and the mode is the sync one: an escaping (`Callable`) closure
+// # snapshots the member by value, a non-escaping (`Fn`) one binds a reference
+// # to it. Never a handle on the frame itself.
+// from typing import Callable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

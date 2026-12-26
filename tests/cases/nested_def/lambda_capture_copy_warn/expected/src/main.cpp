@@ -213,6 +213,11 @@ void main() {
     ::tpyapp::part_comp_self::main();
 }
 
+// # An escaping (Callable) closure copies each capture when it is created; the
+// # warnings name every divergence from CPython's late-binding closure, one
+// # section per position. Each section mutates or rebinds after creation.
+// from typing import Callable
+//
 // from fixtures import P
 // import part_comp_self
 // import part_hedge

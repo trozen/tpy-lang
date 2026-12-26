@@ -118,6 +118,10 @@ void main() {
     std::cout << "kwargs" << " " << ::tpyapp::part_packs::kw_ro(Kw(5)) << " " << ::tpyapp::part_packs::kw_ex(Kw(5)) << " " << ::tpyapp::part_packs::kw_ro(d) << " " << ::tpyapp::part_packs::kw_ex(d) << "\n" << ::tpy::check_signals;
 }
 
+// # `*args` packs -- a readonly argument as an element, a readonly pack
+// # forwarded with `*ps`, a readonly span unpacked with `*span` -- and the
+// # keyword arguments of a `**kw: Unpack[TD]` parameter.
+// from typing import TypedDict, Unpack
 // from fixtures import P
 void __tpy_init() {
 }

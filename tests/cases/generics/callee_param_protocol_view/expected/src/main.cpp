@@ -83,6 +83,11 @@ void main() {
     ::tpyapp::part_positions::main();
 }
 
+// # A call through a closed generic protocol (`Sink[str]`, `Sink[Rec]`) passes
+// # its argument as its hand-written concrete twin (`StrSink`, `RecSink`) does:
+// # no copy of a `str`, the caller's record itself, no refusal of a plain `str`.
+// from typing import Protocol
+//
 // import part_open_self
 // import part_positions
 //

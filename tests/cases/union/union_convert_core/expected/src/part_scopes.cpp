@@ -133,6 +133,10 @@ void main() {
     }
 }
 
+// # Conversions inside closures, comprehensions, generators, try/finally,
+// # with and @error_return bodies.
+// from typing import Iterator
+//
 // from fixtures import Node, Holder, show, bump, peek
 void __tpy_init() {
 }

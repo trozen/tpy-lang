@@ -32,6 +32,13 @@ void main() {
     std::cout << std::get<1>(::tpy::__getitem__(rows, 0)).n << " " << std::get<1>(::tpy::__getitem__(rows, 1)).n << "\n" << ::tpy::check_signals;
 }
 
+// # Tuple-unpack for-loop in a generator where a REFERENCE element is
+// # mutated and read across a yield. The reference target aliases the live
+// # container element (pointer-form `T*`), so the mutation propagates to the
+// # source list -- matching CPython and the plain pointer-form loop var. The
+// # value element (idx) copies. Both survive the yield.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

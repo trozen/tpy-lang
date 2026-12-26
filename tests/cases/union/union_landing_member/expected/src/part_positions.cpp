@@ -168,6 +168,13 @@ void main() {
     ::tpyapp::part_positions::params();
 }
 
+// # Further boundaries: a read-modify-write subscript's getter and setter
+// # keys, a property setter, a fresh union argument at a `for` head (the
+// # generator-body twin is BUGS.md#frame-value-union-loop-var-rejects), a
+// # method's, a constructor's and an inherited constructor's parameter, a
+// # narrowed Optional's payload at a declaration, a reassignment and a return,
+// # and an isinstance-narrowed member of another union.
+// from typing import Iterator
 void __tpy_init() {
 }
 

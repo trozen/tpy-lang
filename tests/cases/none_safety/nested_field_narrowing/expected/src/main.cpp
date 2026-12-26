@@ -42,6 +42,9 @@ void main() {
     std::cout << ::tpyapp::main::get_value_truthy(o2) << "\n" << ::tpy::check_signals;
 }
 
+// # Test narrowing optional fields through multi-level field access (obj.a.b)
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

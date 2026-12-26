@@ -322,6 +322,8 @@ void test_evaluated_once() {
     std::cout << "shadow" << " " << ::tpy::print_bool(::tpyapp::main::shadow_name(1, 2)) << " " << ::tpy::print_bool(::tpyapp::main::shadow_name(9, 1)) << "\n" << ::tpy::check_signals;
 }
 
+// # Chained comparison operators: a < b < c desugars to (a < b) and (b < c)
+// from typing import Iterator
 // import asyncio
 // from tplib.box import Box
 //

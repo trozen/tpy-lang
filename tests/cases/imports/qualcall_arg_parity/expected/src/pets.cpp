@@ -103,6 +103,7 @@ __gen_gen_sizes gen_sizes(::tpy::BytesView data) {
     return ((::tpy::BigInt(::tpy::__len__(xs))) + (y));
 }
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

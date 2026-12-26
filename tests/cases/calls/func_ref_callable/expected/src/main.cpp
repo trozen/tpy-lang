@@ -53,6 +53,9 @@ void main() {
     std::cout << g("World") << "\n" << ::tpy::check_signals;
 }
 
+// # Test named function references with Callable (type-erased)
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

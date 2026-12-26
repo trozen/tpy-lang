@@ -352,6 +352,15 @@ void main() {
     ::tpyapp::main::sections();
 }
 
+// # Omitting BOTH a positional-or-keyword default and the keyword-only defaults
+// # after it must bind each its own default. TPy models defaults as C++
+// # positional defaults, so the keyword-only default used to slide into the
+// # skipped positional's slot (b saw c's 20). The sections in `sections()`
+// # bind keyword arguments once per call, the way CPython does;
+// # `sections_reentry()` binds them again from the call as written each time
+// # a call is analyzed through a proxy or a second time.
+// from typing import TypedDict, Unpack
+//
 // import kwmod
 //
 // main()

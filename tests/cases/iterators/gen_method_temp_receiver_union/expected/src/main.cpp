@@ -38,6 +38,10 @@ void main() {
 }
 
 
+// # Regression: a generator method on a temporary receiver whose field is a union
+// # (the "receiver variant" report) -- the receiver must be lifted to stay live.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

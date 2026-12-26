@@ -167,6 +167,11 @@ void main() {
     std::cout << "generic" << " " << ::tpyapp::part_repeat::generic<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(1))) << "\n" << ::tpy::check_signals;
 }
 
+// # A list repeat writes its element into every slot, and each slot holds its
+// # own copy, whatever the element is: a new value, a last use, a `copy()`.
+// # CPython puts the one object in all of them.
+// from typing import Final
+//
 // from fixtures import P
 void __tpy_init() {
 }

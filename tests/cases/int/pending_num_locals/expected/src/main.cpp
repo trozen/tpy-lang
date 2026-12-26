@@ -1296,6 +1296,7 @@ Box::Box() : total(0) {
     std::cout << "first_ctor" << " " << y << " " << w << "\n" << ::tpy::check_signals;
 }
 // from enum import IntEnum
+// from typing import Callable, Iterator
 //
 // import asyncio
 //

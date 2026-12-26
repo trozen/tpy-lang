@@ -268,6 +268,12 @@ void main() {
     std::cout << "values_into_list" << " " << ::tpy::ListPrinter(::tpyapp::main::values_into_list(1)) << "\n" << ::tpy::check_signals;
 }
 
+// # The quiet side of a tuple element's Own[T] slot: a fresh member, an explicit
+// # copy() and an owned local at its last use move or copy with no warning. The
+// # container-element sink has the same quiet side for a tuple local.
+// from typing import Self
+// import tpy
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

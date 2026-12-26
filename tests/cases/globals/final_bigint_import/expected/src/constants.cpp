@@ -4,6 +4,8 @@
 namespace tpyapp::constants {
 
 
+// # Module exporting a Final[int] (BigInt) constant
+// from typing import Final
 void __tpy_init() {
 }
 

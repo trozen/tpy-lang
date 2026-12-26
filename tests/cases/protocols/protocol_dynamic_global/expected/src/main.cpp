@@ -6,6 +6,8 @@ namespace tpyapp::main {
 Pet* pet{};
 int32_t i{};
 
+// from typing import Protocol
+//
 // # Global init + reassign
 // pet: Pet = Dog()
 // print(pet.name())

@@ -35,6 +35,10 @@ void main() {
     std::cout << ::tpy::__len__(c._data) << "\n" << ::tpy::check_signals;
 }
 
+// # `del a.x, b.y` -- a MULTI-target attribute delete through __delattr__,
+// # emitted as one call line per target in source order.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

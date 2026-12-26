@@ -41,6 +41,7 @@ __coro_main main() {
 // # Async function with a protocol-typed param (templated frame) holding
 // # multiple nested defs, one taking a reference-type param.
 // import asyncio
+// from typing import Iterable
 //
 // asyncio.run(main())
 void __tpy_init() {

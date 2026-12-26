@@ -23,6 +23,11 @@ void main() {
 }
 
 
+// # Regression: a single-yield generator method on a temporary receiver. The
+// # frame captures the receiver by reference, so the temporary must be lifted to
+// # outlive the handle.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

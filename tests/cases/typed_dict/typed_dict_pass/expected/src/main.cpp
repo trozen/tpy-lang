@@ -29,6 +29,9 @@ void main() {
     std::cout << ::tpyapp::main::describe(p2) << "\n" << ::tpy::check_signals;
 }
 
+// # TypedDict passed to and returned from functions
+// from typing import TypedDict
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -328,6 +328,7 @@ void main() {
 // # copied (a lambda's too), a tuple literal copies a live name, and an
 // # in-place fallback's result is stored as an assignment's.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // from part_subclass import VBase, VSub, show_v, show_v_twin
 //

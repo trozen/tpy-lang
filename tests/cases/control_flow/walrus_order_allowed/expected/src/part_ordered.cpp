@@ -104,6 +104,9 @@ void main() {
     std::cout << "multi-target:" << " " << x << " " << y << "\n" << ::tpy::check_signals;
 }
 
+// # More ordered positions: `assert` message, `match` guard and capture, `del`
+// # targets, a lambda after its capture's store, `for`, multi-target assignment.
+// from typing import Callable
 void __tpy_init() {
 }
 

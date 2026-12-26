@@ -11,6 +11,9 @@ void main() {
     ::tpyapp::part_protocol::drain(__tmp_1);
 }
 
+// # A call through the Iterator protocol's `__next__` raises StopIteration on
+// # exhaustion, caught as any other exception.
+// from typing import Iterator
 void __tpy_init() {
 }
 

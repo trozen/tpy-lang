@@ -640,6 +640,7 @@ void Slots::writes(OptSrc& o, PqSrc& u, Deep& h, std::vector<std::optional<P>>& 
 // # Field writes that copy where CPython aliases, each warned: every write is
 // # followed by a mutation and both sides are printed, pinning TPy's copy.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

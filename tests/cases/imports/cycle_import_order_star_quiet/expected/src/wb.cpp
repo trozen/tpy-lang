@@ -12,8 +12,8 @@ namespace tpyapp::wb {
 }
 
 // # value is bound in `wa` when `wb` runs.
-// # `import wc` only gives the C++ header its include of `wc`
-// # (BUGS.md#cycle-reexported-global-missing-include).
+// # `wc`, outside the cycle, defines it; importing it here as well
+// # changes nothing.
 // import wc  # noqa: F401
 // from wa import value  # tpyc: ok
 void __tpy_init() {

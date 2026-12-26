@@ -170,6 +170,10 @@ void main() {
     std::cout << "genexpr:" << " " << ::tpy::builtin_sum<int32_t>(::tpyapp::part_loops::__genexpr_main_1(::tpyapp::part_loops::mk().items())) << "\n" << ::tpy::check_signals;
 }
 
+// # Reads off a temporary in a loop source: the statement keeps the receiver for
+// # the loop, so retaining builtins and a generator factory read live storage.
+// from typing import Iterator
+//
 // LG = [1, 2]
 void __tpy_init() {
     static bool initialized = false;

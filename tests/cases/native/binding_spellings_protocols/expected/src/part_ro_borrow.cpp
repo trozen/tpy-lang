@@ -66,6 +66,8 @@ void main() {
     std::cout << "ro borrow: self after" << " " << ::tpy::__len__(h.rows) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // from tpy.extern import native
 // from part_closure import GrowRows, Peeks, ProtoReader
 void __tpy_init() {

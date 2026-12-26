@@ -66,6 +66,10 @@ void main() {
     ::tpyapp::part_generic::sec_generic_field();
 }
 
+// # fn_callable_borrow_result: generic `T | None` callable results at T = Rec
+// # behave as their concrete twins (`opt_val_or_ptr_t<T>` is `Rec*`).
+// from typing import Callable
+//
 // from fixtures import Rec, pick
 void __tpy_init() {
 }

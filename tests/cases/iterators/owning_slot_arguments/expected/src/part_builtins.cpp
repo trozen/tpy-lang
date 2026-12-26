@@ -240,6 +240,11 @@ void main() {
 }
 
 
+// # Builtin stubs taking elements over: `sorted`, `list.extend` and the
+// # `list()` / `set()` constructors hand a dead or fresh container over and
+// # copy a lent one's elements, warned (a lent section prints only what CPython
+// # agrees on).
+// from typing import Iterable, Iterator
 void __tpy_init() {
 }
 

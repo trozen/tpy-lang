@@ -12,6 +12,16 @@ void main() {
     std::cout << r.get().get().get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Three-level nested chain Rc[Box[Box[Pet]]] = Rc.new(Box(Box(Dog(...)))).
+// # Inward LHS-hint propagation threads through both function calls (Rc.new)
+// # and record-constructor calls (the outer/middle Box), so each layer's
+// # T binding falls into place on its first analysis pass: outer Rc.new's
+// # value param seeds T=Box[Box[Pet]]; the middle Box constructor seeds its
+// # value param T=Box[Pet] from that hint; the inner Box constructor seeds
+// # T=Pet, and Box's existing record-construction LHS-hint preference flips
+// # its T from Dog to Pet for the Adapter wrap.
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

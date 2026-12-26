@@ -16,6 +16,9 @@ void main() {
     std::cout << ::tpy::__len__(c._data) << "\n" << ::tpy::check_signals;
 }
 
+// # D16 Phase 5: child class inherits __delattr__ via MRO; del routes correctly.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

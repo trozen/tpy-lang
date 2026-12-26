@@ -35,6 +35,9 @@ void main() {
     std::cout << y << "\n" << ::tpy::check_signals;
 }
 
+// # Final[T] declaration, negative literals, usage in expressions and function args
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -12,6 +12,11 @@ void main() {
     std::cout << r.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Rc[@dynamic P] with a structural conformer (Cat does not inherit Pet);
+// # LHS-hint preference flips T at function inference, Phase 16 then wraps
+// # the Cat rvalue into Adapter<Pet, Cat> at the Rc.new call boundary.
+// from typing import Protocol
+//
 // from tplib import Rc
 //
 // main()

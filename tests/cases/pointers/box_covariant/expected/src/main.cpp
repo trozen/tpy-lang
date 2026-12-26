@@ -44,6 +44,10 @@ void main() {
     std::cout << ::tpy::print_float(b3.get().area()) << "\n" << ::tpy::check_signals;
 }
 
+// # Box[Child] -> Box[Parent] covariant coercion via Covariant[T] marker.
+// # Tests: function arg, variable assignment, return value.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

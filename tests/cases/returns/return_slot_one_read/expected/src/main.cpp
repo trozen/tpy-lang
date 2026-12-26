@@ -1079,6 +1079,10 @@ void main() {
     std::cout << "elem_mixed_result" << " " << mo.x << " " << std::get<1>(::tpy::__getitem__(mys, 0)).x << "\n" << ::tpy::check_signals;
 }
 
+// # Every source a body hands back -- a return, a lambda body -- is read once
+// # for its result slot and converted there, one section per source shape.
+// from typing import Any, Callable, Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

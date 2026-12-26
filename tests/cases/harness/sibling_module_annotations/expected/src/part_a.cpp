@@ -93,6 +93,9 @@ void main() {
     std::cout << "part_a cast:" << " " << static_cast<int>(::tpyapp::part_a::narrow(100)) << "\n" << ::tpy::check_signals;
 }
 
+// # Sibling module A: sema-fact annotations (type, non_null/nullable, bounds,
+// # div, cast, Send/Sync of a declaration, frame traits of a generator).
+// from typing import Iterator
 void __tpy_init() {
 }
 

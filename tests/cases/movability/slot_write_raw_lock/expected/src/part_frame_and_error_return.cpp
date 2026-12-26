@@ -160,6 +160,10 @@ void main() {
     }
 }
 
+// # Raw-lock holders written into a slot by rebuilding it: a generator
+// # `with` target rebound after a yield, a try-hoisted `@error_return` bind.
+// from typing import Iterator
+//
 // from tpy.sync import _RawMutex
 void __tpy_init() {
 }

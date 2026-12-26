@@ -188,6 +188,11 @@ void main() {
     ::tpyapp::part_loops::dying_list();
 }
 
+// # The variable of a loop or comprehension, read for the last time: whether
+// # something else still holds its object is not known, so each place that copies
+// # it says so. Each section writes through one of the two after the store.
+// from typing import Iterator
+//
 // from fixtures import D, P
 void __tpy_init() {
 }

@@ -331,6 +331,7 @@ void main() {
 // # locals, reseats, args, returns) is an address bind: writes through the base
 // # handle are visible through the derived one; a FIELD is a warned copy.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

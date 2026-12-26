@@ -37,6 +37,12 @@ void main() {
     std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(Animal(::tpy::BigInt(6)))) << "\n" << ::tpy::check_signals;
 }
 
+// # match/case polymorphic dispatch on a CONCRETE polymorphic-class subject
+// # (a class tree rooted at a markerless @dynamic protocol). A class pattern
+// # naming the subject's own root type acts as a catch-all (its dynamic_cast
+// # always succeeds), so no separate wildcard is needed for exhaustiveness.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -57,6 +57,8 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::is_value_error(nullptr)) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

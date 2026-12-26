@@ -540,6 +540,7 @@ void main() {
 // # A pointer local's reseat (`x = <src>` over an earlier `x`) aliases its new source
 // # at every position: each section writes through one name and reads the other.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

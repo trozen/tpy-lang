@@ -31,6 +31,13 @@ void main() {
     std::cout << b.val << "\n" << ::tpy::check_signals;
 }
 
+// # A reference-member tuple PARAM yielded by name aliases the caller's object
+// # (pointer borrow form in the generator frame): mutating the yielded element
+// # is visible in the caller, matching CPython. Regression guard for the
+// # param-sourced silent-copy divergence (the frame used to store the storage
+// # form, copying the member).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

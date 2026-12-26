@@ -332,6 +332,7 @@ void main() {
 // # Callable element types supply lambda context at insertion and replacement.
 // # Reference arguments must retain caller-visible mutation through stored callbacks.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // # Module-level insertion is a distinct lowering position.
 // global_callbacks: list[Callable[[int32], int32]] = []

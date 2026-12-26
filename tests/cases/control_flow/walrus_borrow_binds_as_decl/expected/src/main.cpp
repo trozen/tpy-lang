@@ -968,6 +968,7 @@ void main() {
 // # owner. One section per position; each mutates through the target, then
 // # reads the owner.
 // import asyncio
+// from typing import Iterator, Protocol
 //
 // from tplib.box import Box
 // from tplib.rc import Rc

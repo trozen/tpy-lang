@@ -24,6 +24,11 @@ void main() {
     }
 }
 
+// # The frame step an open `T` reaches at `T = Own[N]` takes the value at its
+// # last use, as the twin's `std::move(x)`: `N` is @nocopy, so a copy there
+// # would not compile. A tuple element holding `T` at `T = Own[N]` is refused
+// # (calls/error_own_type_arg_composite_leaf*); an inferred lending call is not.
+// from typing import Iterator
 void __tpy_init() {
 }
 

@@ -109,6 +109,10 @@ void main() {
     std::cout << "list_fresh" << " " << std::get<1>(::tpy::__getitem__(fs, 0)).v << "\n" << ::tpy::check_signals;
 }
 
+// # A subclass object stored into base-class storage hands over its base part,
+// # copied or moved, as CPython keeps its value: `Base.__init__(Sub)` never runs.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

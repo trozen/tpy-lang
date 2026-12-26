@@ -99,6 +99,10 @@ void main() {
 }
 
 
+// # Multiple generators in one module: a generic / protocol-param generator must
+// # not leak its template header onto a later generator that reuses a param name.
+// from typing import Iterator, Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

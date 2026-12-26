@@ -19,6 +19,16 @@ void main() {
     std::cout << r.get().get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Overload-probe LHS-hint seed propagation. An overloaded generic function
+// # `wrap[T](Own[Box[T]]) -> Own[Rc[Box[T]]]` (sibling overload taking str)
+// # is called with a nested generic-ctor arg `Box(Dog(...))` under LHS hint
+// # `Rc[Box[Pet]]`. Without the seeded probe, overload pre-analysis would
+// # cache Box's inner T=Dog and the post-selection retry can't refresh it
+// # (cache short-circuit), producing C++ that mixes Box<Dog> into a
+// # Box<Pet> slot. With the seed, the inner Box first-pass-analyzes under
+// # hint Box[Pet] and codegen emits Box<Pet>(Adapter<Pet, Dog>(...)).
+// from typing import Protocol
+//
 // from tplib import Box, Rc
 //
 // main()

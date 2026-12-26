@@ -1856,6 +1856,7 @@ void main() {
 // # A value-type loop variable copies its element when the loop may write the
 // # source while it is live; a loop that cannot keeps the reference or view.
 // import asyncio
+// from typing import Any, Callable, Iterable, Iterator, cast
 //
 // LONG_A = "one-and-longer-than-the-small-string-buffer"
 // LONG_B = "changed-and-longer-than-the-small-string-buffer"

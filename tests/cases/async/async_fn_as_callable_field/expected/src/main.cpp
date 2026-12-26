@@ -127,6 +127,7 @@ void main() {
 // # handler takes Own[@nocopy] -- the value moves through the synthesized factory
 // # wrapper, so a silent copy would be a compile error (forces the move path).
 // import asyncio
+// from typing import Callable
 //
 // from tpy.coro import Cancellable
 //

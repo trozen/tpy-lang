@@ -61,6 +61,11 @@ void main() {
     ::tpyapp::main::dispatch("rb");
 }
 
+// # Match on Literal type with overload dispatch and dead branch elimination --
+// # match narrows to single-value Literal, overload resolution picks the
+// # per-literal specialization, and branches are eliminated in the specialization
+// from typing import Literal, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

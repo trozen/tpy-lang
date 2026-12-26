@@ -24,6 +24,10 @@ void main() {
     std::cout << d.x << " " << d.y << "\n" << ::tpy::check_signals;
 }
 
+// # Default parameter values on a @classmethod: `cls` occupies the implicit
+// # receiver slot, so the defaults must still align with the parameters after it.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

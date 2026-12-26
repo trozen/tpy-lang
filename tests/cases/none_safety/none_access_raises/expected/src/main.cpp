@@ -1648,6 +1648,7 @@ void main() {
 // # An unproven None access raises CPython's exception for the operation,
 // # catchable at every position; one section per position and per kind.
 // import asyncio
+// from typing import Callable, ClassVar, Iterator
 //
 // Q = P(0)
 // GP: Ptr[P] = Q

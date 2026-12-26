@@ -90,6 +90,12 @@ void main() {
     std::cout << "overload written" << " " << ::tpyapp::part_clink::over__int32__Wrapped(10, Wrapped(Mark(7))) << "\n" << ::tpy::check_signals;
 }
 
+// # An extern "C" prototype follows every class of the module, so a C
+// # signature naming a constrained generic builds; and filled tuple, union
+// # and optional-tuple defaults name the class the default names where it is
+// # written, whatever the caller's scope binds.
+// from typing import overload
+//
 // from tpy.extern import export
 void __tpy_init() {
 }

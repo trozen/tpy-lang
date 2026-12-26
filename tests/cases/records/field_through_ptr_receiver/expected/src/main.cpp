@@ -436,6 +436,10 @@ void main() {
 }
 
 
+// # Fields written and iterated through any receiver the shared readers admit
+// # (a Ptr, an element, a field chain); each write is observed via the owner.
+// from typing import Any, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

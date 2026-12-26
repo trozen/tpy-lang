@@ -104,6 +104,9 @@ void main() {
     }
 }
 
+// # del on a reference alias (T&) must not destroy the source object
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

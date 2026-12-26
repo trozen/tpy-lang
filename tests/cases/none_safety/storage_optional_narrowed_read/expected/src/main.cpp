@@ -445,6 +445,7 @@ void main() {
 // # A narrowed storage-Optional binding (`list[R | None]` loop variable, comprehension
 // # target, owned step, `Own[R | None]` parameter) reads as its payload, aliased in place.
 // import asyncio
+// from typing import Iterable, Iterator, Protocol
 //
 // main()
 void __tpy_init() {

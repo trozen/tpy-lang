@@ -56,6 +56,10 @@ void main() {
     std::cout << "req: own" << " " << ::tpyapp::part_requirements::keep_via(::tpy::as_mut_lvalue(Holder()), 5) << " " << ::tpyapp::part_requirements::view_via(::tpy::as_mut_lvalue(Holder()), b) << "\n" << ::tpy::check_signals;
 }
 
+// # Protocol requirements read every parameter as declared: inference, the
+// # receiver-only check, @dynamic slots and calls through a requirement treat
+// # `@readonly` and `readonly[...]` as one declaration.
+// from typing import Protocol, Self
 void __tpy_init() {
 }
 

@@ -24,7 +24,7 @@ from .prepare import validate_function
 
 SOURCE = """\
 from typing import Iterator
-from tpy import int32, Own, NativeIterable, readonly, pure
+from tpy import dict_keys, int32, Own, NativeIterable, readonly, pure
 from tpy.extern import native
 
 

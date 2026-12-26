@@ -236,6 +236,7 @@ void main() {
 // # by the borrow (StrView) traits -- conservatively non-Send (safe direction);
 // # gen_str below is frame_send(no) for that reason.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

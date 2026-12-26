@@ -52,6 +52,13 @@ void main() {
 
 
 
+// # Narrowing a non-value union param via isinstance inside a generator body
+// # then accessing an arm-specific member. The narrowed binding must be
+// # established on the captured frame field (regression: codegen emitted the
+// # member access on the raw std::variant). Covers both a narrow that follows
+// # a suspension and one with no preceding yield.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

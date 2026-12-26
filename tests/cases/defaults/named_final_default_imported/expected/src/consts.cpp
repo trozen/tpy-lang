@@ -4,6 +4,7 @@
 namespace tpyapp::consts {
 
 
+// from typing import Final
 void __tpy_init() {
 }
 

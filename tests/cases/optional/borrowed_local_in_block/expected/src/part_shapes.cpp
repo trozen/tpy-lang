@@ -198,6 +198,13 @@ void main() {
     ::tpyapp::part_shapes::callable_value(make_rec);
 }
 
+// # The init shapes of a block-first borrowed Optional local: free-function
+// # call, ternary with None, annotated declaration, user `__getitem__`,
+// # `dict.get`, a container Optional, a readonly receiver (`const Rec*`); and
+// # the inverse, a call through a `Callable` value, which hands back an
+// # Optional of its own rather than a borrow.
+// from typing import Callable
+//
 // from fixtures import Bag, M, Rec, get, head
 void __tpy_init() {
 }

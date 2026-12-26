@@ -4,6 +4,7 @@
 namespace tpyapp::pkg::state {
 
 
+// from typing import Final
 void __tpy_init() {
 }
 

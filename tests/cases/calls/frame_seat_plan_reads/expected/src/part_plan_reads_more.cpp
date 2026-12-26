@@ -519,6 +519,7 @@ void main() {
 // # awaited call's direct operand -- of a function or a method -- is captured
 // # by the awaited frame as it is.
 // import asyncio
+// from typing import Iterable, Iterator
 //
 // G = "global_text_long_enough_for_the_heap_0123"
 void __tpy_init() {

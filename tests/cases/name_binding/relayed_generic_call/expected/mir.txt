@@ -1,0 +1,30 @@
+again::__tpy_init: uncovered (module initialization)
+left::__tpy_init: uncovered (module initialization)
+left::built@5:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+main::__tpy_init: uncovered (module initialization)
+main::main@10:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+own_named::__tpy_init: uncovered (module initialization)
+own_named::inc@21:0: covered (storage: no_proof_required), summary: known
+own_named::row.size@13:4: uncovered (generic body)
+own_named::row.zero@17:4: uncovered (generic body)
+own_named::row.__init__@10:4: uncovered (generic constructor)
+part_own_names::__tpy_init: uncovered (module initialization)
+part_own_names::parameter@8:0: covered (storage: no_proof_required), summary: known
+part_own_names::named_list@15:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_own_names::local@20:0: covered (storage: no_proof_required), summary: known
+part_own_names::loops@28:0: covered (storage: no_proof_required), summary: known
+part_own_names::closure@36:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_own_names::called@48:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_own_names::generator@61:0: covered (storage: no_facts: storage facts have not been published)
+part_own_names::main@67:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_own_names::Table.change@54:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_star::__tpy_init: uncovered (module initialization)
+part_star::main@8:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+prelude::__tpy_init: uncovered (module initialization)
+prelude::inc@29:0: covered (storage: no_proof_required), summary: known
+prelude::twice@33:0: covered (storage: no_proof_required), summary: known
+prelude::Maker.doubled@16:4: uncovered (generic body)
+prelude::Cell.bump@24:4: covered (storage: no_proof_required), summary: known
+prelude::Buf.__init__@10:4: uncovered (generic constructor)
+prelude::Cell.__init__@21:4: covered (storage: no_proof_required), summary: known
+right::__tpy_init: uncovered (module initialization)

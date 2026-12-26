@@ -81,6 +81,7 @@ Color Brush::paint(Color c) {
 // # cycle (with part_enum_peer): the Adapter / RefAdapter overrides spell the
 // # enum qualified, and the cycle's forward header defines it before them.
 // from enum import Enum
+// from typing import Protocol
 //
 // from tplib import Box
 // import part_enum_peer

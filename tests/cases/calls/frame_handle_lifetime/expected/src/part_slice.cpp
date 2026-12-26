@@ -464,6 +464,7 @@ void main() {
 // # A slice of a fresh value handed to an awaited coroutine: the frame holds the
 // # sliced-from value across the `await`, so the awaited frame's view stays live.
 // import asyncio
+// from typing import Callable, Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

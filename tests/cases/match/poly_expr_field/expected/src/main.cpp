@@ -35,6 +35,11 @@ void main() {
     std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Owner(::tpystd::tplib::box::Box<Snake>(Snake())))) << "\n" << ::tpy::check_signals;
 }
 
+// # Polymorphic match on the object a FIELD holds (`match o.pet.get():`, a
+// # Box[Animal] field): arms dispatch on its dynamic type; an `as` capture
+// # binds it.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

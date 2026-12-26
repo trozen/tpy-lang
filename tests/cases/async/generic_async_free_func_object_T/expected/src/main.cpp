@@ -55,6 +55,7 @@ void main() {
 // # Distinct from `generic_async_free_func_nocopy`, which passes `Box[T]`
 // # (a composed shape that lands in the `REF` kind, not `TYPE_PARAM`).
 // import asyncio
+// from typing import Protocol
 //
 // main()
 void __tpy_init() {

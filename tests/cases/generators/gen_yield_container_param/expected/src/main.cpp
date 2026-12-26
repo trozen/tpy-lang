@@ -126,6 +126,11 @@ void main() {
     std::cout << ::tpy::__getitem__(a, 0) << "\n" << ::tpy::check_signals;
 }
 
+// # A generator's yield slot may be a reference-typed container, not only an
+// # F1 record: the yielded value is a borrow of the caller's own object, so each
+// # consumer's mutation lands in it.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

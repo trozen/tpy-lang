@@ -304,6 +304,7 @@ void main() {
 // # reference, typing.overload, Literal vs bool, list shape vs bare T, and the
 // # sets that keep their names (native, methods).
 // import math
+// from typing import Callable, Literal, Protocol, overload
 //
 // import variant_lib
 //

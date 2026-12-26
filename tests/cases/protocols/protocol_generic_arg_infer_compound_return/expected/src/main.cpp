@@ -14,6 +14,12 @@ void main() {
     std::cout << ::tpyapp::main::use_consume<int32_t>(c, 100) << "\n" << ::tpy::check_signals;
 }
 
+// # Regression: a generic function `f[T](x: P[T])` should infer T from a
+// # concrete record arg whose protocol-conforming method has the record's
+// # class type param wrapped in a compound (here, `tuple[T, int32]`),
+// # both in return-type and parameter positions.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

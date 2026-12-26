@@ -38,6 +38,8 @@ void main() {
     std::cout << ::tpyapp::main::echo(dog).name() << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // global_pet: Pet = Cat()
 //
 // main()

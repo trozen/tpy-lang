@@ -2,3 +2,5 @@ constructor: 3
 field: 4
 builtin list: 1
 variable int32: 5
+enum _: 1
+module under another name: 6

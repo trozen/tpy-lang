@@ -382,6 +382,7 @@ void main() {
 // # construction (`list` takes its element type from the slot).
 // import asyncio
 // from enum import Enum
+// from typing import Callable, Iterator
 //
 // from shapes import Cell, Cell as Aliased
 //

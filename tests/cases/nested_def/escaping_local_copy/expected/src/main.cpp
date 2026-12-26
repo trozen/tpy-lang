@@ -276,6 +276,18 @@ void main() {
     std::cout << "lambda_param_sibling:" << " " << shadow << "\n" << ::tpy::check_signals;
 }
 
+// # An escaping closure whose captured local is USED after it: the capture cannot
+// # move, so it copies and warns, and the later mutation is NOT visible through
+// # the closure (CPython captures by reference and sees it). The sections after
+// # the first are the spellings of "used after" that are not a plain statement:
+// # a sibling `def` written after the closure, one written before it and called
+// # after, one in an `if` arm, a lambda, a sibling reached
+// # only through another sibling, and one of two same-named defs in an
+// # `if`/`else`. The next section is the rule's deliberate over-approximation,
+// # a sibling that is never called; in the last one a lambda parameter shadows
+// # the local, which is no read of it, so the closure takes the local over.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -16,6 +16,10 @@ void main() {
     std::cout << bob.name_ << " " << bob.pet.get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Box[P] for @dynamic P as a record field -- the storage form of an
+// # erased dynamic-protocol value lives behind Box[P] (heap-owned).
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

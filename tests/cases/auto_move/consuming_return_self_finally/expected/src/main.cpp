@@ -17,6 +17,15 @@ void main() {
     std::cout << Badge(4).bumped().n << "\n" << ::tpy::check_signals;
 }
 
+// # `return self` in a consuming method under a `finally`: the receiver takes the
+// # finally-deferred capture like any owned local, so the finally runs BEFORE the
+// # move and its mutation of `self` is in the object the caller gets -- which is
+// # what CPython does (it hands back the very object). An eager move at the
+// # return line would relocate the value first and lose the mutation, so the
+// # `stamped()` leg observes it after the boundary. The `@nocopy` leg proves the
+// # deferral still MOVES rather than copies.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -14,6 +14,9 @@ void main() {
     std::cout << ::tpy::any_cast_or_panic<std::string>(b.__getattr__("name")) << "\n" << ::tpy::check_signals;
 }
 
+// # D16 Phase 2: setattr(obj, "literal", v) routes through __setattr__ for undeclared names.
+// from typing import Any, cast
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

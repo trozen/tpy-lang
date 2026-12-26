@@ -433,6 +433,8 @@ void main() {
 // import asyncio
 // import sys
 //
+// from typing import Iterable, Iterator
+//
 // import plan_lib
 void __tpy_init() {
     static bool initialized = false;

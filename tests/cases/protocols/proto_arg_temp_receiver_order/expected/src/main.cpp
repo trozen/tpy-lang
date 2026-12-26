@@ -34,6 +34,10 @@ void main() {
     std::cout << ::tpy::ListPrinter(b.items) << "\n" << ::tpy::check_signals;
 }
 
+// # A hoisted argument temporary at a protocol method whose receiver is a call:
+// # pins TPy's current evaluation order (argument before receiver).
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

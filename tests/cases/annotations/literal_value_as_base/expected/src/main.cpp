@@ -685,6 +685,7 @@ void main() {
 // # A Literal value acts as its base type (a `Literal[str]` is a C++ `str`);
 // # a Literal slot admits only its set. Each section beside its base twin.
 // import asyncio
+// from typing import Iterator, Literal, overload
 //
 // main()
 void __tpy_init() {

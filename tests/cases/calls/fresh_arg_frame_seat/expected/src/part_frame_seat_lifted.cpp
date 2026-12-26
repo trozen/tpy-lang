@@ -359,6 +359,7 @@ void main() {
 // # An awaited call's operand: what the await hands back decides how long it
 // # lives -- consumed in its statement, or carried where the result goes.
 // import asyncio
+// from typing import Iterable
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

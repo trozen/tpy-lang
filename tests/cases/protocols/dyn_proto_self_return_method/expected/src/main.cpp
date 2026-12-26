@@ -15,6 +15,14 @@ void main() {
     std::cout << b.__deref__().name() << "\n" << ::tpy::check_signals;
 }
 
+// # Regression guard: an @dynamic protocol method whose return type mentions
+// # the protocol itself (e.g. `clone(self) -> Own[Self]`) requires a forward
+// # declaration of the abstract base struct *before* the concept that lowers
+// # the return type. Pre-fix the concept's `std::convertible_to<std::unique_ptr
+// # <Cloneable>>` constraint referenced `Cloneable` before its struct existed,
+// # breaking C++ compilation.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

@@ -121,6 +121,7 @@ void main() {
 // # A generic construction whose type arguments a later use settles, in every
 // # method-body position: it defers as it does in a free function.
 // import asyncio
+// from typing import Iterator
 //
 // from bags import Bag
 //

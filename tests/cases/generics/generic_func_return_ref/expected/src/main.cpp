@@ -14,6 +14,8 @@ void test() {
     std::cout << ::tpy::__getitem__(pts, 0).x << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Protocol
+//
 // test()
 void __tpy_init() {
     static bool initialized = false;

@@ -14,6 +14,9 @@ void main() {
     std::cout << Z << "\n" << ::tpy::check_signals;
 }
 
+// # Final with primitive type constructor calls: float32(lit), int64(FINAL), etc.
+// from typing import Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

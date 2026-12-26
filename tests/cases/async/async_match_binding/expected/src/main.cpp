@@ -158,6 +158,7 @@ void main() {
 // # so the null-split partition does not apply): the chain carries the
 // # resumable dispatch hook, so its arm bodies suspend like any other.
 // import asyncio
+// from typing import Optional
 //
 // main()
 void __tpy_init() {

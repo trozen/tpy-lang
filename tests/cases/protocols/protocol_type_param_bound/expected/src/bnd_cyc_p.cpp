@@ -11,6 +11,9 @@ int32_t peer_tag() {
     return ::tpyapp::bnd_cyc_q::tag();
 }
 
+// # Import-cycle member defining a bounded protocol; its peer bnd_cyc_q extends it.
+// from typing import Protocol
+//
 // import bnd_cyc_q
 void __tpy_init() {
 }

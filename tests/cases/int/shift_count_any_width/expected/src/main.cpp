@@ -334,6 +334,8 @@ void main() {
     ::tpyapp::main::wrap(static_cast<uint32_t>(2147483649), 4);
 }
 
+// from typing import Iterator
+//
 // import asyncio
 //
 // # module-level statement: int16 << int64 into a global

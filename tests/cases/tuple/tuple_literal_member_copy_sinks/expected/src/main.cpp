@@ -363,6 +363,7 @@ void main() {
 // # Each section mutates the source after the boundary and reads the stored
 // # side, so a regression to silence still prints the copied value.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

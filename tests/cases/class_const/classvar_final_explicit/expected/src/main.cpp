@@ -12,6 +12,10 @@ void main() {
     std::cout << HttpClient::MAX_RETRIES << "\n" << ::tpy::check_signals;
 }
 
+// # PEP 591 `ClassVar[Final[T]] = value` is the explicit form of `Final[T] = value`
+// # in a class body. Both produce a read-only `static constexpr` member.
+// from typing import ClassVar, Final
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

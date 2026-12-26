@@ -62,6 +62,7 @@ void main() {
 // # A generic class's own constant read by a default of a generator method, an
 // # async method (frames outside the class) and a nested generic class.
 // import asyncio
+// from typing import Final, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

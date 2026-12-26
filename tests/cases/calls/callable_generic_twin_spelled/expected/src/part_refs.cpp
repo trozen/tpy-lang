@@ -60,6 +60,7 @@ void main() {
 // # `reduce` seed read after the call, which the owned seed copies. Both copies
 // # differ from CPython's aliasing, by design.
 // from functools import reduce
+// from typing import Callable
 void __tpy_init() {
 }
 

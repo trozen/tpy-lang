@@ -121,6 +121,7 @@ void main() {
 // # param is a coroutine factory: calling it builds a coro that create_task drives.
 // # Codegen synthesizes a wrapper that adapts the frame into the owning handle.
 // import asyncio
+// from typing import Callable
 //
 // from tpy.coro import Cancellable
 //

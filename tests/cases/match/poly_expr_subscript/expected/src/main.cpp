@@ -41,6 +41,11 @@ void main() {
     std::cout << ::tpyapp::main::describe(animals, ::tpy::BigInt(1)) << "\n" << ::tpy::check_signals;
 }
 
+// # Polymorphic match on the object a list element holds
+// # (`match animals[i].get():`): dispatched via dynamic_cast on the once-bound
+// # subject.
+// from typing import Protocol
+//
 // from tplib import Box
 //
 // main()

@@ -20,6 +20,13 @@ void main() {
     std::cout << ::tpy::print_bool((!g.has_value())) << "\n" << ::tpy::check_signals;
 }
 
+// # Regression: a @property returning a value-type record (bare or Optional)
+// # emitted its mutable auto_readonly clone alongside the const one -- two
+// # identical const C++ signatures -> redefinition error. The prune ran in
+// # register_record, before the protocol pass sets user records' ValueType
+// # flags; it now runs with the deferred value-type validation pass.
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

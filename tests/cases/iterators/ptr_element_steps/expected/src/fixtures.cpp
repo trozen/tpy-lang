@@ -29,6 +29,7 @@ void bump(Box* p) {
     }
 }
 
+// from typing import Iterator
 void __tpy_init() {
 }
 

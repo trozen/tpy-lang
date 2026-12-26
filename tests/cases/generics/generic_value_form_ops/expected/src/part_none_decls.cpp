@@ -147,6 +147,7 @@ void main() {
 // # callee's trait at the template argument the call emits
 // # (BUGS.md#none-arg-instantiated-trait-param).
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures import Rec
 void __tpy_init() {

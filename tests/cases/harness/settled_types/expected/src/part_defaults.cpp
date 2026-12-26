@@ -45,6 +45,11 @@ void main() {
     ::tpyapp::part_defaults::positions(::tpy::BigInt(1));
 }
 
+// # Settled types at defaults and other rarer positions: a generic composite
+// # default (each element at its declared slot), a generic class field
+// # default, `cast`, a comprehension's result, an augmented subscript, and a
+// # quotient with no value.
+// from typing import cast
 void __tpy_init() {
 }
 

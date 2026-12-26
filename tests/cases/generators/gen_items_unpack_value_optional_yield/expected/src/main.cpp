@@ -18,6 +18,10 @@ void main() {
     std::cout << ::tpy::builtin_sum<int32_t>(::tpyapp::main::g_items(__tmp_1)) << "\n" << ::tpy::check_signals;
 }
 
+// # An `items()` unpack whose value target is a value-Optional, narrowed and
+// # then yielded: the yield derefs the narrowed target.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

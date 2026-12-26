@@ -210,6 +210,16 @@ void main() {
     (*::tpystd::os::_environ::environ).__delitem__("SSL_CERT_FILE");
 }
 
+// # System trust store: create_default_context() additionally trusts the
+// # platform CA bundle resolved by load_default_certs(). Seams: the fixture
+// # cert injected at the FRONT of ssl._ca_probe_paths, and the in-process env
+// # snapshot (os.environ["SSL_CERT_FILE"] = ..., the ospath_expanduser
+// # precedent). Arms: probe-injected trust; untrusted-rejected (additive, not
+// # over-trust); garbage probe entry skipped best-effort (CPython/OpenSSL
+// # match) with the explicit cafile still verifying; env wins over the probe
+// # list; garbage SSL_CERT_FILE skipped likewise. Any inherited SSL_CERT_FILE
+// # is deleted at start so a host's real env cannot flip the arms.
+// from typing import Final
 // import os
 // import ssl
 //

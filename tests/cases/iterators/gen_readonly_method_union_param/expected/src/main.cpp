@@ -42,6 +42,12 @@ void main() {
 }
 
 
+// # Regression: union param on a readonly GENERATOR method, discriminant-only
+// # (deep-const verdict). Frame field, factory signature, body, and call site must
+// # all use the const pointer-variant; before the fix the factory field/signature
+// # were mutable while the call site/body were const.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

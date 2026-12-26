@@ -3501,6 +3501,7 @@ void HM::repoint(Box& v) {
 // # a callee keeping a pointer): every rebind takes storage of its own, so the
 // # old object outlives it.
 // import asyncio
+// from typing import Callable, Iterator
 //
 // V = Box(2)
 // W = Box(3)

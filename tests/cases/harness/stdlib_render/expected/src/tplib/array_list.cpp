@@ -4,6 +4,8 @@
 namespace tpystd::tplib::array_list {
 
 
+// from typing import MutableSequence, Iterable
+//
 // from tpy.mem import UninitArrayStorage
 void __tpy_init() {
 }

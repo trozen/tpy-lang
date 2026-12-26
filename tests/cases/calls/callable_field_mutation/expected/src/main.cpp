@@ -24,6 +24,12 @@ void main() {
     std::cout << ::tpy::__getitem__(h.data, 1) << " " << ::tpy::__getitem__(h.data, 2) << "\n" << ::tpy::check_signals;
 }
 
+// # A Callable field is an opaque, potentially-mutating callee: a callback
+// # that structurally mutates its reference arg compiles (the std::function
+// # signature is non-const for non-readonly params), the mutation is visible
+// # after the call, and the calling method is inferred non-const.
+// from typing import Callable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

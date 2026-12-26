@@ -83,6 +83,10 @@ void main() {
 }
 
 
+// # A macro asking a receiver's member types gets the types the compiler gives
+// # them; member_mac.py holds the expected answers and refuses a difference.
+// from typing import Iterator
+//
 // import part_classes
 // import part_receivers
 // from fixtures import Box, IntBox

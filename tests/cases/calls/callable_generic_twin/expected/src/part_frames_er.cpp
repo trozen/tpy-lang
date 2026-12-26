@@ -197,6 +197,7 @@ void main() {
 // # walrus alone; the coroutine's lent result at T = Q, mutated by its
 // # awaiting caller.
 // import asyncio
+// from typing import Iterator
 //
 // from fixtures_q import Q, ident, own_id, sid
 void __tpy_init() {

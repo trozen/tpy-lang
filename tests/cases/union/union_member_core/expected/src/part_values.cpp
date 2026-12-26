@@ -196,6 +196,12 @@ void main() {
     std::cout << "value-owned" << " " << ::tpyapp::part_values::n_of(::tpyapp::part_values::ret_owned(6)) << " " << ::tpyapp::part_values::ret_owned_twin(6).n << "\n" << ::tpy::check_signals;
 }
 
+// # A value-type object named by a mutable lvalue is copied into its union
+// # member as its twin copies it -- not handed to the class's forwarding
+// # protocol constructor, which the alternative's direct-initialization from
+// # a mutable lvalue would prefer.
+// from typing import Protocol
+//
 // g_v: VBase = VBase(Plain(5))
 void __tpy_init() {
     static bool initialized = false;

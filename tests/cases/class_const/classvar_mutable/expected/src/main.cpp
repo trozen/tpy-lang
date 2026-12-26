@@ -22,6 +22,10 @@ void main() {
     std::cout << Counter::instances << "\n" << ::tpy::check_signals;
 }
 
+// # PEP 526 ClassVar[T] = value: mutable class-scoped storage.
+// # Reads and writes via ClassName.X go to the same `static inline` slot.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -100,7 +100,7 @@ void main() {
 // # More Callable member positions: an Optional field, a classmethod
 // # parameter, a method result, a nested Callable and an async method.
 // import asyncio
-//
+// from typing import Callable
 // from fixtures import G, P, lend
 void __tpy_init() {
     static bool initialized = false;

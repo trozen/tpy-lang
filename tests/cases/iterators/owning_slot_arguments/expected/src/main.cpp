@@ -207,6 +207,14 @@ void main() {
     ::tpyapp::part_adapters::main();
 }
 
+// # Arguments at an owning element slot (`Iterable[Own[R]]`): a container the
+// # caller gives up is handed over (moved into its own consuming iterator); a lent
+// # one is copied element by element, warned; an iterator object passes as
+// # itself. Each part covers one callee or slot kind. A lent section's copy is
+// # the warned difference from CPython (which shares the elements), so it
+// # prints only what both agree on: the callee's elements, mutated.
+// from typing import Iterable, Iterator
+//
 // import part_callees
 // import part_frames
 // import part_builtins

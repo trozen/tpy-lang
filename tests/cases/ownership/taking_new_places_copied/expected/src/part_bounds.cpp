@@ -125,6 +125,10 @@ void main() {
     ::tpyapp::part_bounds::last_iterator(::tpy::as_mut_lvalue(std::vector<::tpyapp::fixtures::P>{::tpyapp::fixtures::P(1)}));
 }
 
+// # Elements handed over by a bound or a loop: a copy is reported once, where the
+// # list something else still reaches meets the bound, not where it is passed on.
+// from typing import Iterable
+//
 // from fixtures import D, P
 void __tpy_init() {
 }

@@ -14,6 +14,14 @@ void main() {
     std::cout << ::tpy::__getitem__(pets, "b").get().name() << "\n" << ::tpy::check_signals;
 }
 
+// # A dict literal whose values are a covariant-generic wrapper upcast to the
+// # annotated value type: Box[Dog]/Box[Cat] -> Box[Pet]. The value-unification
+// # routes covariant targets through the per-value check against the annotation
+// # (like the union/optional value branch), so the dict builds at dict[str,
+// # Box[Pet]] directly instead of peer-unifying the values. Value-record slicing
+// # stays rejected (see dict/error_* / the variable-type mismatch).
+// from typing import Protocol
+//
 // from tplib.box import Box
 //
 // main()

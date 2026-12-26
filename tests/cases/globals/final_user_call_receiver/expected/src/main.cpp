@@ -43,6 +43,10 @@ void main() {
 }
 
 
+// # hasattr folds over a receiver built by a user call or operator, in a Final and a ClassVar,
+// # without running it (BUGS.md#hasattr-fold-drops-receiver-effects).
+// from typing import ClassVar, Final, Iterator
+//
 // from taskmod import RemoteTask
 //
 // main()

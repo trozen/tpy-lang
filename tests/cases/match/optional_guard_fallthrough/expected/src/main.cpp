@@ -68,6 +68,11 @@ void main() {
     std::cout << ::tpyapp::main::with_capture(5, false) << "\n" << ::tpy::check_signals;
 }
 
+// # guarded case None falls through to wildcard/capture on guard failure;
+// # the capture binds the full int32 | None (a guarded None arm does not
+// # cover the None side), so the body narrows before using the value
+// from typing import Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

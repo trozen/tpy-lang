@@ -1,0 +1,2 @@
+mixed, held by a star: 4 5
+all held by a star: 4 5

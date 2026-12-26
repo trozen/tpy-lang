@@ -47,6 +47,8 @@ __coro_amain amain() {
 // # suspension -- the mutation has to reach the caller's container.
 // import asyncio
 //
+// from typing import Iterable
+//
 // asyncio.run(amain())
 void __tpy_init() {
     static bool initialized = false;

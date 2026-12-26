@@ -124,6 +124,8 @@ __gen_gen_rebind_iterated gen_rebind_iterated() {
     return __gen_gen_rebind_iterated();
 }
 
+// from typing import Iterator
+//
 // # Test for-each over inferred list (no annotation needed)
 // items = [1, 2, 3, 4, 5]
 // total: int32 = 0

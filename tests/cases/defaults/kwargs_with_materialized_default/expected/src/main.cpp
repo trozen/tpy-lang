@@ -49,6 +49,11 @@ void main() {
     std::cout << "g3-gap" << " " << r << "\n" << ::tpy::check_signals;
 }
 
+// # A **kwargs param has no fixed slot, so the call-site fill must skip it the
+// # same way it skips *args -- otherwise a function combining **kwargs with a
+// # materialized default is reported as missing an argument.
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

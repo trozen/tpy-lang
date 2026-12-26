@@ -85,6 +85,7 @@ void main() {
 // # names is evaluated at each call that omits it, at every position.
 // from dataclasses import dataclass
 // from datetime import timedelta
+// from typing import Final
 //
 // from durs import Dur
 //

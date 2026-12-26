@@ -14,6 +14,9 @@ void main() {
     c.connect(opts);
 }
 
+// # **kwargs: method call with **expr unpacking
+// from typing import TypedDict, Unpack
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -30,6 +30,10 @@ void main() {
     }
 }
 
+// # Nested def in a resumable (multi-yield) generator: a frame member that
+// # mutates a captured frame local, visible across yields.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

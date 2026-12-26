@@ -1,1 +1,1 @@
-main.py:6: error: Unknown type: Enum
+main.py:6: error: 'Enum' is a module variable here, not a type

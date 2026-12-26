@@ -20,6 +20,11 @@ void main() {
     std::cout << C::X << "\n" << ::tpy::check_signals;
 }
 
+// # Multi-base inheritance: when every declaring ancestor's ClassVar has
+// # matching finality and type, the child's shadow is accepted. Each class
+// # (A, B, C) gets its own `static inline` slot.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

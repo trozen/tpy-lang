@@ -12,6 +12,8 @@ void main() {
     std::cout << ::tpyapp::main::count(nums) << "\n" << ::tpy::check_signals;
 }
 
+// from typing import Sized
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

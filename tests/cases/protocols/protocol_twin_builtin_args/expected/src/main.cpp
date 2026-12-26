@@ -772,6 +772,7 @@ void main() {
 
 
 // import asyncio
+// from typing import Iterator
 //
 // main()
 // # module level: element reads of a global

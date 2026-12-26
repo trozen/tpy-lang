@@ -414,6 +414,7 @@ void main() {
 // # `return;` (every position), and at an Optional or None-union slot both spell
 // # the None value.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

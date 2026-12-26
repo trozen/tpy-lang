@@ -56,6 +56,12 @@ void main() {
     std::cout << ::tpy::print_bool((ro_ptr != nullptr)) << "\n" << ::tpy::check_signals;
 }
 
+// # Ptr[P] for @dynamic protocol P -- non-owning polymorphic reference.
+// # Covers two coercion shapes:
+// #   * record -> Ptr[@dynamic Protocol]                (address-of upcast at arg/init site)
+// #   * record -> Ptr[readonly[@dynamic Protocol]]      (readonly target variant)
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

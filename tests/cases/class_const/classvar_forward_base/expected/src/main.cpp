@@ -13,6 +13,11 @@ void main() {
     std::cout << "forward base:" << " " << Mid::N << " " << Sub::N << " " << Mid::M << " " << Sub::M << "\n" << ::tpy::check_signals;
 }
 
+// # A ClassVar shadowing a base's is compared with it once both are typed,
+// # also when the base is declared after the class deriving from it and
+// # takes its type from its value.
+// from typing import ClassVar
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

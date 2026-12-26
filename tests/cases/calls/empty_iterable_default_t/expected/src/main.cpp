@@ -74,6 +74,16 @@ void main() {
     std::cout << "reversed done" << "\n" << ::tpy::check_signals;
 }
 
+// # Empty container literals carry an UnknownElementType placeholder for T
+// # in generic Iterable[T]/Sequence[T] inference. Two ways for T to land on
+// # a real type:
+// #   (1) @type_param_default(T=DefaultInt) -- opt-in fallback when no other
+// #       arg-side evidence pins T (used here by stdlib sorted/all/any/iter/
+// #       enumerate/reversed and by the user `tag` helper).
+// #   (2) A later arg whose type pins T directly -- the empty-list's
+// #       UnknownElement placeholder is overridden by any concrete type seen
+// #       on a subsequent matching arg (see `pick_or` below).
+// from typing import Iterable
 // from tpy.extern import type_param_default, DefaultInt
 //
 // main()

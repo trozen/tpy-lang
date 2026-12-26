@@ -33,6 +33,10 @@ void main() {
     }
 }
 
+// # Generator sibling of tuple-unpack-across-await: value-type unpacked locals
+// # held across a yield must be frame fields (else they read stale after resume).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

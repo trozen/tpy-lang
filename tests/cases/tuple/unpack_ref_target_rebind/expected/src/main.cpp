@@ -653,6 +653,11 @@ void main() {
     ::tpyapp::main::not_rebound();
 }
 
+// # Rebinding a borrowed tuple-unpack target rebinds the NAME, like the scalar
+// # alias `x = p; x = q`: the target is a pointer local, so the element's source
+// # keeps its value and later writes reach the new referent (CPython aliases).
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

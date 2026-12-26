@@ -35,6 +35,13 @@ void main() {
     std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(::tpy::Adapter<Shape, Rect>{Rect(::tpy::BigInt(2), ::tpy::BigInt(5))})) << "\n" << ::tpy::check_signals;
 }
 
+// # match/case polymorphic dispatch where the arms name STRUCTURAL
+// # conformers of the @dynamic protocol (they implement its methods without
+// # inheriting it). Codegen routes these through tpy::dyn_adapter_cast, which
+// # unwraps the Adapter/RefAdapter the conformer sits inside -- a plain
+// # dynamic_cast would always fail.
+// from typing import Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

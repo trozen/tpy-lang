@@ -180,6 +180,7 @@ void main() {
 // # A nested def after branch declarations in a generator or async body: the
 // # local the branches declare is a frame member and still lowers.
 // import asyncio
+// from typing import Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

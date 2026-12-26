@@ -217,6 +217,8 @@ void Schedule::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& __writ
     }
     __writer.object_end();
 }
+// from typing import Optional, Self
+//
 // from tplib.json import JsonReader, JsonWriter, JsonError
 // from tplib.json.model import model
 //

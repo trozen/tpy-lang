@@ -101,6 +101,7 @@ void main() {
 }
 
 // from enum import Enum
+// from typing import Protocol
 //
 // import part_wc_alias
 // import part_wc_bridge

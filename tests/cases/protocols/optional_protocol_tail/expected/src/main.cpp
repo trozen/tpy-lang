@@ -241,6 +241,13 @@ void main() {
     std::cout << "not_none_union" << " " << r << " " << ::tpyapp::main::not_none_union() << "\n" << ::tpy::check_signals;
 }
 
+// # The statements after a statement that narrows a protocol template
+// # parameter (`P | None`, a protocol union) to some of its alternatives (an
+// # early-exit guard at any nesting, an `assert isinstance`) are instantiated
+// # only for those alternatives -- never at the None default when the
+// # narrowing excludes None, and still there when it does not.
+// from typing import Callable, Iterable, Iterator, Sized, overload
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

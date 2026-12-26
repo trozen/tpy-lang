@@ -315,6 +315,9 @@ void main() {
     ::tpyapp::part_ptr::int_positions();
 }
 
+// # A Ptr's truth is an Optional's: null is false, else the pointee's truth.
+// from typing import Any
+//
 // from tpy.mem import UninitArrayStorage, UninitStorage
 // from tpy.unsafe import unsafe_alloc, unsafe_alloc_n, unsafe_free, unsafe_ptr_add, unsafe_store, unsafe_cstr, unsafe_const_cast, unsafe_load, unsafe_ptr
 // from fixtures import Plain, Flag

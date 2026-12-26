@@ -124,6 +124,7 @@ void main() {
 // # a @property read). The message is evaluated only on failure, so the
 // # property's getter call sits inside the negated-if.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

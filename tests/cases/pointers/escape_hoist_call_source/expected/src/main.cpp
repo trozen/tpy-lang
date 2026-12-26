@@ -716,6 +716,11 @@ void Forward::run() {
     holder->x = ::tpy::add_check<int32_t>(holder->x, 100);
     std::cout << "forward:" << " " << holder->x << "\n" << ::tpy::check_signals;
 }
+// # A call that hands back a reference into a loop-local (a method, a free
+// # function, a chain, a ternary of calls, an Optional return) escapes the loop
+// # exactly like the field read it wraps: the local is hoisted and the bind warns.
+// from typing import Iterator, Optional
+//
 // # module level: a call source takes the field spelling's verdict here too
 // # (the wording is BUGS.md#module-level-escape-warning-names-a-loop)
 // TOP = B(60)

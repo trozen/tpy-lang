@@ -58,6 +58,11 @@ void main() {
     std::cout << "callable:" << " " << ::tpyapp::main::apply([a](int32_t x) mutable -> int32_t { return a.__call____int32(x); }) << " " << a.__call____int32(1) << " " << a.__call____str("xyz") << "\n" << ::tpy::check_signals;
 }
 
+// # What C++ calls on its own over a class with @dispatch sets -- sorted's `<`,
+// # print's `__str__`, a protocol-bounded body, a @dynamic adapter, a callable
+// # object -- reaches the plain-name forwarders and behaves as before.
+// from typing import Callable, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

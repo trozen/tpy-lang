@@ -133,6 +133,7 @@ void main() {
 // # address (locals, params, returns) alias instead and live in
 // # upcast_optional_local.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

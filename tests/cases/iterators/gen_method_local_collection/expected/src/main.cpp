@@ -24,6 +24,11 @@ void main() {
 }
 
 
+// # A generator METHOD with a collection literal assigned to a local (hoisted
+// # into the frame). Exercises the method-side generator_locals collection path:
+// # the deferred element type must resolve before the frame field is rendered.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

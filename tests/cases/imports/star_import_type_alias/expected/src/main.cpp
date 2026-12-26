@@ -12,13 +12,7 @@ void main() {
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 
-// # Star import of a type alias from a user module. Resolves at parse
-// # time via the parser name_index populated by the compile-time
-// # star-import expansion (Compiler._expand_star_imports_for_module);
-// # the source module's sema has finalized by the time the consumer's
-// # resolve_refs runs, so the alias is registered and the annotation
-// # `x: MyInt` resolves cleanly. The alias is used only in annotation
-// # position; PEP 695 `type X = T` is not callable under CPython.
+// # A `type` alias a star import brings names its type in an annotation.
 // from lib import *
 //
 // main()

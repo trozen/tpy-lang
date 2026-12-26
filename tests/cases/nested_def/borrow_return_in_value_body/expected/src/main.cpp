@@ -130,6 +130,11 @@ void main() {
     std::cout << "lend" << " " << p.n << "\n" << ::tpy::check_signals;
 }
 
+// # A nested def returning a borrow inside a body whose own return is a value
+// # (or None): its return is checked against its own signature, not the
+// # enclosing one's, at a direct call and at a Callable slot.
+// from typing import Callable, Iterator
+//
 // GP = P(3)
 // GL: list[int32] = [1, 2]
 //

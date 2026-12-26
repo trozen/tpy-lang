@@ -30,6 +30,11 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::contains_value(nums, 99)) << "\n" << ::tpy::check_signals;
 }
 
+// # Protocol-typed Iterable[T] params: protocol-to-protocol forwarding, nested
+// # for-loops, and `in` operator. The basic iteration case is covered by
+// # iterable_builtin_types; this exercises the composition/control-flow shapes.
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

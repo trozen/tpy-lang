@@ -37,6 +37,9 @@ void main() {
 
 
 
+// # Generator method: complex path (multiple yields, struct codegen)
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

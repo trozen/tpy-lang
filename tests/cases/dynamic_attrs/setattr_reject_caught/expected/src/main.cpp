@@ -27,6 +27,10 @@ void main() {
     }
 }
 
+// # __setattr__ raises AttributeError to reject some writes; caller catches via
+// # try/except. AttributeError is throw-tier; the raise propagates naturally.
+// from typing import Any
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

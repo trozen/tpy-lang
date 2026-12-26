@@ -2278,6 +2278,7 @@ __genexpr_module_2_frame<F_big_module, F_gl> __genexpr_module_2(std::vector<int3
 
 }  // namespace
 
+// from typing import Iterator
 // import asyncio
 //
 // gsrc = [1, 2, 3]

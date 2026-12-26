@@ -307,6 +307,11 @@ void main() {
     ::tpyapp::part_error_return::main();
 }
 
+// # The cause runs at every position a raise stands in: method, constructor,
+// # generator, async (an awaited cause and a plain one), closure, match arm,
+// # try/finally, with body.
+// from typing import Iterator
+//
 // from fixtures import Loud, note
 // import asyncio
 // import part_error_return

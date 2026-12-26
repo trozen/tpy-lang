@@ -39,6 +39,11 @@ void main() {
     std::cout << "pending-receiver:" << " " << ::tpy::__getitem__(bag.items, 0).v << "\n" << ::tpy::check_signals;
 }
 
+// # A generic method's argument is analyzed once: method-parameter
+// # inference reads its one analysis and the receive takes it, so a
+// # consuming call inside it is consumed once.
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -6,7 +6,7 @@ from .._bootstrap._extern import native, builtin_type
 from .._core._types import int32, NativeIterable
 
 
-@builtin_type("builtins.TextIO")
+@builtin_type("typing.TextIO")
 @native("tpy::TextFile")
 class TextIO(NativeIterable[str], Iterable[str]):
     @native("tpy::__iter__", function=True)
@@ -39,7 +39,7 @@ class TextIO(NativeIterable[str], Iterable[str]):
     def __exit__(self, exc_type, exc_val, exc_tb) -> None: ...
 
 
-@builtin_type("builtins.BinaryIO")
+@builtin_type("typing.BinaryIO")
 @native("tpy::BinaryFile")
 class BinaryIO:
     @native("read", checks_signals=True)

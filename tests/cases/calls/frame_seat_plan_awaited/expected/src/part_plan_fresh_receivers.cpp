@@ -116,6 +116,7 @@ void main() {
 // # f-string `.strip()` views), at a generator head, an awaited operand and a
 // # task's coroutine; and a static literal's slice at an awaited operand.
 // import asyncio
+// from typing import Iterable, Iterator
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

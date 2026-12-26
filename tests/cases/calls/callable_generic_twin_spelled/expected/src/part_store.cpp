@@ -107,6 +107,11 @@ void main() {
     std::cout << "store-nocopy" << " " << n.n << "\n" << ::tpy::check_signals;
 }
 
+// # At `T = Own[P]` every storage position holds `P` (a copy, a `T` local, an
+// # element, a value-bound result), a yield and a nested call's return are
+// # owning sinks (the move at a last use, a warned copy elsewhere), and the
+// # calls whose output differs from CPython's aliasing by the twin's warned copy.
+// from typing import Iterator
 void __tpy_init() {
 }
 

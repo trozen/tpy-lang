@@ -20,6 +20,9 @@ void main() {
     std::cout << "union free" << " " << ::tpyapp::part_union::kind(::tpy::Union<int32_t, std::string>(n)) << "\n" << ::tpy::check_signals;
 }
 
+// # A union parameter given one member builds the union explicitly and inline:
+// # the bare member would let C++ pick another overload of the same name.
+// from typing import Protocol
 void __tpy_init() {
 }
 

@@ -138,6 +138,9 @@ void test_get_str_param_default(std::string_view s) {
     std::cout << empty.name.value_or(std::string(s)) << "\n" << ::tpy::check_signals;
 }
 
+// # TypedDict .get() and "key" in td for CPython-compatible access patterns
+// from typing import TypedDict, Optional
+//
 // test_in_total_true()
 // test_in_nullable_field()
 // test_in_total_false()

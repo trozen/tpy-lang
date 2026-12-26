@@ -244,14 +244,10 @@ SHORT_NAME_ALIAS_TABLES = {"imported_type_alias_info", "register_type_alias",
 # - the registry's short-name getters;
 SHORT_NAME_REGISTRY_GETTERS = {"get_function", "get_record", "get_enum",
                                "is_known_type"}
-# - the parser's module-level name tables;
-SHORT_NAME_PARSER_TABLES = {"_module_class_names", "_local_defs",
-                            "_module_type_alias_names", "_live_type_aliases"}
 # - the factory and protocol scans by spelling, called or imported;
-SHORT_NAME_FUNCTIONS = {"find_factory_by_simple_name", "find_factory_in_module",
-                        "scan_by_short_name"}
+SHORT_NAME_FUNCTIONS = {"find_factory_in_module", "scan_by_short_name"}
 SHORT_NAME_ATTRS = (SHORT_NAME_ALIAS_TABLES | SHORT_NAME_REGISTRY_GETTERS
-                    | SHORT_NAME_PARSER_TABLES | SHORT_NAME_FUNCTIONS)
+                    | SHORT_NAME_FUNCTIONS)
 # - the registry's own tables keyed by short name, read by key.
 SHORT_NAME_REGISTRY_TABLES = {"functions", "records"}
 
@@ -312,19 +308,16 @@ def test_short_name_binder_families() -> None:
         "def f(ctx, parser, name):\n"
         "    ctx.module_attributes.alias_decls.get(name)\n"
         "    ctx.registry.get_function(name)\n"
-        "    name in parser._local_defs\n"
-        "    find_factory_by_simple_name(name)\n"
-        "    m.find_factory_by_simple_name(name)\n"
         "    find_factory_in_module(name, 'tpy')\n"
+        "    m.find_factory_in_module(name, 'tpy')\n"
         "    ctx.registry.scan_by_short_name(name)\n"
         "    ctx.registry.functions.get(name)\n"
         "    registry.records[name]\n"
         "    ctx.registry.records.values()\n")
     assert scan_short_name_binders(tree, "m.py") == {
         "m.py:f: .alias_decls x1", "m.py:f: .get_function x1",
-        "m.py:f: ._local_defs x1", "m.py:f: find_factory_by_simple_name x1",
-        "m.py:f: .find_factory_by_simple_name x1",
         "m.py:f: find_factory_in_module x1",
+        "m.py:f: .find_factory_in_module x1",
         "m.py:f: .scan_by_short_name x1", "m.py:f: registry.functions x1",
         "m.py:f: registry.records x1"}
 

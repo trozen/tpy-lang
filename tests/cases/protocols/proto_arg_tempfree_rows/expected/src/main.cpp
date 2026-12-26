@@ -10,6 +10,15 @@ void main() {
     ::tpyapp::main::drive(::tpy::as_mut_lvalue(Sink(0)));
 }
 
+// # The temp-free rows of the sibling argument tables, at a STRUCTURAL PROTOCOL
+// # method call. That family carried five rows and refused every other source,
+// # including the plainest ones: a str local at an owned-str slot, a member
+// # source at a value-union slot, a container literal or field read at a
+// # readonly container slot, `None` at a value-repr Optional slot.
+// # Only value-typed and readonly parameters appear here; the mutable
+// # reference-typed ones are in protocols/proto_param_forms.
+// from typing import Optional, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

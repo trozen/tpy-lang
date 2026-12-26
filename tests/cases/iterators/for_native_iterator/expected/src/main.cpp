@@ -4,6 +4,8 @@
 namespace tpyapp::main {
 
 
+// from typing import Iterator
+//
 // # Pass Counter objects (which satisfy Iterator[int32])
 // print(sum_iter(Counter(0, 5)))          # 0+1+2+3+4 = 10
 // print(sum_iter(Counter(1, 6)))          # 1+2+3+4+5 = 15

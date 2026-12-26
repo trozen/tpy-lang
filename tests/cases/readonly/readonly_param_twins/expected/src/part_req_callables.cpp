@@ -33,6 +33,11 @@ void main() {
     std::cout << "req-callable: forwarded" << " " << ::tpyapp::part_req_callables::fwd_ex(::tpy::as_mut_lvalue(CallPlain()), f) << " " << ::tpyapp::part_req_callables::fwd_ex(::tpy::as_mut_lvalue(CallEx()), f) << " " << f() << "\n" << ::tpy::check_signals;
 }
 
+// # A Callable parameter of a protocol requirement and of its member, spelled
+// # plain, `readonly[...]` or under `@readonly`: readonly protects nothing over
+// # a callable, so each spelling is the plain callable parameter and a call
+// # reaches the caller's stateful callable, never a copy.
+// from typing import Protocol, Callable
 void __tpy_init() {
 }
 

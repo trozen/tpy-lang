@@ -27,6 +27,15 @@ void main() {
     }
 }
 
+// # `__enter__` reaching its own field through a LOCAL HOP (`tmp = self.item;
+// # return tmp`) still lends the manager's storage, so the manager has to be kept
+// # for as long as the target is. Reading the return expression's own root called
+// # this a delegating manager and dropped the manager under a live alias.
+// #
+// # The target is mutated after the statement and read back through the manager,
+// # so a copy at the boundary would show the stale value instead.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

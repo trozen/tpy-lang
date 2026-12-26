@@ -56,7 +56,7 @@ int32_t _pin_cycle_copy() {
 // import asyncio._executor
 // import base64
 // import bisect
-//
+// import builtins
 // import collections
 // import csv
 // import datetime
@@ -97,7 +97,7 @@ int32_t _pin_cycle_copy() {
 // import tplib.json.writer
 // import tplib.rc
 // import tplib.requests
-//
+// import tpy
 // import tpy._bootstrap
 // import tpy._bootstrap._decorators
 // import tpy._bootstrap._extern
@@ -130,7 +130,7 @@ int32_t _pin_cycle_copy() {
 // import tpy.version
 // import tty
 // import types
-//
+// import typing
 // import urllib
 // import urllib.parse
 // import urllib.request

@@ -75,6 +75,14 @@ int32_t __tpy_m_wait_ms(int32_t __tpy_m_v_2) {
     return ::tpyapp::hdep::Wait(__tpy_m_v_2, ::tpyapp::hdep::Gap(40)).g.ms;
 }
 
+// # Review fixes: a retargeted method clone calls the new field's callable;
+// # helper keywords are labelled by the parameter they name; a helper typed by
+// # a TypeInfo; a helper only a losing overload candidate reaches
+// # is never compiled; `first_param` is a leading `*args`; a per-call
+// # parameter default filled in a pasted call and in a helper body; a macro
+// # call through a module alias.
+// from typing import Callable
+//
 // from hdep import Wait
 // from rvm import emit, first_name, kw_swap, paste, same_typed, second, wait_ms
 // import part_dotted

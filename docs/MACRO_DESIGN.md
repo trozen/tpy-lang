@@ -200,9 +200,10 @@ module at the first statement loading it. Limits:
   imports: with `import zzz` then `import tpy.extra`, where `tpy.extra`
   imports `aaa`, `aaa`'s class macros run before `zzz`'s (CPython: `zzz`
   first);
-- a from-list name the package binds as an attribute (an alias, a def or
-  class, a star import, a macro) beside a submodule file of that name is
-  taken as the submodule and loaded at the statement, as TPy binds it
+- a from-list name a package binds beside a submodule file of that name is
+  taken as the submodule and loaded at the statement, as TPy binds it; the
+  program is then refused after its analysis, unless the package is
+  macro-only
   (BUGS.md#from-list-name-bound-by-package-takes-submodule);
 - the submodules a star import's `__all__` lists load at their next
   explicit import, and are never discovered when nothing else imports them

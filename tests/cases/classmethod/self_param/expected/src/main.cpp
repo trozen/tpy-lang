@@ -16,6 +16,10 @@ void main() {
     std::cout << r.x << "\n" << ::tpy::check_signals;
 }
 
+// # `Self` in a classmethod PARAMETER resolves to the defining class, the same
+// # substitution its return type gets (a @staticmethod still rejects Self).
+// from typing import Self
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

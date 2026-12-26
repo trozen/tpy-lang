@@ -489,6 +489,7 @@ void Admin::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& __writer)
     __writer.object_end();
 }
 // from tplib.json.model import model
+// from typing import Optional
 //
 // main()
 void __tpy_init() {

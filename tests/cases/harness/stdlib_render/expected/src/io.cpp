@@ -810,6 +810,9 @@ void BufferedWriter::close() {
         this->_raw.__deref__().close();
     }
 }
+// from builtins import BlockingIOError
+// from typing import Final, Iterator, Protocol
+//
 // from tpy.extern import native_global
 // from tplib.box import Box
 // import errno

@@ -21,6 +21,8 @@ void main() {
     }
 }
 
+// from typing import Any
+//
 // g: Any = 42
 //
 // main()

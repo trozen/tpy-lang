@@ -194,6 +194,10 @@ void main() {
     std::cout << ::tpyapp::main::sum_bigints(bigints) << "\n" << ::tpy::check_signals;
 }
 
+// # Builtin types (list, str, Array, etc.) conform to Iterable[T]:
+// # 1. Passed to Iterable[T] params  2. Explicit __iter__()  3. iter() builtin
+// from typing import Iterable
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

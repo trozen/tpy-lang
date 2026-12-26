@@ -35,6 +35,12 @@ void main() {
     std::cout << s << "\n" << ::tpy::check_signals;
 }
 
+// # Generic parent protocols. A protocol can extend a parameterized parent
+// # (e.g. `Iterable[T]`); methods/fields from the parent are inherited with
+// # the parent's type parameter substituted by the child's. Conformance and
+// # method lookup both walk the inherited surface.
+// from typing import Iterable, Protocol
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

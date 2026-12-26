@@ -318,6 +318,7 @@ void main() {
     ::tpyapp::part_accepted::gen_two_arm(false);
 }
 
+// from typing import Iterable, Iterator, Self
 void __tpy_init() {
 }
 

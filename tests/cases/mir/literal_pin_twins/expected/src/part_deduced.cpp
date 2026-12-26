@@ -78,6 +78,12 @@ void main() {
     std::cout << "nul:" << " " << ::tpyapp::part_deduced::nul_literal() << "\n" << ::tpy::check_signals;
 }
 
+// # A str value at a deduced protocol parameter outside any pin keeps its own
+// # render: a generator holds a copy (`auto(s)`), a temporary is held for the
+// # call, a `String` and a literal rendered as a view are decay-copied.
+// # Regression guards for the pin's view, which only an overload set C++
+// # re-picks by exact type takes.
+// from typing import Iterator, Sized, cast
 void __tpy_init() {
 }
 

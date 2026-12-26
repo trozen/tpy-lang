@@ -150,6 +150,7 @@ void main() {
 
 
 // import asyncio
+// from typing import Iterator, Protocol, Self
 //
 // main()
 void __tpy_init() {

@@ -11,6 +11,9 @@ int32_t ten() {
     return 10;
 }
 
+// # What the hygiene macros' expansions reach through macro_deps.
+// from typing import Final
+//
 // xs: list[int32] = [1, 2]
 void __tpy_init() {
     static bool initialized = false;

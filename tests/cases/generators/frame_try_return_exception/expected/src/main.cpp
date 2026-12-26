@@ -364,6 +364,7 @@ int32_t Counter::count() {
 // # mutated after the yield and read back through the list, so an aliasing yield
 // # is told apart from a copy.
 // import asyncio
+// from typing import Iterator
 //
 // # module-level statement: the same try outside any function
 // m_nodes = fresh()

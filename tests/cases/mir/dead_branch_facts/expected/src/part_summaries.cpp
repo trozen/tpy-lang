@@ -88,6 +88,10 @@ void main() {
     std::cout << "summaries:" << " " << ::tpyapp::part_summaries::callers(b) << " " << b.n << " " << G << "\n" << ::tpy::check_signals;
 }
 
+// # Summaries: a parameter write, a writing call and a global access in a dead
+// # branch publish nothing; the summary stays known and its caller covered.
+// from typing import Optional
+//
 // from fixtures import Box, bump
 //
 // G = 42

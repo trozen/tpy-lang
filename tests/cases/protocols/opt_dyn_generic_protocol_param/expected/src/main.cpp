@@ -24,6 +24,11 @@ void main() {
     std::cout << ::tpyapp::main::maybe_show(nullptr) << "\n" << ::tpy::check_signals;
 }
 
+// # Optional[generic @dynamic protocol] is allowed at a parameter position --
+// # the parameterized form lowers to `const Container<int32_t>*` just like the
+// # non-generic case.
+// from typing import Protocol, Optional
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

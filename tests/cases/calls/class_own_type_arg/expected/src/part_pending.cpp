@@ -82,6 +82,8 @@ void main() {
     ::tpyapp::part_pending::main_settle();
 }
 
+// from typing import Callable
+//
 // from fixtures import Box, P, mk
 void __tpy_init() {
 }

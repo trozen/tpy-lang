@@ -86,6 +86,10 @@ void main() {
     ::tpyapp::part_inline_next::main();
 }
 
+// # Iteration steps over Ptr elements: a step hands the pointer over by value,
+// # and writes through it reach the caller's object.
+// from typing import Iterator, Self
+//
 // from fixtures import Box, bump, ptrs
 // import part_frames
 // import part_inline_next

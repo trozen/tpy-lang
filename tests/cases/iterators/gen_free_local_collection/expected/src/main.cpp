@@ -27,6 +27,12 @@ void main() {
     }
 }
 
+// # A free generator function (not async, not a method) with collection-literal
+// # locals hoisted into the resumable frame -- the generator-free combination the
+// # async and generator-method cases don't cover. The deferred element-type
+// # inference (Pending* types) must be resolved before the frame fields render.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

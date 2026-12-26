@@ -52,6 +52,9 @@ void test_generic() {
     std::cout << s.describe() << "\n" << ::tpy::check_signals;
 }
 
+// # Self type in record methods: builder pattern, method chaining, generic classes, Optional[Self]
+// from typing import Self, Optional
+//
 // test_builder()
 // test_generic()
 void __tpy_init() {

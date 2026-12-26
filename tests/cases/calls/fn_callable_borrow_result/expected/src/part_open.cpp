@@ -124,6 +124,7 @@ void main() {
 // # fn_callable_borrow_result: open results (a tuple holding `T`, a bare `U`
 // # fed a lambda) and a borrowed result held across an await.
 // import asyncio
+// from typing import Callable
 //
 // from fixtures import Rec, pick, tag
 void __tpy_init() {

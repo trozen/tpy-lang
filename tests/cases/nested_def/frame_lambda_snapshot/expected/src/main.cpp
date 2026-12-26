@@ -56,6 +56,13 @@ void main() {
     std::cout << "copied after" << " " << ::tpy::ListPrinter(src) << "\n" << ::tpy::check_signals;
 }
 
+// # The declared divergence from CPython's cell semantics, at a lambda inside a
+// # resumable frame: the capture is a by-value snapshot, so a rebind of the
+// # captured frame member after the capture point is invisible to the closure.
+// # CPython's cell reads it live (101/102 there, 2/3 here), which is why the
+// # case is no_cpython -- the warning is the acknowledgment.
+// from typing import Callable, Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

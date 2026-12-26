@@ -44,6 +44,10 @@ void main() {
     }
 }
 
+// # Regression: a non-value union (Dog | Cat) passed to a resumable generator
+// # factory must use the pointer-variant borrow form; also matches on it across a yield.
+// from typing import Iterator
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

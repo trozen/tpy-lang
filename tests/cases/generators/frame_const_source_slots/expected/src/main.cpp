@@ -556,6 +556,24 @@ void main() {
 }
 
 
+// # Every slot a resumable frame spells off one of its CONST bindings takes the
+// # constness from that binding: a nested `for` over a const loop var, the
+// # `.items()` / `.values()` view (whose verdict is its RECEIVER's), the
+// # universal `iter_type_t` iterator, the element pointers of a tuple unpack,
+// # and an alias bound out of a const loop var. The bindings here are const
+// # because the Phase-2 verdict says the parameter is never mutated -- no
+// # `readonly[...]` is needed, and the sections deliberately use plain
+// # signatures (the explicit spelling is one section of its own).
+// #
+// # The const sections are read-only by construction, so they cannot mutate
+// # through the alias to prove it is one; the committed `.hpp` is what pins the
+// # `const T*` / `const S` spellings, and the alias-vs-copy axis of the same
+// # shapes is pinned by `generators/frame_unpack_ref_elem_lift`. The `mutated`
+// # section carries the negative: its param IS mutated, so the capture stays
+// # `T&`, and the loop var is written through after the yield and read back in
+// # the caller; `values_mutated` is the same negative for the view hop.
+// from typing import Iterator
+//
 // from tplib.array_list import ArrayList
 // import asyncio
 //

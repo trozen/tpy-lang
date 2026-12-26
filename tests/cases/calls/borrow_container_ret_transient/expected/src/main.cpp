@@ -182,6 +182,7 @@ void main() {
 // # seen to go through the receiver's own storage, not a copy.
 // # Method and free-function spellings of the same call ride one verdict.
 // import asyncio
+// from typing import Iterator
 //
 // main()
 void __tpy_init() {

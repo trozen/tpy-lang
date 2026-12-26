@@ -3,13 +3,13 @@ TypeResolver -- name-to-TpyType resolution for parser-emitted TypeRefNodes.
 
 Lives under `parse/` because it is a parser-internal concern: it binds
 the names the walker emits to concrete `TpyType` values, using live
-parser state (registry, imports, local_defs, ...) via a back-reference
+parser state (registry, class scope, ...) via a back-reference
 to its owning `Parser`.  Parse-time callers (@builtin_decorator stubs,
 nested defs, type-param bounds, macro fragments) invoke `resolve()`
 directly.  The module-level walker `parse.resolve_refs.resolve_refs`
 calls it once per annotation site after the parser finishes.
 
-The 9 attributes and 2 methods read off the back-reference are
+The attributes and the method read off the back-reference are
 documented in the `TypeResolver` class docstring -- that coupling stays
 intra-package (parser + resolver evolve together) and does not surface
 in sema.
@@ -38,14 +38,15 @@ from ..facts import is_published
 from ..facts import FactError
 from ..identity_map import Shared
 from ..type_def_registry import (
-    TypeDef, get_type_def, find_factory_by_simple_name, find_factory_in_module,
+    TypeDef, get_type_def, find_factory_in_module,
 )
 from .nodes import (
-    ParseError, ResolutionFailure, SourceLocation,
+    IntSlotRefusal, ParseError, ResolutionFailure, SourceLocation,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef, ResolverInputNode,
     TpyResolvedRef, WrittenAnnotation,
 )
-from .imports import _IMPLICIT_MODULES, EvalKind, ReexportStop
+from .imports import _IMPLICIT_MODULES, EvalKind, outer_name_miss
+from ..outer_names import Layer, OuterNames, OwnKind, Target, TargetState, UnionRead
 from ..symbol_binding import ModuleTables, SymbolKind, resolve_type_path
 
 if TYPE_CHECKING:
@@ -110,21 +111,12 @@ def _is_ptr_shaped(t: TpyType) -> bool:
 class TypeResolver(Shared):
     """Resolves TypeRefNode -> TpyType using live parser state.
 
-    Holds a back-reference to its owning `Parser` and reads ten
+    Holds a back-reference to its owning `Parser` and reads four
     parser attributes each call so container growth during parse --
     and per-parse re-assignment of mutable containers at the top of
     each `parse()` -- stays visible:
 
-        registry, _imports, _type_param_scope, _module_class_names,
-        _module_type_alias_names, _live_type_aliases,
-        _reverse_module_aliases, _nested_type_scope, _local_defs,
-        _bare_module_imports
-
-    Plus two parser-owned helpers that FragmentParser can override
-    for lenient macro-fragment parsing:
-
-        _resolve_type_name(name)
-        _raise_unresolved_import_error(name, node=None, *, loc=None)
+        registry, _imports, _type_param_scope, _nested_type_scope
 
     The coupling is intra-package (parser + resolver evolve together);
     no sema code reaches through here.
@@ -144,9 +136,6 @@ class TypeResolver(Shared):
         self.local_alias_names: frozenset[str] = frozenset()
         # Set by `attach_module_tables`.
         self._module_tables = None
-        # Set by `canonicalize_import_table`: where an imported name's
-        # chain ends, for a dotted module member no import entry holds.
-        self._defining_lookup: 'Callable[[str, str], tuple[str, str] | ReexportStop | None] | None' = None
         self._current_module: str | None = None
         # Set by `attach_import_order`: the peers still being imported
         # while this module runs. `_eval_kind` is when CPython evaluates
@@ -181,47 +170,16 @@ class TypeResolver(Shared):
         aliases / read bookkeeping without reaching through `_parser`."""
         return self._parser.registry
 
-    def canonicalize_import_table(
-        self,
-        lookup: 'Callable[[str, str], tuple[str, str] | ReexportStop | None]',
-    ) -> None:
-        """Canonicalize the parser's import table to (defining_module, name).
+    @property
+    def chain(self) -> OuterNames:
+        """What the module's outer names mean."""
+        return self._parser._imports.chain
 
-        Called by the compiler between parse and sema so subsequent
-        `resolve()` calls see defining-module tuples for re-exported
-        symbols and can mint authoritative `_module_qname` on the first
-        pass.
-        """
-        self._defining_lookup = lookup
-        self._parser._imports.canonicalize_name_index(lookup)
-
-    def refresh_module_aliases(self) -> None:
-        """Rebuild the reverse-alias cache from the current module_aliases.
-
-        Called by the compiler after promoting `from pkg import submod` to
-        a full submodule import (which appends to ``ast.module_aliases``);
-        the parser builds the reverse map once at parse time, so post-parse
-        promotions need an explicit refresh to stay visible to qualified-name
-        lookup.
-        """
-        self._parser._reverse_module_aliases = {
-            alias: canonical
-            for canonical, alias in self._parser._module_aliases.items()
-        }
-
-    def index_imported_name(
-        self, local_name: str, source_module: str, original_name: str,
-    ) -> None:
-        """Add a `(source_module, original_name)` entry to the parser's
-        name index for `local_name` if not already present.
-
-        Called by `Compiler._expand_star_imports_for_module` after
-        compile-time star-import expansion so the parser-level
-        `resolve_refs` pass sees star-imported names when resolving
-        type annotations.
-        """
-        self._parser._imports.index_imported_name(
-            local_name, source_module, original_name)
+    def _target(self, name: str) -> Target | None:
+        """What an import, a star or the builtins make bare `name` in a type
+        position."""
+        found = self.chain.lookup(name)
+        return found.target if found is not None else None
 
     # ------------------------------------------------------------------
     # Public entry point
@@ -297,8 +255,7 @@ class TypeResolver(Shared):
     ) -> TpyType:
         """Internal resolver behind `resolve`.
 
-        `is_type_arg` see `resolve()` docstring -- forwarded into the
-        bare-`None` branch and into `_resolve_primitive_type`.
+        `is_type_arg` see `resolve()` docstring.
         """
         if isinstance(ref, TpyResolvedRef):
             # The type a filled `_` stands as, read as its spelling would be
@@ -520,17 +477,17 @@ class TypeResolver(Shared):
             # Dotted: a module member (`m.X`, `pkg.sub.mod.X`) or a type
             # path through classes (`m.Outer.Inner`, `Outer.Kind`).
             if "." in name:
-                resolved_q = self._module_member(name)
+                target = self._held_member(name, ref)
+                self._refuse_non_type(name, ref)
+                resolved_q = target.pair if target is not None else None
                 if resolved_q:
-                    primitive = self._resolve_primitive_type(
-                        *resolved_q, loc=ref.loc, is_type_arg=is_type_arg)
+                    primitive = self._resolve_primitive_type(*resolved_q, loc=ref.loc)
                     if primitive is not None:
                         return primitive
                 path_type = self.type_path(name, ref, type_param_scope)
                 if path_type is not None:
                     return path_type
                 if resolved_q:
-                    self._refuse_value_import(name, resolved_q, ref)
                     registered = self._resolve_registered_type(
                         resolved_q[1], loc=ref.loc, resolved=resolved_q,
                         spelled=name)
@@ -544,18 +501,18 @@ class TypeResolver(Shared):
                 )
 
             # Bare name resolution
-            resolved = parser._resolve_type_name(name)
-            self._refuse_value_import(name, resolved, ref)
+            target = self._target(name)
+            self._refuse_non_type(name, ref)
+            resolved = target.pair if target is not None else None
             if resolved:
-                primitive = self._resolve_primitive_type(
-                    *resolved, loc=ref.loc, is_type_arg=is_type_arg)
+                primitive = self._resolve_primitive_type(*resolved, loc=ref.loc)
                 if primitive is not None:
                     return primitive
             resolved_name = resolved[1] if resolved else name
             registered = self._resolve_registered_type(
                 resolved_name, loc=ref.loc, resolved=resolved, spelled=name)
             if (name == "_" and resolved is not None
-                    and not self._imports_type(name, *resolved)
+                    and not target.state.names_type
                     and registered == NominalType(resolved_name)):
                 # An imported `_` that binds no type: the annotation spells
                 # `_`, which the source name would not tell the reader.
@@ -565,9 +522,9 @@ class TypeResolver(Shared):
                 # builtin path handles type-factory-backed names (list,
                 # Array, ...); the canonical-import path covers user
                 # records / protocols / enums imported from other
-                # modules -- `canonicalize_import_table` has already
-                # rewritten the tuple to point at the defining module,
-                # so `{module}.{original}` is the authoritative qname.
+                # modules, whose pair the completed chain gives as the
+                # defining module's, so `{module}.{original}` is the
+                # authoritative qname.
                 # For canonical protocols we also upgrade is_protocol /
                 # is_dynamic_protocol from `TypeDef.protocol` (the dep
                 # module's sema has already attached it).
@@ -580,7 +537,7 @@ class TypeResolver(Shared):
                         parser.registry.get_builtin_type_key(registered.name) is not None
                         or (candidate_td is not None and candidate_td.type_factory is not None)
                     )
-                    if is_builtin or parser._imports.is_canonical(name):
+                    if is_builtin or target.state is TargetState.TYPE:
                         is_protocol = registered.is_protocol
                         is_dynamic_protocol = registered.is_dynamic_protocol
                         if candidate_td is not None and candidate_td.protocol is not None:
@@ -605,7 +562,8 @@ class TypeResolver(Shared):
                 return registered
             if self.spells_hole(name):
                 return self._hole(ref)
-            raise ResolutionFailure(f"Unknown type: {name}", loc=ref.loc)
+            raise ResolutionFailure(
+                f"Unknown type: {name}", loc=ref.loc)
 
         # Generic form (name + args) -- bare or dotted
 
@@ -615,46 +573,28 @@ class TypeResolver(Shared):
             return self._generic_alias_ref_use(ref, name, decl, type_param_scope)
         decl_hook = decl
 
-        if "." in name:
-            resolved = self._module_member(name)
-        else:
-            resolved = parser._resolve_type_name(name)
-        self._refuse_value_import(name, resolved, ref)
-
+        target = self._held_member(name, ref) if "." in name else self._target(name)
+        self._refuse_non_type(name, ref)
+        resolved = target.pair if target is not None else None
         resolved_container = resolved[1] if resolved else name
 
         # Reject naming a user_spellable=False builtin (e.g. the *args view
         # tpy.varargs) in an annotation. Its own @builtin_type stub is exempt:
-        # there the type's local class is what resolves to the builtin qname, so
-        # `name in _module_class_names` identifies the defining stub (a user's
-        # own same-named class resolves to itself, never to the builtin qname).
+        # there the name is the module's stub (`OuterNames.stubs`).
         if resolved is not None:
             _resolved_td = get_type_def(f"{resolved[0]}.{resolved[1]}")
             if (_resolved_td is not None and not _resolved_td.user_spellable
-                    and resolved[1] not in parser._module_class_names):
+                    and resolved[1] not in self.chain.stubs):
                 raise ResolutionFailure(
                     f"'{resolved[1]}' is a compiler-internal type and cannot be "
                     f"used in annotations", loc=ref.loc)
 
-        # Module-defined generic types (list, Array, Span, ...)
-        if resolved_container and (td := find_factory_by_simple_name(resolved_container)):
-            if not resolved and td.qname.startswith("tpy."):
-                parser._raise_unresolved_import_error(name, loc=ref.loc)
-            return self._resolve_generic_type_from_ref(
-                ref, resolved_container, td, type_param_scope)
-
-        # Imported generic from a module
-        if resolved:
+        # Generic types whose class has a factory (list, Array, Span, ...)
+        if resolved is not None:
             source_module, original_name = resolved
             if td := find_factory_in_module(original_name, source_module):
                 return self._resolve_generic_type_from_ref(
                     ref, resolved_container, td, type_param_scope)
-        elif "." not in name and name:
-            if import_source := parser._imports.get_import_source(name):
-                source_module, original_name = import_source
-                if td := find_factory_in_module(original_name, source_module):
-                    return self._resolve_generic_type_from_ref(
-                        ref, resolved_container, td, type_param_scope)
 
         # Qualified name with missing module import -- only for dotted subscripts
         # where qualified resolution failed.
@@ -691,18 +631,15 @@ class TypeResolver(Shared):
         if decl_hook is not None:
             return self._generic_alias_ref_use(ref, name, decl_hook, type_param_scope)
 
-        # Unresolved bare (non-dotted) name -- helpful import hint
-        if not resolved and "." not in name and name:
-            parser._raise_unresolved_import_error(name, loc=ref.loc)
         if "." in name:
             path_type = self.type_path(name, ref, type_param_scope)
             if path_type is not None:
                 return path_type
         if (resolved or parser.registry.get_record(resolved_container) is not None
-                or resolved_container in parser._module_class_names):
+                or self.chain.own_kind(resolved_container) is OwnKind.CLASS):
             type_args = self._resolve_record_type_args_from_ref(
                 ref, resolved_container, type_param_scope)
-            canonical = "." not in name and parser._imports.is_canonical(name)
+            canonical = target is not None and target.state is TargetState.TYPE
             qname = self._user_record_qname(
                 resolved_container, resolved, canonical=canonical)
             # Upgrade is_protocol / is_dynamic_protocol for cross-module
@@ -796,7 +733,6 @@ class TypeResolver(Shared):
     def _resolve_primitive_type(
         self, module: str, original: str,
         node: ast.expr | None = None, *, loc: SourceLocation | None = None,
-        is_type_arg: bool = False,
     ) -> TpyType | None:
         """Resolve a (module, original_name) pair to a primitive type.
 
@@ -817,9 +753,7 @@ class TypeResolver(Shared):
             elif original == "str": return STR
             elif original == "bytes": return BYTES
             elif original == "bytearray": return BYTEARRAY
-            elif original == "basic_slice": return BASIC_SLICE
             elif original == "slice": return SLICE
-            elif original == "None": return NONE if is_type_arg else VOID
             elif original == "type": return NominalType("type", _module_qname=qnames.TYPE)
             elif original == "tuple":
                 raise ParseError("tuple requires type arguments: tuple[T1, T2, ...]", node, loc=loc)
@@ -838,8 +772,6 @@ class TypeResolver(Shared):
                 return BYTESVIEW
             elif original == "basic_slice":
                 return BASIC_SLICE
-            elif original == "slice":
-                return SLICE
         elif module == "typing":
             if original == "Self":
                 return SELF
@@ -905,11 +837,7 @@ class TypeResolver(Shared):
             )
         elif (enum_type := parser.registry.get_enum(name)) is not None:
             return enum_type
-        else:
-            parser._raise_unresolved_import_error(name, node, loc=loc)
-        if (resolved or parser.registry.is_known_type(name)
-                or name in parser._module_class_names
-                or name in parser._module_type_alias_names):
+        if resolved or self.chain.names_own_type(name):
             # Mint qname for user records. When the name came from a
             # canonicalized import tuple, that module is authoritative:
             # `get_record(name)` is keyed by short name, so two records
@@ -947,7 +875,7 @@ class TypeResolver(Shared):
         if "." in spelled:
             member = self._module_member(spelled)
             return self._bound_alias(member[1], member, spelled) if member else None
-        return self._bound_alias(spelled, self._parser._resolve_type_name(spelled), spelled)
+        return self._bound_alias(spelled, self.chain.pair(spelled), spelled)
 
     def _bound_alias(
         self, name: str, resolved: tuple[str, str] | None,
@@ -1085,25 +1013,21 @@ class TypeResolver(Shared):
 
     def module_head(self, local: str) -> str | None:
         """The module a dotted head names (`m`, an alias `mm`, `pkg.sub.mod`,
-        a promoted `from pkg import submod`), or None when the head is not a
-        bare-imported module or a module-level definition shadows it.
-        `from X import ...` does NOT put the module name in scope."""
-        parser = self._parser
-        head = local.split(".", 1)[0]
-        if head in parser._local_defs or head in parser._live_type_aliases:
+        a promoted `from pkg import submod`), or None when its first name is
+        no module. A submodule an `import` statement of this module names,
+        or a from-import takes, is an attribute of its package."""
+        head, _, rest = local.partition(".")
+        found = self.chain.read(head)
+        target = found.target if found is not None else None
+        if target is None or target.name is not None:
             return None
-        canonical = parser._reverse_module_aliases.get(local, local)
-        imports = parser._imports.imports
-        if imports is None or canonical not in imports:
-            return None
-        # None marks a whole-module import of a parser-keyword module; a
-        # user module's bare import is an empty set listed in
-        # `_bare_module_imports`.
-        entry = imports[canonical]
-        if entry is not None and not (
-                isinstance(entry, set) and canonical in parser._bare_module_imports):
-            return None
-        return canonical
+        if not rest:
+            return target.module
+        module = f"{target.module}.{rest}"
+        named = [dotted for record in self._parser._imports.records
+                 for dotted, _alias in record.modules]
+        named += [t.module for t in self.chain.imports.values() if t.name is None]
+        return module if any(f"{d}.".startswith(f"{module}.") for d in named) else None
 
     def _module_member(self, dotted: str) -> tuple[str, str] | None:
         """`(module, attr)` when `dotted` is a module head plus ONE member
@@ -1111,6 +1035,20 @@ class TypeResolver(Shared):
         head, _, attr = dotted.rpartition(".")
         module = self.module_head(head) if head else None
         return (module, attr) if module is not None else None
+
+    def _held_member(self, dotted: str, ref: TpyTypeRef) -> Target | None:
+        """What the annotation name `dotted`, a member of a module, names, as
+        an import of it would; refused when the module has no such
+        attribute."""
+        member = self._module_member(dotted)
+        if member is None:
+            return None
+        if self._module_tables is None:
+            return Target(*member)
+        if not self._module_tables.holds_name(*member):
+            raise ResolutionFailure(
+                f"'{member[1]}' not found in module '{member[0]}'", loc=ref.loc)
+        return self._module_tables.imported_target(Target(*member))
 
     def _note_import_time_read(self, dotted: str, ref: TpyTypeRef) -> None:
         """Hand the import-time read of the named ref `dotted` to the
@@ -1236,51 +1174,89 @@ class TypeResolver(Shared):
         finally:
             self._holes_admitted = admitted_set
 
-    def _imports_type(self, local: str, module: str, original: str) -> bool:
-        """Whether the import binding `local` (`original` of `module`) is a
-        type of any kind (class, enum, protocol, `type` alias): a type of
-        the same name elsewhere (a function `int32` beside the builtin
-        class) is not what it names. The import canonicalization already
-        followed the re-exports: to a class, enum or protocol's defining
-        module, which that module's tables need not be visible here to
-        confirm, or to a function or variable binding (`imports_value`)."""
-        imports = self._parser._imports
-        if imports.imports_value(local):
-            return False
-        if imports.is_canonical(local):
-            return True
-        info = self._parser.registry.get_module(module)
-        return info is not None and any(
-            original in table for table in (
-                info.records, info.enums, info.protocols, info.type_aliases))
+    def type_statement_advice(self, name: str) -> str:
+        """What to add to the error for `name`, which names no type because
+        `name = A | B` over imported classes was parsed as a value: that
+        `type name = A | B` is a type."""
+        bindings = self.chain.bindings
+        for read in self.chain.parse_reads if bindings is not None else ():
+            if not isinstance(read, UnionRead) or read.is_alias:
+                continue
+            bound = bindings.statement_bindings(bindings.statements[read.arms[0].index])[0]
+            if (name == bound.name
+                    # A `type` statement stands at the top level and is its
+                    # name's only binding.
+                    and bound.certain
+                    and [b for b in bindings.of(name) if b.name == name] == [bound]
+                    and all(self._imports_plain_class(a.name) for a in read.arms)):
+                union = f"{name} = {' | '.join(a.name for a in read.arms)}"
+                return (f"; '{union}' over imported classes is not read as a type "
+                        f"yet, write 'type {union}'")
+        return ""
 
-    def _refuse_value_import(self, name: str,
-                             resolved: tuple[str, str] | None,
-                             ref: TpyTypeRef) -> None:
-        """Refuse the annotation name `name` when the import it resolves
-        to (`resolved`) ends at a function or variable binding, which
-        replaces any type of that name the chain imports before it. A
-        dotted module member (`m.X`) is in no import entry, so its chain
-        is looked up as an import's is."""
-        if resolved is None:
-            return
+    def _imports_plain_class(self, local: str) -> bool:
+        """Whether `local` is an imported class that is not generic."""
+        target = self._target(local)
+        if target is None or target.state is not TargetState.TYPE:
+            return False
+        td = get_type_def(".".join(target.pair))
+        return td is not None and td.record is not None and not td.param_names
+
+    def non_type_refusal(self, name: str, *, head: bool = False) -> str | None:
+        """Why `name` is refused in a type position: nothing binds it, or
+        it means no type. None when it may name one. A dotted name may
+        start with (`head`) a module or an unbound name; whole, it is asked
+        only as a module's member."""
         if "." in name:
-            value = (self._defining_lookup is not None
-                     and self._defining_lookup(*resolved) is ReexportStop.VALUE)
-        else:
-            value = self._parser._imports.imports_value(name)
-        if value:
-            raise ResolutionFailure(f"Unknown type: {name}", loc=ref.loc)
+            member = self._module_member(name)
+            if member is None or self._module_tables is None:
+                return None
+            target = self._module_tables.imported_target(Target(*member))
+            return self._value_refusal(name, target) if target.name else None
+        if name in self._parser._nested_type_scope or self.spells_hole(name):
+            return None
+        found = self.chain.lookup(name)
+        if found is None:
+            return None if head else outer_name_miss(name) or f"Unknown type: {name}"
+        if found.pair is not None:
+            target = found.target
+            if found.layer is Layer.BUILTIN and self._module_tables is not None:
+                target = self._module_tables.imported_target(target)
+            return self._value_refusal(name, target)
+        if found.kind is None:
+            return None if head else f"'{name}' is a module here, not a type"
+        if found.kind.names_type:
+            return None
+        if advice := self.type_statement_advice(name):
+            return f"Unknown type: {name}{advice}"
+        what = "function" if found.kind is OwnKind.FUNCTION else "variable"
+        return f"'{name}' is a module {what} here, not a type"
+
+    @staticmethod
+    def _value_refusal(name: str, target: Target) -> str | None:
+        """Why the type name `name`, which means the module attribute
+        `target`, is refused when that is a function or variable."""
+        qname = ".".join(target.pair)
+        if (target.module == "builtins" and target.state.names_value
+                or qname == qnames.SUPER or qname in qnames.PYTHON_DECORATORS):
+            return f"'{name}' is a builtin function here, not a type"
+        if target.state.names_value:
+            return f"'{name}' is a module {target.state.value} here, not a type"
+        return None
+
+    def _refuse_non_type(self, name: str, ref: TpyTypeRef) -> None:
+        if (refusal := self.non_type_refusal(name)) is not None:
+            raise ResolutionFailure(refusal, loc=ref.loc)
 
     def spells_hole(self, name: str) -> bool:
         """Whether `name` is a `_` that leaves its type to the value: a `_`
         the module binds by a class, enum or `type` alias statement or by an
         import names what it binds; a value binding (`_ = f()`,
         `_: Final = 3`) or a function never makes it a type name."""
-        parser = self._parser
-        return (name == "_" and not parser._underscore_imported
-                and name not in parser._module_class_names
-                and name not in parser._module_type_alias_names)
+        if name != "_":
+            return False
+        found = self.chain.lookup(name)
+        return found is None or (found.kind is not None and not found.kind.names_type)
 
     def _new_hole(self, ref: TpyTypeRef,
                   kind: TypeParamKind = TypeParamKind.TYPE) -> TypeHole:
@@ -1435,11 +1411,10 @@ class TypeResolver(Shared):
         if split is not None:
             k, module = split
             return (module, parts[k], parts[k + 1:])
-        parser = self._parser
         head = parts[0]
-        if head in parser._module_class_names:
+        if self.chain.own_kind(head) is OwnKind.CLASS:
             return (self._current_module, head, parts[1:])
-        resolved = parser._resolve_type_name(head)
+        resolved = self.chain.pair(head)
         if resolved is not None:
             return (resolved[0], resolved[1], parts[1:])
         return None
@@ -1476,7 +1451,8 @@ class TypeResolver(Shared):
             ref, bd.canonical_name, type_param_scope) if ref is not None else ())
         return NominalType(
             bd.canonical_name, type_args,
-            _module_qname=f"{public or info.module}.{bd.canonical_name}")
+            _module_qname=(f"{public}.{bd.canonical_name}" if public
+                           else info.qualified_name()))
 
     def _raise_unresolved_qualified_error_str(
         self, dotted: str, loc: SourceLocation | None,
@@ -1488,10 +1464,9 @@ class TypeResolver(Shared):
         parts = dotted.split(".")
         if len(parts) == 2:
             mod, attr = parts
-            canonical = self._parser._reverse_module_aliases.get(mod, mod)
-            if canonical in _IMPLICIT_MODULES:
+            if mod in _IMPLICIT_MODULES:
                 raise ParseError(
-                    f"'{dotted}' requires: import {canonical}", loc=loc,
+                    f"'{dotted}' requires: import {mod}", loc=loc,
                 )
 
     def _resolve_generic_type_from_ref(
@@ -1511,7 +1486,9 @@ class TypeResolver(Shared):
         parsed_args: list[TpyType | int] = []
         for i, (arg, kind) in enumerate(zip(ref.args, param_kinds)):
             if kind == TypeParamKind.TYPE:
-                assert not isinstance(arg, int), f"type slot {i} got int literal"
+                if isinstance(arg, int):
+                    raise ParseError(f"Integer '{arg}' is not a valid type argument",
+                                     loc=ref.loc)
                 parsed_args.append(
                     self.resolve(arg, type_param_scope, is_type_arg=True))
             elif kind == TypeParamKind.INT:
@@ -1535,10 +1512,7 @@ class TypeResolver(Shared):
                     parsed_args.append(self._hole(arg, TypeParamKind.INT,
                                                   loc=arg.loc or ref.loc))
                 else:
-                    raise ParseError(
-                        f"{name} parameter {i + 1} must be an integer literal or int type parameter",
-                        loc=ref.loc,
-                    )
+                    raise IntSlotRefusal(name, i, loc=ref.loc)
 
         assert type_def.type_factory is not None
         try:

@@ -282,6 +282,8 @@ void Popen::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std
 // objects dropped before their child exited.
 // """
 //
+// from typing import Final
+//
 // from io import BufferedReader, BufferedWriter, FileIO
 // import os
 // import signal
