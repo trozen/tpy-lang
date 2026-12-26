@@ -5,7 +5,8 @@ the diagnostics and validates the annotations, of every case. A case then is
 right, and tests/working_cases.txt lists it, or the backend refused it, and it
 ends as an expected failure, "not yet working"; anything else fails. The
 generated C++ and MIR verdicts under expected/ are another backend's: nothing
-compares, rewrites or deletes them.
+compares, rewrites or deletes them, except where options.json says
+`compare_cpp`: there the C++ is compared like the rest.
 
 The EXEC phase skips when this exact build already ran green on this machine's
 toolchain, tracked by a local content-addressed cache (see conftest's
@@ -30,6 +31,7 @@ Flags:
                          and they accumulate ~2.3MB per case).
 """
 
+import shutil
 import warnings
 from pathlib import Path
 
@@ -53,6 +55,8 @@ from conftest import (
     validate_annotations,
     error_case_annotation_problems,
     fail_annotations,
+    load_case_options,
+    module_to_expected_path,
     check_or_update,
     discover_cases,
     find_extra_src_files,
@@ -102,6 +106,28 @@ def test_case(case_dir, main_src, request):
         problem = unlisted_right_case_problem(request.config, name)
         if problem:
             pytest.fail(problem, pytrace=False)
+
+
+def _check_cpp(expected_dir: Path,
+               modules: list[tuple[str, Path | None, Path | None, bool]]) -> None:
+    """The generated files of the case's own modules, and no others."""
+    folders = [expected_dir / "include", expected_dir / "src"]
+    if UPDATE_EXPECTED:
+        for folder in folders:
+            shutil.rmtree(folder, ignore_errors=True)
+    compared = set()
+    for name, hpp, cpp, is_local in modules:
+        for ext, generated in ((".hpp", hpp), (".cpp", cpp)):
+            if is_local and generated is not None:
+                expected = module_to_expected_path(expected_dir, name, ext)
+                compared.add(expected)
+                check_or_update(generated.read_text(), expected, f"{name}{ext}",
+                                name_function=True)
+    left = sorted(str(p.relative_to(expected_dir)) for folder in folders
+                  for p in folder.rglob("*") if p.is_file() and p not in compared)
+    if left:
+        pytest.fail(f"Nothing generates these files under {expected_dir}: {', '.join(left)}",
+                    pytrace=False)
 
 
 def _check_case(name: str, case_dir: Path, main_src: Path, request) -> None:
@@ -199,6 +225,9 @@ def _check_case(name: str, case_dir: Path, main_src: Path, request) -> None:
             pytrace=False,
         )
 
+    if load_case_options(case_dir).get("compare_cpp"):
+        _check_cpp(expected_dir, result.all_modules)
+
     # Additional semantic annotations. These read compile facts and feed no
     # snapshot, so a wrong one cannot corrupt a regeneration; they keep the
     # update-mode exemption CLAUDE.md documents.
@@ -232,7 +261,9 @@ def _check_case(name: str, case_dir: Path, main_src: Path, request) -> None:
     # fetching it here (rather than only in the build branch below) is cheap.
     # Under --no-exec nothing builds, so skip it -- building the .o set here
     # would need a C++ toolchain the exec-free run doesn't require.
-    stdlib_cache = None if no_exec else get_stdlib_cache()
+    # A `library` of the case's own is built with the case: those objects are not its.
+    stdlib_cache = (None if no_exec or "library" in load_case_options(case_dir)
+                    else get_stdlib_cache())
     # System-mode deps (--dep-mode) are not compiled into the stdlib cache;
     # the cache's link flags must join the case's own (empty in bundled mode).
     tp_link_flags = merge_link_flags(
@@ -267,7 +298,7 @@ def _check_case(name: str, case_dir: Path, main_src: Path, request) -> None:
         all_extra_includes = list(extra_includes) + list(result.third_party_include_dirs)
         # Third-party C sources (e.g. PCRE2 .c) are pre-compiled into the
         # stdlib cache; don't re-compile per-test or we'd duplicate symbols.
-        per_test_c_sources = None if cache else (result.third_party_c_sources or None)
+        per_test_c_sources = None if cache and cache.objects else (result.third_party_c_sources or None)
         run_result = build_and_run(
             build_dir, module_name,
             all_cpp_files=all_cpp_files,
@@ -292,6 +323,8 @@ def _check_case(name: str, case_dir: Path, main_src: Path, request) -> None:
             # there is no output to compare and no pass marker to record.
             record_exec_outcome("built")
         elif run_result.success:
+            if is_panic and not UPDATE_EXPECTED:
+                pytest.fail(f"Panic test ended without a panic: {main_src}", pytrace=False)
             check_or_update(run_result.stdout, expected_dir / "output.txt", "Output")
         else:
             if not UPDATE_EXPECTED and not is_panic:

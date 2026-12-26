@@ -5,7 +5,7 @@ Runtime verification for CPython extension authoring
 `tests/cases/interop/`; this directory holds the **ext-exec** cases, driven by
 `tests/test_interop_exec.py` as part of the normal pytest suite.
 
-No case builds in this tree yet: the compiler has no backend, so
+No case builds in this tree yet: the backend compiles no extension modules, so
 `test_interop_exec` is a strict expected failure and `expected/` stays as
 `master` wrote it (`tests/README.md` "Working cases").
 

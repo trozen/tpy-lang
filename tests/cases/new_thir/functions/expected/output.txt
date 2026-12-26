@@ -1,0 +1,9 @@
+7
+9
+610
+-243
+True
+False
+True
+False
+False

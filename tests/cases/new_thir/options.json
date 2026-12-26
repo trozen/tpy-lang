@@ -1,0 +1,4 @@
+{
+  "library": "tests/new_thir/lib",
+  "compare_cpp": true
+}

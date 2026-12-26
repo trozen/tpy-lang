@@ -395,6 +395,7 @@ class FunctionBody:
             if fn.kind is FunctionKind.INIT and not v.target.new and ts and _readonly(ts[0]):
                 self.bad("readonly", v.args[0], f"{name} initializes something readonly")
             self.elements(v, name, params, callee)
+            self.order(v, name)
             self.gives(v, name, fn, ts)
         return v.type
 
@@ -421,6 +422,14 @@ class FunctionBody:
                                                    "and nothing says what happens to them")
         if said != sorted(set(said)) or not set(said) <= set(wanted):
             self.bad("handed over", v, f"{name} wants no such elements")
+
+    def order(self, v: Call, name: str) -> None:
+        plain = list(range(len(v.args)))
+        if v.order is not None and sorted(v.order) != plain:
+            self.bad("order", v, f"the arguments of {name} do not run once each")
+        elif v.order is not None and list(v.order) == plain:
+            self.bad("order", v, f"the arguments of {name} run in the order of its parameters, "
+                                 "which is not said")
 
     def gives(self, v: Call, name: str, fn: FunctionDecl, ts: list[Type | None]) -> None:
         due = self.typing.declared(v)

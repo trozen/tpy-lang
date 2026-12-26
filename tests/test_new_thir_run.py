@@ -1,0 +1,255 @@
+"""Beside the cases of tests/cases/new_thir, which run on the minimal library: the same
+programs on the real one, what the pipeline cannot do yet (an error at its line, never
+other C++), and what needs a file name, a C++ compiler or a build of its own."""
+
+import os
+import shutil
+import subprocess
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from conftest import exec_is_cross
+from test_new_thir_lib import copy_with_testlib
+from tpyc.cpp_names import escape_cpp_name
+from tpyc.layers import PACKAGES
+from tpyc.testing import is_refusal
+from tpyc.toolchain import (
+    CompilerNotFoundError, CppCompilerConfig, ToolchainUnsupportedError,
+)
+
+_HERE = Path(__file__).resolve().parent / "new_thir"
+_LIB = _HERE / "lib"
+_REPO = _HERE.parents[1]
+_CASES = sorted(p.parent for p in (_HERE.parent / "cases" / "new_thir").glob("*/src"))
+
+
+def _run(argv: list[str], cwd: Path, **env: str) -> subprocess.CompletedProcess:
+    # A program that never ends fails its test instead of holding up the whole session.
+    return subprocess.run(argv, cwd=cwd, env={**os.environ, **env}, capture_output=True, text=True,
+                          timeout=300)
+
+
+Tpy = Callable[..., subprocess.CompletedProcess]
+
+
+@pytest.fixture
+def tpy(tmp_path: Path, pytestconfig: pytest.Config) -> Tpy:
+    """Runs `tpy` in the test's own directory, with the C++ compiler of the session."""
+    if exec_is_cross() or any(map(pytestconfig.getoption, ("--build-only", "--no-exec"))):
+        pytest.skip("needs a binary that runs here")
+
+    def run(*argv: str, **env: str) -> subprocess.CompletedProcess:
+        return _run([sys.executable, "-P", "-c", "import sys; from tpyc.cli import main_tpy; "
+                     "sys.exit(main_tpy())", "--cxx", pytestconfig.getoption("--cxx"), *argv],
+                    tmp_path, **env)
+    return run
+
+
+def _on(library: str, tmp_path: Path) -> list[str]:
+    if library == "minimal":
+        return ["--no-stdlib", "-L", str(_LIB)]
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "testlib.py").write_text((_LIB / "testlib.py").read_text())
+    return ["-L", str(tmp_path / "lib")]
+
+
+@pytest.mark.parametrize("case", _CASES, ids=lambda c: c.name)
+def test_a_case_is_right_on_the_real_library(case: Path, tpy: Tpy, tmp_path: Path) -> None:
+    copy_with_testlib(case, tmp_path)
+    done = tpy(*_on("real", tmp_path), "main.py")
+    assert done.stdout == (case / "expected" / "output.txt").read_text(), done.stderr
+    if case.name.startswith("panic_"):
+        assert done.returncode != 0
+        assert (case / "expected" / "panic.txt").read_text().strip() in done.stderr
+    else:
+        assert done.returncode == 0, done.stderr
+
+
+def test_a_changed_file_of_a_package_builds_anew(tpy: Tpy, tmp_path: Path) -> None:
+    packages = tmp_path / "packages"
+    for name in PACKAGES:
+        shutil.copytree(_REPO / "packages" / name / name, packages / name)
+    (tmp_path / "prog.py").write_text(_HEAD + "print(1)\n")
+    options = _on("minimal", tmp_path)
+
+    def builds(*first: Path) -> bool:
+        done = tpy(*options, "-v", "prog.py", PYTHONPATH=":".join(map(str, (*first, packages))))
+        assert done.returncode == 0 and done.stdout == "1\n", done.stderr
+        return "analyzed" in done.stderr
+
+    assert builds() and not builds()
+    with (packages / "tpy_cpp" / "bodies.py").open("a") as f:
+        f.write("# another\n")
+    assert builds() and not builds()
+    (packages / "tpy_mir" / "more.py").write_text("")
+    assert builds()
+    # The same package from another place.
+    shutil.copytree(packages / "tpy_cpp", tmp_path / "other" / "tpy_cpp")
+    assert builds(tmp_path / "other") and not builds(tmp_path / "other")
+
+
+_HEAD = "from tpy import *\n"
+
+
+def _errors(source: str, tpy: Tpy, tmp_path: Path) -> list[str]:
+    """Of a program on the minimal library, with the line in the source."""
+    (tmp_path / "prog.py").write_text(_HEAD + source)
+    done = tpy(*_on("minimal", tmp_path), "prog.py")
+    assert done.returncode == 1 and done.stdout == "", (done.stdout, done.stderr)
+    errors = [e for e in done.stderr.splitlines() if "error: " in e]
+    lines = [e.split(":", 2) for e in errors]
+    assert all(is_refusal(e) for e in errors) or "internal: " in errors[0], done.stderr
+    return [f"{int(line) - 1}:{text.removeprefix(' error: compiling ')}".removesuffix(
+        " is not supported yet") for _file, line, text in lines]
+
+
+@pytest.mark.parametrize("source, errors", [
+    ("class A:\n    pass\n", ["1:a class"]),
+    ("def f(a: int32) -> int32:\n    return a if a > 1 else 2\nf(1)\n", ["2:`a if c else b`"]),
+    ("def f(a: int32) -> None:\n    while a > 1:\n        a -= 1\n        break\n",
+     ["4:a `break`"]),
+    ("def f(a: int32) -> None:\n    if a:\n        print(1)\n",
+     ["2:the truth of anything but a bool"]),
+    ("def f(a: int32, b: bool) -> bool:\n    return a == b\n",
+     ["2:a comparison of two types"]),
+    ("def f[T](a: T) -> None:\n    pass\n", ["1:a generic function"]),
+    # Everything the program has of it, not the first only.
+    ("def f(a: int32) -> int32:\n    if a:\n        a = 1\n    return a if a > 1 else 2\n",
+     ["2:the truth of anything but a bool", "4:`a if c else b`"]),
+], ids=["class", "if_expr", "break", "truth", "mixed", "generic", "two"])
+def test_out_of_scope_is_an_error_at_its_line(source: str, errors: list[str],
+                                              tpy: Tpy, tmp_path: Path) -> None:
+    found = _errors(source, tpy, tmp_path)
+    assert len(found) == len(errors) and all(map(str.startswith, found, errors)), found
+
+
+def test_a_type_the_library_does_not_declare_is_an_error(tpy: Tpy, tmp_path: Path) -> None:
+    """Sema takes the name from its own table."""
+    [found] = _errors("def f():\n    x: int64 = 3\n    print(1)\nf()\n".replace(
+        "def f", "from tpy import int64\ndef f"), tpy, tmp_path)
+    assert found == "3: error: internal: no declaration of tpy.int64 (from the library)"
+
+
+@pytest.mark.parametrize("source, error", [
+    ("@native\ndef g(n: int32) -> int32: ...\nprint(1)\nprint(g(1))\n",
+     "5:the native function g"),
+    ("@native\ndef __init__(n: int32) -> None: ...\n__init__(1)\n",
+     "4:the native function __init__"),
+    ("@native(cpp_template='static_cast<{cpp}>({0})')\ndef g(n: int32) -> int32: ...\n\n"
+     "def f() -> None:\n    print(1)\n    g(1)\n",
+     "7:the C++ text 'static_cast<{cpp}>({0})' of g"),
+], ids=["bound", "init", "placeholder"])
+def test_what_later_passes_cannot_do_is_an_error_at_its_line(source: str, error: str,
+                                                             tpy: Tpy, tmp_path: Path) -> None:
+    assert _errors("from tpy.extern import native\n" + source, tpy, tmp_path) == [error]
+
+
+def test_everything_that_later_passes_cannot_do_is_told(tpy: Tpy, tmp_path: Path) -> None:
+    assert _errors("""\
+from tpy.extern import native
+@native
+def g(n: int32) -> int32: ...
+@native(cpp_template='static_cast<{cpp}>({0})')
+def h(n: int32) -> int32: ...
+
+def k(n: int32) -> int32:
+    while n < 1:
+        g(1)
+        n = h(2)
+    return g(3)
+
+print(k(1))
+print(g(1))
+
+def m() -> None:
+    g(4)
+""", tpy, tmp_path) == [
+        "9:the native function g",
+        "10:the C++ text 'static_cast<{cpp}>({0})' of h",
+        "11:the native function g",
+        "14:the native function g",
+        "17:the native function g"]
+
+
+def test_a_native_function_of_a_module_with_headers_is_an_error(tpy: Tpy, tmp_path: Path) -> None:
+    (tmp_path / "part.py").write_text(
+        '__tpy__ = {"mod": "native", "includes": ["a.h"]}\nfrom tpy import int32\n'
+        "from tpy.extern import native\n\n@native(cpp_template='a({0})')\n"
+        "def g(n: int32) -> int32: ...\n")
+    assert _errors("from part import g\nprint(1)\ng(1)\n", tpy, tmp_path) == [
+        "3:g, whose module names a C++ header,"]
+
+
+@pytest.fixture
+def cxx(pytestconfig: pytest.Config) -> list[str]:
+    """The C++ compiler of the session, to look at a file without running it."""
+    try:
+        config = CppCompilerConfig.from_env(cxx=pytestconfig.getoption("--cxx"))
+    except (CompilerNotFoundError, ToolchainUnsupportedError):
+        pytest.skip("no C++ compiler")
+    return [*config.compiler, "-std=c++23", "-I", str(_REPO / "runtime/cpp/include")]
+
+
+def test_cpp_compilers_warn_of_no_missing_result(cxx: list[str], tmp_path: Path) -> None:
+    (tmp_path / "prog.py").write_text(_HEAD + """\
+def say(n: int32) -> int32:
+    print(n)
+    return n
+
+def a(x: int32) -> int32:
+    if say(x) < say(4) or True:
+        return 2
+
+def b(x: int32) -> int32:
+    while x < 4 or True:
+        if x > 7:
+            return x
+        x += 1
+
+def c(x: int32) -> int32:
+    if x < 1:
+        return 1
+    else:
+        while True:
+            x -= 1
+            if x < 0:
+                return 7
+
+print(a(1) + b(1) + c(1))
+""")
+    done = _run([sys.executable, "-P", "-c", "import sys; from tpyc.cli import main_tpyc; "
+                 "sys.exit(main_tpyc())", *_on("minimal", tmp_path), "prog.py", "-o", "out"],
+                tmp_path)
+    assert done.returncode == 0, done.stderr
+    done = _run([*cxx, "-I", "out/include", "-Wall", "-Wextra", "-c", "out/src/prog.cpp",
+                 "-o", "prog.o"], tmp_path)
+    assert done.returncode == 0 and "-Wreturn-type" not in done.stderr, done.stderr
+
+
+def test_every_macro_of_the_headers_is_known(cxx: list[str], tmp_path: Path) -> None:
+    """One that is a name in Python, too, would replace it in the C++."""
+    source = tmp_path / "all.cpp"
+    source.write_text("#include <tpy/tpy.hpp>\n")
+    done = _run([*cxx, "-E", "-dM", str(source)], tmp_path)
+    assert done.returncode == 0, done.stderr
+    macros = {line.split()[1].split("(")[0] for line in done.stdout.splitlines()
+              if line.startswith("#define ")}
+    assert {"NULL", "EOF", "errno"} <= macros
+    missing = sorted(m for m in macros if escape_cpp_name(m) in macros)
+    assert not missing, f"add to _MACROS in tpyc/cpp_names.py: {' '.join(missing)}"
+
+
+@pytest.mark.parametrize("name", ["errno", "EOF", "std", "tpyapp", "_CACHE"])
+def test_a_module_may_have_any_name(name: str, tpy: Tpy, tmp_path: Path) -> None:
+    function = "def double(n: int32) -> int32:\n    print(n)\n    return n * 2\n"
+    entry, prog = tmp_path / f"{name}.py", tmp_path / "prog.py"
+    entry.write_text(f"{_HEAD}{function}_X = 4\nprint(double(_X))\n")
+    outs = [tpy(*_on("minimal", tmp_path), entry.name)]
+    entry.write_text(_HEAD + function)
+    prog.write_text(f"{_HEAD}from {name} import double\nprint(double(2))\n")
+    outs.append(tpy(*_on("minimal", tmp_path), prog.name))
+    assert [(o.returncode, o.stdout) for o in outs] == [(0, "4\n8\n"), (0, "2\n4\n")], [
+        o.stderr for o in outs]

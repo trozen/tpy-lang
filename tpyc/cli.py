@@ -332,8 +332,12 @@ def _cache_options_key(args: argparse.Namespace, input_path: Path,
     Must be derivable identically before compilation (warm path) and after
     (record time), so raw args/config only -- no compile results.
     """
+    from .build_cache import compiler_dirs
+
     return {
         "tpyc_version": __version__,
+        # Another copy of a package may come first on the path today.
+        "compiler_dirs": [str(d) for d in compiler_dirs()],
         "entry": str(input_path),
         "variant": _build_variant(args),
         "default_int": args.default_int,
@@ -383,7 +387,7 @@ def _record_build_manifest(cache_key: dict, build_dir: Path, input_path: Path,
         return True
 
     macro_reg = compiler.macro_registry
-    pkg_dir = Path(__file__).parent
+    code_dirs = bc.compiler_dirs()
     include_dir = runtime_dir / "cpp" / "include"
 
     # Source files the compiler consumed use their READ-TIME entries
@@ -407,7 +411,8 @@ def _record_build_manifest(cache_key: dict, build_dir: Path, input_path: Path,
     # Inputs not user-edited mid-build (compiler's own sources, runtime,
     # vendored third-party) are safe to stat/hash post-link.
     inputs: list = []
-    inputs += pkg_dir.rglob("*.py")
+    for d in code_dirs:
+        inputs += d.rglob("*.py")
     inputs += (p for p in include_dir.rglob("*") if p.is_file())
     inputs += runtime_cpp_sources
     inputs += (src for src, _flags in (third_party_plan.c_sources or []))
@@ -419,7 +424,7 @@ def _record_build_manifest(cache_key: dict, build_dir: Path, input_path: Path,
 
     # Name-set fingerprints catch files *added* to enumerated input sets,
     # which per-file stats can't see.
-    listings = [bc.dir_listing_entry(pkg_dir, "*.py"),
+    listings = [*(bc.dir_listing_entry(d, "*.py") for d in code_dirs),
                 bc.dir_listing_entry(include_dir, "*")]
     runtime_src_dir = runtime_dir / "cpp" / "src"
     if runtime_src_dir.is_dir():

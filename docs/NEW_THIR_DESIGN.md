@@ -1,8 +1,10 @@
 # New THIR, MIR and C++ printer -- Design
 
-**Status (2026-12-24): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
-deleted, and every program stops in `tpyc/backend.py`. Built: the two data packages, `tpy_thir` and `tpy_mir`, and of
-`tpy_lower` the part that reads the declarations of functions and classes; nothing uses them yet.** The checker accepts what
+**Status (2026-12-25): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
+deleted. Built: the two data packages, `tpy_thir` and `tpy_mir`; of `tpy_lower` the declarations of functions and classes,
+and bodies over `int32` and `bool`; `tpy_analyze` and `tpy_cpp` for the same bodies. `tpyc/backend.py` runs them one after
+the other. Everything else in a program is an error at its line that names it ("compiling a class is not supported
+yet").** The checker accepts what
 small programs need and refuses the forms that have no rules yet. The pipeline is to replace the old lowering
 (`tpyc/thir/lower/`), THIR, MIR and C++ printer, on trial: the checkpoint in "The route" decides whether it goes on. Sema
 stays and gains the facts it lacks.
@@ -36,9 +38,10 @@ Five packages of one uv workspace, each with its declared dependencies and one p
 - Inside a package: `model/` the definitions, `queries/` what follows from them, `text/` the text form, `check/` the checker;
   each imports only those before it (`layers.FOLDERS`, tested). `tpy_lower` has no model of its own: `sema/` reads the
   compiler, `declarations.py` builds.
-- A package's tests run in an environment that holds only its declared dependencies, so an undeclared import fails.
-  `tpy_lower`: its THIR runs in an interpreter and is compared with CPython; `tpy_analyze`: THIR in, results out as text;
-  `tpy_cpp`: THIR and results in, C++ out.
+- What a package imports is held to its declared dependencies by `tpyc/test_layering.py`. Tests of `tpy_lower`: what sema
+  says of a program and its THIR agree; `tpy_analyze`: THIR in, results out; `tpy_cpp`: THIR and results in, C++ out. Over
+  all of them, the cases of `tests/cases/new_thir` compare C++ and output, on a minimal library (`tests/README.md`), and
+  `tests/test_new_thir_growth.py` holds the work done to the size of the program.
 - `analyze` returns the results, and beside them the MIR nodes, for `--dump-mir` only.
 - THIR is checked at the handover; a missing result is an error. A part never works around another part's gap: the part that
   owes the fact provides it. `tpy_cpp` reads no MIR nodes.
@@ -90,13 +93,18 @@ bodies and element types, `str` included.
    later, today's runtime behind C functions or a body written in TPy. No C++ text on a THIR node.
 2. What a native function does is in its declaration (`transient=`, `args=`, `result=`; not `@pure`, which goes away), by one
    rule for ours and the user's; no part of the compiler knows a library function or a container by name. Not declared: it may
-   change anything. `transient=True`: its own C++ touches only its arguments and keeps nothing, and it runs no Python code
-   except what it is passed. MIR reads that code (the methods of the classes in the argument types, destruction and fields
-   included, and functions passed in) and counts all of it, each with exactly what it changes; nobody lists which native
-   function runs which method. "May raise" cannot be declared yet. Until the library says all this on `@native`, `@pure` is
-   read in one place, the `sema/` folder of `tpy_lower`. [75]
+   change anything. `transient=True`: its own C++ touches only its arguments, keeps nothing but what `args=` marks "stored"
+   or the result borrows, and runs only the Python code that its signature shows: creating, copying, moving and destroying
+   the values it takes over, changes or returns; the methods its protocols name; functions passed in. Not every method of the
+   classes in its arguments: a function that runs others needs a protocol, or stays undeclared. Signal handlers, threads and
+   I/O are outside the promise. MIR counts the code that the signature shows, each with exactly what it changes. "May raise"
+   cannot be declared yet. Until the library says all this on `@native`, `@pure` is read in one place, the `sema/` folder of
+   `tpy_lower`. [75]
 3. Arithmetic and comparison of numbers belong to the language: `Op`, with its checks named. In today's library the check is
    hidden in C++ text (`::tpy::add_check<int32_t>`), where only the C++ output could use it.
+   What sema recorded decides it, not the types of the operands: a comparison of two numbers, or an operator method of a
+   built-in number type (`Level.LOW + a` of an `IntEnum` runs `int32.__add__`). The library does not mark these methods, and
+   the C++ text they carry today is not read: changing it changes nothing. `wrap_add` and the like are ordinary calls. [101]
 4. A type may declare a faster way to do the same thing, and an output uses it when it can. Two exist: `NativeIterable` (walk
    the elements without `__next__`) and `element_access=` (index without a check, once sema proved the index in range).
 
@@ -212,7 +220,7 @@ The rest is seen by the C++ compiler and the comparison with CPython.
 | `Copy(borrowed value)` | a second changeable object: reference types and Optional / Union / Tuple holding them; refused when something it owns cannot be copied [19] |
 | `Op(op, args, checks, type)` | built-in arithmetic and comparison, with its checks and its result type; what it gives refers to no operand |
 | `Logic(and / or)` | true / false only; `a or b` giving an object is `Block` + `Choose` |
-| `Call(target, type_args, args, type, elements)` | see the targets below; `elements`: what happens to the elements that a parameter wants handed over [30] |
+| `Call(target, type_args, args, type, elements, order)` | see the targets below; `elements`: what happens to the elements that a parameter wants handed over [30]; `order`: the order the arguments run in, where it is not that of the parameters [104] |
 | `Construct` | a class from ready fields, a tuple, or a fixed `Array` |
 | `Convert(value, type, checked)` | the same value as another type. Now: between two numbers, widening included, and within str, char and the classes `like` a str, or bytes and the classes `like` it; the result may refer to `value`. A text literal is always a `str`, a bytes literal `bytes`: a `StrView` made of one is a `Convert`. Later: wrap, inject alt, as a @dynamic protocol, as a base, as Callable, downcast after `Is` |
 | `Is(value, alt / class)` | which member or class a value has |
@@ -272,8 +280,14 @@ Rules
   `range` for a shift and a power. A `Convert` to a whole number may be checked. Whether sema asked for one is sema's.
 - Copy of a class with its own `__copy__` is refused (write the Call). Nested copies, and == / hash / str of Optional / Union
   / Tuple, are one generated function per type, made by a shared step. On T it stays Copy; a read at a value type. [19, 46]
-- Order: left to right; a read takes the value at that moment. The lowering saves nothing, does no alias analysis. Where
-  Python's order differs (`xs[i] = v`, keywords) it writes hidden locals, from syntax alone. [21, 30]
+- Order: left to right; a read takes the value at that moment. The lowering saves nothing but the middle of a chain
+  (next item), does no alias analysis. Where
+  Python's order is not that of the parameters (keywords), the `Call` says it: `call two(add(i, 2), add(i, 1)) order [1, 0]`.
+  A default comes after all that is written; it is a constant, so nobody can tell. [21, 104]
+- `a < b < c` is an `and` of two ordinary comparisons. A middle value that is a constant or a local, parameters included, is
+  read twice; any other one goes into a hidden local, which stays, and what stands to its left into one before it:
+  `block { _h0 = say(1); _h1 = say(2) => and(lt(_h0, _h1), lt(_h1, say(3))) }`. [106]
+- `xs[i] = v` runs `v` first, then `xs` and `i`; so does every store. It comes with indexing.
 - `d[k].n += f(d)`: the target object is looked up once, first, and held as a borrow; then the old value is read; then the
   right side; then the store. A user get / set pair: two Calls, receiver and key once. [47]
 - The callee is the first operand (`d.f(d.replace())` calls the old f). Unpacking secures every right side before the first
@@ -344,7 +358,11 @@ Passes, each once per function (recursive functions: summaries repeated until th
     part was moved out ends part by part without it (never a class with its own `__del__`); [34, 54]
  3. effects per function, drops visible (globals included; may raise);
  4. operands to save: a later one may write what an earlier reads, an earlier one what a later reads, or both have visible
-    effects / may raise; unsure = yes. Saving a class operand is never a copy: it stays a reference, warned.
+    effects / may raise; unsure = yes. One rule for the arguments of a call and the operands of an operator, in the order in
+    which they run. A call whose arguments run in another order than its parameters stand has those saved that anybody could
+    notice. Two checks of the compiler's own that raise the same class of error may run in either order: which of them
+    is told is left open.
+    Saving a class operand is never a copy: it stays a reference, warned. [104]
 Other answers: set certainly / maybe / not at a point, also fields of self in `__init__` [detail]; what continues after a
 `finally`; view or own copy per str / bytes / big-int local. [35, 46]
 Loops refill one slot: build the new object aside, destroy the old, move the new in; a failed build keeps the old. [39]
@@ -367,7 +385,7 @@ Which stores share a slot, the declaration order and the refill drops are answer
 
 ### C++ printer
 Reads THIR plus the answers, decides nothing about lifetime, order or what follows a finally. Each named local in the
-block MIR chose, a temporary in its statement; a hidden local may be printed in place where it is used. Returned errors:
+block MIR chose, a temporary in its statement. The C++ text of a native function is only filled in, never looked into [105]. Returned errors:
 std::expected + goto to the handler; thrown: throw / catch; one finally for both. Closures and frame classes stay inside
 their function's body unless the header needs them. [24, 32]
 Generics: ONE shared template with helpers choosing by type; MIR's combined answers say what can happen, the careful one holds
@@ -400,7 +418,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
 - **11d** One `for` loop in THIR, always `__iter__` / `__next__`; no list special case. What C++ prints: 72.
 - **12, 34** An object is destroyed exactly once, never while in use. The moment is not a language promise, but all outputs
   use the same one: where C++ destroys.
-- **13, 21** Operands run left to right, as in CPython. The lowering saves nothing; MIR says what must be saved.
+- **13, 21** (21 amended by 104) Operands run left to right, as in CPython. The lowering saves nothing; MIR says what must be
+  saved.
 - **35** A value type is read like a number. MIR picks a view or an own copy for str / bytes / big int; a user value type is
   always passed by value. Parameter and return forms depend on the type alone, so the ABI is stable.
 - **38** The compiler knows nothing about swaps: swapping two class elements copies, with the ordinary warning.
@@ -469,8 +488,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
 - **96** (2026-12-25) What a call does has one form, `Effects`: declared for a library function, worked out by MIR for one with
   a body, whose `Summary` adds the lines of the changes, the methods it runs, and what it changes while it walks something.
 - **97** (2026-12-25) A list of statements of THIR is named by a `BodyId`; a block is always one of MIR.
-- **98** (2026-12-25) The checker will run in every compile, from when the pipeline is connected. What it finds is a mistake of the compiler: the build stops and says so,
-  with the line of the user's source.
+- **98** (2026-12-25) The checker runs in every compile. What it finds is a mistake of the compiler: the build stops and says
+  so, with the line of the user's source.
 - **99** (2026-12-25) The text form is only written, there is no reader of it. It leaves nothing out, and a test holds that:
   a program or a result with another value anywhere has another text.
 - **100** (2026-12-25, corrects 79) Whether a loop can go over the elements without `__next__` is a mark on the loop. 79 said the
@@ -484,7 +503,7 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
 - **20** Named and temporary objects follow one lifetime rule, decided by MIR.
 - **23** `Switch` takes a whole number, an enum or a union.
 - **24** One `Raise` and one `Try` for thrown and returned errors; the class decides which.
-- **30** (amended by 91) One `Call` with four targets: Fixed, Proto, Dynamic, Indirect. `print` is expanded by a macro.
+- **30** (amended by 91, 104) One `Call` with four targets: Fixed, Proto, Dynamic, Indirect. `print` is expanded by a macro.
 - **31** Module code is an ordinary function; `Global` is a place.
 - **32** Closures are small classes, printed inside the function they belong to, not in a header by themselves.
 - **33** `await` has no node: a loop of poll and `Yield`.
@@ -501,6 +520,34 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   Reopened if that step has to work anything out by itself.
 - **53** (amends 40) A function that keeps a plain borrowed parameter is warned about where it becomes a callback.
 - **54** (amends 34, 37) Objects of a block end in reverse order of creation, as in C++; no reordering, a warning instead.
+- **101** (2026-12-25) An operator is an `Op` when sema picked an operator method of a built-in number type; no mark in the library.
+- **102** (2026-12-25) A name of the program stays as it is in C++, but: `_` after a word or type of C++ and after a known macro
+  (`errno_`; a list, and prefixes where machines differ), `py` before a shape that C++ keeps for itself (`py_CACHE`, `py__x`).
+  One function for every kind of name and for module names, where `std` and `tpy` get a `_`, too. It looks at one name alone,
+  so a name seen from outside never depends on the rest of its module, and different names stay different. Special methods,
+  names exported to C and an explicit `cpp_namespace` stay as written. No `_` on every capital name, no `#ifdef` checks. The
+  function is `escape_cpp_name` in `tpyc/cpp_names.py`; the backend hands it to the printer, which imports nothing of `tpyc`.
+  The printer writes no macro. Known gap: BUGS.md#unlisted-macro-replaces-name.
+- **103** (2026-12-25, withdrawn by 104) A hidden local could have no place, its value then being worked out where it is read.
+  Every output had to undo what the lowering had written.
+- **104** (2026-12-26, amends 21 and 30) A `Call` states the order its arguments run in, in a field of its own; absent = the
+  order of the parameters. The analysis alone decides what is saved, by one rule for calls and operators; the lowering makes
+  no hidden locals for order, but those of a chain (106), and every slot is a place. `two(b=i + 1, a=i + 2)` is `two(i + 2, i + 1)` in C++: nobody can
+  notice the difference; of `two(b=a(), a=b())` the first is saved.
+- **105** (2026-12-26) The C++ text of a binding is a function written in another form: each argument runs once, always, before
+  anything the text does itself, and the author of the binding answers for that. The compiler neither reads nor checks the
+  text. The analysis does not know that a call is one; the printer fills in the placeholders. Nothing in THIR or MIR may
+  depend on texts: some day only functions and intrinsics stay.
+- **106** (2026-12-26) No node of its own for `a < b < c`, see "Rules". Later a local that a nested function assigns counts
+  among the middle values that are stored.
+- **107** (2026-12-26) The analysis says at which statement a variable is declared and whether that statement gives it its first
+  value; the printer does not look for the place. A local read before it is set is refused by sema alone: the analysis does
+  not check it again. A variable of a module is not always refused: BUGS.md#annotated-global-without-value-reads-zero.
+- **108** (2026-12-26) In C++ a variable is written short in its own module, and in full where the function has one of that name.
+  A function is always written in full: C++ also looks for the name of a called function where the types of the arguments
+  come from, and `swap(a, b)` of two lists ran `std::swap`.
+- **109** (2026-12-26) The Python stands above the C++ as the old printer had it: the whole definition above a function, its
+  signature above the declaration, the statements of a module above `__tpy_init`. Nothing stands between the statements.
 
 ## Without a reader
 
@@ -541,6 +588,11 @@ Master keeps the old pipeline and its tests, so a merge brings back parts of it:
 
 ## Open
 
+- `transient=True`: how a call that checks for signals counts (as "may change anything" it would hold a copy of a text around
+  every `print`), and what copying or destroying an element of a user's `@native` class may run.
+- What the library declares is read too kindly in two ways: no declaration says that a function writes something out (`os`,
+  `time`), and `@pure` is believed of functions that run methods their signature does not show (dict and set lookups, `repr`
+  of containers, `all`, `any`). Both before programs use the library beyond the small test one.
 - Slices with a bound left out (`xs[:2]`) need Optional, which has no type yet.
 - `s += "k"` copies the whole text each time; the library needs an `__iadd__` for it.
 - The import-cycle check judges by where the old printer placed a record's members, in the header or in the `.cpp`

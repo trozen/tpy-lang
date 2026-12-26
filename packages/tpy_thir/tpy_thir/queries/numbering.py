@@ -12,10 +12,13 @@ from ..model.nodes import Stmt, Value, is_part, split_parts
 
 def number(fn: FunctionDecl,
            line_of: Callable[[Value | Stmt], int | None] | None = None) -> FunctionDecl:
-    """`fn` with every value and statement numbered from 0 in evaluation order:
-    operands, then what uses them, then the bodies of a statement. Done once,
-    since answers are keyed by the numbers. `line_of` gives the source line of
-    a node of `fn` as passed in; the result has them in `lines`."""
+    """`fn` with every value and statement numbered from 0: operands, then what uses
+    them, then the bodies of a statement. Arguments are numbered as the parameters stand,
+    whatever `Call.order` says. Done once, since answers are keyed by the numbers.
+
+      `line_of`: the source line of a node of `fn` as passed in; the result has them in
+          `lines`.
+    """
     count = 0
     lines: dict[int, int] = {}
 

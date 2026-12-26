@@ -146,11 +146,16 @@ class Slot:
           unless it is `static`.
       `position`: its number among what is declared there. Objects end in the reverse
           order.
+      `at`: the first statement among them that names it, or the value after those of a
+          block: it is declared there. For the variable of a loop, the loop itself.
+      `starts`: that is a store, and gives it its first value.
       `optional`: it starts empty.
       `static`: it lives as long as the program.
     """
     body: BodyId
     position: int
+    at: int
+    starts: bool = False
     optional: bool = False
     static: bool = False
 
@@ -235,7 +240,7 @@ class MirResult:
       `holds`: a store, loop or clear -> what the slot holds just before.
       `drops`: a body, or a statement that leaves one or refills a slot -> the
           locals that end there, in this order.
-      `saves`: a statement or value -> the operands that are worked out first.
+      `saves`: a statement or value -> the operands that run before the rest of it.
       `storage`: a local of a text, bytes or big int type -> a view, or a copy of its own.
       `counter`: a loop over numbers -> what it counts in.
       `moves`: a read of a text, bytes or big int -> whether it hands its own over.

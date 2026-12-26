@@ -283,8 +283,8 @@ refreshes them.
 
 From a source checkout: `uv sync`, then `uv run tpy app.py` and
 `uv run pytest`. `docs/ARCHITECTURE.md` describes the compiler. On branch
-`new-thir` a program is only analyzed: the C++ backend is being replaced
-(`docs/NEW_THIR_DESIGN.md`).
+`new-thir` the C++ backend is being replaced (`docs/NEW_THIR_DESIGN.md`):
+only functions and variables of `int32` and `bool` compile so far.
 
 Before committing, install the commit-message checks once per clone, from
 its main checkout (`-f` replaces an older hook):

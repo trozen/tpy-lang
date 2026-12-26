@@ -37,7 +37,9 @@ from .export_shape import (
     callable_docstring, cpython_clean_doc, is_dunder, registered_function,
     registered_params, uncrossable_docstring_reason)
 from ..codegen_error import CodeGenError
-from ..cpp_names import escape_cpp_name, module_to_include_path, qualified_cpp_name
+from ..cpp_names import (
+    escape_cpp_name, module_init_cpp_name, module_to_include_path, qualified_cpp_name,
+)
 
 if TYPE_CHECKING:
     from ..typesys import FunctionInfo
@@ -2400,12 +2402,12 @@ class ExtensionGenerator:
                           f"{{ ::tpy::cpy::Py_DecRef(__m); return nullptr; }}\n")
             for e in exposed_enums:
                 self._emit_enum_create(out, e, module_name)
-            out.write(f"        {qualified_cpp_name(call_ns, '__tpy_init')}();\n")
+            out.write(f"        {module_init_cpp_name(call_ns)}();\n")
             for c in exposed_constants:
                 self._emit_constant_add(out, c)
             out.write("        return __m;\n")
         else:
-            out.write(f"        {qualified_cpp_name(call_ns, '__tpy_init')}();\n")
+            out.write(f"        {module_init_cpp_name(call_ns)}();\n")
             out.write(f"        return ::tpy::cpy::PyModule_Create2(&{sym}__moduledef, "
                       f"::tpy::cpy::PYTHON_API_VERSION);\n")
         out.write("    } catch (const ::tpy::BaseException &__e) {\n")

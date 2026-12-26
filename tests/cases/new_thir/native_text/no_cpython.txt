@@ -1,0 +1,1 @@
+The native functions have no body in Python.

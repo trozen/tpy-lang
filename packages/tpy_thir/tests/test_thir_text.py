@@ -5,7 +5,6 @@ from __future__ import annotations
 import ast
 import math
 import struct
-import sys
 import types
 import typing
 from collections.abc import Callable, Iterator, Mapping
@@ -16,6 +15,7 @@ from random import Random
 from typing import Any
 
 import pytest
+from counting import work
 from one_change import Values, parts, same_text
 from random_programs import random_program
 from thir_samples import (
@@ -361,28 +361,6 @@ def test_constants_that_python_takes_for_equal() -> None:
 
 
 # ------------------------------------------------------------------- size
-
-def work(f: Callable[[], object]) -> int:
-    """How many instructions of the interpreter `f` takes, which no other load
-    on the machine changes."""
-    count = 0
-
-    def trace(frame: types.FrameType, event: str, arg: object) -> Any:
-        nonlocal count
-        frame.f_trace_opcodes, frame.f_trace_lines = True, False
-        count += event == "opcode"
-        return trace
-
-    before = sys.gettrace()
-    # Python looks once, in `settrace`, whether any frame asks for this.
-    sys._getframe().f_trace_opcodes = True
-    sys.settrace(trace)
-    try:
-        f()
-    finally:
-        sys.settrace(before)
-    return count
-
 
 def statements(n: int) -> FunctionDecl:
     return main(*[Store(Local(f"x{k}"), num(k)) for k in range(n)],
@@ -732,6 +710,11 @@ def test_unusual_declarations_are_said() -> None:
 def test_flags_of_a_call_are_said() -> None:
     f = main(ExprStmt(replace(call(SHOW.id), target=Fixed(SHOW.id, True))))
     assert "expr call new show()" in to_text(f, program(f))
+
+
+def test_the_order_of_arguments_is_said() -> None:
+    v = replace(call(SHOW.id, text("a"), num(1)), order=(1, 0))
+    assert "expr call show(\"a\":str, 1:i32) order [1, 0]\n" in to_text(program(main(ExprStmt(v))))
 
 
 def test_a_very_long_length() -> None:

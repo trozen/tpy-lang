@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from .backend import COMPILING_NOT_SUPPORTED
 from .cli import main_tpyc
 from .diagnostics import (Diagnostic, DiagnosticLevel, format_diagnostics,
                           insert_in_source_order)
@@ -68,7 +67,7 @@ def test_with_c_only_the_entry_is_stdin(tmp_path, monkeypatch, capsys) -> None:
     assert f"helper.py:9: {_NONE_ACCESS}" in err, err
     assert f"<stdin>:5: {_NONE_ACCESS}" in err, err
     assert [line for line in err.splitlines() if "error" in line] == [
-        f"<stdin>:4: error: {COMPILING_NOT_SUPPORTED}"]
+        "<stdin>:4: error: compiling an Optional is not supported yet"]
 
 
 def test_a_later_phase_warning_lands_in_source_order() -> None:

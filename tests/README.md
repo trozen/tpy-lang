@@ -121,7 +121,8 @@ another one goes missing, the case fails until its entry is right again. A case
 is in one of the two files only.
 
 The generated C++ and `mir.txt` under `expected/` come from the compiler on
-`master`: nothing here compares, rewrites or deletes them, and
+`master`: nothing here compares, rewrites or deletes them, except in a group
+with `compare_cpp` ("The minimal library"), and
 `# tpyc: mir...` notes are not checked.
 
     uv run pytest tests/test_case.py --add-working-cases
@@ -146,6 +147,26 @@ argument families, reference sinks, property positions, tuple elements. After an
 intended change of a verdict:
 
     uv run python tests/update_sweeps.py [<name>...]
+
+## The minimal library
+
+The first programs of the new pipeline are the cases of `tests/cases/new_thir`,
+whose `options.json` says `"library": "tests/new_thir/lib"`: they compile
+against `tests/new_thir/lib`, the real library's files with the few
+declarations those programs use. Like the real library's, its files get no
+warnings: a case does not report them, only errors. Only `tpy/_bootstrap` and `tpy/_typing` are
+whole copies. They are copied word for word, but the
+operators of the number types leave out their C++ text (they belong to the
+language, and the C++ output spells them), and a C++ text is always written
+`@native(cpp_template=...)`. Any other declaration
+enters with the program that needs it, and each program has to be right on the real
+library too. `testlib.py` holds what only tests use, `print` with one value
+per call, which `builtins` passes on until the real `print` compiles.
+`tests/test_new_thir_lib.py` holds the declarations to the real ones, and
+`tests/test_new_thir_run.py` runs the same cases on the real library.
+
+The group's `"compare_cpp": true` says that the C++ under `expected/` is this
+backend's own: it is compared and regenerated like the other expected files.
 
 ## Settled-types check
 
@@ -218,7 +239,7 @@ module is checked like one in `main.py`; an error names its file.
 - The program compiles in the worker process instead (the plain path) with
   `--no-fork-compile`, off Linux, for a compiler configuration that is not
   the templates' (a non-default `default_int`, other library directories),
-  for a case's `plugin` / `dsl_opts`, when the
+  for a case's `plugin` / `dsl_opts` / `library`, when the
   child refuses the prepared layers
   (`LayerReuseRefused`: a module name the prepared layers resolved, hit or
   miss, or a macro probe miss resolves differently from the case directory, e.g.

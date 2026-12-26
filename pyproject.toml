@@ -51,24 +51,26 @@ package = true
 cache-keys = [{ file = "pyproject.toml" }, { file = "tpyc/__init__.py" }]
 
 [tool.uv.workspace]
-members = ["tools/pytest-hosts", "packages/tpy_thir", "packages/tpy_mir", "packages/tpy_lower"]
+members = ["tools/pytest-hosts", "packages/tpy_thir", "packages/tpy_mir", "packages/tpy_lower", "packages/tpy_analyze", "packages/tpy_cpp"]
 
 [tool.uv.sources]
 pytest-hosts = { workspace = true }
 tpy-thir = { workspace = true }
 tpy-mir = { workspace = true }
 tpy-lower = { workspace = true }
+tpy-analyze = { workspace = true }
+tpy-cpp = { workspace = true }
 
 [tool.hatch.version]
 source = "regex"
 path = "tpyc/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["tpyc", "packages/tpy_thir/tpy_thir", "packages/tpy_mir/tpy_mir", "packages/tpy_lower/tpy_lower"]
+packages = ["tpyc", "packages/tpy_thir/tpy_thir", "packages/tpy_mir/tpy_mir", "packages/tpy_lower/tpy_lower", "packages/tpy_analyze/tpy_analyze", "packages/tpy_cpp/tpy_cpp"]
 exclude = ["tpyc/_build_hook.py"]
 # An editable install reaches tpy and tplib through lib/cpy on the path, not
 # a copy (the build hook leaves them out), so edits show without a reinstall.
-dev-mode-dirs = [".", "lib/cpy", "packages/tpy_thir", "packages/tpy_mir", "packages/tpy_lower"]
+dev-mode-dirs = [".", "lib/cpy", "packages/tpy_thir", "packages/tpy_mir", "packages/tpy_lower", "packages/tpy_analyze", "packages/tpy_cpp"]
 
 [tool.hatch.build.targets.wheel.hooks.custom]
 path = "tpyc/_build_hook.py"
@@ -98,6 +100,8 @@ only-include = [
     "packages/tpy_thir/tpy_thir",
     "packages/tpy_mir/tpy_mir",
     "packages/tpy_lower/tpy_lower",
+    "packages/tpy_analyze/tpy_analyze",
+    "packages/tpy_cpp/tpy_cpp",
     "runtime",
     "lib/tpy",
     "lib/cpy/tpy",
@@ -134,7 +138,7 @@ warn_unused_configs = true
 # a personal hosts file naming this project; otherwise pytest is unchanged.
 [tool.pytest-hosts]
 setup = "uv sync -q"
-setup_when = ["pyproject.toml", "uv.lock", "tools/pytest-hosts/pyproject.toml", "packages/tpy_thir/pyproject.toml", "packages/tpy_mir/pyproject.toml", "packages/tpy_lower/pyproject.toml"]
+setup_when = ["pyproject.toml", "uv.lock", "tools/pytest-hosts/pyproject.toml", "packages/tpy_thir/pyproject.toml", "packages/tpy_mir/pyproject.toml", "packages/tpy_lower/pyproject.toml", "packages/tpy_analyze/pyproject.toml", "packages/tpy_cpp/pyproject.toml"]
 
 [dependency-groups]
 dev = [
@@ -145,4 +149,6 @@ dev = [
     "tpy-thir",
     "tpy-mir",
     "tpy-lower",
+    "tpy-analyze",
+    "tpy-cpp",
 ]

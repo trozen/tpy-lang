@@ -1,24 +1,43 @@
 """The one place where the front end hands its analyzed modules to a backend.
 
 The driver (`Compiler.emit_program`: the CLI, the REPL and the build of a
-CPython extension) and the IR dumps come through here. No backend is
-connected: every program stops with `NotSupportedError`, an ordinary error
-at a source line, before a file is written.
+CPython extension) and the IR dumps come through here: lowering, the
+checker, the analysis and the C++ printer, one after the other. What a
+program has that one of them does not know yet stops it with
+`NotSupportedError`, ordinary errors at source lines, before a file is
+written.
 """
 
 from __future__ import annotations
 
+import ast
+import os
+import sys
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Iterable, Iterator, NoReturn, Sequence
+from typing import TYPE_CHECKING, Iterator, Mapping, Sequence, TypeAlias
+
+from tpy_analyze import Analysis, analyze
+from tpy_cpp import Home, Source, print_program
+from tpy_lower import NotSupported, Refused, func_ids, lower, module_name
+from tpy_mir import Gaps
+from tpy_mir import to_text as mir_text
+from tpy_thir import FuncId, Program, check
+from tpy_thir import to_text as thir_text
 
 from .codegen_error import CodeGenError
-from .parse.nodes import (SourceLocation, TpyExprStmt, TpyImport, TpyIntLiteral, TpyModule,
-                          TpyStmt, TpyStrLiteral)
+from .cpp_names import escape_cpp_name, module_to_cpp_namespace, module_to_include_path
+from .parse.module_settings import find_settings_header
+from .parse.nodes import SourceLocation
+from .source_comments import SourceText
 
 if TYPE_CHECKING:
     from .compiler import CompiledModule
     from .diagnostics import Diagnostic
+
+# The modules of a program by the name that functions know them by.
+_Files: TypeAlias = "Mapping[str, CompiledModule]"
 
 
 @dataclass(frozen=True)
@@ -64,54 +83,150 @@ class Dump(Enum):
     MIR = "mir"
 
 
-COMPILING_NOT_SUPPORTED = "compiling to C++ is not supported yet"
-
-
 class NotSupportedError(CodeGenError):
-    """The program is valid; the backend cannot compile it yet."""
+    """The program is valid; the backend cannot compile it yet. Holds every
+    such place, one error each."""
+
+    def __init__(self, errors: 'Sequence[CodeGenError]') -> None:
+        first = errors[0]
+        super().__init__(first.message, first.loc, first.filename)
+        self.errors = tuple(errors)
+
+    def format(self, filename: str = "<unknown>") -> str:
+        return "\n".join(e.format(filename) for e in self.errors)
 
 
+@contextmanager
+def _deep() -> Iterator[None]:
+    """Whatever the front end can follow is compiled: it makes fewer calls for each level
+    of an expression than the steps here, and none for a chained comparison. A program
+    deeper than this, too, is a `RecursionError`: Python guards its own stack."""
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(100 * limit)
+    try:
+        yield
+    finally:
+        sys.setrecursionlimit(limit)
+
+
+@_deep()
 def emit(modules: 'Sequence[CompiledModule]', options: CodeGenOptions, *,
          glue: bool) -> ProgramEmission:
-    """The C++ of the analyzed program `modules`, in dependency order.
-    `glue` asks for an extension module's CPython glue too."""
-    _refuse(modules, COMPILING_NOT_SUPPORTED)
+    """The C++ of the analyzed program `modules`, in dependency order: of the
+    modules that the program reaches something in. `glue` asks for an
+    extension module's CPython glue too."""
+    files = _by_name(modules)
+    program, analysis = _analyzed(files)
+    homes = {name: Home(module_to_cpp_namespace(m.name), module_to_include_path(m.name),
+                        bool(m.ast.directives.includes))
+             for name, m in files.items()}
+    sources = (_sources(files, program, options.comment_line_numbers)
+               if options.emit_source_comments else None)
+    with _gaps(files, program):
+        printed = print_program(program, analysis.results, homes, escape_cpp_name,
+                                main=not options.no_main, sources=sources)
+    _refuse_settings(files, [name for name, m in files.items()
+                             if name in printed and m.ast.directives.includes],
+                     "a C++ header to include")
+    return ProgramEmission([
+        EmittedModule(m, ModuleSources(printed[name].header, printed[name].code))
+        for name, m in files.items() if name in printed])
 
 
+def _sources(files: _Files, program: Program, numbers: bool) -> dict[str, Source]:
+    """What of the source of each module stands above its C++."""
+    texts = {name: SourceText(m.ast.source_lines, numbers) for name, m in files.items()}
+    signatures: dict[str, dict[FuncId, list[str]]] = {name: {} for name in files}
+    definitions: dict[str, dict[FuncId, list[str]]] = {name: {} for name in files}
+    printed = {f.id for f in program.functions if f.native is None}
+    for f, id in func_ids(files.values()):
+        if id in printed:
+            loc = f.info.body.loc
+            signatures[id.module][id] = texts[id.module].signature(loc)
+            definitions[id.module][id] = texts[id.module].definition(loc)
+    for m in program.modules:
+        if m.code is not None:
+            definitions[m.name][m.code] = texts[m.name].statements(
+                s.loc for s in files[m.name].ast.top_level_stmts)
+    return {name: Source(signatures[name], definitions[name]) for name in files}
+
+
+@_deep()
 def dump(modules: 'Sequence[CompiledModule]', ir: Dump) -> str:
     """The text of the program's `ir`."""
-    _refuse(modules, f"--dump-{ir.value} is not supported yet")
+    files = _by_name(modules)
+    if ir is Dump.THIR:
+        return thir_text(_lowered(files))
+    program, analysis = _analyzed(files)
+    return "\n".join((mir_text(program, analysis.results),
+                      *(mir_text(program, body) for body in analysis.bodies)))
 
 
-def _refuse(modules: 'Sequence[CompiledModule]', message: str) -> NoReturn:
-    # The entry module: its file is the one every caller names.
-    entry = next((m for m in modules if m.is_entry_point), None)
-    if entry is None:
+def _by_name(modules: 'Sequence[CompiledModule]') -> _Files:
+    # The file of the entry module is the one every caller names.
+    if not any(m.is_entry_point for m in modules):
         raise RuntimeError("the backend got a program without an entry module: "
                            + (", ".join(m.name for m in modules) or "no modules"))
-    raise NotSupportedError(message, _first_location(entry.ast))
+    return {module_name(m): m for m in modules}
 
 
-def _first_location(module: TpyModule) -> SourceLocation | None:
-    """Where the module's first definition or statement stands, or its first
-    import when it has nothing else. None for an empty module and for one of
-    bare constants, which do nothing: a docstring, or the line the REPL adds
-    to its input."""
-    def locations() -> Iterator[SourceLocation | None]:
-        for definitions in (module.all_records(), module.functions,
-                            module.protocols, module.enums):
-            yield from (d.loc for d in definitions)
-        yield from (s.loc for s in module.top_level_stmts
-                    if not isinstance(s, TpyImport) and not _is_bare_constant(s))
-        yield from (entry[1] for entry in module.type_aliases.values())
-
-    def first(locs: Iterable[SourceLocation | None]) -> SourceLocation | None:
-        return min((loc for loc in locs if loc is not None),
-                   key=lambda loc: loc.line, default=None)
-    return first(locations()) or first(
-        s.loc for s in module.top_level_stmts if isinstance(s, TpyImport))
+def _analyzed(files: _Files) -> tuple[Program, Analysis]:
+    program = _lowered(files)
+    with _gaps(files, program):
+        return program, analyze(program)
 
 
-def _is_bare_constant(stmt: TpyStmt) -> bool:
-    return isinstance(stmt, TpyExprStmt) and isinstance(
-        stmt.expr, (TpyIntLiteral, TpyStrLiteral))
+def _lowered(files: _Files) -> Program:
+    """The program as THIR, checked."""
+    _refuse_settings(files, [name for name, m in files.items() if m.ast.directives.ext_module],
+                     "an extension module")
+    try:
+        program = lower(files.values())
+    except Refused as e:
+        for module, problem in e.problems:
+            if not isinstance(problem, NotSupported):
+                raise _error(files, module, problem.line, str(problem)) from e
+        raise NotSupportedError([_error(files, module, problem.line, f"compiling {problem}")
+                                 for module, problem in e.problems]) from e
+    for wrong in check(program):
+        module = wrong.function.module if wrong.function is not None else program.entry
+        raise _error(files, module, wrong.line, f"internal: {wrong.text} ({wrong.rule})")
+    return program
+
+
+def _error(files: _Files, module: str, line: int | None, message: str) -> CodeGenError:
+    m = files[module]
+    return CodeGenError(message, SourceLocation(line) if line is not None else None,
+                        None if m.is_entry_point else os.path.relpath(m.path))
+
+
+def _refuse_settings(files: _Files, modules: Sequence[str], what: str) -> None:
+    """Refuses what the settings of these modules ask for."""
+    errors = []
+    for name in modules:
+        errors.append(_error(files, name, _settings_line(files[name]),
+                             f"compiling {what} is not supported yet"))
+    if errors:
+        raise NotSupportedError(errors)
+
+
+def _settings_line(m: 'CompiledModule') -> int | None:
+    try:
+        header = find_settings_header(ast.parse("\n".join(m.ast.source_lines)))
+    except SyntaxError:
+        # The language of a frontend plugin, which has its settings elsewhere.
+        return None
+    return header.lineno if header is not None else None
+
+
+@contextmanager
+def _gaps(files: _Files, program: Program) -> Iterator[None]:
+    """What the analysis or the printer does not know is an error of the program."""
+    try:
+        yield
+    except Gaps as e:
+        errors = [(gap.function.module if gap.function is not None else program.entry, gap)
+                  for gap in e.found]
+        errors.sort(key=lambda found: (found[0], found[1].line or 0))
+        raise NotSupportedError([_error(files, module, gap.line, f"compiling {gap}")
+                                 for module, gap in errors]) from e

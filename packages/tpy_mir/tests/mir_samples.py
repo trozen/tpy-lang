@@ -3,10 +3,7 @@ by hand, and the text of both."""
 
 from __future__ import annotations
 
-import sys
-from collections.abc import Callable
 from dataclasses import replace
-from types import FrameType
 from typing import Any
 
 from thir_samples import (
@@ -24,28 +21,6 @@ from tpy_thir import (
 )
 
 Results = dict[FuncId, MirResult]
-
-
-def work(f: Callable[[], object]) -> int:
-    """How many instructions of the interpreter `f` takes, which no other load
-    on the machine changes."""
-    count = 0
-
-    def trace(frame: FrameType, event: str, arg: object) -> Any:
-        nonlocal count
-        frame.f_trace_opcodes, frame.f_trace_lines = True, False
-        count += event == "opcode"
-        return trace
-
-    before = sys.gettrace()
-    # Python looks once, in `settrace`, whether any frame asks for this.
-    sys._getframe().f_trace_opcodes = True
-    sys.settrace(trace)
-    try:
-        f()
-    finally:
-        sys.settrace(before)
-    return count
 
 
 def program(*functions: FunctionDecl, modules: tuple[str, ...] = ("main",)) -> Program:
@@ -125,15 +100,16 @@ LOOP = program(
     numbered(LOOPS), modules=("typing", "builtins", "main"),
 ), {LOOPS.id: answers(
     Summary(Effects(output=True, fails=ANY | CHECK)),
-    slots={"names": Slot(BodyId(), 0), "out": Slot(BodyId(), 1), "n": Slot(BodyId(5), 0),
-           "i": Slot(BodyId(16), 0)},
+    slots={"names": Slot(BodyId(), 0, 1, starts=True), "out": Slot(BodyId(), 1, 3, starts=True),
+           "n": Slot(BodyId(5), 0, 5), "i": Slot(BodyId(16), 0, 16)},
     fills={1: "names", 3: "out"}, holds={1: Holds.EMPTY, 3: Holds.EMPTY},
     drops={BodyId(): ("out", "names")}, storage={"n": Storage.VIEW}, counter={16: Counter.SAME})}
 
 # one name, several objects
 REBOUND = program(declared(P_INIT), numbered(REBIND)), {REBIND.id: answers(
     Summary(replace(NO_EFFECTS, fails=ANY)),
-    slots={n: Slot(BodyId(), k) for k, n in enumerate(("_o1", "q", "r", "_o2"))},
+    slots={n: Slot(BodyId(), k, at, starts=True)
+           for k, (n, at) in enumerate((("_o1", 2), ("q", 4), ("r", 6), ("_o2", 9)))},
     fills={2: "_o1", 9: "_o2"}, means={3: "_o1", 10: "_o2", 13: "_o1"},
     holds={2: Holds.EMPTY, 9: Holds.EMPTY}, drops={BodyId(): ("_o2", "_o1")}, saves={2: Saves()})}
 

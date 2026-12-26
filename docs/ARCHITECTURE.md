@@ -15,16 +15,17 @@ resolve            -> TypeRefNodes -> TpyType            [parse/resolve_refs.py]
 finalize decls     -> records / sigs / globals (per mod) [sema/, sub-phases 1-3]
 close component    -> macro expansion, expanded facts   [sema/analyzer.py close_component]
 analyze bodies     -> per-function/method body sema      [sema/, sub-phases 4-5]
-backend            -> C++ .hpp / .cpp per module         [backend.py, not connected]
+backend            -> C++ .hpp / .cpp per module         [backend.py]
 ```
 
 The front end hands its analyzed modules to a backend in one place,
 `tpyc/backend.py`: `Compiler.emit_program` asks it for a program's C++ and
-`Compiler.dump_program` for the text of an IR. No backend is connected, so
-both stop with `NotSupportedError`, an ordinary error at the entry module's
-first statement or definition, before a file is written; `tpyc`, `tpy`, the
-REPL and an extension build all end there. `docs/NEW_THIR_DESIGN.md`
-describes the backend that will stand behind it. Sections below that name
+`Compiler.dump_program` for the text of an IR. It runs the packages of
+`docs/NEW_THIR_DESIGN.md` one after the other: `tpy_lower` to THIR, the
+checker, `tpy_analyze`, and `tpy_cpp` to C++. They know few programs so far.
+What else a program has stops it with `NotSupportedError`, ordinary errors at
+the lines that hold it, before a file is written; an extension module is such
+an error as a whole. Sections below that name
 `thir/`, `mir/` or `codegen_cpp/` describe the readers of sema's facts in
 the compiler on `master`; those packages are not in this tree.
 

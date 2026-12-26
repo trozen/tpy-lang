@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 import conftest
+import test_case
 
 
 # --- _parse_options_file --------------------------------------------------
@@ -252,3 +253,56 @@ def test_pick_main_src_ignores_irrelevant_extensions() -> None:
     got = conftest._pick_main_src(
         [_f("README.md"), _f("main.py")], [".pas"])
     assert got == _f("main.py")
+
+
+# --- a library of the case's own, and its C++ -------------------------------
+
+def test_a_library_is_a_directory(tmp_path: Path) -> None:
+    p = tmp_path / "options.json"
+    p.write_text('{"library": "tests/new_thir/lib", "compare_cpp": true}')
+    assert conftest._parse_options_file(p) == {"library": "tests/new_thir/lib", "compare_cpp": True}
+    for wrong in ('{"library": "tests/no_such"}', '{"library": 1}', '{"compare_cpp": "yes"}'):
+        p.write_text(wrong)
+        with pytest.raises(BaseException, match="'library' must|'compare_cpp' must"):
+            conftest._parse_options_file(p)
+
+
+def _own_library_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **files: str) -> str:
+    """The diagnostics of a case with these files, on the minimal library."""
+    case_dir = _layered_case_dir(tmp_path, '{"library": "tests/new_thir/lib"}', None)
+    monkeypatch.setattr(conftest, "CASES_DIR", tmp_path / "cases")
+    (case_dir / "src").mkdir()
+    for name, text in files.items():
+        (case_dir / "src" / f"{name}.py").write_text("from tpy import int32\n" + text)
+    return conftest.compile_with_diagnostics(
+        case_dir / "src" / "main.py", case_dir / "__tpyc__").diagnostics
+
+
+def test_only_the_program_is_warned_about(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ring = {"one": "from two import f\ndef g(n: int32) -> int32:\n    return f(n)\n",
+            "two": "from one import g\ndef f(n: int32) -> int32:\n    return g(n)\n"}
+    [warning] = _own_library_case(tmp_path / "right", monkeypatch, **ring,
+                                  main="import one\none.g(1)\n").splitlines()
+    assert "warning: CPython cannot import this" in warning
+    [warning, error] = _own_library_case(tmp_path / "wrong", monkeypatch, **ring,
+                                         main="import one\none.g(nope)\n").splitlines()
+    assert "warning: CPython cannot import this" in warning and "'nope'" in error
+
+
+def test_the_cpp_of_a_case_is_compared(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for module in (conftest, test_case):
+        monkeypatch.setattr(module, "UPDATE_EXPECTED", False)
+    generated, expected = tmp_path / "main.cpp", tmp_path / "expected" / "src" / "main.cpp"
+    expected.parent.mkdir(parents=True)
+    generated.write_text("int x;\n")
+    expected.write_text("int x;\n")
+    modules = [("main", None, generated, True), ("library", None, tmp_path / "no.cpp", False)]
+    test_case._check_cpp(tmp_path / "expected", modules)
+    generated.write_text("int y;\n")
+    with pytest.raises(BaseException, match="main.cpp"):
+        test_case._check_cpp(tmp_path / "expected", modules)
+    generated.write_text("int x;\n")
+    (expected.parent / "left.cpp").write_text("")
+    with pytest.raises(BaseException, match="left.cpp"):
+        test_case._check_cpp(tmp_path / "expected", modules)

@@ -39,6 +39,8 @@ RULES: Mapping[str, str] = {
     "choose": "both sides of a Choose have one type, but for one reference being readonly",
     "call": "a call gives what its function declares, or a readonly reference to it, which it is "
             "when anything on the way to it is readonly",
+    "order": "a call says in which order its arguments run where that is not the order of the "
+             "parameters, each of them once",
     "handed over": "of every argument whose parameter wants elements handed over it is said what "
                    "happens to them, and of no other",
     "new": "only a constructor makes a new object",

@@ -47,17 +47,19 @@ pushed branch `new-thir` replaces its lowering, THIR, MIR and C++ printer
 - On `new-thir`, a test in the list of working tests never breaks again. A new dependency between the
   packages or a change of the THIR node set is the user's decision.
 
-**This tree has no backend.** `tpyc/thir/`, `tpyc/mir/` and `tpyc/codegen_cpp/` are deleted here
-(`master` has them). Every program stops after sema in `tpyc/backend.py` with "not supported yet" at a
-source line: `tpyc`, `tpy`, the REPL and extension builds. What follows from it, over the rest of this file:
+**This tree has the beginning of a new backend.** `tpyc/thir/`, `tpyc/mir/` and `tpyc/codegen_cpp/` are
+deleted here (`master` has them). `tpyc/backend.py` runs the new packages, which know function bodies over
+`int32` and `bool` so far; what else a program has stops it with "compiling ... is not supported yet" at its
+source line, and so does every extension build. What follows from it, over the rest of this file:
 
 - `test_case` runs the front end of every case and compares its diagnostics and annotations. A case that is right
   is listed in `tests/working_cases.txt`; one the backend refuses is an expected failure, "not yet working";
   anything else fails. `tests/lacking_diagnostics.txt` lists the diagnostics of the deleted lowering and MIR that
   cases lack today. `uv run pytest tests/test_case.py --add-working-cases` lists the cases that have become right
   (`tests/README.md` "Working cases").
-- `update_snapshots.py` fails on a case the backend refuses, so a new case that compiles has no `expected/` yet.
+- `update_snapshots.py` fails on a case the backend refuses, so a new case of that kind has no `expected/` yet.
 - The C++ and `mir.txt` under `expected/` are master's: never compared, never regenerated, never edited.
+  Only `tests/cases/new_thir` has C++ of this tree (`"compare_cpp"`, `tests/README.md` "The minimal library").
   `# tpyc: mir...` notes are not checked.
 - A test outside `tests/cases` that needs a compiled program is marked `tpyc.testing.needs_backend`.
 
@@ -245,6 +247,8 @@ verdict changes is snapshot churn on `master`.
 - `plugin` -- path (relative to repo root) to a frontend-plugin `.py` file. Usually set at the group level (e.g. `frontends/pascal/pascal_frontend.py`).
 - `dsl_opts` -- dict of string options passed to the plugin's constructor (forwarded as if via `--dsl-opt name.key=value` on the CLI). Library paths come from the plugin's `library_paths()` hook -- no `-L` plumbing needed in options.json.
 - `snapshot_lib_modules` -- list of glob patterns over library module names (e.g. `["tplib.array_list"]`, `["os.*"]`, `["*"]`) whose generated C++ this case ALSO snapshots into its own `expected/` tree, on top of its `src/` modules. For a stdlib module whose emission at this case's instantiations and `default_int` is worth pinning. Always explicit -- adding an import never starts snapshotting a module -- and an entry matching NO compiled library module fails the case, so a rename cannot quietly narrow coverage. A plain list, so a per-case file REPLACES a group-level one (only `dsl_opts` merges).
+- `library` -- directory (relative to repo root) that takes the place of the standard library; its files get no warnings, as the standard library's (`tests/README.md` "The minimal library").
+- `compare_cpp` -- `true` where the C++ under `expected/` is this tree's own, compared and regenerated.
 
 ### Adding a new test case
 
@@ -331,7 +335,7 @@ TurboPython Source (.py) -> Parser -> Semantic Analyzer -> Code Generator -> C++
 - *Phase 1 -- Registration then analysis*: Types must be registered before they can be referenced. Pass order: imports -> records & enums (class macros run here) -> protocols -> inheritance validation -> value-type validation -> type aliases -> functions -> globals -> constants; then the import component closes (`close_component`, each step for every member before the next: settled declarations -> eager macro expansion (function macros, builder traces, call macros; a module `Final` / class constant's macro call expands at the constant step) -> facts decided on the expanded tree, the `expanded` seal -> top-level statements) -> record method bodies -> function bodies. Each body-analysis pass runs pre-scan for variable hoisting, then full type-checking. One construct adds a function DURING body analysis: a generator expression is a generator function sema builds at the expression, analyzes on the spot under a function state of its own, and appends to `module.functions` (`publish_body_facts` decides whether one sits in a header-emitted body, `SemanticContext.header_genexpr`, because the `_inl.hpp` verdict is asked before that).
 - *Phase 2 -- Call-graph fixpoint*: After every body of an import component (one module, or all members of an import cycle) is analyzed, mutation facts are propagated transitively, once per component, through the call graph (`mutation_propagation.py`), each method that writes nothing of `self` gets the write fact `receiver_unwritten` (sema's effect questions only; C++ `const` follows the declaration), loop bindings' constness is settled, and deferred borrow checks are resolved.
 
-**Backend** (`backend.py`, driven by `Compiler.emit_program`): the one place where analyzed modules leave the front end. Not connected yet; the design is `docs/NEW_THIR_DESIGN.md`. The rule for the lowering and the printer that will stand there: nothing about builtin methods, runtime symbols or container kinds is hardcoded -- renders read the stub's `@native` annotation and the resolved dunder -- with exactly two exceptions that require compiler support: literal construction and pending-literal element-type resolution.
+**Backend** (`backend.py`, driven by `Compiler.emit_program`): the one place where analyzed modules leave the front end: `tpy_lower` (sema -> THIR), the checker of `tpy_thir`, `tpy_analyze` (THIR -> MIR and its answers), `tpy_cpp` (-> C++). The design is `docs/NEW_THIR_DESIGN.md`. The rule for the lowering and the printer: nothing about builtin methods, runtime symbols or container kinds is hardcoded -- renders read the stub's `@native` annotation and the resolved dunder -- with exactly two exceptions that require compiler support: literal construction and pending-literal element-type resolution.
 
 **Freeze (2026-10-07).** `tpyc/thir/lower/` and sema's copy / move / borrow verdicts (`own_copy.py`, `compatibility.py`, `value_category.py`, `iter_loans.py`) belong to one session, the THIR owner, until the lowering consolidation (TODO.md "One conversion boundary for every value sink") lifts the freeze milestone by milestone (TODO.md "Freeze-lift milestones"). The owner changes them as its work needs. Another session changes them only in coordination with the owner, and only where that does not get in the way of the owner's work; a reject it finds meanwhile is filed with its shape (BUGS.md), not fixed with a new row. Work outside those files is unaffected.
 

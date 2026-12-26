@@ -45,6 +45,7 @@ def _log(msg: str, *, err: bool = False) -> None:
 
 # Import the compiler
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from tpyc.build_cache import compiler_dirs
 from tpyc.cli import get_module_name
 from tpyc.backend import CodeGenOptions, NotSupportedError
 from tpyc.codegen_error import CodeGenError
@@ -52,13 +53,13 @@ from tpyc.compilation_context import activate_compiler
 from tpyc.parse import ParseError
 from tpyc.parse.parser import split_source_lines
 from tpyc.parse.module_settings import module_kind
-from tpyc.sema import SemanticError, DiagnosticLevel, format_diagnostics
+from tpyc.sema import SemanticError, Diagnostic, DiagnosticLevel, format_diagnostics
 from tpyc.compiler import (
     Compiler, CompiledModule, CompileError, BuildLayout, CppCompilerConfig,
     strict_warn_flags, list_compilers, CompilerNotFoundError,
 )
 from tpyc.toolchain import (
-    hash_files, host_os, mark_cache_entry_used, run_build_step, set_pch_ccache_sloppiness,
+    discover_runtime_cpp_sources, hash_files, host_os, mark_cache_entry_used, run_build_step, set_pch_ccache_sloppiness,
     shared_pch, shared_cache_root, sweep_shared_cache_best_effort, third_party_source_driver,
     CACHE_DIRS,
     EXEC_RESULTS_DIR, STDLIB_OBJS_DIR,
@@ -129,7 +130,6 @@ CPY_LIB_DIR = LIB_DIR / "cpy"
 TPY_LIB_DIR = LIB_DIR / "tpy"
 DEFAULT_LIB_DIRS = [TPY_LIB_DIR]
 RUNTIME_DIR = PROJECT_ROOT / "runtime" / "cpp" / "include"
-TPYC_DIR = PROJECT_ROOT / "tpyc"
 
 
 def _run_cxx(cmd: list[str]) -> subprocess.CompletedProcess:
@@ -314,7 +314,6 @@ def _setup_stdlib_cache(cache_dir: Path) -> _StdlibCache:
         *third_party_includes,
     ]
 
-    from tpyc.compiler import discover_runtime_cpp_sources
     runtime_cpp_sources = discover_runtime_cpp_sources(RUNTIME_DIR.parent)
 
     # Every compile that builds the linked .o set, as (source, flags); the
@@ -442,7 +441,7 @@ def _libtpy_hash() -> str:
 
 @functools.cache
 def _tpyc_hash() -> str:
-    """Hash of all .py files under tpyc/ (the compiler source). Session-cached.
+    """Hash of all .py files of the compiler, its packages included. Session-cached.
 
     Compiler changes can mutate the C++ emitted for a given stdlib source
     (auto-readonly inference of `*args` slots, codegen-rendering tweaks,
@@ -450,7 +449,7 @@ def _tpyc_hash() -> str:
     key, stale .o files with the previous signature would silently linger
     and break linking against newly-compiled test mains.
     """
-    files = sorted(TPYC_DIR.rglob("*.py"))
+    files = sorted(p for d in compiler_dirs() for p in d.rglob("*.py"))
     return hash_files(files, PROJECT_ROOT)
 
 
@@ -849,7 +848,7 @@ def _validate_default_int_name(name: str) -> str:
 
 
 _ALLOWED_OPTIONS_KEYS = {"default_int", "plugin", "dsl_opts",
-                         "snapshot_lib_modules"}
+                         "snapshot_lib_modules", "library", "compare_cpp"}
 
 
 def _parse_options_file(path: Path) -> dict:
@@ -857,7 +856,10 @@ def _parse_options_file(path: Path) -> dict:
     file is absent. Schema: `default_int` (str), `plugin` (str path
     relative to PROJECT_ROOT), `dsl_opts` (dict[str, str] passed to
     the frontend plugin), `snapshot_lib_modules` (list[str] of glob
-    patterns over library module names this case also snapshots)."""
+    patterns over library module names this case also snapshots),
+    `library` (str path of a directory that takes the place of the standard
+    library),
+    `compare_cpp` (bool: the C++ under expected/ is this backend's)."""
     if not path.exists():
         return {}
     try:
@@ -875,6 +877,12 @@ def _parse_options_file(path: Path) -> dict:
         _validate_default_int_name(raw["default_int"])
     if "plugin" in raw and not isinstance(raw["plugin"], str):
         pytest.fail(f"{path}: 'plugin' must be a string path")
+    if "library" in raw and not (
+            isinstance(raw["library"], str)
+            and (PROJECT_ROOT / raw["library"]).is_dir()):
+        pytest.fail(f"{path}: 'library' must be a directory")
+    if "compare_cpp" in raw and not isinstance(raw["compare_cpp"], bool):
+        pytest.fail(f"{path}: 'compare_cpp' must be a bool")
     if "dsl_opts" in raw:
         if not isinstance(raw["dsl_opts"], dict):
             pytest.fail(f"{path}: 'dsl_opts' must be a dict")
@@ -937,6 +945,12 @@ def get_case_default_int(case_dir: Path) -> str:
     return _validate_default_int_name(options.get("default_int", "int32"))
 
 
+def _own_library(src_file: Path) -> Path | None:
+    """The `library` of the case that owns `src_file`, None for the standard one."""
+    library = load_case_options(src_file.parent.parent).get("library")
+    return PROJECT_ROOT / library if library else None
+
+
 def plugin_extensions_for(src_file: Path) -> frozenset[str]:
     """Return the source extensions claimed by the frontend plugin
     declared for the test that owns `src_file`, or an empty
@@ -975,6 +989,24 @@ def _frontend_registry_for(src_file: Path):
     return reg, extra_lib_dirs
 
 
+def _case_diagnostics(compiler, modules) -> list[tuple[Diagnostic, str]]:
+    """`format_diagnostics` without the warnings about the files of the case's own
+    `library`: they stand for the standard library, whose files get none."""
+    found = format_diagnostics(compiler, modules)
+    library = _own_library(compiler.entry_point)
+    if library is None:
+        return found
+
+    def of_library(path: Path | None) -> bool:
+        return path is not None and Path(path).resolve().is_relative_to(library.resolve())
+
+    theirs = {id(d) for m in modules if m.analyzer is not None and of_library(m.path)
+              for d in m.analyzer.diagnostics}
+    return [(d, line) for d, line in found
+            if d.level == DiagnosticLevel.ERROR
+            or not (id(d) in theirs or of_library(d.loc.file if d.loc else None))]
+
+
 def _accumulated_warnings(compiler) -> list[str]:
     """The warnings sema recorded before a failing compile raised, in the
     order the success path formats them.
@@ -997,7 +1029,7 @@ def _accumulated_warnings(compiler) -> list[str]:
         module = getattr(compiler, "modules", {}).get(name)
         if module is not None:
             modules.append(module)
-    return [line for diag, line in format_diagnostics(compiler, modules)
+    return [line for diag, line in _case_diagnostics(compiler, modules)
             if diag.level != DiagnosticLevel.ERROR]
 
 
@@ -1050,7 +1082,8 @@ def _compile_in_process(req: CaseRequest) -> CompileResult:
     # Without this, a plugin-shipped module that happens to share a
     # name with a stdlib module would resolve differently under
     # `tpyc foo.pas` vs. `pytest`.
-    lib_dirs = list(extra_lib_dirs) + list(DEFAULT_LIB_DIRS)
+    library = _own_library(req.src_file)
+    lib_dirs = list(extra_lib_dirs) + ([library] if library else list(DEFAULT_LIB_DIRS))
     compiler = Compiler(req.src_file, default_int=req.default_int, lib_dirs=lib_dirs,
                         frontend_registry=frontend_registry)
     return compile_case(compiler, compiler.compile, req)
@@ -1070,7 +1103,7 @@ def compile_for_case(src_file: Path, output_dir: Path, config,
     options = load_case_options(src_file.parent.parent)
     req = case_request(src_file, output_dir, default_int)
     if (fork_compile.enabled(config)
-            and "plugin" not in options and "dsl_opts" not in options):
+            and not options.keys() & {"plugin", "dsl_opts", "library"}):
         reply = fork_compile.compile_forked(case_fork_request(req))
         if reply is not None:
             return fork_compile.result(reply)
@@ -1090,7 +1123,7 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
         compiled_modules = run()
 
         # Collect diagnostics from compiler and all analyzers
-        reported = format_diagnostics(compiler, compiled_modules)
+        reported = _case_diagnostics(compiler, compiled_modules)
         # The verdict comes off the SAME set that is reported, driver
         # diagnostics included: a frontend-plugin parse error is an ERROR on
         # `compiler.diagnostics` and does not raise (`compiler.compile()`
@@ -1132,7 +1165,7 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
                                 mod.compiled.name in local_names))
 
         # The backend's warnings joined sema's: the diagnostics are read again.
-        diagnostics = "".join(f"{line}\n" for _, line in format_diagnostics(compiler, compiled_modules))
+        diagnostics = "".join(f"{line}\n" for _, line in _case_diagnostics(compiler, compiled_modules))
         link_flags = compiler.collect_link_flags(CPP_CONFIG.target_platform)
         # Resolve third-party deps for this case's own imports; modes come
         # from --dep-mode (default: bundled).
@@ -2374,6 +2407,10 @@ def build_and_run(build_dir: Path, module_name: str,
         force_includes=all_force_includes or None,
         extra_link_flags=[*fast_linker_flags(), *(extra_link_flags or [])] or None,
         c_sources=c_sources or None,
+        # Every binary needs the runtime's own sources, which are among the
+        # pre-compiled objects where there are any.
+        runtime_cpp_sources=(None if precompiled_objects
+                             else discover_runtime_cpp_sources(RUNTIME_DIR.parent)),
         step_cwd=PROJECT_ROOT,
     )
     for cmd in compile_cmds:

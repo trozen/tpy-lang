@@ -10,7 +10,7 @@ import pytest
 from thir_samples import (
     AREA, ARRAY, BOOL, EQUATABLE, I32, ITER, ITERABLE, ITERATOR, ITER_SELF, KEEP, LIST,
     LIST_APPEND, LIST_AT, LIST_FROM, LIST_GET, LIST_ITER, LIST_ITER_OWNED,
-    LIST_NEW, P, P_INIT, R, SAMPLES, STR, T, TAKE, UNIT, USE, array_of, borrow, call, declare,
+    LIST_NEW, P, PICK, P_INIT, R, SAMPLES, STR, T, TAKE, UNIT, USE, array_of, borrow, call, declare,
     func, init_of, iterable_of, iterator_of, list_of, main, num, op, over, params, program, read,
     sample, text, through,
 )
@@ -269,6 +269,10 @@ def made_from(source: Type, element: Type, said: Elements | None = Elements.NOTH
     # `T` in the function that makes the list is its own.
     return replace(p, functions=tuple(replace(f, type_params=params("T", "I"))
                                       if f.id.name == "f" else f for f in p.functions))
+
+
+def in_order(*order: int) -> Program:
+    return value(replace(call(PICK.id, text("a"), num(1)), order=order))
 
 
 # `same(p: &P) -> &P`, which gives what it is given
@@ -848,6 +852,14 @@ BROKEN: dict[str, dict[str, Program]] = {
         "said twice": value(replace(call(LIST_FROM, XS, types=(I32, Ref(list_of(I32))), new=True),
                                     elements=((0, Elements.COPIED), (0, Elements.NOTHING)))),
     },
+    "order": {
+        "that of the parameters": in_order(0, 1),
+        "one argument twice": in_order(1, 1),
+        "one left out": in_order(1),
+        "none at all": in_order(),
+        "one that is not there": in_order(2, 0),
+        "of nothing": value(replace(call(LIST_NEW, types=(I32,), new=True), order=())),
+    },
 }
 
 
@@ -869,6 +881,7 @@ def test_breaks_only_this_rule(rule: str, name: str) -> None:
 
 
 ALLOWED = {
+    "arguments in another order than the parameters": in_order(1, 0),
     "a reference where a readonly one is due": store("ro", read("q")),
     "a constructor called on an object": value(call(P_INIT.id, borrow("p"), num(1))),
     "a list taken over by its copy": store("xs", Copy(XS)),

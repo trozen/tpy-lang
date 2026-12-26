@@ -5,18 +5,19 @@ from __future__ import annotations
 import pytest
 
 from conftest import PROJECT_ROOT
-from tpyc.backend import COMPILING_NOT_SUPPORTED
 from tpyc.testing import refusal_problem
 
 pytest_plugins = ["pytester"]
 
-_REFUSAL = f"prog.py:3: error: {COMPILING_NOT_SUPPORTED}"
+_REFUSAL = "prog.py:3: error: compiling a class is not supported yet"
 
 
 @pytest.mark.parametrize("output, problem", [
     (f"analyzed 3 modules\nprog.py:1: warning: careful\n{_REFUSAL}\n", None),
     ("", "without the backend's refusal"),
     ("prog.py:1: warning: careful\n", "without the backend's refusal"),
+    (f"{_REFUSAL}\n{_REFUSAL}\n", None),
+    ("prog.py:3: error: rebinding is not supported yet\n", "error: rebinding"),
     (f"{_REFUSAL}\nprog.py:4: error: no\n", "not the backend's refusal: error: no"),
     (f"Traceback (most recent call last):\n{_REFUSAL}\n", "Traceback"),
 ])

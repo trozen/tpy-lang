@@ -1,0 +1,296 @@
+"""The body of one function."""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Callable, Collection, Iterable, Sequence
+
+from tpy_mir import SIGNS, Gathered, Keep, MirResult
+from tpy_thir import (
+    BindingKind, Block, Call, Check, ExprStmt, FuncId, FunctionDecl, Global, If, Index, Literal,
+    Local, Logic, LogicOp, Op, Place, Read, Return, Stmt, Store, Typing, Unit, Value, While, walk,
+)
+from tpy_thir import Operation as O
+
+from .errors import NotPrinted
+from .types import Level, Text, literal, type_text
+
+
+_CHECKED = {O.ADD: "add_check", O.SUB: "sub_check", O.MUL: "mul_check", O.NEG: "neg_check"}
+_COMPARED = {O.EQ: "==", O.NE: "!=", O.LT: "<", O.LE: "<=", O.GT: ">", O.GE: ">="}
+
+
+# In the C++ text of a native function: the place of an argument, or a brace, which is doubled
+# where it stands for itself.
+_PART = re.compile(r"\{\{|\}\}|\{([0-9]+)\}|[{}]")
+
+
+def indented(lines: Iterable[str]) -> list[str]:
+    return [f"    {x}" if x else x for x in lines]
+
+
+def _ends(statements: Sequence[Stmt]) -> bool:
+    """Whether a C++ compiler sees that nothing goes on after these statements."""
+    last = statements[-1] if statements else None
+    if isinstance(last, If):
+        if isinstance(last.cond, Literal):
+            return _ends(last.then if last.cond.value else last.orelse)
+        return _ends(last.then) and _ends(last.orelse)
+    if isinstance(last, While):
+        return isinstance(last.cond, Literal) and last.cond.value is True
+    return isinstance(last, Return)
+
+
+class Body:
+    """Prints the statements of one function.
+
+      `result`: the answers of the analysis for it.
+      `function_name`, `global_name`: how a function or variable of a module is written in
+          full. A function always is: C++ looks for the name of one that is called where
+          the types of the arguments come from, too.
+      `cpp_name`: how a name of the function itself is.
+      `with_headers`: the modules that name C++ headers of their own.
+      `gaps`: takes the statements that have no C++, the next ones are printed.
+    """
+
+    def __init__(self, index: Index, fn: FunctionDecl, result: MirResult,
+                 function_name: Callable[[FuncId], str], global_name: Callable[[Global], str],
+                 cpp_name: Callable[[str], str], with_headers: Collection[str],
+                 gaps: Gathered) -> None:
+        self.index, self.fn, self.result = index, fn, result
+        self.function_name, self.global_name = function_name, global_name
+        self.cpp_name = cpp_name
+        self.with_headers, self.gaps = with_headers, gaps
+        self.typing = Typing(self.index, fn)
+        self.made: Counter[str] = Counter()
+        self.types = {v.name: v.type for v in fn.locals}
+        # What the names of the function itself are in C++: they hide those of the module.
+        self.own = {cpp_name(n) for n in (*(p.name for p in fn.params), *self.types)}
+        self.numbered = {n.number: n for n in walk(fn.statements) if isinstance(n, Value)}
+        # The operands that run before the rest, by their number.
+        self.saved: dict[int, str] = {}
+        # The variables that are declared at a statement or value, by its number.
+        self.new: dict[int | None, list[str]] = {}
+        for name, slot in sorted(result.slots.items(), key=lambda x: x[1].position):
+            if slot.static or slot.optional:
+                raise NotPrinted(f"the variable {name}, which is static or starts empty,")
+            self.new.setdefault(slot.at, []).append(name)
+
+    def params(self) -> str:
+        return ", ".join(f"{type_text(p.type)} {self.cpp_name(p.name)}" for p in self.fn.params)
+
+    def lines(self) -> list[str]:
+        lines = self.body(self.fn.statements)
+        # The analysis has made sure that no way leads to the end without a result.
+        if not isinstance(self.fn.result, Unit) and not _ends(self.fn.statements):
+            lines.append("__builtin_unreachable();")
+        return lines
+
+    def fresh(self, name: str) -> str:
+        """A name of the output's own: none of the program starts so."""
+        self.made[name] += 1
+        return f"__{name}{self.made[name] - 1}"
+
+    # ------------------------------------------------------------ statements
+
+    def body(self, statements: Iterable[Stmt]) -> list[str]:
+        """The statements of one list, and before each the variables declared at it."""
+        out: list[str] = []
+        for s in statements:
+            with self.gaps.within(self.fn, s):
+                if isinstance(s, Store):
+                    out += self.store(s)
+                else:
+                    out += self.declarations(s.number) + self.statement(s)
+        return out
+
+    def declarations(self, number: int | None) -> list[str]:
+        """Of the variables that are declared at a statement or value."""
+        return [f"{self.declared(n)};" for n in self.new.get(number, ())]
+
+    def declared(self, name: str) -> str:
+        return f"{type_text(self.types[name])} {self.cpp_name(name)}"
+
+    def store(self, s: Store) -> list[str]:
+        assert s.number is not None
+        new, before = self.new.get(s.number), self.declarations(s.number)
+        if new and self.result.slots[new[-1]].starts:
+            # The one that is stored to is named last.
+            return [*before[:-1], f"{self.declared(new[-1])} = {self.unit(s.value, s.number)};"]
+        return [*before, *self.simple(s.value, s.number, f"{self.place(s.place, s)} = ")]
+
+    def statement(self, s: Stmt) -> list[str]:
+        assert s.number is not None
+        if isinstance(s, ExprStmt):
+            return self.simple(s.value, s.number, "", self.alone)
+        if isinstance(s, Return):
+            return ["return;"] if s.value is None else self.simple(s.value, s.number, "return ")
+        if isinstance(s, If):
+            return self.choice(s)
+        if isinstance(s, While):
+            return [f"while ({self.condition(s)}) {{",
+                    *self.inside(s.body), "}"]
+        raise NotPrinted(s)
+
+    def alone(self, v: Value) -> str:
+        """`v` as a statement of its own. C++ compilers warn where nothing takes a value,
+        but not after a call."""
+        if isinstance(v, Call) and self.index.functions[v.target.func].native is not None:
+            text = self.native(v)
+            return text if isinstance(v.type, Unit) else f"(void)({text})"
+        if isinstance(v, Call) or isinstance(self.typing.value(v), Unit):
+            return self.at(v, Level.ANY)
+        return f"(void){self.at(v, Level.PRIMARY)}"
+
+    def choice(self, s: If) -> list[str]:
+        """An `else` with nothing in it but another `if` goes on with that one."""
+        out = [f"if ({self.condition(s)}) {{",
+               *self.inside(s.then)]
+        while s.orelse:
+            if (len(s.orelse) > 1 or not isinstance(s.orelse[0], If)
+                    or s.orelse[0].number in self.new):
+                out += ["} else {", *self.inside(s.orelse)]
+                break
+            s = s.orelse[0]
+            out += [f"}} else if ({self.condition(s)}) {{",
+                    *self.inside(s.then)]
+        return [*out, "}"]
+
+    def inside(self, statements: Iterable[Stmt]) -> list[str]:
+        return indented(self.body(statements))
+
+    def simple(self, v: Value, key: int, before: str,
+               write: Callable[[Value], str] | None = None) -> list[str]:
+        """A statement around one value: what runs first stands before it."""
+        first = self.saves(key)
+        line = f"{before}{write(v) if write is not None else self.at(v, Level.ANY)};"
+        return ["{", *indented((*first, line)), "}"] if first else [line]
+
+    def condition(self, s: If | While) -> str:
+        """The statements that follow are printed even where the condition has no C++, so
+        that all that has none is told in the same run."""
+        assert s.cond.number is not None
+        with self.gaps.within(self.fn, s):
+            return self.unit(s.cond, s.cond.number)
+        return ""
+
+    # ---------------------------------------------------------------- values
+
+    def saves(self, key: int) -> list[str]:
+        """The operands of a unit that run before the rest of it, each in a variable."""
+        out = []
+        saves = self.result.saves[key]
+        if saves.in_body:
+            raise NotPrinted("a value that is kept until the end of the statements around it")
+        for number, keep in saves.operands:
+            v = self.numbered[number]
+            if keep is not Keep.VALUE:
+                raise NotPrinted("a value other than a number or a bool that runs early", v)
+            t = self.typing.value(v)
+            assert t is not None
+            text = self.at(v, Level.ANY)
+            self.saved[number] = self.fresh("s")
+            out.append(f"{type_text(t)} {self.saved[number]} = {text};")
+        return out
+
+    def unit_text(self, v: Value, key: int) -> Text:
+        # The operands that run first have their names before the rest is written.
+        first = self.saves(key)
+        return self.grouped(first, self.value(v))
+
+    def unit(self, v: Value, key: int, level: Level = Level.ANY) -> str:
+        return self.within(self.unit_text(v, key), level)
+
+    @staticmethod
+    def grouped(first: Sequence[str], last: Text) -> Text:
+        """Steps and then a value, as one value."""
+        return (f"({{ {' '.join(first)} {last[0]}; }})", Level.PRIMARY) if first else last
+
+    @staticmethod
+    def within(text: Text, level: Level) -> str:
+        return text[0] if text[1] >= level else f"({text[0]})"
+
+    def at(self, v: Value, level: Level) -> str:
+        return self.within(self.value(v), level)
+
+    def value(self, v: Value) -> Text:
+        if v.number in self.saved:
+            return self.saved[v.number], Level.PRIMARY
+        if isinstance(v, Literal):
+            return literal(v)
+        if isinstance(v, Read):
+            return self.place(v.place, v), Level.PRIMARY
+        if isinstance(v, Op):
+            return self.operation(v)
+        if isinstance(v, Logic):
+            return self.logic(v)
+        if isinstance(v, Call):
+            return self.call(v)
+        if isinstance(v, Block):
+            assert v.value.number is not None
+            steps = self.body(v.body)
+            first, last = self.saves(v.value.number), self.value(v.value)
+            return self.grouped([*steps, *self.declarations(v.value.number), *first], last)
+        raise NotPrinted(v)
+
+    def place(self, p: Place, at: Read | Store) -> str:
+        if isinstance(p, Local):
+            if p.name in self.types:
+                # One that is not declared is an error here, not in the C++.
+                self.result.slots[p.name]
+            return self.cpp_name(p.name)
+        if isinstance(p, Global):
+            name = self.cpp_name(p.name)
+            hidden = p.module != self.fn.id.module or name in self.own
+            return self.global_name(p) if hidden else name
+        raise NotPrinted(p, at)
+
+    def operation(self, v: Op) -> Text:
+        if v.op in _COMPARED:
+            a, b = (self.at(x, Level.UNARY) for x in v.args)
+            return f"{a} {_COMPARED[v.op]} {b}", Level.COMPARISON
+        if v.op is O.NOT:
+            return f"!{self.at(v.args[0], Level.UNARY)}", Level.UNARY
+        if v.op in _CHECKED and v.checks == {Check.OVERFLOW}:
+            args = ", ".join(self.at(x, Level.ANY) for x in v.args)
+            return f"::tpy::{_CHECKED[v.op]}<{type_text(v.type)}>({args})", Level.PRIMARY
+        raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
+
+    def logic(self, v: Logic) -> Text:
+        """`&&` inside `||` stands in parentheses, too, or C++ compilers warn."""
+        own, sign = (Level.AND, "&&") if v.op is LogicOp.AND else (Level.OR, "||")
+        a, level = self.value(v.a)
+        a = a if level in (own, *range(Level.COMPARISON, Level.PRIMARY + 1)) else f"({a})"
+        assert v.b.number is not None
+        return f"{a} {sign} {self.unit(v.b, v.b.number, Level.COMPARISON)}", own
+
+    def call(self, v: Call) -> Text:
+        fn = self.index.functions[v.target.func]
+        if fn.native is not None:
+            text = self.native(v)
+            return (f"(void)({text})", Level.UNARY) if isinstance(v.type, Unit) else (
+                text, Level.TEXT)
+        args = ", ".join(self.at(a, Level.ANY) for a in v.args)
+        return f"{self.function_name(fn.id)}({args})", Level.PRIMARY
+
+    def native(self, v: Call) -> str:
+        """The C++ text of a native function with the arguments in their places. Nothing
+        else in it is looked at: whoever wrote it answers for that."""
+        id = v.target.func
+        native = self.index.functions[id].native
+        binding = native.bindings.get("cpp") if native is not None else None
+        if binding is None or binding.kind is not BindingKind.TEMPLATE:
+            raise NotPrinted(f"the native function {id.name}", v)
+        if id.module in self.with_headers:
+            raise NotPrinted(f"{id.name}, whose module names a C++ header,", v)
+        args = [self.at(a, Level.PRIMARY) for a in v.args]
+
+        def part(m: re.Match[str]) -> str:
+            if m[1] is not None and int(m[1]) < len(args):
+                return args[int(m[1])]
+            if m[0] in ("{{", "}}"):
+                return m[0][0]
+            raise NotPrinted(f"the C++ text {binding.text!r} of {id.name}", v)
+
+        return _PART.sub(part, binding.text)

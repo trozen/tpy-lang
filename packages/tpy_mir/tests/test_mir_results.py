@@ -8,7 +8,8 @@ from random import Random
 from typing import Any
 
 import pytest
-from mir_samples import SAMPLES, work
+from counting import work
+from mir_samples import SAMPLES
 from one_change import Values, same_text
 
 from tpy_mir import (
@@ -164,10 +165,10 @@ result f
   output
   fails any
   fails check
-  slots[names] = body 0
-  slots[out] = body 1
-  slots[n] = #5.body 0
-  slots[i] = #16.body 0
+  slots[names] = body 0 at #1 starts
+  slots[out] = body 1 at #3 starts
+  slots[n] = #5.body 0 at #5
+  slots[i] = #16.body 0 at #16
   fills[#1] = names
   fills[#3] = out
   holds[#1] = empty
@@ -196,10 +197,10 @@ fn f() -> unit
 
 result f
   fails any
-  slots[_o1] = body 0
-  slots[q] = body 1
-  slots[r] = body 2
-  slots[_o2] = body 3
+  slots[_o1] = body 0 at #2 starts
+  slots[q] = body 1 at #4 starts
+  slots[r] = body 2 at #6 starts
+  slots[_o2] = body 3 at #9 starts
   fills[#2] = _o1
   fills[#9] = _o2
   means[#3] = _o1
@@ -300,8 +301,8 @@ def random_result(r: Random, params: int) -> MirResult:
                 frozenset(some(lambda: WhileWalking(path(), path(), line())))),
         leading=r.choice((None, some(number))),
         warnings=some(lambda: Warn(number(), r.choice(TEXTS))))
-    fill(out.slots, local, lambda: Slot(body(), r.randrange(9), r.random() < 0.5,
-                                        r.random() < 0.5))
+    fill(out.slots, local, lambda: Slot(
+        body(), r.randrange(9), number(), *(r.random() < 0.5 for _ in range(3))))
     fill(out.fills, number, local)
     fill(out.means, number, lambda: r.choice((None, local())))
     fill(out.holds, number, lambda: r.choice(tuple(Holds)))
@@ -348,7 +349,8 @@ def forms(r: MirResult) -> list[object]:
     out.append(("leading", None if r.leading is None else bool(r.leading)))
     out += [(f.name, bool(getattr(x, f.name))) for x in (r.summary, r.summary.effects)
             for f in fields(x) if f.name != "effects"]
-    out += [(n, getattr(s, n)) for s in r.slots.values() for n in ("static", "optional")]
+    out += [(n, getattr(s, n)) for s in r.slots.values()
+            for n in ("starts", "static", "optional")]
     words = [*r.holds.values(), *r.storage.values(), *r.counter.values(),
              *(k for s in r.saves.values() for _, k in s.operands),
              *(c for _, c in r.summary.effects.writes), *r.summary.effects.fails]
@@ -378,7 +380,7 @@ def straight(n: int) -> tuple[Program, dict[FuncId, MirResult]]:
     result = MirResult(Summary(replace(NO_EFFECTS, reads=frozenset(
         Path(Global("main", None, "g"), (x,)) for x in names))))
     for k, x in enumerate(names):
-        result.slots.put(x, Slot(BodyId(), k))
+        result.slots.put(x, Slot(BodyId(), k, k, starts=True))
         result.saves.put(k, Saves(((k, Keep.VALUE),)))
     held = GlobalDecl(Global("main", None, "g"), FixedInt(32))
     return Program((Module("main"),), (f,), (), (), (held,), "main"), {f.id: result}

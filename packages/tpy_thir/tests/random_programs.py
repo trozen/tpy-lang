@@ -117,7 +117,8 @@ class Maker:
             args = self.values(d)
             return Call(self.target(), self.type_args(), args, self.type(),
                         tuple((n, r.choice(tuple(Elements))) for n in range(len(args))
-                              if r.random() < 0.3))
+                              if r.random() < 0.3),
+                        self.maybe(lambda: tuple(r.sample(range(len(args)), len(args)))))
         if k == 7:
             return Construct(self.type(), self.values(d))
         if k == 9:

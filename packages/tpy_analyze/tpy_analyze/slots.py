@@ -1,0 +1,110 @@
+"""Where each variable lives: in the innermost list of statements around
+everything that names it. No number is carried from one round of a loop to the next
+by a variable that only the loop names: sema refuses to read it there."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable
+from typing import NamedTuple
+
+from tpy_mir import BodyId, BodyPart, Slot, Table
+from tpy_thir import (
+    Block, Call, ExprStmt, FunctionDecl, If, Literal, Local, Logic, Op, Place, Read, Return, Stmt,
+    Store, Value, While,
+)
+
+
+def slots(fn: FunctionDecl, out: Table[str, Slot]) -> None:
+    """Fills `slots` of one function."""
+    found = _Slots()
+    found.body(fn.statements, BodyId())
+    names = {v.name for v in fn.locals}
+    count: Counter[BodyId] = Counter()
+    for name, (body, at, starts) in found.lives.items():
+        if name in names:
+            out.put(name, Slot(body, count[body], at, starts))
+            count[body] += 1
+
+
+class _Lives(NamedTuple):
+    """Where a variable lives by what has named it so far; the fields are those of `Slot`."""
+    body: BodyId
+    at: int
+    starts: bool
+
+
+class _Slots:
+    """Goes through a body once, in the order of the source.
+
+      `lives`: the variables in the order they are named first.
+      `here`: the list of statements that is gone through now, and `now` the one of them.
+      `around`: for each list that is done, the one around it and the statement there that
+          it is a part of; or one further out, where `still_open` has gone that way before.
+    """
+
+    def __init__(self) -> None:
+        self.lives: dict[str, _Lives] = {}
+        self.around: dict[BodyId, tuple[BodyId, int]] = {}
+        self.here, self.now = BodyId(), 0
+
+    def still_open(self, before: _Lives) -> _Lives:
+        """The same in the innermost list around it that is not done."""
+        body, at, passed = before.body, before.at, []
+        while body in self.around:
+            passed.append(body)
+            body, at = self.around[body]
+        # Nobody has to go this way again.
+        self.around.update(dict.fromkeys(passed, (body, at)))
+        return _Lives(body, at, False) if passed else before
+
+    def body(self, statements: Iterable[Stmt], id: BodyId, value: Value | None = None) -> None:
+        """`value`: what stands after the statements of a block."""
+        outer, self.here = (self.here, self.now), id
+        for s in statements:
+            assert s.number is not None
+            self.now = s.number
+            self.statement(s)
+        if value is not None:
+            assert value.number is not None
+            self.now = value.number
+            self.value(value)
+        self.here, self.now = outer
+        if id != self.here:
+            self.around[id] = outer
+
+    def statement(self, s: Stmt) -> None:
+        if isinstance(s, If):
+            self.value(s.cond)
+            self.body(s.then, BodyId(s.number, BodyPart.THEN))
+            self.body(s.orelse, BodyId(s.number, BodyPart.ELSE))
+        elif isinstance(s, While):
+            self.value(s.cond)
+            self.body(s.body, BodyId(s.number))
+        elif isinstance(s, (Store, ExprStmt, Return)):
+            if s.value is not None:
+                self.value(s.value)
+            if isinstance(s, Store):
+                self.place(s.place, stored=True)
+        else:
+            raise TypeError(f"no rule for the variables of {s!r}")
+
+    def value(self, v: Value) -> None:
+        if isinstance(v, Read):
+            self.place(v.place)
+        elif isinstance(v, (Op, Call)):
+            for a in v.args:
+                self.value(a)
+        elif isinstance(v, Logic):
+            self.value(v.a)
+            self.value(v.b)
+        elif isinstance(v, Block):
+            self.body(v.body, BodyId(v.number), v.value)
+        elif not isinstance(v, Literal):
+            raise TypeError(f"no rule for the variables of {v!r}")
+
+    def place(self, p: Place, stored: bool = False) -> None:
+        if isinstance(p, Local):
+            before = self.lives.get(p.name)
+            self.lives[p.name] = (_Lives(self.here, self.now, stored) if before is None
+                                  else self.still_open(before))

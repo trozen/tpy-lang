@@ -129,11 +129,14 @@ def is_native(f: Func) -> bool:
 
 def binding(f: Func) -> Binding | None:
     """How C++ spells a native function, as declared; None: a constructor that
-    has no name of its own, only that of its class."""
+    has no name of its own, only that of its class, and an operator of a number,
+    which belongs to the language."""
     i = f.info
     assert is_native(f) and isinstance(i, FunctionInfo)
     spelling = call_spelling(i)
     if spelling.kind is CallSpellingKind.MEMBER and spelling.text == "__init__":
+        return None
+    if spelling.kind is CallSpellingKind.OPERATOR:
         return None
     assert spelling.text is not None
     if spelling.kind is CallSpellingKind.TEMPLATE:

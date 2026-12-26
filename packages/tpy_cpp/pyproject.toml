@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tpy-cpp"
+version = "0.0.0"
+description = "From THIR and the answers of the analysis to C++"
+requires-python = ">=3.12"
+dependencies = ["tpy-thir", "tpy-mir"]
+
+[tool.uv.sources]
+tpy-thir = { workspace = true }
+tpy-mir = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["tpy_cpp"]
+
+# Makes this directory pytest's root when it runs alone, so the repository's
+# conftest.py, which needs tpyc, is not loaded.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests", "../tpy_thir/tests"]

@@ -52,8 +52,7 @@ from conftest import (
     validate_annotations,
     fail_annotations,
 )
-from tpyc.backend import COMPILING_NOT_SUPPORTED
-from tpyc.testing import needs_backend
+from tpyc.testing import is_refusal, needs_backend
 
 _FACADE_SELFCHECK = (
     PROJECT_ROOT / "runtime" / "cpp" / "tests" / "interop"
@@ -92,8 +91,9 @@ def _split_refusal(stderr: str) -> tuple[str, bool]:
     """The front end's diagnostics, and whether the backend's refusal
     followed them."""
     lines = stderr.splitlines(keepends=True)
-    if lines and lines[-1].rstrip().endswith(COMPILING_NOT_SUPPORTED):
-        return "".join(lines[:-1]), True
+    first = next((k for k, line in enumerate(lines) if is_refusal(line)), len(lines))
+    if first < len(lines) and all(map(is_refusal, lines[first:])):
+        return "".join(lines[:first]), True
     return stderr, False
 
 

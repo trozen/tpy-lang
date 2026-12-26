@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import replace
 from random import Random
 
-from mir_samples import NUMBERS, work
+from counting import work
+from mir_samples import NUMBERS
 from one_change import Values, same_text
 
 from tpy_mir import (

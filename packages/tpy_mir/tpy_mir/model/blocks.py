@@ -137,7 +137,7 @@ class Catch:
 
 @dataclass(frozen=True)
 class Invoke(End):
-    """The end of a block that runs one thing that can fail and goes on by how it went:
+    """The end of a block that runs one thing that may fail and goes on by how it went:
     `invoke _t = call f(read x), ok -> bb3, thrown _e -> bb5`. What cannot fail is a
     `Store` in the middle of a block.
 

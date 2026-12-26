@@ -124,7 +124,7 @@ def pytest_runtest_makereport(item, call):
         [message, *(text for _title, text in report.sections)]))
     if problem is None:
         report.outcome = "skipped"
-        report.wasxfail = "not yet working: no backend compiles a program"
+        report.wasxfail = "not yet working: the backend does not compile the program"
     else:
         report.sections.append(("needs_backend", problem))
     return report

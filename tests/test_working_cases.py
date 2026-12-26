@@ -15,7 +15,7 @@ from conftest import CompileResult
 
 WARNING = "main.py:1: warning: careful"
 LOST = "main.py:2: warning: only the old backend saw this"
-REFUSAL = "main.py:1: error: compiling to C++ is not supported yet"
+REFUSAL = "main.py:1: error: compiling a class is not supported yet"
 
 
 class _Config:

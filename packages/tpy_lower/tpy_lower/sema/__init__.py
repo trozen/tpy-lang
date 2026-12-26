@@ -20,13 +20,33 @@ never written down as something near it.
                                       SemanticContext.is_type_non_copyable
   has a constructor by default        type_conforms_to_protocol(.., Default)
   what a result refers to             return_borrows_from, element_borrows_from
+
+Of a body:
+  the type of an expression           settled.expr_type; operand_types for the literals
+                                      that a comparison has on its sides
+  the type of a variable              declared_bound_type
+  what an operator, a comparison      resolved_binop, resolved_unaryop; the record
+  runs                                of the comparison in ctx.operations
+  what a call gives each parameter    TpyCall.binding, resolved_function_info
+  what an import runs                 ModuleInfo.init_calls
+
+The tree itself is the parser's (`syntax`): the bodies are matched against it.
 """
 
 from __future__ import annotations
 
+from tpyc.typesys import FunctionInfo, TpyType
+
+from . import syntax
+from .bodies import (
+    Code, File, arguments, body, callee, compared, constant, default, entry, expression_type,
+    functions_of, imported_names, is_variable, module_code, module_name, number_type, operands,
+    picked, picked_unary, refuse_declarations, refuse_large, refuse_signature, result_type,
+    runs_modules, variable_type,
+)
 from .registered import (
     Cls, Func, Modules, all_classes, all_enums, all_functions, class_id, is_protocol, methods,
-    name, refuse_kind,
+    line, name, refuse_kind,
 )
 from .types import extends, self_type, type_params
 from .functions import (
@@ -40,11 +60,16 @@ from .classes import (
 )
 
 __all__ = [
-    "Cls", "Func", "Modules", "all_classes", "all_enums", "all_functions", "binding",
-    "carries_ref", "class_binding", "class_id", "copyable", "extends", "fields", "has_fields",
-    "has_own_defaults", "home", "is_default_constructible", "is_element_access",
-    "is_fixed_array", "is_native", "is_noalloc", "is_protocol", "is_pure", "is_same",
-    "is_value", "like", "methods", "module", "moves_none", "name", "params", "promises",
-    "receiver", "refuse_form", "refuse_kind", "result", "result_from", "result_from_elements",
-    "self_type", "stores_its_arguments", "type_params", "unchecked",
+    "Cls", "Code", "File", "Func", "FunctionInfo", "Modules", "TpyType", "all_classes",
+    "all_enums", "all_functions", "arguments", "binding", "body", "callee", "carries_ref",
+    "class_binding", "class_id", "compared", "constant", "copyable", "default", "entry",
+    "expression_type", "extends", "fields", "functions_of", "has_fields",
+    "has_own_defaults", "home", "imported_names", "is_default_constructible",
+    "is_element_access", "is_fixed_array", "is_native", "is_noalloc", "is_protocol",
+    "is_pure", "is_same", "is_value", "is_variable", "like", "line", "methods", "module",
+    "module_code", "module_name", "moves_none", "name", "number_type", "operands", "params",
+    "picked", "picked_unary", "promises", "receiver", "refuse_declarations", "refuse_form",
+    "refuse_kind", "refuse_large", "refuse_signature", "result", "result_from",
+    "result_from_elements", "result_type", "runs_modules", "self_type",
+    "stores_its_arguments", "syntax", "type_params", "unchecked", "variable_type",
 ]

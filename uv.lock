@@ -5,6 +5,8 @@ requires-python = ">=3.12"
 [manifest]
 members = [
     "pytest-hosts",
+    "tpy-analyze",
+    "tpy-cpp",
     "tpy-lang",
     "tpy-lower",
     "tpy-mir",
@@ -233,6 +235,36 @@ wheels = [
 ]
 
 [[package]]
+name = "tpy-analyze"
+version = "0.0.0"
+source = { editable = "packages/tpy_analyze" }
+dependencies = [
+    { name = "tpy-mir" },
+    { name = "tpy-thir" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "tpy-mir", editable = "packages/tpy_mir" },
+    { name = "tpy-thir", editable = "packages/tpy_thir" },
+]
+
+[[package]]
+name = "tpy-cpp"
+version = "0.0.0"
+source = { editable = "packages/tpy_cpp" }
+dependencies = [
+    { name = "tpy-mir" },
+    { name = "tpy-thir" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "tpy-mir", editable = "packages/tpy_mir" },
+    { name = "tpy-thir", editable = "packages/tpy_thir" },
+]
+
+[[package]]
 name = "tpy-lang"
 source = { editable = "." }
 
@@ -247,6 +279,8 @@ dev = [
     { name = "pytest" },
     { name = "pytest-hosts" },
     { name = "pytest-xdist" },
+    { name = "tpy-analyze" },
+    { name = "tpy-cpp" },
     { name = "tpy-lower" },
     { name = "tpy-mir" },
     { name = "tpy-thir" },
@@ -262,6 +296,8 @@ dev = [
     { name = "pytest", specifier = ">=9.0.2" },
     { name = "pytest-hosts", editable = "tools/pytest-hosts" },
     { name = "pytest-xdist", specifier = ">=3.5" },
+    { name = "tpy-analyze", editable = "packages/tpy_analyze" },
+    { name = "tpy-cpp", editable = "packages/tpy_cpp" },
     { name = "tpy-lower", editable = "packages/tpy_lower" },
     { name = "tpy-mir", editable = "packages/tpy_mir" },
     { name = "tpy-thir", editable = "packages/tpy_thir" },

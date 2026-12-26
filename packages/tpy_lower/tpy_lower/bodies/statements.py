@@ -1,0 +1,157 @@
+"""Statements, and a body as a whole."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass, replace
+
+from tpy_thir import (
+    Bool, ExprStmt, FunctionDecl, If, Literal, Local, LocalDecl, Return, Stmt, Store, Type, Unit,
+    Value, While, number,
+)
+
+from .. import sema
+from ..errors import NotSupported, Unlowered
+from .values import Names, Values
+
+
+@dataclass(frozen=True)
+class Lowered:
+    """A function with its body, numbered; or with `problems` what of it has no
+    THIR, and then the body is not whole."""
+    function: FunctionDecl
+    problems: tuple[Unlowered, ...]
+
+
+def lower_body(code: sema.Code, decl: FunctionDecl, names: Names) -> Lowered:
+    """`decl` with the statements of `code`."""
+    problems: list[Unlowered] = []
+    untyped = names.untyped
+    if code.function is not None:
+        found, wrong = variables(code, (p.name for p in decl.params))
+        problems += wrong.values()
+        untyped |= {Local(n) for n in wrong}
+        decl = replace(decl, locals=tuple(LocalDecl(n, t) for n, t in found.items()))
+    values = Values(code, names, decl, untyped)
+    body = _Statements(values, problems).body(code.statements)
+    decl = replace(decl, body=body, locals=(*decl.locals, *values.hidden))
+    return Lowered(number(decl, lambda n: values.lines.get(id(n), (n, None))[1]), tuple(problems))
+
+
+def variables(code: sema.Code, params: Iterable[str] = ()
+              ) -> tuple[dict[str, Type], dict[str, Unlowered]]:
+    """The variables that a body binds, each with its type, and why others have none.
+    In a function without those that it declares global."""
+    out: dict[str, Type] = {}
+    problems: dict[str, Unlowered] = {}
+    known = set(params)
+    for s, line in declared(code.statements):
+        if s.name in known or s.name not in code.names:
+            continue
+        try:
+            t = sema.number_type(code, sema.variable_type(code, s), line)
+            if isinstance(t, Unit):
+                raise NotSupported(line, "a variable without a value (None)")
+            if out.setdefault(s.name, t) != t:
+                raise NotSupported(line, f"a variable of two types, {s.name},")
+        except Unlowered as e:
+            problems.setdefault(s.name, e)
+    return out, problems
+
+
+def declared(body: Sequence[sema.syntax.TpyStmt]
+             ) -> Iterator[tuple[sema.syntax.TpyVarDecl, int | None]]:
+    """With their lines. One that sema puts before a statement that binds the variable
+    in several places has none of its own: it is that statement's."""
+    lines: list[int | None] = []
+    for s in reversed(body):
+        lines.append(sema.syntax.line_of(s) or (lines[-1] if lines else None))
+    for s, line in zip(body, reversed(lines)):
+        if isinstance(s, sema.syntax.TpyVarDecl):
+            yield s, line
+        elif isinstance(s, sema.syntax.TpyIf):
+            yield from declared((*s.then_body, *s.else_body))
+        elif isinstance(s, sema.syntax.TpyWhile):
+            yield from declared(s.body)
+
+
+@dataclass
+class _Statements:
+    """Lowers the statements of one body. One that has no THIR is noted, and the
+    next one is looked at."""
+    values: Values
+    problems: list[Unlowered]
+
+    def body(self, statements: Iterable[sema.syntax.TpyStmt]) -> tuple[Stmt, ...]:
+        out: list[Stmt] = []
+        for s in statements:
+            line = sema.syntax.line_of(s)
+            try:
+                out += [self.values.at(line, x) for x in self._statement(s, line)]
+            except Unlowered as e:
+                self.problems.append(e)
+        return tuple(out)
+
+    def _statement(self, s: sema.syntax.TpyStmt, line: int | None) -> Iterator[Stmt]:
+        syntax, values = sema.syntax, self.values
+        if isinstance(s, (syntax.TpyPassStmt, syntax.TpyGlobal)):
+            return
+        if isinstance(s, syntax.TpyImport):
+            self._import(s, line)
+        elif isinstance(s, syntax.TpyExprStmt):
+            if not syntax.is_constant(s.expr):
+                yield ExprStmt(values.value(s.expr))
+        elif isinstance(s, syntax.TpyVarDecl):
+            syntax.only(s, "name", "type", "init")
+            if s.init is None:
+                return
+            init = values.value(s.init)
+            if values.meant(s.name) not in values.untyped:
+                yield self._store(s.name, init, line)
+        elif isinstance(s, syntax.TpyAugAssign):
+            syntax.only(s, "target", "op", "value", "resolved_binop")
+            if not isinstance(s.target, syntax.TpyName):
+                raise NotSupported(line, f"{s.op}= on anything but a variable")
+            result = values.at(line, values.arithmetic(s, s.target, s.value, line))
+            yield self._store(s.target.name, result, line)
+        elif isinstance(s, syntax.TpyReturn):
+            yield from self._return(s, line)
+        elif isinstance(s, syntax.TpyIf):
+            syntax.only(s, "condition", "then_body", "else_body", "decided")
+            yield If(self._condition(s.condition), self.body(s.then_body), self.body(s.else_body))
+        elif isinstance(s, syntax.TpyWhile):
+            syntax.only(s, "condition", "body", "decided")
+            yield While(self._condition(s.condition), self.body(s.body))
+        else:
+            raise NotSupported(line, syntax.shown(s))
+
+    def _condition(self, e: sema.syntax.TpyExpr) -> Value:
+        """The bodies it decides about are lowered even where it is refused, so that all
+        that is wrong is told in the same run. Nobody sees the `False` that stands here
+        then: a body with a problem is not used."""
+        try:
+            return self.values.test(e)
+        except Unlowered as why:
+            self.problems.append(why)
+            return Literal(False, Bool())
+
+    def _store(self, name: str, value: Value, line: int | None) -> Stmt:
+        place = self.values.place(name, line)
+        return Store(place, self.values.into(value, self.values.place_type(place, line), line))
+
+    def _return(self, s: sema.syntax.TpyReturn, line: int | None) -> Iterator[Stmt]:
+        sema.syntax.only(s, "value", "value_type")
+        result = self.values.decl.result
+        if s.value is None or sema.syntax.is_none(s.value):
+            yield Return()
+            return
+        value = self.values.into(self.values.value(s.value), result, line)
+        if isinstance(result, Unit):
+            yield ExprStmt(value)
+            yield Return()
+        else:
+            yield Return(value)
+
+    def _import(self, s: sema.syntax.TpyImport, line: int | None) -> None:
+        for module in sema.runs_modules(self.values.code.file, s):
+            raise NotSupported(line, f"an import of {module}, a module with code of its own,")

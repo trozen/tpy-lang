@@ -1,6 +1,11 @@
 """From what the compiler decided about a program to THIR."""
 
-from .declarations import Declarations, declarations
+from .declarations import Declarations, declarations, func_ids
 from .errors import MissingFact, NotSupported, Unlowered
+from .program import Refused, lower
+from .sema import module_name
 
-__all__ = ["Declarations", "MissingFact", "NotSupported", "Unlowered", "declarations"]
+__all__ = [
+    "Declarations", "MissingFact", "NotSupported", "Refused", "Unlowered", "declarations",
+    "func_ids", "lower", "module_name",
+]

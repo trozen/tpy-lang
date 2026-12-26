@@ -16,8 +16,8 @@ import pytest
 import conftest
 import fork_compile
 from conftest import CASES_DIR, CompileResult, case_fork_request, case_request, compile_case
-from tpyc.backend import COMPILING_NOT_SUPPORTED
 from tpyc.compiler import Compiler
+from tpyc.testing import is_refusal
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="forked compiles are Linux-only")
 
@@ -84,7 +84,8 @@ def test_forked_compile_matches_in_process(case, tmp_path, servers):
         assert forked.refusal is None
         assert forked.diagnostics == (CASES_DIR / case / "expected" / "diag.txt").read_text()
     else:
-        assert forked.refusal is not None and forked.refusal.endswith(COMPILING_NOT_SUPPORTED)
+        assert forked.refusal is not None and all(
+            map(is_refusal, forked.refusal.splitlines()))
         assert "error" not in forked.diagnostics
 
 

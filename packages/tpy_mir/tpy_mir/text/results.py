@@ -17,8 +17,9 @@ def _body_id(b: BodyId) -> str:
 
 
 def _slot(s: Slot) -> str:
-    flags = [w for w, on in (("optional", s.optional), ("static", s.static)) if on]
-    return " ".join([_body_id(s.body), str(s.position), *flags])
+    flags = [w for w, on in (("starts", s.starts), ("optional", s.optional),
+                             ("static", s.static)) if on]
+    return " ".join([_body_id(s.body), str(s.position), f"at #{s.at}", *flags])
 
 
 def _saves(s: Saves) -> str:

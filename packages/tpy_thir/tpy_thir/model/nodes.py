@@ -326,12 +326,16 @@ class Call(Value):
       `type_args`: what is put in for each type parameter of the function, those of
           its class first.
       `args`: one for every parameter, `self` and defaults included, in the order of
-          the parameters. That is also the order they run in.
+          the parameters.
       `type`: what the call gives: what the function declares, with the type
           arguments put in. Where that comes from something readonly it is a
           readonly reference.
       `elements`: pairs (number in `args`, what happens): for every argument whose
           parameter wants the elements for good, and for no other.
+      `order`: the order that the arguments run in, by their numbers in `args`, where it
+          is not that of the parameters. `two(b=f(), a=g())` has `args` (g(), f()) and
+          `order` (1, 0), as Python runs `f()` first. An omitted default is a constant,
+          for which it does not matter: it stands last.
 
     With the target `Fixed(.., new=True)` the parameter `self` has no argument. An
     index that is known to be in range is given to the function of the library that
@@ -342,6 +346,7 @@ class Call(Value):
     args: tuple[Value, ...]
     type: Type
     elements: tuple[tuple[int, Elements], ...] = ()
+    order: tuple[int, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -504,7 +509,8 @@ class Return(Stmt):
 
 
 # The parts of a node that hold other nodes, in the order they run, which is
-# not everywhere the order the fields are written in.
+# not everywhere the order the fields are written in. The arguments of a call stand
+# in that of the parameters all the same: how they run is `operands`.
 _ORDER = {Store: ("value", "place"), ForEach: ("source", "local", "body")}
 _BODIES = ("body", "then", "orelse")
 

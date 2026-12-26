@@ -11,10 +11,9 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
-from typing import Any, TypeAlias
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 from tpyc.compilation_context import require_current_compiler
-from tpyc.compiler import CompiledModule
 from tpyc.parse.nodes import SourceLocation, TpyRecord
 from tpyc.qnames import PTR
 from tpyc.sema.analyzer import SemanticAnalyzer
@@ -24,7 +23,11 @@ from tpy_thir import ClassId
 
 from ..errors import NotSupported
 
-Modules: TypeAlias = Iterable[CompiledModule]
+if TYPE_CHECKING:
+    # It imports the backend, which imports this package.
+    from tpyc.compiler import CompiledModule
+
+Modules: TypeAlias = "Iterable[CompiledModule]"
 Position: TypeAlias = tuple[float, float, float]
 
 
@@ -94,9 +97,13 @@ def tables(modules: Modules, *names: str
     that can answer about what is in it: the first that has it in a table of its
     own, as a module comes after what it imports."""
     analyzers = [m.analyzer for m in modules]
-    holders = [(a.ctx.registry, a) for a in analyzers if a is not None]
+    holders: list[tuple[Any, SemanticAnalyzer]] = [
+        (a.ctx.registry, a) for a in analyzers if a is not None]
+    # Most analyzers share one list of all modules.
+    shared = {id(r.modules): (r.modules, a) for r, a in reversed(holders)}
     seen: set[int] = set()
-    for holder, at in (*holders, *((i, a) for r, a in holders for i in r.modules.values())):
+    for holder, at in (*holders, *((i, a) for ms, a in reversed(shared.values())
+                                   for i in ms.values())):
         for table in (getattr(holder, n) for n in names if hasattr(holder, n)):
             if id(table) not in seen:
                 seen.add(id(table))

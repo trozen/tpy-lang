@@ -10,8 +10,8 @@ import hashlib
 from pathlib import Path
 
 from conftest import DEFAULT_LIB_DIRS, CompileResult, case_request, compile_case, compute_cpy_fingerprints
-from tpyc.backend import COMPILING_NOT_SUPPORTED
 from tpyc.compiler import Compiler
+from tpyc.testing import is_refusal
 
 
 def _compile(tmp_path: Path, files: dict[str, str]) -> CompileResult:
@@ -27,7 +27,8 @@ def _compile(tmp_path: Path, files: dict[str, str]) -> CompileResult:
 def _assert_only_refused(result: CompileResult) -> None:
     """The front end has nothing against the program."""
     assert result.diagnostics == ""
-    assert result.refusal is not None and result.refusal.endswith(COMPILING_NOT_SUPPORTED)
+    assert result.refusal is not None and all(
+        map(is_refusal, result.refusal.splitlines()))
 
 
 _MAIN = (

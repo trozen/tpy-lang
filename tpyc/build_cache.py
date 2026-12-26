@@ -13,7 +13,8 @@ executed directly.
 This module must stay cheap to import: the warm path runs before the compiler
 machinery is imported (importing `tpyc.cli`'s full dependency tree costs
 ~250ms, an order of magnitude more than the check itself). Only stdlib +
-`tpyc.modules.resolver` (os/dataclasses/pathlib) are allowed here.
+`tpyc.modules.resolver` (os/dataclasses/pathlib) and `tpyc.layers` (tables) are
+allowed here.
 """
 
 from __future__ import annotations
@@ -23,8 +24,10 @@ import hashlib
 import json
 import os
 from dataclasses import dataclass, field
+from importlib.util import find_spec
 from pathlib import Path
 
+from .layers import PACKAGES
 from .modules.resolver import ModuleResolver, resolution_drift
 from .toolchain import FileIdentity, compiler_binary_identity, file_identity
 
@@ -99,6 +102,14 @@ def _entry_fresh(entry: dict, refreshed: list[dict]) -> bool:
     entry["identity"] = list(identity)
     refreshed.append(entry)
     return True
+
+
+def compiler_dirs() -> list[Path]:
+    """Where the compiler's own code is, the packages of the backend included, loaded or
+    not: a change of any `.py` file in there may change what it generates."""
+    return [Path(__file__).parent, *(
+        Path(folder) for name in PACKAGES if (spec := find_spec(name)) is not None
+        for folder in spec.submodule_search_locations or ())]
 
 
 def dir_listing_entry(root: Path, pattern: str) -> dict:

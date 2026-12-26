@@ -19,7 +19,7 @@ from .model.types import (
     BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float, Ref, Str, Type,
     TypeVar, Unit, lent_by, substitute, takes,
 )
-from .queries.operations import checks_of
+from .queries.operations import checks_of, operands
 from .queries.typing import Typing
 from .text.write import to_text
 
@@ -34,5 +34,5 @@ __all__ = [
     "ParamKind", "Path", "Place", "Pointee", "Problem", "Program", "ProtocolDecl", "Read", "Ref",
     "Result", "Return", "Stmt", "Store", "Str", "Type", "TypeParam", "TypeVar",
     "Typing", "Unit", "Use", "Value", "Walk", "While", "check", "checks_of", "fail_text",
-    "index_of", "lent_by", "number", "quote", "substitute", "takes", "to_text", "walk",
+    "index_of", "lent_by", "number", "operands", "quote", "substitute", "takes", "to_text", "walk",
 ]

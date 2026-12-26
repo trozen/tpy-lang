@@ -11,13 +11,12 @@ from pathlib import Path
 import pytest
 
 from . import get_lib_dir
-from .backend import COMPILING_NOT_SUPPORTED
 from .compilation_context import activate_compiler
 from .cpp_names import module_to_include_path
 from .compiler import Compiler
 from .repl import REPLSession, _load_history, _write_history
 from .repl_backends import BackendResult, ClangReplBackend, REPLBackend, ReplBuildDeps
-from .testing import needs_backend
+from .testing import is_refusal, needs_backend
 
 
 def _lib_dirs():
@@ -99,7 +98,6 @@ def test_repl_should_accumulate_skips_bare_expressions():
         assert session._should_accumulate(src) is True, src
 
 
-@needs_backend
 def test_repl_bare_expression_does_not_poison_session():
     # End-to-end at the session level (no C++ build): an auto-printed bare
     # list literal must leave `accumulated_lines` untouched, while a real
@@ -116,8 +114,8 @@ def test_repl_bare_expression_does_not_poison_session():
 
 def _assert_only_refused(success: bool, output: str) -> None:
     assert not success
-    [error] = [line for line in output.splitlines() if "error:" in line]
-    assert error.endswith(COMPILING_NOT_SUPPORTED)
+    errors = [line for line in output.splitlines() if "error:" in line]
+    assert errors and all(map(is_refusal, errors))
 
 
 @needs_backend
@@ -132,7 +130,8 @@ def test_repl_module_alias_stays_bound(capsys):
     session._process_input("m")
     assert "'m' is not a variable" in capsys.readouterr().err
     session._process_input("m.sqrt(4.0)")
-    assert "error" not in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "error" not in err, err
     assert session.accumulated_lines[-1] == "import math as m"
 
 
@@ -188,7 +187,6 @@ def test_repl_deps_carry_runtime_and_managed_third_party():
     assert not any(n.endswith("_shim.cpp") for n in runtime_names)
 
 
-@needs_backend
 def test_repl_deps_re_pulls_pcre2():
     session, backend, success, output = _run_line("import re\n")
     assert success, output
@@ -198,7 +196,6 @@ def test_repl_deps_re_pulls_pcre2():
     assert backend.deps.include_dirs, "pcre2 include dir missing from deps"
 
 
-@needs_backend
 def test_repl_plan_cache_resolves_once_per_dep_set():
     # Two evals with the same third-party dep set must reuse the cached
     # build plan (a per-eval re-resolve would be a silent perf regression).
@@ -328,7 +325,6 @@ def test_backend_build_steps_run_from_the_session_dir(monkeypatch, tmp_path, com
     assert str(tmp_path / "vendor" / "include") in runs[2][0]
 
 
-@needs_backend
 def test_repl_deps_plain_eval_has_no_third_party():
     # Inverse guard: an eval that imports no managed lib must not drag
     # vendored sources into the build (runtime impls are always linked,
@@ -370,7 +366,8 @@ def test_repl_writes_inline_generator_bodies_beside_the_header():
     # the generated .cpp includes by the header's own path. The REPL writes
     # its own files, so it has to write that one too -- itertools has such a
     # generator, and its .cpp is unbuildable without the bodies.
-    session, backend, success, output = _run_line("import itertools\n")
+    session, backend, success, output = _run_line(
+        "import itertools\nfor n in itertools.count():\n    break\n")
     assert success, output
 
     inl = (session.temp_dir / "tpystd/itertools_inl.hpp").resolve()
@@ -392,7 +389,7 @@ def test_repl_writes_the_cycle_forward_headers(tmp_path):
         "import cyc_a\ndef fb() -> int:\n    return 7\n")
     session = REPLSession(lib_dirs=[tmp_path, *_lib_dirs()])
     session._backend = _CapturingBackend()
-    success, output = session._try_compile_and_run("import cyc_a\n",
+    success, output = session._try_compile_and_run("import cyc_a\ncyc_a.fa()\n",
                                                    maybe_auto_print=False)
     assert success, output
     for name in ("cyc_a", "cyc_b"):

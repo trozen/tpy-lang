@@ -308,9 +308,10 @@ class _Writer:
             return f"{v.op.value}({self.values((v.a, v.b), pad)})"
         if isinstance(v, Call):
             usual = self.scope.typing.declared(v) == v.type
+            order = f" order {list(v.order)}" if v.order is not None else ""
             return (f"call {self.target(v.target)}"
                     f"{self.type_args(v.target.func, v.type_args)}"
-                    f"({self.args(v, pad)}){'' if usual else ':' + self.type(v.type)}")
+                    f"({self.args(v, pad)}){order}{'' if usual else ':' + self.type(v.type)}")
         if isinstance(v, Construct):
             return f"construct {self.type(v.type)}({self.values(v.args, pad)})"
         if isinstance(v, Choose):

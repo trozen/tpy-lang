@@ -1,0 +1,603 @@
+"""The C++ of small programs, whose answers from the analysis are written by hand."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import replace
+from typing import Any
+
+import pytest
+
+from thir_samples import BOOL, I32, UNIT, call, func, num, op, read
+from tpy_cpp import Home, NotPrinted, Source, Sources, print_program
+from tpy_mir import (
+    BodyId, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Summary, Table,
+)
+from tpy_thir import (
+    Binding, BindingKind, Block, Effects, ExprStmt, FixedInt, FuncId, FunctionDecl, Global,
+    GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module, NativeFunction, ParamDecl,
+    Program, Read, Return, Stmt, Store, Str, TypeParam, TypeVar, Value, While, check, number, walk,
+)
+
+HOMES = {"main": Home("app::prog", "prog.hpp"), "other": Home("app::other", "other.hpp"),
+         "headers": Home("app::headers", "headers.hpp", has_headers=True)}
+G = Global("main", None, "G")
+
+
+def native(name: str, cpp: str, *params: str) -> FunctionDecl:
+    return FunctionDecl(FuncId("lib", None, name), tuple(ParamDecl(p, I32) for p in params), I32,
+                        NativeFunction(Effects(), {"cpp": Binding(BindingKind.TEMPLATE, cpp)}))
+
+
+TWICE = native("twice", "({0} + {0})", "a")
+SWAP = native("swap", "sub({1}, {0})", "a", "b")
+OUT = FunctionDecl(FuncId("lib", None, "out"), (ParamDecl("a", I32),), UNIT, NativeFunction(
+    Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}))
+MORE = native("more", "f({0}, {1})", "a")
+TYPED = native("typed", "static_cast<{cpp}>({0})", "a")
+DIGIT = native("digit", "f({\u0660})", "a")
+PAIR = native("pair", "g({0}), {1}", "a", "b")
+PLUS = native("plus", "{0} + 1", "a")
+LENDS = FunctionDecl(FuncId("lib", None, "lends"), (), Str(), NativeFunction(
+    Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "text()")}))
+BOUND = FunctionDecl(FuncId("lib", None, "bound"), (ParamDecl("a", I32),), I32, NativeFunction(
+    Effects(), {"cpp": Binding(BindingKind.FUNCTION, "bound")}))
+UNBOUND = FunctionDecl(FuncId("lib", None, "unbound"), (ParamDecl("a", I32),), I32,
+                       NativeFunction(Effects()))
+FOREIGN = FunctionDecl(FuncId("headers", None, "foreign"), (ParamDecl("a", I32),), I32,
+                       NativeFunction(Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "x({0})")}))
+VOID = number(FunctionDecl(FuncId("other", None, "nothing"), (), UNIT, ()))
+BRACED = native("braced", "f({{1}}, {0})", "a")
+OTHER = FunctionDecl(FuncId("other", None, "new"), (ParamDecl("n", I32),), I32,
+                     (Return(read("n")),))
+
+
+def add(a: Value, b: Value) -> Value:
+    return op("add", a, b, checks=("overflow",))
+
+
+def less(a: Value, b: Value) -> Value:
+    return op("lt", a, b, type=BOOL)
+
+
+NEW = call(OTHER.id, num(1), gives=I32)
+
+
+def result(fn: Any, saved: tuple[int, ...] = (), unit: int | None = None,
+           slots: Mapping[str, Slot] | None = None) -> MirResult:
+    """Every unit has its answer: `saved` belongs to the one of `unit`, else to the
+    first statement."""
+    r = MirResult(Summary(), Table("slots", slots or {}))
+    units = [n.number for n in walk(fn.statements) if isinstance(n, Stmt)]
+    units += [n.cond.number for n in walk(fn.statements) if isinstance(n, (If, While))]
+    units += [n.b.number for n in walk(fn.statements) if isinstance(n, Logic)]
+    units += [n.value.number for n in walk(fn.statements) if isinstance(n, Block)]
+    unit = fn.statements[0].number if unit is None and fn.statements else unit
+    for k in units:
+        assert k is not None
+        r.saves.put(k, Saves(tuple((n, Keep.VALUE) for n in saved if k == unit)))
+    return r
+
+
+def stands(at: Any, position: int = 0) -> Slot:
+    """Of a variable that is declared at a statement or value, without a value."""
+    return Slot(BodyId(), position, at.number)
+
+
+def starts(at: Any, position: int = 0) -> Slot:
+    """Of one that is declared with its first value."""
+    return replace(stands(at, position), starts=True)
+
+
+def v_of(fn: FunctionDecl) -> Any:
+    """What the first statement returns."""
+    first = fn.statements[0]
+    assert isinstance(first, Return)
+    return first.value
+
+
+def cpp_name(name: str) -> str:
+    return {"new": "new_", "__tpy_init": "given_init"}.get(name, name)
+
+
+def files(*functions: FunctionDecl, results: dict[str, MirResult] | None = None,
+          code: tuple[Stmt, ...] = (), globals: tuple[GlobalDecl, ...] = (),
+          **options: Any) -> dict[str, Sources]:
+    start = func("__init__", body=code)
+    numbered = (TWICE, SWAP, OUT, MORE, BRACED, TYPED, DIGIT, PAIR, PLUS, LENDS, BOUND, UNBOUND,
+                FOREIGN, VOID, number(OTHER), number(start), *functions)
+    program = Program((Module("lib"), Module("other"), Module("headers"),
+                       Module("main", start.id)), numbered, (), (),
+                      (GlobalDecl(G, I32), *globals), "main")
+    assert check(program) == ()
+    given = results or {}
+    return print_program(program, {f.id: given.get(f.id.name) or result(f) for f in numbered
+                                   if f.native is None}, HOMES, cpp_name, **options)
+
+
+def body(fn: FunctionDecl, r: MirResult | None = None, more: tuple[FunctionDecl, ...] = (),
+         **options: Any) -> str:
+    results = {fn.id.name: r} if r is not None else None
+    code = files(*more, fn, results=results, **options)["main"].code
+    text = code[code.index(f" {fn.id.name}("):]
+    return "\n".join(line.removeprefix("    ")
+                     for line in text[text.index("\n") + 1:text.index("\n}\n")].split("\n"))
+
+
+def f(*statements: Stmt, result: Any = I32, **locals: Any) -> Any:
+    params = (("n", I32), ("b", BOOL))
+    got = func("f", *params, result=result, body=statements)
+    return number(FunctionDecl(got.id, got.params, result, statements, locals=tuple(
+        LocalDecl(name, t) for name, t in locals.items())), lambda n: 1)
+
+
+def value(v: Any) -> str:
+    return body(f(Return(v), result=I32 if not isinstance(v, Logic) and v.type == I32 else BOOL)
+                ).removeprefix("return ").removesuffix(";")
+
+
+def test_the_files_of_a_program() -> None:
+    fib = func("fib", ("n", I32), result=I32)
+    n = read("n")
+    fib = FunctionDecl(fib.id, fib.params, I32, (
+        If(less(n, num(2)), (Return(n),)),
+        Return(add(call(fib.id, op("sub", n, num(1), checks=("overflow",)), gives=I32),
+                   call(fib.id, op("sub", n, num(2), checks=("overflow",)), gives=I32)))))
+    found = files(number(fib), code=(Store(G, call(fib.id, num(5), gives=I32)),))
+    assert list(found) == ["other", "main"]
+    assert found["main"].header == """\
+// Generated by TurboPython Compiler
+#pragma once
+
+#include <tpy/tpy.hpp>
+
+namespace app::prog {
+
+extern int32_t G;
+
+int32_t fib(int32_t n);
+void __tpy_init();
+
+} // namespace app::prog
+"""
+    assert found["main"].code == """\
+// Generated by TurboPython Compiler
+#include "prog.hpp"
+
+namespace app::prog {
+
+int32_t G{};
+
+int32_t fib(int32_t n) {
+    if (n < 2) {
+        return n;
+    }
+    return ::tpy::add_check<int32_t>(::app::prog::fib(::tpy::sub_check<int32_t>(n, 1)), \
+::app::prog::fib(::tpy::sub_check<int32_t>(n, 2)));
+}
+
+void __tpy_init() {
+    static bool __initialized = false;
+    if (__initialized) return;
+    __initialized = true;
+
+    G = ::app::prog::fib(5);
+}
+
+} // namespace app::prog
+
+int __tpy_main(int argc, char* argv[]) {
+    ::tpy::init_sys_argv(argc, argv);
+    ::app::prog::__tpy_init();
+    return 0;
+}
+
+int main(int argc, char* argv[]) {
+    return ::tpy::run_main(argc, argv, &__tpy_main);
+}
+"""
+
+
+def test_a_function_of_another_module_brings_its_header() -> None:
+    found = files(code=(ExprStmt(call(OTHER.id, num(1), gives=I32)),))
+    assert '#include "prog.hpp"\n#include "other.hpp"\n' in found["main"].code
+    assert "::app::other::new_(1);" in found["main"].code
+    assert "int32_t new_(int32_t n) {" in found["other"].code
+    assert "__tpy_init" not in found["other"].header
+    assert "main(" not in found["other"].code
+
+
+def test_a_program_for_a_host_has_no_main() -> None:
+    code = files(main=False)["main"].code
+    assert "int __tpy_main(" in code and "int main(" not in code
+
+
+@pytest.mark.parametrize("v, text", [
+    (num(-2**31), "-2147483647 - 1"),
+    (op("neg", num(-2**31), checks=("overflow",)), "::tpy::neg_check<int32_t>(-2147483647 - 1)"),
+    (less(num(-2**31), num(-1)), "(-2147483647 - 1) < -1"),
+    (op("sub", num(1), num(2), checks=("overflow",)), "::tpy::sub_check<int32_t>(1, 2)"),
+    (num(-3), "-3"),
+    (op("neg", num(3), checks=("overflow",)), "::tpy::neg_check<int32_t>(3)"),
+    (op("not", less(num(1), num(2)), type=BOOL), "!(1 < 2)"),
+    (op("not", read("b"), type=BOOL), "!b"),
+    (op("eq", less(num(1), num(2)), read("b"), type=BOOL), "(1 < 2) == b"),
+    (op("eq", op("not", read("b"), type=BOOL), read("b"), type=BOOL), "!b == b"),
+    (Logic(LogicOp.AND, Logic(LogicOp.AND, read("b"), read("b")), read("b")), "b && b && b"),
+    (Logic(LogicOp.OR, Logic(LogicOp.AND, read("b"), read("b")), less(num(1), num(2))),
+     "(b && b) || 1 < 2"),
+    (Logic(LogicOp.AND, read("b"), Logic(LogicOp.OR, read("b"), read("b"))), "b && (b || b)"),
+    # A text takes names, constants and calls as they are, the rest in parentheses. What
+    # stands around it is never sure what is in it.
+    (call(TWICE.id, num(1), gives=I32), "((1 + 1))"),
+    (call(SWAP.id, num(-1), read("n"), gives=I32), "(sub(n, (-1)))"),
+    (call(PLUS.id, num(-2**31), gives=I32), "((-2147483647 - 1) + 1)"),
+    (call(SWAP.id, Read(G), call(OTHER.id, num(-1), gives=I32), gives=I32),
+     "(sub(::app::other::new_(-1), G))"),
+    (call(PLUS.id, call(PLUS.id, add(num(1), num(2)), gives=I32), gives=I32),
+     "((::tpy::add_check<int32_t>(1, 2) + 1) + 1)"),
+    (call(BRACED.id, num(1), gives=I32), "(f({1}, 1))"),
+    (call(OTHER.id, call(PAIR.id, num(1), num(2), gives=I32), gives=I32),
+     "::app::other::new_((g(1), 2))"),
+    (less(call(PLUS.id, num(1), gives=I32), add(num(1), call(PLUS.id, num(2), gives=I32))),
+     "(1 + 1) < ::tpy::add_check<int32_t>(1, (2 + 1))"),
+    (Logic(LogicOp.AND, read("b"), less(call(PLUS.id, num(1), gives=I32), num(2))),
+     "b && (1 + 1) < 2"),
+    (less(add(num(1), num(2)), Block((), num(3))), "::tpy::add_check<int32_t>(1, 2) < 3"),
+])
+def test_values(v: Value, text: str) -> None:
+    assert value(v) == text
+
+
+def test_an_operand_that_runs_first_stands_before_the_statement() -> None:
+    fn = f(Return(add(call(OTHER.id, num(1), gives=I32), read("n"))))
+    assert body(fn, result(fn, saved=(1,))) == """\
+{
+    int32_t __s0 = ::app::other::new_(1);
+    return ::tpy::add_check<int32_t>(__s0, n);
+}"""
+    # A variable that begins there has to outlive the statement.
+    fn = f(Store(Local("x"), add(read("n"), num(1))), Return(read("x")), x=I32)
+    assert body(fn, result(fn, saved=(0,), slots={"x": starts(fn.statements[0])})) == """\
+int32_t x = ({ int32_t __s0 = n; ::tpy::add_check<int32_t>(__s0, 1); });
+return x;"""
+
+
+def test_one_of_a_condition_runs_each_time() -> None:
+    fn = f(While(less(read("n"), num(1)), ()), Return(num(1)))
+    r = result(fn, saved=(0,), unit=fn.statements[0].cond.number)
+    assert body(fn, r) == "while (({ int32_t __s0 = n; __s0 < 1; })) {\n}\nreturn 1;"
+
+
+def test_one_of_a_right_side_runs_only_with_it() -> None:
+    for op, sign in ((LogicOp.AND, "&&"), (LogicOp.OR, "||")):
+        v = Logic(op, read("b"), less(read("n"), num(1)))
+        fn = f(Return(v), result=BOOL)
+        assert body(fn, result(fn, saved=(1,), unit=v_of(fn).b.number)) == (
+            f"return b {sign} ({{ int32_t __s0 = n; __s0 < 1; }});")
+
+
+def test_one_of_the_value_of_a_block_runs_after_its_steps() -> None:
+    fn = f(Return(Block((ExprStmt(call(OTHER.id, num(1), gives=I32)),),
+                        add(read("n"), num(2)))))
+    block = v_of(fn)
+    assert body(fn, result(fn, saved=(block.value.args[0].number,), unit=block.value.number)) == (
+        "return ({ ::app::other::new_(1); int32_t __s0 = n; "
+        "::tpy::add_check<int32_t>(__s0, 2); });")
+
+
+def test_a_value_that_nothing_takes_is_marked_so() -> None:
+    fn = f(ExprStmt(less(read("n"), num(1))), ExprStmt(read("n")),
+           ExprStmt(call(OTHER.id, num(1), gives=I32)), result=UNIT)
+    assert body(fn) == "(void)(n < 1);\n(void)n;\n::app::other::new_(1);"
+    fn = f(ExprStmt(call(PLUS.id, num(1), gives=I32)), ExprStmt(num(-1)), result=UNIT)
+    assert body(fn) == "(void)(1 + 1);\n(void)(-1);"
+
+
+def test_a_text_takes_a_comparison_in_parentheses() -> None:
+    flag = FunctionDecl(FuncId("lib", None, "flag"), (ParamDecl("b", BOOL),), BOOL, NativeFunction(
+        Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "!{0}")}))
+    for v, text in ((less(num(1), num(2)), "(1 < 2)"), (read("b"), "b"),
+                    (Logic(LogicOp.OR, read("b"), read("b")), "(b || b)"),
+                    (op("not", read("b"), type=BOOL), "(!b)")):
+        fn = f(Return(call(flag.id, v, gives=BOOL)), result=BOOL)
+        assert body(fn, None, more=(flag,)) == f"return (!{text});"
+
+
+def test_a_text_without_a_result_is_a_statement() -> None:
+    out = call(OUT.id, num(1), gives=UNIT)
+    assert body(f(ExprStmt(out), result=UNIT)) == "cout << 1;"
+    # Where a value is needed, it is one that nobody can use.
+    fn = f(ExprStmt(Block((ExprStmt(out),), out)), result=UNIT)
+    assert body(fn) == "({ cout << 1; (void)(cout << 1); });"
+    assert body(f(Return(out), result=UNIT)) == "return (void)(cout << 1);"
+    # The call decides, whatever the function is declared to give: a T may be `None`.
+    gives = replace(OUT, id=FuncId("lib", None, "gives"), result=TypeVar("T"),
+                    type_params=(TypeParam("T"),))
+    for t, text in ((UNIT, "cout << 1;"), (I32, "(void)(cout << 1);")):
+        fn = f(ExprStmt(call(gives.id, num(1), types=(t,), gives=t)), result=UNIT)
+        assert body(fn, None, more=(gives,)) == text
+
+
+def test_operands_of_a_text_that_run_first() -> None:
+    v = call(SWAP.id, add(NEW, read("n")), add(read("n"), num(2)), gives=I32)
+    fn = f(ExprStmt(v), result=UNIT)
+    ran = [a.number for a in fn.statements[0].value.args]
+    assert body(fn, result(fn, saved=tuple(ran))) == """\
+{
+    int32_t __s0 = ::tpy::add_check<int32_t>(::app::other::new_(1), n);
+    int32_t __s1 = ::tpy::add_check<int32_t>(n, 2);
+    (void)(sub(__s1, __s0));
+}"""
+
+
+def test_a_variable_starts_with_the_whole_of_a_text() -> None:
+    pair = call(PAIR.id, num(1), num(2), gives=I32)
+    of_two = f(Return(add(pair, num(3))))
+    [left, _] = of_two.statements[0].value.args
+    assert "int32_t __s0 = (g(1), 2);" in body(of_two, result(of_two, saved=(left.number,)))
+    fn = f(Store(Local("x"), pair), Store(Local("x"), pair), Store(G, pair), result=UNIT, x=I32)
+    assert body(fn, result(fn, slots={"x": starts(fn.statements[0])})) == (
+        "int32_t x = (g(1), 2);\nx = (g(1), 2);\nG = (g(1), 2);")
+
+
+def test_a_variable_is_declared_where_it_lives() -> None:
+    x = Local("x")
+    fn = f(If(read("b"), (Store(x, num(1)),), (Store(x, num(2)),)), Return(Read(x)), x=I32)
+    assert body(fn, result(fn, slots={"x": stands(fn.statements[0])})) == """\
+int32_t x;
+if (b) {
+    x = 1;
+} else {
+    x = 2;
+}
+return x;"""
+    fn = f(If(read("b"), (Store(x, num(1)),)), Return(num(1)), x=I32)
+    inside = starts(fn.statements[0].then[0])
+    assert "if (b) {\n    int32_t x = 1;\n}" in body(fn, result(fn, slots={"x": inside}))
+
+
+def test_the_source_stands_above_a_function() -> None:
+    fn = f(Return(num(1)))
+    source = Source({fn.id: ["def f():"]}, {fn.id: ["def f():", "", "    return 1  # to \\"]})
+    got = files(fn, sources={"main": source})["main"]
+    assert "\n// def f():\nint32_t f(int32_t n, bool b);\n\n" in got.header
+    assert ("\n// def f():\n//\n//     return 1  # to\nint32_t f(int32_t n, bool b) {\n"
+            "    return 1;\n}\n") in got.code
+
+
+def gaps(fn: Any, r: MirResult | None = None) -> list[tuple[int | None, str]]:
+    """What has no C++: line and text of each."""
+    with pytest.raises(Gaps) as e:
+        body(fn, r)
+    assert all(isinstance(g, NotPrinted) and g.function == fn.id for g in e.value.found)
+    return [(g.line, g.what) for g in e.value.found]
+
+
+@pytest.mark.parametrize("v, what", [
+    (Literal("a", Str()), "a constant of the type str"),
+    (Literal(1, FixedInt(8)), "a constant of the type int8"),
+    (call(MORE.id, num(1), gives=I32), "the C++ text 'f({0}, {1})' of more"),
+    (call(TYPED.id, num(1), gives=I32), "the C++ text 'static_cast<{cpp}>({0})' of typed"),
+    # Python's `int` reads such a digit, the compiler's own reader of the text does not.
+    (call(DIGIT.id, num(1), gives=I32), "the C++ text 'f({\u0660})' of digit"),
+    (call(BOUND.id, num(1), gives=I32), "the native function bound"),
+    (call(UNBOUND.id, num(1), gives=I32), "the native function unbound"),
+    (call(FOREIGN.id, num(1), gives=I32), "foreign, whose module names a C++ header,"),
+    (op("add", num(1), num(2)), "the operator + with these checks"),
+])
+def test_what_has_no_cpp_is_an_error(v: Value, what: str) -> None:
+    assert gaps(f(ExprStmt(v), result=UNIT)) == [(1, what)]
+
+
+def test_a_type_without_cpp_stands_at_the_statement_that_needs_it() -> None:
+    fn = f(Store(Local("s"), call(LENDS.id, gives=Str())), result=UNIT, s=Str())
+    assert gaps(fn, result(fn, slots={"s": starts(fn.statements[0])})) == [(1, "the type str")]
+
+
+def test_everything_that_has_no_cpp_is_told() -> None:
+    bound = call(BOUND.id, num(1), gives=I32)
+    unbound = ExprStmt(call(UNBOUND.id, num(1), gives=I32))
+    loop = While(read("b"), (unbound, Store(Local("x"), num(1)), unbound))
+    fn = f(Store(Local("x"), bound), loop, If(read("b"), (), (unbound,)), result=UNIT, x=I32)
+    lines = {n.number: k for k, n in enumerate(walk(fn.statements), 10) if isinstance(n, ExprStmt)}
+    fn = replace(fn, lines=lines)
+    assert gaps(fn, result(fn, slots={"x": starts(fn.statements[0])})) == [
+        (None, "the native function bound"),
+        *((line, "the native function unbound") for line in lines.values())]
+
+
+def test_what_a_condition_has_says_nothing_about_its_statements() -> None:
+    bad, worse = (less(call(g.id, num(1), gives=I32), num(1)) for g in (BOUND, UNBOUND))
+    what = [f"the native function {g.id.name}" for g in (BOUND, UNBOUND)]
+    fn = f(If(bad, (ExprStmt(worse),)), result=UNIT)
+    assert gaps(fn) == [(1, w) for w in what]
+    fn = f(If(read("b"), (), (If(bad, (), (ExprStmt(worse),)),)), result=UNIT)
+    assert gaps(fn) == [(1, w) for w in what]
+    assert gaps(f(While(bad, (ExprStmt(worse),)), result=UNIT)) == [(1, w) for w in what]
+
+
+def test_an_answer_of_another_kind_is_an_error() -> None:
+    fn = f(Return(add(read("n"), num(1))))
+    r = result(fn)
+    for saves, what in ((Saves(((0, Keep.VIEW),)),
+                         "a value other than a number or a bool that runs early"),
+                        (Saves(((0, Keep.VALUE),), in_body=True),
+                         "a value that is kept until the end of the statements around it")):
+        given = replace(r, saves=Table("saves", {**r.saves, fn.statements[0].number: saves}))
+        assert gaps(fn, given) == [(1, what)]
+
+
+def test_a_variable_of_a_module_without_cpp_does_not_hide_the_rest() -> None:
+    fn = f(ExprStmt(call(BOUND.id, num(1), gives=I32)), result=UNIT)
+    with pytest.raises(Gaps) as e:
+        files(fn, globals=(GlobalDecl(Global("main", None, "S"), Str()),))
+    assert [(g.function, g.what) for g in e.value.found] == [
+        (None, "the type str"), (fn.id, "the native function bound")]
+
+
+def test_functions_that_cpp_cannot_tell_apart_are_an_error() -> None:
+    def g(number_: int, takes: Any) -> FunctionDecl:
+        return number(FunctionDecl(FuncId("main", None, "g", number_), (ParamDecl("a", takes),),
+                                   UNIT, ()))
+
+    header = files(g(0, I32), g(1, BOOL))["main"].header
+    assert "void g(int32_t a);\nvoid g(bool a);" in header
+    with pytest.raises(Gaps, match="a second function g that takes the same types is not"):
+        files(g(0, I32), g(1, I32))
+
+
+def test_the_end_that_nothing_reaches_is_said_where_cpp_does_not_see_it() -> None:
+    one, true, false = Return(num(1)), num(True, BOOL), num(False, BOOL)
+    always = Logic(LogicOp.OR, read("b"), true)
+    unreachable = "__builtin_unreachable();"
+    for sees in (one, If(read("b"), (one,), (one,)), While(true, ()), If(true, (one,)),
+                 If(false, (), (one,)), If(read("b"), (While(true, ()),), (If(true, (one,)),))):
+        assert unreachable not in body(f(sees))
+    assert unreachable not in body(f(If(always, (Return(),)), result=UNIT))
+    for not_seen in (If(always, (one,)), While(always, (one,)),
+                     If(read("b"), (one,), (If(always, (one,)),))):
+        assert body(f(not_seen)).endswith(f"}}\n{unreachable}")
+
+
+def test_a_variable_without_a_slot_is_an_error() -> None:
+    fn = f(Store(Local("x"), num(1)), x=I32, result=UNIT)
+    with pytest.raises(MissingAnswer, match="slots for x"):
+        body(fn, result(fn))
+    fn = f(Return(read("x")), x=I32)
+    with pytest.raises(MissingAnswer, match="slots for x"):
+        body(fn, result(fn))
+
+
+
+
+def test_a_block_is_one_value_after_its_steps() -> None:
+    block = Block((Store(Local("h0"), read("n")), Store(Local("h1"), NEW)),
+                  less(read("h0"), read("h1")))
+    fn = f(Return(block), result=BOOL, h0=I32, h1=I32)
+    [h0, h1] = fn.statements[0].value.body
+    slots = {"h0": starts(h0), "h1": starts(h1, 1)}
+    assert body(fn, result(fn, slots=slots)) == (
+        "return ({ int32_t h0 = n; int32_t h1 = ::app::other::new_(1); h0 < h1; });")
+
+
+def test_a_variable_of_a_module_is_written_in_full_only_where_it_has_to_be() -> None:
+    fn = f(Store(Local("x"), num(1)), Store(G, read("x")), result=UNIT, x=I32)
+    assert body(fn, result(fn, slots={"x": starts(fn.statements[0])})) == "int32_t x = 1;\nG = x;"
+    # A variable or a parameter of the function has its name.
+    fn = f(Store(Local("G"), num(1)), Store(G, read("G")), result=UNIT, G=I32)
+    assert body(fn, result(fn, slots={"G": starts(fn.statements[0])})) == (
+        "int32_t G = 1;\n::app::prog::G = G;")
+    fn = number(func("f", ("G", I32), body=(Store(G, read("G")),)))
+    assert "    ::app::prog::G = G;\n" in files(fn)["main"].code
+    # So has one of another module.
+    theirs = Global("other", None, "G")
+    assert body(f(ExprStmt(Read(theirs)), result=UNIT), globals=(GlobalDecl(theirs, I32),)
+                ) == "(void)::app::other::G;"
+
+
+def test_every_name_of_the_program_is_written_as_the_caller_says() -> None:
+    # A local, a parameter, a function and a variable of the module.
+    fn = f(Store(Local("new"), num(1)), ExprStmt(read("new")), result=UNIT, new=I32)
+    assert body(fn, result(fn, slots={"new": starts(fn.statements[0])})) == (
+        "int32_t new_ = 1;\n(void)new_;")
+    fn = number(func("new", ("new", I32), body=(ExprStmt(read("new")),)))
+    assert "void new_(int32_t new_);" in files(fn)["main"].header
+    assert "void given_init();" in files(number(func("__tpy_init")))["main"].header
+
+
+def test_an_if_in_an_else_goes_on_with_it() -> None:
+    def chain(*last: Stmt) -> Any:
+        return f(If(read("b"), (Return(num(1)),), (
+            If(less(read("n"), num(1)), (Return(num(2)),), last),)), Return(num(4)), x=I32)
+
+    fn = chain(Return(num(3)))
+    assert body(fn) == """\
+if (b) {
+    return 1;
+} else if (n < 1) {
+    return 2;
+} else {
+    return 3;
+}
+return 4;"""
+    # What follows that `if` belongs to the `else`.
+    fn = f(If(read("b"), (), (If(less(read("n"), num(1)), ()), ExprStmt(num(3)))), result=UNIT)
+    assert body(fn) == "if (b) {\n} else {\n    if (n < 1) {\n    }\n    (void)3;\n}"
+    # A variable that lives in the `else` has to stand before the `if`.
+    fn = f(If(read("b"), (), (If(less(Block((Store(Local("x"), num(1)),), read("x")), num(1)),
+                                 (Store(Local("x"), num(2)),)),)), result=UNIT, x=I32)
+    r = result(fn, slots={"x": stands(fn.statements[0].orelse[0])})
+    assert body(fn, r) == """\
+if (b) {
+} else {
+    int32_t x;
+    if (({ x = 1; x; }) < 1) {
+        x = 2;
+    }
+}"""
+
+
+def test_variables_are_declared_in_the_order_of_their_places() -> None:
+    x, y = Local("x"), Local("y")
+    fn = f(Store(x, num(1)), Store(y, num(2)), result=UNIT, x=I32, y=I32)
+    [a, b] = fn.statements
+    r = result(fn, slots={"x": starts(a), "y": starts(b, 1)})
+    assert body(fn, r) == "int32_t x = 1;\nint32_t y = 2;"
+    r = result(fn, slots={"x": starts(a, 1), "y": stands(a)})
+    assert body(fn, r) == "int32_t y;\nint32_t x = 1;\ny = 2;"
+
+
+def test_what_the_value_itself_names_stands_before_a_variable_that_starts() -> None:
+    x, y = Local("x"), Local("y")
+    fn = f(Store(y, Block((Store(x, num(1)),), read("x"))), Store(x, num(2)), result=UNIT,
+           x=I32, y=I32)
+    [s, _] = fn.statements
+    assert body(fn, result(fn, slots={"x": stands(s), "y": starts(s, 1)})) == (
+        "int32_t x;\nint32_t y = ({ x = 1; x; });\nx = 2;")
+    fn = f(Store(x, Block((Store(x, num(1)),), read("x"))), result=UNIT, x=I32)
+    assert body(fn, result(fn, slots={"x": stands(fn.statements[0])})) == (
+        "int32_t x;\nx = ({ x = 1; x; });")
+
+
+def test_a_variable_starts_once_while_others_wait() -> None:
+    x, y = Local("x"), Local("y")
+    fn = f(Store(x, num(1)), Store(x, add(read("n"), num(2))), Store(y, num(3)), result=UNIT,
+           x=I32, y=I32)
+    left = fn.statements[1].value.args[0].number
+    r = result(fn, saved=(left,), unit=fn.statements[1].number,
+               slots={"x": starts(fn.statements[0]), "y": starts(fn.statements[2], 1)})
+    assert body(fn, r) == """\
+int32_t x = 1;
+{
+    int32_t __s0 = n;
+    x = ::tpy::add_check<int32_t>(__s0, 2);
+}
+int32_t y = 3;"""
+
+
+@pytest.mark.parametrize("slot", [
+    Slot(BodyId(), 0, 1, static=True), Slot(BodyId(), 0, 1, optional=True)])
+def test_a_slot_of_another_kind_is_an_error(slot: Slot) -> None:
+    fn = f(Store(Local("x"), num(1)), result=UNIT, x=I32)
+    assert gaps(fn, result(fn, slots={"x": slot})) == [
+        (None, "the variable x, which is static or starts empty,")]
+
+
+def test_a_variable_that_only_the_value_of_a_block_names_is_declared() -> None:
+    inner = Block((Store(Local("x"), num(1)),), read("x"))
+    fn = f(Return(Block((ExprStmt(num(1)),), inner)), x=I32)
+    last = fn.statements[0].value.value
+    assert body(fn, result(fn, slots={"x": stands(last)})) == (
+        "return ({ (void)1; int32_t x; ({ x = 1; x; }); });")
+
+
+def test_a_block_of_a_call_without_a_result_is_no_unused_value() -> None:
+    fn = f(ExprStmt(Block((ExprStmt(num(1)),), call(VOID.id, gives=UNIT))), result=UNIT)
+    assert body(fn) == "({ (void)1; ::app::other::nothing(); });"
+
+
+def test_types_of_numbers() -> None:
+    odd = number(func("odd", ("a", FixedInt(8, signed=False)), ("b", FixedInt(64)), ("c", BOOL),
+                      body=()))
+    assert "void odd(uint8_t a, int64_t b, bool c);" in files(odd)["main"].header

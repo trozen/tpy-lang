@@ -58,8 +58,10 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
 
 REPO = Path(__file__).resolve().parents[2]
+# What the compiler of this checkout is imported from.
+COMPILER_PATH = [str(REPO), *(str(p.parent) for p in sorted(REPO.glob("packages/*/pyproject.toml")))]
 # tests/ first: the checkout has a conftest.py of its own.
-sys.path[:0] = [str(REPO / "tests"), str(REPO)]
+sys.path[:0] = [str(REPO / "tests"), *COMPILER_PATH]
 
 import conftest as harness  # noqa: E402
 from tpyc.toolchain import _derive_c_compiler, compiler_binary_identity, shared_cache_root  # noqa: E402
@@ -198,7 +200,7 @@ def first_lines(text: str) -> str:
 
 def tool_env() -> dict[str, str]:
     env = {name: os.environ[name] for name in PASSED_VARIABLES if name in os.environ}
-    return {**env, "LC_ALL": "C.UTF-8", "PYTHONPATH": str(REPO), "PYTHONDONTWRITEBYTECODE": "1"}
+    return {**env, "LC_ALL": "C.UTF-8", "PYTHONPATH": os.pathsep.join(COMPILER_PATH), "PYTHONDONTWRITEBYTECODE": "1"}
 
 
 def run_step(cmd: list[str], cwd: Path, env: dict[str, str], deadline: float) -> tuple[int, str, str]:

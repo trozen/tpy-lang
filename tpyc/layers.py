@@ -27,7 +27,8 @@ TOP = {
     "macro_state": "shared",
     "frontend_plugin": "frontend",
     "backend": "driver", "compiler": "driver", "cli": "driver", "repl": "driver",
-    "repl_backends": "driver", "build_cache": "driver", "_build_hook": "driver",
+    "repl_backends": "driver", "source_comments": "driver",
+    "build_cache": "driver", "_build_hook": "driver",
     "explain": "driver", "dump_types": "driver", "install_docs": "driver",
     "layers": "shared",
     "__main__": "driver", "__init__": "shared",
@@ -40,6 +41,8 @@ PACKAGES: dict[str, tuple[str, ...]] = {
     "tpy_thir": (),
     "tpy_mir": ("tpy_thir",),
     "tpy_lower": ("tpy_thir", "tpyc"),
+    "tpy_analyze": ("tpy_thir", "tpy_mir"),
+    "tpy_cpp": ("tpy_thir", "tpy_mir"),
 }
 COMPILER_READERS = {"tpy_lower": "sema"}
 # The folders of a package, each of which may import itself and those before it.

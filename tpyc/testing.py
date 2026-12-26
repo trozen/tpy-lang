@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from . import get_lib_dir
-from .backend import COMPILING_NOT_SUPPORTED
 from .compiler import CompiledModule, Compiler
 from .parse.nodes import (TpyExpr, TpyIntLiteral, TpyStmt, TpyStrLiteral, walk_body_stmts,
                           walk_expr_tree)
@@ -24,10 +23,19 @@ needs_backend = pytest.mark.needs_backend
 _ERROR = re.compile(r"\berror: .*|^Traceback .*", re.MULTILINE)
 
 
+def is_refusal(line: str) -> bool:
+    """Whether a line of the output is an error of `NotSupportedError`:
+    `prog.py:3: error: compiling a class is not supported yet`. Errors of the
+    front end may end alike, or quote one, but do not start so."""
+    place, _, message = line.rstrip().partition("error: ")
+    return (not place.endswith("warning: ") and message.startswith("compiling ")
+            and message.endswith(" is not supported yet"))
+
+
 def refusal_problem(output: str) -> str | None:
     """None when the one thing wrong in `output` is the backend's refusal."""
     errors = _ERROR.findall(output)
-    others = [e for e in errors if not e.endswith(COMPILING_NOT_SUPPORTED)]
+    others = [e for e in errors if not is_refusal(e)]
     if others:
         return f"an error that is not the backend's refusal: {others[0]}"
     return None if errors else "a failure without the backend's refusal"
