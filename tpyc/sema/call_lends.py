@@ -71,6 +71,7 @@ from ..typesys import (
     PendingViewType, PtrType,
     ReadonlyType, TpyType, TupleType, TypeParamRef, UnionType,
     body_open_type_params, contains_type_param, declares_no_writes,
+    declaring_def,
     held_whole_borrow_sources,
     has_body, is_binding, is_bufferless_scalar, is_void_like_type,
     is_dyn_protocol, is_open_type_param_return, is_protocol_type,
@@ -849,6 +850,14 @@ def lends_by_signature(fi: FunctionInfo) -> bool:
             and not (iterator_source_callee(root) and not root.is_method))
 
 
+def _declared_args(root: FunctionInfo) -> dict[str, str]:
+    """What the binding `root` was registered from does with each argument
+    its `args=` names, by parameter name; empty for a signature no def
+    declares."""
+    decl = declaring_def(root)
+    return dict(decl.declared_args or ()) if decl is not None else {}
+
+
 def stub_result_lenders(fi: FunctionInfo,
                         registry: 'TypeRegistry') -> frozenset[int]:
     """The stamp of a body-less stub's DECLARED signature: the operands
@@ -860,9 +869,7 @@ def stub_result_lenders(fi: FunctionInfo,
     if not _result_may_point(fi):
         return frozenset()
     root = fi.root
-    decl = root.variant_decl
-    placed = ({name for name, _ in decl.declared_args or ()}
-              if decl is not None else set())
+    placed = _declared_args(root)
     out: set[int] = set()
     if (root.is_method and not root.is_staticmethod
             and not root.is_consuming):
@@ -1111,8 +1118,8 @@ def callee_retains_arg(fi: 'FunctionInfo | None', index: int,
       a global), and a copy of a borrow is the borrow -- so the operand is
       kept when its slot's components may hold a pointer
       (`_component_may_point`). `transient` / `@pure` promise it keeps
-      nothing; the receiver is not kept this way (what it holds points
-      outside it);
+      nothing except an argument `args=` names "stored"; the receiver is
+      not kept this way (what it holds points outside it);
     - ADDRESS: never. A binding does not keep the address of a plain
       reference parameter (or of any part of it) nor the view behind a
       `str` / `bytes` parameter; one that does spells the parameter
@@ -1211,6 +1218,23 @@ def _iterated_lazily(fi: 'FunctionInfo', index: int, call: TpyExpr | None,
             and result_may_borrow(call, fi, analyzer))
 
 
+def _declared_stored(root: 'FunctionInfo', index: int) -> bool:
+    """Whether binding `root` declares that it keeps parameter `index`
+    (`args=` "stored")."""
+    return (0 <= index < len(root.params)
+            and _declared_args(root).get(root.params[index].name) == "stored")
+
+
+def _promises_no_copy(fi: 'FunctionInfo', index: int) -> bool:
+    """Whether binding `fi` promises to keep no copy of argument `index`:
+    `transient` / `@pure` speak for every argument but one `args=` names
+    "stored", which is kept as if the binding declared neither."""
+    root = fi.root
+    return ((fi.is_pure or fi.is_transient or root.is_pure
+             or root.is_transient)
+            and not _declared_stored(root, index))
+
+
 def _measured_retention(fi: 'FunctionInfo', index: int,
                         call: TpyExpr | None,
                         analyzer: 'ValueCategoryAnalyzer | None',
@@ -1263,8 +1287,8 @@ def _measured_retention(fi: 'FunctionInfo', index: int,
         keeps |= (Retention.DECLARED_RESULT
                   if _declared_result_points_nowhere(fi, call, type_of)
                   else Retention.RESULT)
-    if not (index == -1 or fi.is_pure or fi.is_transient or root.is_pure
-            or root.is_transient or not _component_may_point(slot)):
+    if not (index == -1 or _promises_no_copy(fi, index)
+            or not _component_may_point(slot)):
         keeps |= Retention.COPIES
     return keeps or None
 

@@ -655,7 +655,8 @@ is analyzed (`mark_view_borrowers_mutated()`).
 
 A function marked `@pure` has no observable side effects: no mutation of non-local
 state, no I/O, deterministic output for the same inputs, and nothing it was given
-retained after it returns or raises. `@pure` subsumes `@readonly`
+retained after it returns or raises (a binding excepts the arguments `args=` calls
+"stored" and what its result is declared to borrow). `@pure` subsumes `@readonly`
 (which only promises no mutation of `self`). Heap allocation is permitted -- it is
 not considered an observable side effect since the returned object is fresh and owned.
 
@@ -670,17 +671,19 @@ The `transient` binding fact (`transient=True` on `@native(...)` /
 `@cpp_template(...)`) is the weaker, stub-only sibling for a binding that is
 impure but reaches nothing beyond its arguments (`time.time()` reads a
 clock): the call reads or writes only its arguments as their declared
-mutability says, retains nothing after return or raise, reads no other TPy
-storage and runs no user code. THIR publishes a `@pure` stub as the `PURE`
+mutability says, keeps only those `args=` calls "stored" and runs only the
+Python code its signature shows (`docs/NATIVE_INTEROP.md` "Declaring a
+transient binding" states the promise). THIR publishes a `@pure` stub as the `PURE`
 contract instead; MIR reads it as transient only where its per-parameter gates
 hold (inert or owned-leaf arguments of builtin TypeDefs), because the existing
 `@pure` annotations were never audited for "runs no user code" (`repr`, `hash`
 and `min` with a `key` dispatch to user code through a protocol or callable
 parameter, which the gates refuse).
 It is an audited promise about C++ the compiler cannot see, so it is a kwarg of
-the binding decorator and is rejected on a binding with a TPy body. Its only
-consumer is MIR's stub call contract (the `TRANSIENT` contract); sema's borrow
-checks do not read it.
+the binding decorator and is rejected on a binding with a TPy body. MIR's stub
+call contract reads it (the `TRANSIENT` contract), and sema's retention verdict
+(`callee_retains_arg`): the binding keeps no copy of an argument `args=` does
+not call "stored". No other borrow check of sema reads it.
 
 ```python
 @pure

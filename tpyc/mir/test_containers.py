@@ -603,7 +603,7 @@ def test_a_method_call_lends_its_receiver_first(active) -> None:
     fn = _fn(active, "grow")
     line = next(line for line in _lines(fn) if line.startswith("call stub"))
     assert re.fullmatch(r"call stub builtins\.list\.append\[list\[int32\], .*\]\(%0, %\d+\) "
-                        r"\[writes=\{param0\[structure\]\}, may-raise\]", line)
+                        r"\[transient, writes=\{param0\[structure\]\}, may-raise\]", line)
     values = ContainerValue((1,))
     execute(fn, values, 7)
     assert values.elements == [1, 7]

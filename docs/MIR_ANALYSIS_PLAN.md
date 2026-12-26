@@ -2358,8 +2358,9 @@ as the corpus grows).
   contract). MIR derives its summary from the declaration -- reads every
   parameter, writes / invalidates / retains nothing, may raise -- when the
   contract is `@pure` (no non-local mutation, nothing retained after
-  return or raise) or `transient=True` (reads or writes only its arguments,
-  retains nothing, reaches no other TPy storage, runs no user code; a
+  return or raise except an argument `args=` calls "stored") or `transient=True` (reads or writes only its arguments,
+  keeps only those `args=` calls "stored", runs only the Python code its
+  signature shows: `docs/NATIVE_INTEROP.md` "Declaring a transient binding"; a
   `@pure` stub counts as transient only under the per-parameter gates
   below, since `@pure` was never audited for "runs no user code"), every
   parameter is an inert leaf by value or an

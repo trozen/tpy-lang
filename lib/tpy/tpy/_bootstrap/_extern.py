@@ -49,9 +49,9 @@ class Callable: ...
 # schema spells "a method named by reference". Each use is an audit of the
 # binding.
 # Function-level `transient=True` (here and on @cpp_template): the bound C++
-# reads or writes only its arguments (as their declared mutability allows),
-# retains nothing after return or raise, reaches no other TPy storage and
-# runs no user code. @pure implies it. Each use is an audit of the binding.
+# touches only its arguments, keeps only what `args=` / `result=` declare and
+# runs only the Python code its signature shows (docs/NATIVE_INTEROP.md
+# "Declaring a transient binding"). @pure implies it. Each use is an audit.
 # Function-level `checks_signals=True` (here and on @cpp_template): the bound
 # C++ is a Ctrl-C check point (it calls `::tpy::check_signals()` or raises
 # KeyboardInterrupt itself), so a cleanup body calling it needs deferral.
@@ -83,11 +83,11 @@ class Callable: ...
 # it. The default for a mutating method is the wider claim: it may replace
 # elements AND move or free every one of them (reallocate, erase), so it
 # invalidates everything inside the receiver.
-# "stored" / "compared" on an argument whose type is one of the container's
-# type parameters (its element, key or value) or a container of them: the
-# method holds it from then on, or only compares it with what it holds or
-# hands it back -- one or the other for every such argument of the method.
-# A container literal whose numbers are not decided yet widens by a stored
+# "stored" / "compared" on an argument: the method holds it from then on
+# (also beside `transient=True`), or only compares it with what it holds or
+# hands it back -- one or the other for all it names. At an argument of the
+# container's type parameters (its element, key or value) or a container of
+# them, a container literal whose numbers are not decided yet widens by a stored
 # value and requires a compared one to fit; without either, such a call
 # decides its numbers first. The stdlib `list` / `dict` / `set` / `Span` /
 # `Array` stubs declare them.

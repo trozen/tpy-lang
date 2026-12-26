@@ -52,6 +52,38 @@ class Tok(ValueType):
     def __init__(self, s: StrView, n: int32) -> None: ...
 
 
+@native("::Keep")
+class Keep:
+    @native("put_t", transient=True, args={"item": "stored"})
+    def put_t(self, item: StrView, label: StrView) -> None: ...
+
+    @pure
+    @native("put_p", args={"item": "stored"})
+    def put_p(self, item: StrView, label: StrView) -> None: ...
+
+    @native("put_box", transient=True, args={"item": "stored"})
+    def put_box(self, item: Own[Box]) -> None: ...
+
+    @native("put_all", transient=True, args={"items": "stored"})
+    def put_all(self, *items: StrView) -> None: ...
+
+
+@native("::KeepOne")
+class KeepOne:
+    @native("KeepOne", transient=True, args={"item": "stored"})
+    def __init__(self, item: StrView, label: StrView) -> None: ...
+
+
+@native("::KeepOf")
+class KeepOf[T]:
+    @native("put", transient=True, args={"item": "stored"})
+    def put(self, item: T, label: T) -> None: ...
+
+
+class Views(list[StrView]):
+    pass
+
+
 @pure
 @native("pick", result={"a": "borrow", "b": "none"})
 def pick_a(a: StrView, b: StrView) -> StrView: ...
@@ -113,7 +145,8 @@ def subject(acc: list[Box], xs: list[Box], b: Box, vs: list[StrView],
             ws: list[StrView], v: StrView, d: dict[StrView, int32],
             e: dict[StrView, int32], ss: set[int32], tt: set[int32],
             names: list[str], nums: list[int32], h: Holder,
-            p: Ptr[int32]) -> None:
+            p: Ptr[int32], k: Keep, sub: Views,
+            kv: KeepOf[StrView], kn: KeepOf[int32]) -> None:
     acc.extend(xs)
     vs.extend(ws)
     acc.append(b)
@@ -143,6 +176,15 @@ def subject(acc: list[Box], xs: list[Box], b: Box, vs: list[StrView],
     giter(names[0])
     take_into(b, Box(1))
     take_ptr_into(p, p)
+    k.put_t(v, v)
+    k.put_p(v, v)
+    k.put_t(label=v, item=v)
+    k.put_box(Box(1))
+    k.put_all(v, v)
+    sub.append(v)
+    KeepOne(v, v)
+    kv.put(v, v)
+    kn.put(1, 2)
 '''
 
 
@@ -165,7 +207,10 @@ def calls() -> Iterator[tuple[object, object, dict[str, TpyExpr]]]:
               "overload", "ref_result", "ctor", "generic_str",
               "generic_pending", "generic_view", "total_ints",
               "keep_spread", "pick_box", "span", "gen_method",
-              "iter_stub_str", "own_arg", "own_ptr_arg"]
+              "iter_stub_str", "own_arg", "own_ptr_arg",
+              "stored_transient", "stored_pure", "stored_by_name",
+              "stored_box", "stored_pack", "append_view_subclass",
+              "stored_ctor", "stored_generic_view", "stored_generic_int"]
     assert len(by_line) == len(labels)
     with activate_compiler(compiler):
         yield (compiler, entry.analyzer.ctx,
@@ -188,7 +233,7 @@ def _retains(case, label: str, index: int) -> bool:
     ("append_view", 0, True),
     ("dict_update_view", 0, True),
     ("set_ior", 0, False),
-    # `@pure` keeps nothing; an owned `str` result holds no pointer.
+    # `@pure` keeps nothing it does not call "stored"; an owned `str` result holds no pointer.
     ("join", 0, False),
     ("sum", 0, False),
     # A declared borrow at a value-shaped instantiation is a fresh value.
@@ -231,14 +276,44 @@ def _retains(case, label: str, index: int) -> bool:
     ("own_arg", 1, False),
     # A moved-in pointer still points where it did.
     ("own_ptr_arg", 1, True),
+    # "stored" is believed beside `transient` / `@pure`, for the argument it
+    # names alone; a Box it moves in holds no pointer.
+    ("stored_transient", 0, True),
+    ("stored_transient", 1, False),
+    ("stored_pure", 0, True),
+    ("stored_pure", 1, False),
+    ("stored_by_name", 0, True),
+    ("stored_by_name", 1, False),
+    ("stored_box", 0, False),
+    ("stored_pack", 0, True),
+    # `append` is `transient` and stores: also on a subclass, which the
+    # refusal at `list[StrView]` by method name does not reach.
+    ("append_view_subclass", 0, True),
+    # A constructor says it as a method does; an open `T` is asked at its
+    # instantiation.
+    ("stored_ctor", 0, True),
+    ("stored_ctor", 1, False),
+    ("stored_generic_view", 0, True),
+    ("stored_generic_view", 1, False),
+    ("stored_generic_int", 0, False),
 ])
 def test_stub_channels(calls, label: str, index: int, want: bool) -> None:
     assert _retains(calls, label, index) is want
 
 
+@pytest.mark.parametrize("receiver", ["str", "String", "StrView", "char"])
+def test_every_text_concat_is_transient(calls, receiver: str) -> None:
+    # Most operand types hold no view, so no program shows a missing one.
+    _c, ctx, _found = calls
+    overloads = ctx.registry.find_record(receiver).get_method_overloads(
+        "__add__")
+    assert len(overloads) == 4
+    assert all(fi.is_transient for fi in overloads)
+
+
 def test_result_and_copies_are_both_reported(calls) -> None:
     # One verdict, every channel: a binding whose result keeps the view may
-    # also keep a copy of it, unless `@pure` promises it keeps nothing.
+    # also keep a copy of it, unless `@pure` promises it keeps none.
     _c, ctx, found = calls
     for label, want in (("pick_any", Retention.RESULT | Retention.COPIES),
                         ("pick_a", Retention.RESULT)):

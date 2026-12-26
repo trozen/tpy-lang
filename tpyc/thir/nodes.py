@@ -1340,11 +1340,13 @@ class THIRResolvedCallee:
 
 class THIRStubContract(Enum):
     """What a stub declares about the C++ it binds, beyond its signature."""
-    # @pure: no non-local mutation, nothing retained after return or raise.
+    # @pure: no non-local mutation, nothing retained after return or raise
+    # except an argument `args=` calls "stored".
     PURE = "pure"
     # `transient=True`: reads or writes only its arguments as their declared
-    # mutability allows, retains nothing, reads no other TPy storage, runs
-    # no user code.
+    # mutability allows, keeps only those `args=` calls "stored", runs only
+    # the Python code its signature shows (docs/NATIVE_INTEROP.md "Declaring
+    # a transient binding").
     TRANSIENT = "transient"
 
 

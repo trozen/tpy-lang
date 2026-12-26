@@ -11684,9 +11684,10 @@ class FunctionInfo:
     hidden_from_operators: bool = False
     is_pure: bool = False
     # `transient=True` on the binding: the stub's C++ reads or writes only
-    # its arguments, retains nothing and reaches no other TPy storage.
-    # @pure implies the promise
-    # without setting this flag, so a reader of the promise checks both.
+    # its arguments, keeps only those `args=` calls "stored", and runs only
+    # the Python code its signature shows (docs/NATIVE_INTEROP.md "Declaring
+    # a transient binding"). @pure implies the promise without setting this
+    # flag, so a reader of the promise checks both.
     is_transient: bool = False
     # Retention only: the callee keeps no argument past the call and its
     # result keeps none (`print`, whose FunctionInfo sema builds). Unlike

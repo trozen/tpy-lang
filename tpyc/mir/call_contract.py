@@ -649,12 +649,14 @@ def _unpublished_params(signature: THIRCallableSignature) -> bool:
 def stub_summary(callee: THIRStubCallee) -> MIRCallSummary | str:
     """The summary a stub's declaration supplies, or why it supplies none.
 
-    The declared contract (`@pure` / `transient=True`) promises the bound C++
-    reads or writes only its arguments, retains nothing and reaches no other
-    TPy storage; admitting only readonly parameters narrows that to a
-    reader. So the stub reads every parameter, writes, invalidates and
-    retains nothing, reads no global and may raise. A body-less binding's
-    result is fresh unless its declaration says where it comes from
+    The declared contract (`@pure` / `transient=True`, stated in
+    docs/NATIVE_INTEROP.md "Declaring a transient binding") promises the
+    bound C++ reads or writes only its arguments and keeps only those
+    `args=` calls "stored", which a free function cannot declare; admitting
+    only readonly parameters narrows that to a reader. So the stub reads
+    every parameter, writes, invalidates and retains nothing, reads no
+    global and may raise. A body-less binding's result is fresh unless its
+    declaration says where it comes from
     (`THIRStubCallee.result_origins`): an owned-leaf result borrows the
     lent arguments named there -- `min(a, b)` over `int` binds `std::min`, a
     reference to an argument, and declares a `result=` borrow of it -- and with

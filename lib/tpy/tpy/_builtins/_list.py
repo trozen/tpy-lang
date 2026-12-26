@@ -38,7 +38,7 @@ class list[T](Iterable[T], NativeIterable[T], NativeRangeConstructible[T], Spann
     @readonly
     def __len__(self) -> int32: ...
 
-    @native("push_back", args={"object": "stored"})
+    @native("push_back", transient=True, args={"object": "stored"})
     def append(self, object: Own[T], /) -> None: ...
 
     @dispatch

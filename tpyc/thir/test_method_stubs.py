@@ -147,7 +147,8 @@ def test_a_method_stub_binds_the_instantiated_receiver_first(lowered) -> None:
         "builtins.list.append", (xs, OwnType(INT32)))
     assert append.signature.passings == (ParamPassing.MUT_REF, ParamPassing.VALUE)
     assert append.signature.return_type == VoidType() and append.readonly == (False, False)
-    assert append.receiver and not append.mutates_elements and append.contract is None
+    assert append.receiver and not append.mutates_elements
+    assert append.contract is th.THIRStubContract.TRANSIENT
     assert append.bound_arguments == ()
     # The two `pop` overloads are two identities.
     nullary, indexed = stubs["builtins.list.pop"]
