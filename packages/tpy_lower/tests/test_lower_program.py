@@ -24,13 +24,14 @@ from tpyc import get_lib_dir
 from tpyc.compilation_context import activate_compiler
 from tpyc.compiler import Compiler
 from tpyc.parse.nodes import (
-    ImportRecord, SourceLocation, TpyBoolLiteral, TpyCall, TpyExpr, TpyFunction, TpyIf,
-    TpyIntLiteral, TpyModule, TpyName, TpyPassStmt, TpyStmt, TpyVarDecl,
+    ImportRecord, SourceLocation, TpyAugAssign, TpyBoolLiteral, TpyCall, TpyCoerce, TpyExpr,
+    TpyExprStmt, TpyForEach, TpyFunction, TpyIf, TpyIntLiteral, TpyModule, TpyName, TpyPassStmt,
+    TpyStmt, TpyVarDecl,
 )
 from tpyc.prescan import LiteralConstant, literal_constant
 from tpyc.sema.arg_binding import Slot, SlotKind
 from tpyc.sema.settled import Missing
-from tpyc.typesys import INT8
+from tpyc.typesys import INT8, INT64
 
 LIB = Path(__file__).parents[3] / "tests" / "new_thir" / "lib"
 HEAD = "from testlib import *\nfrom tpy import *\n"
@@ -99,6 +100,150 @@ def expression(lowered: Lower, text: str, gives: str = "bool") -> str:
 ])
 def test_expressions(lowered: Lower, text: str, gives: str, thir: str) -> None:
     assert expression(lowered, text, gives) == thir
+
+
+NUMBERS = ("def f(a: int64, n: int32, x: uint8, u: uint64, d: float, s: float32) -> {}:\n"
+           "    return {}\n")
+
+
+def of_numbers(lowered: Lower, text: str, gives: str) -> str:
+    p = lowered(NUMBERS.format(gives, text))
+    fn = next(f for f in p.functions if f.id.name == "f")
+    found = re.sub(r"#\d+ ", "", to_text(fn.statements[0], p, fn))
+    return found.removeprefix("return ").strip()
+
+
+@pytest.mark.parametrize("text, gives, thir", [
+    # The operands are converted to the type of the result, on either side.
+    ("a + n", "int64", "add[overflow](read a, convert i64(read n)):i64"),
+    ("n - a", "int64", "sub[overflow](convert i64(read n), read a):i64"),
+    ("a + 1", "int64", "add[overflow](read a, 1:i64):i64"),
+    ("d * n", "float", "mul(read d, convert f64(read n)):f64"),
+    ("n * 2.5", "float", "mul(convert f64(read n), 2.5:f64):f64"),
+    # Whole numbers are divided as they are: the quotient of two floats may be another.
+    ("n / 2", "float", "truediv(read n, 2:i32):f64"),
+    ("d / n", "float", "truediv[zero_division](read d, convert f64(read n)):f64"),
+    # A divisor that is written is looked at here, and only one of -1 can overflow.
+    ("n // n", "int32", "floordiv[overflow, zero_division](read n, read n):i32"),
+    ("n // 7", "int32", "floordiv(read n, 7:i32):i32"),
+    ("n // -1", "int32", "floordiv[overflow](read n, -1:i32):i32"),
+    ("n % 7", "int32", "mod(read n, 7:i32):i32"),
+    ("+a", "int64", "read a"),
+    ("-d", "float", "neg(read d):f64"),
+    # A value of a smaller type goes into a larger one as it is, else it is checked.
+    ("n", "int64", "convert i64(read n)"),
+    ("x + 1", "uint8", "convert checked u8(add[overflow](convert i32(read x), 1:i32):i32)"),
+    ("int32(a)", "int32", "convert checked i32(read a)"),
+    ("int64(n)", "int64", "convert i64(read n)"),
+    ("int64(a)", "int64", "read a"),
+    ("int32(d)", "int32", "convert checked i32(read d)"),
+    ("float(n)", "float", "convert f64(read n)"),
+    ("s", "float", "convert f64(read s)"),
+    # A comparison takes both as the type of the method that the analysis picked.
+    ("n < n", "bool", "lt(read n, read n):bool"),
+    ("a < 1", "bool", "lt(read a, 1:i64):bool"),
+    ("d < 2", "bool", "lt(read d, 2.0:f64):bool"),
+    ("s == 1.5", "bool", "eq(read s, 1.5:f32):bool"),
+    # Python's own arithmetic on constants.
+    ("7 / 2", "float", "3.5:f64"),
+    ("1.5 + 2", "float", "3.5:f64"),
+    ("3", "float", "3.0:f64"),
+    ("-7.5 % 2.0", "float", "0.5:f64"),
+    ("-7.5 // 2.0", "float", "-4.0:f64"),
+    ("+1.5", "float", "1.5:f64"),
+    # It fails when it runs.
+    ("1.0 / 0.0", "float", "truediv[zero_division](1.0:f64, 0.0:f64):f64"),
+    # Rounded once, to the 24 bits of the type.
+    ("0.1", "float32", "0.10000000149011612:f32"),
+    ("9007199791611905", "float32", "9007200328482816.0:f32"),
+])
+def test_numbers(lowered: Lower, text: str, gives: str, thir: str) -> None:
+    assert of_numbers(lowered, text, gives) == thir
+
+
+@pytest.mark.parametrize("text, gives, what", [
+    # The analysis picks no method for these.
+    ("a < n", "bool", "a comparison of int64 and int32"),
+    ("n < d", "bool", "a comparison of int32 and float"),
+    ("a == d", "bool", "a comparison of int64 and float"),
+    ("n < u", "bool", "a comparison of int32 and uint64"),
+    # Nor for a constant that is none of the other type.
+    ("s == 16777217", "bool", "a comparison of float32 and int32"),
+    ("x < 300", "bool", "a comparison of uint8 and int32"),
+    ("u > -1", "bool", "a comparison of uint64 and int32"),
+    ("bool(n)", "bool", "a conversion of anything but a number to a number"),
+    ("int32(n < 1)", "int32", "a conversion of anything but a number to a number"),
+    ("n ** 2", "int32", "the operator **"),
+])
+def test_what_numbers_cannot_do_yet(lowered: Lower, text: str, gives: str, what: str) -> None:
+    [found] = told(lowered, NUMBERS.format(gives, text), real=True)
+    assert found == f"__main__:4: {what}"
+
+
+def test_a_variable_keeps_the_type_it_was_given(lowered: Lower) -> None:
+    p = lowered("def f(n: int32) -> None:\n    a: int64 = n\n    a = n + 1\n    a += n\n")
+    fn = next(f for f in p.functions if f.id.name == "f")
+    text = re.sub(r"#\d+ ", "", to_text(fn, p))
+    assert "a = convert i64(read n)" in text
+    assert "a = convert i64(add[overflow](read n, 1:i32):i32)" in text
+    assert "a = add[overflow](read a, convert i64(read n)):i64" in text
+
+
+@pytest.mark.parametrize("takes, line", [
+    ("uint8", "x += 1"), ("uint8", "x = x + 1"), ("uint8", "return x + 1"), ("int64", "f(n)"),
+])
+def test_a_number_is_only_converted_where_the_analysis_says_so(
+        lowered: Lower, takes: str, line: str) -> None:
+    def spoil(m: TpyModule) -> None:
+        for s in next(f for f in m.functions if f.name == "f").body:
+            if isinstance(s, TpyAugAssign):
+                s.stored_value = None
+            for name in ("init", "value"):
+                if isinstance(getattr(s, name, None), TpyCoerce):
+                    setattr(s, name, getattr(s, name).expr)
+            if isinstance(s, TpyExprStmt) and isinstance(s.expr, TpyCall):
+                s.expr.args[:] = [a.expr if isinstance(a, TpyCoerce) else a for a in s.expr.args]
+
+    source = f"def f(x: {takes}, n: int32 = 1) -> {takes}:\n    {line}\n    return x\n"
+    lowered(source)
+    assert told(lowered, source, spoil=spoil) == [
+        "__main__:4: internal: no conversion to the type that is due (from the analysis)"]
+
+
+def test_the_bounds_of_a_loop_are_not_converted_either(lowered: Lower) -> None:
+    def spoil(m: TpyModule) -> None:
+        [loop] = [s for f in m.functions for s in f.body if isinstance(s, TpyForEach)]
+        assert isinstance(loop.iterable, TpyCall)
+        loop.iterable.args[:] = [a.expr if isinstance(a, TpyCoerce) else a
+                                 for a in loop.iterable.args]
+    for bounds in ("n, a", "a, n", "a, a, n"):
+        source = (f"def f(a: int64, n: int32) -> None:\n    for i in range({bounds}):\n"
+                  "        pass\n")
+        lowered(source)
+        assert told(lowered, source, spoil=spoil) == [
+            "__main__:4: internal: no conversion to the type that is due (from the analysis)"]
+
+
+def test_a_comparison_takes_the_types_of_the_method(lowered: Lower,
+                                                    monkeypatch: pytest.MonkeyPatch) -> None:
+    source = "def f(a: int64, n: int32) -> bool:\n    return n < n\n"
+    monkeypatch.setattr(sema, "compared", lambda c, e: (INT64, INT64))
+    p = lowered(source)
+    text = to_text(next(f for f in p.functions if f.id.name == "f"), p)
+    assert re.sub(r"#\d+ ", "", text).count("convert i64(read n)") == 2
+
+
+def test_a_divisor_that_the_analysis_knows_is_not_checked(lowered: Lower) -> None:
+    p = lowered("def f(a: int32, b: int32) -> int32:\n    if b != 0:\n        return a // b\n"
+                "    return a // b\n")
+    text = to_text(next(f for f in p.functions if f.id.name == "f"), p)
+    assert "floordiv[overflow](" in text and "floordiv[overflow, zero_division](" in text
+
+
+def test_only_a_class_of_numbers_converts(lowered: Lower) -> None:
+    """A function may be called `__init__`, too."""
+    p = lowered("def __init__(n: int32) -> int32:\n    return n\n__init__(1)\n")
+    assert any(f.id.name == "__init__" for f in p.functions)
 
 
 def test_the_middle_of_a_chain_runs_once(lowered: Lower) -> None:
@@ -205,14 +350,12 @@ F = "def f(n: int32, b: bool) -> None:\n    "
      "a `for` loop over anything but `range(..)`"),
     (F + "for i in range(n):\n        pass\n    else:\n        n = 1\n", "a `for` with `else`"),
     (F + "x = range(3)\n", "the type Range[int32]"),
-    ("from tpy import int64\ndef f(n: int64) -> None:\n    for i in range(n):\n        pass\n",
-     "the type int64"),
+    ("def f(n: int) -> None:\n    for i in range(n):\n        pass\n", "the type int"),
     (F + "while b:\n        pass\n    else:\n        n = 1\n", "a `while` with `else`"),
     (F + "x = 1 if b else 2\n", "`a if c else b`"),
-    (F + "n // 2\n", "the operator //"),
-    (F + "n % 2\n", "the operator %"),
+    (F + "n ** 2\n", "the operator **"),
     (F + "n & 2\n", "the operator &"),
-    (F + "n //= 2\n", "the operator //"),
+    (F + "n &= 2\n", "the operator &"),
     (F + "~n\n", "the operator ~"),
     (F + "if n:\n        pass\n", "the truth of anything but a bool"),
     (F + "x = not n\n", "the truth of anything but a bool"),
@@ -220,7 +363,7 @@ F = "def f(n: int32, b: bool) -> None:\n    "
     (F + "x = n and 1\n", "the truth of anything but a bool"),
     (F + "x = 'a'\n", "the type str"),
     (F + "x: int32 | None = None\n", "an Optional"),
-    (F + "x = 1.5\n", "the type float"),
+    (F + "x: int = 1\n", "the type int"),
     (F + "x = [1]\n", "the type Array[int32, 1]"),
     (F + "x = (1, 2)\n", "a tuple"),
     (F + "assert b\n", "an `assert`"),
@@ -239,7 +382,7 @@ F = "def f(n: int32, b: bool) -> None:\n    "
     (F + "x = print(1)\n", "a variable without a value (None)"),
     ("X: None = None\n", "a variable without a value (None)"),
     # The first of the two has no place of its own: it stands where the value does.
-    ("a = b = 1.5\n", "the type float"),
+    ("a = b = 'a'\n", "the type str"),
     ('from tpy.extern import export\n@export(binding="C")\ndef f(n: int32) -> int32:\n'
      "    return n\n", "an exported function"),
     ("@dispatch\ndef f(a: int32) -> int32:\n    return 1\n"
@@ -260,26 +403,26 @@ def test_everything_else_is_refused_at_its_line(lowered: Lower, source: str,
 
 def test_every_problem_is_told(lowered: Lower) -> None:
     with pytest.raises(Refused) as refused:
-        lowered(F + "n // 2\n    n % 2\n\ndef g() -> None:\n    x = 'a'\n", real=True)
+        lowered(F + "n & 2\n    n | 2\n\ndef g() -> None:\n    x = 'a'\n", real=True)
     assert {e.line for _, e in refused.value.problems} == {4, 5, 8}
 
 
 def test_what_a_condition_has_says_nothing_about_its_statements(lowered: Lower) -> None:
     with pytest.raises(Refused) as refused:
-        lowered(F + "if n:\n        n // 2\n    else:\n        n % 2\n"
+        lowered(F + "if n:\n        n | 2\n    else:\n        n ^ 2\n"
                     "    while n:\n        n & 2\n"
-                    "    for i in range(n // 2, n % 2, n & 2):\n        n // 2\n", real=True)
+                    "    for i in range(n | 2, n ^ 2, n & 2):\n        n | 2\n", real=True)
     assert [(e.line, str(e).split()[2]) for _, e in refused.value.problems] == [
-        (4, "of"), (5, "//"), (7, "%"), (8, "of"), (9, "&"),
-        (10, "//"), (10, "%"), (10, "&"), (11, "//")]
+        (4, "of"), (5, "|"), (7, "^"), (8, "of"), (9, "&"),
+        (10, "|"), (10, "^"), (10, "&"), (11, "|")]
 
 
 def test_a_type_without_a_declaration_is_named(lowered: Lower) -> None:
     with pytest.raises(Refused) as refused:
-        lowered("from tpy import int64\ndef f() -> None:\n    x: int64 = 3\n")
+        lowered("from tpy import int16\ndef f() -> None:\n    x: int16 = 3\n")
     [(_, problem)] = refused.value.problems
     assert isinstance(problem, MissingFact)
-    assert problem.line == 5 and "tpy.int64" in problem.fact
+    assert problem.line == 5 and "tpy.int16" in problem.fact
 
 
 # What the analysis noted of the literal 5, and what the reader makes of it.
@@ -323,7 +466,7 @@ def test_a_call_that_makes_an_object_is_refused(lowered: Lower) -> None:
         "3: a class is not supported yet",
         "6: a call of a generic function or a class is not supported yet"]
     assert problems("def f() -> None:\n    bytearray(b'a')\n", real=True) == [
-        "4: a call of bytearray.__init__ is not supported yet"]
+        "4: the type bytearray is not supported yet"]
 
 
 def refused(lowered: Lower, source: str) -> Sequence[tuple[str, Unlowered]]:
@@ -375,9 +518,9 @@ def test_an_import_without_a_line() -> None:
 
 
 def test_every_place_is_told_once_and_no_other_is_left_out(lowered: Lower) -> None:
-    f = "def f(n: int32) -> int32:\n    return n // 2\n"
+    f = "def f(n: int32) -> int32:\n    return n & 2\n"
     assert told(lowered, "from part import f as g\ng(1)\n" + f, part="\n\n" + f, real=True) == [
-        "__main__:6: the operator //", "part:6: the operator //"]
+        "__main__:6: the operator &", "part:6: the operator &"]
 
 
 def test_a_variable_that_a_refused_statement_binds(lowered: Lower) -> None:
@@ -399,8 +542,6 @@ def test_a_large_number_is_named(lowered: Lower, line: str) -> None:
 
 
 def test_a_type_that_is_written_is_named(lowered: Lower) -> None:
-    assert told(lowered, F + "x: int64 = 3000000000\n", real=True) == [
-        "__main__:4: the type int64"]
     assert "__main__:4: the type int" in told(lowered, F + "x: int = 3000000000\n", real=True)
 
 
@@ -412,12 +553,12 @@ def test_a_store_of_a_variable_without_a_type_is_an_error(lowered: Lower) -> Non
     # In the program's own module it has one.
     lowered("X: int32\n" + g + f + "f()\n")
     # What is told of the variable is not told of each store again; of the value it is.
-    assert told(lowered, "from tpy import int64\nX: int64 = 1\n"
+    assert told(lowered, "from tpy import int16\nX: int16 = 1\n"
                 "def f() -> None:\n    global X\n    X = 2\n") == [
-        f"__main__:{line}: internal: no declaration of tpy.int64 (from the library)"
+        f"__main__:{line}: internal: no declaration of tpy.int16 (from the library)"
         for line in (4, 7)]
-    assert told(lowered, "X: int64 = 1\ndef f() -> None:\n    global X\n    X += 1\n",
-                real=True) == ["__main__:3: the type int64", "__main__:6: the type int64"]
+    assert told(lowered, "X: int = 1\ndef f() -> None:\n    global X\n    X += 1\n",
+                real=True) == ["__main__:3: the type int", "__main__:6: the type int"]
 
 
 def test_a_variable_without_a_value_is_told_once(lowered: Lower) -> None:

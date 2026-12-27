@@ -32,10 +32,12 @@ RULES: Mapping[str, str] = {
     "copy": "only what is or may be an object is copied, if its class says it can be, and by "
             "its own __copy__ if it has one",
     "elements": "a Construct has exactly the fields of its class, or the elements of its Array",
-    "literal": "the value of a literal is one of its type",
-    "conversion": "between two numbers, or within text or bytes; checked only for a whole number",
-    "operation": "a known operation on numbers, a comparison giving a bool, others a number, "
-                 "with checks it can have",
+    "literal": "the value of a literal is exactly one of its type",
+    "conversion": "between two numbers, from a bool to a number, or within text or bytes; checked "
+                  "only for a whole number",
+    "operation": "a known operation on numbers of one type, a comparison giving a bool, others a "
+                 "number of that type, but / of whole ones a float, and shifts and powers any "
+                 "number; with checks it can have",
     "choose": "both sides of a Choose have one type, but for one reference being readonly",
     "call": "a call gives what its function declares, or a readonly reference to it, which it is "
             "when anything on the way to it is readonly",

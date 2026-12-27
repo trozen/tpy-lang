@@ -38,6 +38,7 @@ _SELFCHECKS = [
      "isinstance folds over every subject kind, adapter shape and Any state"),
     ("test_fixed_int_checks.cpp",
      "checked integer ops at every width and BigInt, OverflowError, by-value integer lookups"),
+    ("test_range_step.cpp", "a counting loop's step at the limits of its type"),
     ("test_dict_default_args.cpp", "dict get/pop/setdefault default deduction"),
     ("test_container_update_widths.cpp",
      "dict/set update converts a narrower source's entries"),

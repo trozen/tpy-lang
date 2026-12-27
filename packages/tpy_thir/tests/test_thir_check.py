@@ -494,7 +494,7 @@ BROKEN: dict[str, dict[str, Program]] = {
     "type": {
         "width of an Int": plain("g", result=FixedInt(0)),
         "width of a Float": plain("g", result=Float(16)),
-        "width in an operation": value(op("add", num(1), num(1), type=FixedInt(7))),
+        "width in an operation": value(op("add", *[num(1, FixedInt(7))] * 2, type=FixedInt(7))),
         "width of a conversion": value(Convert(num(1), FixedInt(7))),
         **{f"{what} that is lent either way": plain("g", body=None, params=(
             ParamDecl("n", Borrowed(t)),))
@@ -645,12 +645,15 @@ BROKEN: dict[str, dict[str, Program]] = {
         "two characters": value(Literal("ab", Char())),
         "character that is not ASCII": value(Literal("\u017c", Char())),
         "too large for a short float": value(Literal(1e39, Float(32))),
+        "too exact for a short float": value(Literal(0.1, Float(32))),
         "text as a view of one": value(Literal("ab", ClassType(VIEW))),
         "bytes as a buffer": value(Literal(b"ab", ClassType(BUFFER))),
         "text as bytes": value(Literal("ab", Bytes())),
     },
     "conversion": {
         "conversion of a text": to(I32, text("1")),
+        "a number turned into a bool": to(BOOL, num(1)),
+        "a float turned into a bool": to(BOOL, Literal(0.5, Float())),
         "conversion of a reference to its own type": value(Convert(read("q"), Ref(OBJECT))),
         "conversion of nothing": value(Convert(Literal(None, UNIT), UNIT)),
         "conversion to a text": to(STR, num(1)),
@@ -672,7 +675,23 @@ BROKEN: dict[str, dict[str, Program]] = {
     "operation": {
         "operands": value(op("add", num(1))),
         "texts": value(op("add", text("a"), text("b"), type=STR)),
+        "numbers of two types added": value(op("add", num(1), num(1, FixedInt(64)))),
+        "a sum of another type than its numbers": value(
+            op("add", num(1), num(1), type=FixedInt(64))),
+        "a whole number and a float divided": value(
+            op("truediv", num(1), Literal(1.0, Float()), type=Float())),
+        "whole numbers of two types divided": value(
+            op("truediv", num(1), num(1, FixedInt(64)), type=Float())),
+        "floats divided, giving a shorter one": value(
+            op("truediv", *FLOATS, type=Float(32))),
+        "whole numbers divided, giving a shorter one": value(
+            op("truediv", num(1), num(3), type=Float(32))),
+        "bools divided": value(op("truediv", TRUE, TRUE, type=Float())),
+        "a whole quotient": value(op("truediv", num(1), num(1))),
+        "a negation of another type": value(op("neg", num(1), type=FixedInt(8))),
         "texts compared": value(op("eq", text("a"), text("b"), type=BOOL)),
+        "two number types compared": value(op("lt", num(1), Literal(1, FixedInt(64)), type=BOOL)),
+        "a bool and a number compared": value(op("eq", lit(True, BOOL), num(1), type=BOOL)),
         "texts ordered": value(op("lt", text("a"), text("b"), type=BOOL)),
         "a character and a number compared": value(op("eq", lit("a", Char()), num(1), type=BOOL)),
         "a number and a character compared": value(op("eq", num(1), lit("a", Char()), type=BOOL)),
@@ -1094,8 +1113,14 @@ ALLOWED = {
     "a copy of a value class that is lent": with_body(
         ForEach(Local("pt"), over(borrow("pts"), ClassType(POINT)), ()),
         more=(LocalDecl("pts", list_of(ClassType(POINT))),)),
-    "numbers of two types, and a type that is not the usual one": value(
-        op("add", num(1), num(1, BigInt()), type=Float())),
+    **{f"a quotient of two {what}": value(op("truediv", v, v, type=t)) for what, v, t in (
+        ("whole numbers", num(1), Float()), ("big numbers", num(1, BigInt()), Float()),
+        ("floats", Literal(1.0, Float()), Float()),
+        ("short floats", Literal(1.5, Float(32)), Float(32)))},
+    "a bool turned into a number": to(I32, TRUE),
+    "a short float next to 0.1": value(Literal(0.10000000149011612, Float(32))),
+    **{f"a short float {v}": value(Literal(v, Float(32))) for v in (
+        float("inf"), float("nan"), -0.0)},
 }
 
 

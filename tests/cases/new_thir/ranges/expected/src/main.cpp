@@ -74,7 +74,7 @@ void bounds(int32_t a, int32_t b) {
 //         print(i)
 //     for j in range(b, a, -2):
 //         print(j)
-//     # By 1 no check is needed, whichever way.
+//     # By 1 the next number always fits, whichever way.
 //     for k in range(b, a, -1):
 //         print(k)
 //     for m in range(a, b, 1):
@@ -82,6 +82,15 @@ void bounds(int32_t a, int32_t b) {
 //     # The last number of the type is reached and not passed.
 //     for top in range(2147483640, 2147483647, 7):
 //         print(top)
+//     # Here the number after the last does not fit.
+//     for near in range(2147483640, 2147483647, 3):
+//         print(near)
+//     for under in range(-2147483640, -2147483648, -5):
+//         print(under)
+//     # The numbers do not depend on what the body does to the variable.
+//     for own in range(0, 8, 3):
+//         own += 10
+//         print(own)
 //     for high in range(2147483645, 2147483647):
 //         print(high)
 //     for deep in range(-2147483646, -2147483648, -1):
@@ -90,14 +99,12 @@ void steps_written(int32_t a, int32_t b) {
     std::cout << 200 << "\n";
     int32_t __start0 = a;
     int32_t __stop0 = b;
-    ::tpy::range_check_overflow<int32_t>(__start0, __stop0, 2);
-    for (int32_t i = __start0; i < __stop0; i += 2) {
+    for (int32_t i = __start0; i < __stop0; i = ::tpy::range_step(i, 2)) {
         std::cout << i << "\n";
     }
     int32_t __start1 = b;
     int32_t __stop1 = a;
-    ::tpy::range_check_overflow<int32_t>(__start1, __stop1, -2);
-    for (int32_t j = __start1; j > __stop1; j += -2) {
+    for (int32_t j = __start1; j > __stop1; j = ::tpy::range_step(j, -2)) {
         std::cout << j << "\n";
     }
     int32_t __start2 = b;
@@ -110,9 +117,19 @@ void steps_written(int32_t a, int32_t b) {
     for (int32_t m = __start3; m < __stop3; ++m) {
         std::cout << m << "\n";
     }
-    ::tpy::range_check_overflow<int32_t>(2147483640, 2147483647, 7);
-    for (int32_t top = 2147483640; top < 2147483647; top += 7) {
+    for (int32_t top = 2147483640; top < 2147483647; top = ::tpy::range_step(top, 7)) {
         std::cout << top << "\n";
+    }
+    for (int32_t near = 2147483640; near < 2147483647; near = ::tpy::range_step(near, 3)) {
+        std::cout << near << "\n";
+    }
+    for (int32_t under = -2147483640; under > (-2147483647 - 1); under = ::tpy::range_step(under, -5)) {
+        std::cout << under << "\n";
+    }
+    for (int32_t __i0 = 0; __i0 < 8; __i0 = ::tpy::range_step(__i0, 3)) {
+        int32_t own = __i0;
+        own = ::tpy::add_check<int32_t>(own, 10);
+        std::cout << own << "\n";
     }
     for (int32_t high = 2147483645; high < 2147483647; ++high) {
         std::cout << high << "\n";
@@ -134,16 +151,14 @@ void steps_computed(int32_t a, int32_t b, int32_t s) {
     int32_t __stop0 = b;
     int32_t __step0 = s;
     ::tpy::range_check_step_nonzero<int32_t>(__step0);
-    ::tpy::range_check_overflow<int32_t>(__start0, __stop0, __step0);
-    for (int32_t i = __start0; __step0 > 0 ? i < __stop0 : i > __stop0; i += __step0) {
+    for (int32_t i = __start0; __step0 > 0 ? i < __stop0 : i > __stop0; i = ::tpy::range_step(i, __step0)) {
         std::cout << i << "\n";
     }
     int32_t __start1 = b;
     int32_t __stop1 = a;
     int32_t __step1 = ::tpy::neg_check<int32_t>(s);
     ::tpy::range_check_step_nonzero<int32_t>(__step1);
-    ::tpy::range_check_overflow<int32_t>(__start1, __stop1, __step1);
-    for (int32_t j = __start1; __step1 > 0 ? j < __stop1 : j > __stop1; j += __step1) {
+    for (int32_t j = __start1; __step1 > 0 ? j < __stop1 : j > __stop1; j = ::tpy::range_step(j, __step1)) {
         std::cout << j << "\n";
     }
 }
@@ -162,8 +177,7 @@ void order() {
     int32_t __stop0 = ::tpyapp::main::say(6);
     int32_t __step0 = ::tpyapp::main::say(2);
     ::tpy::range_check_step_nonzero<int32_t>(__step0);
-    ::tpy::range_check_overflow<int32_t>(__start0, __stop0, __step0);
-    for (int32_t i = __start0; __step0 > 0 ? i < __stop0 : i > __stop0; i += __step0) {
+    for (int32_t i = __start0; __step0 > 0 ? i < __stop0 : i > __stop0; i = ::tpy::range_step(i, __step0)) {
         std::cout << i << "\n";
     }
     int32_t __stop1 = ({ int32_t __s0 = ::tpyapp::main::say(5); ::tpy::sub_check<int32_t>(__s0, ::tpyapp::main::say(3)); });
@@ -248,6 +262,7 @@ int32_t inside_others(int32_t n) {
 // steps_computed(0, 7, 3)
 // steps_computed(5, 0, -2)
 // steps_computed(2, 2, 1)
+// steps_computed(2147483640, 2147483647, 4)
 // order()
 // of_the_module()
 // print(inside_others(4))
@@ -295,6 +310,7 @@ void __tpy_init() {
     ::tpyapp::main::steps_computed(0, 7, 3);
     ::tpyapp::main::steps_computed(5, 0, -2);
     ::tpyapp::main::steps_computed(2, 2, 1);
+    ::tpyapp::main::steps_computed(2147483640, 2147483647, 4);
     ::tpyapp::main::order();
     ::tpyapp::main::of_the_module();
     std::cout << ::tpyapp::main::inside_others(4) << "\n";

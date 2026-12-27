@@ -62,6 +62,17 @@ void range_check_overflow(T start, T stop, T step) {
     }
 }
 
+// The next number of a counting loop. One that does not fit T lies behind every
+// stop: the limit of T that is given instead ends the loop as well.
+template<typename T>
+TPY_ALWAYS_INLINE constexpr T range_step(T i, std::type_identity_t<T> step) {
+    static_assert(std::is_integral_v<T> && sizeof(T) <= 8);
+    T next;
+    if (__builtin_add_overflow(i, step, &next)) [[unlikely]]
+        return step > T{0} ? std::numeric_limits<T>::max() : std::numeric_limits<T>::min();
+    return next;
+}
+
 // Raises ValueError when `step == 0`. Shared by Range<T>::Range(T,T,T)
 // and the codegen-emitted inline range loops in statements.py / expressions.py
 // so the message lives in one place.

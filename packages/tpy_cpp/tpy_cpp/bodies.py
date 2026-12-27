@@ -9,18 +9,23 @@ from collections.abc import Callable, Collection, Iterable, Sequence
 from tpy_mir import SIGNS, BodyId, Gathered, Keep, MirResult
 from tpy_mir import Counter as Counts
 from tpy_thir import (
-    BindingKind, Block, Break, Call, Check, Continue, Count, ExprStmt, ForEach, FuncId,
-    FunctionDecl, Global, If, Index, Literal, Local, Logic, LogicOp, Op, Place, Read, Return, Stmt,
-    Store, Typing, Unit, Value, While, checks_overflow, known_step,
-    walk,
+    BindingKind, Block, Break, Call, Check, Continue, Convert, Count, ExprStmt, FixedInt, Float,
+    ForEach, FuncId, FunctionDecl, Global, If, Index, Literal, Local, Logic, LogicOp, Op, Place,
+    Read, Return, Stmt, Store, Type, Typing, Unit, Value, While, known_step, walk,
 )
 from tpy_thir import Operation as O
 
 from .errors import NotPrinted
-from .types import Level, Text, literal, type_text
+from .types import Level, Text, literal, type_text, typed_literal
 
 
 _CHECKED = {O.ADD: "add_check", O.SUB: "sub_check", O.MUL: "mul_check", O.NEG: "neg_check"}
+# On whole numbers, with and without a look whether the divisor is 0. Without a type, as the
+# functions for floats, the C++ function is found by the types of the operands.
+_DIVIDED = {O.FLOORDIV: ("div_check", "div_floor"), O.MOD: ("mod_check", "mod_floor")}
+_ON_FLOATS = {O.TRUEDIV: "truediv", O.FLOORDIV: "floordiv", O.MOD: "fmod"}
+_SIGNS = {O.ADD: ("+", Level.SUM), O.SUB: ("-", Level.SUM), O.MUL: ("*", Level.PRODUCT),
+          O.TRUEDIV: ("/", Level.PRODUCT)}
 _COMPARED = {O.EQ: "==", O.NE: "!=", O.LT: "<", O.LE: "<=", O.GT: ">", O.GE: ">="}
 
 
@@ -148,7 +153,7 @@ class Body:
 
     def count(self, s: ForEach, c: Count) -> list[str]:
         """What the loop counts by runs once, before it: what is no constant is kept in a
-        variable. The checks before the loop let it count without any."""
+        variable."""
         assert s.number is not None
         t, step = type_text(self.typing.locals[s.local.name]), known_step(c)
         out: list[str] = []
@@ -169,8 +174,6 @@ class Body:
         by = once("step", c.step, step is not None)[0]
         if step is None:
             out.append(f"::tpy::range_check_step_nonzero<{t}>({by});")
-        if checks_overflow(c):
-            out.append(f"::tpy::range_check_overflow<{t}>({start[0]}, {stop[0]}, {by});")
 
         i, first = self.cpp_name(s.local.name), []
         if self.result.counter[s.number] is Counts.SEPARATE:
@@ -181,7 +184,8 @@ class Body:
             first, i = [f"{f'{t} ' if own else ''}{i} = {counter};"], counter
         less, more = (f"{i} {sign} {self.within(stop, Level.UNARY)}" for sign in "<>")
         goes_on = (f"{by} > 0 ? {less} : {more}" if step is None else more if step < 0 else less)
-        goes_by = {1: f"++{i}", -1: f"--{i}"}.get(step or 0, f"{i} += {by}")
+        goes_by = {1: f"++{i}", -1: f"--{i}"}.get(
+            step or 0, f"{i} = ::tpy::range_step({i}, {by})")
         return [*out, f"for ({t} {i} = {start[0]}; {goes_on}; {goes_by}) {{",
                 *indented(first), *self.inside(s.body), "}"]
 
@@ -275,6 +279,8 @@ class Body:
             return self.place(v.place, v), Level.PRIMARY
         if isinstance(v, Op):
             return self.operation(v)
+        if isinstance(v, Convert):
+            return self.conversion(v)
         if isinstance(v, Logic):
             return self.logic(v)
         if isinstance(v, Call):
@@ -304,10 +310,51 @@ class Body:
             return f"{a} {_COMPARED[v.op]} {b}", Level.COMPARISON
         if v.op is O.NOT:
             return f"!{self.at(v.args[0], Level.UNARY)}", Level.UNARY
+        if isinstance(v.type, Float):
+            return self.on_floats(v)
         if v.op in _CHECKED and v.checks == {Check.OVERFLOW}:
-            args = ", ".join(self.at(x, Level.ANY) for x in v.args)
-            return f"::tpy::{_CHECKED[v.op]}<{type_text(v.type)}>({args})", Level.PRIMARY
+            return self.helper(f"{_CHECKED[v.op]}<{type_text(v.type)}>", v)
+        if v.op in _DIVIDED:
+            name = _DIVIDED[v.op][Check.ZERO_DIVISION not in v.checks]
+            return self.helper(f"{name}<{type_text(v.type)}>", v)
         raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
+
+    def helper(self, name: str, v: Op) -> Text:
+        """A call of a function of the runtime."""
+        return f"::tpy::{name}({', '.join(self.at(x, Level.ANY) for x in v.args)})", Level.PRIMARY
+
+    def on_floats(self, v: Op) -> Text:
+        """An operation that gives a float. Like any other it writes each operand once: what
+        an operand saves is declared where it is written."""
+        t = self.typing.value(v.args[0])
+        if v.op is O.TRUEDIV and isinstance(t, FixedInt):
+            return self.exact_quotient(v, t)
+        if v.op is O.NEG:
+            return f"-{self.at(v.args[0], Level.PRIMARY)}", Level.UNARY
+        if v.op in _SIGNS and not v.checks:
+            sign, own = _SIGNS[v.op]
+            # Floats are not added up in another order: the results differ.
+            a, b = self.at(v.args[0], own), self.at(v.args[1], Level(own + 1))
+            return f"{a} {sign} {b}", own
+        if v.op in _ON_FLOATS:
+            return self.helper(_ON_FLOATS[v.op] + ("_f32" if v.type == Float(32) else ""), v)
+        raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
+
+    def exact_quotient(self, v: Op, t: FixedInt) -> Text:
+        """The function is there for the two largest types, one for signed numbers."""
+        wide = FixedInt(64, t.signed)
+        args = [self.at(x, Level.ANY) if t == wide and not isinstance(x, Literal)
+                else f"static_cast<{type_text(wide)}>({self.at(x, Level.ANY)})"
+                for x in v.args]
+        return f"::tpy::truediv({', '.join(args)})", Level.PRIMARY
+
+    def conversion(self, v: Convert) -> Text:
+        """One of two numbers. A float loses its fraction, as in Python."""
+        name = "static_cast"
+        if v.checked:
+            is_float = isinstance(self.typing.value(v.value), Float)
+            name = "::tpy::from_float_check" if is_float else "::tpy::int_cast_check"
+        return f"{name}<{type_text(v.type)}>({self.at(v.value, Level.ANY)})", Level.PRIMARY
 
     def logic(self, v: Logic) -> Text:
         """`&&` inside `||` stands in parentheses, too, or C++ compilers warn."""
@@ -336,7 +383,8 @@ class Body:
             raise NotPrinted(f"the native function {id.name}", v)
         if id.module in self.with_headers:
             raise NotPrinted(f"{id.name}, whose module names a C++ header,", v)
-        args = [self.at(a, Level.PRIMARY) for a in v.args]
+        args = [self.within(typed_literal(a), Level.PRIMARY) if isinstance(a, Literal)
+                else self.at(a, Level.PRIMARY) for a in v.args]
 
         def part(m: re.Match[str]) -> str:
             if m[1] is not None and int(m[1]) < len(args):

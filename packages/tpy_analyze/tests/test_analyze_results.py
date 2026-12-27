@@ -19,13 +19,19 @@ from tpy_mir import (
 )
 from tpy_mir.model.gaps import WORDS
 from tpy_thir import (
-    AnyPath, BigInt, Binding, BindingKind, Block, Borrowed, Bytes, Break, Change, Char,
-    ClassDecl, ClassId, ClassType, Clear, Continue, Count, Effects, ExprStmt, Failure, Field,
+    AnyPath, BigInt, Binding, BindingKind, Block, Borrowed, Bytes, Break, Change, Char, ClassDecl,
+    ClassId, ClassType, Clear, Continue, Convert, Count, Effects, ExprStmt, Failure, Field,
     FieldDecl, FixedInt, Float, ForEach, FuncId, FunctionDecl, Global, GlobalDecl, If, Literal,
     Local, LocalDecl, LocalKind, Logic, LogicOp, Module, NativeFunction, Operation, ParamDecl,
     Path, Place, Program, Read, Ref, Return, Stmt, Store, Str, Type, TypeVar, Value, While, check,
     number, to_text, walk,
 )
+
+
+DIVIDES = op("floordiv", read("n"), num(2), checks=("zero_division",))
+NARROWS = Convert(Literal(1, FixedInt(64)), I32, True)
+# A float as a whole number.
+WHOLE = Convert(Literal(2.5, Float(64)), I32, True)
 
 
 def result(fn: FunctionDecl, *more: FunctionDecl) -> tuple[Program, Any, MirResult]:
@@ -101,7 +107,13 @@ def test_the_lines_of_writes_are_its_own_stores() -> None:
     (of(SAY), add(read("n"), num(1)), True),
     (add(read("n"), num(1)), of(PURE), False),
     (add(read("n"), num(1)), add(read("n"), num(2)), False),   # which check fails: open
-    (add(read("n"), num(1)), of(FAILS), True),                 # but not an error of others
+    (DIVIDES, add(read("n"), num(1)), True),   # but not of two classes of error
+    (add(read("n"), num(1)), DIVIDES, True),
+    (NARROWS, NARROWS, False),
+    # Not a number is another error than too large a one.
+    (WHOLE, WHOLE, True),
+    (NARROWS, WHOLE, True),
+    (add(read("n"), num(1)), of(FAILS), True),                 # nor an error of others
     (of(FAILS), of(FAILS), True),
     (of(RAISES_A), of(RAISES_B), True),        # which of two errors, a caller can tell
     (of(RAISES_A), of(RAISES_A), False),
@@ -389,9 +401,9 @@ def test_what_a_loop_goes_by_are_units_of_their_own() -> None:
 
 
 @pytest.mark.parametrize("step, fails", [
-    (num(1), set()), (num(-1), set()), (num(2), {Failure.CHECK}), (num(-3), {Failure.CHECK}),
-    (num(0), {Failure.CHECK, "range() arg 3 must not be zero"}),
-    (read("n"), {Failure.CHECK, "range() arg 3 must not be zero"}),
+    (num(1), set()), (num(-1), set()), (num(2), set()), (num(-3), set()),
+    (num(0), {"range() arg 3 must not be zero"}),
+    (read("n"), {"range() arg 3 must not be zero"}),
 ])
 def test_how_a_loop_over_numbers_can_fail(step: Value, fails: set[Any]) -> None:
     assert does(f(counting(step=step), Return(num(0)), i=I32)) == effects(fails=frozenset(fails))
@@ -433,11 +445,11 @@ def test_an_unknown_question_is_an_error() -> None:
 
 def test_every_gap_of_a_program_is_told() -> None:
     text = ExprStmt(call(PRINTS.id, num(1), gives=Str()))
-    by_zero = ExprStmt(op("floordiv", read("n"), num(2), checks=("overflow", "zero_division")))
+    shift = ExprStmt(op("shl", read("n"), num(2), checks=("overflow", "range")))
     g = replace(f(Return(read("n"))), id=FuncId("main", None, "g"))
-    assert gaps(PRINTS, f(While(LOOP, (GONE, by_zero, text, If(LOOP, (GONE,)))),
+    assert gaps(PRINTS, f(While(LOOP, (GONE, shift, text, If(LOOP, (GONE,)))),
                           result=UNIT), g, func("h", result=I32)) == [
-        ("f", None, "a `del`"), ("f", None, "the operator //"),
+        ("f", None, "a `del`"), ("f", None, "the operator <<"),
         ("f", None, "a value of the type str"), ("f", None, "a `del`"),
         ("h", None, "h, which may end without a result,")]
 
@@ -504,9 +516,9 @@ def test_a_place_that_no_pass_knows_stands_where_it_is_used() -> None:
 
 
 def test_a_check_that_no_pass_knows_is_told_each_time() -> None:
-    by_zero = op("floordiv", read("n"), read("n"), checks=("overflow", "zero_division"))
-    assert gaps(f(Store(G, by_zero), Store(G, num(1)), Store(G, by_zero), result=UNIT)) == [
-        ("f", STORE_LINE, "the operator //"), ("f", STORE_LINE, "the operator //")]
+    shift = op("shl", read("n"), read("n"), checks=("overflow", "range"))
+    assert gaps(f(Store(G, shift), Store(G, num(1)), Store(G, shift), result=UNIT)) == [
+        ("f", STORE_LINE, "the operator <<"), ("f", STORE_LINE, "the operator <<")]
 
 
 @pytest.mark.parametrize("said, why", [
@@ -587,12 +599,23 @@ def test_a_method_is_an_error() -> None:
         analyze(program)
 
 
-def test_an_operator_on_two_types_is_an_error() -> None:
+def test_an_operation_may_be_on_two_types() -> None:
     long = Literal(1, FixedInt(64))
-    for v, sign in ((less(num(1), long), "<"),
-                    (replace(add(long, num(1)), type=FixedInt(64)), "+")):
-        assert gaps(f(ExprStmt(v), result=UNIT)) == [
-            ("f", None, f"the operator {sign} on two types")]
+    program = Program((Module("main"),), (number(f(ExprStmt(less(num(1), long)), result=UNIT)),),
+                      (), (), (GlobalDecl(G, I32),), "main")
+    analyze(program)
+
+
+def test_a_conversion_fails_only_where_it_is_checked() -> None:
+    for to, checked in ((FixedInt(8), True), (FixedInt(64), False)):
+        _, fn, found = result(f(ExprStmt(Convert(read("n"), to, checked)), Return(read("n"))))
+        assert dict(found.fails) == (
+            {fn.statements[0].value.number: {Failure.CHECK}} if checked else {})
+
+
+def test_a_float_that_becomes_a_whole_number_can_fail_in_two_ways() -> None:
+    assert does(f(Return(WHOLE))) == effects(
+        fails=frozenset({Failure.CHECK, "cannot convert float NaN to integer"}))
 
 
 def test_every_kind_of_node_has_words() -> None:

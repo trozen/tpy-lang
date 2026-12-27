@@ -5,14 +5,16 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 
+import pytest
+
 from analyze_samples import (
     PURE, SAY, G, SET, add, analyzed, both, effects, f, less, of, two,
 )
 from thir_samples import BOOL, I32, UNIT, call, num, op, read
 from tpy_mir import to_text
 from tpy_thir import (
-    Block, Break, Continue, Count, ExprStmt, ForEach, FuncId, FunctionDecl, If, Literal, Local,
-    Logic, LogicOp, NativeFunction, Read, Return, Store, While,
+    Block, Break, Continue, Convert, Count, ExprStmt, FixedInt, ForEach, FuncId, FunctionDecl, If,
+    Literal, Local, Logic, LogicOp, NativeFunction, Read, Return, Store, Value, While,
 )
 
 
@@ -34,6 +36,13 @@ body f
   bb2:
     fail _e
 """
+
+
+def test_only_a_checked_conversion_ends_its_block() -> None:
+    small = text(f(ExprStmt(Convert(read("n"), FixedInt(8), True)), Return(num(1))))
+    assert "invoke _t1 = #1 convert checked i8(read _t0), ok -> bb1, thrown _e -> bb2" in small
+    large = text(f(ExprStmt(Convert(read("n"), FixedInt(64))), Return(num(1))))
+    assert "_t1 = #1 convert i64(read _t0)" in large and "invoke" not in large
 
 
 def test_a_right_side_runs_only_where_the_left_does_not_decide() -> None:
@@ -291,6 +300,7 @@ body f
 
 
 def test_a_loop_by_a_computed_step_finds_out_which_way_it_goes() -> None:
+    """It ends where the next number does not fit the type."""
     fn = f(ForEach(Local("i"), Count(num(9), num(0), read("n")), ()), result=UNIT, i=I32)
     assert text(fn) == """\
 body f
@@ -298,7 +308,7 @@ body f
   bb0:
     #2 _t2 = #2 read n
     _zero3 = eq(read _t2, 0:i32):bool
-    #3 branch read _zero3 ? bb9 : bb3
+    #3 branch read _zero3 ? bb8 : bb3
   bb1:
     #3 i = read _n3
     goto bb5
@@ -311,7 +321,7 @@ body f
     _up3 = gt(read _t2, 0:i32):bool
     #3 branch read _up3 ? bb6 : bb7
   bb5:
-    invoke _n3 = add[overflow](read _n3, read _t2):i32, ok -> bb8, thrown _e -> bb9
+    invoke _n3 = add[overflow](read _n3, read _t2):i32, ok -> bb4, thrown _past3 -> bb2
   bb6:
     _less3 = lt(read _n3, #1 0:i32):bool
     #3 branch read _less3 ? bb1 : bb2
@@ -319,10 +329,29 @@ body f
     _more3 = gt(read _n3, #1 0:i32):bool
     #3 branch read _more3 ? bb1 : bb2
   bb8:
-    goto bb4
-  bb9:
     fail _e
 """
+
+
+@pytest.mark.parametrize("step, compares, goes_on", [
+    (1, "_less3 = lt(", "_n3 = add(read _n3, #2 1:i32):i32"),
+    (-1, "_more3 = gt(", "_n3 = add(read _n3, #2 -1:i32):i32"),
+    (3, "_less3 = lt(", "invoke _n3 = add[overflow](read _n3, #2 3:i32):i32, ok -> "),
+    (-3, "_more3 = gt(", "invoke _n3 = add[overflow](read _n3, #2 -3:i32):i32, ok -> "),
+])
+def test_a_written_step_says_which_way_a_loop_goes(step: int, compares: str, goes_on: str) -> None:
+    found = text(f(ForEach(Local("i"), Count(num(9), num(0), num(step)), ()), result=UNIT, i=I32))
+    assert compares in found and goes_on in found
+    assert ("invoke" in found) == (step not in (1, -1))
+    assert ("lt(" in found) != ("gt(" in found)
+
+
+def test_the_end_of_one_loop_is_no_error_of_the_next() -> None:
+    def loop(step: Value) -> ForEach:
+        return ForEach(Local("i"), Count(num(0), num(9), step), ())
+    found = text(f(loop(num(2)), loop(read("n")), result=UNIT, i=I32))
+    assert re.findall(r"thrown (\w+)", found) == ["_past3", "_past7"]
+    assert "fail _e\n" in found
 
 
 def test_a_break_leaves_the_loop_it_stands_in() -> None:

@@ -2,10 +2,11 @@
 only part that knows the compiler's classes: the others get THIR types and
 plain values, and pass a `Func` or a `Cls` back in without looking inside.
 
-Nothing is worked out here: a fact is the answer of the function that decides
-it for real code. One the compiler does not have is a `MissingFact`. Where THIR
-has no exact words for the answer, the declaration is left out by `NotSupported`,
-never written down as something near it.
+Nothing is worked out here but the value of a constant (`constant`): a fact is
+the answer of the function that decides it for real code. One the compiler does
+not have is a `MissingFact`. Where THIR has no exact words for the answer, the
+declaration is left out by `NotSupported`, never written down as something near
+it.
 
   what a parameter is declared as     FunctionInfo.declared_param,
   and whether it is readonly          requirement_declared_params (a protocol's)
@@ -24,10 +25,14 @@ never written down as something near it.
 Of a body:
   the type of an expression           settled.expr_type; operand_types for the literals
                                       that a comparison has on its sides
-  the type of a variable              declared_bound_type
+  the type of a variable              declared_bound_type; settled_decl_type where a
+                                      statement gives it one
   what an operator, a comparison      resolved_binop, resolved_unaryop; the record
   runs                                of the comparison in ctx.operations
+  a conversion of a number            TpyCoerce; TpyAugAssign.stored_value for `x += v`
+  whether a divisor can be 0          TpyBinOp.divisor_non_zero
   what a call gives each parameter    TpyCall.binding, resolved_function_info
+  whether a call converts a number    the `__init__` it resolved to, and its type
   whether a loop counts numbers       SemanticContext.calls_builtin; TpyForEach.elem_type
   what an import runs                 ModuleInfo.init_calls
 
@@ -40,10 +45,10 @@ from tpyc.typesys import FunctionInfo, TpyType
 
 from . import syntax
 from .bodies import (
-    Code, File, arguments, body, callee, compared, constant, counted, default, entry,
-    expression_type, functions_of, imported_names, is_variable, module_code, module_name,
-    number_type, operands, picked, picked_unary, refuse_declarations, refuse_large,
-    refuse_signature, result_type, runs_modules, variable_type,
+    Code, File, arguments, body, callee, compared, constant, converted, counted, default,
+    entry, expression_type, functions_of, imported_names, is_variable, module_code, module_name,
+    never_zero, number_type, operands, picked, picked_unary, refuse_declarations, refuse_large,
+    refuse_signature, result_type, runs_modules, says_type, stored_as, variable_type,
 )
 from .registered import (
     Cls, Func, Modules, all_classes, all_enums, all_functions, class_id, is_protocol, methods,
@@ -63,14 +68,15 @@ from .classes import (
 __all__ = [
     "Cls", "Code", "File", "Func", "FunctionInfo", "Modules", "TpyType", "all_classes",
     "all_enums", "all_functions", "arguments", "binding", "body", "callee", "carries_ref",
-    "class_binding", "class_id", "compared", "constant", "copyable", "counted", "default", "entry",
-    "expression_type", "extends", "fields", "functions_of", "has_fields",
-    "has_own_defaults", "home", "imported_names", "is_default_constructible",
+    "class_binding", "class_id", "compared", "constant", "converted", "copyable", "counted",
+    "default", "entry", "expression_type", "extends", "fields", "functions_of",
+    "has_fields", "has_own_defaults", "home", "imported_names", "is_default_constructible",
     "is_element_access", "is_fixed_array", "is_native", "is_noalloc", "is_protocol",
     "is_pure", "is_same", "is_value", "is_variable", "like", "line", "methods", "module",
-    "module_code", "module_name", "moves_none", "name", "number_type", "operands", "params",
-    "picked", "picked_unary", "promises", "receiver", "refuse_declarations", "refuse_form",
-    "refuse_kind", "refuse_large", "refuse_signature", "result", "result_from",
-    "result_from_elements", "result_type", "runs_modules", "self_type",
-    "stores_its_arguments", "syntax", "type_params", "unchecked", "variable_type",
+    "module_code", "module_name", "moves_none", "name", "never_zero", "number_type",
+    "operands", "params", "picked", "picked_unary", "promises", "receiver",
+    "refuse_declarations", "refuse_form", "refuse_kind", "refuse_large", "refuse_signature",
+    "result", "result_from", "result_from_elements", "result_type", "runs_modules",
+    "says_type", "self_type", "stored_as", "stores_its_arguments", "syntax", "type_params",
+    "unchecked", "variable_type",
 ]

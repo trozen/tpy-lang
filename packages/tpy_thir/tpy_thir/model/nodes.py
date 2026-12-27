@@ -125,7 +125,8 @@ class Literal(Value):
     """A constant: `3` or `"no"`.
 
       `type`: which type the constant has: a `3` may be an `int32` or a `BigInt`.
-          The value has to be one of the type.
+          The value has to be one of the type, exactly: no `float32` is 0.1, the next
+          one is 0.10000000149011612.
 
     Two are equal only if they are the same constant of the same type: `1`, `1.0`
     and `True` are three, `0.0` and `-0.0` two, and a nan is equal to the same nan.
@@ -225,7 +226,9 @@ class Operation(Enum):
 
 
 class Check(Enum):
-    """What an operation makes sure of at run time.
+    """What an operation makes sure of at run time. Where a check that it can have is
+    missing, it is known that this cannot fail. It never means that the number wraps
+    around or that the error is ignored.
 
       `OVERFLOW`: the result fits its type.
       `ZERO_DIVISION`: the divisor is not zero.
@@ -250,10 +253,16 @@ class Op(Value):
     `Call`.
 
       `op`: which operation: `ADD` for `+`, `LT` for `<`.
-      `args`: the operands, which may be numbers of two types.
+      `args`: the operands, all of one type. In arithmetic it is that of the result, too;
+          only `/` of two whole numbers gives a `float`, the one next to the exact quotient.
+          `&`, `|` and `^` are those of whole numbers, not of bools.
+          Shifts and powers have no such rule yet.
       `checks`: what is checked at run time. Only what this operation can need with
           this result.
       `type`: the type of the result: a bool for a comparison.
+
+    Each operation on floats is rounded to its type by itself. No output makes one of
+    two, as of `a * b + c`.
     """
     op: Operation
     args: tuple[Value, ...]
@@ -271,9 +280,13 @@ class Convert(Value):
           itself, when it is a new one.
       `type`: the type it gets.
       `checked`: at run time it is made sure that the new type, a whole number, has
-          the value.
+          the value. False: it is known that it has.
 
-    It converts between any two numbers, and within one family: str, char and the
+    A float that becomes a whole number loses its fraction first: 2.5 gives 2, -2.5 gives
+    -2. A number that becomes a float gives the one next to it, which may be another number.
+
+    It converts between any two numbers, a bool to a number (never a number to a bool:
+    `bool(x)` asks whether it is not 0), and within one family: str, char and the
     classes `like` a str, or bytes and the classes `like` it. What it gives may
     refer to `value`, as a view does to its text.
     """
@@ -469,9 +482,10 @@ class Walk:
 @dataclass(frozen=True)
 class Count:
     """What a `for i in range(a, b)` goes over: the whole numbers from `start` to before
-    `stop`, by `step`. All three have the type of the variable.
+    `stop`, by `step`. All three have the type of the variable. These are Python's numbers:
+    that the one after the last may not fit the type is nothing the program does.
 
-      `step`: where it is 0, the loop raises ValueError.
+      `step`: where it is 0, the loop raises ValueError, its only error.
     """
     start: Value
     stop: Value

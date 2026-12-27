@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 
-from tpy_thir import Call, FuncId, FunctionDecl, walk
+from tpy_thir import Call, FuncId, FunctionDecl, Typing, walk
 
 from .does import NOTHING, Does, Doing
 
@@ -15,12 +15,12 @@ def summaries(functions: Iterable[FunctionDecl], doing: Doing) -> None:
     own: dict[FuncId, Does] = {}
     calls: dict[FuncId, dict[FuncId, None]] = {}
     for f in functions:
-        does, calls[f.id] = NOTHING, {}
+        does, calls[f.id], typing = NOTHING, {}, Typing(doing.index, f)
         for n in walk(f.statements):
             if isinstance(n, Call):
                 calls[f.id][n.target.func] = None
             else:
-                does |= doing.of_node(n, {})
+                does |= doing.of_node(n, {}, typing)
         own[f.id] = does
     inside = {id: tuple(c for c in called if c in own) for id, called in calls.items()}
     for group in _groups(inside):

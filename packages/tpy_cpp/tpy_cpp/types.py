@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import math
 from enum import IntEnum
 
 from tpy_mir import type_name
-from tpy_thir import Bool, FixedInt, Literal, Type, Unit
+from tpy_thir import Bool, FixedInt, Float, Literal, Type, Unit
 
 from .errors import NotPrinted
 
@@ -19,8 +20,9 @@ class Level(IntEnum):
     AND = 3
     COMPARISON = 4
     SUM = 5
-    UNARY = 6
-    PRIMARY = 7
+    PRODUCT = 6
+    UNARY = 7
+    PRIMARY = 8
 
 
 Text = tuple[str, Level]
@@ -31,17 +33,38 @@ def type_text(t: Type) -> str:
         return "bool"
     if isinstance(t, FixedInt):
         return f"{'' if t.signed else 'u'}int{t.bits}_t"
+    if isinstance(t, Float):
+        return "float" if t.bits == 32 else "double"
     if isinstance(t, Unit):
         return "void"
     raise NotPrinted(f"the type {type_name(t)}")
 
 
 def literal(v: Literal) -> Text:
+    """A constant where its place says the type, see `typed_literal`."""
     if isinstance(v.value, bool):
         return "true" if v.value else "false", Level.PRIMARY
-    if isinstance(v.value, int) and v.type == FixedInt(32):
-        if v.value == -2**31:
+    if isinstance(v.value, int) and isinstance(v.type, FixedInt):
+        if v.value in (-2**31, -2**63):
             # Without its sign the number is none of the type, and its name in C is a macro.
-            return "-2147483647 - 1", Level.SUM
-        return str(v.value), Level.UNARY if v.value < 0 else Level.PRIMARY
+            return f"{v.value + 1} - 1", Level.SUM
+        suffix = "u" if v.value >= 2**63 else ""
+        return f"{v.value}{suffix}", Level.UNARY if v.value < 0 else Level.PRIMARY
+    if isinstance(v.value, float) and isinstance(v.type, Float):
+        if not math.isfinite(v.value):
+            # Python has no word for these: a constant that is too large, or one worked out.
+            which = "quiet_NaN" if math.isnan(v.value) else "infinity"
+            text = f"std::numeric_limits<{type_text(v.type)}>::{which}()"
+            return (f"-{text}", Level.UNARY) if v.value < 0 else (text, Level.PRIMARY)
+        # Python writes as many digits as give the same number again.
+        text = f"{v.value!r}{'f' if v.type.bits == 32 else ''}"
+        return text, Level.UNARY if text.startswith("-") else Level.PRIMARY
     raise NotPrinted(f"a constant of the type {type_name(v.type)}", v)
+
+
+def typed_literal(v: Literal) -> Text:
+    """A constant where C++ takes the type from the constant itself, and so another function
+    for another type."""
+    if isinstance(v.type, FixedInt) and v.type != FixedInt(32):
+        return f"static_cast<{type_text(v.type)}>({literal(v)[0]})", Level.PRIMARY
+    return literal(v)

@@ -369,7 +369,7 @@ def test_a_dump_is_the_only_action(other, run, capsys) -> None:
 
 def test_the_repl_reports_the_input_and_goes_on() -> None:
     session = REPLSession(lib_dirs=[get_lib_dir() / "tpy"])
-    for source in ("x = 'a'\n", "y = 1.5\n"):
+    for source in ("x = 'a'\n", "y = [1]\n"):
         success, output = session._try_compile_and_run(source, maybe_auto_print=False)
         assert not success
         errors = [line for line in output.splitlines() if "error" in line]

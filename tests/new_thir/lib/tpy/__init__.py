@@ -1,6 +1,7 @@
 __tpy__ = {"mod": "native",
            "cpp_namespace": "tpystd::tpy"}
 from ._bootstrap import readonly, pure, dispatch
-from ._core import Comparable, Equatable, int32
+from ._core import Comparable, Equatable, float32, int32, int64, uint8, uint64
 
-__all__ = ["readonly", "pure", "dispatch", "Comparable", "Equatable", "int32"]
+__all__ = ["readonly", "pure", "dispatch", "Comparable", "Equatable", "float32", "int32", "int64", "uint8",
+           "uint64"]

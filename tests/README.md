@@ -156,7 +156,7 @@ against `tests/new_thir/lib`, the real library's files with the few
 declarations those programs use. Like the real library's, its files get no
 warnings: a case does not report them, only errors. Only `tpy/_bootstrap` and `tpy/_typing` are
 whole copies. They are copied word for word, but the
-operators of the number types leave out their C++ text (they belong to the
+operators and constructors of the number types leave out their C++ text (they belong to the
 language, and the C++ output spells them), and a C++ text is always written
 `@native(cpp_template=...)`. Any other declaration
 enters with the program that needs it, and each program has to be right on the real

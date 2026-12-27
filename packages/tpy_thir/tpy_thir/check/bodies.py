@@ -14,8 +14,8 @@ from ..model.nodes import (
     Pointee, Read, Return, Stmt, Store, Use, Value, Walk, While, walk,
 )
 from ..model.types import (
-    INTEGERS, BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float, Ref, Str,
-    Type, TypeVar, Unit, takes, target_of,
+    INTEGERS, NUMBERS, BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float,
+    Ref, Str, Type, TypeVar, Unit, takes, target_of,
 )
 from ..queries.index import Index
 from ..queries.operations import UNARY, can_give, checks_of, is_number
@@ -354,7 +354,7 @@ class FunctionBody:
         if isinstance(result, Char):
             return isinstance(at, Char)  # a text may be longer than one
         family = self.family(at)
-        return (is_number(t) and is_number(result)
+        return (is_number(t) and isinstance(result, NUMBERS)
                 or family is not None and family == self.family(result))
 
     def family(self, t: Type) -> Type | None:
@@ -507,12 +507,12 @@ def _changeable(t: Type) -> bool:
     return isinstance(t, (Ref, Borrowed)) and not t.readonly
 
 
-def _fits_float32(v: float) -> bool:
+def _is_float32(v: float) -> bool:
     try:
-        struct.pack("<f", v)
+        [found] = struct.unpack("<f", struct.pack("<f", v))
     except OverflowError:
         return False
-    return True
+    return found == v or v != v
 
 
 def _is_one_of(value: object, t: Type) -> bool:
@@ -527,7 +527,7 @@ def _is_one_of(value: object, t: Type) -> bool:
     if isinstance(t, Bytes):
         return isinstance(value, bytes)
     if isinstance(t, Float):
-        return isinstance(value, float) and (t.bits != 32 or _fits_float32(value))
+        return isinstance(value, float) and (t.bits != 32 or _is_float32(value))
     if isinstance(value, bool) or not isinstance(value, int):
         return False
     if isinstance(t, FixedInt) and t.bits < 1:

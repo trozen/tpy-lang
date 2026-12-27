@@ -53,7 +53,7 @@ def variables(code: sema.Code, params: Iterable[str] = ()
             t = sema.number_type(code, sema.variable_type(code, s), line)
             if isinstance(t, Unit):
                 raise NotSupported(line, "a variable without a value (None)")
-            if out.setdefault(name, t) != t:
+            if out.setdefault(name, t) != t and sema.says_type(code, s):
                 raise NotSupported(line, f"a variable of two types, {name},")
         except Unlowered as e:
             problems.setdefault(name, e)
@@ -114,10 +114,13 @@ class _Statements:
             if values.meant(s.name) not in values.untyped:
                 yield self._store(s.name, init, line)
         elif isinstance(s, syntax.TpyAugAssign):
-            syntax.only(s, "target", "op", "value", "resolved_binop")
+            syntax.only(s, "target", "op", "value", "resolved_binop", "stored_value")
             if not isinstance(s.target, syntax.TpyName):
                 raise NotSupported(line, f"{s.op}= on anything but a variable")
             result = values.at(line, values.arithmetic(s, s.target, s.value, line))
+            stored = sema.stored_as(s)
+            if stored is not None:
+                result = values.into(result, sema.number_type(values.code, stored, line), line)
             yield self._store(s.target.name, result, line)
         elif isinstance(s, syntax.TpyReturn):
             yield from self._return(s, line)
@@ -150,33 +153,35 @@ class _Statements:
             return instead
 
     def _count(self, s: sema.syntax.TpyForEach, line: int | None) -> Stmt:
-        """A loop over numbers. Only a variable of the function can be that of a loop in THIR:
-        for one of the module a hidden one counts, and each round stores it."""
+        """A loop over numbers. Only a variable of the function that has the type of these
+        can be that of a loop in THIR: for one of the module, and for one of another type, a
+        hidden one counts, and each round stores it."""
         code, values = self.values.code, self.values
         start, stop, step = sema.counted(code, s)
         sema.syntax.only(s, "var", "iterable", "body", "elem_type", "iter_text", "hoist_loop_var",
                          "loop_body_rebinds", "var_live_after")
         t = sema.number_type(code, sema.variable_type(code, s), line)
         place = values.place(s.var, line)
-        if values.place_type(place, line) != t:
-            raise NotSupported(line, "a conversion from one type to another")
 
         def bound(e: sema.syntax.TpyExpr | None, default: int) -> Value:
             left_out = values.at(line, Literal(default, t))
             if e is None:
                 return left_out
-            return self._head(lambda: values.into(values.value(e), t, line), left_out)
+            return self._head(lambda: values.due(values.value(e), t, line), left_out)
 
         source = Count(bound(start, 0), bound(stop, 0), bound(step, 1))
-        if isinstance(place, Local):
+        due = values.place_type(place, line)
+        if isinstance(place, Local) and due == t:
             return ForEach(place, source, self.body(s.body))
         counts = values.hidden_local(t)
-        each = values.at(line, Store(place, values.at(line, Read(counts))))
+        # Besides defaults the only conversion that the analysis does not say.
+        each = values.at(line, Store(
+            place, values.into(values.at(line, Read(counts)), due, line)))
         return ForEach(counts, source, (each, *self.body(s.body)))
 
     def _store(self, name: str, value: Value, line: int | None) -> Stmt:
         place = self.values.place(name, line)
-        return Store(place, self.values.into(value, self.values.place_type(place, line), line))
+        return Store(place, self.values.due(value, self.values.place_type(place, line), line))
 
     def _return(self, s: sema.syntax.TpyReturn, line: int | None) -> Iterator[Stmt]:
         sema.syntax.only(s, "value", "value_type")
@@ -184,7 +189,7 @@ class _Statements:
         if s.value is None or sema.syntax.is_none(s.value):
             yield Return()
             return
-        value = self.values.into(self.values.value(s.value), result, line)
+        value = self.values.due(self.values.value(s.value), result, line)
         if isinstance(result, Unit):
             yield ExprStmt(value)
             yield Return()

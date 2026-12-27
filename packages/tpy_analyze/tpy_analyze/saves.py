@@ -14,11 +14,11 @@ from dataclasses import dataclass, field
 
 from tpy_mir import Keep, MirResult, Saves
 from tpy_thir import (
-    Block, Break, Call, Continue, Count, ExprStmt, ForEach, FunctionDecl, If, Literal, Logic, Op,
-    Read, Return, Stmt, Store, Value, While, operands,
+    Block, Break, Call, Continue, Convert, Count, ExprStmt, ForEach, FunctionDecl, If, Literal,
+    Logic, Op, Read, Return, Stmt, Store, Typing, Value, While, operands,
 )
 
-from .does import NOTHING, Does, Doing
+from .does import NOTHING, Does, Doing, told
 
 
 @dataclass
@@ -37,7 +37,7 @@ class Operands:
 
     def __init__(self, doing: Doing, fn: FunctionDecl, result: MirResult) -> None:
         self.doing, self.result = doing, result
-        self.locals = doing.locals(fn)
+        self.locals, self.typing = doing.locals(fn), Typing(doing.index, fn)
         self.body(fn.statements)
 
     def body(self, statements: Iterable[Stmt]) -> Does:
@@ -48,7 +48,7 @@ class Operands:
 
     def statement(self, s: Stmt) -> Does:
         assert s.number is not None
-        done = self.doing.of_node(s, self.locals)
+        done = self.doing.of_node(s, self.locals, self.typing)
         if isinstance(s, (If, While)):
             assert s.cond.number is not None
             done |= self.unit(s.cond, s.cond.number)
@@ -79,11 +79,11 @@ class Operands:
 
     def value(self, v: Value, unit: _Unit) -> Does:
         """What `v`, a part of `unit`, does."""
-        own = self.doing.of_node(v, self.locals)
-        if isinstance(v, (Op, Call)):
+        own = self.doing.of_node(v, self.locals, self.typing)
+        if isinstance(v, (Op, Convert, Call)):
             assert v.number is not None
             if own.fails or isinstance(v, Call):
-                self.result.fails.put(v.number, own.fails)
+                self.result.fails.put(v.number, told(own.fails))
             done = []
             for a in operands(v):
                 assert a.number is not None

@@ -6,9 +6,9 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from tpy_thir import (
-    AnyPath, Block, Break, Call, Change, Continue, Count, Effects, ExprStmt, Failure, ForEach,
-    FuncId, FunctionDecl, Global, If, Literal, Local, Logic, Node, Op, Path, Place, Program, Read,
-    Return, Store, While, checks_overflow, known_step,
+    AnyPath, Block, Break, Call, Change, Check, Continue, Convert, Count, Effects, ExprStmt,
+    Failure, Float, ForEach, FuncId, FunctionDecl, Global, If, Index, Literal, Local, Logic, Node,
+    Op, Path, Place, Program, Read, Return, Store, Typing, While, known_step,
 )
 
 
@@ -20,14 +20,15 @@ class Does:
       `reads`, `writes`: a set of variables as the bits of one number, `Doing` says which
           bit is whose. So two large sets are joined or compared in one step.
       `output`: it writes something out.
-      `fails`: how it can fail.
+      `fails`: how it can fail. A check of the compiler's own is there by its kind: each
+          kind raises another class of error.
       `known`: it does nothing else. False: it calls a function that does not say what it
           does, which may read and write every variable of a module, print and fail.
     """
     reads: int = 0
     writes: int = 0
     output: bool = False
-    fails: frozenset[str | Failure] = frozenset()
+    fails: frozenset[str | Failure | Check] = frozenset()
     known: bool = True
 
     def __or__(self, other: Does) -> Does:
@@ -37,7 +38,8 @@ class Does:
 
 
 NOTHING = Does()
-_CHECK = Does(fails=frozenset({Failure.CHECK}))
+_OVERFLOW = Does(fails=frozenset({Check.OVERFLOW}))
+_NOT_A_NUMBER = Does(fails=frozenset({"cannot convert float NaN to integer"}))
 _STEP_IS_0 = Does(fails=frozenset({"range() arg 3 must not be zero"}))
 
 
@@ -53,7 +55,8 @@ class Doing:
       `refused`: the functions of the library for which that cannot be said yet, and why.
     """
 
-    def __init__(self, program: Program) -> None:
+    def __init__(self, program: Program, index: Index) -> None:
+        self.index = index
         self.paths = [Path(g.place) for g in program.globals]
         self.bits: dict[Place, int] = {
             g.place: 1 << k for k, g in enumerate(program.globals)}
@@ -84,7 +87,7 @@ class Doing:
         names = (*(p.name for p in fn.params), *(v.name for v in fn.locals))
         return {name: 1 << k for k, name in enumerate(names, len(self.paths))}
 
-    def of_node(self, n: Node, locals: Mapping[str, int]) -> Does:
+    def of_node(self, n: Node, locals: Mapping[str, int], typing: Typing) -> Does:
         """What a node itself does, without the parts it is made of. A variable of the
         function that is not among `locals` does not count."""
         if isinstance(n, (Read, Store)):
@@ -93,10 +96,14 @@ class Doing:
             return Does(reads=bit) if isinstance(n, Read) else Does(writes=bit)
         if isinstance(n, ForEach) and isinstance(n.source, Count):
             return (Does(writes=locals.get(n.local.name, 0))
-                    | (_STEP_IS_0 if known_step(n.source) is None else NOTHING)
-                    | (_CHECK if checks_overflow(n.source) else NOTHING))
+                    | (_STEP_IS_0 if known_step(n.source) is None else NOTHING))
         if isinstance(n, Op):
-            return _CHECK if n.checks else NOTHING
+            return Does(fails=n.checks) if n.checks else NOTHING
+        if isinstance(n, Convert):
+            if not n.checked:
+                return NOTHING
+            of_float = isinstance(typing.value(n.value), Float)
+            return _OVERFLOW | _NOT_A_NUMBER if of_float else _OVERFLOW
         if isinstance(n, Call):
             return self.calls[n.target.func]
         if isinstance(n, (Literal, Local, Global, Logic, Block, ExprStmt, If, While, Return, Break,
@@ -114,7 +121,8 @@ class Doing:
                     # What is left behind is still there after an error.
                     or a.fails and (b.output or not b.known or others & self.globals)
                     or b.fails and (a.output or not a.known or writes & self.globals)
-                    or a.fails and b.fails and (len(either) > 1 or Failure.ANY in either))
+                    or a.fails and b.fails and (
+                        len(either) > 1 or any(isinstance(f, Failure) for f in either)))
 
     def _may_write(self, d: Does) -> int:
         return d.writes if d.known else d.writes | self.globals
@@ -126,11 +134,16 @@ class Doing:
             found = self._effects[d] = Effects(
                 d.known, frozenset(self._paths(d.reads)),
                 frozenset((p, Change.REPLACES) for p in self._paths(d.writes)),
-                output=d.output, fails=d.fails)
+                output=d.output, fails=told(d.fails))
         return found
 
     def _paths(self, bits: int) -> list[Path]:
         return [p for p, bit in zip(self.paths, reversed(f"{bits:b}")) if bit == "1"]
+
+
+def told(fails: frozenset[str | Failure | Check]) -> frozenset[str | Failure]:
+    """The same in the words of the model, which has one for all checks."""
+    return frozenset(Failure.CHECK if isinstance(f, Check) else f for f in fails)
 
 
 def _refused(e: Effects) -> str | None:

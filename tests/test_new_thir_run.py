@@ -116,7 +116,7 @@ def _errors(source: str, tpy: Tpy, tmp_path: Path) -> list[str]:
     ("def f(a: int32) -> None:\n    if a:\n        print(1)\n",
      ["2:the truth of anything but a bool"]),
     ("def f(a: int32, b: bool) -> bool:\n    return a == b\n",
-     ["2:a comparison of two types"]),
+     ["2:a comparison of int32 and bool"]),
     ("def f[T](a: T) -> None:\n    pass\n", ["1:a generic function"]),
     # Everything the program has of it, not the first only.
     ("def f(a: int32) -> int32:\n    if a:\n        a = 1\n    return a if a > 1 else 2\n",
@@ -130,9 +130,9 @@ def test_out_of_scope_is_an_error_at_its_line(source: str, errors: list[str],
 
 def test_a_type_the_library_does_not_declare_is_an_error(tpy: Tpy, tmp_path: Path) -> None:
     """Sema takes the name from its own table."""
-    [found] = _errors("def f():\n    x: int64 = 3\n    print(1)\nf()\n".replace(
-        "def f", "from tpy import int64\ndef f"), tpy, tmp_path)
-    assert found == "3: error: internal: no declaration of tpy.int64 (from the library)"
+    [found] = _errors("def f():\n    x: int16 = 3\n    print(1)\nf()\n".replace(
+        "def f", "from tpy import int16\ndef f"), tpy, tmp_path)
+    assert found == "3: error: internal: no declaration of tpy.int16 (from the library)"
 
 
 @pytest.mark.parametrize("source, error", [

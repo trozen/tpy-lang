@@ -13,11 +13,10 @@ from tpy_mir import (
 )
 from tpy_mir import Return as Leave
 from tpy_thir import (
-    Block, Bool, Break, Call, Check, Continue, Count, ExprStmt, FixedInt, ForEach, FuncId,
-    FunctionDecl, Global, If, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Op,
-    Operation, Place, Read, Return, Stmt, Store, Type, Typing, Unit, Value, While, checks_overflow,
-    known_step,
-    operands,
+    Block, Bool, Break, Call, Check, Continue, Convert, Count, ExprStmt, FixedInt, Float, ForEach,
+    FuncId, FunctionDecl, Global, If, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp,
+    Op, Operation, Place, Read, Return, Stmt, Store, Type, Typing, Unit, Value, While,
+    known_step, operands,
 )
 
 from .errors import NotAnalyzed
@@ -25,7 +24,7 @@ from .errors import NotAnalyzed
 Operand = Read | Literal
 # The types whose values every pass has rules for: such a value is kept as it is and never
 # refers to anything.
-_KNOWN = (FixedInt, Bool)
+_KNOWN = (FixedInt, Float, Bool)
 
 
 @dataclass
@@ -226,9 +225,16 @@ class _Blocks:
         self.round(s.body, again, after)
         self.go(again)
         self.here = again
-        checks = frozenset({Check.OVERFLOW} if checks_overflow(c) else ())
-        self.simple(counter.place, Op(Operation.ADD, (counter, step), checks, t))
-        self.go(head)
+        if goes_by in (1, -1):
+            # It stops at a number of the type.
+            self.simple(counter.place, Op(Operation.ADD, (counter, step), frozenset(), t))
+            self.go(head)
+        else:
+            # A next number that does not fit the type lies behind the stop, which does. Nobody
+            # reads this error, so it is kept apart from those that leave the function.
+            past = Local(self.unused(f"_past{s.number}"))
+            count = Op(Operation.ADD, (counter, step), frozenset({Check.OVERFLOW}), t)
+            self.end(Invoke(counter.place, count, head, thrown=Catch(past, after)))
         self.here = after
 
     def bound(self, s: ForEach, v: Value) -> Operand:
@@ -306,29 +312,32 @@ class _Blocks:
                 self.go(after)
             self.here = after
             return Read(into)
-        if isinstance(v, (Op, Call)):
+        if isinstance(v, (Op, Convert, Call)):
             return self.run_one(v)
         raise NotAnalyzed(v)
 
-    def run_one(self, v: Op | Call) -> Operand:
-        if isinstance(v, Op) and v.checks - {Check.OVERFLOW}:
+    def run_one(self, v: Op | Convert | Call) -> Operand:
+        if isinstance(v, Op) and Check.RANGE in v.checks:
             raise NotAnalyzed(f"the operator {SIGNS[v.op]}", v)
-        if isinstance(v, Op) and len({self.typing.value(a) for a in v.args}) > 1:
-            raise NotAnalyzed(f"the operator {SIGNS[v.op]} on two types", v)
         if isinstance(v, Call) and v.target.func in self.refused:
             func = v.target.func
             raise NotAnalyzed(f"a call of {func.name}, {self.refused[func]},", v)
         ready = {a.number: self.operand(a) for a in operands(v)}
-        what = replace(v, args=tuple(ready[a.number] for a in v.args))
+        what: Op | Convert | Call
+        if isinstance(v, Convert):
+            what = replace(v, value=ready[v.value.number])
+        else:
+            what = replace(v, args=tuple(ready[a.number] for a in v.args))
         if isinstance(what, Call):
             what = replace(what, order=None)
         into = self.temp(v) if not isinstance(v.type, Unit) else None
         self.simple(into, what)
         return Read(into) if into is not None else Literal(None, Unit())
 
-    def simple(self, into: Place | None, what: Op | Call) -> None:
-        """One operation or call whose operands have run."""
-        if isinstance(what, Call) or what.checks:
+    def simple(self, into: Place | None, what: Op | Convert | Call) -> None:
+        """One operation, conversion or call whose operands have run."""
+        if (isinstance(what, Call) or isinstance(what, Op) and what.checks
+                or isinstance(what, Convert) and what.checked):
             ok = self.new()
             self.end(Invoke(into, what, ok, thrown=Catch(self.error, self.failing())))
             self.here = ok

@@ -19,8 +19,7 @@ void loop(int32_t a, int32_t b, int32_t c) {
     int32_t __stop0 = ::tpyapp::main::say(b);
     int32_t __step0 = ::tpyapp::main::say(c);
     ::tpy::range_check_step_nonzero<int32_t>(__step0);
-    ::tpy::range_check_overflow<int32_t>(__start0, __stop0, __step0);
-    for (int32_t i = __start0; __step0 > 0 ? i < __stop0 : i > __stop0; i += __step0) {
+    for (int32_t i = __start0; __step0 > 0 ? i < __stop0 : i > __stop0; i = ::tpy::range_step(i, __step0)) {
         std::cout << i << "\n";
     }
 }

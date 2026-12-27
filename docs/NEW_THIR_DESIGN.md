@@ -1,8 +1,8 @@
 # New THIR, MIR and C++ printer -- Design
 
-**Status (2026-12-26): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
+**Status (2026-12-27): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
 deleted. Built: the two data packages, `tpy_thir` and `tpy_mir`; of `tpy_lower` the declarations of functions and classes,
-and bodies over `int32` and `bool`, with `while` and loops over `range(..)`; `tpy_analyze` and `tpy_cpp` for the same
+and bodies over fixed-size integers, floats and `bool`, with `while` and loops over `range(..)`; `tpy_analyze` and `tpy_cpp` for the same
 bodies. `tpyc/backend.py` runs them one after the other. Everything else in a program is an error at its line that names
 it ("compiling a class is not supported yet").** The checker accepts what
 small programs need and refuses the forms that have no rules yet. The pipeline is to replace the old lowering
@@ -135,9 +135,8 @@ A counting loop has one form in THIR and one in C++ [110]:
 
     for i in range(a, b, s):        int32_t __start0 = a; int32_t __stop0 = b; int32_t __step0 = s;
         print(i)                    ::tpy::range_check_step_nonzero<int32_t>(__step0);
-                                    ::tpy::range_check_overflow<int32_t>(__start0, __stop0, __step0);
                                     for (int32_t i = __start0; __step0 > 0 ? i < __stop0 : i > __stop0;
-                                         i += __step0) { .. }
+                                         i = ::tpy::range_step(i, __step0)) { .. }
 
 ## The model
 
@@ -259,7 +258,7 @@ Rules
   `Self`: `call Shape.area[Self=T](x)`; which class's method runs follows from that type. The checker refuses such a call until generics come. A user's `__init__`, `__deref__`, `__copy__`, `__str__`, `__iter__` is always a visible Call. Arguments complete, positional.
 - One mark on a Call, `new`: the target is an `__init__`, which is given the new object and not shown it as an argument; the
   value is that object, of the type the constructor belongs to, built-in ones (`int`, `str`) included, whether or not `self`
-  is declared readonly. Where sema showed that an index is in range, the lowering calls the function of the library that does
+  is declared readonly. `int64(x)` of a number is no call but a `Convert`. [111] Where sema showed that an index is in range, the lowering calls the function of the library that does
   not check it (`element_access=`); the program then simply names that one. [93]
 - A class without an `__init__` has a declared one if sema lets it be made from nothing, so a new object is always a Call of a
   constructor. Its body stores the fields' own defaults (`n: int32 = 3`); the constructor of a class whose fields have such
@@ -288,11 +287,12 @@ Rules
   them) too, so that a dump reads as the source; what a macro adds comes last in its class or file. The numbers of overloads
   follow the same order. Parameters, fields, statements and arguments do have an order that means something. [86]
 - A hidden local is stored exactly once, unless it is declared as a flag: a bool that remembers how the body went.
-- Two numbers of different types go into one `Op`: it is the exact operation on both values, its result in the result type,
-  with the checks it names. The result type is sema's: `int8 + int8` is an `int32`, `int32 / int32` a `float`, `&`, `|`, `^` and
-  the shifts give whole numbers; `int64 < uint64` compares the two values. An `Op` names only checks that its operation and
+- Both sides of a comparison have the same type; the checker refuses any other [111]. So have the operands of an
+  arithmetic `Op` and its result, except for `/`, shifts and powers [112]. The type of the result is sema's: for `int8 + int8`, an `int32`, both
+  operands are converted to it first; `int32 / int32` gives a `float`; `&`, `|`, `^` and the shifts give whole numbers. An `Op` names only checks that its operation and
   result can have at all: `overflow` for a fixed-size result of `+ - * // **`, `<<` and negation, `zero_division` for `/ // %`,
-  `range` for a shift and a power. A `Convert` to a whole number may be checked. Whether sema asked for one is sema's.
+  `range` for a shift and a power. A `Convert` to a whole number is checked unless it is known that the number
+  fits [112]; the lowering knows it where every value of the one type is one of the other.
 - Copy of a class with its own `__copy__` is refused (write the Call). Nested copies, and == / hash / str of Optional / Union
   / Tuple, are one generated function per type, made by a shared step. On T it stays Copy; a read at a value type. [19, 46]
 - Order: left to right; a read takes the value at that moment. The lowering saves nothing but the middle of a chain
@@ -375,7 +375,7 @@ Passes, each once per function (recursive functions: summaries repeated until th
  4. operands to save: a later one may write what an earlier reads, an earlier one what a later reads, or both have visible
     effects / may raise; unsure = yes. One rule for the arguments of a call and the operands of an operator, in the order in
     which they run. A call whose arguments run in another order than its parameters stand has those saved that anybody could
-    notice. Two checks of the compiler's own that raise the same class of error may run in either order: which of them
+    notice. Two checks of the compiler's own that raise the same class of error (two overflows, not an overflow and a division by 0) may run in either order: which of them
     is told is left open.
     Saving a class operand is never a copy: it stays a reference, warned. [104]
 Other answers: set certainly / maybe / not at a point, also fields of self in `__init__` [detail]; what continues after a
@@ -569,9 +569,27 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   variable, and both count in hidden ones: a variable of the program is never split into several. Otherwise in a hidden
   counter, which each round copies into the variable: right in every case, so also where it is unclear. Start, stop and step
   run once each, in this order, before the loop. A step that is computed, or written as 0, is checked for 0 and compared both
-  ways; any other number goes one way. Whether the loop counts past its type is checked before it, except by 1 or -1. The
+  ways; any other number goes one way. By another step than 1 or -1 the number after
+  the last may not fit the type: `range_step` gives the limit of the type then, which ends the loop, too [112]. The
   variable of a loop in THIR is one of the function: for one of the module a hidden one counts, and each round stores it.
   `for .. else` is refused as `while .. else` is.
+- **111** (2026-12-27) The lowering writes every conversion between numbers out. Arithmetic is done in the type of its
+  result, and the operands are converted to it: `uint8 + 1` is an addition of two `int32`. Only for `/` of two whole numbers
+  they stay whole, as the one type that the method sema picked takes: it gives the float next to the exact quotient, which
+  the quotient of two floats is not always. A
+  comparison is one of two numbers of the same type: the method that sema picked says which, for constants, too, and the
+  lowering decides nothing. Where sema picks none (`int64 < int32` today) the program is refused. A whole divisor that is known not to be 0 is not checked for it, except in
+  `x //= n`, where sema does not say it; the runtime's functions for floats always look. That a signed number is not negative, so that it fits an unsigned type, sema says only in C++ text,
+  which nobody reads: such a conversion is checked. Arithmetic on constants is Python's own; what fails there is left to fail
+  when it runs.
+- **112** (2026-12-27) A node says all there is to know: no output decides what an operation means, as in which type it is
+  done. Both operands of arithmetic have the type of the result; only `/` of two whole numbers of one type gives a float.
+  Shifts and powers get their rule with their lowering. A check that is missing means that this is known not to fail, never
+  that a number wraps around. Every operation on floats is rounded by itself, `a * b + c` twice. A loop over numbers goes
+  over exactly Python's numbers and fails only for a step of 0. A constant is exactly one of its type: the lowering rounds a
+  `float32`. A bool converts to a number, but no number to a bool: `bool(x)` is a test. The lowering converts only where
+  sema says so. Two places are left where it does not: the variable of a loop over numbers that has another type than these,
+  and the default of a parameter.
 
 ## Without a reader
 

@@ -134,8 +134,7 @@ int32_t nested(int32_t n) {
         for (int32_t j = 0; j < __stop1; ++j) {
             int32_t __start0 = j;
             int32_t __stop2 = n;
-            ::tpy::range_check_overflow<int32_t>(__start0, __stop2, 2);
-            for (int32_t k = __start0; k < __stop2; k += 2) {
+            for (int32_t k = __start0; k < __stop2; k = ::tpy::range_step(k, 2)) {
                 total = ::tpy::add_check<int32_t>(total, ::tpy::add_check<int32_t>(::tpy::add_check<int32_t>(::tpy::mul_check<int32_t>(i, 100), ::tpy::mul_check<int32_t>(j, 10)), k));
             }
         }

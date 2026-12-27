@@ -14,10 +14,11 @@ from tpy_mir import (
     BodyId, Counter, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Summary, Table,
 )
 from tpy_thir import (
-    Binding, BindingKind, Block, Break, Continue, Count, Effects, ExprStmt, FixedInt, ForEach,
+    Binding, BindingKind, Block, Break, Continue, Convert, Count, Effects, ExprStmt, FixedInt,
+    Float, ForEach,
     FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp,
-    Module, NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, TypeParam, TypeVar,
-    Value, While, check, number, walk,
+    Module, NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, TypeParam,
+    TypeVar, Value, While, check, number, walk,
 )
 
 HOMES = {"main": Home("app::prog", "prog.hpp"), "other": Home("app::other", "other.hpp"),
@@ -379,7 +380,6 @@ def gaps(fn: Any, r: MirResult | None = None) -> list[tuple[int | None, str]]:
 
 @pytest.mark.parametrize("v, what", [
     (Literal("a", Str()), "a constant of the type str"),
-    (Literal(1, FixedInt(8)), "a constant of the type int8"),
     (call(MORE.id, num(1), gives=I32), "the C++ text 'f({0}, {1})' of more"),
     (call(TYPED.id, num(1), gives=I32), "the C++ text 'static_cast<{cpp}>({0})' of typed"),
     # Python's `int` reads such a digit, the compiler's own reader of the text does not.
@@ -391,6 +391,64 @@ def gaps(fn: Any, r: MirResult | None = None) -> list[tuple[int | None, str]]:
 ])
 def test_what_has_no_cpp_is_an_error(v: Value, what: str) -> None:
     assert gaps(f(ExprStmt(v), result=UNIT)) == [(1, what)]
+
+
+I64, U8, U64, F32, F64 = FixedInt(64), FixedInt(8, False), FixedInt(64, False), Float(32), Float()
+
+
+def of(sign: str, a: Value, b: Value, gives: Type, *checks: str) -> Value:
+    return replace(op(sign, a, b, checks=checks), type=gives)
+
+
+@pytest.mark.parametrize("v, cpp", [
+    (Convert(num(1), I64), "static_cast<int64_t>(1)"),
+    (Convert(read("n"), U8, True), "::tpy::int_cast_check<uint8_t>(n)"),
+    (Convert(Literal(2.5, F64), I32, True), "::tpy::from_float_check<int32_t>(2.5)"),
+    (of("floordiv", read("n"), num(7), I32), "::tpy::div_floor<int32_t>(n, 7)"),
+    (of("floordiv", read("n"), read("n"), I32, "overflow", "zero_division"),
+     "::tpy::div_check<int32_t>(n, n)"),
+    (of("mod", read("n"), num(7), I32), "::tpy::mod_floor<int32_t>(n, 7)"),
+    (of("mod", read("n"), read("n"), I32, "zero_division"), "::tpy::mod_check<int32_t>(n, n)"),
+    # Of whole numbers the quotient is found in the largest type there is.
+    (of("truediv", read("n"), num(2), F64),
+     "::tpy::truediv(static_cast<int64_t>(n), static_cast<int64_t>(2))"),
+    (of("truediv", Literal(1.0, F64), Literal(2.0, F64), F64), "1.0 / 2.0"),
+    (of("truediv", Literal(1.0, F32), Literal(2.0, F32), F32, "zero_division"),
+     "::tpy::truediv_f32(1.0f, 2.0f)"),
+    # Floats are added up in the order that is written.
+    (of("add", Literal(1.0, F64), of("add", Literal(2.0, F64), Literal(3.0, F64), F64), F64),
+     "1.0 + (2.0 + 3.0)"),
+    (of("mul", of("add", Literal(1.0, F64), Literal(2.0, F64), F64), Literal(-3.0, F64), F64),
+     "(1.0 + 2.0) * -3.0"),
+    (Literal(2**64 - 1, U64), "18446744073709551615u"),
+    (Literal(-2**63, I64), "-9223372036854775807 - 1"),
+    (Literal(1e300, F64), "1e+300"),
+    (Literal(float("-inf"), F64), "-std::numeric_limits<double>::infinity()"),
+    (Literal(float("inf"), F32), "std::numeric_limits<float>::infinity()"),
+    (Literal(float("nan"), F64), "std::numeric_limits<double>::quiet_NaN()"),
+    (of("floordiv", Literal(1.0, F32), Literal(2.0, F32), F32), "::tpy::floordiv_f32(1.0f, 2.0f)"),
+    (of("mod", Literal(1.0, F32), Literal(2.0, F32), F32), "::tpy::fmod_f32(1.0f, 2.0f)"),
+    *((of(sign, read("n"), num(1), BOOL), f"n {cpp} 1") for sign, cpp in (
+        ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))),
+])
+def test_numbers(v: Value, cpp: str) -> None:
+    assert body(f(Return(v), result=v.type)) == f"return {cpp};"
+
+
+def test_a_long_sum_of_floats_is_written_once() -> None:
+    """Twice at each level would be a million times here."""
+    v: Value = Literal(1.0, F64)
+    for _ in range(20):
+        v = of("add", v, Literal(1.0, F64), F64)
+    assert body(f(Return(v), result=F64)) == f"return {' + '.join(['1.0'] * 21)};"
+
+
+def test_a_native_function_gets_a_constant_of_the_right_type() -> None:
+    """C++ finds out which function is meant by the types of its arguments."""
+    long = replace(OUT, id=FuncId("lib", None, "long"), params=(ParamDecl("a", I64),))
+    fn = f(ExprStmt(call(long.id, Literal(1, I64), gives=UNIT)),
+           ExprStmt(call(OUT.id, num(1), gives=UNIT)), result=UNIT)
+    assert body(fn, more=(number(long),)) == "cout << static_cast<int64_t>(1);\ncout << 1;"
 
 
 def test_a_type_without_cpp_stands_at_the_statement_that_needs_it() -> None:
@@ -491,17 +549,15 @@ def test_how_a_loop_over_numbers_goes() -> None:
         "for (int32_t i = __start0; i > (-2147483647 - 1); --i)" + rest)
     assert loop(num(0), n, num(3)) == (
         "int32_t __stop0 = n;\n"
-        "::tpy::range_check_overflow<int32_t>(0, __stop0, 3);\n"
-        "for (int32_t i = 0; i < __stop0; i += 3)" + rest)
+        "for (int32_t i = 0; i < __stop0; i = ::tpy::range_step(i, 3))" + rest)
     assert loop(num(9), num(0), num(-3)) == (
-        "::tpy::range_check_overflow<int32_t>(9, 0, -3);\n"
-        "for (int32_t i = 9; i > 0; i += -3)" + rest)
+        "for (int32_t i = 9; i > 0; i = ::tpy::range_step(i, -3))" + rest)
     for step, text in ((n, "n"), (num(0), "0")):
         assert loop(num(0), num(9), step) == (
             f"int32_t __step0 = {text};\n"
             "::tpy::range_check_step_nonzero<int32_t>(__step0);\n"
-            "::tpy::range_check_overflow<int32_t>(0, 9, __step0);\n"
-            "for (int32_t i = 0; __step0 > 0 ? i < 9 : i > 9; i += __step0)" + rest)
+            "for (int32_t i = 0; __step0 > 0 ? i < 9 : i > 9; "
+            "i = ::tpy::range_step(i, __step0))" + rest)
 
 
 def test_where_a_loop_counts_is_as_the_answer_says() -> None:

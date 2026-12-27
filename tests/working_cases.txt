@@ -2166,6 +2166,7 @@ cases/native/error_tpy_settings_unknown_key
 cases/native/extern_c_import
 cases/native/extern_cpp_call
 cases/native/extern_cpp_export
+cases/native/extern_cpp_import
 cases/nested_def/error_async_escape
 cases/nested_def/error_async_nested_generator
 cases/nested_def/error_async_value_use
@@ -2218,10 +2219,14 @@ cases/nested_def/error_two_block_defs_read_after
 cases/new_thir/functions
 cases/new_thir/names
 cases/new_thir/native_text
+cases/new_thir/numbers
 cases/new_thir/order
+cases/new_thir/panic_float_too_large
+cases/new_thir/panic_narrowing
 cases/new_thir/panic_overflow
 cases/new_thir/panic_overflow_inside
 cases/new_thir/panic_range_step_zero
+cases/new_thir/panic_zero_division
 cases/new_thir/ranges
 cases/new_thir/variables
 cases/none_safety/error_narrow_lost_in_loop

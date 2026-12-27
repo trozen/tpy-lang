@@ -44,7 +44,7 @@ def steps_written(a: int32, b: int32):
         print(i)
     for j in range(b, a, -2):
         print(j)
-    # By 1 no check is needed, whichever way.
+    # By 1 the next number always fits, whichever way.
     for k in range(b, a, -1):
         print(k)
     for m in range(a, b, 1):
@@ -52,6 +52,15 @@ def steps_written(a: int32, b: int32):
     # The last number of the type is reached and not passed.
     for top in range(2147483640, 2147483647, 7):
         print(top)
+    # Here the number after the last does not fit.
+    for near in range(2147483640, 2147483647, 3):
+        print(near)
+    for under in range(-2147483640, -2147483648, -5):
+        print(under)
+    # The numbers do not depend on what the body does to the variable.
+    for own in range(0, 8, 3):
+        own += 10
+        print(own)
     for high in range(2147483645, 2147483647):
         print(high)
     for deep in range(-2147483646, -2147483648, -1):
@@ -113,6 +122,7 @@ steps_written(1, 6)
 steps_computed(0, 7, 3)
 steps_computed(5, 0, -2)
 steps_computed(2, 2, 1)
+steps_computed(2147483640, 2147483647, 4)
 order()
 of_the_module()
 print(inside_others(4))

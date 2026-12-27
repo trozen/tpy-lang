@@ -34,7 +34,7 @@ def analyze(program: Program) -> Analysis:
     """The program has to be numbered and checked. Raises `Gaps` with everything in it
     that no pass knows."""
     index = index_of(program)
-    doing = Doing(program)
+    doing = Doing(program, index)
     functions = [f for f in program.functions if f.native is None]
     gaps = Gathered()
     for g in program.globals:

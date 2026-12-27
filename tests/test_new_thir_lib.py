@@ -3,7 +3,7 @@
 It has the real library's files and declarations, fewer of each, so a program
 that is right on it has to be right on the real one too. `_bootstrap` and `_typing`
 are whole copies; any other declaration enters with a program that uses it. The operators
-of the number types carry no C++ text here: they belong to the language, and the C++
+and constructors of the number types carry no C++ text here: they belong to the language, and the C++
 output spells them.
 """
 import ast
@@ -13,6 +13,7 @@ import pytest
 
 import settled_compare
 from tpyc.compiler import CompiledModule, Compiler
+from tpyc.parse.nodes import TpyBinOp
 from tpyc.testing import analysis_lines
 
 _HERE = Path(__file__).resolve().parent / "new_thir"
@@ -20,15 +21,15 @@ _LIB = _HERE / "lib"
 _REAL = _HERE.parents[1] / "lib" / "tpy"
 _FILES = sorted(p.relative_to(_LIB).as_posix() for p in _LIB.rglob("*.py")
                 if p.name != "testlib.py")
-_NUMBERS = {"int32"}
+_NUMBERS = {"bool", "float", "float32", "int32", "int64", "uint8", "uint64"}
 _CASES = _HERE.parent / "cases" / "new_thir"
 _PROGRAMS = sorted(p.parent.name for p in _CASES.glob("*/src"))
 
 
 def _member(cls: str, member: ast.stmt) -> str:
     """The text of a member, or of a function with no class: `@cpp_template(...)` as the
-    `@native(cpp_template=...)` it is short for, and an operator of a number type without
-    either."""
+    `@native(cpp_template=...)` it is short for, and an operator or a constructor of a number
+    type without either."""
     if isinstance(member, ast.FunctionDef):
         for d in member.decorator_list:
             if isinstance(d, ast.Call) and ast.unparse(d.func) == "cpp_template":
@@ -106,9 +107,12 @@ def copy_with_testlib(case: Path, to: Path) -> None:
         (to / source.name).write_text(text.replace(own, "from testlib import print; " + own))
 
 
-def _analyzed(program: Path, libs: list[Path]) -> tuple[Compiler, CompiledModule]:
+def _analyzed(program: Path, libs: list[Path]) -> tuple[Compiler, list[CompiledModule]]:
+    """The modules of the program itself, by name."""
     compiler = Compiler(program, default_int="int32", lib_dirs=libs)
-    return compiler, next(m for m in compiler.compile() if m.is_entry_point)
+    own = {p.stem for p in program.parent.glob("*.py")} - {"main", "testlib"}
+    return compiler, sorted((m for m in compiler.compile() if m.is_entry_point or m.name in own),
+                            key=lambda m: m.name)
 
 
 @pytest.mark.parametrize("program", _PROGRAMS)
@@ -117,12 +121,23 @@ def test_sema_decides_the_same_on_both_libraries(program: str, tmp_path: Path) -
     copy_with_testlib(_CASES / program, tmp_path)
     compiler, small = _analyzed(_CASES / program / "src" / "main.py", [_LIB])
     other, real = _analyzed(tmp_path / "main.py", [tmp_path, _REAL])
-    assert small.analyzer.diagnostics == real.analyzer.diagnostics == []
-    assert settled_compare.check_modules([small, real]) == []
+    assert [m.name for m in small] == [m.name for m in real]
+    assert len(small) == len(list((_CASES / program / "src").glob("*.py")))
+    for a, b in zip(small, real):
+        assert [d.message for d in a.analyzer.diagnostics] == [
+            d.message for d in b.analyzer.diagnostics]
+    assert settled_compare.check_modules([*small, *real]) == []
 
     def decided(c: Compiler, m: CompiledModule) -> list[str]:
         """Without the names in scope: the real library has more of them."""
         return [line for line in analysis_lines(c, m)
                 if not line.startswith("init ") and " = SymbolKind." not in line]
-    lines = decided(compiler, small)
-    assert lines and lines == decided(other, real)
+    def compares(m: CompiledModule) -> list[object]:
+        """The method that is picked for each comparison, if any: no line of `decided` tells."""
+        records = m.analyzer.ctx.operations
+        return [(found.how, found.call and found.call.method.name)
+                for found in (records[e] for e in records if isinstance(e, TpyBinOp))]
+    for a, b in zip(small, real):
+        assert compares(a) == compares(b)
+        lines = decided(compiler, a)
+        assert lines and lines == decided(other, b)

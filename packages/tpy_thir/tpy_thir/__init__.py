@@ -19,21 +19,24 @@ from .model.types import (
     BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float, Ref, Str, Type,
     TypeVar, Unit, lent_by, substitute, takes,
 )
-from .queries.operations import checks_of, checks_overflow, known_step, operands
+from .queries.operations import (
+    always_fits, checks_of, known_step, operands,
+)
 from .queries.typing import Typing
 from .text.write import to_text
 
 __all__ = [
-    "RULES", "SELF", "AnyPath", "Argument", "BigInt", "Binding", "BindingKind", "Block", "Bool",
-    "Borrow", "Borrowed", "Break", "Bytes", "Call", "Change", "Char", "Check", "Choose",
-    "ClassDecl", "ClassId", "ClassType", "Clear", "Construct", "Continue", "Convert", "Copy",
-    "Count", "Effects", "Element", "Elements", "ExprStmt", "Failure", "Field", "FieldDecl", "Fixed",
-    "FixedInt", "Float", "ForEach", "FuncId", "FunctionDecl", "FunctionKind", "Global",
-    "GlobalDecl", "If", "Index", "Literal", "Local", "LocalDecl", "LocalKind", "Logic", "LogicOp",
-    "Module", "Move", "NativeClass", "NativeFunction", "Node", "Op", "Operation", "ParamDecl",
-    "ParamKind", "Path", "Place", "Pointee", "Problem", "Program", "ProtocolDecl", "Read", "Ref",
-    "Result", "Return", "Stmt", "Store", "Str", "Type", "TypeParam", "TypeVar",
-    "Typing", "Unit", "Use", "Value", "Walk", "While", "check", "checks_of",
-    "checks_overflow", "fail_text", "index_of", "is_part", "known_step", "lent_by", "number",
-    "operands", "quote", "substitute", "takes", "to_text", "walk",
+    "RULES", "SELF", "AnyPath", "Argument", "BigInt", "Binding", "BindingKind", "Block",
+    "Bool", "Borrow", "Borrowed", "Break", "Bytes", "Call", "Change", "Char", "Check",
+    "Choose", "ClassDecl", "ClassId", "ClassType", "Clear", "Construct", "Continue",
+    "Convert", "Copy", "Count", "Effects", "Element", "Elements", "ExprStmt", "Failure",
+    "Field", "FieldDecl", "Fixed", "FixedInt", "Float", "ForEach", "FuncId", "FunctionDecl",
+    "FunctionKind", "Global", "GlobalDecl", "If", "Index", "Literal", "Local", "LocalDecl",
+    "LocalKind", "Logic", "LogicOp", "Module", "Move", "NativeClass", "NativeFunction",
+    "Node", "Op", "Operation", "ParamDecl", "ParamKind", "Path", "Place", "Pointee",
+    "Problem", "Program", "ProtocolDecl", "Read", "Ref", "Result", "Return", "Stmt",
+    "Store", "Str", "Type", "TypeParam", "TypeVar", "Typing", "Unit", "Use", "Value",
+    "Walk", "While", "always_fits", "check", "checks_of",
+    "fail_text", "index_of", "is_part", "known_step", "lent_by",
+    "number", "operands", "quote", "substitute", "takes", "to_text", "walk",
 ]

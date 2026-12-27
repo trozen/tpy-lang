@@ -14,8 +14,8 @@ from typing import NamedTuple
 from tpy_mir import BodyId, BodyPart, MirResult, Slot
 from tpy_mir import Counter as Counts
 from tpy_thir import (
-    Block, Break, Call, Continue, Count, ExprStmt, ForEach, FunctionDecl, If, Literal, Local,
-    Logic, Op, Place, Read, Return, Stmt, Store, Value, While,
+    Block, Break, Call, Continue, Convert, Count, ExprStmt, ForEach, FunctionDecl, If,
+    Literal, Local, Logic, Op, Place, Read, Return, Stmt, Store, Value, While, operands,
 )
 
 
@@ -116,8 +116,8 @@ class _Slots:
     def value(self, v: Value) -> None:
         if isinstance(v, Read):
             self.place(v.place)
-        elif isinstance(v, (Op, Call)):
-            for a in v.args:
+        elif isinstance(v, (Op, Convert, Call)):
+            for a in operands(v):
                 self.value(a)
         elif isinstance(v, Logic):
             self.value(v.a)
