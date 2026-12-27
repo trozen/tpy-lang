@@ -4,7 +4,9 @@ wrappers, ctor lowering, and common source fixtures."""
 from __future__ import annotations
 
 import io
-from collections.abc import Iterable
+import sys
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
@@ -27,6 +29,38 @@ from ..typesys import MethodSignature, ProtocolInfo, TpyType, has_body, requirem
 
 if TYPE_CHECKING:
     from ..sema.analyzer import SemanticAnalyzer
+
+
+@contextmanager
+def whole_stack() -> Iterator[None]:
+    """As much recursion as `tpyc` itself has, under the test runner."""
+    limit, depth, frame = sys.getrecursionlimit(), 0, sys._getframe()
+    while frame is not None:
+        depth, frame = depth + 1, frame.f_back
+    sys.setrecursionlimit(limit + depth)
+    try:
+        yield
+    finally:
+        sys.setrecursionlimit(limit)
+
+
+def count_calls(run: Callable[[], object]) -> int:
+    """How many Python calls `run` makes: a cost no other load on the
+    machine changes."""
+    calls = 0
+
+    def count(_frame, event, _arg):
+        nonlocal calls
+        if event == "call":
+            calls += 1
+
+    with whole_stack():
+        sys.setprofile(count)
+        try:
+            run()
+        finally:
+            sys.setprofile(None)
+    return calls
 
 
 # Hand-built records: production builds every `ParamDecl` through the

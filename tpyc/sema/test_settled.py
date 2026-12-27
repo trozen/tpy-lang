@@ -13,7 +13,7 @@ from ..parse import TpyExpr, TpyIntLiteral, TpyModule
 from ..parse.nodes import (TpyBinOp, TpyBoolLiteral, TpyCall, TpyCoerce,
                            TpyIfExpr, TpyName, TpyTupleLiteral, TpyUnaryOp,
                            field_nodes)
-from ..thir.testutil import _compile, _entry
+from ..thir.testutil import _compile, _entry, count_calls, whole_stack
 from ..identity_map import IdentityMap
 from ..typesys import BIGINT, BOOL, FLOAT, INT8, INT32, INT64, TpyType
 from . import settled as S
@@ -769,3 +769,29 @@ def test_expr_type_answers_a_coercion_by_the_value_under_it() -> None:
     e = next(n for n in _walk(m).keys() if isinstance(n, TpyCoerce))
     assert ctx.expr_types.get(e) != INT8
     assert _expr_type(ctx, m, e) == INT8
+
+
+@pytest.mark.parametrize("body", [
+    pytest.param(lambda n: "x = " + " + ".join(["1"] * n), id="sum"),
+    pytest.param(lambda n: "x = " + "- " * n + "1", id="signs"),
+    pytest.param(lambda n: "x = k + " + " + ".join(["1"] * n), id="named"),
+])
+def test_long_constant_costs_its_length(body) -> None:
+    """Each operator of a constant asks whether it folds; the answers for
+    its operands are kept, so the cost is not length times depth."""
+    def cost(terms: int) -> int:
+        source = (f"def f(k: int) -> None:\n    {body(terms)}\n"
+                  "    print(x)\nf(1)\n")
+        return count_calls(lambda: _compile(source))
+
+    cost(1)  # what the process builds once
+    few, half, whole = cost(10), cost(80), cost(150)
+    assert whole - half < 1.05 * (half - few)
+
+
+def test_folding_takes_one_frame_per_operator() -> None:
+    """A long constant in a branch never analyzed is folded by the prescan
+    alone, as deep as Python's recursion allows."""
+    with whole_stack():
+        _compile("def f() -> None:\n    if False:\n        x = "
+                 + " + ".join(["1"] * 700) + "\n        print(x)\nf()\n")

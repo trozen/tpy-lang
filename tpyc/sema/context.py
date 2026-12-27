@@ -3705,6 +3705,10 @@ class SemanticContext:
     # type of each read typed by a literal or a pending type; published as
     # `TpyModule.settled_types`.
     module_settled: IdentityMap = field(default_factory=IdentityMap)
+    # Each arithmetic operator analyzed so far -> its value as a constant
+    # over number literals, or None. It says what the written operands are,
+    # so no trial rolls it back; analyzing the operator again replaces it.
+    literal_constants: IdentityMap = field(default_factory=IdentityMap)
     # Each copy a call filled for a default -> each written node with its
     # copy; the ones `filled_defaults` holds are the committed calls'.
     default_fills: IdentityMap = field(default_factory=IdentityMap)

@@ -99,21 +99,32 @@ _CONST_OPS = frozenset(("+", "-", "*", "//", "%", "**", "<<", ">>", "&",
                         "|", "^", "div"))
 
 
-def literal_constant(expr: TpyExpr | None) -> LiteralConstant | None:
+def literal_constant(
+        expr: TpyExpr | None,
+        known: 'IdentityMap[TpyExpr, LiteralConstant | None] | None' = None,
+) -> LiteralConstant | None:
     """`expr` as a constant over numeric literals only, else None -- the
-    one test of a literal store, in the prescan and in sema alike."""
+    one test of a literal store, in the prescan and in sema alike. `known`
+    answers for the operands a bottom-up caller already asked about: asking
+    at every operator of a long constant is otherwise quadratic."""
     if isinstance(expr, TpyIntLiteral):
         return LiteralConstant(False, expr.value)
     if isinstance(expr, TpyFloatLiteral):
         return LiteralConstant(True, None)
     if isinstance(expr, TpyUnaryOp) and expr.op in ("-", "+", "~"):
-        inner = literal_constant(expr.operand)
+        inner = (known[expr.operand] if known and expr.operand in known
+                 else literal_constant(expr.operand, known))
         if inner is None or inner.value is None:
             return inner
         value = {"-": -inner.value, "+": inner.value, "~": ~inner.value}[expr.op]
         return LiteralConstant(False, value)
     if isinstance(expr, TpyBinOp) and expr.op in _CONST_OPS:
-        left, right = literal_constant(expr.left), literal_constant(expr.right)
+        # Looked up here and not in a helper: the recursion is as deep as the
+        # constant is long, and a second frame per level halves what compiles.
+        left = (known[expr.left] if known and expr.left in known
+                else literal_constant(expr.left, known))
+        right = (known[expr.right] if known and expr.right in known
+                 else literal_constant(expr.right, known))
         if left is None or right is None:
             return None
         if left.is_float or right.is_float or expr.op == "div":

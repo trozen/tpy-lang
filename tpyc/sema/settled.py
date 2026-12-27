@@ -212,16 +212,19 @@ def is_literal_tuple(ctx: 'SemanticContext', e: Any) -> bool:
         _has_literal(t) or _holds_cast_literal(e))
 
 
-def is_fold(node: Any) -> bool:
+def is_fold(node: Any, known: 'IdentityMap | None' = None) -> bool:
     """`node` is a constant the decider folds from number tokens
     (`prescan.literal_constant`, sema's one folder): an int value, or a
     sign over a float token. Its parts get no record. A cast over a fold
-    is not one: the fold under it is the root."""
+    is not one: the fold under it is the root. `known` holds the answers
+    for the operands, and takes this one."""
     while isinstance(node, TpyCoerce):
         node = node.expr
     if not isinstance(node, (TpyUnaryOp, TpyBinOp)):
         return False
-    c = literal_constant(node)
+    c = literal_constant(node, known)
+    if known is not None:
+        known[node] = c
     if c is None:
         return False
     if not c.is_float:
@@ -604,7 +607,7 @@ def record_operator(ctx: 'SemanticContext', expr: TpyBinOp,
     op = expr.op
     if op in ("&&", "||", "is", "is not", "in", "not in") or op in COMPARE_OPS:
         return
-    if is_fold(expr):
+    if is_fold(expr, ctx.literal_constants):
         return
     lt, rt = ctx.expr_types.get(expr.left), ctx.expr_types.get(expr.right)
     if not late and any(isinstance(peel(t), PendingNumType)
@@ -763,7 +766,8 @@ def record_after_expr(ctx: 'SemanticContext', expr: Any) -> None:
             if not any(n is peel_source(expr.operand) for n in ctx.truth_leaves):
                 record_natural(ctx, boundary_of(expr, "operand"), expr.operand,
                                "P-not", Kind.NO_SLOT)
-        elif not is_fold(expr) and literal_valued(ctx, expr.operand):
+        elif (not is_fold(expr, ctx.literal_constants)
+              and literal_valued(ctx, expr.operand)):
             ru = expr.resolved_unaryop
             settle_record(ctx, boundary_of(expr, "operand"), expr.operand,
                           ru.receiver_type if ru is not None else None,

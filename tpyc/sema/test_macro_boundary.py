@@ -6,8 +6,6 @@ import copy
 import re
 import sys
 import textwrap
-from collections.abc import Iterator
-from contextlib import contextmanager
 from dataclasses import MISSING, fields, is_dataclass
 from pathlib import Path
 
@@ -20,6 +18,7 @@ from ..parse import nodes
 from ..parse.parser import Parser
 from ..parse.nodes import (TpyExpr, TpyIf, TpyMethodCall, TpyName, TpyStmt,
                            TpyVarDecl)
+from ..thir.testutil import count_calls, whole_stack
 from .name_alloc import NameAllocator
 
 _LIB_DIRS = [get_lib_dir() / "tpy"]
@@ -294,39 +293,12 @@ def test_hand_over_does_not_recurse_into_a_deep_tree(build):
     assert len(kinds) > depth
 
 
-@contextmanager
-def _whole_stack() -> Iterator[None]:
-    """As much recursion as `tpyc` itself has, under the test runner."""
-    limit, depth, frame = sys.getrecursionlimit(), 0, sys._getframe()
-    while frame is not None:
-        depth, frame = depth + 1, frame.f_back
-    sys.setrecursionlimit(limit + depth)
-    try:
-        yield
-    finally:
-        sys.setrecursionlimit(limit)
-
-
 def _work(tmp_path: Path, name: str, main: str, mac: str) -> int:
     """How many Python calls the copies, the macro phases and sema make to
     compile `main`."""
     at = tmp_path / name
     at.mkdir()
-    compiler = _compiler(at, main, mac)
-    calls = 0
-
-    def count(frame, event, arg):
-        nonlocal calls
-        if event == "call":
-            calls += 1
-
-    with _whole_stack():
-        sys.setprofile(count)
-        try:
-            compiler.compile()
-        finally:
-            sys.setprofile(None)
-    return calls
+    return count_calls(_compiler(at, main, mac).compile)
 
 
 def test_work_grows_with_the_argument_of_a_call_macro(tmp_path):
@@ -390,7 +362,7 @@ def test_function_macro_over_a_long_elif_chain(tmp_path):
         def keep(ctx):
             pass
     """)
-    with _whole_stack():
+    with whole_stack():
         compiler.compile()
     body = compiler.modules["main"].ast.functions[0].body
     assert sum(isinstance(n, TpyIf) for n in _nodes_of(body)) == 240
