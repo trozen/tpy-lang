@@ -1,0 +1,1 @@
+main.py:18: error: Cannot mutate readonly reference ('__neg__' returns it readonly; declare '-> Own[...]' to return a fresh value, or copy() the result)

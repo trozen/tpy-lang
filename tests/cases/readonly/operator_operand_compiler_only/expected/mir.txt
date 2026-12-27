@@ -1,0 +1,17 @@
+main::__tpy_init: uncovered (module initialization)
+main::through_deref@69:0: uncovered (uncertified unary operation), summary: opaque (uncertified unary operation)
+main::method_through_deref@75:0: uncovered (uncertified unary operation), summary: opaque (uncertified unary operation)
+main::mutating_first@82:0: uncovered (uncertified unary operation), summary: opaque (uncertified unary operation)
+main::main@88:0: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
+main::Dial.__neg__@15:4: uncovered (no body to lower)
+main::Dial.__neg__@21:4: uncovered (no body to lower)
+main::Dial.__add__@26:4: uncovered (no body to lower)
+main::Dial.__add__@32:4: uncovered (no body to lower)
+main::Dial.go@37:4: uncovered (no body to lower)
+main::Dial.go@43:4: uncovered (no body to lower)
+main::Panel.own@54:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Panel.own@54:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Handle.__deref__@65:4: uncovered (unsupported borrowed expression form), summary: opaque (unsupported borrowed expression form)
+main::Dial.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::Panel.__init__@50:4: covered (storage: no_proof_required), summary: known
+main::Handle.__init__@61:4: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)

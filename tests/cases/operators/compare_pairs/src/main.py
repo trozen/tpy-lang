@@ -38,8 +38,9 @@ def enums(a: Level, b: Level, c: Color, n: int32) -> None:
     print("Enum", c == Color.RED, c != Color.RED, c is Color.RED)
 
 
-def bools(b: bool, n: int32) -> None:
-    print("bool", b == True, b != False, b < True, b >= False, b is True)
+def bools(b: bool, c: bool) -> None:
+    # `b >= False` is always true, which a strict clang build refuses.
+    print("bool", b == True, b != False, b < True, b >= c, b is True)
 
 
 def optionals(a: int32 | None, n: int, m: int32) -> None:
@@ -58,7 +59,7 @@ def main() -> None:
     nan(1.0, 1)
     literals(3, 2, 2.0, 5)
     enums(Level.LOW, Level.HIGH, Color.RED, 1)
-    bools(True, 1)
+    bools(True, False)
     optionals(1, 1, 2)
     optionals(None, 1, 2)
     tuples((1, "a"), (1, "b"))

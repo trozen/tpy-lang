@@ -378,6 +378,57 @@ iterated over a record with a mutating `__iter__` still fails in C++
 (`tpyc/sema/receiver_calls.py`) holds the receiver effects of every implicit
 spelling.
 
+An arithmetic or unary operator on a readonly object of a user class (`x + 1`,
+`1 + x`, `-x`) is the explicit call of its dunder too: the readonly variant of
+a pair runs, a `@readonly(False)` one is refused, and a result borrowed from
+the object is readonly. This holds however the operand is reached: a name, a
+field, a field of an element or of a call result, a temporary or a select. An
+owned object and a readonly field are plain storage in C++, so the call passes
+them as `static_cast<const T&>(...)`; an explicit `p.m.go()` does the same
+(`receiver_storage_const`). Past a user `__deref__` (`h.m`, `h.own().m`) the
+cast is always there: `__deref__` hands its object out as mutable as it
+declares, even where the handle is readonly. The rule does not hold inside a
+`@property` getter that returns part of `self`: read on such an object the
+getter runs in its mutable form, and an operator on `self.m` there runs the
+mutating variant. `for`, `with` and `abs()` on such an object run it too
+(BUGS.md#implicit-call-on-readonly-storage-runs-mutating). In a generic body
+an explicit call on a `readonly[T]` field runs the mutating variant as well
+(BUGS.md#generic-readonly-field-call-runs-mutating); an operator there is
+refused. An element or a lent call result that is the operand itself
+(`-xs[0]`, `-lend(x)`) does not lower, readonly or not
+(BUGS.md#subscript-elem-record, BUGS.md#arith-borrow-return-operand-rejects).
+
+Refused:
+
+- `x op= v` on a readonly `x`, whichever dunders the class has: it writes `x`.
+  On a `ValueType` record it rebinds the name only, and runs.
+- `1 | x`, `1 & x`, `1 ^ x`, `1 << x` and `1 >> x` with an undecorated
+  reflected dunder, which is not implicitly readonly
+  (BUGS.md#reflected-bitwise-dunders-not-implicit-readonly).
+- `x ** v` (BUGS.md#user-record-pow-renders-std-pow), and the conversion of a
+  readonly operand through its `__int__`, which may write it.
+- `a + b` of two readonly objects when `a`'s class has `__add__`, whatever it
+  declares to take, and one of these holds: `b`'s class or an ancestor of it
+  has an `__radd__` that takes `a` (one the class hides included), which the
+  C++ operator may run where Python does not
+  (BUGS.md#binop-forward-sema-reflected-friend-cpp); or `b`'s class is a
+  strict subclass of `a`'s and has an `__radd__` that `a`'s class does not,
+  its own or a nearer ancestor's, whatever it takes: Python asks it first
+  (BUGS.md#compare-subclass-reflected-priority).
+- `a + b` of two readonly objects of one class with only `__radd__`, which
+  Python never asks there.
+
+  In these cases, with one readonly operand sema looks only at the other one's
+  method. What runs is C++'s choice: a mutating `__radd__` of a readonly `b`
+  may run and write it, with no diagnostic
+  (BUGS.md#binop-forward-sema-reflected-friend-cpp).
+- An operand typed as a protocol or a type parameter
+  (BUGS.md#readonly-operand-truth-and-operator-rejected), and the operators of
+  a readonly `list`, `set` or `dict` (BUGS.md#readonly-list-concat-rejects).
+
+A comparison does not try the reflected method of a readonly operand
+(BUGS.md#scalar-compare-readonly-operand-gpp).
+
 ### Local variable deduction
 
 An UNANNOTATED local bound from a readonly expression takes its access for
@@ -925,8 +976,7 @@ A call form is recognized by its resolved callee, so an explicit call, a subscri
 on a readonly receiver runs the const clone, which lends nothing writable, and a subscript on a
 readonly receiver is typed off that clone's result (`h[0]` off a `Ptr[auto_readonly[A]]`
 `__getitem__` is a `Ptr[readonly[A]]`). Not yet: a `@property` getter with a component
-marker (BUGS.md#auto-readonly-property-component-pair) and an `@auto_readonly` operator dunder
-(BUGS.md#auto-readonly-operator-dunder-pair).
+marker (BUGS.md#auto-readonly-property-component-pair).
 
 ### Restrictions
 

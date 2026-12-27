@@ -35,6 +35,7 @@ stdlib max override 7
 stdlib reversed 2
 stdlib reversed 1
 stdlib span 2 4
+stdlib bool True False 1
 stdlib str [1, 2] Row(2)
 unwritten protocol 15
 unwritten generic 28

@@ -15,9 +15,9 @@ from ..typesys import (
     unwrap_readonly, resolve_int_literals,
     substitute_type_params_simple, is_any_float_type, answers_as_call,
     PendingViewType, STR, is_any_str_type, record_owner, same_class,
-    through_view,
+    through_view, readonly_access, repr_shape,
 )
-from ..parse import TpyAugAssign, TpyBinOp, TpyExpr
+from ..parse import TpyAugAssign, TpyBinOp, TpyExpr, TpyUnaryOp
 from .overloads import (CallShape, call_ranking,
                         filter_receiver_overloads,
                         OverloadAmbiguityError, converts_literal_to_base,
@@ -302,6 +302,19 @@ class OperatorResolver:
         if isinstance(tpy_type, LiteralType):
             return tpy_type.base_type
         return self._resolve_pending_types(tpy_type)
+
+    def _computing_class(self, operand: TpyType, op: str) -> TpyType:
+        """The type whose dunders answer `op` at `operand`: a readonly
+        record's own, as at the explicit call, which picks and checks the
+        variant by the receiver's access. A comparison keeps the route it
+        has on a readonly record (BUGS.md#compare-subclass-reflected-priority),
+        and `**` its refusal (BUGS.md#user-record-pow-renders-std-pow)."""
+        shape = repr_shape(operand)
+        if (readonly_access(operand) and answers_as_call(shape)
+                and op not in builtin_modules.COMPARE_TO_REFLECTED_METHOD
+                and op != "**"):
+            return shape
+        return self.get_effective_type_for_binop(operand)
 
     def _build_type_subst(
         self, receiver_type: TpyType, arg_effective: TpyType,
@@ -674,8 +687,13 @@ class OperatorResolver:
 
         # Get effective types (IntLiteralType -> configured default int type,
         # PendingListType -> ListType)
-        left_effective = self.get_effective_type_for_binop(left_type)
-        right_effective = self.get_effective_type_for_binop(right_type)
+        left_effective = self._computing_class(left_type, op)
+        right_effective = self._computing_class(right_type, op)
+        if (readonly_access(left_type) or readonly_access(right_type)) and (
+                self._right_answers_too(left_type, left_effective, op,
+                                        right_type, right_effective)):
+            left_effective = self.get_effective_type_for_binop(left_type)
+            right_effective = self.get_effective_type_for_binop(right_type)
         # A numeric literal ranks at its home beside the other operand.
         left_home = literal_home(left_type, right_type, right_effective)
         right_home = literal_home(right_type, left_type, left_effective)
@@ -717,7 +735,8 @@ class OperatorResolver:
                              left_effective, right_home)
 
         # 2. Try promoting left to right's type via __int__
-        if left_record and right_record:
+        if left_record and right_record and not (
+                receiver_is_readonly(self.ctx, left_expr, left_type)):
             int_overloads = self.dunder_overloads(left_record, "__int__")
             if int_overloads:
                 int_method = int_overloads[0]
@@ -752,7 +771,8 @@ class OperatorResolver:
                              right_effective, left_home, is_reverse=True)
 
         # 4. Try promoting right to left's type via __int__, then use left's operator
-        if right_record and left_record:
+        if right_record and left_record and not (
+                receiver_is_readonly(self.ctx, right_expr, right_type)):
             int_overloads = self.dunder_overloads(right_record, "__int__")
             if int_overloads:
                 int_method = int_overloads[0]
@@ -781,6 +801,40 @@ class OperatorResolver:
                     self.dunder_overloads(right_record, method_name),
                     right_effective, right_subst, right_type, right_expr,
                     right_effective, left_wrapper=wrap, widens_operand=True)
+
+    def _right_answers_too(self, left_type: TpyType, left: TpyType, op: str,
+                           right_type: TpyType, right: TpyType) -> bool:
+        """Whether an arithmetic operator may run another method than Python
+        does because `right` has a reflected one, which a readonly operand
+        gets no answer for. Python asks a strict subclass on the right first
+        when it has its own, whatever that declares to take. And where `left`
+        has the operator, or both are of one class, Python does not get to a
+        reflected method, but C++ finds those of every ancestor, a hidden one
+        included, and may run a mutating one on a readonly operand
+        (BUGS.md#binop-forward-sema-reflected-friend-cpp)."""
+        rmethod_name = builtin_modules.BINOP_TO_RMETHOD.get(op)
+        if not (rmethod_name and answers_as_call(left)
+                and answers_as_call(right)
+                and (same_class(left, right)
+                     or self.forward_dunders(left, op))):
+            return False
+        registry = self.ctx.registry
+        record = registry.get_record_for_type(right)
+        if self._strict_subclass(record, left):
+            own, base = (registry.mro_method_definer(r, rmethod_name)
+                         for r in (record, registry.get_record_for_type(left)))
+            if own is not None and (base is None or own[1] is not base[1]):
+                return True
+        subst = _type_entries(self._build_type_subst(right, left))
+        for cls, rec in ((right, record),
+                         *((substitute_type_params_simple(t, subst), r)
+                           for t, r in registry.iter_mro_entries(record))):
+            reflected = self.dunder_overloads(rec, rmethod_name)
+            if reflected and self._rank_step(DunderStep(
+                    reflected, unwrap_ref_type(left_type),
+                    self._build_type_subst(cls, left), right_type, None, cls)):
+                return True
+        return False
 
     def right_is_subclass(self, left_type: TpyType, op: str,
                           right_type: TpyType) -> bool:
@@ -903,16 +957,29 @@ class OperatorResolver:
         if not method_name:
             return None
 
-        effective_type = self.get_effective_type_for_binop(operand_type)
+        effective_type = self._computing_class(operand_type, op)
         record = self.ctx.registry.get_record_for_type(effective_type)
         if record:
-            overloads = self.dunder_overloads(record, method_name)
-            if overloads and len(overloads[0].params) == 0:
-                method = overloads[0]
-                class_subst = _type_entries(
-                    self._build_type_subst(effective_type, effective_type))
-                self.check_class_bounds(method, effective_type, class_subst, loc_node)
-                return ResolvedUnaryop(method=method,
-                                       receiver_type=effective_type)
+            # The C++ operator takes no defaulted parameter.
+            overloads = [m for m in self.dunder_overloads(record, method_name)
+                         if not m.params]
+            subst = self._build_type_subst(effective_type, effective_type)
+            applicable = self.applicable_overloads(overloads, effective_type,
+                                                   subst)
+            operand = (loc_node.operand if isinstance(loc_node, TpyUnaryOp)
+                       else None)
+            found = self.rank_dunder_set(applicable, [], subst, operand_type,
+                                         operand)
+            if isinstance(found, RankedDunder):
+                return ResolvedUnaryop(
+                    method=self.type_ops.substitute_method_type_params(
+                        found.method, found.subst)
+                    if found.subst else found.method,
+                    receiver_type=effective_type,
+                    const_receiver=found.const_receiver)
+            self.refuse_bound_kept_out(
+                overloads, applicable, effective_type,
+                lambda ms: _ranked_pair(self.rank_dunder_set(
+                    ms, [], subst, operand_type, operand)), loc_node)
 
         return None

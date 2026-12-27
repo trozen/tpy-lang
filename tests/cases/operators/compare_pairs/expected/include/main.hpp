@@ -67,8 +67,8 @@ void nan(double f, int32_t n);
 void literals(int32_t x, uint8_t u, double f, const ::tpy::BigInt& n);
 // def enums(a: Level, b: Level, c: Color, n: int32) -> None:
 void enums(Level a, Level b, Color c, int32_t n);
-// def bools(b: bool, n: int32) -> None:
-void bools(bool b, int32_t n);
+// def bools(b: bool, c: bool) -> None:
+void bools(bool b, bool c);
 // def optionals(a: int32 | None, n: int, m: int32) -> None:
 void optionals(std::optional<int32_t> a, const ::tpy::BigInt& n, int32_t m);
 // def tuples(a: tuple[int32, str], b: tuple[int64, str]) -> None:

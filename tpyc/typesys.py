@@ -13193,6 +13193,8 @@ class ResolvedUnaryop:
     method: FunctionInfo
     # The type the operand takes as the method's receiver.
     receiver_type: 'TpyType | None' = None
+    # As `ResolvedBinop.const_receiver`.
+    const_receiver: bool = False
 
 
 # Dunders implicitly declared readonly for the *single-overload* case.

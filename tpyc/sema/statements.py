@@ -10178,6 +10178,11 @@ class StatementAnalyzer:
                     f"Augmented assignment is not supported for BytesView (result would dangle)",
                     stmt,
                 )
+            # `x op= v` writes `x`, whichever dunder runs.
+            if receiver_is_readonly(self.ctx, stmt.target, target_type):
+                raise self.ctx.error(
+                    f"Operator '{op_spelling(stmt.op)}=' is not supported for "
+                    f"{make_readonly(unwrap_ref_type(target_type))}", stmt)
             # Try in-place method first (e.g. __iadd__, __ior__), then binary operator
             operators = self.expr.operators
             if result := self.expr.decide_operator(operators.resolve_aug_inplace(

@@ -110,10 +110,11 @@ void enums(Level a, Level b, Color c, int32_t n) {
     std::cout << "Enum" << " " << ::tpy::print_bool((c == Color::RED)) << " " << ::tpy::print_bool((c != Color::RED)) << " " << ::tpy::print_bool((c == Color::RED)) << "\n" << ::tpy::check_signals;
 }
 
-// def bools(b: bool, n: int32) -> None:
-//     print("bool", b == True, b != False, b < True, b >= False, b is True)
-void bools(bool b, int32_t n) {
-    std::cout << "bool" << " " << ::tpy::print_bool((b == true)) << " " << ::tpy::print_bool((b != false)) << " " << ::tpy::print_bool((b < true)) << " " << ::tpy::print_bool((b >= false)) << " " << ::tpy::print_bool((b == true)) << "\n" << ::tpy::check_signals;
+// def bools(b: bool, c: bool) -> None:
+//     # `b >= False` is always true, which a strict clang build refuses.
+//     print("bool", b == True, b != False, b < True, b >= c, b is True)
+void bools(bool b, bool c) {
+    std::cout << "bool" << " " << ::tpy::print_bool((b == true)) << " " << ::tpy::print_bool((b != false)) << " " << ::tpy::print_bool((b < true)) << " " << ::tpy::print_bool((b >= c)) << " " << ::tpy::print_bool((b == true)) << "\n" << ::tpy::check_signals;
 }
 
 // def optionals(a: int32 | None, n: int, m: int32) -> None:
@@ -141,7 +142,7 @@ void tuples(const std::tuple<int32_t, std::string>& a, const std::tuple<int64_t,
 //     nan(1.0, 1)
 //     literals(3, 2, 2.0, 5)
 //     enums(Level.LOW, Level.HIGH, Color.RED, 1)
-//     bools(True, 1)
+//     bools(True, False)
 //     optionals(1, 1, 2)
 //     optionals(None, 1, 2)
 //     tuples((1, "a"), (1, "b"))
@@ -154,7 +155,7 @@ void main() {
     ::tpyapp::main::nan(1.0, 1);
     ::tpyapp::main::literals(3, 2, 2.0, ::tpy::BigInt(5));
     ::tpyapp::main::enums(Level::LOW, Level::HIGH, Color::RED, 1);
-    ::tpyapp::main::bools(true, 1);
+    ::tpyapp::main::bools(true, false);
     ::tpyapp::main::optionals(1, ::tpy::BigInt(1), 2);
     ::tpyapp::main::optionals(std::nullopt, ::tpy::BigInt(1), 2);
     ::tpyapp::main::tuples(std::tuple<int32_t, std::string>{1, "a"}, std::tuple<int64_t, std::string>{1, "b"});

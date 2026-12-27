@@ -127,7 +127,7 @@ def builtins_ro(xs: readonly[list[int32]], r: readonly[Row]) -> None:
         print("stdlib reversed", x)
     s = span(r)  # tpyc: ok
     print("stdlib span", len(s), s[0])
-    # bool(xs) is refused: BUGS.md#readonly-operand-truth-and-operator-rejected.
+    print("stdlib bool", bool(xs), not xs, 1 if xs else 0)  # tpyc: ok
     print("stdlib str", str(xs), str(r))  # tpyc: ok
 
 
