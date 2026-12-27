@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+import sys
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -39,6 +41,38 @@ def refusal_problem(output: str) -> str | None:
     if others:
         return f"an error that is not the backend's refusal: {others[0]}"
     return None if errors else "a failure without the backend's refusal"
+
+
+@contextmanager
+def whole_stack() -> Iterator[None]:
+    """As much recursion as `tpyc` itself has, under the test runner."""
+    limit, depth, frame = sys.getrecursionlimit(), 0, sys._getframe()
+    while frame is not None:
+        depth, frame = depth + 1, frame.f_back
+    sys.setrecursionlimit(limit + depth)
+    try:
+        yield
+    finally:
+        sys.setrecursionlimit(limit)
+
+
+def count_calls(run: Callable[[], object]) -> int:
+    """How many Python calls `run` makes: a cost no other load on the
+    machine changes."""
+    calls = 0
+
+    def count(_frame, event, _arg):
+        nonlocal calls
+        if event == "call":
+            calls += 1
+
+    with whole_stack():
+        sys.setprofile(count)
+        try:
+            run()
+        finally:
+            sys.setprofile(None)
+    return calls
 
 
 def _compile(source: str, extra_lib_dirs: Iterable[Path] | None = None,
