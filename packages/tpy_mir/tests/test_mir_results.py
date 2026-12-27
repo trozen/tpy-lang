@@ -136,7 +136,7 @@ native list.__init__[T](self: &readonly list[T]) -> unit
   bind cpp template "std::vector<{T}>()"
 
 native list.append[T](self: &list[T], owned object: T) -> unit
-  effects unknown; reads object; reads self; resizes self; keeps self[*] <- object; fails any
+  effects known; reads object; reads self; resizes self; keeps self[*] <- object; fails any
   bind cpp method "push_back"
 
 native list.__iter__[T](self: &readonly list[T]) -> Iterator[borrowed T]
