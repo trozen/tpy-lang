@@ -183,7 +183,7 @@ LIBRARY: tuple[FunctionDecl, ...] = (
     library(LIST_AT, (_ME, _INDEX), Borrowed(T), "{self}[static_cast<std::size_t>({0})]",
             _touches(_FIRST, _AT_INDEX, result_from=_paths(_AT_INDEX))),
     library(LIST_APPEND, (_ME, ParamDecl("object", T, owned=True)), UNIT, "push_back",
-            _touches(_SELF, _FIRST, known=False, writes=frozenset({(_SELF, Change.RESIZES)}),
+            _touches(_SELF, _FIRST, writes=frozenset({(_SELF, Change.RESIZES)}),
                      keeps=frozenset({(Path(0, (Element(),)), _FIRST)})),
             spelling=BindingKind.METHOD),
     library(LIST_CONTAINS, (_RO, ParamDecl("value", Borrowed(TypeVar("U"), readonly=True))), BOOL,
