@@ -6,8 +6,9 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from tpy_thir import (
-    AnyPath, Block, Call, Change, Effects, ExprStmt, Failure, FuncId, FunctionDecl, Global, If,
-    Literal, Local, Logic, Node, Op, Path, Place, Program, Read, Return, Store, While,
+    AnyPath, Block, Break, Call, Change, Continue, Count, Effects, ExprStmt, Failure, ForEach,
+    FuncId, FunctionDecl, Global, If, Literal, Local, Logic, Node, Op, Path, Place, Program, Read,
+    Return, Store, While, checks_overflow, known_step,
 )
 
 
@@ -37,6 +38,7 @@ class Does:
 
 NOTHING = Does()
 _CHECK = Does(fails=frozenset({Failure.CHECK}))
+_STEP_IS_0 = Does(fails=frozenset({"range() arg 3 must not be zero"}))
 
 
 class Doing:
@@ -89,11 +91,16 @@ class Doing:
             p = n.place
             bit = locals.get(p.name, 0) if isinstance(p, Local) else self.bits[p]
             return Does(reads=bit) if isinstance(n, Read) else Does(writes=bit)
+        if isinstance(n, ForEach) and isinstance(n.source, Count):
+            return (Does(writes=locals.get(n.local.name, 0))
+                    | (_STEP_IS_0 if known_step(n.source) is None else NOTHING)
+                    | (_CHECK if checks_overflow(n.source) else NOTHING))
         if isinstance(n, Op):
             return _CHECK if n.checks else NOTHING
         if isinstance(n, Call):
             return self.calls[n.target.func]
-        if isinstance(n, (Literal, Local, Global, Logic, Block, ExprStmt, If, While, Return)):
+        if isinstance(n, (Literal, Local, Global, Logic, Block, ExprStmt, If, While, Return, Break,
+                          Continue)):
             return NOTHING
         raise TypeError(f"nothing says what this does: {n!r}")
 

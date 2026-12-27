@@ -28,8 +28,8 @@ from tpy_thir import Bool, FixedInt, Type, Unit
 from ..errors import MissingFact, NotSupported
 from .registered import Func, Modules, line
 from .syntax import (
-    TpyAugAssign, TpyBinOp, TpyBoolLiteral, TpyCall, TpyExpr, TpyFunction, TpyImport, TpyIntLiteral,
-    TpyStmt, TpyUnaryOp, TpyVarDecl, line_of, only,
+    TpyAugAssign, TpyBinOp, TpyBoolLiteral, TpyCall, TpyExpr, TpyForEach, TpyFunction, TpyImport,
+    TpyIntLiteral, TpyMethodCall, TpyStmt, TpyUnaryOp, TpyVarDecl, line_of, only,
 )
 from .types import type_of
 
@@ -220,8 +220,11 @@ def operands(c: Code, e: TpyBinOp) -> tuple[TpyType, TpyType]:
             right if right is not None else expression_type(c, e.right))
 
 
-def variable_type(c: Code, s: TpyVarDecl) -> TpyType | None:
-    """The type a declaration gives its variable."""
+def variable_type(c: Code, s: TpyVarDecl | TpyForEach) -> TpyType | None:
+    """The type that a declaration or a loop gives its variable."""
+    if isinstance(s, TpyForEach):
+        counted(c, s)  # Of no other loop anything is known.
+        return s.elem_type
     init = expression_type(c, s.init) if s.init is not None else None
     if s.init is not None and s.type is None:
         refuse_large(c, s.init)
@@ -299,6 +302,24 @@ def compared(c: Code, e: TpyBinOp) -> tuple[TpyType | None, TpyType | None]:
     if found.how is not CompareHow.METHOD or found.call is None or found.left_first is not None:
         raise NotSupported(line_of(e), "a comparison of anything but numbers")
     return _taken(found.call)
+
+
+# ---------------------------------------------------------------------- loops
+
+def counted(c: Code, s: TpyForEach) -> tuple[TpyExpr | None, TpyExpr, TpyExpr | None]:
+    """What a loop over numbers starts with, stops before and goes by; None: not written.
+
+    The one place after sema that knows a function of the library by its name. Whether the
+    loop calls that function is what the analysis found out, however it is written."""
+    e = s.iterable
+    if not c.at.ctx.calls_builtin(e, "range"):
+        raise NotSupported(line_of(s), "a `for` loop over anything but `range(..)`")
+    assert isinstance(e, (TpyCall, TpyMethodCall))
+    only(e, "func", "obj", "method", "args", "binding", "resolved_function_info",
+         "resolved_import", "builtin_module_call", "inferred_type_args")
+    if len(e.args) == 1:
+        return None, e.args[0], None
+    return e.args[0], e.args[1], e.args[2] if len(e.args) > 2 else None
 
 
 # ---------------------------------------------------------------------- calls

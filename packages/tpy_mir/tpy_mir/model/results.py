@@ -159,6 +159,11 @@ class Slot:
     optional: bool = False
     static: bool = False
 
+    @property
+    def in_loop_head(self) -> bool:
+        """It is the variable of a loop and lives in the body of that loop."""
+        return self.body == BodyId(self.at)
+
 
 @dataclass(frozen=True)
 class Saves:

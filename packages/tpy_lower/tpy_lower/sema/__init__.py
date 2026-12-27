@@ -28,6 +28,7 @@ Of a body:
   what an operator, a comparison      resolved_binop, resolved_unaryop; the record
   runs                                of the comparison in ctx.operations
   what a call gives each parameter    TpyCall.binding, resolved_function_info
+  whether a loop counts numbers       SemanticContext.calls_builtin; TpyForEach.elem_type
   what an import runs                 ModuleInfo.init_calls
 
 The tree itself is the parser's (`syntax`): the bodies are matched against it.
@@ -39,10 +40,10 @@ from tpyc.typesys import FunctionInfo, TpyType
 
 from . import syntax
 from .bodies import (
-    Code, File, arguments, body, callee, compared, constant, default, entry, expression_type,
-    functions_of, imported_names, is_variable, module_code, module_name, number_type, operands,
-    picked, picked_unary, refuse_declarations, refuse_large, refuse_signature, result_type,
-    runs_modules, variable_type,
+    Code, File, arguments, body, callee, compared, constant, counted, default, entry,
+    expression_type, functions_of, imported_names, is_variable, module_code, module_name,
+    number_type, operands, picked, picked_unary, refuse_declarations, refuse_large,
+    refuse_signature, result_type, runs_modules, variable_type,
 )
 from .registered import (
     Cls, Func, Modules, all_classes, all_enums, all_functions, class_id, is_protocol, methods,
@@ -62,7 +63,7 @@ from .classes import (
 __all__ = [
     "Cls", "Code", "File", "Func", "FunctionInfo", "Modules", "TpyType", "all_classes",
     "all_enums", "all_functions", "arguments", "binding", "body", "callee", "carries_ref",
-    "class_binding", "class_id", "compared", "constant", "copyable", "default", "entry",
+    "class_binding", "class_id", "compared", "constant", "copyable", "counted", "default", "entry",
     "expression_type", "extends", "fields", "functions_of", "has_fields",
     "has_own_defaults", "home", "imported_names", "is_default_constructible",
     "is_element_access", "is_fixed_array", "is_native", "is_noalloc", "is_protocol",

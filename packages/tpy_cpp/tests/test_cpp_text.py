@@ -11,12 +11,13 @@ import pytest
 from thir_samples import BOOL, I32, UNIT, call, func, num, op, read
 from tpy_cpp import Home, NotPrinted, Source, Sources, print_program
 from tpy_mir import (
-    BodyId, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Summary, Table,
+    BodyId, Counter, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Summary, Table,
 )
 from tpy_thir import (
-    Binding, BindingKind, Block, Effects, ExprStmt, FixedInt, FuncId, FunctionDecl, Global,
-    GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module, NativeFunction, ParamDecl,
-    Program, Read, Return, Stmt, Store, Str, TypeParam, TypeVar, Value, While, check, number, walk,
+    Binding, BindingKind, Block, Break, Continue, Count, Effects, ExprStmt, FixedInt, ForEach,
+    FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp,
+    Module, NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, TypeParam, TypeVar,
+    Value, While, check, number, walk,
 )
 
 HOMES = {"main": Home("app::prog", "prog.hpp"), "other": Home("app::other", "other.hpp"),
@@ -72,6 +73,8 @@ def result(fn: Any, saved: tuple[int, ...] = (), unit: int | None = None,
     units += [n.cond.number for n in walk(fn.statements) if isinstance(n, (If, While))]
     units += [n.b.number for n in walk(fn.statements) if isinstance(n, Logic)]
     units += [n.value.number for n in walk(fn.statements) if isinstance(n, Block)]
+    units += [v.number for n in walk(fn.statements) if isinstance(n, ForEach)
+              for v in (n.source.start, n.source.stop, n.source.step)]
     unit = fn.statements[0].number if unit is None and fn.statements else unit
     for k in units:
         assert k is not None
@@ -415,6 +418,10 @@ def test_what_a_condition_has_says_nothing_about_its_statements() -> None:
     fn = f(If(read("b"), (), (If(bad, (), (ExprStmt(worse),)),)), result=UNIT)
     assert gaps(fn) == [(1, w) for w in what]
     assert gaps(f(While(bad, (ExprStmt(worse),)), result=UNIT)) == [(1, w) for w in what]
+    for at in range(3):
+        source = Count(*(bad.args[0] if k == at else num(1) for k in range(3)))
+        fn = f(ForEach(Local("i"), source, (ExprStmt(worse),)), result=UNIT, i=I32)
+        assert gaps(fn, counts(fn, Counter.SAME)) == [(1, w) for w in what]
 
 
 def test_an_answer_of_another_kind_is_an_error() -> None:
@@ -458,6 +465,57 @@ def test_the_end_that_nothing_reaches_is_said_where_cpp_does_not_see_it() -> Non
     for not_seen in (If(always, (one,)), While(always, (one,)),
                      If(read("b"), (one,), (If(always, (one,)),))):
         assert body(f(not_seen)).endswith(f"}}\n{unreachable}")
+
+
+def counts(fn: FunctionDecl, counter: Counter, slot: Slot | None = None) -> MirResult:
+    """The answers for a function that starts with a loop over `i`, which lives in the loop
+    if nothing else is said."""
+    loop = fn.statements[0].number
+    r = result(fn, slots={"i": slot or Slot(BodyId(loop), 0, loop)})
+    r.counter.put(loop, counter)
+    return r
+
+
+def loop(start: Value, stop: Value, step: Value, counter: Counter = Counter.SAME) -> str:
+    fn = f(ForEach(Local("i"), Count(start, stop, step), (Continue(),)), result=UNIT, i=I32)
+    return body(fn, counts(fn, counter))
+
+
+def test_how_a_loop_over_numbers_goes() -> None:
+    n = read("n")
+    rest = " {\n    continue;\n}"
+    # Constants stand in the loop; what is none is kept, so that it runs once and in order.
+    assert loop(num(0), num(3), num(1)) == "for (int32_t i = 0; i < 3; ++i)" + rest
+    assert loop(n, num(-2147483648), num(-1)) == (
+        "int32_t __start0 = n;\n"
+        "for (int32_t i = __start0; i > (-2147483647 - 1); --i)" + rest)
+    assert loop(num(0), n, num(3)) == (
+        "int32_t __stop0 = n;\n"
+        "::tpy::range_check_overflow<int32_t>(0, __stop0, 3);\n"
+        "for (int32_t i = 0; i < __stop0; i += 3)" + rest)
+    assert loop(num(9), num(0), num(-3)) == (
+        "::tpy::range_check_overflow<int32_t>(9, 0, -3);\n"
+        "for (int32_t i = 9; i > 0; i += -3)" + rest)
+    for step, text in ((n, "n"), (num(0), "0")):
+        assert loop(num(0), num(9), step) == (
+            f"int32_t __step0 = {text};\n"
+            "::tpy::range_check_step_nonzero<int32_t>(__step0);\n"
+            "::tpy::range_check_overflow<int32_t>(0, 9, __step0);\n"
+            "for (int32_t i = 0; __step0 > 0 ? i < 9 : i > 9; i += __step0)" + rest)
+
+
+def test_where_a_loop_counts_is_as_the_answer_says() -> None:
+    assert loop(num(0), num(3), num(1), Counter.SEPARATE) == (
+        "for (int32_t __i0 = 0; __i0 < 3; ++__i0) {\n    int32_t i = __i0;\n    continue;\n}")
+    fn = f(ForEach(Local("i"), Count(num(0), num(3), num(1)), ()), Return(read("i")), i=I32)
+    assert body(fn, counts(fn, Counter.SEPARATE, stands(fn.statements[0]))) == (
+        "int32_t i;\nfor (int32_t __i0 = 0; __i0 < 3; ++__i0) {\n    i = __i0;\n}\nreturn i;")
+
+
+def test_a_loop_that_a_break_leaves_has_an_end() -> None:
+    true = num(True, BOOL)
+    for left in (While(true, (Break(),)), While(true, (If(read("b"), (Break(),)),))):
+        assert body(f(left)).endswith("}\n__builtin_unreachable();")
 
 
 def test_a_variable_without_a_slot_is_an_error() -> None:

@@ -109,8 +109,10 @@ def _errors(source: str, tpy: Tpy, tmp_path: Path) -> list[str]:
 @pytest.mark.parametrize("source, errors", [
     ("class A:\n    pass\n", ["1:a class"]),
     ("def f(a: int32) -> int32:\n    return a if a > 1 else 2\nf(1)\n", ["2:`a if c else b`"]),
-    ("def f(a: int32) -> None:\n    while a > 1:\n        a -= 1\n        break\n",
-     ["4:a `break`"]),
+    ("def f(a: int32) -> None:\n    while a > 1:\n        a -= 1\n    else:\n        a = 1\n",
+     ["2:a `while` with `else`"]),
+    ("def f(a: int32) -> None:\n    for i in range(a):\n        print(i)\n    else:\n"
+     "        a = 1\n", ["2:a `for` with `else`"]),
     ("def f(a: int32) -> None:\n    if a:\n        print(1)\n",
      ["2:the truth of anything but a bool"]),
     ("def f(a: int32, b: bool) -> bool:\n    return a == b\n",
@@ -119,7 +121,7 @@ def _errors(source: str, tpy: Tpy, tmp_path: Path) -> list[str]:
     # Everything the program has of it, not the first only.
     ("def f(a: int32) -> int32:\n    if a:\n        a = 1\n    return a if a > 1 else 2\n",
      ["2:the truth of anything but a bool", "4:`a if c else b`"]),
-], ids=["class", "if_expr", "break", "truth", "mixed", "generic", "two"])
+], ids=["class", "if_expr", "while_else", "for_else", "truth", "mixed", "generic", "two"])
 def test_out_of_scope_is_an_error_at_its_line(source: str, errors: list[str],
                                               tpy: Tpy, tmp_path: Path) -> None:
     found = _errors(source, tpy, tmp_path)
@@ -218,7 +220,16 @@ def c(x: int32) -> int32:
             if x < 0:
                 return 7
 
-print(a(1) + b(1) + c(1))
+def d(x: int32) -> int32:
+    while True:
+        for i in range(x):
+            if i > 3:
+                break
+        x += 1
+        if x > 9:
+            return x
+
+print(a(1) + b(1) + c(1) + d(1))
 """)
     done = _run([sys.executable, "-P", "-c", "import sys; from tpyc.cli import main_tpyc; "
                  "sys.exit(main_tpyc())", *_on("minimal", tmp_path), "prog.py", "-o", "out"],

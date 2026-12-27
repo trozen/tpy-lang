@@ -13,9 +13,11 @@ from tpy_mir import (
 )
 from tpy_mir import Return as Leave
 from tpy_thir import (
-    Block, Bool, Call, Check, ExprStmt, FixedInt, FuncId, FunctionDecl, Global, If, Index, Literal,
-    Local, LocalDecl, LocalKind, Logic, LogicOp, Op, Operation, Place, Read, Return, Stmt, Store, Typing, Unit,
-    Value, While, operands,
+    Block, Bool, Break, Call, Check, Continue, Count, ExprStmt, FixedInt, ForEach, FuncId,
+    FunctionDecl, Global, If, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Op,
+    Operation, Place, Read, Return, Stmt, Store, Type, Typing, Unit, Value, While, checks_overflow,
+    known_step,
+    operands,
 )
 
 from .errors import NotAnalyzed
@@ -46,13 +48,15 @@ class _Blocks:
 
       `open`: all blocks so far. `here`: the number of the one that is being written.
       `failed`: that of the one an error leads to, once there is any.
-      `temps`: the variables for what an operand gives.
+      `loops`: for each loop around it where a `continue` and where a `break` goes on.
+      `temps`: the variables for what an operand gives, and those that loops count in.
     """
 
     def __init__(self, index: Index, fn: FunctionDecl, refused: Mapping[FuncId, str],
                  gaps: Gathered) -> None:
         self.fn, self.refused, self.gaps = fn, refused, gaps
         self.typing = Typing(index, fn)
+        self.loops: list[tuple[int, int]] = []
         self.temps: dict[str, LocalDecl] = {}
         self.open = [_Open()]
         self.here = 0
@@ -122,6 +126,13 @@ class _Blocks:
     def go(self, block: int) -> None:
         self.end(Goto(block))
 
+    def failing(self) -> int:
+        """The block that an error leads to."""
+        if self.failed is None:
+            self.failed = self.new()
+            self.open[self.failed].end = Fail(self.error)
+        return self.failed
+
     def unused(self, name: str) -> str:
         while name in self.typing.locals:
             name = f"_{name}"
@@ -130,7 +141,10 @@ class _Blocks:
     def temp(self, v: Value) -> Local:
         t = self.typing.value(v)
         assert t is not None
-        name = self.unused(f"_t{v.number}")
+        return self.variable(f"_t{v.number}", t)
+
+    def variable(self, name: str, t: Type) -> Local:
+        name = self.unused(name)
         self.temps[name] = LocalDecl(name, t, LocalKind.HIDDEN)
         return Local(name)
 
@@ -165,11 +179,70 @@ class _Blocks:
             self.here = head
             self.condition(s, inside, after)
             self.here = inside
-            self.body(s.body)
+            self.round(s.body, head, after)
             self.go(head)
             self.here = after
+        elif isinstance(s, ForEach) and isinstance(s.source, Count):
+            self.count(s, s.source)
+        elif isinstance(s, (Break, Continue)):
+            again, after = self.loops[-1]
+            self.end(Goto(after if isinstance(s, Break) else again, number=s.number))
         else:
             raise NotAnalyzed(s)
+
+    def round(self, body: Iterable[Stmt], again: int, after: int) -> None:
+        self.loops.append((again, after))
+        self.body(body)
+        self.loops.pop()
+
+    def count(self, s: ForEach, c: Count) -> None:
+        """A loop over numbers, always with a counter of its own: whether the variable can be
+        it is an answer for the outputs."""
+        t = self.typing.locals[s.local.name]
+        start, stop, step = (self.bound(s, v) for v in (c.start, c.stop, c.step))
+        counter, goes_by = Read(self.variable(f"_n{s.number}", t)), known_step(c)
+        inside, after = self.new(), self.new()
+        if goes_by is None:
+            counts = self.new()
+            self.compare(s, "zero", Operation.EQ, step, Literal(0, t), self.failing(), counts)
+            self.here = counts
+        self.open[self.here].statements.append(Store(counter.place, start, number=s.number))
+        head, again = self.new(), self.new()
+        self.go(head)
+        self.here = head
+        if goes_by is None:
+            up, down = self.new(), self.new()
+            self.compare(s, "up", Operation.GT, step, Literal(0, t), up, down)
+            self.here = up
+            self.compare(s, "less", Operation.LT, counter, stop, inside, after)
+            self.here = down
+            self.compare(s, "more", Operation.GT, counter, stop, inside, after)
+        else:
+            self.compare(s, "more" if goes_by < 0 else "less",
+                         Operation.GT if goes_by < 0 else Operation.LT, counter, stop, inside,
+                         after)
+        self.here = inside
+        self.open[inside].statements.append(Store(s.local, counter, number=s.number))
+        self.round(s.body, again, after)
+        self.go(again)
+        self.here = again
+        checks = frozenset({Check.OVERFLOW} if checks_overflow(c) else ())
+        self.simple(counter.place, Op(Operation.ADD, (counter, step), checks, t))
+        self.go(head)
+        self.here = after
+
+    def bound(self, s: ForEach, v: Value) -> Operand:
+        """The body is written even where this is refused, as after a condition."""
+        with self.gaps.within(self.fn, s):
+            return self.operand(v)
+        return Literal(0, self.typing.locals[s.local.name])
+
+    def compare(self, s: ForEach, name: str, op: Operation, a: Operand, b: Operand, then: int,
+                orelse: int) -> None:
+        """Goes on by a comparison that the source does not write out."""
+        into = self.variable(f"_{name}{s.number}", Bool())
+        self.simple(into, Op(op, (a, b), frozenset(), Bool()))
+        self.end(Branch(Read(into), then, orelse, number=s.number))
 
     def condition(self, s: If | While, then: int, orelse: int) -> None:
         """The blocks of the bodies are written even where the condition is refused, so
@@ -250,17 +323,18 @@ class _Blocks:
         if isinstance(what, Call):
             what = replace(what, order=None)
         into = self.temp(v) if not isinstance(v.type, Unit) else None
-        if isinstance(v, Call) or v.checks:
+        self.simple(into, what)
+        return Read(into) if into is not None else Literal(None, Unit())
+
+    def simple(self, into: Place | None, what: Op | Call) -> None:
+        """One operation or call whose operands have run."""
+        if isinstance(what, Call) or what.checks:
             ok = self.new()
-            if self.failed is None:
-                self.failed = self.new()
-                self.open[self.failed].end = Fail(self.error)
-            self.end(Invoke(into, what, ok, thrown=Catch(self.error, self.failed)))
+            self.end(Invoke(into, what, ok, thrown=Catch(self.error, self.failing())))
             self.here = ok
         else:
             assert into is not None
             self.open[self.here].statements.append(Store(into, what))
-        return Read(into) if into is not None else Literal(None, Unit())
 
 
 def _leads_to(end: End) -> tuple[int, ...]:

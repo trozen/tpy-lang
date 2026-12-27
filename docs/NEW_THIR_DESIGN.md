@@ -1,10 +1,10 @@
 # New THIR, MIR and C++ printer -- Design
 
-**Status (2026-12-25): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
+**Status (2026-12-26): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
 deleted. Built: the two data packages, `tpy_thir` and `tpy_mir`; of `tpy_lower` the declarations of functions and classes,
-and bodies over `int32` and `bool`; `tpy_analyze` and `tpy_cpp` for the same bodies. `tpyc/backend.py` runs them one after
-the other. Everything else in a program is an error at its line that names it ("compiling a class is not supported
-yet").** The checker accepts what
+and bodies over `int32` and `bool`, with `while` and loops over `range(..)`; `tpy_analyze` and `tpy_cpp` for the same
+bodies. `tpyc/backend.py` runs them one after the other. Everything else in a program is an error at its line that names
+it ("compiling a class is not supported yet").** The checker accepts what
 small programs need and refuses the forms that have no rules yet. The pipeline is to replace the old lowering
 (`tpyc/thir/lower/`), THIR, MIR and C++ printer, on trial: the checkpoint in "The route" decides whether it goes on. Sema
 stays and gains the facts it lacks.
@@ -123,6 +123,21 @@ whether the function sema resolved is the builtin `range` and writes the countin
 (a step of 0 raises `ValueError`). MIR and the outputs know only the counting loop; comprehensions and generators are ordinary
 loops before that check; any other use of `range` is an ordinary value. A test keeps it to that one place. Walking `Range`
 like a container was measured 2-11 times slower than today's counting loop.
+
+A counting loop has one form in THIR and one in C++ [110]:
+
+    for i in range(n):              int32_t __stop0 = n;
+        print(i)                    for (int32_t i = 0; i < __stop0; ++i) { .. }
+
+    for i in range(n):              int32_t __stop0 = n;
+        i += 10                     for (int32_t __i0 = 0; __i0 < __stop0; ++__i0) {
+        print(i)                        int32_t i = __i0; ..
+
+    for i in range(a, b, s):        int32_t __start0 = a; int32_t __stop0 = b; int32_t __step0 = s;
+        print(i)                    ::tpy::range_check_step_nonzero<int32_t>(__step0);
+                                    ::tpy::range_check_overflow<int32_t>(__start0, __stop0, __step0);
+                                    for (int32_t i = __start0; __step0 > 0 ? i < __stop0 : i > __stop0;
+                                         i += __step0) { .. }
 
 ## The model
 
@@ -548,6 +563,15 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   come from, and `swap(a, b)` of two lists ran `std::swap`.
 - **109** (2026-12-26) The Python stands above the C++ as the old printer had it: the whole definition above a function, its
   signature above the declaration, the statements of a module above `__tpy_init`. Nothing stands between the statements.
+- **110** (2026-12-26) One loop over numbers; only where it counts differs, and the analysis says so (`counter`). It counts
+  in the variable itself where that is declared inside the loop, so that nothing outside uses it, and nothing in the body
+  stores to it; a loop inside over the same name does. Two loops one after the other over one name share its one C++
+  variable, and both count in hidden ones: a variable of the program is never split into several. Otherwise in a hidden
+  counter, which each round copies into the variable: right in every case, so also where it is unclear. Start, stop and step
+  run once each, in this order, before the loop. A step that is computed, or written as 0, is checked for 0 and compared both
+  ways; any other number goes one way. Whether the loop counts past its type is checked before it, except by 1 or -1. The
+  variable of a loop in THIR is one of the function: for one of the module a hidden one counts, and each round stores it.
+  `for .. else` is refused as `while .. else` is.
 
 ## Without a reader
 

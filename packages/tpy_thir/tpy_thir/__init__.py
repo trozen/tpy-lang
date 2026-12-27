@@ -12,14 +12,14 @@ from .model.nodes import (
     Block, Borrow, Break, Call, Check, Choose, Clear, Construct, Continue, Convert, Copy, Count,
     Elements, ExprStmt, Field, Fixed, ForEach, FuncId, Global, If, Literal, Local, Logic, LogicOp,
     Move, Node, Op, Operation, Place, Pointee, Read, Return, Stmt, Store, Use, Value, Walk, While,
-    walk,
+    is_part, walk,
 )
 from .queries.numbering import number
 from .model.types import (
     BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float, Ref, Str, Type,
     TypeVar, Unit, lent_by, substitute, takes,
 )
-from .queries.operations import checks_of, operands
+from .queries.operations import checks_of, checks_overflow, known_step, operands
 from .queries.typing import Typing
 from .text.write import to_text
 
@@ -33,6 +33,7 @@ __all__ = [
     "Module", "Move", "NativeClass", "NativeFunction", "Node", "Op", "Operation", "ParamDecl",
     "ParamKind", "Path", "Place", "Pointee", "Problem", "Program", "ProtocolDecl", "Read", "Ref",
     "Result", "Return", "Stmt", "Store", "Str", "Type", "TypeParam", "TypeVar",
-    "Typing", "Unit", "Use", "Value", "Walk", "While", "check", "checks_of", "fail_text",
-    "index_of", "lent_by", "number", "operands", "quote", "substitute", "takes", "to_text", "walk",
+    "Typing", "Unit", "Use", "Value", "Walk", "While", "check", "checks_of",
+    "checks_overflow", "fail_text", "index_of", "is_part", "known_step", "lent_by", "number",
+    "operands", "quote", "substitute", "takes", "to_text", "walk",
 ]

@@ -51,7 +51,7 @@ def analyze(program: Program) -> Analysis:
         effects = doing.effects(doing.calls[fn.id])
         results[fn.id] = MirResult(Summary(effects, frozenset(_lines(fn))))
         Operands(doing, fn, results[fn.id])
-        slots(fn, results[fn.id].slots)
+        slots(fn, results[fn.id])
     return Analysis(results, tuple(b for b in found if b is not None))
 
 

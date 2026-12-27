@@ -54,6 +54,17 @@ def _depth(n: int) -> str:
     ) + "    return x\n"
 
 
+def _loops(n: int) -> str:
+    """Each has a variable of its own; every second one changes it."""
+    return "def f(n: int32) -> int32:\n" + _each(n, """\
+    for i$ in range(n, $, n):
+        for j$ in range(i$):
+            j$ += i$
+            if j$ > $:
+                break
+""") + "    return n\n"
+
+
 def _refused(n: int) -> str:
     return f"{_NO_TEXT}def f(n: int32) -> None:\n{_each(n, '    g(1)' + chr(10))}"
 
@@ -178,9 +189,9 @@ _LIMITS = {_depth: 2.04, _first_set: 2.04, _functions_x_globals: 2.12}
 
 
 @pytest.mark.parametrize("shape, size", [
-    (_statements, 40), (_bodies, 25), (_depth, 20), (_refused, 40), (_refused_lowering, 40),
-    (_calls_x_globals, 40), (_keywords, 25), (_nested, 12), (_chain, 30), (_sum, 40),
-    (_constants, 40), (_elif, 40), (_first_set, 40),
+    (_statements, 40), (_bodies, 25), (_loops, 20), (_depth, 20), (_refused, 40),
+    (_refused_lowering, 40), (_calls_x_globals, 40), (_keywords, 25), (_nested, 12),
+    (_chain, 30), (_sum, 40), (_constants, 40), (_elif, 40), (_first_set, 40),
     (_functions, 40), (_functions_x_globals, 40), (_circle, 40),
     (_module_code, 40), (_modules, 25),
 ], ids=lambda x: x.__name__.strip("_") if callable(x) else "")

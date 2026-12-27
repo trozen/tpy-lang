@@ -1,0 +1,32 @@
+__tpy__ = {"mod": "native",
+           "cpp_namespace": "tpystd::builtins"}
+from .._typing import Iterator, Iterable
+from .._bootstrap._decorators import readonly, pure, dispatch
+from .._core._types import AnyFixedInt, NativeIterable
+from .._bootstrap._extern import native, builtin_type
+
+
+@builtin_type("builtins.Range")
+@native("tpy::Range")
+class Range[T](NativeIterable[T], Iterable[T]):
+    @native("tpy::__iter__", function=True)
+    @readonly
+    @pure
+    def __iter__(self) -> Iterator[T]: ...
+
+
+@dispatch
+@native(cpp_template="::tpy::Range<{T}>({0})")
+@readonly
+@pure
+def range[T: AnyFixedInt](stop: T, /) -> Range[T]: ...
+@dispatch
+@native(cpp_template="::tpy::Range<{T}>({0}, {1})")
+@readonly
+@pure
+def range[T: AnyFixedInt](start: T, stop: T, /) -> Range[T]: ...
+@dispatch
+@native(cpp_template="::tpy::Range<{T}>({0}, {1}, {2})")
+@readonly
+@pure
+def range[T: AnyFixedInt](start: T, stop: T, step: T, /) -> Range[T]: ...

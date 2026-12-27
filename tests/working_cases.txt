@@ -2221,6 +2221,8 @@ cases/new_thir/native_text
 cases/new_thir/order
 cases/new_thir/panic_overflow
 cases/new_thir/panic_overflow_inside
+cases/new_thir/panic_range_step_zero
+cases/new_thir/ranges
 cases/new_thir/variables
 cases/none_safety/error_narrow_lost_in_loop
 cases/none_safety/error_narrow_lost_in_while

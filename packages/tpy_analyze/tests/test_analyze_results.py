@@ -15,16 +15,16 @@ from analyze_samples import (
 from thir_samples import BOOL, I32, UNIT, call, func, num, op, read
 from tpy_analyze import NotAnalyzed, analyze
 from tpy_mir import (
-    SIGNS, BodyId, BodyPart, Gaps, Gathered, Keep, MirResult, Slot, type_name,
+    SIGNS, BodyId, BodyPart, Counter, Gaps, Gathered, Keep, MirResult, Slot, type_name,
 )
 from tpy_mir.model.gaps import WORDS
 from tpy_thir import (
     AnyPath, BigInt, Binding, BindingKind, Block, Borrowed, Bytes, Break, Change, Char,
-    ClassDecl, ClassId, ClassType, Continue, Effects, ExprStmt, Failure, Field, FieldDecl,
-    FixedInt, Float, FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl,
-    LocalKind, Logic, LogicOp, Module, NativeFunction, Operation, ParamDecl, Path, Place,
-    Program, Read, Ref, Return, Stmt, Store, Str, Type, TypeVar, Value, While, check, number,
-    to_text, walk,
+    ClassDecl, ClassId, ClassType, Clear, Continue, Count, Effects, ExprStmt, Failure, Field,
+    FieldDecl, FixedInt, Float, ForEach, FuncId, FunctionDecl, Global, GlobalDecl, If, Literal,
+    Local, LocalDecl, LocalKind, Logic, LogicOp, Module, NativeFunction, Operation, ParamDecl,
+    Path, Place, Program, Read, Ref, Return, Stmt, Store, Str, Type, TypeVar, Value, While, check,
+    number, to_text, walk,
 )
 
 
@@ -317,6 +317,98 @@ def test_a_variable_that_nothing_names_lives_nowhere() -> None:
     assert slots(x=I32)[1] == {}
 
 
+# -------------------------------------------------------- a loop over numbers
+
+def counting(*body: Stmt, start: Value = num(0), stop: Value = read("n"),
+             step: Value = num(1), name: str = "i") -> ForEach:
+    return ForEach(Local(name), Count(start, stop, step), body)
+
+
+def counters(fn: FunctionDecl) -> list[tuple[bool, Counter]]:
+    """Of each loop whether its variable lives in its body, and where it counts."""
+    _, fn, r = result(fn)
+    loops = [n for n in walk(fn.statements) if isinstance(n, ForEach)]
+    assert set(r.counter) == {n.number for n in loops}
+    return [(n.local.name in r.slots and r.slots[n.local.name].body == BodyId(n.number),
+             r.counter[n.number]) for n in loops]
+
+
+def test_a_loop_counts_in_its_variable_where_nothing_shows_it() -> None:
+    i = Local("i")
+    use, change = ExprStmt(read("i")), Store(i, num(5))
+    same, own, outside = ((True, Counter.SAME), (True, Counter.SEPARATE),
+                          (False, Counter.SEPARATE))
+    for body, expected in (
+            ((counting(),), [same]),
+            ((counting(use),), [same]),
+            ((counting(use, If(LOOP, (Break(),)), Continue()),), [same]),
+            ((counting(While(LOOP, (use,))),), [same]),
+            # Changed in the body, however deep.
+            ((counting(change),), [own]),
+            ((counting(If(LOOP, (), (While(LOOP, (change,)),))),), [own]),
+            ((counting(ExprStmt(Block((change,), num(1)))),), [own]),
+            # Named outside: after the loop, before it, or by what it goes by itself.
+            ((counting(), use), [outside]),
+            ((Store(i, num(3)), counting(use)), [outside]),
+            *(((Store(i, num(3)), counting(**{part: read("i")})), [outside])
+              for part in ("start", "stop", "step")),
+            ((counting(**{"stop": Block((change,), num(1))}),), [outside]),
+            # A loop inside stores to it, too, and one after it needs it declared outside both.
+            ((counting(counting()),), [own, outside]),
+            ((counting(), counting()), [outside, outside]),
+            ((If(LOOP, (counting(),), (counting(),)),), [outside, outside]),
+            ((counting(counting(ExprStmt(add(read("i"), read("j"))), name="j")),), [same, same]),
+    ):
+        fn = f(*body, Return(num(0)), i=I32, **({"j": I32} if len(expected) == 2 else {}))
+        assert counters(fn) == expected, body
+
+
+def test_a_parameter_is_no_variable_of_a_loop_inside_the_function() -> None:
+    for stop in (read("n"), num(3)):
+        assert counters(f(counting(stop=stop, name="n"), Return(num(0)))) == [
+            (False, Counter.SEPARATE)]
+
+
+def test_what_a_loop_goes_by_lives_outside_it() -> None:
+    block = Block((Store(Local("x"), num(1)),), read("x"))
+    _, fn, r = result(f(counting(stop=block), Return(num(0)), i=I32, x=I32))
+    loop = fn.statements[0]
+    assert dict(r.slots) == {
+        "x": Slot(BodyId(loop.source.stop.number), 0, loop.source.stop.body[0].number,
+                  starts=True),
+        "i": Slot(BodyId(loop.number), 0, loop.number, starts=True)}
+
+
+def test_what_a_loop_goes_by_are_units_of_their_own() -> None:
+    """Each is a statement of the output: nothing of one has to wait for another."""
+    both_say = add(of(SAY, 1), of(SAY, 2))
+    _, fn, r = result(f(counting(start=both_say, stop=both_say, step=of(SAY)),
+                        Return(num(0)), i=I32))
+    c = fn.statements[0].source
+    assert [len(r.saves[v.number].operands) for v in (c.start, c.stop, c.step)] == [1, 1, 0]
+
+
+@pytest.mark.parametrize("step, fails", [
+    (num(1), set()), (num(-1), set()), (num(2), {Failure.CHECK}), (num(-3), {Failure.CHECK}),
+    (num(0), {Failure.CHECK, "range() arg 3 must not be zero"}),
+    (read("n"), {Failure.CHECK, "range() arg 3 must not be zero"}),
+])
+def test_how_a_loop_over_numbers_can_fail(step: Value, fails: set[Any]) -> None:
+    assert does(f(counting(step=step), Return(num(0)), i=I32)) == effects(fails=frozenset(fails))
+
+
+def test_a_loop_does_what_its_parts_do() -> None:
+    for body in ((counting(ExprStmt(of(SAY))),), (counting(stop=of(SAY)),),
+                 (counting(Break(), ExprStmt(of(SAY))),)):
+        assert does(f(*body, Return(num(0)), i=I32)) == effects(output=True)
+    # It changes its variable: an operand that reads it before has to run first.
+    block = Block((counting(),), num(2))
+    fn = f(Store(Local("i"), num(1)), Return(add(read("i"), block)), i=I32)
+    _, fn, r = result(fn)
+    last = fn.statements[1]
+    assert [n for n, _ in r.saves[last.number].operands] == [last.value.args[0].number]
+
+
 # ---------------------------------------------------------- what has no answer
 
 def gaps(*functions: FunctionDecl) -> list[tuple[str, int | None, str]]:
@@ -328,10 +420,11 @@ def gaps(*functions: FunctionDecl) -> list[tuple[str, int | None, str]]:
 
 
 LOOP = less(read("n"), num(1))
+GONE = Clear(Local("n"))
 
 
 def test_an_unknown_question_is_an_error() -> None:
-    assert gaps(f(While(LOOP, (Break(),)), result=UNIT)) == [("f", None, "a `break`")]
+    assert gaps(f(While(LOOP, (Clear(Local("n")),)), result=UNIT)) == [("f", None, "a `del`")]
     end = "f, which may end without a result,"
     assert gaps(f(If(LOOP, (Return(num(1)),)))) == [("f", None, end)]
     # Nothing at all is a body, too.
@@ -340,20 +433,23 @@ def test_an_unknown_question_is_an_error() -> None:
 
 def test_every_gap_of_a_program_is_told() -> None:
     text = ExprStmt(call(PRINTS.id, num(1), gives=Str()))
+    by_zero = ExprStmt(op("floordiv", read("n"), num(2), checks=("overflow", "zero_division")))
     g = replace(f(Return(read("n"))), id=FuncId("main", None, "g"))
-    assert gaps(PRINTS, f(While(LOOP, (Break(), Continue(), text, If(LOOP, (Break(),)))),
+    assert gaps(PRINTS, f(While(LOOP, (GONE, by_zero, text, If(LOOP, (GONE,)))),
                           result=UNIT), g, func("h", result=I32)) == [
-        ("f", None, "a `break`"), ("f", None, "a `continue`"),
-        ("f", None, "a value of the type str"), ("f", None, "a `break`"),
+        ("f", None, "a `del`"), ("f", None, "the operator //"),
+        ("f", None, "a value of the type str"), ("f", None, "a `del`"),
         ("h", None, "h, which may end without a result,")]
 
 
 def test_what_a_condition_has_says_nothing_about_its_statements() -> None:
-    asks = less(call(LENGTH.id, call(PRINTS.id, num(1), gives=Str()), gives=I32), num(1))
-    for s in (While(LOOP, (If(asks, (Break(),), (Continue(),)),)),
-              While(asks, (Break(), Continue()))):
-        assert [what for *_, what in gaps(PRINTS, LENGTH, f(s, Return(num(1))))] == [
-            "a value of the type str", "a `break`", "a `continue`"]
+    asked = call(LENGTH.id, call(PRINTS.id, num(1), gives=Str()), gives=I32)
+    asks = less(asked, num(1))
+    for s in (While(LOOP, (If(asks, (GONE,), (GONE,)),)), While(asks, (GONE, GONE)),
+              *(ForEach(Local("i"), Count(*(asked if k == at else num(1) for k in range(3))),
+                        (GONE, GONE)) for at in range(3))):
+        assert [what for *_, what in gaps(PRINTS, LENGTH, f(s, Return(num(1)), i=I32))] == [
+            "a value of the type str", "a `del`", "a `del`"]
 
 
 PRINTS = replace(SAY, id=FuncId("lib", None, "prints"), result=Str())

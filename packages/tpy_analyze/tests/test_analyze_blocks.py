@@ -11,8 +11,8 @@ from analyze_samples import (
 from thir_samples import BOOL, I32, UNIT, call, num, op, read
 from tpy_mir import to_text
 from tpy_thir import (
-    Block, ExprStmt, FuncId, FunctionDecl, If, Literal, Local, Logic, LogicOp, NativeFunction, Read,
-    Return, Store, While,
+    Block, Break, Continue, Count, ExprStmt, ForEach, FuncId, FunctionDecl, If, Literal, Local,
+    Logic, LogicOp, NativeFunction, Read, Return, Store, While,
 )
 
 
@@ -254,4 +254,92 @@ body f
   bb4:
     #1 _t1 = #1 read b
     branch read _t1 ? bb2 : bb3
+"""
+
+
+def test_a_loop_over_numbers_has_a_counter_of_its_own() -> None:
+    i = Local("i")
+    fn = f(ForEach(i, Count(num(0), read("n"), num(1)), (
+        If(less(read("i"), num(3)), (Continue(),)), Break())), result=UNIT, i=I32)
+    assert text(fn) == """\
+body f
+  locals i: i32, _t1: i32, _n3: i32, _less3: bool, _t4: i32, _t6: bool
+  bb0:
+    #1 _t1 = #1 read n
+    #3 _n3 = #0 0:i32
+    goto bb3
+  bb1:
+    #3 i = read _n3
+    #4 _t4 = #4 read i
+    _t6 = #6 lt(read _t4, #5 3:i32):bool
+    #7 branch read _t6 ? bb5 : bb6
+  bb2:
+    return
+  bb3:
+    _less3 = lt(read _n3, read _t1):bool
+    #3 branch read _less3 ? bb1 : bb2
+  bb4:
+    _n3 = add(read _n3, #2 1:i32):i32
+    goto bb3
+  bb5:
+    #8 goto bb4
+  bb6:
+    goto bb7
+  bb7:
+    #9 goto bb2
+"""
+
+
+def test_a_loop_by_a_computed_step_finds_out_which_way_it_goes() -> None:
+    fn = f(ForEach(Local("i"), Count(num(9), num(0), read("n")), ()), result=UNIT, i=I32)
+    assert text(fn) == """\
+body f
+  locals i: i32, _t2: i32, _n3: i32, _zero3: bool, _up3: bool, _less3: bool, _more3: bool
+  bb0:
+    #2 _t2 = #2 read n
+    _zero3 = eq(read _t2, 0:i32):bool
+    #3 branch read _zero3 ? bb9 : bb3
+  bb1:
+    #3 i = read _n3
+    goto bb5
+  bb2:
+    return
+  bb3:
+    #3 _n3 = #0 9:i32
+    goto bb4
+  bb4:
+    _up3 = gt(read _t2, 0:i32):bool
+    #3 branch read _up3 ? bb6 : bb7
+  bb5:
+    invoke _n3 = add[overflow](read _n3, read _t2):i32, ok -> bb8, thrown _e -> bb9
+  bb6:
+    _less3 = lt(read _n3, #1 0:i32):bool
+    #3 branch read _less3 ? bb1 : bb2
+  bb7:
+    _more3 = gt(read _n3, #1 0:i32):bool
+    #3 branch read _more3 ? bb1 : bb2
+  bb8:
+    goto bb4
+  bb9:
+    fail _e
+"""
+
+
+def test_a_break_leaves_the_loop_it_stands_in() -> None:
+    always = Literal(True, BOOL)
+    fn = f(While(always, (While(always, (Break(),)), Continue())), result=UNIT)
+    assert text(fn) == """\
+body f
+  bb0:
+    goto bb1
+  bb1:
+    goto bb2
+  bb2:
+    goto bb3
+  bb3:
+    goto bb4
+  bb4:
+    #4 goto bb5
+  bb5:
+    #5 goto bb1
 """

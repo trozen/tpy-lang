@@ -10,7 +10,7 @@ from tpy_thir import (
     BigInt, Block, Bool, Borrow, Borrowed, Break, Bytes, Call, Char, Choose, ClassType, Clear,
     Construct, Continue, Convert, Copy, ExprStmt, Field, FixedInt, Float, ForEach, FuncId,
     FunctionDecl, Global, If, Literal, Local, Logic, Move, Node, Op, Operation, Pointee, Read, Ref,
-    Return, Stmt, Store, Str, Type, TypeVar, Unit, Value, While,
+    Return, Stmt, Store, Str, Type, TypeVar, Unit, Value, While, is_part,
 )
 
 # What each is for the user.
@@ -129,7 +129,7 @@ def _lines(fn: FunctionDecl) -> dict[int, int | None]:
         x, line = todo.pop()
         if isinstance(x, tuple):
             todo += [(part, line) for part in x]
-        elif isinstance(x, Node):
+        elif is_part(x):
             if isinstance(x, (Stmt, Value)) and x.number is not None:
                 line = found[x.number] = fn.lines.get(x.number, line)
             todo += [(getattr(x, f.name), line) for f in fields(x)]

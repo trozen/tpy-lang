@@ -21,10 +21,11 @@ from tpyc.parse.nodes import (
 from ..errors import NotSupported
 
 __all__ = [
-    "TpyAugAssign", "TpyBinOp", "TpyBoolLiteral", "TpyCall", "TpyChainedCompare", "TpyCoerce",
-    "TpyExpr", "TpyExprStmt", "TpyFunction", "TpyGlobal", "TpyIf", "TpyImport", "TpyIntLiteral",
-    "TpyName", "TpyPassStmt", "TpyReturn", "TpyStmt", "TpyUnaryOp", "TpyVarDecl", "TpyWhile",
-    "is_constant", "is_none", "line_of", "only", "shown",
+    "TpyAugAssign", "TpyBinOp", "TpyBoolLiteral", "TpyBreak", "TpyCall", "TpyChainedCompare",
+    "TpyCoerce", "TpyContinue", "TpyExpr", "TpyExprStmt", "TpyForEach", "TpyFunction", "TpyGlobal",
+    "TpyIf", "TpyImport", "TpyIntLiteral", "TpyMethodCall", "TpyName", "TpyPassStmt", "TpyReturn",
+    "TpyStmt", "TpyUnaryOp", "TpyVarDecl", "TpyWhile", "bound_name", "is_constant", "is_none",
+    "line_of", "only", "shown",
 ]
 
 # What a node says about where it stands, how it was written or what comes after
@@ -67,6 +68,7 @@ WORDS: dict[type, str] = {
 # What makes one of these forms that are refused, by the field that says so.
 FORMS: dict[tuple[type, str], str] = {
     (TpyWhile, "orelse"): "a `while` with `else`",
+    (TpyForEach, "orelse"): "a `for` with `else`",
     (TpyVarDecl, "is_final"): "Final",
     (TpyVarDecl, "module_init_local"): "unpacking",
     (TpyVarDecl, "unpack_target"): "unpacking",
@@ -99,6 +101,11 @@ def line_of(node: TpyExpr | TpyStmt | TpyFunction) -> int | None:
         # The parser makes `a = b = v` two declarations, one without a place.
         return line_of(node.init)
     return None
+
+
+def bound_name(s: TpyVarDecl | TpyForEach) -> str:
+    """The variable that a declaration or a loop binds."""
+    return s.var if isinstance(s, TpyForEach) else s.name
 
 
 def shown(node: TpyExpr | TpyStmt) -> str:

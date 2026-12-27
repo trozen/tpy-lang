@@ -3,9 +3,9 @@
 Python runs operands one after another, an output may run them in any order. So there is
 one rule, for calls and operators alike: an operand is saved when it conflicts with
 something that runs after it. It is saved as a whole, at the start of the smallest unit
-around it: a statement, a condition, the right side of an `and` or `or`, the value of a
-block. What runs before a saved operand and conflicts with it is saved too, as the
-saved one is a part of what comes later."""
+around it: a statement, a condition, a number that a loop counts by, the right side of an
+`and` or `or`, the value of a block. What runs before a saved operand and conflicts with
+it is saved too, as the saved one is a part of what comes later."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from dataclasses import dataclass, field
 
 from tpy_mir import Keep, MirResult, Saves
 from tpy_thir import (
-    Block, Call, ExprStmt, FunctionDecl, If, Literal, Logic, Op, Read, Return, Stmt, Store, Value,
-    While, operands,
+    Block, Break, Call, Continue, Count, ExprStmt, ForEach, FunctionDecl, If, Literal, Logic, Op,
+    Read, Return, Stmt, Store, Value, While, operands,
 )
 
 from .does import NOTHING, Does, Doing
@@ -55,6 +55,13 @@ class Operands:
             bodies = (s.then, s.orelse) if isinstance(s, If) else (s.body,)
             for body in bodies:
                 done |= self.body(body)
+        elif isinstance(s, ForEach) and isinstance(s.source, Count):
+            for v in (s.source.start, s.source.stop, s.source.step):
+                assert v.number is not None
+                done |= self.unit(v, v.number)
+            done |= self.body(s.body)
+        elif isinstance(s, (Break, Continue)):
+            pass
         elif isinstance(s, (Store, ExprStmt, Return)):
             if s.value is not None:
                 done |= self.unit(s.value, s.number)

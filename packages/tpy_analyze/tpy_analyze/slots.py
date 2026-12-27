@@ -1,6 +1,9 @@
 """Where each variable lives: in the innermost list of statements around
 everything that names it. No number is carried from one round of a loop to the next
-by a variable that only the loop names: sema refuses to read it there."""
+by a variable that only the loop names: sema refuses to read it there.
+
+A loop over numbers can count in its own variable where that lives in its body and nothing
+else stores to it."""
 
 from __future__ import annotations
 
@@ -8,23 +11,28 @@ from collections import Counter
 from collections.abc import Iterable
 from typing import NamedTuple
 
-from tpy_mir import BodyId, BodyPart, Slot, Table
+from tpy_mir import BodyId, BodyPart, MirResult, Slot
+from tpy_mir import Counter as Counts
 from tpy_thir import (
-    Block, Call, ExprStmt, FunctionDecl, If, Literal, Local, Logic, Op, Place, Read, Return, Stmt,
-    Store, Value, While,
+    Block, Break, Call, Continue, Count, ExprStmt, ForEach, FunctionDecl, If, Literal, Local,
+    Logic, Op, Place, Read, Return, Stmt, Store, Value, While,
 )
 
 
-def slots(fn: FunctionDecl, out: Table[str, Slot]) -> None:
-    """Fills `slots` of one function."""
+def slots(fn: FunctionDecl, result: MirResult) -> None:
+    """Fills `slots` and `counter` of one function."""
     found = _Slots()
     found.body(fn.statements, BodyId())
     names = {v.name for v in fn.locals}
     count: Counter[BodyId] = Counter()
     for name, (body, at, starts) in found.lives.items():
         if name in names:
-            out.put(name, Slot(body, count[body], at, starts))
+            result.slots.put(name, Slot(body, count[body], at, starts))
             count[body] += 1
+    for loop, name in found.loops.items():
+        own = (name in names and found.lives[name].body == BodyId(loop)
+               and found.stores[name] == 1)
+        result.counter.put(loop, Counts.SAME if own else Counts.SEPARATE)
 
 
 class _Lives(NamedTuple):
@@ -38,6 +46,8 @@ class _Slots:
     """Goes through a body once, in the order of the source.
 
       `lives`: the variables in the order they are named first.
+      `stores`: how many places store to each, a loop to its own variable among them.
+      `loops`: the variable of each loop over numbers.
       `here`: the list of statements that is gone through now, and `now` the one of them.
       `around`: for each list that is done, the one around it and the statement there that
           it is a part of; or one further out, where `still_open` has gone that way before.
@@ -45,6 +55,8 @@ class _Slots:
 
     def __init__(self) -> None:
         self.lives: dict[str, _Lives] = {}
+        self.stores: Counter[str] = Counter()
+        self.loops: dict[int, str] = {}
         self.around: dict[BodyId, tuple[BodyId, int]] = {}
         self.here, self.now = BodyId(), 0
 
@@ -58,9 +70,13 @@ class _Slots:
         self.around.update(dict.fromkeys(passed, (body, at)))
         return _Lives(body, at, False) if passed else before
 
-    def body(self, statements: Iterable[Stmt], id: BodyId, value: Value | None = None) -> None:
-        """`value`: what stands after the statements of a block."""
+    def body(self, statements: Iterable[Stmt], id: BodyId, value: Value | None = None,
+             each: Local | None = None) -> None:
+        """`value`: what stands after the statements of a block. `each`: the variable of a
+        loop, which every round stores first."""
         outer, self.here = (self.here, self.now), id
+        if each is not None:
+            self.place(each, stored=True)
         for s in statements:
             assert s.number is not None
             self.now = s.number
@@ -81,6 +97,14 @@ class _Slots:
         elif isinstance(s, While):
             self.value(s.cond)
             self.body(s.body, BodyId(s.number))
+        elif isinstance(s, ForEach) and isinstance(s.source, Count):
+            assert s.number is not None
+            for v in (s.source.start, s.source.stop, s.source.step):
+                self.value(v)
+            self.loops[s.number] = s.local.name
+            self.body(s.body, BodyId(s.number), each=s.local)
+        elif isinstance(s, (Break, Continue)):
+            pass
         elif isinstance(s, (Store, ExprStmt, Return)):
             if s.value is not None:
                 self.value(s.value)
@@ -105,6 +129,7 @@ class _Slots:
 
     def place(self, p: Place, stored: bool = False) -> None:
         if isinstance(p, Local):
+            self.stores[p.name] += stored
             before = self.lives.get(p.name)
             self.lives[p.name] = (_Lives(self.here, self.now, stored) if before is None
                                   else self.still_open(before))

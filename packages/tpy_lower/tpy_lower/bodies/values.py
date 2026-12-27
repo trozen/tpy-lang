@@ -76,7 +76,7 @@ class Values:
         if self.typing.place(found) is not None:
             return found
         if found in self.untyped or isinstance(found, Local):
-            # What binds it is refused, too: a `for`, or a value of another type.
+            # What binds it is refused, too: a `with`, or a value of another type.
             raise NotSupported(line, f"the variable {name}")
         if sema.is_variable(self.code, name):
             raise NotSupported(line, f"the variable {name}" if self.code.file.is_entry_point
@@ -89,15 +89,18 @@ class Values:
             raise MissingFact(line, f"type of {place}", "the lowering")
         return t
 
-    def _hidden(self, value: Value, line: int | None) -> Store:
-        """Puts a value into a variable of its own, which the source does not name."""
+    def hidden_local(self, t: Type) -> Local:
+        """A new variable, which the source does not name."""
         name = f"_h{len(self.hidden)}"
         while name in self.typing.locals:
             name = f"_{name}"
-        t = self._type(value, line)
         self.hidden.append(LocalDecl(name, t, LocalKind.HIDDEN))
         self.typing.locals[name] = t
-        return self.at(line, Store(Local(name), value))
+        return Local(name)
+
+    def _hidden(self, value: Value, line: int | None) -> Store:
+        """Puts a value into a variable of its own."""
+        return self.at(line, Store(self.hidden_local(self._type(value, line)), value))
 
     # ---------------------------------------------------------------- values
 

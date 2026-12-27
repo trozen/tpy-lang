@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from ..model.nodes import Call, Check, Construct, Op, Operation as O, Value
+from ..model.nodes import Call, Check, Construct, Count, Literal, Op, Operation as O, Value
 from ..model.types import INTEGERS, NUMBERS, Bool, Char, FixedInt, Type
 
 UNARY = (O.NEG, O.INVERT, O.NOT)
@@ -18,6 +18,21 @@ def operands(v: Op | Call | Construct) -> tuple[Value, ...]:
     if isinstance(v, Call) and v.order is not None:
         return tuple(v.args[k] for k in v.order)
     return v.args
+
+
+def known_step(c: Count) -> int | None:
+    """The step of a loop over numbers where it is written as a number, so that nothing has
+    to find out at run time which way the loop goes. None for a 0, too: such a loop goes
+    nowhere, and fails as it does for a step that turns out to be 0."""
+    if isinstance(c.step, Literal) and isinstance(c.step.value, int):
+        return c.step.value or None
+    return None
+
+
+def checks_overflow(c: Count) -> bool:
+    """Whether a loop over numbers is checked for counting past its type. By 1 or -1 it cannot:
+    it stops at a number of the type."""
+    return known_step(c) not in (1, -1)
 
 
 def is_number(t: Type) -> bool:

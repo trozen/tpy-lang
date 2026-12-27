@@ -26,8 +26,9 @@ _PROGRAMS = sorted(p.parent.name for p in _CASES.glob("*/src"))
 
 
 def _member(cls: str, member: ast.stmt) -> str:
-    """A member's text: `@cpp_template(...)` as the `@native(cpp_template=...)`
-    it is short for, and an operator of a number type without either."""
+    """The text of a member, or of a function with no class: `@cpp_template(...)` as the
+    `@native(cpp_template=...)` it is short for, and an operator of a number type without
+    either."""
     if isinstance(member, ast.FunctionDef):
         for d in member.decorator_list:
             if isinstance(d, ast.Call) and ast.unparse(d.func) == "cpp_template":
@@ -63,7 +64,7 @@ def _declarations(path: Path) -> dict[str, list[str]]:
             add("import", *(f"{'.' * node.level}{node.module}: {ast.unparse(a)}"
                             for a in node.names))
         else:
-            add(getattr(node, "name", "statement"), ast.unparse(node))
+            add(getattr(node, "name", "statement"), _member("", node))
     return out
 
 

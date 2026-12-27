@@ -3,6 +3,7 @@ come in, and what is refused."""
 
 from __future__ import annotations
 
+import ast
 import re
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
@@ -198,8 +199,14 @@ F = "def f(n: int32, b: bool) -> None:\n    "
 
 
 @pytest.mark.parametrize("source, what", [
-    (F + "for i in range(3):\n        pass\n", "a `for` loop"),
-    (F + "while b:\n        continue\n", "a `continue`"),
+    (F + "for i in [1, 2]:\n        pass\n", "a `for` loop over anything but `range(..)`"),
+    (F + "for c in 'ab':\n        pass\n", "a `for` loop over anything but `range(..)`"),
+    (F + "for k, i in enumerate(range(n)):\n        pass\n",
+     "a `for` loop over anything but `range(..)`"),
+    (F + "for i in range(n):\n        pass\n    else:\n        n = 1\n", "a `for` with `else`"),
+    (F + "x = range(3)\n", "the type Range[int32]"),
+    ("from tpy import int64\ndef f(n: int64) -> None:\n    for i in range(n):\n        pass\n",
+     "the type int64"),
     (F + "while b:\n        pass\n    else:\n        n = 1\n", "a `while` with `else`"),
     (F + "x = 1 if b else 2\n", "`a if c else b`"),
     (F + "n // 2\n", "the operator //"),
@@ -245,9 +252,9 @@ def test_everything_else_is_refused_at_its_line(lowered: Lower, source: str,
     module, first = refused.value.problems[0]
     assert module == "__main__"
     assert str(first) == f"{what} is not supported yet"
-    # The `continue` stands a line after its loop, the `def` after its decorator.
+    # The `def` stands a line after its decorator.
     assert first.line == (
-        5 if "continue" in source or "@export" in source
+        5 if "@export" in source
         else 4 if source.startswith((F, "from", "@")) else 3)
 
 
@@ -260,8 +267,11 @@ def test_every_problem_is_told(lowered: Lower) -> None:
 def test_what_a_condition_has_says_nothing_about_its_statements(lowered: Lower) -> None:
     with pytest.raises(Refused) as refused:
         lowered(F + "if n:\n        n // 2\n    else:\n        n % 2\n"
-                    "    while n:\n        n & 2\n", real=True)
-    assert [e.line for _, e in refused.value.problems] == [4, 5, 7, 8, 9]
+                    "    while n:\n        n & 2\n"
+                    "    for i in range(n // 2, n % 2, n & 2):\n        n // 2\n", real=True)
+    assert [(e.line, str(e).split()[2]) for _, e in refused.value.problems] == [
+        (4, "of"), (5, "//"), (7, "%"), (8, "of"), (9, "&"),
+        (10, "//"), (10, "%"), (10, "&"), (11, "//")]
 
 
 def test_a_type_without_a_declaration_is_named(lowered: Lower) -> None:
@@ -372,8 +382,11 @@ def test_every_place_is_told_once_and_no_other_is_left_out(lowered: Lower) -> No
 
 def test_a_variable_that_a_refused_statement_binds(lowered: Lower) -> None:
     """It is one of the program's own module, not an imported one."""
-    assert told(lowered, "for i in range(3):\n    j = i\nprint(j)\n", real=True) == [
-        "__main__:3: a `for` loop", "__main__:5: the variable j"]
+    loop = "__main__:3: a `for` loop over anything but `range(..)`"
+    assert told(lowered, "for i in [1, 2]:\n    pass\nj = i\n", real=True) == [
+        loop, "__main__:5: the variable i"]
+    # Its body is read all the same, and what is bound there is known.
+    assert told(lowered, "for i in [1, 2]:\n    j = 1\nprint(j)\n", real=True) == [loop]
 
 
 @pytest.mark.parametrize("line", [
@@ -518,3 +531,80 @@ def test_the_names_of_a_call_are_looked_up_once() -> None:
         patch.setattr(bodies, "callee", lambda e: fi)
         found = sema.arguments(call)
     assert [(a.value, a.turn) for a in found] == [(values[k], 20 + k) for k in reversed(range(20))]
+
+
+def loops(lowered: Lower, body: str, head: str = "", **how: Any) -> str:
+    """The THIR of `f` with these statements."""
+    p = lowered(head + "def f(n: int32) -> None:\n    " + body, **how)
+    fn = next(f for f in p.functions if f.id.name == "f")
+    return re.sub(r"#\d+ ", "", to_text(fn, p)).split("\n", 1)[1].split("  lines ")[0]
+
+
+@pytest.mark.parametrize("real", [False, True])
+def test_a_loop_over_numbers(lowered: Lower, real: bool) -> None:
+    for written, source in (("n", "0:i32 .. read n step 1:i32"),
+                            ("2, n", "2:i32 .. read n step 1:i32"),
+                            ("n, 2, -n", "read n .. 2:i32 step neg[overflow](read n):i32"),
+                            ("n, 0, -1", "read n .. 0:i32 step -1:i32")):
+        assert loops(lowered, f"for i in range({written}):\n        if i < 2:\n"
+                     "            continue\n        break\n", real=real) == f"""\
+  locals i: i32
+  foreach i count {source}
+    if lt(read i, 2:i32):bool {{ continue }}
+    break
+"""
+
+
+def test_a_loop_is_known_by_what_it_calls(lowered: Lower) -> None:
+    """Not by how that is written."""
+    found = loops(lowered, "for i in range(n):\n        pass\n")
+    assert loops(lowered, "for i in builtins.range(n):\n        pass\n",
+                 "import builtins\n") == found
+    assert loops(lowered, "for i in count(n):\n        pass\n",
+                 "from builtins import range as count\n") == found
+    # One of the program itself is a function like any other.
+    own = "def range(n: int32) -> int32:\n    return n\n"
+    assert "expr call range(read n)" in loops(lowered, "range(n)\n", own)
+    assert told(lowered, "def range(n: int32) -> Own[list[int32]]:\n    return [n]\n"
+                "def f(n: int32) -> None:\n    for i in range(n):\n        pass\n",
+                real=True)[-1].endswith("a `for` loop over anything but `range(..)`")
+
+
+def test_a_loop_over_a_variable_of_the_module_counts_in_a_hidden_one(lowered: Lower) -> None:
+    assert loops(lowered, "global G\n    for G in range(n):\n        print(G)\n", "G = 1\n") == """\
+  locals _h0: i32
+  foreach _h0 count 0:i32 .. read n step 1:i32
+    @G = read _h0
+    expr call print(read @G)
+"""
+
+
+def test_a_loop_over_a_variable_of_another_type_is_refused(lowered: Lower) -> None:
+    assert told(lowered, "x = True\ndef f() -> None:\n    global x\n    for x in range(3):\n"
+                "        pass\n") == ["__main__:6: a conversion from one type to another"]
+
+
+def test_the_variable_of_a_loop_and_a_function_of_one_name(lowered: Lower) -> None:
+    assert told(lowered, "def f() -> None:\n    pass\nf()\nfor f in range(3):\n    pass\n") == [
+        "__main__:6: f, a function and a variable,"]
+
+
+def test_one_place_knows_the_library_function_that_counts() -> None:
+    """Every text of the packages that has its name in it."""
+    found = []
+    for path in sorted((Path(__file__).parents[2]).glob("tpy_*/tpy_*/**/*.py")):
+        tree = ast.parse(path.read_text())
+        docs = {id(n.body[0].value) for n in ast.walk(tree)
+                if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef))
+                and n.body and isinstance(n.body[0], ast.Expr)}
+        for top in tree.body:
+            for n in ast.walk(top):
+                if (isinstance(n, ast.Constant) and isinstance(n.value, str)
+                        and id(n) not in docs and re.search(r"\brange\b", n.value)):
+                    found.append((path.name, getattr(top, "name", None), n.value))
+    assert found == [
+        # The text of Python's error, and a check of `<<` and `**`.
+        ("does.py", None, "range() arg 3 must not be zero"),
+        ("bodies.py", "counted", "range"),
+        ("bodies.py", "counted", "a `for` loop over anything but `range(..)`"),
+        ("nodes.py", "Check", "range")]

@@ -6,10 +6,13 @@ import re
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Sequence
 
-from tpy_mir import SIGNS, Gathered, Keep, MirResult
+from tpy_mir import SIGNS, BodyId, Gathered, Keep, MirResult
+from tpy_mir import Counter as Counts
 from tpy_thir import (
-    BindingKind, Block, Call, Check, ExprStmt, FuncId, FunctionDecl, Global, If, Index, Literal,
-    Local, Logic, LogicOp, Op, Place, Read, Return, Stmt, Store, Typing, Unit, Value, While, walk,
+    BindingKind, Block, Break, Call, Check, Continue, Count, ExprStmt, ForEach, FuncId,
+    FunctionDecl, Global, If, Index, Literal, Local, Logic, LogicOp, Op, Place, Read, Return, Stmt,
+    Store, Typing, Unit, Value, While, checks_overflow, known_step,
+    walk,
 )
 from tpy_thir import Operation as O
 
@@ -38,7 +41,9 @@ def _ends(statements: Sequence[Stmt]) -> bool:
             return _ends(last.then if last.cond.value else last.orelse)
         return _ends(last.then) and _ends(last.orelse)
     if isinstance(last, While):
-        return isinstance(last.cond, Literal) and last.cond.value is True
+        # A `break` of a loop inside it counts, too, which does no harm.
+        return (isinstance(last.cond, Literal) and last.cond.value is True
+                and not any(isinstance(n, Break) for n in walk(last.body)))
     return isinstance(last, Return)
 
 
@@ -75,6 +80,8 @@ class Body:
         for name, slot in sorted(result.slots.items(), key=lambda x: x[1].position):
             if slot.static or slot.optional:
                 raise NotPrinted(f"the variable {name}, which is static or starts empty,")
+            if slot.in_loop_head:
+                continue  # `count` declares it.
             self.new.setdefault(slot.at, []).append(name)
 
     def params(self) -> str:
@@ -131,7 +138,52 @@ class Body:
         if isinstance(s, While):
             return [f"while ({self.condition(s)}) {{",
                     *self.inside(s.body), "}"]
+        if isinstance(s, ForEach) and isinstance(s.source, Count):
+            return self.count(s, s.source)
+        if isinstance(s, Break):
+            return ["break;"]
+        if isinstance(s, Continue):
+            return ["continue;"]
         raise NotPrinted(s)
+
+    def count(self, s: ForEach, c: Count) -> list[str]:
+        """What the loop counts by runs once, before it: what is no constant is kept in a
+        variable. The checks before the loop let it count without any."""
+        assert s.number is not None
+        t, step = type_text(self.typing.locals[s.local.name]), known_step(c)
+        out: list[str] = []
+
+        def once(name: str, v: Value, constant: bool) -> Text:
+            assert v.number is not None
+            kept = "" if constant else self.fresh(name)
+            # The body is printed even where this has no C++, as after a condition.
+            with self.gaps.within(self.fn, s):
+                text = self.unit_text(v, v.number)
+                if constant:
+                    return text
+                out.append(f"{t} {kept} = {text[0]};")
+            return kept, Level.PRIMARY
+
+        start = once("start", c.start, isinstance(c.start, Literal))
+        stop = once("stop", c.stop, isinstance(c.stop, Literal))
+        by = once("step", c.step, step is not None)[0]
+        if step is None:
+            out.append(f"::tpy::range_check_step_nonzero<{t}>({by});")
+        if checks_overflow(c):
+            out.append(f"::tpy::range_check_overflow<{t}>({start[0]}, {stop[0]}, {by});")
+
+        i, first = self.cpp_name(s.local.name), []
+        if self.result.counter[s.number] is Counts.SEPARATE:
+            own = (s.local.name in self.types
+                   and self.result.slots[s.local.name].at == s.number
+                   and self.result.slots[s.local.name].in_loop_head)
+            counter = self.fresh("i")
+            first, i = [f"{f'{t} ' if own else ''}{i} = {counter};"], counter
+        less, more = (f"{i} {sign} {self.within(stop, Level.UNARY)}" for sign in "<>")
+        goes_on = (f"{by} > 0 ? {less} : {more}" if step is None else more if step < 0 else less)
+        goes_by = {1: f"++{i}", -1: f"--{i}"}.get(step or 0, f"{i} += {by}")
+        return [*out, f"for ({t} {i} = {start[0]}; {goes_on}; {goes_by}) {{",
+                *indented(first), *self.inside(s.body), "}"]
 
     def alone(self, v: Value) -> str:
         """`v` as a statement of its own. C++ compilers warn where nothing takes a value,

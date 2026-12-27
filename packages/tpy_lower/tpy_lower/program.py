@@ -137,7 +137,8 @@ def _bound_twice(code: sema.Code, file: sema.File) -> Iterator[NotSupported]:
     for d, _ in sema.functions_of(file, ()):
         others[d.name] = "a function", sema.syntax.line_of(d) or 0
     for s, line in declared(code.statements):
-        if s.name in others:
-            what, first = others.pop(s.name)
+        name = sema.syntax.bound_name(s)
+        if name in others:
+            what, first = others.pop(name)
             # Where the second of the two stands.
-            yield NotSupported(max(first, line or 0), f"{s.name}, {what} and a variable,")
+            yield NotSupported(max(first, line or 0), f"{name}, {what} and a variable,")

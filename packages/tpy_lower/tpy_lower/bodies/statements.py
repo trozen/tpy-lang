@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from tpy_thir import (
-    Bool, ExprStmt, FunctionDecl, If, Literal, Local, LocalDecl, Return, Stmt, Store, Type, Unit,
-    Value, While, number,
+    Bool, Break, Continue, Count, ExprStmt, ForEach, FunctionDecl, If, Literal, Local, LocalDecl,
+    Read, Return, Stmt, Store, Type, Unit, Value, While, number,
 )
 
 from .. import sema
@@ -46,23 +46,25 @@ def variables(code: sema.Code, params: Iterable[str] = ()
     problems: dict[str, Unlowered] = {}
     known = set(params)
     for s, line in declared(code.statements):
-        if s.name in known or s.name not in code.names:
+        name = sema.syntax.bound_name(s)
+        if name in known or name not in code.names:
             continue
         try:
             t = sema.number_type(code, sema.variable_type(code, s), line)
             if isinstance(t, Unit):
                 raise NotSupported(line, "a variable without a value (None)")
-            if out.setdefault(s.name, t) != t:
-                raise NotSupported(line, f"a variable of two types, {s.name},")
+            if out.setdefault(name, t) != t:
+                raise NotSupported(line, f"a variable of two types, {name},")
         except Unlowered as e:
-            problems.setdefault(s.name, e)
+            problems.setdefault(name, e)
     return out, problems
 
 
 def declared(body: Sequence[sema.syntax.TpyStmt]
-             ) -> Iterator[tuple[sema.syntax.TpyVarDecl, int | None]]:
-    """With their lines. One that sema puts before a statement that binds the variable
-    in several places has none of its own: it is that statement's."""
+             ) -> Iterator[tuple[sema.syntax.TpyVarDecl | sema.syntax.TpyForEach, int | None]]:
+    """What gives a variable its type, a loop among them, with their lines. One that sema
+    puts before a statement that binds the variable in several places has none of its own: it
+    is that statement's."""
     lines: list[int | None] = []
     for s in reversed(body):
         lines.append(sema.syntax.line_of(s) or (lines[-1] if lines else None))
@@ -72,6 +74,9 @@ def declared(body: Sequence[sema.syntax.TpyStmt]
         elif isinstance(s, sema.syntax.TpyIf):
             yield from declared((*s.then_body, *s.else_body))
         elif isinstance(s, sema.syntax.TpyWhile):
+            yield from declared(s.body)
+        elif isinstance(s, sema.syntax.TpyForEach):
+            yield s, line
             yield from declared(s.body)
 
 
@@ -122,18 +127,52 @@ class _Statements:
         elif isinstance(s, syntax.TpyWhile):
             syntax.only(s, "condition", "body", "decided")
             yield While(self._condition(s.condition), self.body(s.body))
+        elif isinstance(s, syntax.TpyForEach):
+            yield self._count(s, line)
+        elif isinstance(s, syntax.TpyBreak):
+            yield Break()
+        elif isinstance(s, syntax.TpyContinue):
+            yield Continue()
         else:
             raise NotSupported(line, syntax.shown(s))
 
     def _condition(self, e: sema.syntax.TpyExpr) -> Value:
-        """The bodies it decides about are lowered even where it is refused, so that all
-        that is wrong is told in the same run. Nobody sees the `False` that stands here
-        then: a body with a problem is not used."""
+        return self._head(lambda: self.values.test(e), Literal(False, Bool()))
+
+    def _head(self, lowered: Callable[[], Value], instead: Literal) -> Value:
+        """A value that stands before the body of a statement. The body is lowered even where
+        the value is refused, so that all that is wrong is told in the same run. Nobody sees
+        what stands there `instead`: a function with a problem is not used."""
         try:
-            return self.values.test(e)
+            return lowered()
         except Unlowered as why:
             self.problems.append(why)
-            return Literal(False, Bool())
+            return instead
+
+    def _count(self, s: sema.syntax.TpyForEach, line: int | None) -> Stmt:
+        """A loop over numbers. Only a variable of the function can be that of a loop in THIR:
+        for one of the module a hidden one counts, and each round stores it."""
+        code, values = self.values.code, self.values
+        start, stop, step = sema.counted(code, s)
+        sema.syntax.only(s, "var", "iterable", "body", "elem_type", "iter_text", "hoist_loop_var",
+                         "loop_body_rebinds", "var_live_after")
+        t = sema.number_type(code, sema.variable_type(code, s), line)
+        place = values.place(s.var, line)
+        if values.place_type(place, line) != t:
+            raise NotSupported(line, "a conversion from one type to another")
+
+        def bound(e: sema.syntax.TpyExpr | None, default: int) -> Value:
+            left_out = values.at(line, Literal(default, t))
+            if e is None:
+                return left_out
+            return self._head(lambda: values.into(values.value(e), t, line), left_out)
+
+        source = Count(bound(start, 0), bound(stop, 0), bound(step, 1))
+        if isinstance(place, Local):
+            return ForEach(place, source, self.body(s.body))
+        counts = values.hidden_local(t)
+        each = values.at(line, Store(place, values.at(line, Read(counts))))
+        return ForEach(counts, source, (each, *self.body(s.body)))
 
     def _store(self, name: str, value: Value, line: int | None) -> Stmt:
         place = self.values.place(name, line)

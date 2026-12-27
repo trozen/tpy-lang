@@ -10,6 +10,7 @@ import struct
 from collections.abc import Iterator
 from dataclasses import dataclass, field, fields
 from enum import Enum
+from typing import TypeGuard
 
 from .types import Type
 
@@ -519,7 +520,7 @@ def _part_names(node: object) -> tuple[str, ...]:
     return _ORDER.get(type(node)) or tuple(f.name for f in fields(node))  # type: ignore[arg-type]
 
 
-def is_part(x: object) -> bool:
+def is_part(x: object) -> TypeGuard[Node | Fixed | Walk | Count]:
     return isinstance(x, (Node, Fixed, Walk, Count))
 
 
