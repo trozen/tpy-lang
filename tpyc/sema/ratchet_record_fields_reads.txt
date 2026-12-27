@@ -29,7 +29,6 @@ thir/lower/frame.py	FrameBuilder._prescan_resumable_for_loops.non_suspending
 thir/lower/frame.py	FrameBuilder._prescan_resumable_for_loops.walk
 thir/lower/functions.py	iter_inherited_constructors
 thir/lower/functions.py	lower_constructor
-thir/lower/predicates.py	_cpp_noncopyable_type
 thir/lower/storage.py	full_expression_record
 thir/scalar_leaves.py	chain_fields
 thir/validate.py	_check_loop_owner

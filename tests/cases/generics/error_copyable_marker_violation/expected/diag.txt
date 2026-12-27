@@ -1,1 +1,2 @@
 main.py:28: error: Method 'duplicate' requires type parameter 'T' to satisfy 'Copyable', but 'MoveOnly' does not conform
+MoveOnly is not copyable (declared @nocopy)

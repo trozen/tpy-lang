@@ -200,7 +200,7 @@ def record_layout(typ: TpyType, analyzer: 'SemanticAnalyzer') -> THIRRecordLayou
         reference.type, fields,
         info.has_init and len(info.get_method_overloads("__init__")) == 1,
         any(r.has_copy for r in chain), any(r.has_move for r in chain), any(r.has_del for r in chain),
-        all(not r.is_nocopy for r in chain), all(r.is_movable and r.move_override is not False for r in chain),
+        not info.is_nocopy, all(r.is_movable and r.move_override is not False for r in chain),
         tuple(record_owner(r) for r in ancestors),
     )
 

@@ -1,0 +1,5 @@
+main.py:44: warning: copies W[N] into owned storage; use copy() to make this explicit
+main.py:51: warning: each place gets its own copy of W[N]; create a separate value for each
+main.py:56: warning: Own[W[N]] param 'w' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:63: warning: copies W[N] into owned storage; use copy() to make this explicit
+main.py:71: warning: copies W[N] into owned storage (tuple element 0); use copy() to make this explicit ('t' is bound to existing storage at line 70)

@@ -1,0 +1,1 @@
+main.py:10: error: Method '__copy__' requires type parameter 'T' to satisfy 'Copyable', but 'T' does not conform

@@ -82,9 +82,9 @@ def ref_param_hatch(flag: bool) -> bool:
     return flag or take_ref(p) > 0  # tpyc: ok
 
 
-def take_own(p: Own[Pinned]) -> int32:  # tpyc: warning(/never consumed/)
-    """An `Own[T]` slot. The `never consumed` warning is unrelated: `Pinned`
-    is `@nomove`, so the param cannot be forwarded or returned anywhere."""
+def take_own(p: Own[Pinned]) -> int32:
+    """An `Own[T]` slot. Dropping the param is its use: `Pinned` has
+    `__del__`."""
     return p.n
 
 

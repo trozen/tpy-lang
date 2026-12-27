@@ -4,5 +4,4 @@ main.py:287: warning: copies K elements; use copy_iter() to make this explicit (
 main.py:331: warning: Mutation of 'a' while iterating over it ('del' invalidates the iterator)
 main.py:353: warning: Mutation of 'a[...]' may hit the element being iterated (element assignment may invalidate the iterator)
 main.py:427: warning: copies W into owned storage; use copy() to make this explicit
-main.py:556: warning: Own[Drop] param 'e' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
-main.py:805: warning: copies Taken into owned storage; use copy() to make this explicit
+main.py:804: warning: copies Taken into owned storage; use copy() to make this explicit

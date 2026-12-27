@@ -416,7 +416,9 @@ The capture mode depends on the variable's type and whether the closure escapes:
 | `str` (local `std::string`) | by ref `[&s]` | by copy `[s]` |
 | `StrView` (`std::string_view`) | by copy `[sv]` | by copy `[sv]` -- but may dangle! |
 | `Ptr[T]` | by copy `[p]` | by copy `[p]` -- lifetime must be valid |
-| `Own[T]` / `@nocopy` types | by ref `[&x]` | by move `[x=std::move(x)]` |
+| `Own[T]`, `T` copyable | by ref `[&x]` | by move `[x=std::move(x)]` (nested `def`) |
+| an object that cannot be copied, held by value | by ref `[&x]` | refused: a `Callable` holds only closures that can be copied |
+| an object held as a pointer (a `T \| None` parameter, a tuple that borrows it) | by ref | the pointer, by copy |
 | Containers (`list[T]`, `dict[K,V]`) | by ref `[&c]` | by move or by copy |
 | Records (value types) | by copy `[r]` | by copy `[r]` |
 | Records (reference types) | by ref `[&r]` | by copy `[r]` (deep copy) |
@@ -447,15 +449,16 @@ is a handle in both modes -- the frame holds `self` as a reference member, and
 the lambda copies that reference, the same aliasing a sync method's `this`
 capture gives.
 
-A capture C++ cannot copy has no entry at the ESCAPING mode, and rejects at the
-lambda in BOTH lanes -- a `@nocopy` type, or a record with `__del__` (whose copy
-constructor C++ deletes), with `Own[T]` peeled to its payload before that
-verdict and the `__copy__` escape hatch honored. The by-value entry would be an
-ill-formed copy either way, so it is diagnosed here rather than handed to the
-toolchain. (The escaping `by move` row of the table above is what a nested `def`
-does; a lambda does not move-capture yet, and even where it did, an
-`std::function` slot demands a copy-constructible closure -- see the
-`std::move_only_function` item in TODO.md.)
+A by-value capture C++ cannot copy has no entry at the ESCAPING mode, and is
+refused with its line in BOTH lanes, at a lambda and at a nested `def` alike: a
+`@nocopy` object, one with `__del__` and no `__copy__`, one that stores such an
+object, an owned `@dynamic` object. A nested `def` that could move the object in
+is refused too, because the `std::function` that holds the closure demands a
+copy-constructible one (see the `std::move_only_function` item in TODO.md). The
+question is asked of what the captured variable HOLDS, part by part in a tuple:
+an object held as a pointer (a `T | None` parameter, the borrowed element of a
+tuple, a borrowed `@dynamic` local) needs no copy, and a write through the
+capture reaches it.
 
 One further frame member has no entry: one whose READ spelling is not the bare
 name. A reference-type frame LOCAL lives in a `tpy::frame_slot<T>` and reads
@@ -471,8 +474,9 @@ the later value.
 - Non-escaping closures can safely capture by reference (lifetime bounded by the call)
 - Escaping closures must own their captures (copy or move) because the closure
   outlives the creating scope
-- `Own[T]` / `@nocopy` types can only be moved into escaping closures -- the
-  original variable is invalidated (enforced by sema, like existing auto-move)
+- A nested `def` moves an `Own[T]` parameter it captures at its last use, and the
+  original variable is invalidated (enforced by sema, like existing auto-move);
+  an object that cannot be copied is refused, moved in or not
 
 ### Escaping Closure: Move Capture and Variable Invalidation
 

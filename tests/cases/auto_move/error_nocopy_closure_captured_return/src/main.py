@@ -24,8 +24,8 @@ class Holder:
 
 
 def f(ys: Own[Tok]) -> Own[Tok]:
-    # The copy warning names a copy C++ refuses for a @nocopy type
-    # (BUGS.md#escaping-closure-nocopy-capture-no-diagnostic).
+    # The copy warning names a copy a @nocopy type has not; the capture is
+    # refused, after the error below (BUGS.md#lambda-capture-rc-unlowered).
     def peek() -> int32:  # tpyc: warning(/Escaping closure 'peek' copies local 'ys'/)
         return ys.n
 

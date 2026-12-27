@@ -1,0 +1,2 @@
+main.py:15: warning: exposed class 'Closes': '__del__' is not exposed to CPython; the host type will not have it
+main.py:20: error: @export function 'f': parameter 'cs' has an exposed-class container element 'Closes' that cannot be copied, which cannot cross -- each element is copied at the boundary

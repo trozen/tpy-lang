@@ -21,12 +21,12 @@ template <typename __tpy_tp_T>
 struct __coro_co_g;
 struct __coro_run;
 
-// def gen(m: Own[Mover]) -> Iterator[int32]:  # tpyc: warning(/never consumed/)
+// def gen(m: Own[Mover]) -> Iterator[int32]:
 __gen_gen gen(Mover m);
 // def gen_g[T](x: Own[T]) -> Iterator[Own[T]]:
 template <typename __tpy_tp_T>
 __gen_gen_g<__tpy_tp_T> gen_g(::tpy::storage_t<__tpy_tp_T> x);
-// async def co(m: Own[Mover]) -> int32:  # tpyc: warning(/never consumed/)
+// async def co(m: Own[Mover]) -> int32:
 __coro_co co(Mover m);
 // async def co_g[T](x: Own[T]) -> Own[T]:
 template <typename __tpy_tp_T>
@@ -59,7 +59,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mover& obj) {
     return os;
 }
 
-// async def co(m: Own[Mover]) -> int32:  # tpyc: warning(/never consumed/)
+// async def co(m: Own[Mover]) -> int32:
 struct __coro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
@@ -162,7 +162,7 @@ struct __coro_run {
     }
 };
 
-// def gen(m: Own[Mover]) -> Iterator[int32]:  # tpyc: warning(/never consumed/)
+// def gen(m: Own[Mover]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
     Mover m;

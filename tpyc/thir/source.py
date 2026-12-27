@@ -438,6 +438,9 @@ class BindingRepr:
     # holder): the C++ the loop emits per element. None on every other
     # record.
     loop_binding: 'LoopBinding | None' = None
+    # A loop variable over tuples of references into the container
+    # (`TypeDef.iter_yields_ref_tuple_proxies`): it holds no element.
+    ref_proxy_step: bool = False
     # A sink may move from it at its last use (outside a `moves_only`
     # region, which decides there): `move_forced`, or the binding owns what
     # it holds (`sema.binding_ownership`) and no `move_exception` stands.
@@ -920,6 +923,17 @@ def element_source(parent: Source, index: int, *,
                   temporary=parent.temporary if inline else None,
                   named_type=_element_type(parent.named_type, index),
                   analyzed_type=_element_type(parent.analyzed_type, index))
+
+
+def binding_source(rec: BindingRepr, held: Held) -> Source:
+    """What the variable of `rec`, held as `held`, holds where no expression
+    reads it (a closure's capture): the whole `tuple_elems` takes its parts
+    from. It grants no move."""
+    return Source(held=held,
+                  pointer_held=rec.reads_as_pointer or rec.union_borrow,
+                  # A stored tuple holds every element inline, whatever a
+                  # parameter of its name was.
+                  binding=None if rec.storage_tuple else rec)
 
 
 def elem_borrow_form_differs(et: TpyType) -> bool:

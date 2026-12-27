@@ -1,0 +1,26 @@
+part_captures.py:116: warning: lambda at line 116 may keep its own copy of 't': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_nested_defs.py:50: warning: nested function 'read' may keep its own copy of 't': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_nested_defs.py:59: warning: nested function 'read' may keep its own copy of 't': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_nested_defs.py:68: warning: nested function 'tick' may keep its own copy of 't': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_nested_defs.py:71: warning: Escaping closure 'again' copies nested function 'tick', and with it what it may hold of 't' ('tick' is used after the closure definition, preventing a move); a change made through one copy is not seen through the other (Python closures share it). Reorder code so the closure is the last use of 'tick'
+part_nested_defs.py:67: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_nested_defs.py:94: warning: nested function 'read' may keep its own copy of 't': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_nested_defs.py:96: warning: Escaping closure 'again' copies nested function 'read', and with it what it may hold of 't' ('read' is used after the closure definition, preventing a move); a change made through one copy is not seen through the other (Python closures share it). Reorder code so the closure is the last use of 'read'
+part_nested_defs.py:99: warning: lambda at line 99 may keep its own copy of 't': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_nested_defs.py:108: warning: 't' is bound again on each iteration; the lambda keeps the value from its own iteration, while a Python closure called after the loop sees the last one
+part_nested_defs.py:109: warning: 't' is bound again on each iteration; the nested function 'g' keeps the value from its own iteration, while a Python closure called after the loop sees the last one
+part_nested_defs.py:117: warning: 't' is bound again on each iteration; the lambda keeps the value from its own iteration, while a Python closure called after the loop sees the last one
+part_nested_defs.py:118: warning: 't' is bound again on each iteration; the nested function 'g' keeps the value from its own iteration, while a Python closure called after the loop sees the last one
+part_nested_defs.py:127: warning: 't' is bound again on each iteration; the lambda keeps the value from its own iteration, while a Python closure called after the loop sees the last one
+part_nested_defs.py:128: warning: 't' is bound again on each iteration; the nested function 'g' keeps the value from its own iteration, while a Python closure called after the loop sees the last one
+part_shapes.py:16: warning: `Ptr[T] | None` is redundant -- `Ptr[T]` is already nullable; drop the `| None`
+part_shapes.py:19: warning: `Ptr[T] | None` is redundant -- `Ptr[T]` is already nullable; drop the `| None`
+part_shapes.py:39: warning: may copy A into field if not a value type; use copy() to make this explicit
+part_tuples.py:83: warning: copies tuple[Own[Plain], Stores[N]] into owned storage; use copy() to make this explicit
+part_tuples.py:82: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_tuples.py:88: warning: copies tuple[Own[Plain], HoldsN] into owned storage; use copy() to make this explicit
+part_tuples.py:87: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_tuples.py:99: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_tuples.py:105: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_tuples.py:117: warning: copies tuple[Plain, HoldsN] into owned storage; use copy() to make this explicit ('t' is bound to existing storage at line 115)
+part_tuples.py:120: warning: copies tuple[Plain, Plain] into owned storage; use copy() to make this explicit ('u' is bound to existing storage at line 119)

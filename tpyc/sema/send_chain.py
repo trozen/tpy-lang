@@ -11,20 +11,24 @@ therefore needs one arm here, not a second copy of the rule.
 The walk and the indented-tree renderer are shared with the movability and
 nocopy diagnostics in `trait_chain`; this module supplies only the
 Send/Sync-specific predicate, sub-component enumeration, and leaf reasons
-(`send_chain_funcs`).
+(`send_chain_funcs`), and beside them those of the `Copyable` trait
+(`copy_chain_funcs`), whose rule is `typesys.copy_parts`.
 `render_chain` is re-exported (parameterized by the trait) for enforcement
 sites, `assert_send[T]()` failures, and `--explain-send`.
 """
-from typing import Callable, Iterator, Optional
+from typing import TYPE_CHECKING, Callable, Iterable, Iterator, Optional
 
 from tpyc import qnames
 from tpyc.typesys import (
     TpyType, NominalType, UnionType, TupleType, OptionalType, PtrType,
     OwnType, ReadonlyType, RefType, SendType, SyncType, FrameType,
     CallableType, TypeParamRef, AliasRef, RecursiveAliasInstanceType,
-    labeled_fields_and_parents_under_args,
+    RecordInfo, copy_parts, labeled_fields_and_parents_under_args,
 )
 from .trait_chain import ChainNode, Part, build_chain, render_chain as _render_chain
+
+if TYPE_CHECKING:
+    from .context import SemanticContext
 
 # Back-compat alias: callers that referenced the chain node type by name.
 SendChain = ChainNode
@@ -50,6 +54,25 @@ def why_not_send(t: TpyType) -> Optional[ChainNode]:
 def why_not_sync(t: TpyType) -> Optional[ChainNode]:
     """Return a derivation tree for why `t` is not Sync, or None if it is."""
     return build_chain(t, str(t), *send_chain_funcs(False))
+
+
+def copy_chain_funcs(ctx: 'SemanticContext',
+                     declared_at: 'Callable[[RecordInfo], str | None] | None' = None,
+                     ) -> tuple[Callable[[TpyType], bool],
+                                Callable[[TpyType], Iterable[Part]],
+                                Callable[[TpyType], str]]:
+    """The (conforms, parts, leaf_reason) triple of the `Copyable` trait;
+    `declared_at` as `SemanticContext.nocopy_leaf_reason` takes it."""
+    return (
+        (lambda t: not ctx.is_type_non_copyable(t)),
+        (lambda t: copy_parts(t)[1]),
+        (lambda t: ctx.nocopy_leaf_reason(t, declared_at)),
+    )
+
+
+def why_not_copyable(t: TpyType, ctx: 'SemanticContext') -> Optional[ChainNode]:
+    """Return a derivation tree for why `t` is not Copyable, or None if it is."""
+    return build_chain(t, str(t), *copy_chain_funcs(ctx))
 
 
 def why_not_frame(frame: FrameType, label: str, send: bool) -> Optional[ChainNode]:

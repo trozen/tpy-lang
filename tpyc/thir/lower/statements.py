@@ -388,7 +388,8 @@ from .convert import (_native_nomove, land_paths, land_value, trait_none,
     converted, layout_tuple, local_slot, open_param_convert, spelled,
     store_slot, union_slot_lift)
 from .expressions import (
-    _filled_scope,
+    _filled_scope, uncopyable_capture,
+    uncopyable_capture_text,
     landed_value_at,
     _lower_into_dyn, forwarded, as_base_of_read,
     _dunder_arg, _spell_brace, stamped, slot_payload_lent, lent_holder, _hoisted,
@@ -4780,10 +4781,7 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
            for n in stmt.captured_names):
         note_detail("nesteddef.narrowed_capture")
         raise ThirUnsupported(stmt_reject_reason(stmt))
-    # Capture list, spelled from the node facts. A by-value entry here is NOT
-    # checked for copyability the way the lambda entry builder checks its own
-    # (BUGS.md#nesteddef-copy-capture-uncheckable): a captured record with
-    # `__del__` is spelled bare and g++ rejects the deleted copy.
+    # Capture list, spelled from the node facts.
     capture_prologue: list[str] = []
     mutable = False
     if stmt.captured_names:
@@ -4820,6 +4818,15 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
                     capture_prologue.append(f"auto& {cpp_n} = {held}.v;")
                 elif n in stmt.ref_captures:
                     parts.append(f"&{cpp_n}")
+                elif part := uncopyable_capture(n, scope.declared, lc):
+                    # A moved one too: the `Callable` that takes the closure
+                    # needs a copyable one.
+                    note_detail("nesteddef.capture_nocopy")
+                    raise ThirUnsupported(
+                        stmt_reject_reason(stmt),
+                        message=uncopyable_capture_text(
+                            f"Escaping closure '{func.name}'", n, part,
+                            lc.analyzer.ctx))
                 elif n in stmt.move_captures:
                     parts.append(f"{cpp_n} = std::move({cpp_n})")
                 else:

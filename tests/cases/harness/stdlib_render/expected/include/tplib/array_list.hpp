@@ -39,8 +39,9 @@ struct ArrayList {
     auto begin() const { return this->__span__().begin(); }
     auto end() const { return this->__span__().end(); }
 
-    // def __copy__(self) -> Own[ArrayList[T, N]]:
-    ArrayList<__tpy_tp_T, __tpy_tp_N> __copy__() const;
+    // def __copy__[T: Copyable](self) -> Own[ArrayList[T, N]]:
+    ArrayList<__tpy_tp_T, __tpy_tp_N> __copy__() const
+      requires ::tpy::Copyable<__tpy_tp_T>;
 
     // def append(self, value: Own[T]) -> None:
     void append(::tpy::own_param_t<__tpy_tp_T> value);
@@ -230,13 +231,14 @@ inline ArrayList<__tpy_tp_T, __tpy_tp_N>::~ArrayList() {
     this->_storage.drop_n(0, this->_size);
 }
 
-// def __copy__(self) -> Own[ArrayList[T, N]]:
+// def __copy__[T: Copyable](self) -> Own[ArrayList[T, N]]:
 //     result = ArrayList[T, N]()
 //     for ui in range(self._size):
 //         result.append(copy(self._storage.load(ui)))
 //     return result
 template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
-inline ArrayList<__tpy_tp_T, __tpy_tp_N> ArrayList<__tpy_tp_T, __tpy_tp_N>::__copy__() const {
+inline ArrayList<__tpy_tp_T, __tpy_tp_N> ArrayList<__tpy_tp_T, __tpy_tp_N>::__copy__() const
+  requires ::tpy::Copyable<__tpy_tp_T> {
     ArrayList<__tpy_tp_T, __tpy_tp_N> result = ArrayList<__tpy_tp_T, __tpy_tp_N>();
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {

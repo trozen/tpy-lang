@@ -25,6 +25,7 @@ struct A {
 
     // def __init__(self, val: int32) -> None:
     explicit A(int32_t val);
+    // non-copyable (field 'bs')
     A(const A&) = delete;
     A& operator=(const A&) = delete;
     A(A&& other) noexcept;
@@ -50,6 +51,7 @@ struct B {
 
     // def __init__(self, val: int32) -> None:
     explicit B(int32_t val);
+    // non-copyable (field 'as_')
     B(const B&) = delete;
     B& operator=(const B&) = delete;
     B(B&& other) noexcept;

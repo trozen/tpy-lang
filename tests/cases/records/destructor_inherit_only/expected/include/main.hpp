@@ -47,6 +47,11 @@ struct Child : Base {
 
     // def __init__(self, name: str, tag: str):
     explicit Child(std::string_view name, std::string_view tag);
+    // non-copyable
+    Child(const Child&) = delete;
+    Child& operator=(const Child&) = delete;
+    Child(Child&&) = default;
+    Child& operator=(Child&&) = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 

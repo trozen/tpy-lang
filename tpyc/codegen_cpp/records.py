@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Iterator, Sequence, TextIO, TYPE_CHECKING
 
 from ..typesys import (judged_of, per_call_judged,
-    SlotKind, TpyType, TypeRegistry, contains_type_param, NominalType, OptionalType, OwnType, ReadonlyType,
+    SlotKind, TpyType, TypeRegistry, contains_type_param, record_copy_cause, NominalType, OptionalType, OwnType, ReadonlyType,
     AutoReadonlyType, AutoOwnType, FinalType, ClassVarType,
     TypeParamRef, TypeParamKind, RecordInfo, TupleType, UnionType,
     types_held_by_value, unwrap_ref_type,
@@ -573,6 +573,22 @@ class RecordGenerator:
 
         out.write("\n")
 
+        # TypedDicts and enum companions are built positionally; C++
+        # forbids a member named like its class once a ctor is declared
+        # (BUGS.md#field-named-like-class-cpp-member).
+        declares_ctors = (record_info is not None
+                          and not record_info.is_typed_dict
+                          and record_info.enum_companion_of is None
+                          and not any(escape_cpp_name(f.name) == cpp_rec_name
+                                      for f in record.fields))
+        own_copy_ops = record_info is not None and (
+            record_info.declared_nocopy or record_info.has_del
+            or record_info.has_copy)
+        # A class non-copyable only through what it holds says so where it
+        # may declare a constructor; elsewhere C++ deletes the copy itself.
+        has_copy_ops = own_copy_ops or (
+            record_info is not None and record_info.is_nocopy and declares_ctors)
+
         plan = self._def_plan(record)
         assert plan is not None
         # Constructor: declared here, defined at namespace scope (the plan's
@@ -628,17 +644,8 @@ class RecordGenerator:
                     out.write(
                         f"{INDENT}explicit {cpp_rec_name}({parent_cpp} __base)"
                         f" : {parent_cpp}(std::move(__base)) {{}}\n")
-            has_copy_ops = record_info is not None and (
-                record_info.copy_deleted or record_info.has_copy)
-            # TypedDicts and enum companions are built positionally; C++
-            # forbids a member named like its class once a ctor is declared
-            # (BUGS.md#field-named-like-class-cpp-member).
-            plain = (record_info is not None and not has_copy_ops
-                     and record_info.inherits_init_from is None
-                     and not record_info.is_typed_dict
-                     and record_info.enum_companion_of is None
-                     and not any(escape_cpp_name(f.name) == cpp_rec_name
-                                 for f in record.fields))
+            plain = (declares_ctors and not own_copy_ops
+                     and record_info.inherits_init_from is None)
             # As for a generic template, C++ defines a plain record's
             # defaulted ctor as deleted when a member cannot default-construct.
             if plain or (has_copy_ops and emits_default_ctor(record_info)):
@@ -648,17 +655,18 @@ class RecordGenerator:
         # here, defined at namespace scope like the constructor.
         if record_info and record_info.has_copy:
             self._gen_copy_ops(out, record, mode="decl")
-        elif record_info and record_info.copy_deleted:
-            if record_info.is_nocopy:
+        elif record_info and has_copy_ops:
+            cause = record_copy_cause(record_info)
+            if cause != ("del",):
                 out.write(f"{INDENT}// non-copyable")
                 if record_info.declared_nocopy:
                     out.write(" (@nocopy)")
-                elif record_info.nocopy_cause:
-                    out.write(f" (field '{record_info.nocopy_cause}')")
+                elif cause[0] == "field":
+                    out.write(f" (field '{cause[1]}')")
                 out.write("\n")
             out.write(f"{INDENT}{cpp_rec_name}(const {cpp_rec_name}&) = delete;\n")
             out.write(f"{INDENT}{cpp_rec_name}& operator=(const {cpp_rec_name}&) = delete;\n")
-            if record_info.is_nocopy and not record_info.has_del:
+            if not record_info.has_del:
                 out.write(f"{INDENT}{cpp_rec_name}({cpp_rec_name}&&) = default;\n")
                 out.write(f"{INDENT}{cpp_rec_name}& operator=({cpp_rec_name}&&) = default;\n")
 

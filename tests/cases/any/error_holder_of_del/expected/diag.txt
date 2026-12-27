@@ -1,0 +1,1 @@
+main.py:26: error: cannot store move-only type 'Own[Holder]' in Any (v1 supports copyable contents only)

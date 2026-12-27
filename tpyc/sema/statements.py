@@ -1685,8 +1685,7 @@ class StatementAnalyzer:
         if t is None or not _holds_reference(t):
             return
         if self.ctx.is_type_non_copyable(t):
-            reason = (self.ctx.nocopy_reason(t) if self.ctx.is_type_nocopy(t)
-                      else f"non-copyable type '{unwrap_readonly(t)}'")
+            reason = self.ctx.nocopy_reason(t)
             self.ctx.copy_error(
                 f"{reason} is used after this point and "
                 f"cannot be moved into return type {expected}. Remove later "
@@ -2318,21 +2317,6 @@ class StatementAnalyzer:
                 self.compat.check_own_consumption(elem)
                 literal.elem_capture.append(V)
             else:
-                # A ref-tuple of a non-copyable element (`tuple<T&, ...>`) has
-                # no path to a value tuple later -- the C++ conversion fails
-                # with cryptic <tuple> template errors. Reject with a clean
-                # diagnostic; users either annotate the local for ownership
-                # transfer or place the literal directly at its consumer.
-                if self.ctx.is_type_non_copyable(et):
-                    raise self.ctx.error(
-                        f"cannot bind tuple element {i} of non-copyable type "
-                        f"'{et}' by reference. Annotate the local as "
-                        f"'tuple[Own[{et}], ...]' to consume the source, or "
-                        f"place the literal directly at its consumer (return, "
-                        f"call, outer literal) without an intermediate "
-                        f"variable{NOCOPY_REMEDIATION_HINT}",
-                        elem,
-                    )
                 if self.compat.is_const_ref_source(elem):
                     literal.elem_capture.append(CR)
                 else:
@@ -8816,8 +8800,7 @@ class StatementAnalyzer:
                         if stmt.is_owned[i] and name is not None:
                             self.ctx.func.own_consume_aliases[name] = OwnSlot(key.param, i)
             elif self.ctx.is_type_non_copyable(rhs_type):
-                reason = (self.ctx.nocopy_reason(rhs_type)
-                          or f"owned tuple '{stmt.value.name}'")
+                reason = self.ctx.nocopy_reason(rhs_type)
                 raise self.ctx.error(
                     f"{reason} is used after this point and cannot be unpacked "
                     f"by move. Remove later uses or restructure the code.",

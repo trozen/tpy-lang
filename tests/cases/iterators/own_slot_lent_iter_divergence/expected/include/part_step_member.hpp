@@ -118,6 +118,11 @@ struct PinnedBag {
 
     // def __init__(self) -> None:
     PinnedBag();
+    // non-copyable (field 'cells')
+    PinnedBag(const PinnedBag&) = delete;
+    PinnedBag& operator=(const PinnedBag&) = delete;
+    PinnedBag(PinnedBag&&) = default;
+    PinnedBag& operator=(PinnedBag&&) = default;
 
     // def view(self) -> SpanIter[Own[Pinned]]:
     ::tpy::SpanIter<Pinned> view();

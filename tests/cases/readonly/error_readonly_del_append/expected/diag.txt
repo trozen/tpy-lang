@@ -1,0 +1,1 @@
+main.py:18: error: non-copyable type 'Closes' cannot be copied into 'object: Own[Closes]'. A readonly object is never moved out, and this one cannot be copied: it can only be borrowed.

@@ -51,6 +51,11 @@ struct Node {
     NonDef nd;
 
     Node() = default;
+    // non-copyable (field 'nd')
+    Node(const Node&) = delete;
+    Node& operator=(const Node&) = delete;
+    Node(Node&&) = default;
+    Node& operator=(Node&&) = default;
     static constexpr std::string_view __tpy_class_name__ = "part_nodefault.Node";
 };
 

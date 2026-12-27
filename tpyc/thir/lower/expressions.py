@@ -241,6 +241,7 @@ from ...sema.alias_rebind import alias_sources, bare_tuple, reference_paths
 from ...sema.alias_rebind import BindKind
 from ...sema.binding_ownership import read_ownership, site_bind_kind
 from ...sema.storage_walk import Unkeyed, loan_key, path_key
+from ...sema.type_join import user_type_name
 from ...sema.landings import (Boundary, arg_boundary, boundary_of,
                                reads_whole_wrapper,
                               lookup as lookup_landing, member_at,
@@ -256,7 +257,8 @@ from ...codegen_cpp.numeric_literals import (render_float_literal_value,
                                              render_int_literal_value,
                                              target_less_int_literal_type)
 from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
-                      elem_borrow_form_differs, element_source, tuple_elems,
+                      binding_source, elem_borrow_form_differs,
+                      element_source, tuple_elems,
                       SelectResult, Source, TraitAbi)
 from ..nodes import (
     THIRLambdaParam,
@@ -428,7 +430,6 @@ from .predicates import (span_result, _resolve_plain_alias, copies_temporary,
     _container_value_leaf_read,
     _container_opt_record_elem,
     _container_value_optional_elem,
-    _cpp_noncopyable_type,
     _ctor_arg_slot_ok,
     _dict_view_iterable_ok,
     _eligible_char,
@@ -706,6 +707,7 @@ from .convert import (Effect, Refuse, StorageRequest, _existing_object, _lendabl
 
 if TYPE_CHECKING:
     from ...sema.analyzer import SemanticAnalyzer
+    from ...sema.context import SemanticContext
 
 
 _NESTED_ARG_USE = _ExprUse(record_ctor=_RecordCtorUse.NESTED_ARG)
@@ -12824,26 +12826,53 @@ def _self_capture_cpp(lc: '_LowerCtx') -> 'str | None':
     return None
 
 
-def _uncopyable_capture(name: str, declared: dict[str, TpyType],
-                        lc: '_LowerCtx') -> bool:
-    """Whether a BY-VALUE capture entry for `name` would be a copy C++ has
-    deleted. The wrappers peel first: it is the payload, not the wrapper,
-    that the snapshot copies. `RefType` is in the chain because an ordinary
-    (non-`Own`) reference-type PARAM is declared wrapped in one -- without
-    the peel the question was asked of an opaque wrapper, answered False,
-    and a `[g]` over a record with `__del__` reached the toolchain.
-
-    A value TUPLE is asked of its elements: they are embedded inline, so one
-    non-copyable element makes the tuple non-copyable."""
+def uncopyable_capture(name: str, declared: dict[str, TpyType],
+                       lc: '_LowerCtx') -> 'TpyType | None':
+    """The object C++ cannot copy that a closure -- a lambda or an escaping
+    nested def -- takes where it takes `name` by value: the type of the first
+    part the binding HOLDS by value, at any tuple depth, that has no copy. A
+    part held as a pointer copies the pointer. A loop step whose record
+    cannot say how its iterator stores it reads as its type's borrow form."""
     dt = declared.get(name)
-    if dt is None:
-        return False
-    payload = unwrap_own(unwrap_readonly(unwrap_ref_type(dt)))
-    if isinstance(payload, TupleType):
-        return payload.has_nested_element(
-            lambda e: _cpp_noncopyable_type(
-                unwrap_own(unwrap_readonly(unwrap_ref_type(e))), lc.analyzer))
-    return _cpp_noncopyable_type(payload, lc.analyzer)
+    rec = lc.binding(name)
+    if dt is None or rec.ref_proxy_step:
+        return None
+    payload = rec.optional_borrow_tuple
+    if payload:
+        dt = unwrap_readonly(unwrap_send_sync(dt)).inner
+    pre = lc.prescan
+    whole = binding_source(rec, project_held(
+        rec, dt, payload, lc.analyzer, pre.param_names,
+        pre.owned_viewfam_params, name=name))
+    return _uncopyable_part(whole, dt, lc.analyzer.ctx)
+
+
+def _uncopyable_part(s: Source, t: TpyType,
+                     ctx: 'SemanticContext') -> 'TpyType | None':
+    if s.pointer_held:
+        return None
+    tup = bare_tuple(t)
+    if tup is None:
+        return peel_slot(t) if ctx.is_type_non_copyable(t) else None
+    parts = (
+        _uncopyable_part(e, et, ctx)
+        for e, et in zip(tuple_elems(s, tup), tup.element_types)
+        # A borrow tuple holds a union element as its pointer variant.
+        if not (e.held is Held.BORROWED
+                and union_borrow_form(peel_slot(et)) is not None))
+    return next((p for p in parts if p is not None), None)
+
+
+def uncopyable_capture_text(closure: str, name: str, part: TpyType,
+                            ctx: 'SemanticContext') -> str:
+    """The refusal of `closure`'s capture `name`, which holds `part`
+    (`uncopyable_capture`)."""
+    cause = ctx.non_copyable_cause(part)
+    why = ("" if cause is None or cause == ("declared",)
+           else f" ({ctx.non_copyable_text(part, cause)})")
+    return (f"{closure} cannot capture '{name}': it holds "
+            f"{ctx.nocopy_word(part)} type '{user_type_name(part)}'{why}, and "
+            f"a closure used as a 'Callable' must be copyable")
 
 
 def _capture_entry_cpp(name: str, lc: '_LowerCtx',
@@ -12870,8 +12899,10 @@ def _capture_entry_cpp(name: str, lc: '_LowerCtx',
     ordinary variable without a declared type is merely unproven, and keeps
     the entry the pre-frame lane always emitted."""
     cpp = THIRName.spell(name, lc.name_cpp(name))
-    if by_value and _uncopyable_capture(name, declared, lc):
-        raise ThirUnsupported("lambda.capture_nocopy")
+    if by_value and (part := uncopyable_capture(name, declared, lc)):
+        raise ThirUnsupported("lambda.capture_nocopy",
+                              message=uncopyable_capture_text(
+                                  "Lambda", name, part, lc.analyzer.ctx))
     if name in lc.narrow.spelled:
         # A poly-narrowed subject reads as `(*__p_ptr)` inside the closure --
         # a spelling no capture entry can bind.

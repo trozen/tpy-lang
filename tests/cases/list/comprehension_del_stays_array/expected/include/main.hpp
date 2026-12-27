@@ -47,6 +47,11 @@ struct Wrap {
 
     // def __init__(self, v: int32) -> None:
     explicit Wrap(int32_t v);
+    // non-copyable (field 'res')
+    Wrap(const Wrap&) = delete;
+    Wrap& operator=(const Wrap&) = delete;
+    Wrap(Wrap&&) = default;
+    Wrap& operator=(Wrap&&) = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 

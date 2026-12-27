@@ -1,0 +1,1 @@
+main.py:19: error: in function 'main': Escaping closure 'read' cannot capture 't': it holds @nocopy type 'N', and a closure used as a 'Callable' must be copyable

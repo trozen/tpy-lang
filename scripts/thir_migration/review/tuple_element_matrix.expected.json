@@ -372,7 +372,7 @@
   ""
  ],
  "nocopy__collection__T_local": [
-  "cannot bind tuple element 0 of non-copyable type 'NCell' by reference. Annotate ",
+  "cannot copy non-copyable type 'NCell' into owned storage (tuple element 0) (use ",
   "",
   "",
   ""
@@ -396,10 +396,10 @@
   "same"
  ],
  "nocopy__global__T": [
-  "cannot bind tuple element 0 of non-copyable type 'NCell' by reference. Annotate ",
+  "ok",
   "",
-  "",
-  ""
+  "extern std::tuple<NCell*, int32_t> probe_g | std::tuple<NCell*, int32_t> probe_g{} | std::get<0>(probe_g)->n = 9 | probe_g = std::tuple<NCell*, int32_t>{V, 1}",
+  "same"
  ],
  "nocopy__local__S": [
   "ok",
@@ -408,10 +408,10 @@
   "same"
  ],
  "nocopy__local__T": [
-  "cannot bind tuple element 0 of non-copyable type 'NCell' by reference. Annotate ",
+  "ok",
   "",
-  "",
-  ""
+  "auto probe_loc = std::tuple<NCell*, int32_t>{&(b), 1} | std::get<0>(probe_loc)->n = 9",
+  "same"
  ],
  "nocopy__param__S": [
   "ok",

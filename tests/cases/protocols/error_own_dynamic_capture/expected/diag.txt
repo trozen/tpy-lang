@@ -1,0 +1,3 @@
+main.py:19: warning: lambda at line 19 may keep its own copy of 'd': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+main.py:18: warning: Own[Shape] param 'd' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:19: error: in function 'make': Lambda cannot capture 'd': it holds non-copyable type 'Shape' (it is a @dynamic protocol), and a closure used as a 'Callable' must be copyable

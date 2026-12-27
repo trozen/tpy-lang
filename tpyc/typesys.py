@@ -9328,7 +9328,8 @@ _ELEMENT_FROM_FIRST_ARG_CATEGORIES = frozenset({
 from .type_def_registry import is_string_type as _is_string_type, is_bytearray_type as _is_bytearray_type, enum_info_of as _enum_info_of, protocol_info_of as _protocol_info_of, protocol_getitem as _protocol_getitem
 from .type_def_registry import is_borrowing_view_type as _is_borrowing_view_type
 from .type_def_registry import is_big_int_type as _is_big_int_type
-from .type_def_registry import type_def_of as _type_def_of
+from .type_def_registry import protocol_ancestor_at as _protocol_ancestor_at
+from .type_def_registry import record_info_of as _record_info_of, type_def_of as _type_def_of
 
 
 def holds_borrowing_view(t: 'TpyType | None') -> bool:
@@ -10145,13 +10146,16 @@ def type_value_init_indeterminate(typ: TpyType) -> bool:
 def del_suppresses_default_ctor(record_info: 'RecordInfo') -> bool:
     """Whether this record has no usable zero-arg constructor.
 
-    Three sources of suppression, all rooted in "~T() would read
-    indeterminate state if T() were callable":
+    Three sources of suppression, each a state `~T()` must not see if `T()`
+    were callable:
 
-      - `@nocopy + __del__`: author intent -- no safe default state
-        (Box, Rc, Weak).
       - `__del__` with `__init__` that has any required parameter: the
         zero-arg overload is suppressed; callers must provide arguments.
+      - `__del__` on a class declared `@nocopy`, itself or by a base: author
+        intent -- no safe default state (Box, Rc, Weak). A class with
+        `__copy__` has a state to copy, so it keeps the constructor. Only the
+        declaration counts: what the fields hold decides whether the class
+        can be copied, not whether it can be built.
       - `__del__` with no `__init__` and at least one own field whose
         value-initialization would leave it indeterminate (raw `Ptr[T]`,
         primitive scalar without an in-class initializer).
@@ -10162,17 +10166,39 @@ def del_suppresses_default_ctor(record_info: 'RecordInfo') -> bool:
     build never silently deletes a constructor that sema reported as
     available.
     """
-    if record_info.is_nocopy and record_info.has_del:
-        return True
-    if not record_info.has_del:
-        return False
-    if record_info.has_init:
-        return any(default is None for _, _, default in record_info.init_params)
-    return any(
-        fld.default_expr is None and not fld.is_factory_default
-        and type_value_init_indeterminate(fld.type)
-        for fld in record_info.fields
-    )
+    return _del_default_ctor_blocker(record_info) is not None
+
+
+def nocopy_declarer(rec: 'RecordInfo') -> 'RecordInfo | None':
+    """The class whose `@nocopy` declaration holds for `rec`: itself or a
+    base, unless a `__copy__` on the way down answers instead."""
+    if rec.has_copy:
+        return None
+    if rec.declared_nocopy:
+        return rec
+    bases = filter(None, map(_record_info_of, rec.parents))
+    return next(filter(None, map(nocopy_declarer, bases)), None)
+
+
+def _del_default_ctor_blocker(rec: 'RecordInfo') -> str | None:
+    """The reason `del_suppresses_default_ctor` holds (a one-clause
+    explanation), or None."""
+    if not rec.has_del:
+        return None
+    if rec.has_init and any(default is None for _, _, default in rec.init_params):
+        return f"'{rec.name}' has '__del__' and required '__init__' parameters"
+    if (owner := nocopy_declarer(rec)) is not None:
+        return (f"'{rec.name}' has '__del__' and is declared '@nocopy'"
+                if owner is rec else
+                f"'{rec.name}' has '__del__' and its base '{owner.name}' is "
+                f"declared '@nocopy'")
+    if not rec.has_init:
+        for fld in rec.fields:
+            if (fld.default_expr is None and not fld.is_factory_default
+                    and type_value_init_indeterminate(fld.type)):
+                return (f"'{rec.name}' has '__del__' and nothing sets its "
+                        f"field '{fld.name}'")
+    return None
 
 
 def cpp_default_init(typ: TpyType) -> CppDefaultInit:
@@ -10242,13 +10268,43 @@ def cpp_default_init_blocker(typ: TpyType) -> str | None:
     return "the type has no zero-argument constructor"
 
 
+def missing_default_ctor(typ: TpyType) -> 'RecordInfo | None':
+    """The class held by value in open type `typ` that has no default
+    constructor at any instantiation, or None: what `cpp_default_init`
+    cannot say of an open type, whose own answer waits for its arguments."""
+    return _missing_default_ctor(typ, frozenset(), set())
+
+
+def _missing_default_ctor(typ: TpyType, inside: frozenset[str],
+                          seen: set[tuple]) -> 'RecordInfo | None':
+    """`inside`: the classes the walk is in, which stops a recursive one at
+    any type argument. `seen`: the instances already walked, so one that
+    several fields share is walked once."""
+    shape = _storage_shape(typ)
+    rec = shape.record
+    if rec is None:
+        held = [part for _clause, part in shape.parts]
+    elif shape.init_override is not None or rec.qualified_name() in inside:
+        return None
+    elif (key := (rec.qualified_name(), shape.type_args)) in seen:
+        return None
+    elif (own := _own_default_init(rec)) is not None:
+        return rec if own is CppDefaultInit.NONE else None
+    else:
+        held = [t for _fld, t in _default_ctor_parts(rec, shape.type_args)]
+        inside |= {rec.qualified_name()}
+        seen.add(key)
+    return next(filter(None, (_missing_default_ctor(t, inside, seen)
+                              for t in held)), None)
+
+
 def record_default_init_blocker(rec: 'RecordInfo', type_args: tuple = ()
                                 ) -> str:
     """`cpp_default_init_blocker` for a record known to answer NONE."""
     if rec.is_native and rec.has_init:
         return f"'{rec.name}' has no zero-argument constructor"
-    if del_suppresses_default_ctor(rec):
-        return f"'{rec.name}' has '__del__' and required '__init__' parameters"
+    if (reason := _del_default_ctor_blocker(rec)) is not None:
+        return reason
     for fld, t in _default_ctor_parts(rec, tuple(type_args)):
         inner = cpp_default_init_blocker(t)
         if inner is None:
@@ -10554,30 +10610,231 @@ def _move_memo() -> 'IdentityMap | None':
     return compiler.storage_move_facts
 
 
+# The key a composite's part has to its holder (a record's parts are "field"
+# and "base").
+_PART_KEYS = {StepKind.OPTIONAL: "inner", StepKind.UNION: "alternative",
+              StepKind.TUPLE: "element", StepKind.ARRAY: "type_arg"}
+
+
+def _labeled_step_parts(step: Step, labels: 'Mapping[StepKind, str]',
+                        ) -> 'Iterator[tuple[tuple, str, TpyType]]':
+    """The parts one step down that a capability asks one by one, as (key,
+    label, part) for its explanation chain: a composite's, each labeled by
+    its kind's text in `labels`, or a record's fields and base classes."""
+    if step.kind in _PART_KEYS:
+        name = _PART_KEYS[step.kind]
+        for i, (_clause, part) in enumerate(step.parts):
+            key = (name, i, part) if name == "element" else (name, part)
+            yield key, labels[step.kind].format(i=i, part=part), part
+    elif step.record is not None:
+        for fld, part in labeled_fields_and_parents_under_args(
+                step.record, step.type_args):
+            if fld is not None:
+                yield ("field", fld.name, part), f"field '{fld.name}: {part}'", part
+            elif not (isinstance(part, NominalType) and part.is_protocol):
+                yield ("base", part), f"base '{part}'", part
+
+
+_COPY_LABELS = {StepKind.OPTIONAL: "{part}", StepKind.UNION: "{part}",
+                StepKind.TUPLE: "element {i}: {part}",
+                StepKind.ARRAY: "type argument '{part}'"}
+
+_COPYABLE_PROTOCOL = NominalType("Copyable", is_protocol=True,
+                                 _module_qname=qnames.COPYABLE)
+
+
+def _own_type_args(rec: 'RecordInfo') -> tuple:
+    """`rec`'s type arguments inside its own body: its parameters."""
+    return tuple(TypeParamRef(p, kind=k) for p, k in
+                 zip(rec.type_params, rec.type_param_kinds))
+
+
+def _step_type_args(step: Step) -> tuple:
+    """A record step's type arguments; a class named without any stands for
+    itself, still open."""
+    return step.type_args or _own_type_args(step.record)
+
+
+def is_copyable_bound(bound: 'TpyType | None') -> bool:
+    """Whether `bound` is `Copyable` or a protocol inheriting it."""
+    return (isinstance(bound, NominalType) and bound.is_protocol
+            and _protocol_ancestor_at(bound, _COPYABLE_PROTOCOL) is not None)
+
+
+def _type_arg_parts(type_args: tuple) -> 'list[tuple[tuple, str, TpyType]]':
+    return [(("type_arg", a), f"type argument '{a}'", a) for a in type_args
+            if isinstance(a, TpyType)
+            and not (isinstance(a, TypeParamRef) and a.kind is TypeParamKind.INT)]
+
+
+def record_copy_parts(rec: 'RecordInfo', type_args: tuple,
+                      ) -> 'tuple[str | None, list[tuple[tuple, str, TpyType]]]':
+    """`copy_parts` of class `rec` at `type_args`. A `__copy__` copies what
+    it likes: only a class parameter every overload of it bounds by
+    `Copyable` must be copyable."""
+    if rec.has_copy:
+        hooks = rec.get_method_overloads("__copy__")
+        return None, _type_arg_parts(tuple(
+            a for p, a in zip(rec.type_params, type_args)
+            if hooks and all(is_copyable_bound((h.type_param_bounds or {}).get(p))
+                             for h in hooks)))
+    parts = list(_labeled_step_parts(
+        Step(StepKind.RECORD, record=rec, type_args=type_args), _COPY_LABELS))
+    if ((rec.is_native or rec.builtin_type_key is not None)
+            and not rec.is_borrowing_view):
+        # A native that does not say it only borrows is taken to hold its
+        # arguments (BUGS.md#native-generic-args-undeclared).
+        parts += _type_arg_parts(type_args)
+    own = "declared" if rec.declared_nocopy else "del" if rec.has_del else None
+    return own, parts
+
+
+def _copied_storage(typ: TpyType) -> TpyType:
+    """The storage type a copy of `typ` makes: a recursive alias's own name
+    is its body, and a literal not settled yet the container it spells."""
+    t = unwrap_storage(typ)
+    if (isinstance(t, AliasRef) and t.decl is not None
+            and t.decl.body is not PENDING_ALIAS_BODY):
+        t = unwrap_storage(t.decl.body)
+    return t.spelled(t.parts()) if isinstance(t, PendingContainerType) else t
+
+
+def copy_parts(typ: TpyType,
+               ) -> 'tuple[str | None, list[tuple[tuple, str, TpyType]]]':
+    """What a copy of `typ` copies, one step down the storage walk, as (key,
+    label, part) in the order a cause is named; before it, why `typ` has no
+    copy whatever its parts are ("declared" @nocopy, its own "del", a
+    "frame", a "dyn" protocol), or None. The verdict (`copy_needs`), its
+    cause (`copy_cause`) and the explanation chain all read this list."""
+    t = _copied_storage(typ)
+    step = stored_parts(t)
+    if step.kind is StepKind.FRAME:
+        return "frame", []
+    if is_dyn_protocol(unwrap_readonly(unwrap_own(t))):
+        return "dyn", []
+    if step.kind is StepKind.ARRAY and step.extent == 0:
+        return None, []
+    if step.record is not None:
+        return record_copy_parts(step.record, _step_type_args(step))
+    if step.type_args:
+        # A runtime type with no stub is taken to hold its arguments.
+        return None, _type_arg_parts(step.type_args)
+    return None, list(_labeled_step_parts(step, _COPY_LABELS))
+
+
+def _joined_needs(parts: 'Iterable[TpyType]', walked: set[TpyType],
+                  ) -> frozenset[str] | None:
+    needs: frozenset[str] = frozenset()
+    for part in parts:
+        one = copy_needs(part, walked)
+        if one is None:
+            return None
+        needs |= one
+    return needs
+
+
+def record_copy_needs(rec: 'RecordInfo') -> frozenset[str] | None:
+    """`copy_needs` of class `rec` itself, over what it stores: the rule the
+    record's solved facts (`is_nocopy`, `nocopy_params`) hold."""
+    own, parts = record_copy_parts(rec, _own_type_args(rec))
+    return (None if own is not None
+            else _joined_needs((p for _k, _l, p in parts), set()))
+
+
+def copy_needs(typ: TpyType, _walked: set[TpyType] | None = None,
+               ) -> frozenset[str] | None:
+    """COPY over the storage walk: None where a value of `typ` can never be
+    copied, else the names of the open type parameters it stores, each of
+    which must be copyable (none: `typ` is). A class answers its solved
+    facts at its type arguments, so the walk never enters one."""
+    if _walked is None:
+        _walked = set()
+    alias = unwrap_storage(typ)
+    if isinstance(alias, (AliasRef, RecursiveAliasInstanceType)):
+        # The needs are a union and a None ends the whole query, so a
+        # recursive alias met a second time, on any path, adds nothing.
+        if alias in _walked:
+            return frozenset()
+        _walked.add(alias)
+    t = _copied_storage(typ)
+    step = stored_parts(t)
+    if step.kind is StepKind.OPEN:
+        return frozenset({t.name})
+    rec = step.record
+    if rec is not None:
+        if rec.is_nocopy:
+            return None
+        args = dict(zip(rec.type_params, _step_type_args(step)))
+        return _joined_needs((args[p] for p in rec.nocopy_params), _walked)
+    own, parts = copy_parts(t)
+    return (None if own is not None
+            else _joined_needs((p for _k, _l, p in parts), _walked))
+
+
+def is_copyable(typ: TpyType) -> bool:
+    """Whether nothing known about `typ` keeps it from being copied; a
+    stored open type parameter is the instantiation's to answer."""
+    return copy_needs(typ) is not None
+
+
+def _names_record(typ: TpyType, rec: 'RecordInfo') -> bool:
+    return (isinstance(typ, NominalType)
+            and typ.qualified_name() == rec.qualified_name()
+            or any(_names_record(t, rec) for t in typ.inner_types()))
+
+
+def _first_blocked(rec: 'RecordInfo | None', own: str | None,
+                   parts: 'list[tuple[tuple, str, TpyType]]') -> tuple:
+    # A recursive class is no cause of its own: a part naming it comes last.
+    blocked = sorted((rec is not None and _names_record(part, rec), i)
+                     for i, (_key, _label, part) in enumerate(parts)
+                     if not is_copyable(part))
+    if blocked:
+        return parts[blocked[0][1]][0]
+    # No blocked part and no reason of its own: an import-cycle peer's
+    # default answer (BUGS.md#import-cycle-peer-record-traits).
+    return (own or "nocopy",)
+
+
+def copy_cause(typ: TpyType) -> tuple | None:
+    """Why `typ` cannot be copied, or None: the key of the first of its
+    `copy_parts` that cannot, else its own reason as a one-tuple (`("del",)`).
+    An Optional answers for its value."""
+    if is_copyable(typ):
+        return None
+    step = stored_parts(_copied_storage(typ))
+    if step.kind is StepKind.OPTIONAL:
+        return copy_cause(step.parts[0][1])
+    cause = _first_blocked(step.record, *copy_parts(typ))
+    if cause == ("nocopy",) and step.record is not None:
+        # The class's fact is decided at its own parameters, an open extent
+        # included; no part need be in the way at this instance's.
+        return record_copy_cause(step.record) or cause
+    return cause
+
+
+def record_copy_cause(rec: 'RecordInfo') -> tuple | None:
+    """`copy_cause` of class `rec` itself."""
+    if not rec.is_nocopy:
+        return None
+    return _first_blocked(rec, *record_copy_parts(rec, _own_type_args(rec)))
+
+
+_MOVE_LABELS = {StepKind.OPTIONAL: "value '{part}'",
+                StepKind.UNION: "alternative '{part}'",
+                StepKind.TUPLE: "element {i}: {part}",
+                StepKind.ARRAY: "element '{part}'"}
+
+
 def storage_move_parts(t: TpyType) -> 'Iterator[tuple[tuple, str, TpyType]]':
     """The parts MOVE walks one step below `t`, labeled for the explanation
     chain (`storage_write.refusal_text`)."""
     step = stored_parts(t)
-    k = step.kind
-    if k in (StepKind.OPTIONAL, StepKind.UNION, StepKind.TUPLE,
-             StepKind.ARRAY):
-        for i, (_clause, part) in enumerate(step.parts):
-            label = {StepKind.OPTIONAL: f"value '{part}'",
-                     StepKind.UNION: f"alternative '{part}'",
-                     StepKind.TUPLE: f"element {i}: {part}",
-                     StepKind.ARRAY: f"element '{part}'"}[k]
-            yield (k.name, i, part), label, part
+    if step.kind in (StepKind.HEAP, StepKind.NATIVE):
         return
-    if k is StepKind.RECORD:
-        rec = step.record
-        if rec.move_override is False or rec.has_move:
-            return
-        for fld, ft in labeled_fields_and_parents_under_args(
-                rec, step.type_args):
-            if fld is not None:
-                yield ("field", fld.name, ft), f"field '{fld.name}: {ft}'", ft
-            elif not (isinstance(ft, NominalType) and ft.is_protocol):
-                yield ("base", ft), f"base '{ft}'", ft
+    rec = step.record
+    if rec is None or (rec.move_override is not False and not rec.has_move):
+        yield from _labeled_step_parts(step, _MOVE_LABELS)
 
 
 def storage_move_leaf_reason(t: TpyType) -> str:
@@ -10678,6 +10935,21 @@ def _default_ctor_memo() -> 'IdentityMap':
     return compiler.default_ctor_facts
 
 
+def _own_default_init(rec: 'RecordInfo') -> 'CppDefaultInit | None':
+    """The part of `_record_fact` class `rec`'s own declarations decide,
+    whatever its type arguments are; None where its fields and bases do."""
+    if rec.is_native and rec.has_init:
+        # A @native ValueType's default constructor is asserted beside its
+        # declaration.
+        return (CppDefaultInit.INERT
+                if rec.is_value_type or all(
+                    d is not None for _n, _t, d in rec.init_params)
+                else CppDefaultInit.NONE)
+    if del_suppresses_default_ctor(rec):
+        return CppDefaultInit.NONE
+    return CppDefaultInit.USER_INIT if init_is_default_ctor(rec) else None
+
+
 def _record_fact(rec: 'RecordInfo', type_args: tuple,
                  visiting: set) -> tuple[CppDefaultInit, bool]:
     """A record's fact at `type_args`: the user `__init__` when it
@@ -10700,17 +10972,9 @@ def _record_fact(rec: 'RecordInfo', type_args: tuple,
         not args or any(contains_type_kind_param(a) for a in args
                         if isinstance(a, TpyType)))
     cyclic = False
-    if rec.is_native and rec.has_init:
-        # A @native ValueType's default constructor is asserted beside its
-        # declaration.
-        fact = (CppDefaultInit.INERT
-                if rec.is_value_type or all(
-                    d is not None for _n, _t, d in rec.init_params)
-                else CppDefaultInit.NONE)
-    elif del_suppresses_default_ctor(rec):
-        fact = CppDefaultInit.NONE
-    elif init_is_default_ctor(rec):
-        fact = CppDefaultInit.USER_INIT
+    own = _own_default_init(rec)
+    if own is not None:
+        fact = own
     elif open_inst:
         fact = CppDefaultInit.INERT
     else:
@@ -11182,16 +11446,20 @@ class RecordInfo:
     # The derived record traits, solved per module at its `types` seal
     # (sema/record_traits.py).
 
-    @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda r: r.declared_nocopy)
+    @fact(Seal.TYPES, Kind.DERIVED,
+          cycle_peer_default=lambda r: r.declared_nocopy or (r.has_del and not r.has_copy))
     def is_nocopy(self) -> bool:  # type: ignore[empty-body]
-        """The record cannot be copied: it is declared @nocopy, or a field,
-        a base or a type argument is non-copyable and it defines no __copy__.
-        The declaration alone is `declared_nocopy`."""
+        """The record can never be copied, whatever its type arguments: it is
+        declared @nocopy, or it defines no `__copy__` and has a `__del__`, or
+        a field or base that can never be copied. The declaration alone is
+        `declared_nocopy`; `typesys.copy_cause` says why."""
 
-    @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda _r: None)
-    def nocopy_cause(self) -> str | None:
-        """Why the record is nocopy, for the generated C++ comment: the first
-        non-copyable field's name, or None (declared, a base, or copyable)."""
+    @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda r: frozenset(
+        a.name for a in _own_type_args(r) if a.kind is TypeParamKind.TYPE))
+    def nocopy_params(self) -> frozenset[str]:  # type: ignore[empty-body]
+        """The type parameters whose arguments must be copyable for an
+        instantiation to be: the ones the record stores by value, or those
+        its `__copy__` bounds by `Copyable`. Empty where `is_nocopy`."""
 
     @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda _r: False)
     def is_send(self) -> bool:  # type: ignore[empty-body]
@@ -11219,14 +11487,6 @@ class RecordInfo:
         has a body takes the order that constructor initializes them in,
         decided over the expanded body; every other class keeps its
         declared field order. The declared view (`fields`) is unchanged."""
-
-    @property
-    def copy_deleted(self) -> bool:
-        """Whether the struct TPy generates for this class has its copy
-        constructor deleted: `@nocopy` or its own `__del__` (the copy would
-        run the destructor twice), unless it defines `__copy__`. It is the
-        copy rule for a class as declared, a `@native` stub included."""
-        return (self.is_nocopy or self.has_del) and not self.has_copy
 
     @property
     def is_keyword_stub(self) -> bool:

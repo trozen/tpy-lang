@@ -45,14 +45,13 @@ from ..parse.nodes import (TpyCall, TpyComprehensionGenerator, TpyExpr,
 from ..prescan import loop_bindings_of
 from ..type_def_registry import has_view_param_form
 from ..typesys import (CallableType, FrameType, OptionalType, TpyType,
-                       peel_slot,
                        contains_reference_type, inner_type_param_names,
                        TupleType, UnionType, is_dyn_protocol,
                        param_takes_ownership, union_borrow_form,
                        pointer_repr_optional, unwrap_qualifiers,
                        unwrap_ref_type, unwrap_send_sync)
 from ..value_category import bare_tuple, reference_paths
-from .elem_paths import owned_slot_paths
+from .elem_paths import leaf_paths, owned_slot_paths
 from .mutation_propagation import (edges_written_slots, receiver_written,
                                    slot_written)
 from .pending_num import at_path
@@ -217,17 +216,29 @@ def classify_capture(ctx: 'SemanticContext', name: str,
 
 def _parts(ctx: 'SemanticContext', slot: TpyType) -> 'frozenset[ElemPath]':
     """The parts of a captured value of type `slot` whose copy the program
-    could tell or pays for: each object in it, a value whose copy allocates
-    as a whole, nothing of a number."""
+    could tell or pays for: each object in it and, in a tuple with one, each
+    value whose copy allocates; without an object, a value whose copy
+    allocates as a whole; nothing of a number."""
     bare = unwrap_qualifiers(unwrap_send_sync(unwrap_ref_type(slot)))
     whole = bare_tuple(bare)
     objects = frozenset(
         p for p in (reference_paths(whole) if whole is not None else ((),))
         if contains_reference_type(at_path(bare, p), held_only=True))
     if objects:
-        return objects
+        values = {p: at_path(bare, p) for p in leaf_paths(whole) - objects}
+        return objects | {
+            p for p, t in values.items()
+            if _copies_expensive(ctx.view_storage_verdict(t) or t)}
     bare = ctx.view_storage_verdict(bare) or bare
     return frozenset({()}) if _copies_expensive(bare) else frozenset()
+
+
+def _copyable_parts(ctx: 'SemanticContext', slot: TpyType,
+                    parts: 'frozenset[ElemPath]') -> 'frozenset[ElemPath]':
+    """Those of `parts` of a captured `slot` whose object has a copy."""
+    bare = unwrap_qualifiers(unwrap_send_sync(unwrap_ref_type(slot)))
+    return frozenset(p for p in parts
+                     if not ctx.object_has_no_copy(at_path(bare, p)))
 
 
 def _capture_answers(ctx: 'SemanticContext', closure: Closure, name: str,
@@ -235,9 +246,9 @@ def _capture_answers(ctx: 'SemanticContext', closure: Closure, name: str,
                      reason: 'CopyReason | None', *, sibling: bool) -> Answers:
     """What `closure` does with each part of the variable it captures as
     `name`: moves it in, copies it by `verdict`, or shares it. Of a tuple
-    whose type says which elements it owns, the others are pointers, shared
-    in either form. A nested def (`sibling`) is one object, whatever its
-    signature names."""
+    whose type says which elements it owns, the other objects are pointers,
+    shared in either form. A nested def (`sibling`) is one object, whatever
+    its signature names."""
     parts = _parts(ctx, slot)
     # An open `T`'s storage form is a reference where `T` is an object: the
     # last use of the name hands nothing on for certain.
@@ -251,27 +262,22 @@ def _capture_answers(ctx: 'SemanticContext', closure: Closure, name: str,
         # A value narrowed where the closure is written is copied as the
         # member it is there.
         parts = parts or frozenset({()})
-        refused = (reason is CopyReason.REFUSED if reason is not None
-                   else _lambda_refuses(ctx, closure, slot))
         # The warning of a readonly object says the copy is certain.
-        taken = PartAnswer(Answer.COPIED, declared=not refused,
+        taken = PartAnswer(Answer.COPIED,
+                           declared=reason is not CopyReason.REFUSED,
                            hedged=verdict is CaptureCopy.HEDGED
                            and reason is not CopyReason.READONLY)
     else:
         taken = PartAnswer(Answer.SHARED)
-    owned = owned_slot_paths(slot) or parts
+    owned = owned_slot_paths(slot)
+    owned = parts - (reference_paths(slot) - owned) if owned else parts
+    if taken.answer is Answer.COPIED and reason is None and not sibling:
+        # An object without a copy: the capture is a pointer to it, or the
+        # program is refused. Where a def's move analysis found it copied,
+        # that reason stands.
+        owned = _copyable_parts(ctx, slot, owned)
     return tuple((path, taken if path in owned
                   else PartAnswer(Answer.SHARED)) for path in sorted(parts))
-
-
-def _lambda_refuses(ctx: 'SemanticContext', closure: Closure,
-                    slot: TpyType) -> bool:
-    """Whether lambda `closure` cannot copy a captured `slot`: its lowering
-    refuses the program (a def's move analysis does, `CopyReason.REFUSED`);
-    a `@dynamic` protocol's capture is a pointer."""
-    held = peel_slot(slot)
-    return (isinstance(closure, TpyLambda) and not is_dyn_protocol(held)
-            and ctx.is_type_non_copyable(held))
 
 
 def _record_captures(ctx: 'SemanticContext', closure: Closure,
@@ -588,9 +594,10 @@ def closure_holding(ctx: 'SemanticContext', closure: TpyNestedDef,
             continue
         binding = bindings.get(name)
         ctype = capture_type(closure, name, binding)
-        # A @nocopy capture makes the closure itself uncopyable: there is no
-        # copy to warn about (BUGS.md#escaping-closure-nocopy-capture-no-diagnostic).
-        if isinstance(ctype, TpyType) and ctx.is_type_nocopy(ctype):
+        # A capture none of whose parts has a copy duplicates nothing: each is
+        # a pointer, or the program is refused.
+        if isinstance(ctype, TpyType) and not _copyable_parts(
+                ctx, ctype, _parts(ctx, ctype) or frozenset({()})):
             continue
         verdict = classify_capture(ctx, name, binding, ctype,
                                    reads.read_types.get(name), closure)

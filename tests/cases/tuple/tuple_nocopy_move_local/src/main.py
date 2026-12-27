@@ -1,7 +1,7 @@
 # @nocopy locals at their LAST USE auto-MOVE into a tuple local (the local then
 # owns them, storage form `std::tuple<Handle, Handle>`). The move is what makes
 # this compile: a silent copy of a @nocopy type would be a compile error. The
-# not-last-use form is rejected up-front (see error_tuple_nocopy_ref_inference).
+# not-last-use form points at the locals (see tuple_nocopy_ref_inference).
 from tpy import nocopy, int32
 
 

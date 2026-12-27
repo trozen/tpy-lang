@@ -21,10 +21,11 @@ from .facts import (Fact, FactError, FactNotFinal, Publish, is_published,
 from .identity_map import IdentityMap
 from .parse.nodes import TpyFunction, TpyModule
 from .sema.send_chain import (why_not_send, why_not_sync, render_chain,
-                              send_chain_funcs)
+                              copy_chain_funcs, send_chain_funcs)
 from .sema.trait_chain import (ChainNode, Part, build_chain,
                                render_chain as render_trait_chain)
-from .typesys import FunctionInfo, ModuleInfo, NominalType, RecordInfo, TpyType
+from .typesys import (FunctionInfo, ModuleInfo, NominalType, RecordInfo, TpyType,
+                      copy_parts)
 
 if TYPE_CHECKING:
     from .compiler import Compiler, CompiledModule
@@ -313,23 +314,17 @@ def _published_chain(ctx: 'SemanticContext', typ: NominalType, fact: Fact,
 
 def _record_chain(compiler: 'Compiler', p: Publish) -> list[str]:
     """The cause lines under a record-trait publish, rendered from the
-    existing cause walks (`SemanticContext.nocopy_parts`, `send_chain`)."""
+    existing cause walks (`typesys.copy_parts`, `send_chain`)."""
     record = p.subject
     typ = NominalType(record.name, _module_qname=record.qualified_name())
     ctx = _context_of(compiler, record.defining_module)
     if ctx is None:
         return []
     if p.fact is RecordInfo.is_nocopy and p.value:
-        def leaf(t: TpyType) -> str:
-            return ctx.nocopy_leaf_reason(t, lambda r: _declared_at(compiler, r))
-
-        def declared(t: TpyType) -> bool:
-            record = ctx.registry.get_record_for_type(t)
-            return record is not None and record.declared_nocopy
-
         chain, unpublished = _published_chain(
-            ctx, typ, RecordInfo.is_nocopy, lambda t: not ctx.is_type_nocopy(t),
-            ctx.nocopy_parts, leaf, declared)
+            ctx, typ, RecordInfo.is_nocopy,
+            *copy_chain_funcs(ctx, lambda r: _declared_at(compiler, r)),
+            lambda t: copy_parts(t)[0] is not None)
         text = render_trait_chain(chain, "copyable") if chain is not None else None
     elif p.fact in (RecordInfo.is_send, RecordInfo.is_sync) and not p.value:
         send = p.fact is RecordInfo.is_send

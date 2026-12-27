@@ -1,1 +1,1 @@
-main.py:29: error: in function 'run': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_nocopy)
+main.py:29: error: in function 'run': Lambda cannot capture 'g': it holds non-copyable type 'Guard' (it defines __del__ and no __copy__ of its own), and a closure used as a 'Callable' must be copyable

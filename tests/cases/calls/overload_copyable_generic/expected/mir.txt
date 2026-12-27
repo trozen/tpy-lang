@@ -1,0 +1,14 @@
+main::__tpy_init: uncovered (module initialization)
+main::gen@48:0: covered (storage: no_facts: storage facts have not been published)
+main::iterated@53:0: uncovered (no body to lower)
+main::iterated@58:0: uncovered (no body to lower)
+main::sized@63:0: uncovered (no body to lower)
+main::sized@68:0: uncovered (no body to lower)
+main::choose@73:0: uncovered (no body to lower)
+main::choose@78:0: uncovered (no body to lower)
+main::main@82:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::W.get@24:4: uncovered (generic body)
+main::Holder.get@44:4: covered (storage: no_proof_required), summary: known
+main::N.__init__@14:4: covered (storage: no_proof_required), summary: known
+main::W.__init__@21:4: uncovered (generic constructor)
+main::Holder.__init__@40:4: covered (storage: no_proof_required), summary: known

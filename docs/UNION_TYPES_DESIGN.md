@@ -56,7 +56,7 @@ def area(s: Shape) -> float:
 | Exhaustiveness checking | Design only | isinstance chains + match/case (B3) |
 | isinstance on non-name expressions | Not designed | `x.field`, `x[i]` |
 | Common-method dispatch | Design only | Call shared method without narrowing |
-| Copy/nocopy enforcement | Not designed | Unions with `@nocopy` members |
+| Copy/nocopy enforcement | **Done** | A union with a member that cannot be copied cannot be copied, and sema refuses the copy (LANGUAGE_FEATURES.md "Nocopy propagation") |
 | Generic unions | Not designed | `Union[T, U]` in generic context |
 | Recursive unions / ADT patterns | Design only | Needs `Box[T]` for indirection |
 
@@ -723,10 +723,9 @@ last branch is not a plain `else:`.
   Not needed for Phase 1 -- inline `Circle | Rect` in annotations works.
   Add type alias support as a separate feature later.
 
-- **Copy/nocopy enforcement**: if any union member is `@nocopy`, the whole
-  `std::variant` is non-copyable. This should be enforced in sema (error on
-  copy of union containing nocopy member), but can be deferred to a later
-  phase -- C++ will catch it in the meantime.
+- **Copy/nocopy enforcement** (landed): a union with a member that cannot be
+  copied cannot be copied, and sema refuses the copy (LANGUAGE_FEATURES.md
+  "Nocopy propagation").
 
 - **Generic unions**: `Union[T, U]` in generic function/class context.
   Defer until needed.

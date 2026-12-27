@@ -1,0 +1,2 @@
+main.py:18: error: Type argument 'N' does not satisfy bound 'Copyable' for type parameter 'T' of 'need'
+N is not copyable (declared @nocopy)

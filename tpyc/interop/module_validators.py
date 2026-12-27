@@ -523,7 +523,7 @@ def _exposed_form_error(typ, role: str, registry,
       - an `Own[Cls]` *param*: the host keeps its reference, so ownership
         can't transfer -- the Own ABI (`Cls&&`) can't bind the borrowed
         payload;
-      - a `@nocopy` class *returned by reference* (`-> Cls`): the boundary
+      - a non-copyable class *returned by reference* (`-> Cls`): the boundary
         copies the value out, but the copy ctor is deleted.
       - an exposed enum defined in *another* module: its CPython type handle
         lives in that module's glue, not this one, so the value marshallers
@@ -598,10 +598,14 @@ def _exposed_form_error(typ, role: str, registry,
                 info = registry.get_record_for_type(ei)
                 cls = info.name if info is not None else "the class"
                 if info is not None and info.is_nocopy:
-                    return (f"has a @nocopy exposed-class container element "
-                            f"'{cls}', which cannot cross -- each element is "
-                            f"copied at the boundary, but @nocopy forbids the "
-                            f"copy")
+                    if info.declared_nocopy:
+                        return (f"has a @nocopy exposed-class container element "
+                                f"'{cls}', which cannot cross -- each element is "
+                                f"copied at the boundary, but @nocopy forbids the "
+                                f"copy")
+                    return (f"has an exposed-class container element '{cls}' "
+                            f"that cannot be copied, which cannot cross -- each "
+                            f"element is copied at the boundary")
                 if depth > 0:
                     return (f"has an exposed-class element '{cls}' nested "
                             f"inside a container element, which is not "
@@ -713,7 +717,7 @@ def _exposed_form_error(typ, role: str, registry,
         # the reassignment: a view aliases the storage SLOT, so a field
         # rebound after __init__ would show the replacement through a
         # live view where CPython's rebind leaves the old object intact
-        # -- those (and @nocopy fields) keep the located reject below.
+        # -- those keep the located reject below.
         # A value-type field is exempt from all of this: value types are
         # immutable, so copy-out is behaviorally invisible (read-only
         # getset; a mutation attempt loud-fails) -- it falls through to
@@ -724,7 +728,7 @@ def _exposed_form_error(typ, role: str, registry,
                 return None
         return (f"of exposed-class type '{cls}' cannot be exposed as a "
                 f"getset field: only a field never reassigned outside "
-                f"__init__ (and not @nocopy) crosses as a read-only "
+                f"__init__ crosses as a read-only "
                 f"aliasing view -- a reassignable field's view would read "
                 f"the storage slot through the reassignment where CPython "
                 f"keeps the old object. Drop the post-__init__ "

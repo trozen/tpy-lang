@@ -1030,7 +1030,8 @@ class _Captures:
         ones it holds a pointer or a view to, and of a value `narrowed` around
         the closure that member alone."""
         bare = _unwrapped(unwrap_ref_type(slot))
-        if (binding.reads_as_pointer or binding.form in _POINTER_FORMS
+        if (binding.reads_as_pointer or binding.ref_proxy_step
+                or binding.form in _POINTER_FORMS
                 or binding.form is BindingForm.NONE and (
                     binding.is_param and has_view_param_form(bare)
                     and not self._rebound(binding)

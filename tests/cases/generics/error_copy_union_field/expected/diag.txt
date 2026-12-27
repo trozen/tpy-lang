@@ -1,0 +1,1 @@
+main.py:23: error: Cannot copy non-copyable type 'Holder' (field 'u' has non-copyable type 'N | int32'). Non-copyable values can only be moved (pass directly at last use).

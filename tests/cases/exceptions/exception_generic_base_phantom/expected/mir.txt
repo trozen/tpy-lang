@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@27:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::N.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::Carrier.__init__@17:4: uncovered (generic constructor)
+main::Failed.__init__@23:4: uncovered (missing record layout)

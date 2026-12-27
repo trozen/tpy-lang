@@ -84,6 +84,7 @@ from ..parse import (
     TpyNoneLiteral, TpyStrLiteral, TpyRaise, TpyTry, collect_name_refs,
     TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp,
 )
+from .elem_paths import bare_tuple, leaves_at, owned_leaf_paths
 from .call_lends import NO_CALLS, lends_by_signature, stub_result_lenders
 from .storage_walk import holder_root
 from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultCallee,
@@ -2151,22 +2152,24 @@ class TypeRegistrar:
         """Reject a generator whose VALUE-slot yield would copy a non-copyable value.
 
         Only a VALUE-ABI element is stored by value and handed out as a copy by
-        `__next__()` -- there a `@nocopy` / `__del__` element would hit a deleted
-        copy constructor. Under BORROW_REF the slot is `val_or_ref<T>` (a borrow,
+        `__next__()`. Of a yielded tuple that is what the tuple itself stores by
+        value: its reference-type elements are lent. Under BORROW_REF the slot is `val_or_ref<T>` (a borrow,
         no copy) and under OWNED the slot moves out, so a non-copyable element is
         fine for both -- the per-yield rooting check in `_analyze_yield` enforces
         those instead. This is the declaration-driven yield-ABI rule (the element
         type drives the slot form, mirroring function returns)."""
         # Only a non-Own value-type element copies into the slot; an Own[T] yield
         # moves and a non-value yield borrows, so neither needs a copy ctor.
-        if (isinstance(unwrap_readonly(unwrap_ref_type(yield_type)), OwnType)
-                or not yield_type.is_value_type()):
+        if isinstance(unwrap_readonly(unwrap_ref_type(yield_type)), OwnType):
             return
-        if not self.ctx.is_type_non_copyable(yield_type):
+        if bare_tuple(yield_type) is not None:
+            owned = owned_leaf_paths(yield_type)
+            copied = [t for p, t in leaves_at(yield_type, ()) if p in owned]
+        else:
+            copied = [yield_type] if yield_type.is_value_type() else []
+        if not any(map(self.ctx.is_type_non_copyable, copied)):
             return
-        reason = (self.ctx.nocopy_reason(yield_type)
-                  if self.ctx.is_type_nocopy(yield_type)
-                  else f"non-copyable type '{yield_type}'")
+        reason = self.ctx.nocopy_reason(yield_type)
         raise SemanticError(
             f"Generator cannot yield {reason}: each yielded value is stored by "
             f"value and handed out as a copy by __next__(), which requires a "

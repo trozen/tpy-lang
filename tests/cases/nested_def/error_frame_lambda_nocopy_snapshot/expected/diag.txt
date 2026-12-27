@@ -1,2 +1,1 @@
-main.py:24: warning: Own[Guard] param 'g' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
-main.py:25: error: in function 'gen': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_nocopy)
+main.py:25: error: in function 'gen': Lambda cannot capture 'g': it holds non-copyable type 'Guard' (it defines __del__ and no __copy__ of its own), and a closure used as a 'Callable' must be copyable

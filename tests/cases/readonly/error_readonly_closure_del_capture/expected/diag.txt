@@ -1,0 +1,1 @@
+main.py:19: error: Escaping closure 'g' cannot capture 'd': it holds a readonly non-copyable object, which the closure can neither take over nor copy

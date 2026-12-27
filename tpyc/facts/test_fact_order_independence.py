@@ -1,8 +1,8 @@
 """The record traits do not depend on the order classes are written in.
 
 Each program is a list of class definitions and a `main`; every order of the
-classes must publish the same nocopy / Send / Sync answers (with the same
-nocopy cause) for every record and produce the same diagnostics -- the copy
+classes must publish the same copy (`is_nocopy`, `nocopy_params`) / Send /
+Sync answers for every record and produce the same diagnostics -- the copy
 refusal, the marker claim, the exception copy check. In-process compiles
 only (no C++ build)."""
 
@@ -64,6 +64,28 @@ PROGRAMS = {
     def __init__(self, m: Own["Mid"]) -> None:
         self.m = m
 '''], "def main() -> None:\n    print(1)\n\n\nmain()\n"),
+    "generic_params": (['''class Leaf[T]:
+    def __init__(self, x: Own[T]) -> None:
+        self.x = x
+''', '''class Swap[A, B]:
+    def __init__(self, b: Own["Leaf[B]"], a: Ptr[A]) -> None:
+        self.b = b
+        self.a = a
+''', '''class Child[X, Y](Swap[Y, X]):
+    pass
+''', '''class Left[T]:
+    r: list["Right[T]"]
+
+    def __init__(self, x: Own[T]) -> None:
+        self.x = x
+        self.r = []
+''', '''class Right[T]:
+    l: list["Left[T]"]
+
+    def __init__(self) -> None:
+        self.l = []
+'''],
+        "def main() -> None:\n    print(1)\n\n\nmain()\n"),
 }
 
 
@@ -108,6 +130,12 @@ def test_fact_order_independence(name: str) -> None:
         assert other_diags == diags
     if name == "copy_refused":
         assert any("Cannot copy non-copyable type 'Holder'" in d for d in diags)
+    if name == "generic_params":
+        needs = {n: v for n, fact, v in facts if fact.endswith("nocopy_params")}
+        assert needs == {
+            "Leaf": "frozenset({'T'})", "Swap": "frozenset({'B'})",
+            "Child": "frozenset({'X'})", "Left": "frozenset({'T'})",
+            "Right": "frozenset({'T'})"}
     if name == "marker_claim":
         assert any("declares Send but field 'w: Wrap' is not Send" in d for d in diags)
     if name == "exception_copy":

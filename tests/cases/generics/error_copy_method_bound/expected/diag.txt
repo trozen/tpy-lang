@@ -1,0 +1,1 @@
+main.py:35: error: Cannot copy non-copyable type 'S[N]' (type argument 'N' is non-copyable). Non-copyable values can only be moved (pass directly at last use).

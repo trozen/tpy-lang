@@ -1,1 +1,2 @@
+main.py:7: warning: field 'data' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
 main.py:14: warning: copies Array[T, N] into field; use copy() to make this explicit

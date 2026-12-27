@@ -57,33 +57,33 @@ main::with_manager@512:0: uncovered (container source needs a place), summary: o
 main::call_param@519:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::set_g2@525:0: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
 main::del_record@539:0: uncovered (custom record special member), summary: opaque (custom record special member)
-main::field_replace@556:0: uncovered (custom record special member), summary: opaque (custom record special member)
-main::span_param@563:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
-main::span_call@579:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::span_write@586:0: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
-main::loop_in_with@604:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::loop_in_error_return@616:0: uncovered (error-return body)
-main::comp_condition@625:0: covered (storage: no_proof_required), summary: known
-main::dict_comp@631:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
-main::keep_cast@637:0: covered (storage: no_proof_required), summary: known
-main::via_getter@656:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
-main::keep_inert_ops@662:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
-main::post_loop_str@685:0: uncovered (unsupported native target binding), summary: opaque (unsupported native target binding)
-main::post_loop_bytes@693:0: uncovered (unsupported native target binding), summary: opaque (unsupported native target binding)
-main::post_loop_rebind@701:0: uncovered (unsupported native target binding), summary: opaque (unsupported native target binding)
-main::post_loop_unpack@709:0: uncovered (unsupported tuple scalar), summary: opaque (unsupported tuple scalar)
-main::any_record@729:0: uncovered (unsupported parameter type)
-main::keep_comp_in_body@736:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
-main::poke_str@745:0: covered (storage: no_proof_required), summary: known
-main::comp_in_body_writes@750:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
-main::comp_reads_copy@759:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
-main::comp_str_local@770:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
-main::comp_walrus_str@777:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
-main::comp_own_arg@803:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::head_move@810:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
-main::getitem_ref_writes@834:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
-main::main@840:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::<genexpr>@765:16: uncovered (unsupported parameter type)
+main::field_replace@555:0: uncovered (custom record special member), summary: opaque (custom record special member)
+main::span_param@562:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
+main::span_call@578:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::span_write@585:0: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+main::loop_in_with@603:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::loop_in_error_return@615:0: uncovered (error-return body)
+main::comp_condition@624:0: covered (storage: no_proof_required), summary: known
+main::dict_comp@630:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+main::keep_cast@636:0: covered (storage: no_proof_required), summary: known
+main::via_getter@655:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+main::keep_inert_ops@661:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
+main::post_loop_str@684:0: uncovered (unsupported native target binding), summary: opaque (unsupported native target binding)
+main::post_loop_bytes@692:0: uncovered (unsupported native target binding), summary: opaque (unsupported native target binding)
+main::post_loop_rebind@700:0: uncovered (unsupported native target binding), summary: opaque (unsupported native target binding)
+main::post_loop_unpack@708:0: uncovered (unsupported tuple scalar), summary: opaque (unsupported tuple scalar)
+main::any_record@728:0: uncovered (unsupported parameter type)
+main::keep_comp_in_body@735:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+main::poke_str@744:0: covered (storage: no_proof_required), summary: known
+main::comp_in_body_writes@749:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+main::comp_reads_copy@758:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+main::comp_str_local@769:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+main::comp_walrus_str@776:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::comp_own_arg@802:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::head_move@809:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+main::getitem_ref_writes@833:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+main::main@839:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::<genexpr>@764:16: uncovered (unsupported parameter type)
 main::Holder.reset@124:4: covered (storage: no_proof_required), summary: known
 main::Holder.run@127:4: covered (storage: no_proof_required), summary: known
 main::K.__eq__@254:4: uncovered (element write needs a container place)
@@ -103,14 +103,14 @@ main::Counter.__next__@486:4: uncovered (error-return body)
 main::Mgr.__enter__@504:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
 main::Mgr.__exit__@508:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::Drop.__del__@535:4: uncovered (element write needs a container place)
-main::Viewed.view@575:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
-main::Plain.__enter__@597:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-main::Plain.__exit__@600:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::Peek.first@651:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
-main::Shown.__repr__@721:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
-main::Sink.take@796:4: covered (storage: no_proof_required), summary: known
-main::Rows.__getitem__@827:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
-main::Rows.__getitem__@827:4#2: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+main::Viewed.view@574:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+main::Plain.__enter__@596:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Plain.__exit__@599:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Peek.first@650:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+main::Shown.__repr__@720:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+main::Sink.take@795:4: covered (storage: no_proof_required), summary: known
+main::Rows.__getitem__@826:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+main::Rows.__getitem__@826:4#2: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
 main::Holder.__init__@121:4: covered (storage: no_proof_required), summary: known
 main::InCtor.__init__@201:4: covered (storage: no_proof_required), summary: known
 main::K.__init__@251:4: covered (storage: no_proof_required), summary: known
@@ -121,10 +121,10 @@ main::Counter.__init__@480:4: covered (storage: no_proof_required), summary: kno
 main::Mgr.__init__@501:4: covered (storage: no_proof_required), summary: known
 main::Drop.__init__@532:4: uncovered (custom record special member), summary: opaque (custom record special member)
 main::Slot.__init__@551:4: uncovered (member definition: custom record special member), summary: opaque (member definition: custom record special member)
-main::Viewed.__init__@572:4: covered (storage: no_proof_required), summary: known
-main::Plain.__init__@594:4: covered (storage: no_proof_required), summary: known
-main::Peek.__init__@647:4: covered (storage: no_proof_required), summary: known
-main::Shown.__init__@718:4: covered (storage: no_proof_required), summary: known
-main::Taken.__init__@786:4: uncovered (range needs int32 unit step), summary: opaque (range needs int32 unit step)
-main::Sink.__init__@793:4: covered (storage: no_proof_required), summary: known
-main::Rows.__init__@824:4: covered (storage: no_proof_required), summary: known
+main::Viewed.__init__@571:4: covered (storage: no_proof_required), summary: known
+main::Plain.__init__@593:4: covered (storage: no_proof_required), summary: known
+main::Peek.__init__@646:4: covered (storage: no_proof_required), summary: known
+main::Shown.__init__@717:4: covered (storage: no_proof_required), summary: known
+main::Taken.__init__@785:4: uncovered (range needs int32 unit step), summary: opaque (range needs int32 unit step)
+main::Sink.__init__@792:4: covered (storage: no_proof_required), summary: known
+main::Rows.__init__@823:4: covered (storage: no_proof_required), summary: known

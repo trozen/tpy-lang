@@ -26,7 +26,7 @@ def apply(f: Callable[[int32], int32], v: int32) -> int32:
 
 
 def run(g: Guard) -> None:
-    print(apply(lambda i: i + g.x, 1))  # tpyc: error(/lambda\.capture_nocopy/)
+    print(apply(lambda i: i + g.x, 1))  # tpyc: error(/Lambda cannot capture 'g': it holds non-copyable type 'Guard' \(it defines __del__ and no __copy__ of its own\)/)
 
 
 def main() -> None:

@@ -43,6 +43,7 @@ from ...typesys import (
     RecordInfo,
     body_method_info,
     is_dyn_protocol,
+    missing_default_ctor,
     is_fn_type,
     is_protocol_type,
     NominalType,
@@ -1005,7 +1006,8 @@ def _reject_nondef_ctor_field(stmt: TpyAssign, analyzer, reason: str) -> None:
     caller's guard -- an inherited field of the same type belongs to the base
     constructor's list and is not this diagnostic."""
     ftype = analyzer.get_expr_type(stmt.target)
-    if not _nondef_ctor_field(ftype, analyzer):
+    if (not _nondef_ctor_field(ftype, analyzer)
+            and missing_default_ctor(ftype) is None):
         return
     rec = analyzer.registry.get_record_for_type(ftype)
     emit_prims.reject_nondef_ctor_field_in_body(

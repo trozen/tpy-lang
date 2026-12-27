@@ -1,0 +1,1 @@
+main.py:19: error: Cannot copy non-copyable type 'Holder' (field 'vals' has non-copyable type 'list[Tree[int32]]'). Non-copyable values can only be moved (pass directly at last use).

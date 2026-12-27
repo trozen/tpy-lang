@@ -13450,9 +13450,9 @@
   "return_values: [0] %G"
  ],
  "gen_rec__async__global_name__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[1] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%G, lit(1)) [2] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__async__local__decl_alias": [
   "ok",
@@ -13480,9 +13480,9 @@
   "[2] held [%argtmp(auto&& #N){method_call(*%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(*%s0, get, []).x [raw])"
  ],
  "gen_rec__async__local__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[2] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&*%s0, lit(1)) [3] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit("
  ],
  "gen_rec__async__local_last__decl_alias": [
   "ok",
@@ -13545,9 +13545,9 @@
   ""
  ],
  "gen_rec__async__obj_field__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[2] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&*%b._v [storage], lit(1)) [3] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__async__own_call__decl_alias": [
   "ok",
@@ -13615,9 +13615,9 @@
   "return_values: [0] form_convert[borrow](%pv)"
  ],
  "gen_rec__async__param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[1] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%pv, lit(1)) [2] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1"
  ],
  "gen_rec__async__subscript__decl_alias": [
   "ok",
@@ -13650,9 +13650,9 @@
   ""
  ],
  "gen_rec__async__subscript__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[2] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&*%xs[coerce(lit(0) -> int32)] [borrow], lit(1)) [3] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtm"
  ],
  "gen_rec__ctor__borrow_method__decl_alias": [
   "ok",
@@ -13710,9 +13710,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw]) call(inner, [])"
  ],
  "gen_rec__ctor__closure_capture__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__ctor__ctor_rvalue__decl_alias": [
   "ok",
@@ -13770,9 +13770,9 @@
   "held [%argtmp(auto&& #N){method_call(%G, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%G, ->get, []).x [raw])"
  ],
  "gen_rec__ctor__global_name__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%G, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N"
  ],
  "gen_rec__ctor__local__decl_alias": [
   "ok",
@@ -13800,9 +13800,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw])"
  ],
  "gen_rec__ctor__local__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__ctor__local_last__decl_alias": [
   "ok",
@@ -13860,9 +13860,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw])"
  ],
  "gen_rec__ctor__loop_var__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__ctor__narrowed_opt__decl_alias": [
   "ok",
@@ -13890,9 +13890,9 @@
   "held [%argtmp(auto&& #N){method_call(%o0, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%o0, ->get, []).x [raw])"
  ],
  "gen_rec__ctor__narrowed_opt__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%o0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__ctor__narrowed_opt_param__decl_alias": [
   "ok",
@@ -13920,9 +13920,9 @@
   "held [%argtmp(auto&& #N){method_call(%pv, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%pv, ->get, []).x [raw])"
  ],
  "gen_rec__ctor__narrowed_opt_param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%pv, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__ctor__obj_field__decl_alias": [
   "ok",
@@ -13950,9 +13950,9 @@
   "held [%argtmp(auto&& #N){method_call(%b._v [storage], get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%b._v [storage], get, []).x [raw])"
  ],
  "gen_rec__ctor__obj_field__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%b._v [storage], lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = b"
  ],
  "gen_rec__ctor__own_call__decl_alias": [
   "ok",
@@ -14010,9 +14010,9 @@
   "held [%argtmp(auto&& #N){method_call(%pv, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%pv, get, []).x [raw])"
  ],
  "gen_rec__ctor__param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%pv, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__ctor__prop_own__decl_alias": [
   "ok",
@@ -14070,7 +14070,7 @@
   "held [%argtmp(auto&& #N){method_call(%b, v, [])}, %argtmp(auto&& #N){method_call(%argtmp#N, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(method_call(%b, v, []), get, []).x"
  ],
  "gen_rec__ctor__prop_ref__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "reject:stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal:container_elem.accessor_lends_storage",
   "",
   ""
  ],
@@ -14100,9 +14100,9 @@
   "held [%argtmp(auto&& #N){method_call(%xs[coerce(lit(0) -> int32)] [borrow], get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%xs[coerce(lit(0) -> int32)] [borrow], get, []).x "
  ],
  "gen_rec__ctor__subscript__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%xs[coerce(lit(0) -> int32)] [borrow], lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, "
  ],
  "gen_rec__ctor__temp_accessor__decl_alias": [
   "ok",
@@ -14130,8 +14130,8 @@
   "held [%argtmp(auto&& #N){call(mk_b, [])}, %argtmp(auto&& #N){method_call(%argtmp#N, v, [])}, %argtmp(auto&& #N){method_call(%argtmp#N, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__ctor__temp_accessor__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
-  "",
+  "reject:stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal:container_elem.accessor_lends_storage",
+  "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
  "gen_rec__ctor__temp_field__decl_alias": [
@@ -14225,9 +14225,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw]) call(inner, [])"
  ],
  "gen_rec__fn__closure_capture__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__fn__ctor_rvalue__decl_alias": [
   "ok",
@@ -14295,9 +14295,9 @@
   "return *%G"
  ],
  "gen_rec__fn__global_name__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%G, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N"
  ],
  "gen_rec__fn__local__decl_alias": [
   "ok",
@@ -14325,9 +14325,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw])"
  ],
  "gen_rec__fn__local__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__fn__local_last__decl_alias": [
   "ok",
@@ -14385,9 +14385,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw])"
  ],
  "gen_rec__fn__loop_var__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__fn__narrowed_opt__decl_alias": [
   "ok",
@@ -14415,9 +14415,9 @@
   "held [%argtmp(auto&& #N){method_call(%o0, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%o0, ->get, []).x [raw])"
  ],
  "gen_rec__fn__narrowed_opt__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%o0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__fn__narrowed_opt_param__decl_alias": [
   "ok",
@@ -14445,9 +14445,9 @@
   "held [%argtmp(auto&& #N){method_call(%pv, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%pv, ->get, []).x [raw])"
  ],
  "gen_rec__fn__narrowed_opt_param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%pv, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__fn__obj_field__decl_alias": [
   "ok",
@@ -14480,9 +14480,9 @@
   ""
  ],
  "gen_rec__fn__obj_field__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%b._v [storage], lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = b"
  ],
  "gen_rec__fn__own_call__decl_alias": [
   "ok",
@@ -14550,9 +14550,9 @@
   "return %pv"
  ],
  "gen_rec__fn__param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%pv, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__fn__prop_own__decl_alias": [
   "ok",
@@ -14620,7 +14620,7 @@
   ""
  ],
  "gen_rec__fn__prop_ref__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "reject:stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal:container_elem.accessor_lends_storage",
   "",
   ""
  ],
@@ -14655,9 +14655,9 @@
   ""
  ],
  "gen_rec__fn__subscript__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%xs[coerce(lit(0) -> int32)] [borrow], lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, "
  ],
  "gen_rec__fn__temp_accessor__decl_alias": [
   "ok",
@@ -14690,8 +14690,8 @@
   ""
  ],
  "gen_rec__fn__temp_accessor__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
-  "",
+  "reject:stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal:container_elem.accessor_lends_storage",
+  "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
  "gen_rec__fn__temp_field__decl_alias": [
@@ -14790,9 +14790,9 @@
   "[1] held [%argtmp(auto&& #N){method_call(%G, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [2] print(method_call(%G, ->get, []).x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "gen_rec__gen__global_name__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[1] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%G, lit(1)) [2] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__gen__global_name__yield_borrow": [
   "ok",
@@ -14825,9 +14825,9 @@
   "[2] held [%argtmp(auto&& #N){method_call(*%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(*%s0, get, []).x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "gen_rec__gen__local__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[2] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&*%s0, lit(1)) [3] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit("
  ],
  "gen_rec__gen__local_last__decl_alias": [
   "ok",
@@ -14885,9 +14885,9 @@
   "[2] held [%argtmp(auto&& #N){method_call(*%b._v [storage], get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(*%b._v [storage], get, []).x [raw]) yield_values: [0] coerce(li"
  ],
  "gen_rec__gen__obj_field__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[2] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&*%b._v [storage], lit(1)) [3] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__gen__obj_field__yield_borrow": [
   "ok",
@@ -14955,9 +14955,9 @@
   "[1] held [%argtmp(auto&& #N){method_call(%pv, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [2] print(method_call(%pv, get, []).x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "gen_rec__gen__param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[1] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%pv, lit(1)) [2] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1"
  ],
  "gen_rec__gen__param__yield_borrow": [
   "ok",
@@ -14990,9 +14990,9 @@
   "[2] held [%argtmp(auto&& #N){method_call(*%xs[coerce(lit(0) -> int32)] [borrow], get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(*%xs[coerce(lit(0) -> int32)] [borrow], g"
  ],
  "gen_rec__gen__subscript__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "[2] %t = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&*%xs[coerce(lit(0) -> int32)] [borrow], lit(1)) [3] held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtm"
  ],
  "gen_rec__gen__subscript__yield_borrow": [
   "ok",
@@ -15060,9 +15060,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw]) call(inner, [])"
  ],
  "gen_rec__meth__closure_capture__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__meth__ctor_rvalue__decl_alias": [
   "ok",
@@ -15130,9 +15130,9 @@
   "return *%G"
  ],
  "gen_rec__meth__global_name__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%G, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N"
  ],
  "gen_rec__meth__local__decl_alias": [
   "ok",
@@ -15160,9 +15160,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw])"
  ],
  "gen_rec__meth__local__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__meth__local_last__decl_alias": [
   "ok",
@@ -15220,9 +15220,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw])"
  ],
  "gen_rec__meth__loop_var__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__meth__narrowed_opt__decl_alias": [
   "ok",
@@ -15250,9 +15250,9 @@
   "held [%argtmp(auto&& #N){method_call(%o0, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%o0, ->get, []).x [raw])"
  ],
  "gen_rec__meth__narrowed_opt__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%o0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__meth__narrowed_opt_param__decl_alias": [
   "ok",
@@ -15280,9 +15280,9 @@
   "held [%argtmp(auto&& #N){method_call(%pv, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%pv, ->get, []).x [raw])"
  ],
  "gen_rec__meth__narrowed_opt_param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%pv, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__meth__obj_field__decl_alias": [
   "ok",
@@ -15315,9 +15315,9 @@
   ""
  ],
  "gen_rec__meth__obj_field__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%b._v [storage], lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = b"
  ],
  "gen_rec__meth__own_call__decl_alias": [
   "ok",
@@ -15385,9 +15385,9 @@
   "return %pv"
  ],
  "gen_rec__meth__param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%pv, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__meth__prop_own__decl_alias": [
   "ok",
@@ -15455,7 +15455,7 @@
   ""
  ],
  "gen_rec__meth__prop_ref__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "reject:stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal:container_elem.accessor_lends_storage",
   "",
   ""
  ],
@@ -15490,9 +15490,9 @@
   ""
  ],
  "gen_rec__meth__subscript__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%xs[coerce(lit(0) -> int32)] [borrow], lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, "
  ],
  "gen_rec__meth__temp_accessor__decl_alias": [
   "ok",
@@ -15525,8 +15525,8 @@
   ""
  ],
  "gen_rec__meth__temp_accessor__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
-  "",
+  "reject:stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal:container_elem.accessor_lends_storage",
+  "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
  "gen_rec__meth__temp_field__decl_alias": [
@@ -15665,9 +15665,9 @@
   "return *%G print(method_call(call(nested_inner, []), get, []).x [raw])"
  ],
  "gen_rec__nested__global_name__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%G, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#N"
  ],
  "gen_rec__nested__local__decl_alias": [
   "ok",
@@ -15695,9 +15695,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw]) call(nested_inner, [])"
  ],
  "gen_rec__nested__local__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__nested__local_last__decl_alias": [
   "ok",
@@ -15755,9 +15755,9 @@
   "held [%argtmp(auto&& #N){method_call(%s0, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s0, get, []).x [raw]) call(nested_inner, [])"
  ],
  "gen_rec__nested__loop_var__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%s0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__nested__narrowed_opt__decl_alias": [
   "ok",
@@ -15785,9 +15785,9 @@
   "held [%argtmp(auto&& #N){method_call(%o0, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%o0, ->get, []).x [raw]) call(nested_inner, [])"
  ],
  "gen_rec__nested__narrowed_opt__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(%o0, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp#"
  ],
  "gen_rec__nested__narrowed_opt_param__decl_alias": [
   "reject:stmt.nested_def:nesteddef.param_type",
@@ -15815,7 +15815,7 @@
   ""
  ],
  "gen_rec__nested__narrowed_opt_param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "reject:stmt.nested_def:nesteddef.param_type",
   "",
   ""
  ],
@@ -15850,9 +15850,9 @@
   ""
  ],
  "gen_rec__nested__obj_field__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%b._v [storage], lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = b"
  ],
  "gen_rec__nested__own_call__decl_alias": [
   "ok",
@@ -15920,9 +15920,9 @@
   "return %pv print(method_call(call(nested_inner, [%pv]), get, []).x [raw])"
  ],
  "gen_rec__nested__param__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%pv, lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, [])}]; %argtmp#N.x = binop(%argtmp"
  ],
  "gen_rec__nested__prop_own__decl_alias": [
   "ok",
@@ -15990,7 +15990,7 @@
   ""
  ],
  "gen_rec__nested__prop_ref__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "reject:stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal:container_elem.accessor_lends_storage",
   "",
   ""
  ],
@@ -16025,9 +16025,9 @@
   ""
  ],
  "gen_rec__nested__subscript__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
+  "ok",
   "",
-  ""
+  "%t: tuple[Box[R], int32] = borrow_tuple<std::tuple<::tpystd::tplib::box::Box<R>*, int32_t>>(&%xs[coerce(lit(0) -> int32)] [borrow], lit(1)) held [%argtmp(auto&& #N){method_call(%t[0] [borrow], ->get, "
  ],
  "gen_rec__nested__temp_accessor__decl_alias": [
   "ok",
@@ -16060,8 +16060,8 @@
   ""
  ],
  "gen_rec__nested__temp_accessor__tuple_elem": [
-  "sema:cannot bind tuple element 0 of non-copyable type 'Box[R]' by reference. Annotate",
-  "",
+  "reject:stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal:container_elem.accessor_lends_storage",
+  "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
  "gen_rec__nested__temp_field__decl_alias": [

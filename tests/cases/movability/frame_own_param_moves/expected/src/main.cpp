@@ -8,12 +8,12 @@ namespace tpyapp::main {
 
 
 
-// def gen(m: Own[Mover]) -> Iterator[int32]:  # tpyc: warning(/never consumed/)
+// def gen(m: Own[Mover]) -> Iterator[int32]:
 __gen_gen gen(Mover m) {
     return __gen_gen(std::move(m));
 }
 
-// async def co(m: Own[Mover]) -> int32:  # tpyc: warning(/never consumed/)
+// async def co(m: Own[Mover]) -> int32:
 //     return m.n
 ::tpystd::tpy::Poll<int32_t> __coro_co::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
@@ -30,7 +30,7 @@ __gen_gen gen(Mover m) {
 }
 
 
-// async def co(m: Own[Mover]) -> int32:  # tpyc: warning(/never consumed/)
+// async def co(m: Own[Mover]) -> int32:
 __coro_co co(Mover m) {
     return __coro_co(std::move(m));
 }

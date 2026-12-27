@@ -76,6 +76,11 @@ struct In {
 
     // def __init__(self, n: int32, tag: str) -> None:
     explicit In(int32_t n, std::string_view tag);
+    // non-copyable (field 'p')
+    In(const In&) = delete;
+    In& operator=(const In&) = delete;
+    In(In&&) = default;
+    In& operator=(In&&) = default;
     static constexpr std::string_view __tpy_class_name__ = "part_getitem.In";
 };
 
@@ -91,6 +96,11 @@ struct AutoH {
 
     // def __init__(self, n: int32, tag: str) -> None:
     explicit AutoH(int32_t n, std::string_view tag);
+    // non-copyable (field 'inner')
+    AutoH(const AutoH&) = delete;
+    AutoH& operator=(const AutoH&) = delete;
+    AutoH(AutoH&&) = default;
+    AutoH& operator=(AutoH&&) = default;
 
     // @auto_readonly
     // def __getitem__(self, i: int32) -> auto_readonly[In]:
@@ -118,6 +128,11 @@ struct RoH {
 
     // def __init__(self, n: int32, tag: str) -> None:
     explicit RoH(int32_t n, std::string_view tag);
+    // non-copyable (field 'inner')
+    RoH(const RoH&) = delete;
+    RoH& operator=(const RoH&) = delete;
+    RoH(RoH&&) = default;
+    RoH& operator=(RoH&&) = default;
 
     // @readonly
     // def __getitem__(self, i: int32) -> readonly[In]:

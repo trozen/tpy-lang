@@ -1,0 +1,1 @@
+main.py:17: error: cannot store move-only type 'Dyn' in Any (v1 supports copyable contents only)

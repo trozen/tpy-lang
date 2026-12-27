@@ -1,0 +1,1 @@
+The case pins which overload a type picks; the CPython `tpy.dispatch` stand-in runs the first variant that binds

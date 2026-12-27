@@ -6469,42 +6469,12 @@ def _set_method_recv(t: TpyType | None, analyzer) -> bool:
                            or isinstance(unwrap_readonly(unwrap_ref_type(
                                unwrap_send_sync(args[0]))), TypeParamRef))
 
-def _cpp_noncopyable_type(t: 'TpyType | None', analyzer) -> bool:
-    """A type C++ cannot copy, from sema facts only: @nocopy, `__del__`
-    (deletes copy ops in C++ though sema's nocopy system doesn't track it),
-    or a noncopyable field, with the `__copy__` escape hatch."""
-    if t is None:
-        return False
-    ctx = analyzer.ctx
-    if ctx.is_type_nocopy(t):
-        return True
-    record = ctx.registry.get_record_for_type(t)
-    if record is None:
-        return False
-    if record.has_copy:
-        return False
-    if record.has_del:
-        return True
-    return any(_cpp_noncopyable_type(f.type, analyzer) for f in record.fields)
-
 def _container_nocopy_elem(t: 'TpyType | None', analyzer) -> bool:
-    """A @nocopy member anywhere in the element slot forces the
+    """A non-copyable member anywhere in the element slot forces the
     make_vector/make_ordered_*
     reserve+emplace switch (a `std::move` inside a brace-init would silently
-    copy). The union / alias arms became reachable with the member-record
-    union element row -- one non-copyable ALTERNATIVE makes the whole variant
-    non-copyable, so they must be walked, not assumed away."""
-    if t is None:
-        return False
-    if _cpp_noncopyable_type(t, analyzer):
-        return True
-    u = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
-    if isinstance(u, AliasRef):
-        u = analyzer.registry.resolve_alias_ref(u)
-    if isinstance(u, UnionType):
-        return any(_cpp_noncopyable_type(m, analyzer) for m in u.members
-                   if not is_void_like_type(m))
-    return False
+    copy)."""
+    return t is not None and analyzer.ctx.is_type_non_copyable(t)
 
 def _container_enum_spell(t: 'TpyType | None', analyzer) -> bool:
     """A container decl type carrying an enum anywhere in its args: the decl
@@ -9603,8 +9573,8 @@ def _ru_wrapper_elem_copyable(et: 'TpyType | None', analyzer) -> bool:
     carries either the non-generic `AliasRef` placeholder or (at some
     positions -- a return literal) the resolved wrapper UnionType itself;
     both spell the same member type. A nocopy member would flip the render
-    to make_vector / make_ordered_map (`_container_nocopy_elem`'s AliasRef
-    arm), which this row does not spell."""
+    to make_vector / make_ordered_map (`_container_nocopy_elem`), which this
+    row does not spell."""
     # The raw-UnionType flavor must itself be wrapper-repr; an AliasRef
     # resolves to whatever its body is (the pre-resolution admission).
     if (isinstance(et, UnionType) and not et.needs_wrapper()):
@@ -9612,8 +9582,7 @@ def _ru_wrapper_elem_copyable(et: 'TpyType | None', analyzer) -> bool:
     alias = _resolve_plain_alias(et, analyzer)
     if not isinstance(alias, UnionType):
         return False
-    return not any(_cpp_noncopyable_type(m, analyzer)
-                   for m in alias.members if not is_void_like_type(m))
+    return not analyzer.ctx.is_type_non_copyable(alias)
 
 def _ru_instance_literal_ok(a: TpyExpr, analyzer) -> bool:
     """A list/dict literal whose sema type involves a GENERIC recursive-alias

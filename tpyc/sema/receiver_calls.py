@@ -322,7 +322,7 @@ def _receiver_remedy(fi: FunctionInfo) -> str:
 
 def _receiver_is_nocopy(ctx: SemanticContext, recv: TpyExpr | None) -> bool:
     t = ctx.get_expr_type(recv) if recv is not None else None
-    return t is not None and ctx.is_type_nocopy(
+    return t is not None and ctx.is_type_non_copyable(
         unwrap_readonly(unwrap_own(unwrap_ref_type(t))))
 
 

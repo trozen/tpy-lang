@@ -147,7 +147,7 @@ def test_trait_query_in_open_window_raises() -> None:
         types = [NominalType(n, _module_qname=ctx.registry.get_record(n).qualified_name())
                  for n in ("Marked", "Plain")]
         queries = [q for t in types for q in (
-            t.is_send, t.is_sync, lambda t=t: ctx.is_type_nocopy(t),
+            t.is_send, t.is_sync, lambda t=t: ctx.is_type_non_copyable(t),
             lambda t=t: ctx.non_copyable_cause(t),
             lambda t=t: entry.analyzer.protocols.type_conforms_to_protocol(
                 t, VALUE_TYPE_PROTOCOL))]

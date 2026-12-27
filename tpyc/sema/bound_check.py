@@ -13,11 +13,14 @@ participating in the methods/expressions/operators/protocols import cycle.
 """
 
 from __future__ import annotations
-from typing import TYPE_CHECKING, Callable, Collection, Optional
+from typing import TYPE_CHECKING, Callable, Collection, Mapping, Optional
 
 from .. import qnames
-from ..typesys import NominalType, TpyType, FunctionInfo, unwrap_own
-from .send_chain import why_not_send, why_not_sync, render_chain
+from ..typesys import (NominalType, TpyType, FunctionInfo, is_copyable_bound,
+                       unwrap_own)
+from .send_chain import (render_chain, why_not_copyable, why_not_send,
+                         why_not_sync)
+from .trait_chain import render_chain as render_trait_chain
 
 if TYPE_CHECKING:
     from .protocols import ProtocolChecker
@@ -99,7 +102,8 @@ def bound_violation_text(method_name: str,
     subject = "its type argument" if builtin_owner else f"type parameter '{tp}'"
     return (f"Method '{method_name}' requires {subject} to satisfy "
             f"'{bound}', but '{concrete}' does not conform"
-            f"{protocols.readonly_bound_hint(concrete, bound)}")
+            f"{protocols.readonly_bound_hint(concrete, bound)}"
+            f"{_copyable_bound_detail(bound, unwrap_own(concrete), protocols)}")
 
 
 def validate_type_param_bounds(
@@ -124,7 +128,7 @@ def type_param_bound_error(
     func_name: str,
     protocols: 'ProtocolChecker',
     detail: str = "",
-    *, remedy: bool = True,
+    *, remedy: bool = True, names: Mapping[str, str] | None = None,
 ) -> str | None:
     """Why a resolved type arg breaks its type parameter's bound, or None.
 
@@ -135,19 +139,22 @@ def type_param_bound_error(
     `detail` is appended to the message by a call site whose type args are
     INFERRED from the argument slots, where the reason the bound has to hold is
     not obvious from the source. `remedy`: name the declaration to edit
-    where a plain member fills a `@readonly` requirement.
+    where a plain member fills a `@readonly` requirement. `names`: the
+    source's name of a type parameter inferred under another one.
     """
     missed = first_bound_miss(type_subst, bounds, protocols)
     if missed is None:
         return None
     param_name, type_arg = missed
     bound = protocols.substituted_bound(bounds[param_name], type_subst)
+    shown = (names or {}).get(param_name, param_name)
     return (
         f"Type argument '{type_arg}' does not satisfy bound '{bound}' "
-        f"for type parameter '{param_name}' of '{func_name}'"
+        f"for type parameter '{shown}' of '{func_name}'"
         f"{protocols.readonly_bound_hint(type_arg, bound, remedy=remedy)}"
         f"{detail}"
-        f"{_send_sync_bound_detail(bound, unwrap_own(type_arg))}")
+        f"{_send_sync_bound_detail(bound, unwrap_own(type_arg))}"
+        f"{_copyable_bound_detail(bound, unwrap_own(type_arg), protocols)}")
 
 
 def first_bound_miss(
@@ -163,6 +170,15 @@ def first_bound_miss(
                 type_arg, bounds[param_name], type_subst):
             return param_name, type_arg
     return None
+
+
+def _copyable_bound_detail(bound: TpyType, type_arg: TpyType,
+                           protocols: 'ProtocolChecker') -> str:
+    """Why-not chain appended to a failing `T: Copyable` bound."""
+    if not is_copyable_bound(bound):
+        return ""
+    chain = why_not_copyable(type_arg, protocols.ctx)
+    return f"\n{render_trait_chain(chain, 'copyable')}" if chain is not None else ""
 
 
 def _send_sync_bound_detail(bound: TpyType, type_arg: TpyType) -> str:

@@ -1,0 +1,2 @@
+main.py:18: warning: 't' is bound again on each iteration; the lambda keeps the value from its own iteration, while a Python closure called after the loop sees the last one
+main.py:18: error: in function 'main': Lambda cannot capture 't': it holds @nocopy type 'N', and a closure used as a 'Callable' must be copyable

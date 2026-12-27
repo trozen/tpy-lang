@@ -211,7 +211,7 @@ Check each field type. If any field is non-default-constructible (e.g., `@nocopy
 
 Additionally, the auto `= default;` is suppressed for any record where `~T` would read indeterminate field state if `T()` were callable -- see `del_suppresses_default_ctor` in `tpyc/typesys.py` for the predicate. Three cases trigger suppression:
 
-- `@nocopy + __del__` (author intent: no safe default; e.g. `Box`, `Rc`, `Weak`).
+- `@nocopy + __del__` (author intent: no safe default; e.g. `Box`, `Rc`, `Weak`), the `@nocopy` declared on the class or on a base. A class that merely holds something `@nocopy` is not affected.
 - `__del__` with `__init__` that has any required parameter (the zero-arg overload was a footgun -- callers must use the parameterized form).
 - `__del__` with no `__init__` and any own field whose value-init would leave it indeterminate (raw `Ptr[T]`, primitive scalar without an in-class initializer).
 
@@ -290,7 +290,7 @@ Note: classes with only field annotations and no `__init__` cannot be constructe
   - Not initialized + `T()` needs arguments (`_is_default_constructible` false) -> error
   - Not initialized + `T()` needs none -> warning
   - Has class-level default -> silent
-  - Type contains a TypeParamRef in a generic record -> skip (C++ handles at instantiation)
+  - Type names a type parameter of a generic record -> as the written-out class's: an error when it has no default constructor whatever `T` is, else the warning
 - If `self.method(...)` is called in the init section before all fields are initialized -> warning.
 
 **Branch-body assignment checks**:

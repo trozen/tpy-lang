@@ -1404,7 +1404,7 @@ Kinds (`facts.Kind`):
 
 | Kind | Example | Final at |
 |---|---|---|
-| derived | `RecordInfo.is_nocopy` (with `nocopy_cause`) / `is_send` / `is_sync` / `is_storage_movable` (`sema/record_traits.py`; the last is MOVE over the shared storage walk `typesys.stored_parts`, read by the storage-write decider) | `types[M]`, between the shape step and the inheritance step of declaration sub-phase 2 |
+| derived | `RecordInfo.is_nocopy` (with `nocopy_params`, the type parameters whose arguments must be copyable) / `is_send` / `is_sync` / `is_storage_movable` (`sema/record_traits.py`; the last is MOVE over the shared storage walk `typesys.stored_parts`, read by the storage-write decider) | `types[M]`, between the shape step and the inheritance step of declaration sub-phase 2 |
 | expanded | `RecordInfo.emitted_member_order`, `FunctionInfo.returns_self_borrow` (`SemanticAnalyzer.publish_body_facts`) | `expanded[M]`, close step 3: decided on the macro-expanded tree, once the module's eager macros have run |
 | body | `FunctionInfo.may_interrupt` (`sema/may_interrupt.py`) | the end of the body's analysis (a nested def's with its enclosing body); a function with no body to analyze is answered from its declaration by `FunctionInfo.may_interrupt_answer`, the one accessor readers use |
 | fixpoint | `FunctionInfo.frame_close_runs_user_code` (`sema/frame_close.py`) | `bodies[C]`, once every body of the import component is analyzed |
@@ -1460,8 +1460,9 @@ refuses a second provider of a fact, and a provider outside sema or the driver
 THIR, MIR and codegen only read facts. `facts.discover_providers()` imports
 every module that declares a provider, for the docs and the tests (one
 provider per fact). A provider reuses the existing per-type rules rather than
-restating them: the record-trait solve runs `SemanticContext.nocopy_first_cause`
-(one walk gives the verdict and the cause the generated C++ comment names) and
+restating them: the record-trait solve runs `typesys.record_copy_needs` (COPY
+over the storage walk: one list of parts, `copy_parts`, gives the verdict, the
+cause a diagnostic or a generated C++ comment names, and the audit chain) and
 the `TpyType.is_send` / `is_sync` family, which read `RecordInfo.is_send`
 etc. -- during the solve those reads answer the provisional values and record
 which records the rule asked about (the dependency edges). `Solve.solve` is
@@ -1564,7 +1565,7 @@ recursive alias names, and the validations after them -- is queued
 order it was queued. An immediate registration or declaration error (an
 override annotation, the bases, inheritance / MRO) may be reported before the
 queued ones. Under `TPY_FACT_CHECKS=1` every trait query itself
-(`type_conforms_to_protocol`, `is_type_nocopy`, `non_copyable_cause`, every
+(`type_conforms_to_protocol`, `is_type_non_copyable`, `non_copyable_cause`, every
 `is_send` / `is_sync` override, guarded at class creation) raises inside the
 window outside a solve (`facts.check_trait_query`), whatever type it asks
 about. The module's resolve phase is outside the window: a written
@@ -1716,7 +1717,7 @@ that the compiler sets before a macro is handed the node belongs in
 
 **Auditing.** `tpyc --explain-fact main.A.nocopy main.py` prints where a fact
 was published, by which provider, and its cause chain (the existing cause
-walks: `SemanticContext.nocopy_parts`, whose first nocopy part is what the
+walks: `typesys.copy_parts`, whose first non-copyable part is what the
 copy diagnostics and the generated C++ comment name, walked here to every
 leaf without recursion, a shared subtree printed once; and `send_chain`);
 `--dump-facts` prints every publish of the user's modules,

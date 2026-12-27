@@ -17,7 +17,7 @@ class Node:
 
 
 def link(parent: Node, child: Node) -> None:
-    parent.children.append(child)  # tpyc: error(/cannot copy non-copyable type 'Node'/)
+    parent.children.append(child)  # tpyc: error(/non-copyable type 'Node' \(field 'tag' has non-copyable type 'Box\[int32\]'\) cannot be copied/)
 
 
 def main() -> None:

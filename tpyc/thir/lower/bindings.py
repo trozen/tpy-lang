@@ -72,6 +72,7 @@ from ...sema.storage_policy import StorageVerdict, first_binding_storage
 from ...sema.storage_walk import pointee_root
 from ...sema.own_copy import contains_reference_type
 from ...type_def_registry import (is_array, is_bytes_view_type,
+                                  iter_yields_ref_tuple_proxies,
                                   is_owned_in_coro_frame,
                                   is_str_view_type)
 from ...typesys import (union_borrow_form,
@@ -2976,6 +2977,10 @@ def _loop_row(site, name, typ, inp: 'PlanInputs', visible):
     if storage_tuple:
         f["storage_tuple"] = True
         f["const_storage_tuple"] = yields_const
+    f["ref_proxy_step"] = (isinstance(etu, TupleType) and it_t is not None
+                           and not consuming
+                           and iter_yields_ref_tuple_proxies(
+                               unwrap_readonly(it_t)))
     step = tuple_step_facts(et, f.get("loop_binding"), stored=storage_tuple)
     if step.inline_elems is not None:
         f["inline_elems"] = step.inline_elems

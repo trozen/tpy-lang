@@ -45,6 +45,7 @@ struct Child : Base {
 
     // def __init__(self, tag: str) -> None:
     explicit Child(std::string_view tag);
+    // non-copyable
     Child(const Child&) = delete;
     Child& operator=(const Child&) = delete;
     Child(Child&& other) noexcept;

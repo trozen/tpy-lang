@@ -1,0 +1,1 @@
+main.py:18: error: in function 'main': Lambda cannot capture 't': it holds @nocopy type 'N', and a closure used as a 'Callable' must be copyable

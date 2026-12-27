@@ -118,6 +118,7 @@ inline std::ostream& operator<<(std::ostream& os, const FutSub<__tpy_tp_U>& obj)
 struct FutConc : ::tpystd::asyncio::Future<int32_t> {
 
     using ::tpystd::asyncio::Future<int32_t>::Future;
+    FutConc() = default;
     // non-copyable
     FutConc(const FutConc&) = delete;
     FutConc& operator=(const FutConc&) = delete;

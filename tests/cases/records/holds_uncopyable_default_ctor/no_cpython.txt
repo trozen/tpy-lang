@@ -1,0 +1,1 @@
+The compiler builds a declared field with its default constructor; CPython leaves it unset

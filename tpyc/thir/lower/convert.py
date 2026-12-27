@@ -1248,6 +1248,14 @@ def _to_borrow_tuple(expr: THIRExpr, s: Source, slot: Slot, types, *,
         if mv and not implicit:
             return Plan(THIRMove(result_type=expr.result_type, value=expr,
                                  form=expr.form, loc=expr.loc), Effect.MOVE)
+        if owns_object and slot.construct is SlotConstruct.PASS and (
+                _existing_object(s, moved=mv)):
+            # A parameter only refers to its argument, so the copy of what
+            # the slot owns is made here.
+            built = per_element(expr, slot, types, take=TupleTake.COPY)
+            if isinstance(built, Refuse):
+                return built
+            return Plan(built.expr, Effect.COPY, copied=built.copied)
         # The result's own construction copies each element it owns.
         return Plan(expr, Effect.PASS,
                     copied=(owned if _existing_object(s, moved=mv)
@@ -2921,7 +2929,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                     copied=built.copied)
 
     if (tuple_member and (mixed or tuple_forms_differ(expr, slot, types))
-            and (mv or not any(types.ctx.is_type_nocopy(storage_type(e))
+            and (mv or not any(types.ctx.is_type_non_copyable(storage_type(e))
                                for e in member.element_types))):
         # A nested or union element held in its borrow form: no whole
         # assignment takes it, whatever the outer types say.
@@ -3000,7 +3008,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                             Effect.MOVE)
             return passes(member)
     if not mv and isinstance(member, TupleType) and any(
-            types.ctx.is_type_nocopy(storage_type(e))
+            types.ctx.is_type_non_copyable(storage_type(e))
             for e in member.element_types):
         # A whole-tuple copy of an element that cannot be copied.
         return _refuse_lift(s.held)

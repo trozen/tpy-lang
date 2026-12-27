@@ -22,7 +22,7 @@ def p(x: readonly[N]) -> int32:
 
 def fn() -> Callable[[], int32]:
     x = mkn(1)
-    return lambda: p(x)  # tpyc: error(/lambda\.capture_nocopy/)
+    return lambda: p(x)  # tpyc: error(/Lambda cannot capture 'x': it holds @nocopy type 'N'/)
 
 
 print(fn()())

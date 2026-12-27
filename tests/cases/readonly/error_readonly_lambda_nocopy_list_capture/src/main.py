@@ -20,7 +20,7 @@ def mkn(v: int32) -> Own[readonly[N]]:
 
 def fn() -> Own[Callable[[], int32]]:
     xs = [mkn(1)]
-    return lambda: xs[0].v  # tpyc: error(/lambda\.capture_nocopy/)
+    return lambda: xs[0].v  # tpyc: error(/Lambda cannot capture 'xs': it holds .*\(type argument 'readonly\[N\]' is non-copyable\)/)
 
 
 print(fn()())

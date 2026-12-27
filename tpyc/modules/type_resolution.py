@@ -533,8 +533,9 @@ def adapter_contract(actual: "TpyType", protocol: "NominalType",
                      ) -> "AdapterContract | None":
     """The contract iteration adapter `actual` offers at static protocol
     `protocol`: `Iterator` for a generator expression and an
-    `Iterator[T]` object. None when `actual`
-    is no adapter or `protocol` is `@dynamic`."""
+    `Iterator[T]` object. None when `actual` is no adapter or `protocol` is
+    `@dynamic` or a marker: a marker asks about the object, whose storage
+    the contract does not say."""
     if isinstance(actual, GenExprType):
         elem = actual.element_type
     elif (isinstance(actual, NominalType) and is_protocol_type(actual)
@@ -543,7 +544,7 @@ def adapter_contract(actual: "TpyType", protocol: "NominalType",
     else:
         return None
     info = protocol_info_of(protocol)
-    if info is None or info.is_dynamic:
+    if info is None or info.is_dynamic or info.is_marker:
         return None
     lineage = [protocol, *protocol_mro(info)]
     for qname in (qnames.ITERATOR, qnames.ITERABLE):
