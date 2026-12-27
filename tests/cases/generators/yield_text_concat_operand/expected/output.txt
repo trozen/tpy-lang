@@ -1,0 +1,17 @@
+del src1
+views: got a-src1
+views: resumed
+views: got end
+del src2
+strings: got b-src2
+strings: resumed
+strings: got end
+del src3
+chars: got csrc3
+chars: resumed
+chars: got end
+literals: got xliteral
+literals: got y-literal
+str z-labellabellabellabellabellabellabellabellabellabel
+String z-labellabellabellabellabellabellabellabellabellabel
+StrView z-labellabellabellabellabellabellabellabellabellabel

@@ -268,6 +268,8 @@ def test_effects(whole: Program) -> None:
     drop = effects(function(whole, "list", "__delitem__", "&list[T]", "i32"))
     assert drop.writes == {(Part(0), Change.RESIZES)}
     append = effects(function(whole, "list", "append"))
+    # It keeps its argument and says that it touches nothing else.
+    assert append.known
     assert append.writes == {(Part(0), Change.RESIZES)}
     assert append.keeps == {(Part(0, (Element(),)), Part(1))}
     assert append.fails == {Failure.ANY}

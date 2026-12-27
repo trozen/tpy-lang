@@ -1794,19 +1794,19 @@ class char(Sized, Equatable, Stringable, Representable):
     def __hash__(self) -> uint64: ...
 
     @dispatch
-    @cpp_template("::tpy::str_concat(::tpy::char_to_str({self}), ::tpy::char_to_str({0}))")
+    @cpp_template("::tpy::str_concat(::tpy::char_to_str({self}), ::tpy::char_to_str({0}))", transient=True)
     @readonly
     def __add__(self, other: char) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat(::tpy::char_to_str({self}), {0})")
+    @cpp_template("::tpy::str_concat(::tpy::char_to_str({self}), {0})", transient=True)
     @readonly
     def __add__(self, other: str) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat(::tpy::char_to_str({self}), {0})")
+    @cpp_template("::tpy::str_concat(::tpy::char_to_str({self}), {0})", transient=True)
     @readonly
     def __add__(self, other: String) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat(::tpy::char_to_str({self}), {0})")
+    @cpp_template("::tpy::str_concat(::tpy::char_to_str({self}), {0})", transient=True)
     @readonly
     def __add__(self, other: StrView) -> String: ...
 
@@ -1963,16 +1963,16 @@ class String(NativeIterable[char], Iterable[char], Comparable, Equatable, String
     def __getitem__(self, index: slice) -> str: ...
 
     @dispatch
-    @cpp_template("::tpy::str_concat({self}, {0})")
+    @cpp_template("::tpy::str_concat({self}, {0})", transient=True)
     def __add__(self, other: str) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat({self}, {0})")
+    @cpp_template("::tpy::str_concat({self}, {0})", transient=True)
     def __add__(self, other: String) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat({self}, {0})")
+    @cpp_template("::tpy::str_concat({self}, {0})", transient=True)
     def __add__(self, other: StrView) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat({self}, ::tpy::char_to_str({0}))")
+    @cpp_template("::tpy::str_concat({self}, ::tpy::char_to_str({0}))", transient=True)
     def __add__(self, other: char) -> String: ...
 
     @cpp_template("::tpy::str_repeat({self}, {0})")
@@ -2234,16 +2234,16 @@ class StrView(NativeIterable[char], Iterable[char], Comparable, Equatable, Strin
     def __getitem__(self, index: slice) -> str: ...
 
     @dispatch
-    @cpp_template("::tpy::str_concat({self}, {0})")
+    @cpp_template("::tpy::str_concat({self}, {0})", transient=True)
     def __add__(self, other: str) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat({self}, {0})")
+    @cpp_template("::tpy::str_concat({self}, {0})", transient=True)
     def __add__(self, other: String) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat({self}, {0})")
+    @cpp_template("::tpy::str_concat({self}, {0})", transient=True)
     def __add__(self, other: StrView) -> String: ...
     @dispatch
-    @cpp_template("::tpy::str_concat({self}, ::tpy::char_to_str({0}))")
+    @cpp_template("::tpy::str_concat({self}, ::tpy::char_to_str({0}))", transient=True)
     def __add__(self, other: char) -> String: ...
 
     @cpp_template("::tpy::str_repeat({self}, {0})")

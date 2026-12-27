@@ -32,7 +32,7 @@ from tpy.extern import native, export
 | `@native("MyRing", elements=True)` -- declare a class owns its type arguments' values as elements | **Done** |
 | `@native(result={...})` / `@native(args={...})` (and on `@cpp_template`) -- the binding contract: what the result holds of each argument, what a method does with an argument | **Done** |
 | `@native("put", args={"self": "writes"})` -- declare a native method replaces elements in place and moves none | **Done** |
-| `@native("clock", transient=True)` / `@cpp_template("...", transient=True)` -- declare a binding that touches only its arguments and retains nothing | **Done** |
+| `@native("clock", transient=True)` / `@cpp_template("...", transient=True)` -- declare a binding that touches only its arguments, keeps only what `args=` calls "stored" or `result=` declares borrowed and runs only the Python code its signature shows | **Done** |
 | `@native("wait", checks_signals=True)` / `@cpp_template("...", checks_signals=True)` -- declare a binding that is a Ctrl-C check point | **Done** |
 | `native_field("cpp_name")` -- per-field C++ rename on `@native` classes | **Done** |
 | `@native` enum -- import C++ `enum class` | **Done** |
@@ -770,14 +770,18 @@ binding: the stdlib declares
 `args={"self": "writes"}` on `dict.__setitem__` and `list`'s integer-index
 `__setitem__` (its slice overloads stay undeclared).
 
-**`args=` "stored" / "compared".** A method names, among its arguments
-whose type is one of the container's type parameters (its element, key or
-value) or a container of them, those it holds from then on (`"stored"`:
-`append`, `add`, `__setitem__`, `update`, `setdefault`, ...) or only
-compares with what it holds or hands back (`"compared"`: `get`, `pop`'s key
-and default, `discard`, `__contains__`, ...); one method never declares
-both. A container literal whose numbers are not decided yet (`xs = [1, 2]`)
-is widened by a stored value and requires a compared one to fit; a method
+**`args=` "stored" / "compared".** A method names, among its arguments,
+those it holds from then on (`"stored"`: `append`, `add`, `__setitem__`,
+`update`, `setdefault`, ...) or only compares with what it holds or hands
+back (`"compared"`: `get`, `pop`'s key and default, `discard`,
+`__contains__`, ...); one method never declares both. A "stored" argument
+is kept also where the binding is `transient` or `@pure` ("Declaring a
+transient binding"); a method called through its operator (`b + x` for
+`__add__`) does not get that check yet
+(BUGS.md#operator-stored-operand-temporary-dangles). Where the argument's
+type is one of the container's type parameters (its element, key or value)
+or a container of them, the declaration also decides literals: a container
+literal whose numbers are not decided yet (`xs = [1, 2]`) is widened by a stored value and requires a compared one to fit; a method
 declaring neither decides its numbers first. The widening reads the builtin
 `list`, `dict` and `set` stubs; a `"compared"` argument also warns when its
 key narrows into the element type (*lookup key narrows from int64 to
@@ -919,15 +923,54 @@ declares it on the binding itself, `@native` or `@cpp_template`:
 def time() -> float: ...
 ```
 
-The `transient` binding fact promises that the bound C++ reads or writes
-only its arguments as their declared mutability says, retains nothing after
-return or raise, reaches no other TPy storage and runs no user code. `pure`
-implies it. It is published as a stub callee's `TRANSIENT` contract for
-MIR's stub call contract, and sema's retention verdict reads it as "keeps
-no copy of an argument" (see "What a binding keeps of its arguments"
-below). Each use is an audit of the binding. The kwarg is a bool literal;
-it is rejected on a class-level `@native` (it describes a call, not a
-type's values) and on a binding that carries a TPy body. A binding that
+`transient=True` promises three things about the bound C++:
+
+- **It touches only its arguments.** Its own operations read or write no
+  TPy storage except its arguments, as their declared mutability allows.
+  Process state (files, the environment, a clock) is not TPy storage.
+- **It keeps nothing undeclared.** It keeps no reference into the caller's
+  storage after return or raise, except through the arguments of a method
+  that `args=` declares "stored" and what its result is declared to borrow.
+  Copying text into the environment keeps nothing.
+- **It runs only the Python code its signature shows**, as instantiated at
+  the call: creating, copying, moving and destroying values of the types in
+  it that it takes over, changes or returns (a readonly argument is only
+  read); the methods its protocols name; and the functions it is passed.
+
+It may raise builtin exceptions. A binding that calls any other method,
+also one of a concrete class in its signature, takes a protocol that names
+the method, or stays undeclared. Where the code is hidden (a `Callable`, a
+`@dynamic` protocol), the call may change anything, as an undeclared one
+may.
+
+"stored" covers the argument it names, which is treated as if the binding
+were not `transient`; every argument the C++ keeps is named:
+
+```python
+@cpp_template("({self}.push_back({0}), std::string({1}))",
+              transient=True, args={"item": "stored"})
+def put(self, item: StrView, label: StrView) -> str: ...
+```
+
+`b.put(name, fresh().text)` compiles, since `label` is only read;
+`b.put(fresh().text, name)` is refused, since the view would outlive the
+temporary. In a generator or coroutine, do not hand a text literal to a
+"stored" view argument of an object that outlives the frame: the view then
+points into the frame (BUGS.md#frame-literal-stored-view-dangles). A free
+function that retains a reference independently of its result has no way to say so (`args=` is for methods) and stays undeclared;
+a constructor declares "stored" as any method does.
+
+The promise says nothing about signal handlers, other threads, or input and
+output; `checks_signals=True` is declared on its own.
+
+`pure` implies it, though some `@pure` library stubs run methods their
+signature does not show. It is published as a stub callee's `TRANSIENT`
+contract for MIR's stub call contract, and sema's retention verdict reads it
+as "keeps no copy of an argument `args=` does not call stored" (see "What a
+binding keeps of its arguments" below). Each use is an audit of the binding.
+The kwarg is a bool literal; it is rejected on a class-level `@native` (it
+describes a call, not a type's values) and on a binding that carries a TPy
+body. A binding that
 reads or writes process state -- the file system, the environment, a file
 descriptor, a clock (`os.mkdir`, `os.getcwd`, `time.monotonic`) -- takes
 `transient=True`, never `@pure`: sema reads `@pure` as "writes nothing and
@@ -960,7 +1003,8 @@ never off its name. Three channels:
   keeps nothing of a `Box`. A `@native` record's declared fields do not
   describe its C++ storage, so a value of one counts as possibly holding a
   pointer -- unless it is declared `elements=True`, which says it owns its
-  type arguments' values and holds only what they hold. `transient=True` and `pure` promise no copy.
+  type arguments' values and holds only what they hold. `transient=True` and `pure`
+  promise no copy of an argument unless `args=` says "stored".
   The channels add up: a binding whose result keeps a view argument
   (`result={"text": "borrow"}`) may keep a copy of it as well.
 - **Addresses: never.** A binding never keeps the address of a plain
@@ -1505,7 +1549,7 @@ These are orthogonal to the import/export system and remain unchanged:
 | Decorator | Purpose |
 |-----------|---------|
 | `cpp_template("...")` | Inline C++ template expansion; takes `transient=True` and `checks_signals=True` like `@native` (see "Declaring a transient binding", "Declaring a check point") |
-| `pure` (from `tpy`) | No non-local mutation, no I/O, nothing retained after return or raise; implies `readonly`. Read by sema's borrow-argument check, mutation call edges, the with-exit and loop-hold write checks (`sema/loop_frames.py`) and `sema/receiver_calls.call_mutates_receiver`, and published as a stub callee's `PURE` contract for MIR's stub call contract, which admits it only at inert or owned-leaf arguments of builtin TypeDefs (a protocol or callable parameter bound to user code refuses: `@pure` was never audited for "runs no user code") |
+| `pure` (from `tpy`) | No non-local mutation, no I/O, nothing retained after return or raise except an argument `args=` calls "stored" and what the result is declared to borrow; implies `readonly`. Read by sema's borrow-argument check, mutation call edges, the with-exit and loop-hold write checks (`sema/loop_frames.py`) and `sema/receiver_calls.call_mutates_receiver`, and published as a stub callee's `PURE` contract for MIR's stub call contract, which admits it only at inert or owned-leaf arguments of builtin TypeDefs (a protocol or callable parameter bound to user code refuses: `@pure` was never audited for "runs no user code") |
 | `native(..., args={"self": "writes"})` | Marks a native method as replacing elements in place and moving none, so it invalidates no iterator (see "Declaring element storage") |
 | `value_ptr_coercion` | Type coercion annotation |
 | `virtual_raise` | Class marker: its hand-written C++ `__raise__` dispatches (is not `throw *this`), so `raise X(args)` routes through it instead of the fresh-throw peephole. Not inherited. Used by `OSError`'s errno -> subclass mapping |

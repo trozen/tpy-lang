@@ -1,0 +1,8 @@
+function labellabellabellabel
+function labellabellabellabel
+function namenamenamenamenamenamenamenamenamename namenamenamenamenamenamenamenamenamename
+generator first
+generator second
+generator namenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamename
+literal read
+literal stored text long enough for the heap
