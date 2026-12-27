@@ -1,0 +1,1 @@
+main.py:19: error: Invalid operand types for '+': readonly[list[A]] and list[A]

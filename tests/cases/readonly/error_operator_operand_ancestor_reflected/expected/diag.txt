@@ -1,0 +1,2 @@
+main.py:26: warning: Method 'Child.__radd__' hides 'Mid.__radd__' -- any 'Mid' reference will call 'Mid.__radd__', not 'Child.__radd__' (differs from Python's dynamic dispatch); make 'Mid' a @dynamic protocol for runtime dispatch
+main.py:32: error: Invalid operand types for '+': readonly[Left] and readonly[Child]

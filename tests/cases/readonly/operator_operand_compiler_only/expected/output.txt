@@ -1,0 +1,6 @@
+deref 11 101 0
+deref, mutable handle 11 101 0
+deref method 11 30 0
+deref method, mutable handle 11 30 0
+readonly 11 101 0
+mutable 21 201 2

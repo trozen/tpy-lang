@@ -9171,6 +9171,9 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                             temps_ok=use.allow_temps, slot=None,
                             transient=_operand_transient(
                                 e, e.operand, analyzer)))
+                if resolved.const_receiver:
+                    operand = _const_receiver(operand, operand_type,
+                                              e.operand, lc)
                 return THIRUnaryArith(
                     result_type=rtype,
                     cpp_template=resolved.method.cpp_template,

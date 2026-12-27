@@ -86,7 +86,7 @@ void winners() {
 //         print("stdlib reversed", x)
 //     s = span(r)  # tpyc: ok
 //     print("stdlib span", len(s), s[0])
-//     # bool(xs) is refused: BUGS.md#readonly-operand-truth-and-operator-rejected.
+//     print("stdlib bool", bool(xs), not xs, 1 if xs else 0)  # tpyc: ok
 //     print("stdlib str", str(xs), str(r))  # tpyc: ok
 void builtins_ro(const std::vector<int32_t>& xs, const Row& r) {
     {
@@ -101,6 +101,7 @@ void builtins_ro(const std::vector<int32_t>& xs, const Row& r) {
     }
     std::span<const int32_t> s = ::tpy::as_span(r);
     std::cout << "stdlib span" << " " << ::tpy::__len__(s) << " " << ::tpy::__getitem__(s, 0) << "\n" << ::tpy::check_signals;
+    std::cout << "stdlib bool" << " " << ::tpy::print_bool(::tpy::truthy(xs)) << " " << ::tpy::print_bool((!(::tpy::truthy(xs)))) << " " << ((::tpy::truthy(xs)) ? (1) : (0)) << "\n" << ::tpy::check_signals;
     std::cout << "stdlib str" << " " << std::string(::tpy::__str__(xs)) << " " << std::string(::tpy::__str__(r)) << "\n" << ::tpy::check_signals;
 }
 

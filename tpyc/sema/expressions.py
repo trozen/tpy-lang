@@ -4342,7 +4342,12 @@ class ExpressionAnalyzer:
                   for t in (left_type, right_type))
         result = self.pending_binop_result(expr.op, lt, rt, expr)
         if result is None:
-            as_arg = self._pending_dunder_operand(expr, lt, rt)
+            # The explicit call's receiver, so with its access; a comparison
+            # keeps its own route (`OperatorResolver._computing_class`).
+            whole = ((lt, rt) if expr.op in builtin_modules.COMPARE_TO_REFLECTED_METHOD else
+                     tuple(t if is_pending_num(t) else w for t, w in
+                           ((lt, left_type), (rt, right_type))))
+            as_arg = self._pending_dunder_operand(expr, *whole)
             if as_arg is not None:
                 return as_arg
             what = f"an operand of '{op_spelling(expr.op)}'"
@@ -4365,9 +4370,9 @@ class ExpressionAnalyzer:
         conversion into that parameter is deferred as an argument's is. None
         when that resolution finds no such method."""
         pending_left = isinstance(lt, PendingNumType)
-        record_side = unwrap_readonly(rt if pending_left else lt)
-        if not (isinstance(record_side, NominalType)
-                and record_side.is_user_record):
+        record_side = rt if pending_left else lt
+        record = strip_int(record_side)
+        if not (isinstance(record, NominalType) and record.is_user_record):
             return None
         pending, operand = ((lt, expr.left) if pending_left
                             else (rt, expr.right))

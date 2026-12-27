@@ -61,8 +61,9 @@ from ...modules.type_resolution import get_iterable_element_type
 from ...sema.literal_utils import (fixed_int_literal_value_from_expr,
                                    numeric_literal_type)
 from ...sema.call_lends import expr_lends_storage
-from ...typesys import (drop_own_marker, make_readonly, peel_binding, peel_slot,
-                       pointer_repr_optional, readonly_access, repr_shape)
+from ...typesys import (declared_result_readonly, drop_own_marker, make_readonly,
+                       peel_binding, peel_slot, pointer_repr_optional,
+                       readonly_access, repr_shape)
 from ...typesys import CallSpellingKind, call_spelling, holds_reference_object, is_binding
 from ...typesys import element_access, element_access_getitem, generic_opt_trait_type, open_none_type, open_type_param
 from ...typesys import NONE, pending_view_of, protocol_param_alternatives
@@ -7862,26 +7863,33 @@ def receiver_is_const(obj: TpyExpr, lc) -> bool:
 
 
 def receiver_storage_const(obj: TpyExpr, lc) -> bool:
-    """Whether a member call's receiver is const C++ storage, so a const
-    pin (`pins_const_receiver`) needs no cast. A path rooted in a name
-    holding its object itself (`BindingRepr.holds_object`) is const by that
-    name's record alone, readonly in TPy leaving such storage a plain `T`;
-    one rooted in a name the C++ spells mutable (`mutable_spelling`: an
-    owned Optional parameter, a mutable reference local) is not const
-    whatever its TPy access; any other receiver as `receiver_is_const`
-    says. Not the receiver's access (`receiver_is_const`): a pinned owned
-    readonly receiver runs at readonly access in mutable storage."""
+    """Whether a member call's receiver is known to be const C++ storage, so
+    a const pin (`pins_const_receiver`) needs no cast. Readonly in TPy leaves
+    an owned object or a member a plain `T`, so the receiver's access
+    (`receiver_is_const`) does not tell; a cast too many is harmless, a
+    missing one runs the mutating variant. Past a user `__deref__`, which
+    hands its object out as mutable as it declares, C++ may run the mutable
+    form of a method sema picked the readonly form of."""
+    def const_root(e: TpyExpr, stepped: bool) -> bool:
+        if isinstance(e, TpyName):
+            return (_f1_const_rooted_source(e, lc)
+                    if stepped or lc.binding(e.name).holds_object
+                    else receiver_is_const(e, lc))
+        return (isinstance(e, (TpyCall, TpyMethodCall))
+                and declared_result_readonly(e.resolved_function_info))
+
     root = obj
     while isinstance(root, (TpyFieldAccess, TpySubscript)):
+        if isinstance(root, TpyFieldAccess) and root.deref_depth:
+            return False
         root = root.obj
-    rec = lc.binding(root.name) if isinstance(root, TpyName) else None
-    if rec is not None and rec.mutable_spelling:
+    if (isinstance(root, TpyMethodCall) and root.deref_depth) or (
+            isinstance(root, TpyName) and lc.binding(root.name).mutable_spelling):
         return False
-    if not (rec is not None and rec.holds_object):
-        return receiver_is_const(obj, lc)
-    return receiver_const(obj, lc.analyzer.get_expr_type,
-                          lambda r: _f1_const_rooted_source(r, lc),
-                          lambda h: _const_pack(h, lc))
+    type_of, pack = lc.analyzer.get_expr_type, lambda h: _const_pack(h, lc)
+    return receiver_const(
+        obj, type_of, lambda r: const_place(r, type_of, const_root, pack),
+        pack)
 
 
 def _walrus_src_is_const(src: TpyExpr, lc) -> bool:
