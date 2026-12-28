@@ -10,6 +10,8 @@ It ships two CLIs that share the same argument grammar, differing only in their 
 - **`tpy`** -- user-facing runner. Bare `tpy` drops into a REPL; `tpy foo.py` runs the program.
 - **`tpyc`** -- compiler front-end. `tpyc foo.py` emits `.hpp`/`.cpp` in `__tpyc__/` without running.
 
+A developer tool of this repository, `tpy-inspect`, shows what the compiler makes of a program in a browser page.
+
 **Principles.** The language's design principles are the north star for every analysis, design, fix and review here; no rule below overrides them:
 
 @docs/PRINCIPLES.md
@@ -131,6 +133,8 @@ uv run tpy                              # Interactive REPL
 uv run tpy hello.py                     # Run a program
 uv run tpy --dump-code hello.py         # Print generated C++ to stdout
 uv run tpyc --dump-thir hello.py        # Print the lowered THIR for each body
+uv run tpyc --inspect hello.py          # Record the functions, their source and THIR; print the file's path
+uv run tpy-inspect hello.py             # Compile with --inspect, then show the recording in a browser
 uv run tpy hello.py -vv                 # -v = commands+timing, -vv adds generated C++
 uv run tpyc hello.py -o out/            # Compile to C++ only
 uv sync                                 # Install for development
@@ -205,7 +209,7 @@ Harness status lines are prefixed `tpy|` (exec tally, cache-invalidation cause, 
 
 ### Test layout
 
-Two kinds: **unit tests** in `tpyc/` and, for the packages of the new pipeline, in `packages/<name>/tests/` (no C++ toolchain needed), and **snippet tests** in `tests/cases/<group>/` with snapshot-based expected output. Cases are named `{name}/` (normal), `error_{name}/` (compilation error), or `panic_{name}/` (runtime panic). Use `ls tests/cases/` to discover groups.
+Two kinds: **unit tests** in `tpyc/` and, for the packages of the new pipeline, in `packages/<name>/tests/` (no C++ toolchain needed; those of `tpy-inspect` are in `tools/tpy-inspect/tests/`), and **snippet tests** in `tests/cases/<group>/` with snapshot-based expected output. Cases are named `{name}/` (normal), `error_{name}/` (compilation error), or `panic_{name}/` (runtime panic). Use `ls tests/cases/` to discover groups.
 
 Per-case structure:
 
@@ -357,6 +361,7 @@ The compiler lives in `tpyc/`. Modules are grouped by phase -- browse `tpyc/` to
 - `typesys.py`, `type_resolver.py` -- type system and resolver for parser-emitted `TypeRefNode`s
 - `sema/` -- multi-pass semantic analysis (analyzer, statements, expressions, calls, methods, protocols, narrowing, mutation_propagation, value_range, flow_facts, match, ...)
 - `backend.py` -- where analyzed modules are handed to a backend; `header_members.py` -- the members a record's C++ header declares, which the import-cycle check reads
+- `inspect_record.py` -- the recording `tpyc --inspect` writes, which `tools/tpy-inspect/` (a package of its own, not in the wheel) serves as a page
 - `interop/` -- the CPython `@export` boundary gathered in one package: shared shape/classifier predicates (`export_shape`), the sema and whole-program validators (`sema_validators`, `module_validators`), and the extension glue emitter (`extension`). The phase call sites in sema/compiler/codegen stay thin hooks.
 - `modules/` -- resolution helpers and constant tables. Note: builtin types, functions, and protocols are *defined* in `.py` stubs under `lib/tpy/`, not here. Generic type factories and per-qname behavior live on `tpyc.type_def_registry.TypeDef`; see `docs/ARCHITECTURE.md` for the nominal/structural split.
 - `compiler.py` -- multi-module orchestration

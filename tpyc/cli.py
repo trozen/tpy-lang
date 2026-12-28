@@ -44,7 +44,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TextIO
 
 if TYPE_CHECKING:
     from .build.third_party import ThirdPartyBuildPlan
@@ -474,6 +474,15 @@ class _TempBuildDir:
             shutil.rmtree(self.path, ignore_errors=True)
 
 
+def _keep_stdout() -> TextIO:
+    """The stdout of this process, for its result alone: what a plugin, a macro
+    or a program that they start prints goes to stderr from here on."""
+    sys.stdout.flush()
+    kept = os.fdopen(os.dup(1), "w")
+    os.dup2(2, 1)
+    return kept
+
+
 def _run_cli(is_runner: bool) -> int:
     temp_build_dir = _TempBuildDir()
     try:
@@ -529,6 +538,9 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                         help="Print the program's THIR and exit (debug)")
     parser.add_argument("--dump-mir", action="store_true",
                         help="Print the program's MIR and exit (debug)")
+    parser.add_argument("--inspect", action="store_true",
+                        help="Record the program's functions and their THIR for tpy-inspect, "
+                             "print the path of the recording and exit")
     parser.add_argument("--explain-send", metavar="TYPE",
                         help="Print the Send derivation tree for TYPE (e.g. 'list[Order]') and exit")
     parser.add_argument("--explain-sync", metavar="TYPE",
@@ -652,7 +664,8 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
     if is_runner:
         has_input = bool(args.input or args.cmd) or not sys.stdin.isatty()
         has_action = (
-            args.build or args.exec or args.dump_code or args.dump_thir or args.dump_mir or args.repl
+            args.build or args.exec or args.dump_code or args.dump_thir or args.dump_mir
+            or args.inspect or args.repl
             or args.info or args.print_types
             or args.install_agent_docs is not None
             or args.explain_send is not None or args.explain_sync is not None
@@ -664,6 +677,13 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                 args.exec = True
             else:
                 args.repl = True
+
+    if args.inspect and (args.build or args.exec or args.repl or args.dump_code or args.dump_thir
+                         or args.dump_mir or args.explain_send is not None
+                         or args.explain_sync is not None or args.explain_fact is not None
+                         or dump_facts is not None):
+        parser.error("--inspect cannot be combined with --build, --exec, --repl, --dump-* "
+                     "or --explain-*")
 
     # Build library search paths
     lib_dir = get_lib_dir()
@@ -726,7 +746,7 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
         if args.input:
             args.script_args = [args.input, *args.script_args]
             args.input = None
-        if not (args.dump_code or args.dump_thir or args.dump_mir or args.build
+        if not (args.dump_code or args.dump_thir or args.dump_mir or args.inspect or args.build
                 or args.explain_fact is not None or dump_facts is not None):
             args.exec = True
 
@@ -748,6 +768,10 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
 
     # Handle inline/stdin source
     reading_from_stdin = args.cmd is not None or args.input == "-"
+
+    if args.inspect and reading_from_stdin and not args.output:
+        parser.error("--inspect of a program from stdin or -c needs -o")
+    result = _keep_stdout() if args.inspect else None
 
     # Load frontend plugins, if any, before deriving the module name so
     # that plugin-claimed extensions (e.g. `.pas`) are stripped.
@@ -820,7 +844,7 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
     if args.explain_fact is not None and dump_facts is not None:
         parser.error("--explain-fact cannot be combined with --dump-facts / --dump-facts-filter")
     building = args.build or args.exec
-    quiet = (args.dump_code or args.dump_thir or args.dump_mir or args.quiet
+    quiet = (args.dump_code or args.dump_thir or args.dump_mir or args.inspect or args.quiet
              or explain_type is not None or fact_request)
     explicit_output = bool(args.output)
     n_jobs = args.jobs or os.cpu_count() or 1
@@ -985,6 +1009,19 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             print(compiler.dump_program(
                 compiled_modules, Dump.MIR if args.dump_mir else Dump.THIR), end="")
             return 0
+
+        if result is not None:
+            from . import inspect_record
+            found = compiler.describe_program(compiled_modules)
+            layout = BuildLayout(output_dir, module_name, flat=explicit_output)
+            path = inspect_record.write(
+                layout.base_dir,
+                inspect_record.recording(compiler, compiled_modules, found))
+            print(path, file=result, flush=True)
+            for error in found.errors:
+                print(error.format("<stdin>" if reading_from_stdin else input_path.name),
+                      file=sys.stderr)
+            return 1 if found.errors else 0
 
         if args.dump_code:
             emission = compiler.emit_program(compiled_modules, options,

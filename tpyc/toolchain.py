@@ -1243,7 +1243,8 @@ def _temp_path(path: Path) -> Path:
     return path.with_name(f"{path.name}.{os.getpid()}.tmp")
 
 
-def _replace_text(path: Path, text: str) -> None:
+def replace_text(path: Path, text: str) -> None:
+    """Writes a file whose readers see the old text or the new one, never a part."""
     tmp = _temp_path(path)
     try:
         tmp.write_text(text)
@@ -1261,7 +1262,7 @@ def _build_pch(config: CppCompilerConfig, runtime_include_dir: Path,
         current = None
     # Rewritten only when it differs: readers may be force-including it now.
     if current != _PCH_HEADER_TEXT:
-        _replace_text(header, _PCH_HEADER_TEXT)
+        replace_text(header, _PCH_HEADER_TEXT)
     gch_tmp = _temp_path(entry / PCH_GCH)
     depfile_tmp = _temp_path(entry / PCH_DEPFILE)
     try:
@@ -1299,7 +1300,7 @@ def _build_pch(config: CppCompilerConfig, runtime_include_dir: Path,
         # its deps. A failure in between leaves an entry that is not ready.
         (entry / PCH_DEPS).unlink(missing_ok=True)
         os.replace(gch_tmp, entry / PCH_GCH)
-        _replace_text(entry / PCH_DEPS, _render_deps(deps))
+        replace_text(entry / PCH_DEPS, _render_deps(deps))
         return header
     finally:
         gch_tmp.unlink(missing_ok=True)

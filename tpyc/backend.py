@@ -1,11 +1,12 @@
 """The one place where the front end hands its analyzed modules to a backend.
 
 The driver (`Compiler.emit_program`: the CLI, the REPL and the build of a
-CPython extension) and the IR dumps come through here: lowering, the
-checker, the analysis and the C++ printer, one after the other. What a
-program has that one of them does not know yet stops it with
-`NotSupportedError`, ordinary errors at source lines, before a file is
-written.
+CPython extension), the IR dumps and the recording for tpy-inspect
+(`Compiler.describe_program`) come through here: lowering, the checker, the
+analysis and the C++ printer, one after the other. What a program has that
+one of them does not know yet stops it with `NotSupportedError`, ordinary
+errors at source lines, before a file is written; `describe` returns the
+errors beside what it could make of the program.
 """
 
 from __future__ import annotations
@@ -28,13 +29,16 @@ from tpy_thir import to_text as thir_text
 
 from .codegen_error import CodeGenError
 from .cpp_names import escape_cpp_name, module_to_cpp_namespace, module_to_include_path
+from .identity_map import IdentityMap
 from .parse.module_settings import find_settings_header
 from .parse.nodes import SourceLocation
 from .source_comments import SourceText
+from .typesys import FunctionInfo
 
 if TYPE_CHECKING:
     from .compiler import CompiledModule
     from .diagnostics import Diagnostic
+    from .parse.nodes import TpyFunction
 
 # The modules of a program by the name that functions know them by.
 _Files: TypeAlias = "Mapping[str, CompiledModule]"
@@ -77,6 +81,29 @@ class ProgramEmission:
     warnings: 'list[tuple[CompiledModule, Diagnostic]]' = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class SourceFunction:
+    """A function and its THIR as text.
+
+      `module`: the `CompiledModule.name` of the file it stands in.
+      `definition`: the front end's node; None: it has no source.
+      `module_code`: whether it is what a module runs itself.
+      `thir`: None: the program does not reach it, or has no THIR.
+    """
+    module: str
+    definition: 'TpyFunction | None'
+    label: str
+    module_code: bool
+    thir: str | None
+
+
+@dataclass(frozen=True)
+class Description:
+    """What the backend makes of a program, and every error that stops it."""
+    functions: tuple[SourceFunction, ...]
+    errors: tuple[CodeGenError, ...]
+
+
 class Dump(Enum):
     """An IR the CLI can print."""
     THIR = "thir"
@@ -116,7 +143,11 @@ def emit(modules: 'Sequence[CompiledModule]', options: CodeGenOptions, *,
     modules that the program reaches something in. `glue` asks for an
     extension module's CPython glue too."""
     files = _by_name(modules)
-    program, analysis = _analyzed(files)
+    return _emitted(files, _lowered(files), options)
+
+
+def _emitted(files: _Files, program: Program, options: CodeGenOptions) -> ProgramEmission:
+    analysis = _analyzed(files, program)
     homes = {name: Home(module_to_cpp_namespace(m.name), module_to_include_path(m.name),
                         bool(m.ast.directives.includes))
              for name, m in files.items()}
@@ -155,11 +186,55 @@ def _sources(files: _Files, program: Program, numbers: bool) -> dict[str, Source
 def dump(modules: 'Sequence[CompiledModule]', ir: Dump) -> str:
     """The text of the program's `ir`."""
     files = _by_name(modules)
+    program = _lowered(files)
     if ir is Dump.THIR:
-        return thir_text(_lowered(files))
-    program, analysis = _analyzed(files)
+        return thir_text(program)
+    analysis = _analyzed(files, program)
     return "\n".join((mir_text(program, analysis.results),
                       *(mir_text(program, body) for body in analysis.bodies)))
+
+
+@_deep()
+def describe(modules: 'Sequence[CompiledModule]') -> Description:
+    """The functions of a program with their THIR. The errors are part of the
+    answer, not raised."""
+    files = _by_name(modules)
+    program, texts = None, {}
+    errors: tuple[CodeGenError, ...] = ()
+    try:
+        program = _lowered(files)
+        texts = {f.id: thir_text(f, program) for f in program.functions}
+        # What is refused after lowering: the THIR is there all the same.
+        _emitted(files, program, CodeGenOptions())
+    except NotSupportedError as e:
+        errors = e.errors
+    except CodeGenError as e:
+        errors = (e,)
+    return Description(tuple(_described(files, program, texts)), errors)
+
+
+def _described(files: _Files, program: Program | None,
+               texts: Mapping[FuncId, str]) -> Iterator[SourceFunction]:
+    # A function is known by the module that names it, which can be another
+    # than the file it stands in.
+    home: IdentityMap[TpyFunction, str] = IdentityMap(
+        (d, m.name) for m in files.values()
+        for d in (*m.ast.functions, *(d for c in m.ast.all_records() for d in c.methods)))
+    for m in program.modules if program is not None else ():
+        if m.code is not None:
+            yield SourceFunction(files[m.name].name, None, m.code.name, True, texts[m.code])
+    for f, fid in func_ids(files.values()):
+        # What a protocol asks for has no body, nor has what the compiler does itself.
+        # The helper of a macro whose call was dropped is in no tree.
+        definition = f.info.body if isinstance(f.info, FunctionInfo) else None
+        if definition is not None and definition not in home:
+            definition = None
+        if definition is None and fid not in texts:
+            # There is nothing to show of it, and its module may have no file.
+            continue
+        module = home[definition] if definition is not None else files[fid.module].name
+        yield SourceFunction(module, definition,
+                             ".".join(filter(None, (fid.owner, fid.name))), False, texts.get(fid))
 
 
 def _by_name(modules: 'Sequence[CompiledModule]') -> _Files:
@@ -170,10 +245,9 @@ def _by_name(modules: 'Sequence[CompiledModule]') -> _Files:
     return {module_name(m): m for m in modules}
 
 
-def _analyzed(files: _Files) -> tuple[Program, Analysis]:
-    program = _lowered(files)
+def _analyzed(files: _Files, program: Program) -> Analysis:
     with _gaps(files, program):
-        return program, analyze(program)
+        return analyze(program)
 
 
 def _lowered(files: _Files) -> Program:
@@ -197,7 +271,7 @@ def _lowered(files: _Files) -> Program:
 def _error(files: _Files, module: str, line: int | None, message: str) -> CodeGenError:
     m = files[module]
     return CodeGenError(message, SourceLocation(line) if line is not None else None,
-                        None if m.is_entry_point else os.path.relpath(m.path))
+                        None if m.is_entry_point else os.path.relpath(m.path), m.name)
 
 
 def _refuse_settings(files: _Files, modules: Sequence[str], what: str) -> None:

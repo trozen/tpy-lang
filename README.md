@@ -292,6 +292,10 @@ From a source checkout: `uv sync`, then `uv run tpy app.py` and
 `uv run pytest`. `docs/ARCHITECTURE.md` describes the compiler. On branch
 `new-thir` the C++ backend is being replaced (`docs/NEW_THIR_DESIGN.md`):
 only functions and variables of `int32` and `bool` compile so far.
+`uv run tpy-inspect app.py` compiles a program with `tpyc --inspect` and shows
+its functions, their source and their THIR in a browser.
+It prints a link for this machine and one for other machines, with a token
+that the page asks for (`--no-token`: without).
 
 Before committing, install the commit-message checks once per clone, from
 its main checkout (`-f` replaces an older hook):

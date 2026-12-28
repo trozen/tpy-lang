@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tpy-inspect"
+version = "0.0.0"
+description = "A page that shows what the compiler makes of a program"
+requires-python = ">=3.12"
+dependencies = ["tpy-lang"]
+
+[project.scripts]
+tpy-inspect = "tpy_inspect.server:main"
+
+[tool.uv.sources]
+tpy-lang = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tpy_inspect"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

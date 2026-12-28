@@ -7,6 +7,7 @@ members = [
     "pytest-hosts",
     "tpy-analyze",
     "tpy-cpp",
+    "tpy-inspect",
     "tpy-lang",
     "tpy-lower",
     "tpy-mir",
@@ -265,6 +266,17 @@ requires-dist = [
 ]
 
 [[package]]
+name = "tpy-inspect"
+version = "0.0.0"
+source = { editable = "tools/tpy-inspect" }
+dependencies = [
+    { name = "tpy-lang" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "tpy-lang", editable = "." }]
+
+[[package]]
 name = "tpy-lang"
 source = { editable = "." }
 
@@ -281,6 +293,7 @@ dev = [
     { name = "pytest-xdist" },
     { name = "tpy-analyze" },
     { name = "tpy-cpp" },
+    { name = "tpy-inspect" },
     { name = "tpy-lower" },
     { name = "tpy-mir" },
     { name = "tpy-thir" },
@@ -298,6 +311,7 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.5" },
     { name = "tpy-analyze", editable = "packages/tpy_analyze" },
     { name = "tpy-cpp", editable = "packages/tpy_cpp" },
+    { name = "tpy-inspect", editable = "tools/tpy-inspect" },
     { name = "tpy-lower", editable = "packages/tpy_lower" },
     { name = "tpy-mir", editable = "packages/tpy_mir" },
     { name = "tpy-thir", editable = "packages/tpy_thir" },

@@ -19,13 +19,16 @@ backend            -> C++ .hpp / .cpp per module         [backend.py]
 ```
 
 The front end hands its analyzed modules to a backend in one place,
-`tpyc/backend.py`: `Compiler.emit_program` asks it for a program's C++ and
-`Compiler.dump_program` for the text of an IR. It runs the packages of
+`tpyc/backend.py`: `Compiler.emit_program` asks it for a program's C++,
+`Compiler.dump_program` for the text of an IR and
+`Compiler.describe_program` for the functions with their THIR that
+`tpyc --inspect` records (`tpyc/inspect_record.py`). It runs the packages of
 `docs/NEW_THIR_DESIGN.md` one after the other: `tpy_lower` to THIR, the
 checker, `tpy_analyze`, and `tpy_cpp` to C++. They know few programs so far.
 What else a program has stops it with `NotSupportedError`, ordinary errors at
 the lines that hold it, before a file is written; an extension module is such
-an error as a whole. Sections below that name
+an error as a whole. `describe_program` returns such errors beside the
+functions, so a refused program has a recording, too. Sections below that name
 `thir/`, `mir/` or `codegen_cpp/` describe the readers of sema's facts in
 the compiler on `master`; those packages are not in this tree.
 

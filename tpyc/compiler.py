@@ -54,7 +54,7 @@ from .type_def_registry import (
     latch_declared_native_flags, ProtocolCaches,
 )
 from .backend import (
-    CodeGenOptions, Dump, ModuleSources, ProgramEmission,
+    CodeGenOptions, Description, Dump, ModuleSources, ProgramEmission,
 )
 from . import backend
 from .codegen_error import CodeGenError
@@ -1662,6 +1662,11 @@ class Compiler:
         """The registered ModuleInfo of module `name` (the table every
         analyzer's `TypeRegistry.modules` aliases)."""
         return self._shared_modules.get(name)
+
+    def is_plugin_module(self, compiled: CompiledModule) -> bool:
+        """True if a frontend plugin claims the module's file: it is not Python."""
+        return (self.frontend_registry is not None
+                and self.frontend_registry.for_path(compiled.path) is not None)
 
     def is_user_module(self, compiled: CompiledModule) -> bool:
         """True if the module is user code (lives under the entry point directory)."""
@@ -4820,6 +4825,11 @@ class Compiler:
         """The text `--dump-thir` / `--dump-mir` print."""
         with activate_compiler(self):
             return backend.dump(self._checked(modules), ir)
+
+    def describe_program(self, modules: 'Iterable[CompiledModule]') -> Description:
+        """What `--inspect` records of the backend's work."""
+        with activate_compiler(self):
+            return backend.describe(self._checked(modules))
 
     def write_module_sources(self, sources: ModuleSources, layout: BuildLayout,
                              mod_name: str) -> tuple[Path | None, Path | None]:

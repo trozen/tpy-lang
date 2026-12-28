@@ -18,10 +18,11 @@ class _SourceLine(Protocol):
 class CodeGenError(Exception):
     """Error during C++ code generation."""
     def __init__(self, message: str, loc: _SourceLine | None = None,
-                 filename: str | None = None):
+                 filename: str | None = None, module: str | None = None):
         self.message = message
         self.loc = loc
         self.filename = filename
+        self.module = module
         super().__init__(message)
 
     def format(self, filename: str = "<unknown>") -> str:
