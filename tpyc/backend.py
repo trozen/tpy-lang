@@ -15,7 +15,7 @@ import ast
 import os
 import sys
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import TYPE_CHECKING, Iterator, Mapping, Sequence, TypeAlias
 
@@ -24,12 +24,16 @@ from tpy_cpp import Home, Source, print_program
 from tpy_lower import NotSupported, Refused, func_ids, lower, module_name
 from tpy_mir import Gaps
 from tpy_mir import to_text as mir_text
-from tpy_thir import FuncId, Program, check
+from tpy_thir import (
+    AnyPath, ClassId, Effects, Failure, FuncId, FunctionDecl, Literal, Path, Place, Program, Stmt, Type,
+    Value, check, fail_text, walk,
+)
 from tpy_thir import to_text as thir_text
 
 from .codegen_error import CodeGenError
 from .cpp_names import escape_cpp_name, module_to_cpp_namespace, module_to_include_path
 from .identity_map import IdentityMap
+from .inspect_tree import Tree, tree_of
 from .parse.module_settings import find_settings_header
 from .parse.nodes import SourceLocation
 from .source_comments import SourceText
@@ -83,18 +87,20 @@ class ProgramEmission:
 
 @dataclass(frozen=True)
 class SourceFunction:
-    """A function and its THIR as text.
+    """A function and its THIR.
 
       `module`: the `CompiledModule.name` of the file it stands in.
       `definition`: the front end's node; None: it has no source.
       `module_code`: whether it is what a module runs itself.
-      `thir`: None: the program does not reach it, or has no THIR.
+      `thir`: its THIR as text. None: the program does not reach it, or has no THIR.
+      `tree`: the nodes of that.
     """
     module: str
     definition: 'TpyFunction | None'
     label: str
     module_code: bool
     thir: str | None
+    tree: Tree = None
 
 
 @dataclass(frozen=True)
@@ -199,22 +205,23 @@ def describe(modules: 'Sequence[CompiledModule]') -> Description:
     """The functions of a program with their THIR. The errors are part of the
     answer, not raised."""
     files = _by_name(modules)
-    program, texts = None, {}
+    program = None
+    made: dict[FuncId, tuple[str, Tree]] = {}
     errors: tuple[CodeGenError, ...] = ()
     try:
         program = _lowered(files)
-        texts = {f.id: thir_text(f, program) for f in program.functions}
+        made = {f.id: (thir_text(f, program), _thir_tree(f, program)) for f in program.functions}
         # What is refused after lowering: the THIR is there all the same.
         _emitted(files, program, CodeGenOptions())
     except NotSupportedError as e:
         errors = e.errors
     except CodeGenError as e:
         errors = (e,)
-    return Description(tuple(_described(files, program, texts)), errors)
+    return Description(tuple(_described(files, program, made)), errors)
 
 
 def _described(files: _Files, program: Program | None,
-               texts: Mapping[FuncId, str]) -> Iterator[SourceFunction]:
+               made: Mapping[FuncId, tuple[str, Tree]]) -> Iterator[SourceFunction]:
     # A function is known by the module that names it, which can be another
     # than the file it stands in.
     home: IdentityMap[TpyFunction, str] = IdentityMap(
@@ -222,19 +229,40 @@ def _described(files: _Files, program: Program | None,
         for d in (*m.ast.functions, *(d for c in m.ast.all_records() for d in c.methods)))
     for m in program.modules if program is not None else ():
         if m.code is not None:
-            yield SourceFunction(files[m.name].name, None, m.code.name, True, texts[m.code])
+            yield SourceFunction(files[m.name].name, None, m.code.name, True, *made[m.code])
     for f, fid in func_ids(files.values()):
         # What a protocol asks for has no body, nor has what the compiler does itself.
         # The helper of a macro whose call was dropped is in no tree.
         definition = f.info.body if isinstance(f.info, FunctionInfo) else None
         if definition is not None and definition not in home:
             definition = None
-        if definition is None and fid not in texts:
+        if definition is None and fid not in made:
             # There is nothing to show of it, and its module may have no file.
             continue
         module = home[definition] if definition is not None else files[fid.module].name
         yield SourceFunction(module, definition,
-                             ".".join(filter(None, (fid.owner, fid.name))), False, texts.get(fid))
+                             ".".join(filter(None, (fid.owner, fid.name))), False, *made.get(fid, (None, None)))
+
+
+def _thir_tree(f: FunctionDecl, program: Program) -> Tree:
+    def leaf(owner: object, x: object) -> str | None:
+        if isinstance(x, (Type, FuncId, ClassId, Path, AnyPath)):
+            return thir_text(x, program, f)
+        if isinstance(owner, Effects) and isinstance(x, (str, Failure)):
+            # A message can read like a kind of failure.
+            return fail_text(x)
+        if isinstance(owner, Literal):
+            # Written as the text form does it, which has the type after the constant.
+            return thir_text(replace(owner, number=None), program, f).removesuffix(
+                f":{thir_text(owner.type, program, f)}")
+        return None
+
+    def text(x: object) -> str | None:
+        # One that something is worked out for is no name.
+        named = isinstance(x, Place) and not any(isinstance(n, Value) for n in walk(x))
+        return thir_text(x, program, f) if named else None
+
+    return tree_of(f, (Value, Stmt), f.lines, leaf, text)
 
 
 def _by_name(modules: 'Sequence[CompiledModule]') -> _Files:

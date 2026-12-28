@@ -23,6 +23,7 @@ const state = {
   program: null,
   mod: null,          // the module shown
   fn: null,           // the function shown; null: all of the module
+  node: null,         // the selected node of the THIR tree
 };
 
 /* ------------------------------------------------------ Python tokenizer */
@@ -315,12 +316,17 @@ function renderThir() {
   const box = clear($('thir'));
   const { mod, fn } = state;
   $('thir-hint').textContent = fn ? '' : 'functions only: globals and classes are not shown yet';
+  const asTree = prefs.thir === 'tree';
+  for (const b of document.querySelectorAll('.switch button')) b.classList.toggle('on', (b.dataset.form === 'tree') === asTree);
   box.scrollTop = 0;
+  $('details').hidden = $('sash3').hidden = !asTree || (fn ?? mod).thir === null;
+  renderDetails();
   if (fn) {
-    box.appendChild(fn.thir === null ? el('div', 'note', `No THIR: ${fn.why}.`) : thirText(fn.thir));
+    box.appendChild(fn.thir === null ? el('div', 'note', `No THIR: ${fn.why}.`)
+      : asTree ? thirTree(fn.trees.map((k) => mod.trees[k])) : thirText(fn.thir));
     return;
   }
-  if (mod.thir !== null) box.appendChild(thirText(mod.thir));
+  if (mod.thir !== null) box.appendChild(asTree ? thirTree(mod.trees) : thirText(mod.thir));
   const without = mod.functions.filter((f) => f.thir === null);
   if (without.length) {
     const what = mod.thir === null ? 'No THIR' : without.length === 1 ? '1 function has no THIR'
@@ -343,12 +349,184 @@ function thirText(text) {
   return pre;
 }
 
+/* --------------------------------------------------------- a tree of nodes */
+
+// The compiler's nodes by their fields. What each kind has is not known here, so
+// that a new one is shown as it is recorded. A field is [name, value], and
+// [name, value, true] where it is empty or what it is by default; a value is a text,
+// a flag, a list of values or a node.
+const isNode = (v) => typeof v === 'object' && !Array.isArray(v);
+const holdsNodes = (v) => Array.isArray(v) && v.some((x) => isNode(x) || holdsNodes(x));
+// The statement lists. Of any other list the elements are shown with their numbers.
+const BODIES = new Set(['body', 'then', 'orelse']);
+
+// Whether a value is told on the line of its node. A node that has a number never is.
+function isPlain(v) {
+  if (!isNode(v)) return !holdsNodes(v);
+  return v.number === undefined && v.fields.every(([, x]) => isPlain(x));
+}
+
+function plainText(v) {
+  if (Array.isArray(v)) return v.map((x) => (Array.isArray(x) ? `(${plainText(x)})` : plainText(x))).join(', ') || '()';
+  if (typeof v === 'boolean') return v ? 'True' : 'False';
+  return isNode(v) ? v.text ?? summary(v).map(([name, text]) => name + text).join(' ') : v;
+}
+
+// The fields with rows of their own below the node.
+function rowsOf(node) {
+  if (node.text !== undefined) return [];
+  const said = node.fields.filter(([, , nothing]) => !nothing);
+  const more = said.some(([, v]) => !isPlain(v));
+  // What is stored to deserves a row, unless it is all there is to say.
+  return said.filter(([, v]) => !isPlain(v) || (more && isNode(v) && v.text !== undefined));
+}
+
+// What the line of a node says after its kind: [name, text] pairs. The first is
+// clear without its name, and a type goes next to it, after a colon.
+function summary(node) {
+  const below = rowsOf(node).map(([name]) => name);
+  const out = [];
+  for (const [name, v, nothing] of node.fields) {
+    if (nothing || below.includes(name) || !isPlain(v)) continue;
+    if (name === 'type') out.splice(1, 0, [': ', plainText(v)]);
+    else if (v === true) out.push(['', name]);
+    else out.push([out.length ? name + ': ' : '', plainText(v)]);
+  }
+  return out;
+}
+
+// A node on one line; a place is told by its text alone, unless its kind is asked for.
+function headline(node, withKind) {
+  const out = [];
+  if (node.text === undefined || withKind) out.push(el('span', 'kind', node.kind));
+  if (node.text !== undefined) out.push(withKind ? ' ' : '', node.text);
+  else summary(node).forEach(([name, text], i) => {
+    if (name !== ': ') out.push(i ? '  ' : ' ');
+    if (name) out.push(el('span', 'field', name));
+    out.push(text);
+  });
+  if (node.number !== undefined) out.push(el('span', 'num', '#' + node.number));
+  return out;
+}
+
+function thirTree(functions) {
+  const box = el('div', 'tree code');
+  for (const f of functions) box.appendChild(nodeView('', f, null));
+  return box;
+}
+
+// A node, what is below it, and its line where that is not `above`, the one of the
+// node around it.
+function nodeView(label, node, above) {
+  const box = el('div', 'node');
+  const draw = () => {
+    clear(box);
+    const rows = rowsOf(node);
+    const head = treeRow(label, rows.length > 0, node.closed);
+    head.append(...headline(node));
+    if (node.line !== undefined && node.line !== above) head.appendChild(el('span', 'line', 'line ' + node.line));
+    head.classList.toggle('sel', node === state.node);
+    head.addEventListener('click', () => {
+      // The end of a selection made with the mouse is a click, too.
+      if (!getSelection().isCollapsed) return;
+      for (const r of $('thir').querySelectorAll('.trow.sel')) r.classList.remove('sel');
+      head.classList.add('sel');
+      state.node = node;
+      renderDetails();
+    });
+    head.fold.addEventListener('click', (e) => {
+      e.stopPropagation();
+      node.closed = !node.closed;
+      draw();
+    });
+    box.appendChild(head);
+    if (rows.length && !node.closed) box.appendChild(fieldsView(rows, node.line ?? above));
+  };
+  draw();
+  return box;
+}
+
+function treeRow(label, folds, closed) {
+  const r = el('div', 'trow');
+  r.fold = el('span', 'fold' + (folds ? '' : ' leaf'), folds ? (closed ? '\u25b8' : '\u25be') : '');
+  r.appendChild(r.fold);
+  if (label) r.append(el('span', 'field', label + ':'), ' ');
+  return r;
+}
+
+function fieldsView(rows, line) {
+  const box = el('div', 'below');
+  for (const [name, v] of rows) {
+    if (isNode(v)) box.appendChild(nodeView(name, v, line));
+    else if (!holdsNodes(v)) {
+      const r = treeRow(name, false);
+      r.append(plainText(v));
+      box.appendChild(r);
+    } else if (BODIES.has(name)) {
+      box.appendChild(treeRow(name, false));
+      const inner = box.appendChild(el('div', 'below'));
+      // A statement always says its line.
+      for (const x of v) inner.appendChild(nodeView('', x, null));
+    } else box.append(...fieldsView(v.map((x, i) => [`${name}[${i}]`, x]), line).children);
+  }
+  return box;
+}
+
+/* --------------------------------------------- the fields of one node */
+
+// All fields of the selected node, also those the tree leaves out.
+function renderDetails() {
+  const box = clear($('details'));
+  const { node } = state;
+  box.scrollTop = 0;
+  if (!node) {
+    box.appendChild(el('div', 'note', 'Select a node to see all its fields.'));
+    return;
+  }
+  const head = el('div', 'drow');
+  head.append(el('span', 'kind', node.kind));
+  if (node.number !== undefined) head.appendChild(el('span', 'num', '#' + node.number));
+  if (node.line !== undefined) head.appendChild(el('span', 'line', 'line ' + node.line));
+  box.append(head, allFields(node.fields));
+}
+
+// Whether the fields of a node inside another one are listed, too: where one line does
+// not tell them all. A node that has a number can be selected itself.
+const leavesOut = (node) => node.number === undefined && (node.text !== undefined ? node.fields.length > 1
+  : node.fields.some(([, v, nothing]) => nothing || holdsNodes(v) || (isNode(v) && (!isPlain(v) || leavesOut(v)))));
+
+function allFields(fields) {
+  const box = el('div', 'below');
+  for (const [name, v, nothing] of fields) {
+    if (holdsNodes(v)) {
+      box.append(...allFields(v.map((x, i) => [`${name}[${i}]`, x])).children);
+      continue;
+    }
+    const r = box.appendChild(el('div', 'drow' + (nothing ? ' nothing' : '')));
+    r.append(el('span', 'field', name + ':'), ' ');
+    if (!isNode(v)) r.append(plainText(v));
+    else {
+      const more = leavesOut(v);
+      r.append(...(more && v.text === undefined ? [el('span', 'kind', v.kind)] : headline(v, true)));
+      if (more) box.appendChild(allFields(v.fields));
+    }
+  }
+  return box;
+}
+
+function initThirForms() {
+  for (const b of document.querySelectorAll('.switch button')) {
+    b.addEventListener('click', () => { prefs.thir = b.dataset.form; savePrefs(); renderThir(); });
+  }
+}
+
 /* ------------------------------------------------------------ selection */
 
 function select(mod, fn) {
   if (state.mod !== mod) $('item-list').scrollTop = 0;
   state.mod = mod;
   state.fn = fn;
+  state.node = null;
   mod.tokens ??= tokenizePython(mod.source);
   history.replaceState(null, '', '#' + encodeURIComponent(mod.name) + (fn ? '/' + mod.functions.indexOf(fn) : ''));
   $('crumb-text').textContent = mod.name;
@@ -378,7 +556,7 @@ function initSashes() {
   const drag = (sash, apply) => sash.addEventListener('mousedown', (e) => {
     e.preventDefault();
     sash.classList.add('drag');
-    const move = (ev) => apply(ev.clientX);
+    const move = (ev) => apply(ev);
     const up = () => {
       sash.classList.remove('drag');
       removeEventListener('mousemove', move); removeEventListener('mouseup', up);
@@ -388,17 +566,23 @@ function initSashes() {
     addEventListener('mouseup', up);
   });
   const root = document.documentElement.style;
-  drag($('sash'), (x) => {
+  drag($('sash'), ({ clientX: x }) => {
     prefs.sideW = Math.max(180, x - $('sidebar').getBoundingClientRect().left);
     root.setProperty('--side-w', prefs.sideW + 'px');
   });
-  drag($('sash2'), (x) => {
+  drag($('sash2'), ({ clientX: x }) => {
     const r = $('panes').getBoundingClientRect();
     prefs.srcW = Math.min(90, Math.max(10, (x - r.left) / r.width * 100));
     root.setProperty('--src-w', prefs.srcW + '%');
   });
+  drag($('sash3'), ({ clientY: y }) => {
+    const r = $('thir-pane').getBoundingClientRect();
+    prefs.detailsH = Math.min(80, Math.max(10, (r.bottom - y) / r.height * 100));
+    root.setProperty('--details-h', prefs.detailsH + '%');
+  });
   if (prefs.sideW) root.setProperty('--side-w', prefs.sideW + 'px');
   if (prefs.srcW) root.setProperty('--src-w', prefs.srcW + '%');
+  if (prefs.detailsH) root.setProperty('--details-h', prefs.detailsH + '%');
 }
 
 function applyFonts() {
@@ -438,6 +622,7 @@ function initSettings() {
 async function start() {
   initSashes();
   initSettings();
+  initThirForms();
   const r = await fetch('/api/program' + location.search, { cache: 'no-store' });
   if (!r.ok) throw new Error((await r.json()).error);
   const program = state.program = await r.json();

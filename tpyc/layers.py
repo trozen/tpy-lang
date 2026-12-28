@@ -29,7 +29,8 @@ TOP = {
     "backend": "driver", "compiler": "driver", "cli": "driver", "repl": "driver",
     "repl_backends": "driver", "source_comments": "driver",
     "build_cache": "driver", "_build_hook": "driver",
-    "explain": "driver", "inspect_record": "driver", "dump_types": "driver", "install_docs": "driver",
+    "explain": "driver", "inspect_record": "driver", "inspect_tree": "driver",
+    "dump_types": "driver", "install_docs": "driver",
     "layers": "shared",
     "__main__": "driver", "__init__": "shared",
 }

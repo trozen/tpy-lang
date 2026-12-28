@@ -22,6 +22,7 @@
   --code-px: 13px;
   --side-w: 240px;   /* dragged with the sash */
   --src-w: 50%;      /* dragged with the second sash */
+  --details-h: 30%;  /* dragged with the third sash */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -57,6 +58,7 @@ button:hover { background: color-mix(in srgb, var(--sel) 75%, var(--fg)); border
 #sidebar { flex: none; width: var(--side-w); display: flex; flex-direction: column;
            background: var(--bg-side); overflow: hidden; font-size: var(--ui-px); }
 .sash { flex: none; width: 4px; cursor: col-resize; background: var(--bg-bar); }
+.sash.across { width: auto; height: 4px; cursor: row-resize; }
 .sash:hover, .sash.drag { background: var(--dim); }
 h2 { margin: 0; padding: 6px 12px; font-size: .85em; font-weight: 600; letter-spacing: .06em;
      text-transform: uppercase; color: var(--dim); white-space: nowrap; }
@@ -89,12 +91,15 @@ h2 { margin: 0; padding: 6px 12px; font-size: .85em; font-weight: 600; letter-sp
 /* The source left, the THIR right */
 #panes { flex: 1; display: flex; min-width: 0; }
 #source-pane { width: var(--src-w); min-width: 120px; display: flex; flex-direction: column; }
-#thir-pane { flex: 1; min-width: 120px; display: flex; flex-direction: column; }
-.pane-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 2px 10px; min-height: 24px;
+#thir-pane { flex: 1; min-width: 120px; min-height: 0; display: flex; flex-direction: column; }
+.pane-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 2px 10px; min-height: 26px;
              background: var(--bg-side); color: var(--note); font-size: var(--ui-px); white-space: nowrap;
              overflow: hidden; border-bottom: 1px solid var(--sel); }
 .pane-head .title { color: var(--fg); }
-#source, #thir { flex: 1; overflow: auto; }
+#thir-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#source, #thir { flex: 1; min-height: 0; overflow: auto; }
+#details { flex: none; height: var(--details-h); overflow: auto; padding: 4px 10px; background: var(--bg-side); }
+#details .note { padding: 2px 0; }
 .code { font-family: var(--mono); font-size: var(--code-px); line-height: 1.45; }
 #source { padding: 4px 0; }
 .ln { display: flex; white-space: pre; }
@@ -106,6 +111,25 @@ h2 { margin: 0; padding: 6px 12px; font-size: .85em; font-weight: 600; letter-sp
 .gap { padding-left: 6.5ch; color: var(--dim); user-select: none; }
 .note { padding: 6px 10px; color: var(--note); font: var(--font); font-size: var(--ui-px); }
 pre.text { margin: 0; padding: 4px 10px; }
+.switch { flex: none; display: inline-flex; line-height: 1.3; border: 1px solid var(--sel); border-radius: 3px; overflow: hidden; }
+.switch button { padding: 0 8px; color: var(--note); background: none; border: none; border-radius: 0; }
+.switch button.on { color: var(--fg); background: var(--sel); }
+
+/* The nodes of THIR */
+.tree { padding: 4px 0; width: max-content; min-width: 100%; }
+.tree > .node + .node { margin-top: 1.45em; }
+.below { padding-left: 2ch; }
+.trow { padding: 0 10px 0 4px; white-space: pre; border-radius: 3px; }
+.node > .trow { cursor: pointer; }
+.node > .trow:hover { background: var(--hover); }
+.node > .trow.sel { background: var(--sel); }
+.fold { display: inline-block; width: 2ch; color: var(--note); }
+.drow { white-space: pre; }
+.kind { color: var(--cyan); }
+.field { color: var(--note); }
+.drow.nothing, .drow.nothing .field { color: var(--dim); }
+.trow .num, .trow .line, .drow .num, .drow .line { margin-left: 2ch; color: var(--dim); }
+.trow.sel .num, .trow.sel .line { color: var(--note); }
 /* Tokens */
 .t-kw { color: var(--pink); }
 .t-bi { color: var(--cyan); font-style: italic; }

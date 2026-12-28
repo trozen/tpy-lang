@@ -57,7 +57,7 @@ def _places(recorded: dict) -> list[tuple[str, list]]:
 def test_two_modules(tmp_path) -> None:
     (tmp_path / "part.py").write_text(_PART)
     recorded = _recorded(tmp_path, _PROG)
-    assert (recorded["schema"], recorded["entry"], recorded["errors"]) == (1, "prog", [])
+    assert (recorded["schema"], recorded["entry"], recorded["errors"]) == (2, "prog", [])
     assert {m["name"] for m in recorded["modules"] if m["library"] is None} == {"part", "prog"}
 
     used, unused = _functions(recorded, "part")
@@ -415,7 +415,8 @@ def test_the_two_forms_of_an_auto_readonly_method_are_one_row(tmp_path) -> None:
     functions = tuple(backend.SourceFunction("prog", f, "A.me", False, f"fn {n}")
                       for n, f in enumerate(pair))
     recorded = inspect_record.recording(compiler, modules, backend.Description(functions, ()))
-    assert [f["thir"] for f in _functions(recorded) if f["label"] == "A.me"] == ["fn 0\nfn 1"]
+    assert [(f["thir"], f["trees"]) for f in _functions(recorded) if f["label"] == "A.me"] == [
+        ("fn 0\nfn 1", [0, 1])]
 
 
 def test_a_program_is_lowered_once(tmp_path, monkeypatch) -> None:
@@ -432,7 +433,7 @@ def test_a_function_without_a_node_keeps_its_row(tmp_path) -> None:
     made = backend.SourceFunction("prog", None, "made", False, "fn made")
     recorded = inspect_record.recording(compiler, modules, backend.Description((made,), ()))
     assert _functions(recorded)[-1] == {
-        "label": "made", "init": False, "ranges": [], "thir": "fn made", "why": None}
+        "label": "made", "init": False, "ranges": [], "thir": "fn made", "trees": [0], "why": None}
 
 
 def test_others_may_read_a_recording(tmp_path) -> None:

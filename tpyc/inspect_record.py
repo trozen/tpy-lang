@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import TypeAlias
 
 from tpyc import get_lib_dir
-from tpyc.backend import Description
+from tpyc.backend import Description, SourceFunction
 from tpyc.compiler import CompiledModule, Compiler
 from tpyc.identity_map import IdentityMap
 from tpyc.parse.nodes import TpyFunction, is_module_declaration
@@ -18,7 +18,7 @@ from tpyc.parse.parser import split_source_lines
 from tpyc.toolchain import replace_text
 from tpyc.typesys import MethodSignature
 
-SCHEMA = 1
+SCHEMA = 2
 UNUSED = "not used by this program"
 REFUSED = "the program was refused"
 INIT = "(init)"
@@ -33,16 +33,13 @@ def recording(compiler: Compiler, modules: Sequence[CompiledModule],
     """What the page shows of a program, as JSON takes it."""
     # A program that has THIR has that of its entry module's code.
     why = UNUSED if any(f.thir is not None for f in found.functions) else REFUSED
-    thir: IdentityMap[TpyFunction, str] = IdentityMap(
-        (f.definition, f.thir) for f in found.functions
-        if f.definition is not None and f.thir is not None)
     return {
         "schema": SCHEMA,
         "entry": next(m.name for m in modules if m.is_entry_point),
         # In the order they are searched; a directory can be given twice.
         "libraries": list(dict.fromkeys(map(_library, compiler.resolver.extra_dirs)))
                      if compiler.resolver else [],
-        "modules": [_module(compiler, m, found, thir, why) for m in modules],
+        "modules": [_module(compiler, m, found, why) for m in modules],
         "errors": [{"module": e.module, "line": e.loc.line if e.loc is not None else None,
                     "message": e.message} for e in found.errors],
     }
@@ -58,39 +55,42 @@ def write(root: Path, recorded: dict[str, object]) -> Path:
 
 @dataclass
 class _Row:
-    """A function as the page lists it. `at`: the line it is sorted by."""
+    """A function as the page lists it. `at`: the line it is sorted by. `made`: which of
+    the module's functions with THIR were made of it."""
     label: str
     at: float
     ranges: list[Range]
-    thir: list[str] = field(default_factory=list)
+    made: list[int] = field(default_factory=list)
     init: bool = False
 
-    def shown(self, why: str) -> dict[str, object]:
-        text = "\n".join(self.thir) or None
+    def shown(self, own: Sequence[SourceFunction], why: str) -> dict[str, object]:
+        text = "\n".join(own[k].thir or "" for k in self.made) or None
         return {"label": self.label, "init": self.init, "ranges": self.ranges,
-                "thir": text, "why": None if text else why}
+                "thir": text, "trees": self.made, "why": None if text else why}
 
 
 def _module(compiler: Compiler, m: CompiledModule, found: Description,
-            thir: IdentityMap[TpyFunction, str], why: str) -> dict[str, object]:
+            why: str) -> dict[str, object]:
     python = not compiler.is_plugin_module(m)
     source = m.ast.source_lines
     if not python and not source:
         source = split_source_lines(m.path.read_text(errors="replace"))
     own = [f for f in found.functions if f.module == m.name and f.thir is not None]
-    rows = _defined(m, _Source(m) if python else None, thir)
-    rows += [_Row(f.label, float("inf"), [], [f.thir]) for f in own
+    numbers = IdentityMap((f.definition, k) for k, f in enumerate(own) if f.definition is not None)
+    rows = _defined(m, _Source(m) if python else None, numbers)
+    rows += [_Row(f.label, float("inf"), [], [k]) for k, f in enumerate(own)
              if f.definition is None and not f.module_code]
     code = _module_code(m, source, python)
     if code:
-        rows.insert(0, _Row(INIT, 0, code, [f.thir for f in own if f.module_code], init=True))
+        rows.insert(0, _Row(INIT, 0, code, [k for k, f in enumerate(own) if f.module_code], init=True))
     return {"name": m.name, "path": str(m.path),
             # None: the program's own.
             "library": _library_of(compiler, m),
             "source": source,
             # In program order, which a cycle of imports makes another than the list's.
-            "thir": "\n".join(f.thir for f in own) or None,
-            "functions": [r.shown(why) for r in rows]}
+            "thir": "\n".join(f.thir or "" for f in own) or None,
+            "trees": [f.tree for f in own],
+            "functions": [r.shown(own, why) for r in rows]}
 
 
 def _library_of(compiler: Compiler, m: CompiledModule) -> str | None:
@@ -118,7 +118,7 @@ def _library(directory: Path) -> str:
 
 
 def _defined(m: CompiledModule, source: _Source | None,
-             thir: IdentityMap[TpyFunction, str]) -> list[_Row]:
+             numbers: IdentityMap[TpyFunction, int]) -> list[_Row]:
     """The functions and methods of a module in source order. A method that a
     macro adds comes after the others of its class. `source`: None if the module
     is not Python."""
@@ -144,9 +144,9 @@ def _defined(m: CompiledModule, source: _Source | None,
                 written[d.lineno] = row
             else:
                 added[one] = row
-        text = thir.get(f) if isinstance(f, TpyFunction) else None
-        if text is not None:
-            row.thir.append(text)
+        k = numbers.get(f) if isinstance(f, TpyFunction) else None
+        if k is not None:
+            row.made.append(k)
 
     for f in m.ast.functions:
         if not f.is_genexpr:
