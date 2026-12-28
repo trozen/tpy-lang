@@ -175,7 +175,7 @@ class _Asked:
             how = OwnType(t) if own else RefType(ReadonlyType(t) if p.readonly else t)
             out[f"{k}"] = self.words(how)
             record = self.at.ctx.registry.get_record_for_type(t) if t.is_value_type() else None
-            if not own and record is not None and record.copy_deleted:
+            if not own and record is not None and self.at.ctx.is_type_non_copyable(t):
                 out[f"{k} is lent"] = "a value of which there is no second one"
         out["type parameters"] = tuple(type_params)
         t = i.return_type
@@ -401,10 +401,7 @@ def class_facts(c: Cls, thir: ClassDecl, index: Index) -> tuple[Facts, Facts]:
                for n in info.type_params]
     for args in product(*choices):
         t = of.own_type(dict(zip(info.type_params, args)))
-        # A value is copied wherever it is read, without a question about what
-        # its type arguments are.
-        asked[f"copyable at {args}"] = (
-            not info.copy_deleted if t.is_value_type() else not at.ctx.is_type_non_copyable(t))
+        asked[f"copyable at {args}"] = not at.ctx.is_type_non_copyable(t)
         shown = tuple(a if isinstance(a, int) else FixedInt(32) if a == INT32 else ClassType(OBJECT)
                       for a in args)
         told[f"copyable at {args}"] = index.copyable(ClassType(thir.id, shown))

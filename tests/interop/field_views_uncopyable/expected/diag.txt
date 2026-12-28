@@ -1,0 +1,1 @@
+field_views_uncopyable.py:33: warning: exposed class 'Closes': '__del__' is not exposed to CPython; the host type will not have it

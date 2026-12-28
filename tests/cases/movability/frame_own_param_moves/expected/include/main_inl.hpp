@@ -5,8 +5,8 @@
 
 namespace tpyapp::main {
 
-// def gen(m: Own[Mover]) -> Iterator[int32]:  # tpyc: warning(/never consumed/)
-//     yield m.n                                                                  # -> S_RESUME_0
+// def gen(m: Own[Mover]) -> Iterator[int32]:
+//     yield m.n                               # -> S_RESUME_0
 inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry

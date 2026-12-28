@@ -738,10 +738,9 @@ per shape; the mixed tuple global (D2) waits on that entry.
   precision over the one view rule" holds the rule's record.
 - [ ] **U7 -- the loud tail.** The remaining loud tuple entries in `BUGS.md`
   (about 85 on 2026-09-21, most LOW or exotic), taken as ordinary batch work
-  by user-facing frequency. Size: 2-4 weeks. Two the matrix pins:
-  `BUGS.md#nocopy-ref-tuple-local-rejected` (`t = (b, 1)` with a `@nocopy`
-  `b` is refused where the copyable twin binds `&b` and the scalar aliases;
-  cell `nocopy__local__T`) and `BUGS.md#field-tuple-unpack-copies-whole-tuple`.
+  by user-facing frequency. Size: 2-4 weeks. One the matrix pins:
+  `BUGS.md#field-tuple-unpack-copies-whole-tuple`. (Cell `nocopy__local__T`,
+  `t = (b, 1)` with a `@nocopy` `b`, binds `&b` as the copyable twin does.)
 
 ### Gated on MIR
 

@@ -6,8 +6,12 @@ import os
 import shutil
 from pathlib import Path
 
+import pytest
+
 import conftest
+from tpyc import toolchain
 from tpyc.toolchain import (
+    FP_CONTRACT_OFF_FLAG,
     MACOS_VERSION_MIN,
     CppCompilerConfig,
     _derive_c_compiler,
@@ -151,11 +155,49 @@ def test_derive_c_compiler_bare_name_mappings(monkeypatch) -> None:
 def test_from_env_pins_darwin_target(tmp_path: Path) -> None:
     darwin = _fake_compiler(tmp_path, "od-clang++", "arm64-apple-darwin25.5")
     config = CppCompilerConfig.from_env(cxx=str(darwin))
-    assert config.compiler[-1] == f"-mmacosx-version-min={MACOS_VERSION_MIN}"
+    assert config.compiler[1:] == [
+        FP_CONTRACT_OFF_FLAG, f"-mmacosx-version-min={MACOS_VERSION_MIN}"]
 
     linux = _fake_compiler(tmp_path, "lg-g++", "x86_64-linux-gnu")
     config = CppCompilerConfig.from_env(cxx=str(linux))
-    assert config.compiler == [str(linux)]
+    assert config.compiler == [str(linux), FP_CONTRACT_OFF_FLAG]
+
+
+@pytest.mark.parametrize("command, expected", [
+    ("g++", "g++ {off}"),
+    ("/p/aarch64-linux-gnu-g++-14.2", "/p/aarch64-linux-gnu-g++-14.2 {off}"),
+    # The user's own setting stands.
+    ("g++-14 -ffp-contract=fast", "g++-14 -ffp-contract=fast"),
+    ("mycc -ffp-contract=fast -isystem /usr/include/c++",
+     "mycc -ffp-contract=fast -isystem /usr/include/c++"),
+    ("g++-14 @opts", "g++-14 {off} @opts"),
+    ("g++ -I/usr/include/c++", "g++ {off} -I/usr/include/c++"),
+    # A launcher or subcommand would take the flag for its own.
+    ("ccache g++ -O1", "ccache g++ {off} -O1"),
+    ("nice -n 5 g++", "nice -n 5 g++ {off}"),
+    ("xcrun --sdk macosx clang++", "xcrun --sdk macosx clang++ {off}"),
+    ("g++ -isystem /usr/include/c++", "g++ {off} -isystem /usr/include/c++"),
+    ("zig c++ -mcpu=baseline", "zig c++ {off} -mcpu=baseline"),
+    # No word names a C++ driver tpyc knows.
+    ("/opt/bin/cxx", "/opt/bin/cxx {off}"),
+    ("launch cxx", "launch cxx {off}"),
+    ("env REAL_CXX=/usr/bin/g++-14 g++-14", "env REAL_CXX=/usr/bin/g++-14 g++-14 {off}"),
+    ("env -u cxx g++-14", "env -u cxx g++-14 {off}"),
+    ("nice -n 5 icpx -O1", "nice -n 5 icpx -O1 {off}"),
+    ("clang --driver-mode=g++", "clang --driver-mode=g++ {off}"),
+])
+def test_contraction_flag_follows_the_driver(monkeypatch, command: str, expected: str) -> None:
+    monkeypatch.setattr(toolchain, "compiler_dumpmachine", lambda compiler: "x86_64-linux-gnu")
+    config = CppCompilerConfig.for_compiler(command.split())
+    assert config.compiler == expected.format(off=FP_CONTRACT_OFF_FLAG).split()
+
+
+def test_contraction_flag_reaches_the_c_compiler(monkeypatch) -> None:
+    monkeypatch.setattr(toolchain, "compiler_dumpmachine", lambda compiler: "x86_64-linux-gnu")
+    monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
+    for command, expected in ((["g++-14"], ["gcc-14"]), (["zig", "c++"], ["zig", "cc"])):
+        config = CppCompilerConfig.for_compiler(command)
+        assert _derive_c_compiler(config.compiler) == [*expected, FP_CONTRACT_OFF_FLAG]
 
 
 def test_derive_c_compiler_cross_prefixed(tmp_path: Path) -> None:

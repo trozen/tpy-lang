@@ -947,20 +947,26 @@ the step does not commit (`TPY_ASSERT_SLOT_EFFECTS`), both set by `conftest.py`;
 ### Operation records
 
 Sema decides which function every comparison, membership test and loop runs, and records it on the
-node: `SemanticContext.operation(node)` is a `Comparison` (its `how`, a `CompareHow`: a method, two
-numbers by value, two texts, identity, a tuple's elements, an Optional's payload, a union's pairs of
-members, by the values' types; two methods where the right operand's declared class is a strict subclass of the left's, since
-which one Python asks first hangs on the objects, `left_first`), `SemanticContext.loop(node)` is a loop's or comprehension clause's `LoopSteps` (the
-`__iter__` and `__next__` that run, and whether the source is taken over). The walk registers an
-operation while its operands' scope is open (`register_operation`); `OperationRecorder`
-(`tpyc/sema/operations.py`) decides the records once the body has settled, over the settled operand
-types. It reads facts only: a diagnostic, a move or a copy decided there would come after everything
-that reads them. A loop's steps are a function of the source's type and its access
-(`loop_steps`, `tpyc/sema/iter_loans.py`). Whether a loop calls `__iter__` at all is one test,
-`get_iter_element_type` (`tpyc/modules/type_resolution.py`), which `loop_steps` and the loop's element
-type both ask; the element type is read there without a `SemanticContext`, so it does not name the
-overload. `is` between two objects has no
-record, and neither has a `match` value pattern (BUGS.md#match-value-pattern-unrecorded).
+node: `SemanticContext.operation(node)` is a `Comparison` (its `how`, a `CompareHow`: a method,
+which two numbers run at the one type they compare in, two numbers by value inside a union, two
+texts, identity, a tuple's elements, an Optional's payload, a union's pairs of members, by the
+values' types; two methods where the right operand's declared class is a strict subclass of the
+left's, since which one Python asks first hangs on the objects, `left_first`),
+`SemanticContext.loop(node)` is a loop's or comprehension clause's `LoopSteps` (the `__iter__` and
+`__next__` that run, and whether the source is taken over). The walk registers an operation while
+its operands' scope is open (`register_operation`); `OperationRecorder` (`tpyc/sema/operations.py`)
+decides the records once the body has settled, over the settled operand types. It reads facts only:
+a move or a copy decided there would come after everything that reads them. Its one verdict is the
+pair of numbers that is refused (`Refusal`, `tpyc/sema/number_compare.py`): no type compares the two
+exactly (`comparison_type`), or the lowering would answer them wrong or not at all where they stand (an
+`IntEnum` or a `list[bool]` element inside a container's comparison, a bool beside a float where tuples
+are ordered). `write_records` returns them, and the analyzer reports them in source order. A loop's
+steps are a function of the source's type and its access (`loop_steps`, `tpyc/sema/iter_loans.py`).
+Whether a loop calls `__iter__` at all is one test, `get_iter_element_type`
+(`tpyc/modules/type_resolution.py`), which `loop_steps` and the loop's element type both ask; the
+element type is read there without a `SemanticContext`, so it does not name the overload. `is`
+between two objects has no record, and neither has a `match` value pattern
+(BUGS.md#match-value-pattern-unrecorded).
 
 The records are keyed by node, so a pass that copies a loop after sema carries its record to the copy
 (`_map_compound_subbodies`, `tpyc/thir/lower/frame.py`). The lowering reads one bit of them: whether
@@ -1044,7 +1050,7 @@ Kinds (`facts.Kind`):
 
 | Kind | Example | Final at |
 |---|---|---|
-| derived | `RecordInfo.is_nocopy` (with `nocopy_cause`) / `is_send` / `is_sync` / `is_storage_movable` (`sema/record_traits.py`; the last is MOVE over the shared storage walk `typesys.stored_parts`, read by the storage-write decider) | `types[M]`, between the shape step and the inheritance step of declaration sub-phase 2 |
+| derived | `RecordInfo.is_nocopy` (with `nocopy_params`, the type parameters whose arguments must be copyable) / `is_send` / `is_sync` / `is_storage_movable` (`sema/record_traits.py`; the last is MOVE over the shared storage walk `typesys.stored_parts`, read by the storage-write decider) | `types[M]`, between the shape step and the inheritance step of declaration sub-phase 2 |
 | expanded | `RecordInfo.emitted_member_order`, `FunctionInfo.returns_self_borrow` (`SemanticAnalyzer.publish_body_facts`) | `expanded[M]`, close step 3: decided on the macro-expanded tree, once the module's eager macros have run |
 | body | `FunctionInfo.may_interrupt` (`sema/may_interrupt.py`) | the end of the body's analysis (a nested def's with its enclosing body); a function with no body to analyze is answered from its declaration by `FunctionInfo.may_interrupt_answer`, the one accessor readers use |
 | fixpoint | `FunctionInfo.frame_close_runs_user_code` (`sema/frame_close.py`) | `bodies[C]`, once every body of the import component is analyzed |
@@ -1100,8 +1106,9 @@ refuses a second provider of a fact, and a provider outside sema or the driver
 THIR, MIR and codegen only read facts. `facts.discover_providers()` imports
 every module that declares a provider, for the docs and the tests (one
 provider per fact). A provider reuses the existing per-type rules rather than
-restating them: the record-trait solve runs `SemanticContext.nocopy_first_cause`
-(one walk gives the verdict and the cause the generated C++ comment names) and
+restating them: the record-trait solve runs `typesys.record_copy_needs` (COPY
+over the storage walk: one list of parts, `copy_parts`, gives the verdict, the
+cause a diagnostic or a generated C++ comment names, and the audit chain) and
 the `TpyType.is_send` / `is_sync` family, which read `RecordInfo.is_send`
 etc. -- during the solve those reads answer the provisional values and record
 which records the rule asked about (the dependency edges). `Solve.solve` is
@@ -1204,7 +1211,7 @@ recursive alias names, and the validations after them -- is queued
 order it was queued. An immediate registration or declaration error (an
 override annotation, the bases, inheritance / MRO) may be reported before the
 queued ones. Under `TPY_FACT_CHECKS=1` every trait query itself
-(`type_conforms_to_protocol`, `is_type_nocopy`, `non_copyable_cause`, every
+(`type_conforms_to_protocol`, `is_type_non_copyable`, `non_copyable_cause`, every
 `is_send` / `is_sync` override, guarded at class creation) raises inside the
 window outside a solve (`facts.check_trait_query`), whatever type it asks
 about. The module's resolve phase is outside the window: a written
@@ -1371,7 +1378,7 @@ that the compiler sets before a macro is handed the node belongs in
 
 **Auditing.** `tpyc --explain-fact main.A.nocopy main.py` prints where a fact
 was published, by which provider, and its cause chain (the existing cause
-walks: `SemanticContext.nocopy_parts`, whose first nocopy part is what the
+walks: `typesys.copy_parts`, whose first non-copyable part is what the
 copy diagnostics and the generated C++ comment name, walked here to every
 leaf without recursion, a shared subtree printed once; and `send_chain`);
 `--dump-facts` prints every publish of the user's modules,
@@ -1437,7 +1444,8 @@ dependencies.
 
 Top-level analyzers (one module each):
 `type_ops`, `compatibility`, `protocols`, `narrowing`, `overloads`,
-`operators`, `expressions`, `calls`, `methods`, `statements`,
+`operators`, `operations`, `number_compare`, `expressions`, `calls`,
+`methods`, `statements`,
 `match`, `registration`, `list_literals`, `local_deduction`,
 `init_tracker`, `scope_tracker`, `iter_loans`, `flow_facts`, `value_range`,
 `numeric_lattice`, `call_writes`, `mutation_propagation`, `method_expansion`,

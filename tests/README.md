@@ -191,7 +191,8 @@ a pending type) to what they must be:
 - a whole tuple literal's record is a tuple type of its arity, and gives each
   element with a record of its own a type that offers that one (itself, an
   Optional's payload, a union's member); a comparison operand's
-  record is its own type or the number type of the other side;
+  record is its own type (the first of `int32`, `int64` and `int` that has
+  it) or the number type of the other side;
 - a literal has one boundary, but a chained comparison's middle, a
   tuple-literal membership needle, an augmented subscript key and a written
   default (one per landing);

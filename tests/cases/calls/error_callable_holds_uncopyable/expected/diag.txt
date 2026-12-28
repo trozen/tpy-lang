@@ -1,0 +1,1 @@
+main.py:29: error: 'Calls' cannot be passed as Callable[[], int32] in variable 'f': a Callable can only hold an object that can be copied, and 'Calls' cannot be copied

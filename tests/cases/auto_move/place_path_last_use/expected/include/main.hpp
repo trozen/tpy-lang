@@ -441,6 +441,11 @@ struct HHD {
 
     // def __init__(self, hd: Own[HD]) -> None:
     explicit HHD(HD&& hd);
+    // non-copyable (field 'hd')
+    HHD(const HHD&) = delete;
+    HHD& operator=(const HHD&) = delete;
+    HHD(HHD&&) = default;
+    HHD& operator=(HHD&&) = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.HHD";
 };
 
@@ -686,6 +691,11 @@ struct HDChild : HD {
 
     // def __init__(self, a: Own[A]) -> None:
     explicit HDChild(A&& a);
+    // non-copyable
+    HDChild(const HDChild&) = delete;
+    HDChild& operator=(const HDChild&) = delete;
+    HDChild(HDChild&&) = default;
+    HDChild& operator=(HDChild&&) = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.HDChild";
 };
 

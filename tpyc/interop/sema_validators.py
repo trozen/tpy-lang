@@ -121,7 +121,7 @@ def warn_export_class_return_alias(ctx: 'SemanticContext',
             borrow_inner = _boundary_inner(rt)
         if is_exposed_class(borrow_inner):
             info = ctx.registry.get_record_for_type(borrow_inner)
-            # A @nocopy class returned by reference is a hard error (the
+            # A non-copyable class returned by reference is a hard error (the
             # copy is deleted), reported by the validator -- don't also warn.
             if info is not None and info.is_nocopy:
                 return

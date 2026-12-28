@@ -171,7 +171,7 @@ void call_param(const std::function<void()>& f);
 void set_g2();
 // def del_record() -> None:
 void del_record();
-// def field_replace(h: Slot, e: Own[Drop]) -> None:  # tpyc: warning(/'e' is never consumed/)
+// def field_replace(h: Slot, e: Own[Drop]) -> None:
 void field_replace(Slot& h, Drop&& e);
 // def span_param(sp: Span[int], a: list[int]) -> None:
 void span_param(std::span<::tpy::BigInt> sp, std::vector<::tpy::BigInt>& a);
@@ -463,6 +463,11 @@ struct Slot {
 
     // def __init__(self, d: Own[Drop]) -> None:
     explicit Slot(Drop&& d);
+    // non-copyable (field 'd')
+    Slot(const Slot&) = delete;
+    Slot& operator=(const Slot&) = delete;
+    Slot(Slot&&) = default;
+    Slot& operator=(Slot&&) = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";
 };
 

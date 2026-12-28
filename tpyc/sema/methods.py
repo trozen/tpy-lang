@@ -2413,18 +2413,21 @@ class MethodAnalyzer:
         evidence = binding.evidence(source_view(expr))
         arg_types = self.calls._infer_arg_types(partial_func, evidence,
                                                 merged_seed)
+        slots = [slot for slot, _ in evidence]
         method_subst = self.type_ops.infer_type_params_for_function(
             partial_func, arg_types,
             expected_return_type=self.expr.slot_hint_for(expr),
             explicit_type_args=explicit_type_args,
-            slots=[slot for slot, _ in evidence],
+            slots=slots,
         )
+        back = {new: old for old, new in renames.items()}
         if method_subst is None:
+            self.calls.raise_bound_miss(partial_func, expr, arg_types, slots,
+                                        explicit_type_args, back)
             raise self.ctx.error(
                 f"Cannot infer type arguments for method '{method_info.name}'. "
                 f"Specify explicitly: .{method_info.name}[{', '.join(new_params)}](...)",
                 expr)
-        back = {new: old for old, new in renames.items()}
         return {back.get(tp, tp): t for tp, t in method_subst.items()}, binding
 
     def _analyze_protocol_or_bound_method(self, expr: TpyMethodCall, obj_type: TpyType) -> TpyType | None:

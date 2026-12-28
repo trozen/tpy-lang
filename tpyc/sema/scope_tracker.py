@@ -29,7 +29,7 @@ class DeferredEscape(NamedTuple):
     source_expr: TpyExpr
     root_name: str
     # Composed at the bind: it reads the binding function's scope.
-    remedy: str
+    remedy: str | None
     node: TpyExpr | TpyStmt | None
 
 
@@ -373,20 +373,21 @@ class ScopeTracker:
         return (source_name not in self.ctx.func.loop_vars
                 and source_name in self.ctx.func.rvalue_vars)
 
-    def _escape_error(self, source_name: str, remedy: str,
+    def _escape_error(self, source_name: str, remedy: str | None,
                       node: TpyExpr | TpyStmt | None) -> Exception:
         return self.ctx.error(
-            f"reference to '{source_name}' may outlive its storage; {remedy}",
+            f"reference to '{source_name}' may outlive its storage"
+            + (f"; {remedy}" if remedy else ""),
             node)
 
     def _escape_remedy(self, root: Place, source_expr: TpyExpr,
-                       element: bool = False) -> str:
-        # copy() is not available for a @nocopy source -- naming it there
-        # sends the author into a second, unrelated rejection.
+                       element: bool = False) -> str | None:
+        """The `copy()` that keeps the object; None for a source that cannot
+        be copied, where `copy()` is refused itself."""
         source_type = (self.ctx.func.current_scope.bound_type(root.name)
                        if self.ctx.func.current_scope else None)
-        if source_type is not None and self.ctx.is_type_nocopy(source_type):
-            return f"'{root.name}' cannot be copied"
+        if source_type is not None and self.ctx.is_type_non_copyable(source_type):
+            return None
         bare = source_expr
         while isinstance(bare, TpyCoerce):
             bare = bare.expr
@@ -400,7 +401,7 @@ class ScopeTracker:
         return f"use copy({root.name}) for an independent value"
 
     def _warn_shared_slot(self, target_name: str, source_name: str,
-                          remedy: str,
+                          remedy: str | None,
                           node: TpyExpr | TpyStmt | None) -> None:
         # States the CONSEQUENCE, not the mechanism: the old text named the
         # hoist, which told the reader nothing about the value they would
@@ -410,7 +411,7 @@ class ScopeTracker:
         self.ctx.warning(
             f"'{target_name}' will not keep the object it was given -- "
             f"'{source_name}' is rebound on each iteration and both names "
-            f"share its storage; {remedy}",
+            "share its storage" + (f"; {remedy}" if remedy else ""),
             node
         )
 

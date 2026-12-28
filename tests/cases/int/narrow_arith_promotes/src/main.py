@@ -159,7 +159,7 @@ def lookups(i: int32, out: int32, j: int32) -> None:
     print("lookups", xs8.index(i), xs8.count(i), d8[i])  # tpyc: warning(/lookup key narrows from int32 to int8/) warning(/lookup key narrows/) warning(/lookup key narrows/)
     xs32: list[uint32] = [4294967295]
     ys32: list[uint32] = [1]
-    print("lookups by value", j in xs32, j in ys32)
+    print("lookups by value", int64(j) in xs32, int64(j) in ys32)
 
 
 # bytearray: an int32 outside range(0, 256) raises CPython's ValueError

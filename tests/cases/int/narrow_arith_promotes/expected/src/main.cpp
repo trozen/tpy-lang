@@ -285,7 +285,7 @@ void slots(int8_t a8, int8_t b8) {
 //     print("lookups", xs8.index(i), xs8.count(i), d8[i])  # tpyc: warning(/lookup key narrows from int32 to int8/) warning(/lookup key narrows/) warning(/lookup key narrows/)
 //     xs32: list[uint32] = [4294967295]
 //     ys32: list[uint32] = [1]
-//     print("lookups by value", j in xs32, j in ys32)
+//     print("lookups by value", int64(j) in xs32, int64(j) in ys32)
 void lookups(int32_t i, int32_t out, int32_t j) {
     std::vector<int8_t> xs8 = {44, 1};
     ::tpy::ordered_map<int8_t, int32_t> d8 = ::tpy::ordered_map<int8_t, int32_t>({{44, 7}});
@@ -294,7 +294,7 @@ void lookups(int32_t i, int32_t out, int32_t j) {
     std::cout << "lookups" << " " << ::tpy::list_index(xs8, ::tpy::int_cast_check<int8_t>(i)) << " " << ::tpy::list_count(xs8, ::tpy::int_cast_check<int8_t>(i)) << " " << ::tpy::__getitem__(d8, ::tpy::int_cast_check<int8_t>(i)) << "\n" << ::tpy::check_signals;
     std::vector<uint32_t> xs32 = {static_cast<int64_t>(4294967295)};
     std::vector<uint32_t> ys32 = {1};
-    std::cout << "lookups by value" << " " << ::tpy::print_bool(::tpy::seq_contains(xs32, j)) << " " << ::tpy::print_bool(::tpy::seq_contains(ys32, j)) << "\n" << ::tpy::check_signals;
+    std::cout << "lookups by value" << " " << ::tpy::print_bool(::tpy::seq_contains(xs32, ::tpy::int_cast_check<int64_t>(j))) << " " << ::tpy::print_bool(::tpy::seq_contains(ys32, ::tpy::int_cast_check<int64_t>(j))) << "\n" << ::tpy::check_signals;
 }
 
 // # bytearray: an int32 outside range(0, 256) raises CPython's ValueError

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from tpyc.type_def_registry import is_array, is_bytes_category, is_str_category
 from tpyc.typesys import (
-    INT32, ConcreteFrameType, NominalType, OwnType, RecordInfo, TpyType, make_list,
+    INT32, NominalType, OwnType, RecordInfo, TpyType, make_list,
 )
 
 from tpy_thir import Binding, BindingKind, Bytes, ParamKind, Str, Type
@@ -62,22 +62,13 @@ def _has_default(c: Cls, t: TpyType) -> bool:
         t, NominalType("Default", (), is_protocol=True))
 
 
-# A generator object, which no program can copy.
-_ONE_OF_A_KIND = ConcreteFrameType("Iterator", (INT32,), is_protocol=True)
-
-
 def copyable(c: Cls) -> tuple[str, ...] | None:
     """The type parameters whose types have to be copyable for an object of it to
     be; None: no object of it is."""
     assert isinstance(c.info, RecordInfo)
-    if c.info.copy_deleted:
+    if c.info.is_nocopy:
         return None
-    if is_value(c):
-        return ()  # a view of what cannot be copied can be
-    if c.at.ctx.is_type_non_copyable(own_type(c)):
-        return None
-    return tuple(n for n, k in param_kinds(c).items() if k is not ParamKind.NUMBER
-                 and c.at.ctx.is_type_non_copyable(own_type(c, {n: _ONE_OF_A_KIND})))
+    return tuple(n for n in c.info.type_params if n in c.info.nocopy_params)
 
 
 def carries_ref(c: Cls) -> bool:

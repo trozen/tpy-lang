@@ -15,6 +15,7 @@ cases/any/error_cast_to_any
 cases/any/error_cast_to_union
 cases/any/error_construct_any_arity
 cases/any/error_construct_any_redundant
+cases/any/error_holder_of_del
 cases/any/error_is_other
 cases/any/error_isinstance_any
 cases/any/error_iter
@@ -24,6 +25,7 @@ cases/any/error_narrowed_any_mutable_param
 cases/any/error_narrowed_any_write
 cases/any/error_optional_any
 cases/any/error_own_any
+cases/any/error_owned_dynamic
 cases/any/error_store_nocopy
 cases/any/error_store_own
 cases/any/error_subscript
@@ -148,6 +150,7 @@ cases/auto_move/error_consuming_method_use_after_consume
 cases/auto_move/error_consuming_unpack_self
 cases/auto_move/error_exception_edge_nocopy
 cases/auto_move/error_loop_jump_nocopy
+cases/auto_move/error_loop_var_kept_nocopy
 cases/auto_move/error_loop_var_nocopy_moved_while_borrowed
 cases/auto_move/error_nocopy_alias_after_move
 cases/auto_move/error_nocopy_alias_after_source_reassign
@@ -265,6 +268,7 @@ cases/calls/error_callable_generic_nocopy_own_instantiation
 cases/calls/error_callable_generic_positions_disagree
 cases/calls/error_callable_generic_result_at_borrow
 cases/calls/error_callable_generic_slots_disagree
+cases/calls/error_callable_holds_uncopyable
 cases/calls/error_callable_lambda_builds_at_borrow
 cases/calls/error_callable_lambda_capture_root
 cases/calls/error_callable_lambda_captured_ptr_callable
@@ -405,6 +409,7 @@ cases/calls/error_overload_arity_no_default
 cases/calls/error_overload_arity_varargs
 cases/calls/error_overload_body_with_impl
 cases/calls/error_overload_char_default_omitted
+cases/calls/error_overload_copyable_generic
 cases/calls/error_overload_cross_container
 cases/calls/error_overload_default_fits_no_copy
 cases/calls/error_overload_default_out_of_range_copy
@@ -729,6 +734,7 @@ cases/defaults/error_generic_record_field_range
 cases/defaults/error_generic_record_field_str
 cases/defaults/error_literal_default_final_name
 cases/defaults/error_literal_default_out_of_set
+cases/defaults/error_make_default_del_nocopy
 cases/defaults/error_make_default_no_context
 cases/defaults/error_make_default_no_default
 cases/defaults/error_make_default_unbounded
@@ -797,6 +803,7 @@ cases/dict/error_dict_update_subclass
 cases/dict/error_dict_update_type
 cases/dict/error_dict_value_mismatch
 cases/dict/error_dict_value_typed_seed
+cases/dict/error_dict_values_needle_type
 cases/dict/error_dict_values_readonly
 cases/dict/error_empty_dict_typed_seed
 cases/dict/error_explicit_getitem_no_overload
@@ -1024,6 +1031,7 @@ cases/generators/error_narrowed_global_stale_yield
 cases/generators/error_yield_borrow_tuple_call_temp
 cases/generators/error_yield_lending_temporary
 cases/generators/error_yield_mixed_tuple_fresh_local
+cases/generators/error_yield_nocopy_tuple_stored
 cases/generators/error_yield_own_tuple_call
 cases/generators/error_yield_temp_borrow
 cases/generics/error_assoc_type_multiparam_partial
@@ -1033,11 +1041,20 @@ cases/generics/error_bound_not_subclass
 cases/generics/error_bound_protocol_target
 cases/generics/error_callable_object_at_open_result
 cases/generics/error_callable_open_result_instantiation
+cases/generics/error_copy_method_bound
+cases/generics/error_copy_union_field
+cases/generics/error_copyable_bound_array_list
+cases/generics/error_copyable_bound_generator
+cases/generics/error_copyable_bound_method
+cases/generics/error_copyable_bound_partial_args
+cases/generics/error_copyable_bound_recursive
+cases/generics/error_copyable_bound_why_not
 cases/generics/error_copyable_extends_contradiction
 cases/generics/error_copyable_marker_unbound_t
 cases/generics/error_copyable_marker_violation
 cases/generics/error_covariant_int_tparam_mismatch
 cases/generics/error_default_extends_contradiction
+cases/generics/error_dunder_copy_open_param
 cases/generics/error_duplicate_type_param
 cases/generics/error_fn_value_at_open_callable
 cases/generics/error_generic_bound_sibling_mismatch
@@ -1122,6 +1139,7 @@ cases/generics/error_record_bound_nested_ctor_arg
 cases/generics/error_record_bound_overload_impl
 cases/generics/error_record_bound_varargs
 cases/generics/error_record_constrained_type_param
+cases/generics/error_super_dunder_copy_open_param
 cases/generics/error_type_ctor_tparam_unbounded
 cases/generics/error_type_param_named_like_ancestor_class
 cases/generics/error_type_param_named_like_dynamic_protocol
@@ -1193,6 +1211,7 @@ cases/imports/error_all_method_mutation
 cases/imports/error_block_level_global_borrow_return
 cases/imports/error_copy_hook_instantiation
 cases/imports/error_copy_not_imported
+cases/imports/error_copy_same_named_alias
 cases/imports/error_cross_module_dup_name_assign
 cases/imports/error_cross_module_dup_name_comprehension
 cases/imports/error_cross_module_dup_name_container_assign
@@ -1498,9 +1517,12 @@ cases/inheritance/error_subclass_no_super_generic_base_nocopy
 cases/inheritance/error_subclass_no_super_generic_nocopy_field
 cases/inheritance/error_subclass_no_super_grandparent_nocopy
 cases/inheritance/error_subclass_no_super_native_base_no_default
+cases/inheritance/error_subclass_no_super_nocopy_del_direct
+cases/inheritance/error_subclass_no_super_nocopy_del_field
 cases/inheritance/error_subclass_no_super_own_field_nocopy
 cases/inheritance/error_subclass_no_super_tuple_field_nocopy
 cases/inheritance/error_subclass_no_super_union_field
+cases/inheritance/error_subclass_no_super_unset_del_field
 cases/inheritance/error_subclass_skips_init_no_default_ctor
 cases/inheritance/error_super_in_static
 cases/inheritance/error_super_init_inherited_arity
@@ -1579,6 +1601,7 @@ cases/interop/error_export_class_unmarshallable_method
 cases/interop/error_export_container_cross_module_element
 cases/interop/error_export_container_cross_module_enum_element
 cases/interop/error_export_cross_module_base
+cases/interop/error_export_del_class_container_element
 cases/interop/error_export_derived_unexposed_base
 cases/interop/error_export_dynamic_protocol_class
 cases/interop/error_export_enum_cross_module
@@ -1590,6 +1613,7 @@ cases/interop/error_export_exc_class_field
 cases/interop/error_export_exc_container_field
 cases/interop/error_export_exc_cross_module_enum_field
 cases/interop/error_export_kwargs
+cases/interop/error_export_method_returns_del
 cases/interop/error_export_multiple_exposed_bases
 cases/interop/error_export_native_enum
 cases/interop/error_export_nested_container_exposed_element
@@ -1761,6 +1785,7 @@ cases/list/error_comp_self_unbound_base_call
 cases/list/error_comp_walrus_in_iterable
 cases/list/error_comp_walrus_reference
 cases/list/error_comp_walrus_zero_iterations
+cases/list/error_copy_list_of_del
 cases/list/error_count_non_equatable
 cases/list/error_dangling_container_literal
 cases/list/error_dangling_list_repeat
@@ -1816,6 +1841,7 @@ cases/list/error_repeat_del
 cases/list/error_repeat_del_field
 cases/list/error_repeat_inline_span
 cases/list/error_repeat_nocopy
+cases/list/error_repeat_nocopy_union
 cases/list/error_row_context_then_wider
 cases/list/error_sort_non_comparable
 cases/list/error_subscript_container_literal_key
@@ -2251,6 +2277,7 @@ cases/operators/error_builtin_subclass_ordering
 cases/operators/error_chain_compare_is
 cases/operators/error_coercion_str_to_int
 cases/operators/error_compare_no_eq
+cases/operators/error_compare_number_types
 cases/operators/error_compare_reflected_missing
 cases/operators/error_dispatch_lt_gt_pair
 cases/operators/error_dispatch_operator_ambiguous
@@ -2307,6 +2334,7 @@ cases/operators/error_sorted_sets
 cases/operators/error_str_beside_ordered_subclass
 cases/operators/error_walrus_or_int_float_mix
 cases/optional/error_callable_optional_result_return
+cases/optional/error_copy_optional_del
 cases/optional/error_field_chain_readonly_leaf_write
 cases/optional/error_narrowed_readonly_field_write
 cases/ownership/error_bound_passed_on_nocopy
@@ -2637,8 +2665,10 @@ cases/readonly/error_readonly_callback_nested_generic_call
 cases/readonly/error_readonly_callback_only_source_core
 cases/readonly/error_readonly_callback_plain_at_generic_slot
 cases/readonly/error_readonly_callback_plain_at_readonly_slot
+cases/readonly/error_readonly_closure_del_capture
 cases/readonly/error_readonly_closure_nocopy_capture
 cases/readonly/error_readonly_closure_nocopy_tuple_capture
+cases/readonly/error_readonly_del_append
 cases/readonly/error_readonly_dict_ref_value
 cases/readonly/error_readonly_dispatch_access_nested
 cases/readonly/error_readonly_dispatch_access_only
@@ -2755,6 +2785,7 @@ cases/records/error_aug_key_mixed_region
 cases/records/error_aug_key_nested_not_known_new
 cases/records/error_aug_key_not_known_new
 cases/records/error_aug_subscript_no_setitem
+cases/records/error_branch_field_no_default_ctor
 cases/records/error_bytesview_field_view_of_temporary
 cases/records/error_callable_class_args
 cases/records/error_callable_field_init_self_lambda
@@ -2781,6 +2812,7 @@ cases/records/error_dataclass_multi_base_no_default_ctor
 cases/records/error_dataclass_no_fields
 cases/records/error_dataclass_order_conflict
 cases/records/error_dataclass_subclass_no_super_init
+cases/records/error_del_default_ctor_nocopy_base
 cases/records/error_del_no_delitem
 cases/records/error_delitem_key_type
 cases/records/error_destructor_hazardous_field_default_construct
@@ -2972,6 +3004,7 @@ cases/set/error_set_comp_unpack_count
 cases/set/error_set_comp_unpack_non_tuple
 cases/set/error_set_elem_hash_no_eq
 cases/set/error_set_elem_no_dunders
+cases/set/error_set_element_uncopyable_union
 cases/set/error_set_empty_no_annotation
 cases/set/error_set_ior_subclass
 cases/set/error_set_mixed_types
@@ -3030,6 +3063,7 @@ cases/threading/error_spawn_inferred_not_send
 cases/threading/error_spawn_result_not_send
 cases/threading/error_spawn_task_not_send
 cases/tplib/error_aggregate_rc_field
+cases/tplib/error_array_list_copy_nocopy
 cases/tplib/error_box_clone_nocopy
 cases/tplib/error_box_field_copy
 cases/tplib/error_box_readonly_payload_deref
@@ -3113,7 +3147,7 @@ cases/tuple/error_tuple_local_fresh_wrapper_yield
 cases/tuple/error_tuple_loop_var_call_return
 cases/tuple/error_tuple_nested_ref
 cases/tuple/error_tuple_no_type_args
-cases/tuple/error_tuple_nocopy_ref_inference
+cases/tuple/error_tuple_nocopy_stored
 cases/tuple/error_tuple_optional_hoist_loop_var
 cases/tuple/error_tuple_optional_order
 cases/tuple/error_tuple_order_no_lt
@@ -3183,6 +3217,7 @@ cases/typed_dict/error_typed_dict_unknown_key
 cases/union/error_alias_mutual_neither_self
 cases/union/error_alias_not_generic_args
 cases/union/error_container_element_recursive_union
+cases/union/error_copy_recursive_alias
 cases/union/error_eager_alias_forward_ref
 cases/union/error_generic_alias_arity
 cases/union/error_generic_alias_bare_use
@@ -3260,6 +3295,7 @@ cases/union/error_union_call_coercion
 cases/union/error_union_container_bad_elem
 cases/union/error_union_container_no_hint
 cases/union/error_union_fake_box_no_ptr
+cases/union/error_union_field_store_nocopy
 cases/union/error_union_generic_dedup
 cases/union/error_union_generic_partial_dedup
 cases/union/error_union_is_literal

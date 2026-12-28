@@ -998,8 +998,7 @@ void del_record() {
     }
 }
 
-// # The warning is right: a store inside a loop copies `e`, it cannot move it.
-// def field_replace(h: Slot, e: Own[Drop]) -> None:  # tpyc: warning(/'e' is never consumed/)
+// def field_replace(h: Slot, e: Own[Drop]) -> None:
 //     for y in G2:
 //         h.d = e  # the store destroys the old Drop, whose __del__ writes G2
 //         print("field_replace:", y)

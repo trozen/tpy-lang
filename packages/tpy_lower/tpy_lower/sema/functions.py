@@ -102,7 +102,7 @@ def _is_one_of_a_kind(at: SemanticAnalyzer, t: TpyType) -> bool:
     """A value of which there is no second one, and which is not handed over."""
     t = unwrap_ref_type(t)
     record = at.ctx.registry.get_record_for_type(t) if t.is_value_type() else None
-    return record is not None and record.copy_deleted
+    return record is not None and at.ctx.is_type_non_copyable(t)
 
 
 def result(f: Func) -> Type:

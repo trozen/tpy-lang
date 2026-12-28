@@ -33,8 +33,8 @@ void int_int(const ::tpy::BigInt& a, const ::tpy::BigInt& b) {
 }
 
 // def int_float(a: int, b: float) -> None:
-//     print("int_float", a == b, a != b, a < b,
-//           a <= b, a > b, a >= b)
+//     print("int_float", float(a) == b, float(a) != b, float(a) < b,
+//           float(a) <= b, float(a) > b, float(a) >= b)
 void int_float(const ::tpy::BigInt& a, double b) {
     std::cout << "int_float" << " " << ::tpy::print_bool((static_cast<double>(a) == b)) << " " << ::tpy::print_bool((static_cast<double>(a) != b)) << " " << ::tpy::print_bool((static_cast<double>(a) < b)) << " " << ::tpy::print_bool((static_cast<double>(a) <= b)) << " " << ::tpy::print_bool((static_cast<double>(a) > b)) << " " << ::tpy::print_bool((static_cast<double>(a) >= b)) << "\n" << ::tpy::check_signals;
 }
@@ -61,8 +61,8 @@ void float_uint32(double a, uint32_t b) {
 }
 
 // def float_int(a: float, b: int) -> None:
-//     print("float_int", a == b, a != b, a < b,
-//           a <= b, a > b, a >= b)
+//     print("float_int", a == float(b), a != float(b), a < float(b),
+//           a <= float(b), a > float(b), a >= float(b))
 void float_int(double a, const ::tpy::BigInt& b) {
     std::cout << "float_int" << " " << ::tpy::print_bool((a == static_cast<double>(b))) << " " << ::tpy::print_bool((a != static_cast<double>(b))) << " " << ::tpy::print_bool((a < static_cast<double>(b))) << " " << ::tpy::print_bool((a <= static_cast<double>(b))) << " " << ::tpy::print_bool((a > static_cast<double>(b))) << " " << ::tpy::print_bool((a >= static_cast<double>(b))) << "\n" << ::tpy::check_signals;
 }

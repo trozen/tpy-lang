@@ -1,1 +1,2 @@
 main.py:11: error: Method 'clone' requires type parameter 'T' to satisfy 'Copyable', but 'Rc[int32]' does not conform
+Rc[int32] is not copyable (declared @nocopy)

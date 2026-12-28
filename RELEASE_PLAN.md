@@ -58,8 +58,6 @@ Features
   (spelling decided at design) -- TODO: "A `Simd[T, N]` library type"
 - Unchecked access proved in numeric inner loops -- TODO: "Checks that
   cannot fail in numeric inner loops"
-- Float results do not depend on the C++ compiler --
-  `BUGS.md#float-contraction-depends-on-compiler`
 - pyproject v0, extensions first -- TODO: "pyproject v0: build TPy",
   "Per-project compilation options in pyproject"
 

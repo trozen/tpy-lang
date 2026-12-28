@@ -46,6 +46,11 @@ struct Child : Base {
 
     // def __init__(self, value: int32):
     explicit Child(int32_t value);
+    // non-copyable
+    Child(const Child&) = delete;
+    Child& operator=(const Child&) = delete;
+    Child(Child&&) = default;
+    Child& operator=(Child&&) = default;
 
     // def take(self: Own[Self]) -> int32:
     int32_t take() &&;

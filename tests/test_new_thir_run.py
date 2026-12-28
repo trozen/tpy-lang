@@ -116,7 +116,7 @@ def _errors(source: str, tpy: Tpy, tmp_path: Path) -> list[str]:
     ("def f(a: int32) -> None:\n    if a:\n        print(1)\n",
      ["2:the truth of anything but a bool"]),
     ("def f(a: int32, b: bool) -> bool:\n    return a == b\n",
-     ["2:a comparison of int32 and bool"]),
+     ["2:a conversion from one type to another"]),
     ("def f[T](a: T) -> None:\n    pass\n", ["1:a generic function"]),
     # Everything the program has of it, not the first only.
     ("def f(a: int32) -> int32:\n    if a:\n        a = 1\n    return a if a > 1 else 2\n",

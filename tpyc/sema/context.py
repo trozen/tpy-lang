@@ -29,6 +29,7 @@ from .landings import (PublishedLandings, forget_holder,
                        publish as publish_landings)
 from .pending_num import at_path
 from .takings import copies_at, kept_by_several, merge as merge_takings
+from .type_join import user_type_name
 from .settled import merge_settled
 from .def_reach import Reach, def_reach, reach_at
 from .call_writes import structural_protocol_slot
@@ -52,6 +53,7 @@ if TYPE_CHECKING:
     from .protocols import ProtocolChecker
 
 from ..typesys import (
+    copy_cause, copy_parts, is_copyable, unwrap_storage,
     admits_generator_return, DefaultLandings,
     FieldInfo, ModuleVarInfo,
     unwrap_send_sync, FinalType, TypeAliasInfo, cell_alias_decl,
@@ -60,10 +62,9 @@ from ..typesys import (
     global_tuple_binding_type, disambiguated_pair,
     contains_hole, replace_holes, undeduced_hole_message,
     TpyType, TypeRegistry, ContainerLiteralInfo, ListLiteralInfo, ViewTypeFamily, ViewVarInfo, TypeParamKind, IntLiteralType,
-    INT32, BIGINT, NominalType, ReadonlyType, OwnType, OptionalType, TupleType,
+    INT32, BIGINT, NominalType, ReadonlyType, OwnType, TupleType,
     PtrType, Comparison, LoopSteps,
-    RecursiveAliasInstanceType, recursive_union_alternatives, ConcreteFrameType,
-    ConcreteGenType,
+    ConcreteFrameType, ConcreteGenType,
     PendingContainerType, PendingListType, PendingDictType, PendingSetType,
     UnknownElementType,
     PendingGenericInstanceType, PendingGenericInstanceInfo,
@@ -71,7 +72,7 @@ from ..typesys import (
     unwrap_own, unwrap_readonly, unwrap_ref_type, unwrap_qualifiers,
     resolve_int_literals,
     FunctionInfo, MutationCallEdge, ParamInfo, RecordInfo,
-    is_dyn_protocol, contains_pending_leaf, TypeParamRef,
+    is_dyn_protocol, peel_slot, contains_pending_leaf, TypeParamRef,
     is_indirection_type, record_owner, is_protocol_type, contains_type_param,
     inner_type_param_names, opt_payload_collapses, slot_optional,
     copied_value_type,
@@ -3649,16 +3650,6 @@ class SemanticContext:
     cond_operand_depth: int = 0
     # REPL mode: allow @error_return calls at top level (unwrap with panic)
     allow_top_level_error_unwrap: bool = False
-    # Re-entry guard for `is_type_nocopy` on a `RecursiveAliasInstanceType`:
-    # the wrapper's own self-reference (`list[Tree[T]]` member) would otherwise
-    # recurse into Tree[T] forever. Conservative False at the recursion point
-    # mirrors `RecursiveAliasInstanceType.is_value_type`'s guard in typesys.
-    _evaluating_alias_nocopy: set = field(default_factory=set)
-    # Re-entry guard for `is_type_non_copyable`'s record-field walk: a
-    # self-/mutually-referential record (`children: list[Node]`) would recurse
-    # forever. Conservative False at the recursion point, mirroring the alias
-    # guard above. is_type_nocopy needs no such set -- it walks type args only.
-    _evaluating_record_noncopyable: set = field(default_factory=set)
 
     # --- Last-use tracking (shared with codegen, persists across functions) ---
     all_last_uses: IdentitySet = field(default_factory=IdentitySet)
@@ -4461,7 +4452,11 @@ class SemanticContext:
 
     def emit_error(self, message: str, node: TpyExpr | TpyStmt | None = None) -> None:
         """Record an error diagnostic without raising (allows continued analysis)."""
-        self.diagnostics.append(Diagnostic(DiagnosticLevel.ERROR, message, self._resolve_loc(node)))
+        self.diagnostics.append(self.error_diagnostic(message, node))
+
+    def error_diagnostic(self, message: str,
+                         node: TpyExpr | TpyStmt | None) -> Diagnostic:
+        return Diagnostic(DiagnosticLevel.ERROR, message, self._resolve_loc(node))
 
     def warning(self, message: str, node: TpyExpr | TpyStmt | TpyRecord | None = None) -> Diagnostic:
         """Record a warning diagnostic (doesn't stop compilation)."""
@@ -5086,92 +5081,51 @@ class SemanticContext:
         for check in pending or ():
             check()
 
-    def nocopy_parts(self, typ: TpyType) -> 'Iterator[tuple[tuple, str, TpyType]]':
-        """The parts of `typ` whose nocopy makes it nocopy (`is_type_nocopy`),
-        one level deep, in the order a cause is named: a wrapper's wrapped
-        type, a tuple's elements, a recursive alias's alternatives; for a
-        record its fields, then its type arguments (none past a __copy__),
-        then its bases. Each as (key, label, part), key ("wrapped",),
-        ("inner",), ("element", i, e), ("alternative", m), ("field", name,
-        type), ("type_arg", arg) or ("base", base). A Send / Sync marker is
-        transparent (`unwrap_send_sync`), here as in every trait walk."""
-        typ = unwrap_send_sync(typ)
-        if isinstance(typ, (ReadonlyType, OwnType)):
-            yield ("wrapped",), str(typ.wrapped), typ.wrapped
-            return
-        if isinstance(typ, OptionalType):
-            yield ("inner",), str(typ.inner), typ.inner
-            return
-        if isinstance(typ, TupleType):
-            for i, e in enumerate(typ.element_types):
-                if isinstance(e, TpyType):
-                    yield ("element", i, e), f"element {i}: {e}", e
-            return
-        if isinstance(typ, RecursiveAliasInstanceType):
-            for m in (recursive_union_alternatives(typ) or ()):
-                if isinstance(m, TpyType):
-                    yield ("alternative", m), str(m), m
-            return
-        record = self.registry.get_record_for_type(typ)
-        if record is not None:
-            for f in record.fields:
-                yield ("field", f.name, f.type), f"field '{f.name}: {f.type}'", f.type
-        if (isinstance(typ, NominalType) and typ.type_args
-                and not (record is not None and record.has_copy)):
-            for a in typ.type_args:
-                if isinstance(a, TpyType):
-                    yield ("type_arg", a), f"type argument '{a}'", a
-        if record is not None:
-            for p in record.parents:
-                yield ("base", p), f"base '{p}'", p
-
-    def nocopy_first_cause(self, typ: TpyType) -> 'tuple[tuple, str, TpyType] | None':
-        """The first of `nocopy_parts` that is nocopy, or None (copyable, or
-        nocopy by its own shape: a declaration, a frame). A readonly / Own
-        wrapper is looked through: the cause is its wrapped type's."""
-        while isinstance(typ, (ReadonlyType, OwnType)):
-            typ = typ.wrapped
-        for part in self.nocopy_parts(typ):
-            if self.is_type_nocopy(part[2]):
-                return part
-        return None
-
     def nocopy_leaf_reason(self, typ: TpyType,
                            declared_at: 'Callable[[RecordInfo], str | None] | None' = None,
                            ) -> str:
-        """Why `typ` is nocopy by its own shape, for a chain's leaf;
+        """Why `typ` cannot be copied by its own shape, for a chain's leaf;
         `declared_at(record)` names where a record is declared."""
-        if isinstance(typ, ConcreteFrameType):
+        own, _parts = copy_parts(typ)
+        if own == "frame":
             return "a generator or coroutine object"
-        record = self.registry.get_record_for_type(typ)
-        if record is not None and record.declared_nocopy:
-            where = declared_at(record) if declared_at is not None else None
+        if own == "dyn":
+            return "a @dynamic protocol"
+        if own == "del":
+            return "defines __del__ and no __copy__"
+        if own == "declared":
+            record = self.registry.get_record_for_type(unwrap_storage(typ))
+            where = (declared_at(record) if declared_at is not None
+                     and record is not None else None)
             return "declared @nocopy" + (f" at {where}" if where else "")
         return "non-copyable"
 
+    def nocopy_word(self, typ: TpyType) -> str:
+        """The adjective of non-copyable `typ`: "@nocopy" only where a
+        class is declared so."""
+        return ("@nocopy" if self.non_copyable_cause(typ) == ("declared",)
+                else "non-copyable")
+
     def nocopy_reason(self, typ: TpyType) -> str:
-        """Return a human-readable reason why a type is nocopy: its first
-        cause (`nocopy_first_cause`), or "@nocopy type 'X'" for a record
-        whose own declaration is the cause. A Send / Sync marker names
-        the type it wraps."""
-        typ = unwrap_send_sync(typ)
-        inner = unwrap_readonly(typ)
-        if isinstance(inner, OwnType):
-            inner = inner.wrapped
-        if self.registry.get_record_for_type(inner) is None:
-            return f"non-copyable type '{typ}'"
-        first = self.nocopy_first_cause(typ)
-        key = first[0] if first is not None else None
-        if key is not None and key[0] == "field":
-            return (f"non-copyable type '{typ}' (field '{key[1]}' "
+        """Non-copyable `typ` as a noun phrase with its cause
+        (`non_copyable_cause`): "@nocopy type 'X'" where the class's own
+        declaration is the cause, else "non-copyable type 'X' (...)". A
+        Send / Sync marker names the type it wraps."""
+        typ = unwrap_ref_type(unwrap_send_sync(typ))
+        shown = user_type_name(typ)
+        plain = f"non-copyable type '{shown}'"
+        if self.registry.get_record_for_type(
+                unwrap_own(unwrap_readonly(typ))) is None:
+            return plain
+        key = self.non_copyable_cause(typ) or ("nocopy",)
+        if key[0] == "field":
+            return (f"{plain} (field '{key[1]}' "
                     f"has non-copyable type '{key[2]}')")
-        if key is not None and key[0] == "type_arg":
-            return (f"non-copyable type '{typ}' (type argument "
-                    f"'{key[1]}' is non-copyable)")
-        if key is not None and key[0] == "base":
-            return (f"non-copyable type '{typ}' (parent '{key[1]}' "
-                    f"is non-copyable)")
-        return f"@nocopy type '{typ}'"
+        if key[0] == "type_arg":
+            return f"{plain} (type argument '{key[1]}' is non-copyable)"
+        if key[0] == "base":
+            return f"{plain} (parent '{key[1]}' is non-copyable)"
+        return f"@nocopy type '{shown}'" if key[0] == "declared" else plain
 
     def check_coro_move_unstarted(self, expr: 'TpyExpr', what: str) -> None:
         """Reject moving a bound coroutine a method call may have started."""
@@ -5187,183 +5141,30 @@ class SemanticContext:
             f"coroutine to a new name",
             expr)
 
-    def is_type_nocopy(self, typ: TpyType) -> bool:
-        """Check if a type is nocopy, recursively unwrapping wrappers and generics.
-
-        For generic instantiations like Box[NocopyType], checks whether any
-        type argument is nocopy. Respects __copy__ escape hatch: if the
-        containing record defines __copy__, type-arg nocopy is suppressed.
-        """
-        if FACT_CHECKS:
-            check_trait_query("nocopy")
-        typ = unwrap_send_sync(typ)
-        if isinstance(typ, ReadonlyType):
-            return self.is_type_nocopy(typ.wrapped)
-        if isinstance(typ, OwnType):
-            return self.is_type_nocopy(typ.wrapped)
-        # A generator / coroutine object is non-copyable by the language's
-        # own rule, as a @nocopy record is by its declaration.
-        if isinstance(typ, ConcreteFrameType):
-            return True
-        if isinstance(typ, OptionalType):
-            return self.is_type_nocopy(typ.inner)
-        if isinstance(typ, TupleType):
-            for e in typ.element_types:
-                if isinstance(e, TpyType) and self.is_type_nocopy(e):
-                    return True
-            return False
-        # Generic recursive alias instance: a @nocopy alternative makes the
-        # wrapper's std::variant non-copyable. Mirrors the TupleType walk
-        # above; uses the unified alternatives accessor. The recursive
-        # alternative (e.g. `list[Tree[T]]`) re-enters Tree[T] -- conservative
-        # False at the recursion point matches `is_value_type`'s guard.
-        if isinstance(typ, RecursiveAliasInstanceType):
-            key = (typ.qname, typ.type_args)
-            if key in self._evaluating_alias_nocopy:
-                return False
-            self._evaluating_alias_nocopy.add(key)
-            try:
-                for m in (recursive_union_alternatives(typ) or ()):
-                    if isinstance(m, TpyType) and self.is_type_nocopy(m):
-                        return True
-                return False
-            finally:
-                self._evaluating_alias_nocopy.discard(key)
-        record = self.registry.get_record_for_type(typ)
-        if record is not None and record.is_nocopy:
-            return True
-        if isinstance(typ, NominalType) and typ.type_args:
-            if record is not None and record.has_copy:
-                return False
-            for arg in typ.type_args:
-                if isinstance(arg, TpyType) and self.is_type_nocopy(arg):
-                    return True
-        return False
-
     def is_type_non_copyable(self, typ: TpyType) -> bool:
-        """Check if a type cannot be copied at C++ level.
-
-        Superset of is_type_nocopy: also counts records with __del__ (which
-        deletes copy ops in the generated struct), and walks the parent
-        chain for @nocopy or __del__ (which implicitly deletes copy in
-        the child). Propagates through record fields and type args.
-        Respects __copy__ escape hatch.
-
-        Used to upgrade "copies X into field/container" warnings to errors --
-        the generated C++ would otherwise hit a deleted copy ctor.
-
-        Kept separate from is_type_nocopy because the latter is the rule
-        the record-trait provider (sema/record_traits.py) derives
-        `RecordInfo.is_nocopy` with, and feeds the user-facing "@nocopy"
-        diagnostics, where the narrower "user declared intent" meaning is
-        wanted. This helper is strictly about "will C++ reject the copy?".
-        The walk is `non_copyable_cause`'s.
-        """
-        return self.non_copyable_cause(typ) is not None
-
-    def non_copyable_cause(self, typ: TpyType) -> tuple | None:
-        """Why `typ` cannot be copied at the C++ level (`is_type_non_copyable`),
-        or None: the first cause the walk finds, as ("frame",), ("dyn",),
-        ("element", e), ("alternative", m), ("declared",), ("nocopy",) (a
-        record nocopy through what it holds: `nocopy_first_cause` says why),
-        ("del",), ("base", p), ("type_arg", a) or ("field", name, type).
-        A wrapper (readonly, Own, Optional, a Send / Sync marker) answers
-        its inner type's cause."""
+        """Whether a value of `typ` cannot be copied (`typesys.is_copyable`):
+        THE question every reader asks, whatever it does with the answer."""
         if FACT_CHECKS:
             check_trait_query("copyability")
-        typ = unwrap_send_sync(typ)
-        if isinstance(typ, ReadonlyType):
-            return self.non_copyable_cause(typ.wrapped)
-        if isinstance(typ, OwnType):
-            return self.non_copyable_cause(typ.wrapped)
-        # A generator or coroutine object is one running frame; CPython
-        # refuses to copy one too (TypeError).
-        if isinstance(typ, ConcreteFrameType):
-            return ("frame",)
-        if isinstance(typ, OptionalType):
-            return self.non_copyable_cause(typ.inner)
-        if isinstance(typ, PendingContainerType):
-            # A literal not settled yet holds its parts as the container
-            # it spells does.
-            return self.non_copyable_cause(typ.spelled(typ.parts()))
-        if isinstance(typ, TupleType):
-            for e in typ.element_types:
-                if isinstance(e, TpyType) and self.non_copyable_cause(e) is not None:
-                    return ("element", e)
-            return None
-        # Mirrors the is_type_nocopy branch: a non-copyable alternative
-        # propagates through the wrapper's std::variant. Re-entry returns
-        # None to match the value/nocopy recursion guards (the recursive
-        # alternative re-enters the same instance).
-        if isinstance(typ, RecursiveAliasInstanceType):
-            key = (typ.qname, typ.type_args)
-            if key in self._evaluating_alias_nocopy:
-                return None
-            self._evaluating_alias_nocopy.add(key)
-            try:
-                for m in (recursive_union_alternatives(typ) or ()):
-                    if isinstance(m, TpyType) and self.non_copyable_cause(m) is not None:
-                        return ("alternative", m)
-                return None
-            finally:
-                self._evaluating_alias_nocopy.discard(key)
-        # Abstract @dynamic protocol bases have pure virtuals and the
-        # concrete size depends on the dynamic type, so they have no usable
-        # copy/move ctor at the C++ level.
-        if is_dyn_protocol(typ):
-            return ("dyn",)
-        record = self.registry.get_record_for_type(typ)
-        if record is None:
-            return None
-        # The class's own copy rule (`RecordInfo.copy_deleted`, what the
-        # emitted struct deletes); the cause names which part of it holds.
-        if record.copy_deleted:
-            if record.is_nocopy:
-                return ("declared",) if record.declared_nocopy else ("nocopy",)
-            return ("del",)
-        if record.has_copy:
-            return None
-        # Re-entry guard for self-/mutually-referential records: a field or type
-        # arg whose type cycles back here (e.g. a tree node `children: list[Node]`)
-        # would otherwise recurse forever through the walks below. Conservative
-        # None at the recursion point matches the recursive-alias guard above and
-        # is_value_type's -- a cycle alone never deletes copy; the answer is
-        # decided by the non-cyclic fields/parents the first entry still walks.
-        if typ in self._evaluating_record_noncopyable:
-            return None
-        self._evaluating_record_noncopyable.add(typ)
-        try:
-            # Inheritance: recurse into each direct parent so each parent's own
-            # logic (including its has_copy barrier up its chain) applies
-            # independently. For multi-base, any direct parent being non-copyable
-            # makes the child non-copyable; for single-parent, parent.has_copy
-            # correctly short-circuits the parent's recursion, matching the old
-            # `break`-on-has_copy behavior.
-            for p in record.parents:
-                if self.non_copyable_cause(p) is not None:
-                    return ("base", p)
-            if isinstance(typ, NominalType) and typ.type_args:
-                for arg in typ.type_args:
-                    if isinstance(arg, TpyType) and self.non_copyable_cause(arg) is not None:
-                        return ("type_arg", arg)
-            for f in record.fields:
-                if self.non_copyable_cause(f.type) is not None:
-                    return ("field", f.name, f.type)
-            return None
-        finally:
-            self._evaluating_record_noncopyable.discard(typ)
+        return not is_copyable(typ)
+
+    def object_has_no_copy(self, typ: TpyType) -> bool:
+        """Whether the object a holder of `typ` holds cannot be copied. A bare
+        `@dynamic` protocol is a borrow: its handle has no copy, which says
+        nothing of the object."""
+        return (self.is_type_non_copyable(typ)
+                and not is_dyn_protocol(peel_slot(typ)))
+
+    def non_copyable_cause(self, typ: TpyType) -> tuple | None:
+        """Why `typ` cannot be copied, or None (`typesys.copy_cause`)."""
+        if FACT_CHECKS:
+            check_trait_query("copyability")
+        return copy_cause(typ)
 
     def non_copyable_text(self, typ: TpyType, cause: tuple) -> str:
         """`non_copyable_cause(typ)`'s answer `cause` as a clause: "it is
         declared @nocopy", "field 'b' holds non-copyable 'B'", ..."""
         kind = cause[0]
-        if kind == "nocopy":
-            # The nocopy walk's first cause, in this clause's phrasing.
-            found = self.nocopy_first_cause(typ)
-            first = found[0] if found is not None else None
-            if first is not None and first[0] in ("base", "field", "type_arg"):
-                cause = first
-            kind = cause[0]
         if kind == "declared":
             return "it is declared @nocopy"
         if kind == "del":
@@ -5375,7 +5176,7 @@ class SemanticContext:
         if kind == "field":
             return f"field '{cause[1]}' holds non-copyable '{cause[2]}'"
         if kind == "element":
-            return f"element type '{cause[1]}' is non-copyable"
+            return f"element type '{cause[2]}' is non-copyable"
         if kind == "alternative":
             return f"alternative '{cause[1]}' is non-copyable"
         if kind == "frame":

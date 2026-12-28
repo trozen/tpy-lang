@@ -1,1 +1,2 @@
+main.py:6: warning: field 'val' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
 main.py:13: error: Cannot determine return type of 'get' on 'Container': type parameter T not yet resolved; call a constraining method first or add explicit type arguments

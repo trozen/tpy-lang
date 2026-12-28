@@ -233,7 +233,7 @@ def exposed_view_field(fld, declarer_info: 'RecordInfo',
     attribute writes raise -- a Python-side rebind would defeat the
     never-reassigned gate), or None when the field stays on its other
     path (scalar getset, value-type copy-out, or the located reject for a
-    reassignable/@nocopy reference-class field). Consulted by BOTH the
+    reassignable reference-class field). Consulted by BOTH the
     exposed-class validator and the getset emit -- one answer."""
     ftype = fld.type
     while isinstance(ftype, ReadonlyType):
@@ -241,8 +241,7 @@ def exposed_view_field(fld, declarer_info: 'RecordInfo',
     if not isinstance(ftype, NominalType):
         return None
     finfo = registry.get_record(ftype.name)
-    if (finfo is None or not finfo.exposed_to_host or finfo.is_value_type
-            or finfo.is_nocopy):
+    if finfo is None or not finfo.exposed_to_host or finfo.is_value_type:
         return None
     if fld.name in declarer_info.fields_rebound_outside_init:
         return None
@@ -286,9 +285,9 @@ def view_safe_borrow_returns(fn: 'TpyFunction',
 
 
 def nocopy_borrow_return_error(ret_type: 'TpyType', registry) -> 'str | None':
-    """A @nocopy exposed class returned by borrow: the boundary's fallback
+    """A non-copyable exposed class returned by borrow: the boundary's fallback
     copies the instance out (even a provably-identity `return self` body
-    still instantiates the copy fallback), but @nocopy deletes the copy --
+    still instantiates the copy fallback), but the class has no copy --
     reject with a located error instead of the raw C++ deleted-copy-ctor
     failure. Own[Cls] moves and is exempt. Covers every borrow spelling
     (`-> Cls`, `-> readonly[Cls]`, and the property getter's un-normalized
@@ -307,7 +306,9 @@ def nocopy_borrow_return_error(ret_type: 'TpyType', registry) -> 'str | None':
     info = registry.get_record_for_type(inner)
     if info is None or not info.is_nocopy or info.is_value_type:
         return None
-    return (f"is a @nocopy class '{info.name}' returned by reference, which "
+    what = (f"a @nocopy class '{info.name}'" if info.declared_nocopy
+            else f"'{info.name}', a class that cannot be copied,")
+    return (f"is {what} returned by reference, which "
             f"the boundary cannot copy out (its copy is deleted) -- return "
             f"Own[{info.name}] to move a fresh instance out")
 

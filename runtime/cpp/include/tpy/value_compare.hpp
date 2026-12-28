@@ -10,11 +10,12 @@
  * pair of alternative types, whatever the compiler emits when the user
  * writes that comparison on two plain variables of those types. That is why
  * a mixed-sign integer pair goes through `std::cmp_*` -- the twin's render.
- * The pairs where the leaf is CPython's answer rather than the twin's are an
- * integer against a float -- `int` (BigInt) and every fixed width alike: the
- * twin still rounds the int to a double
- * (`BUGS.md#int-float-compare-rounds-bigint`), the leaf compares exactly.
- * That is deliberate and must not be "fixed" toward the twin. A composite
+ * A pair of numbers neither of whose types has every value of the other has
+ * no twin, the compiler refuses it; the leaf answers it exactly, as CPython
+ * does, where a C++ `==` would round or convert one side: `int` (BigInt) or a
+ * 64-bit integer against a float, `int32` against `uint32`. An `IntEnum`
+ * against a number is unequal here, which its twin is not
+ * (BUGS.md#union-int-enum-member-unequal-to-number). A composite
  * alternative (a `std::vector` member of a recursive
  * alias) needs no recursion here: the leaf reaches its own `operator==`,
  * which reaches the element's, which is a `Union` again.

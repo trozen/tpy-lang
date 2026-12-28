@@ -37,7 +37,8 @@ def _fmt_ms(seconds: float) -> str:
 
 from . import get_runtime_dir
 from .cpp_names import NATIVE_INIT_NAMESPACE
-from .toolchain import (FileIdentity, absolute_path, build_step_cwd, compile_pool,
+from .toolchain import (FP_CONTRACT_OFF_FLAG, FileIdentity, absolute_path,
+                        build_step_cwd, compile_pool,
                         file_identity, host_os, pch_entry, pch_ready, run_build_step,
                         set_pch_ccache_sloppiness,
                         shared_pch, sweep_shared_cache_best_effort)
@@ -486,7 +487,7 @@ class ClangReplBackend(REPLBackend):
         t0 = time.monotonic()
         self._proc = subprocess.Popen(
             [
-                self._binary, "-Xcc=-std=c++23",
+                self._binary, "-Xcc=-std=c++23", f"-Xcc={FP_CONTRACT_OFF_FLAG}",
                 f"-Xcc=-I{runtime_dir / 'cpp' / 'include'}",
                 f"-Xcc=-I{self._temp_dir}",
                 "-Xcc=-include", f"-Xcc={self._flat_header}",

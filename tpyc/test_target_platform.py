@@ -16,7 +16,7 @@ from tpyc.build.third_party import get_lib
 from tpyc.compiler import BuildLayout, admitted_names
 from tpyc.frontend_ir.lower import lower_module
 from tpyc.frontend_ir.nodes import FrontendDirectives, FrontendModule
-from tpyc.toolchain import PLATFORMS, CppCompilerConfig, host_os, platform_matches
+from tpyc.toolchain import FP_CONTRACT_OFF_FLAG, PLATFORMS, CppCompilerConfig, host_os, platform_matches
 
 
 @pytest.fixture
@@ -68,6 +68,16 @@ def test_use_compiler_re_decides_the_target(probe) -> None:
     config.use_compiler(["lx-g++"])
     assert config.compiler == ["lx-g++"]
     assert config.target_platform == "linux"
+
+
+def test_for_compiler_probes_the_target_once(probe) -> None:
+    """The flags `for_compiler` adds cost no second `-dumpmachine` spawn."""
+    for name, target in (("lx-g++", "linux"), ("osx-clang++", "darwin")):
+        probe.clear()
+        config = CppCompilerConfig.for_compiler([name])
+        assert FP_CONTRACT_OFF_FLAG in config.compiler
+        assert config.target_platform == target
+        assert probe == [(name,)]
 
 
 def test_host_os_is_a_platform_key() -> None:

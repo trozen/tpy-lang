@@ -1,0 +1,3 @@
+main.py:20: error: Type argument 'ArrayList[N, 2]' does not satisfy bound 'Copyable' for type parameter 'T' of 'need'
+ArrayList[N, 2] is not copyable
++-- type argument 'N' is not copyable (declared @nocopy)

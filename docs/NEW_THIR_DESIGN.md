@@ -578,7 +578,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   they stay whole, as the one type that the method sema picked takes: it gives the float next to the exact quotient, which
   the quotient of two floats is not always. A
   comparison is one of two numbers of the same type: the method that sema picked says which, for constants, too, and the
-  lowering decides nothing. Where sema picks none (`int64 < int32` today) the program is refused. A whole divisor that is known not to be 0 is not checked for it, except in
+  lowering decides nothing. Of two types it is the one that has every value of the other
+  (`int32 < int64` compares two `int64`, `uint8 < 300` two `int32`); where neither has, sema refuses the program. A whole divisor that is known not to be 0 is not checked for it, except in
   `x //= n`, where sema does not say it; the runtime's functions for floats always look. That a signed number is not negative, so that it fits an unsigned type, sema says only in C++ text,
   which nobody reads: such a conversion is checked. Arithmetic on constants is Python's own; what fails there is left to fail
   when it runs.

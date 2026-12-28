@@ -138,3 +138,6 @@ class float(Comparable, Equatable):
     @readonly
     @pure
     def __le__(self, other: float) -> bool: ...
+    @readonly
+    @pure
+    def __ge__(self, other: float) -> bool: ...

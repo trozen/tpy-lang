@@ -17,7 +17,7 @@ from ..compilation_context import get_current_compiler, rendering, require_curre
 
 import math
 from ..module_names import public_module_name
-from ..typesys import (copied_value_type, owned_leaf_parts, active_render_env, alias_declared_in_tpy, contains_pending_leaf,
+from ..typesys import (copied_value_type, is_copyable_bound, owned_leaf_parts, active_render_env, alias_declared_in_tpy, contains_pending_leaf,
                        nested_recursive_alias_member,
     RecursiveAliasInstanceType, TypeAliasInfo,
     judged_of, judged_now, record_self_type, signature_only,
@@ -153,7 +153,8 @@ from .pending_num import (bare_slot, literal_entries, pending_leaves, receives_p
 from .takings import note_asked, take_spread
 from .type_join import user_type_name
 from .send_chain import why_not_send, why_not_sync, render_chain
-from .bound_check import type_param_bound_error, validate_type_param_bounds
+from .bound_check import (first_bound_miss, type_param_bound_error,
+                          validate_type_param_bounds)
 from ..macro_state import MacroMisuseError
 from ..macro_api import (TypeInfo, ResolverArg, ResolverContext, MethodTarget,
                          FunctionTarget, handed)
@@ -2828,23 +2829,18 @@ class CallAnalyzer:
                 bt = binding_type.wrapped if isinstance(binding_type, OwnType) else binding_type
                 if isinstance(bt, UnionType) and not isinstance(arg_type, UnionType):
                     arg_type = bt
-        # @nocopy types cannot be copied
-        if self.ctx.is_type_nocopy(arg_type):
-            reason = self.ctx.nocopy_reason(arg_type)
-            raise self.ctx.error(
-                f"Cannot copy {reason}. "
-                f"Non-copyable values can only be moved (pass directly at last use).",
-                expr,
-            )
-        source = peel_slot(arg_type)
-        source_record = self.ctx.registry.get_record_for_type(source)
-        if (source_record is not None and source_record.copy_deleted
-                and source_record.has_del):
+        if self.ctx.is_type_non_copyable(arg_type):
+            source = peel_slot(arg_type)
             cause = self.ctx.non_copyable_cause(source)
-            assert cause is not None
+            if cause == ("del",) and not isinstance(source, OptionalType):
+                raise self.ctx.error(
+                    f"Cannot copy '{source}': "
+                    f"{self.ctx.non_copyable_text(source, cause)}",
+                    expr,
+                )
             raise self.ctx.error(
-                f"Cannot copy '{source}': "
-                f"{self.ctx.non_copyable_text(source, cause)}",
+                f"Cannot copy {self.ctx.nocopy_reason(arg_type)}. "
+                f"Non-copyable values can only be moved (pass directly at last use).",
                 expr,
             )
         # A readonly source is a valid source: copy() reads it and never
@@ -4053,14 +4049,6 @@ class CallAnalyzer:
                        "A'-enum", Kind.CHECK)
         return enum_type
 
-    def _is_nocopy_type(self, typ: TpyType) -> bool:
-        """Check if a type is @nocopy (move-only, copy deleted).
-
-        Delegates to the canonical is_type_nocopy() which handles wrappers,
-        generic type arguments, and the __copy__ escape hatch.
-        """
-        return self.ctx.is_type_nocopy(typ)
-
     def _check_own_param_arg(self, arg: TpyExpr, arg_type: TpyType,
                               pname: str, ptype: OwnType) -> None:
         """Check lvalue passed to Own[T] param -- auto-move at last use or error.
@@ -4078,7 +4066,7 @@ class CallAnalyzer:
         if self.compat.is_last_use_move_candidate(arg):
             self.compat.check_own_consumption(arg)
             return
-        if self._is_nocopy_type(arg_type):
+        if self.ctx.is_type_non_copyable(arg_type):
             reason = self.ctx.nocopy_reason(copied_value_type(arg_type))
 
             def text(_note: str) -> str:
@@ -4097,7 +4085,7 @@ class CallAnalyzer:
                         f"'{pname}: Own[{ptype.wrapped}]'. {tail}.")
             # Held for settlement: the read's record says whether it copies.
             self.ctx.copy_error(text, arg, arg)
-        # Non-nocopy implicit copy: warning is emitted by the coercion
+        # A copyable argument's implicit copy: warning is emitted by the coercion
         # path in compatibility.py (T -> Own[T] coercion), so no need
         # to duplicate it here.
 
@@ -4188,10 +4176,10 @@ class CallAnalyzer:
             # The `std::tuple<...>&&` param binds only an rvalue, so a
             # movable owned-tuple source NOT at its last use can't move in:
             # a @nocopy tuple is a clean use-after-move error, a copyable one
-            # warns and is auto-copied (mirrors the scalar Own[T] arg).
-            if self.ctx.is_type_non_copyable(arg_type):
-                reason = (self.ctx.nocopy_reason(arg_type)
-                          or f"owned tuple '{arg.name}'")
+            # warns and is auto-copied (mirrors the scalar Own[T] arg). A
+            # leaf the slot borrows is not copied.
+            if self.compat.render_copy_fails(ptype, bare):
+                reason = self.ctx.nocopy_reason(arg_type)
 
                 def text(_note: str) -> str:
                     # Asked at settlement, as the scalar `Own[T]` arg's.
@@ -5879,22 +5867,33 @@ class CallAnalyzer:
                 return None
         return self.ctx.registry.get_function(expr.name) or None
 
-    def _raise_readonly_bound_miss(self, func: FunctionInfo, expr: TpyCall,
-                                   arg_types: 'list[TpyType | None]',
-                                   slots: 'list[int | None]') -> None:
-        """Refuse call `expr` whose arguments bind a type parameter to a
+    def raise_bound_miss(self, func: FunctionInfo,
+                         expr: 'TpyCall | TpyMethodCall',
+                         arg_types: 'list[TpyType | None]',
+                         slots: 'list[int | None]',
+                         explicit_type_args: 'tuple[TpyType | None, ...] | None' = None,
+                         names: Mapping[str, str] | None = None) -> None:
+        """Refuse call `expr` with the bound's own refusal where that says
+        more than a failed inference: its arguments bind a type parameter
+        bounded by `Copyable` to a type that cannot be copied, or one to a
         readonly reference its bound's members cannot run on
-        (`ProtocolChecker.at_readonly_receiver`): the bound's refusal,
-        naming the member as the concrete call on it does."""
+        (`ProtocolChecker.at_readonly_receiver`), naming the member as the
+        concrete call on it does. `names`: `type_param_bound_error`'s."""
         unchecked = self.type_ops.infer_type_params_for_function(
             func, arg_types, expected_return_type=self.expr.slot_hint_for(expr),
-            slots=slots, check_bounds=False)
-        if unchecked is None or not any(
-                readonly_receiver_of(t) is not None
-                for t in unchecked.values() if isinstance(t, TpyType)):
+            explicit_type_args=explicit_type_args, slots=slots,
+            check_bounds=False)
+        if unchecked is None:
+            return
+        bounds = func.type_param_bounds or {}
+        missed = first_bound_miss(unchecked, bounds, self.protocols)
+        if missed is None or not (
+                is_copyable_bound(bounds[missed[0]])
+                or any(readonly_receiver_of(t) is not None
+                       for t in unchecked.values() if isinstance(t, TpyType))):
             return
         message = type_param_bound_error(
-            unchecked, func.type_param_bounds or {}, func.name, self.protocols)
+            unchecked, bounds, func.name, self.protocols, names=names)
         if message is not None:
             raise self.ctx.error(message, expr)
 
@@ -8205,6 +8204,8 @@ class CallAnalyzer:
                     own_sources=own_sources,
                 )
                 if type_subst is None:
+                    self.raise_bound_miss(func, expr, arg_types, slots,
+                                          expr.type_args)
                     raise self.ctx.error(
                         f"Cannot infer remaining type arguments for '{func.name}'",
                         expr
@@ -8226,7 +8227,7 @@ class CallAnalyzer:
             )
             if type_subst is None:
                 self._raise_disagreement(func, expr, evidence)
-                self._raise_readonly_bound_miss(func, expr, arg_types, slots)
+                self.raise_bound_miss(func, expr, arg_types, slots)
                 # TODO: replace qualified_name check with @compiler_check decorator
                 if func.qualified_name == "tpy.unsafe.unsafe_cast" and len(arg_types) == 1:
                     self._unsafe_cast_diagnostics(expr, arg_types[0])

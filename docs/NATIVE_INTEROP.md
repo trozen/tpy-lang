@@ -785,7 +785,11 @@ literal whose numbers are not decided yet (`xs = [1, 2]`) is widened by a stored
 declaring neither decides its numbers first. The widening reads the builtin
 `list`, `dict` and `set` stubs; a `"compared"` argument also warns when its
 key narrows into the element type (*lookup key narrows from int64 to
-int32*), which the `Span` / `Array` `__contains__` stubs declare too.
+int32*), which the `Span` / `Array` `__contains__` stubs declare too. On a `__contains__`,
+`"compared"` also says that a number needle is compared with the elements by
+value, so `in` follows the comparison rule (docs/LANGUAGE_FEATURES.md
+"Comparison"): a needle of a wider type enters as it is, and one no type
+compares exactly with the elements is refused.
 
 **`element_access=True` / `element_access=<twin>` (`@native` and
 `@cpp_template`).** Declared per variant on a `__getitem__`, `__setitem__` or
@@ -1312,6 +1316,17 @@ apply to the REPL.
 What stays in an opted-out build, next to the syscalls it sits beside: a
 blocking socket operation still tries without waiting and then polls, and
 `asyncio.run` still asks once whether to watch for SIGINT and is told no.
+
+### Building from `sources.cmake`
+
+`sources.cmake` sets `TPYC_COMPILE_OPTIONS` to `-ffp-contract=off`: without it
+the C++ compiler may fuse `a * b + c`, and float results can differ from
+CPython's. Templates and inline functions compile in the including file, so it
+goes on every translation unit that includes the generated headers
+(`target_compile_options(myapp PRIVATE ${TPYC_COMPILE_OPTIONS})`). Target
+options land after `CMAKE_CXX_FLAGS`, so a `-ffp-contract=fast` there does not
+win; a host that wants fusing leaves the line out. The bundled C libraries' own
+CMake targets do not get it.
 
 ---
 

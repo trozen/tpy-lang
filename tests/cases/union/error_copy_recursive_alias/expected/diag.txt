@@ -1,0 +1,1 @@
+main.py:21: error: Cannot copy non-copyable type 'list[Tree]' (type argument 'Tree' is non-copyable). Non-copyable values can only be moved (pass directly at last use).

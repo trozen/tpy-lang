@@ -1,0 +1,6 @@
+bounded 2 3 1
+moves 4
+unbounded 1 2
+array_list 1 2 1
+by name 1 1 1 2
+protocols 1 2 3 4

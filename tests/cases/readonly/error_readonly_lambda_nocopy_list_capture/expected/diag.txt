@@ -1,1 +1,1 @@
-main.py:23: error: in function 'fn': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_nocopy)
+main.py:23: error: in function 'fn': Lambda cannot capture 'xs': it holds non-copyable type 'Array[readonly[N], 1]' (type argument 'readonly[N]' is non-copyable), and a closure used as a 'Callable' must be copyable

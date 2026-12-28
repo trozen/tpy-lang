@@ -30,7 +30,7 @@ namespace tpyapp::main {
 //     # Test math.floor/ceil
 //     f = math.floor(3.7)
 //     ce = math.ceil(3.2)
-//     if f > 2.99 and f < 3.01 and ce > 3.99 and ce < 4.01:
+//     if f == 3 and ce == 4:
 //         print("floor/ceil ok")
 //     else:
 //         print("floor/ceil error")
@@ -56,7 +56,7 @@ void main() {
     }
     ::tpy::BigInt f = ::tpy::BigInt::from_floor(3.7);
     ::tpy::BigInt ce = ::tpy::BigInt::from_ceil(3.2);
-    if (((((static_cast<double>(f) > 2.99) && (static_cast<double>(f) < 3.01)) && (static_cast<double>(ce) > 3.99)) && (static_cast<double>(ce) < 4.01))) {
+    if (((f == 3) && (ce == 4))) {
         std::cout << "floor/ceil ok" << "\n" << ::tpy::check_signals;
     } else {
         std::cout << "floor/ceil error" << "\n" << ::tpy::check_signals;

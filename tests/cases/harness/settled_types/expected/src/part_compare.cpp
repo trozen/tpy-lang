@@ -5,7 +5,7 @@ namespace tpyapp::part_compare {
 
 
 // def operands(x8: int8, a32: float32, k: int, t: tuple[int8, int64], s: set[float32], b: Bag) -> None:
-//     # the narrow method iff the literal is exact there, else NUMBERS
+//     # the narrow type iff the literal is exact there, else the literal's own
 //     print("cmp_int8", x8 < 6, x8 < 300)  # tpyc: settled(6: int8) settled(300: int32)
 //     # `<`: clang refuses `==` against a literal float32 cannot hold
 //     # (BUGS.md#float32-float-literal-compare-clang-literal-range)
@@ -31,7 +31,7 @@ void operands(int8_t x8, float a32, const ::tpy::BigInt& k, const std::tuple<int
 //            s: set[float32]) -> None:
 //     # exact / inexact over fixed ints, int, float32 and float
 //     print("m_int64", x64 == 9007199254740993, x64 < 3)  # tpyc: settled(9007199254740993: int64) settled(3: int64)
-//     print("m_bigint", k == 9007199254740993, k > 2.5)  # tpyc: settled(9007199254740993: int) settled(2.5: float)
+//     print("m_bigint", k == 9007199254740993, k > 2)  # tpyc: settled(9007199254740993: int) settled(2: int)
 //     print("m_float32", a32 < 2.25, a32 < 1.0000000596046448)  # tpyc: settled(2.25: float32) settled(1.0000000596046448: float)
 //     print("m_float", f == 1, f < 16777217)  # tpyc: settled(1: float) settled(16777217: float)
 //     # the needle at `__contains__`'s parameter, whatever the lookup gives
@@ -39,7 +39,7 @@ void operands(int8_t x8, float a32, const ::tpy::BigInt& k, const std::tuple<int
 //     print("m_lookup", 0.1 in s)  # tpyc: settled(0.1: float32)
 void matrix(int8_t x8, int64_t x64, const ::tpy::BigInt& k, float a32, double f, ::tpy::ordered_set<float>& s) {
     std::cout << "m_int64" << " " << ::tpy::print_bool((x64 == static_cast<int64_t>(9007199254740993))) << " " << ::tpy::print_bool((x64 < 3)) << "\n" << ::tpy::check_signals;
-    std::cout << "m_bigint" << " " << ::tpy::print_bool((k == static_cast<int64_t>(9007199254740993))) << " " << ::tpy::print_bool((static_cast<double>(k) > 2.5)) << "\n" << ::tpy::check_signals;
+    std::cout << "m_bigint" << " " << ::tpy::print_bool((k == static_cast<int64_t>(9007199254740993))) << " " << ::tpy::print_bool((k > 2)) << "\n" << ::tpy::check_signals;
     std::cout << "m_float32" << " " << ::tpy::print_bool((a32 < 2.25)) << " " << ::tpy::print_bool((a32 < 1.0000000596046448)) << "\n" << ::tpy::check_signals;
     std::cout << "m_float" << " " << ::tpy::print_bool((f == 1)) << " " << ::tpy::print_bool((f < 16777217)) << "\n" << ::tpy::check_signals;
     s.insert(static_cast<float>(0.1));

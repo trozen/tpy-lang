@@ -1,0 +1,1 @@
+main.py:18: error: in function 'make': Escaping closure 'read' cannot capture 'h': it holds @nocopy type 'Handle', and a closure used as a 'Callable' must be copyable

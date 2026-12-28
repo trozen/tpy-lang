@@ -1,0 +1,38 @@
+list
+  del 1
+  res 1
+list generic
+  del 1
+  res 2
+dict
+  del 1
+  res 3
+dict generic
+  del 1
+  res 4
+optional
+  del True
+  res 5
+optional generic
+  del True
+  res 6
+user container
+  del 1
+  res 7
+user container generic
+  del 1
+  res 8
+recursive
+  del 1
+  del 0
+recursive generic
+  del 1
+  del 0
+nocopy items
+  del 1
+nocopy items generic
+  del 1
+no init
+  del bare
+no init generic
+  del bare

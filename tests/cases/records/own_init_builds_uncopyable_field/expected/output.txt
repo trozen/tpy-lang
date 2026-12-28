@@ -1,0 +1,7 @@
+open 0
+opens 0
+open 1
+open 5
+inherited generic 5
+copies 3
+opens gone

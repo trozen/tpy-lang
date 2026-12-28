@@ -1,0 +1,4 @@
+main.py:32: error: Type argument 'Node[N]' does not satisfy bound 'Copyable' for type parameter 'T' of 'Keep'
+Node[N] is not copyable
++-- field 'v: N | None'
+    +-- N is not copyable (declared @nocopy)

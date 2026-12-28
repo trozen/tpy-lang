@@ -449,7 +449,7 @@ struct Response {
     //              raw: Own[HTTPResponse] | None = None) -> None:
     Response() = default;
     explicit Response(int32_t status_code, std::string_view reason, std::string_view url, CaseInsensitiveDict&& headers, ::tpy::BytesView content, CookieJar&& cookies, std::optional<::tpystd::http::client::HTTPResponse> raw = std::nullopt);
-    // non-copyable (field 'history')
+    // non-copyable (field '_raw')
     Response(const Response&) = delete;
     Response& operator=(const Response&) = delete;
     Response(Response&&) = default;

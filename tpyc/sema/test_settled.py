@@ -405,17 +405,6 @@ def test_a_truth_tested_tuple_keeps_its_own_types() -> None:
     assert S.final_type(m, _one(m, 14)) == INT32
 
 
-def test_a_float32_compare_keeps_an_inexact_int() -> None:
-    """`a32 == 16777217` (no case builds it: the C++ comparison is refused
-    under -Werror, BUGS.md#float32-compare-int-literal-rounds): the literal
-    is not exact at float32, so it keeps its own type."""
-    m = _module(
-        "from tpy import float32\n"
-        "def f(a32: float32) -> bool:\n"
-        "    return a32 == 16777217\n")
-    assert S.final_type(m, _one(m, 16777217)) == INT32
-
-
 def test_a_default_at_a_union_naming_t_keeps_the_declared_slot() -> None:
     """`x: int8 | T = 5` (no case builds a call omitting it:
     BUGS.md#generic-union-default-member-gpp): the written default's record

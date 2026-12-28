@@ -41,13 +41,12 @@ from ..prescan import literal_constant
 from ..type_def_registry import is_big_int_type, is_fixed_int_type
 from ..typesys import (FLOAT, AliasRef, AnyType, CompareHow, FloatLiteralType,
                        IntLiteralType, ListRepeatType, LiteralType,
-                       OptionalType, PendingNumType, PendingViewType,
-                       SlotKind, RecursiveAliasInstanceType, TpyType,
-                       TupleType, TypeParamRef, UnionType,
-                       contains_pending_leaf, contains_type_param,
-                       is_any_float_type, nests_pending_view, peel_slot,
-                       resolve_int_literals,
-                       unwrap_final, unwrap_own)
+                       OptionalType, PendingNumType, PendingViewType, SlotKind,
+                       RecursiveAliasInstanceType, TpyType, TupleType,
+                       TypeParamRef, UnionType, contains_pending_leaf,
+                       contains_type_param, is_any_float_type,
+                       is_number_literal, nests_pending_view, peel_slot,
+                       resolve_int_literals, unwrap_final, unwrap_own)
 from .element_slots import ELEMENT_ARG, element_slot
 from .landings import (Boundary, Role, boundary_of, param_boundary,
                        subscript_boundary, union_members)
@@ -184,7 +183,7 @@ def _holds_cast_literal(e: Any) -> bool:
 
 
 def is_number_literal_type(t: TpyType | None) -> bool:
-    return t is not None and isinstance(peel(t), _LIT)
+    return t is not None and is_number_literal(peel(t))
 
 
 def literal_valued(ctx: 'SemanticContext', e: Any) -> bool:

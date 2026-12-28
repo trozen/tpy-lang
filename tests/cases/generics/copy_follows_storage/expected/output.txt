@@ -1,0 +1,43 @@
+copy 2 3 2 3 21
+callable 5 5
+any True True
+optional 21 22 23 23
+union 24 23
+tuple returned 22
+tuple generic 26
+tuple written 27
+tuple owns copyable 30
+tuple of optional 1
+def optional 3 3
+def union 31
+def tuple 5 5
+nested tuple 32 32
+def owns copyable 42 2
+def sibling mixed 4
+def sibling borrowed 42 43 43
+string beside 52 52 52
+def owns readonly 35
+loop zip 7 7
+loop zip 8 8
+loop enumerate 0 0
+loop enumerate 1 1
+loop items 8 8
+phantom 1 2
+optional 1 2 False True
+recursive 0 0 5
+bases 1 1 2 7
+empty 0
+ctor 11 11
+method 12 12
+generator 1 121
+generator 131 231
+async 251 251
+with 256 256
+try 276 276
+tuple 11 12 13 14 1
+passed on 14 11 14 11
+read again 5 2 2 5 2 2
+yield 91 92 93 94 95
+yield optional 96 97
+close 95
+module 11 11

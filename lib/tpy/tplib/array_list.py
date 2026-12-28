@@ -4,7 +4,7 @@
 # TODO: construct with fixed-extent Span[T, N] (deduce both T and N from the argument)
 from __future__ import annotations
 from typing import MutableSequence, Iterable
-from tpy import int32, uint32, Own, Ptr, Span, Spannable, SpanIter, copy, Default, Comparable, Equatable, make_default, span, readonly, auto_readonly, basic_slice, dispatch
+from tpy import Copyable, int32, uint32, Own, Ptr, Span, Spannable, SpanIter, copy, Default, Comparable, Equatable, make_default, span, readonly, auto_readonly, basic_slice, dispatch
 from tpy.mem import UninitArrayStorage
 
 
@@ -25,7 +25,7 @@ class ArrayList[T, N: int](Spannable[T], MutableSequence[T]):
     def __del__(self) -> None:
         self._storage.drop_n(uint32(0), self._size)
 
-    def __copy__(self) -> Own[ArrayList[T, N]]:
+    def __copy__[T: Copyable](self) -> Own[ArrayList[T, N]]:
         result = ArrayList[T, N]()
         for ui in range(self._size):
             result.append(copy(self._storage.load(ui)))

@@ -1,0 +1,3 @@
+main.py:19: warning: field 'via_union' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+main.py:19: warning: field 'via_callable' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+main.py:19: warning: field 'direct' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)

@@ -3,6 +3,7 @@
 #include "part_integers.hpp"
 #include "part_floats.hpp"
 #include "part_conversions.hpp"
+#include "part_mixed.hpp"
 
 namespace tpyapp::main {
 
@@ -10,15 +11,18 @@ namespace tpyapp::main {
 //     integers()
 //     floats()
 //     conversions()
+//     mixed()
 void main() {
     ::tpyapp::part_integers::integers();
     ::tpyapp::part_floats::floats();
     ::tpyapp::part_conversions::conversions();
+    ::tpyapp::part_mixed::mixed();
 }
 
 // from part_conversions import conversions
 // from part_floats import floats
 // from part_integers import integers
+// from part_mixed import mixed
 //
 // main()
 void __tpy_init() {

@@ -7,7 +7,7 @@ main::sinks@47:0: uncovered (missing or invalid full-expression storage), summar
 main::formatting@68:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::unary@75:0: uncovered (unsupported literal value), summary: opaque (unsupported literal value)
 main::operands@80:0: uncovered (element write needs a stub contract), summary: opaque (element write needs a stub contract)
-main::unsigned@93:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+main::unsigned@93:0: uncovered (unsupported literal value), summary: opaque (unsupported literal value)
 main::unproven@121:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
 main::union_narrowed@126:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::enum_compare@136:0: uncovered (unsupported metadata: right_cast), summary: opaque (unsupported metadata: right_cast)

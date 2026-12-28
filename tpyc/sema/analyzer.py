@@ -13,7 +13,7 @@ from .settled import (drop_stranded, merge_settled, publish_settled_types,
                       record_comparisons, record_reads)
 from ..parse.imports import builtins_layer
 from .call_binding import ASSERT_CALL_BINDINGS, check_module_call_bindings
-from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals, holds_readonly, peel_slot, owned_leaf_parts, copied_value_type, type_component
+from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals, holds_readonly, peel_slot, owned_leaf_parts, type_component, nocopy_declarer
 from ..typesys import (
     declared_params, param_as_declared,
     TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, ClassVarType, STR, VoidType,
@@ -28,7 +28,7 @@ from ..typesys import (
     TypeAliasInfo,
     is_void_like_type,
     span_as_const, varargs_is_readonly,
-    contains_type_param, contains_type_kind_param,
+    contains_type_param, contains_type_kind_param, missing_default_ctor,
     BaseInitDuty,
     PendingListType, PendingDictType, PendingSetType, PendingViewType,
     PendingNumType,
@@ -105,7 +105,7 @@ def _assert_no_pending_locals(locals_dict: dict, func_name: str) -> None:
             )
 
 
-from ..diagnostics import Scope, Diagnostic, DiagnosticLevel, SemanticError
+from ..diagnostics import Scope, Diagnostic, DiagnosticLevel, SemanticError, insert_in_source_order
 from .. import qnames
 from .iter_loans import enclose_head_roots
 from .context import (
@@ -152,7 +152,7 @@ from ..facts import (Seal, at_seal, current_state, is_published, note_seal, prov
 from .may_interrupt import stamp_may_interrupt
 from ..placement import EMPTY_PLACEMENT
 from .loop_frames import resolve_leftover_source_writes, resolve_loop_frame_calls
-from ..value_category import origin_shared, peel_coerce, wants_move
+from ..value_category import leaves_at, origin_shared, peel_coerce, wants_move
 from .mutation_propagation import (propagate_mutation_facts, infer_method_const,
                                    const_inferable, resolve_loop_bindings)
 from tpyc import modules as builtin_modules
@@ -579,8 +579,14 @@ class SemanticAnalyzer:
         def write_operation_records() -> None:
             # The comparisons' settled types read the records written now.
             nodes = [op.node for op in self.ctx.func.pending_operations]
-            write_records()
+            refused = write_records()
             record_comparisons(self.ctx, nodes)
+            for node, refusal in refused:
+                # A trial drops what it appended, so there it goes last.
+                insert_in_source_order(
+                    self.ctx.diagnostics, self.ctx.error_diagnostic(
+                        refusal.text(), node),
+                    len(self.ctx.diagnostics) if self.ctx.trial_depth else 0)
         self.ctx.write_operation_records = write_operation_records
 
         self.pend = PendingNums(self.ctx, self.compat)
@@ -2162,7 +2168,7 @@ class SemanticAnalyzer:
         # Generic T bounded to ValueType: same as value type
         if self.type_ops.is_value_type_param(payload):
             return True
-        # @nocopy types are lifetime-significant: taking Own[T] to
+        # Non-copyable types are lifetime-significant: taking Own[T] to
         # consume-by-drop (hand it off and let it drop) is a legitimate
         # ownership use, so don't flag it. The drop lands at the CALLER's
         # scope end, not here: an Own[T] param is a `T&&` borrow, so a
@@ -2173,7 +2179,7 @@ class SemanticAnalyzer:
         # (These types CAN be borrowed via a plain param; the suppression
         # is about avoiding false positives on the dispose pattern, not
         # about Own being the only way to pass them.)
-        return self.ctx.is_type_nocopy(payload)
+        return self.ctx.object_has_no_copy(payload)
 
     @staticmethod
     def _optional_own_exempt(t: TpyType) -> bool:
@@ -2204,9 +2210,9 @@ class SemanticAnalyzer:
                                    for i, _ in owned):
             # Never taken apart (unpacked into element locals, or an element
             # moved out on its own): the whole tuple is the unit, and a
-            # @nocopy element makes consume-by-drop legitimate. An optional
+            # non-copyable element makes consume-by-drop legitimate. An optional
             # element is exempt on its own and never exempts a sibling.
-            if any(self.ctx.is_type_nocopy(t) or t.is_value_type() for _, t in owned):
+            if any(self.ctx.object_has_no_copy(t) or t.is_value_type() for _, t in owned):
                 return
             if all(self._optional_own_exempt(tuple_type.element_types[i])
                    for i, _ in owned):
@@ -2851,8 +2857,12 @@ class SemanticAnalyzer:
                     cap_type, owned_leaf_parts(cap_type)
                     if cap_name in outer_param_names else None))
                 gives = borrowed or not kept
+                # What the closure holds by value: a parameter's borrowed
+                # elements are pointers. A local's are asked with the rest.
+                held = (owned_leaf_parts(cap_type)
+                        if cap_name in outer_param_names else [()])
                 if not gives and self._nocopy_readonly_capture(
-                        node, cap_name, cap_type, kept):
+                        node, cap_name, cap_type, held, kept):
                     # Refused: no copy is made, so none is warned.
                     copy_reasons[cap_name] = CopyReason.REFUSED
                     continue
@@ -2872,9 +2882,7 @@ class SemanticAnalyzer:
                             node)
                     elif is_own_param and not raw_type.is_value_type():
                         # Owned by the frame, which dies on return: the
-                        # local's rule. A @nocopy one read again after the
-                        # closure takes the copy too, which C++ refuses
-                        # (BUGS.md#escaping-closure-nocopy-capture-no-diagnostic).
+                        # local's rule.
                         if self._move_or_copy(node, cap_name,
                                               names_used_after,
                                               copy_reasons, raw_type,
@@ -2934,17 +2942,21 @@ class SemanticAnalyzer:
                                                   escaping_locals)
 
     def _nocopy_readonly_capture(self, closure: TpyNestedDef, name: str,
-                                 cap_type: TpyType,
+                                 cap_type: TpyType, held_paths: 'list[tuple]',
                                  kept: 'list[tuple]') -> bool:
         """Refuse escaping `closure`'s capture `name`, which holds readonly
-        objects it never gives away (at element paths `kept`), where the
-        capture has no copy (`@nocopy`); True when refused."""
-        if not self.ctx.is_type_non_copyable(peel_slot(cap_type)):
+        objects it never gives away (at element paths `kept`), where a part
+        it holds by value (`held_paths`) has no copy; True when refused."""
+        if not any(self.ctx.is_type_non_copyable(peel_slot(
+                type_component(cap_type, p) or cap_type))
+                for p in held_paths):
             return False
-        what = ("a readonly @nocopy object" if any(
-            self.ctx.is_type_non_copyable(copied_value_type(
-                type_component(cap_type, p) or cap_type)) for p in kept)
-            else "a readonly object beside a @nocopy one")
+        held = [leaf for p in kept for _, leaf in leaves_at(
+            type_component(cap_type, p) or cap_type, ())]
+        stuck = next(filter(self.ctx.is_type_non_copyable, held), None)
+        what = (f"a readonly {self.ctx.nocopy_word(stuck)} object"
+                if stuck is not None
+                else "a readonly object beside one that cannot be copied")
         self.ctx.emit_error(
             f"Escaping closure '{closure.func.name}' cannot capture "
             f"'{name}': it holds {what}, which the closure can neither take "
@@ -4161,11 +4173,12 @@ class SemanticAnalyzer:
                 if field_info.default_value is not None or field_info.default_expr is not None:
                     continue
                 field_type = field_info.type
-                # A field naming a TYPE parameter is decided per instantiation; an
-                # open extent alone holds its element, so the element is checked.
-                if record.type_params and contains_type_kind_param(field_type):
-                    continue
-                if self.protocols._is_default_constructible(field_type):
+                # A field naming a TYPE parameter is refused where no
+                # instantiation has a default constructor; an open extent
+                # alone holds its element, so the element is checked.
+                if (missing_default_ctor(field_type) is None
+                        if record.type_params and contains_type_kind_param(field_type)
+                        else self.protocols._is_default_constructible(field_type)):
                     self._warning(
                         f"field '{field_name}' is not initialized before the constructor body; "
                         f"it will be default-constructed in C++ "
@@ -4345,7 +4358,8 @@ class SemanticAnalyzer:
             raise self._error(msg, method)
 
     def _type_has_del_or_nocopy(self, field_type: TpyType) -> bool:
-        """Check if a type (or any ancestor in its MRO) has __del__ or is @nocopy."""
+        """Whether the class of `field_type` or a base has `__del__`, or a
+        `@nocopy` declaration holds for it (`nocopy_declarer`)."""
         inner = field_type
         if isinstance(inner, OwnType):
             inner = inner.wrapped
@@ -4353,9 +4367,8 @@ class SemanticAnalyzer:
         rec = self.ctx.registry.get_record_for_type(inner)
         if rec is None:
             return False
-        return (self.ctx.registry.has_finalizer(rec) or rec.is_nocopy
-                or any(anc.is_nocopy for anc in
-                       self.ctx.registry.iter_ancestor_records(rec)))
+        return (self.ctx.registry.has_finalizer(rec)
+                or nocopy_declarer(rec) is not None)
 
     def _analyze_top_level(self, carrier: TpyFunction,
                            function_globals: set[str], *,

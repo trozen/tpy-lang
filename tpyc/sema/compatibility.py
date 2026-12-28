@@ -2390,9 +2390,9 @@ class TypeCompatibility:
         # upgrades view types (StrView, BytesView) to their owning form.
         if isinstance(expected, AnyType) and not isinstance(actual, AnyType):
             actual_for_check = unwrap_ref_type(actual)
-            if self.ctx.is_type_nocopy(actual_for_check):
+            if self.ctx.is_type_non_copyable(actual_for_check):
                 return CompatError(
-                    f"cannot store move-only type '{actual}' in Any "
+                    f"cannot store move-only type '{user_type_name(actual)}' in Any "
                     f"(v1 supports copyable contents only)",
                     loc,
                 )
@@ -4971,8 +4971,9 @@ class TypeCompatibility:
         if fresh:
             remedy = ("a generic Own[T] parameter does not keep a "
                       "readonly T readonly yet" if collapsed
-                      else "it is @nocopy, so only storage declared readonly "
-                      "takes it" if self.ctx.is_type_non_copyable(held)
+                      else f"it is {self.ctx.nocopy_word(held)}, so only "
+                      "storage declared readonly takes it"
+                      if self.ctx.is_type_non_copyable(held)
                       else "" if tuple_source or owning_iterable
                       else "use copy(...) for a mutable copy, or bind it to "
                       "a name first")
@@ -6123,9 +6124,7 @@ class TypeCompatibility:
         if (expr_type is not None
                 and self.ctx.is_type_non_copyable(expr_type)):
             shown_t = copied_value_type(expr_type)
-            reason = (self.ctx.nocopy_reason(shown_t)
-                      if self.ctx.is_type_nocopy(expr_type)
-                      else f"non-copyable type '{shown_t}'")
+            reason = self.ctx.nocopy_reason(shown_t)
             gives = self.read_gives(expr)
             verb = "returned" if action == "return" else "passed"
             consuming_field = self.is_consuming_field_borrow(expr)
@@ -8020,11 +8019,8 @@ class TypeCompatibility:
                     if note_read is not None else None)
             # A union copies the alternative it holds, so one non-copyable
             # alternative leaves it no copy to make, whatever an open
-            # alternative turns out to be (BUGS.md#union-nocopy-field-store).
-            if self.ctx.is_type_non_copyable(et) or (
-                    isinstance(leaf, UnionType)
-                    and any(self.ctx.is_type_non_copyable(m)
-                            for m in leaf.members)):
+            # alternative turns out to be.
+            if self.ctx.is_type_non_copyable(et):
                 # A readonly leaf is never given away: no transfer remedy.
                 hint = (NOCOPY_READONLY_HINT
                         if not self.read_gives(source, (path,))
@@ -8210,13 +8206,13 @@ class TypeCompatibility:
         # A last use whose render copies all the same: no auto-move to offer.
         hint = (NOCOPY_NO_AUTO_MOVE_HINT
                 if granted and not last_use_moves
-                and self._render_copy_fails(slot, tt)
+                and self.render_copy_fails(slot, tt)
                 else NOCOPY_REMEDIATION_HINT)
         self.check_owned_tuple_sink(
             m, slot, dest, m, elem_path=f"{path}." if path else "",
             sink=sink, nocopy_hint=hint)
 
-    def _render_copy_fails(self, slot: TpyType,
+    def render_copy_fails(self, slot: TpyType,
                            tt: 'TupleType | None') -> bool:
         """Whether a render that copies a read into owning `slot` (`tt` its
         tuple) has a non-copyable leaf to copy: the scalar payload, or a

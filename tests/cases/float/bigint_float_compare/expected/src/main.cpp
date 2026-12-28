@@ -8,8 +8,8 @@ namespace tpyapp::main {
 // def test_eq() -> None:
 //     a: int = 5
 //     b: float = 5.0
-//     print(a == b)
-//     print(a != b)
+//     print(float(a) == b)
+//     print(float(a) != b)
 void test_eq() {
     ::tpy::BigInt a = ::tpy::BigInt(5);
     double b = 5.0;
@@ -20,10 +20,10 @@ void test_eq() {
 // def test_ordering() -> None:
 //     x: int = 3
 //     y: float = 3.5
-//     print(x < y)
-//     print(x > y)
-//     print(x <= y)
-//     print(x >= y)
+//     print(float(x) < y)
+//     print(float(x) > y)
+//     print(float(x) <= y)
+//     print(float(x) >= y)
 void test_ordering() {
     ::tpy::BigInt x = ::tpy::BigInt(3);
     double y = 3.5;
@@ -36,8 +36,8 @@ void test_ordering() {
 // def test_float_gt_int() -> None:
 //     f: float = 10.0
 //     i: int = 7
-//     print(f > i)
-//     print(f < i)
+//     print(f > float(i))
+//     print(f < float(i))
 void test_float_gt_int() {
     double f = 10.0;
     ::tpy::BigInt i = ::tpy::BigInt(7);

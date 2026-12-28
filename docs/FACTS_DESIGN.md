@@ -57,7 +57,7 @@ defined later read that class's default answer.
   registry. `publish` takes no location argument (the seal comes from the
   open solve or the provider's seal scope) and there is no instance-side
   proxy: providers publish through the `Fact` object.
-- **A provider reuses the existing per-type rule** (`nocopy_first_cause`,
+- **A provider reuses the existing per-type rule** (`record_copy_needs`,
   the `TpyType.is_send` / `is_sync` family) with provisional values during
   the solve; it never restates the rule. Dependency edges come from
   running the rule and recording which records it asked about, not from a
@@ -86,9 +86,9 @@ defined later read that class's default answer.
 - **`may_interrupt` is a fact about analyzed bodies**: published at the
   body's analysis; a function without a body is answered from its
   declaration by `FunctionInfo.may_interrupt_answer`, the one accessor.
-- **Only the first cause is stored** (`nocopy_cause`, for the generated
-  C++ comment and the diagnostics). The full cause chain is built only by
-  `--explain-fact`.
+- **No cause is stored**: the generated C++ comment, the diagnostics and
+  `--explain-fact` walk the parts the verdict was decided on (`copy_parts`)
+  when they need one.
 - **Auditing costs nothing when off**: publishes and seals are recorded
   only under `--dump-facts` / `--explain-fact`; reads are never recorded.
 - **Checks under tests** (`TPY_FACT_CHECKS`, on in the suite): assignment
@@ -110,7 +110,7 @@ defined later read that class's default answer.
   answers a default today.
 - **Phase-2 facts** (call-graph propagation) are not managed yet (M6,
   after the readonly work).
-- **Generic = concrete twin** for nocopy / Send (M10).
+- **Generic = concrete twin** for Send / Sync (M10; copyability has it).
 
 ## Known residue
 

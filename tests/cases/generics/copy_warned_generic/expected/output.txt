@@ -1,0 +1,15 @@
+append 1 2
+repeat 1 3 1
+argument 1 9
+tuple 1 4
+hook copied 5
+hook copied 6
+literal 2
+local literal 2 70
+hook copied 9
+hook copied 10
+dict literal 2
+hook copied 11
+hook copied 12
+field literal 2
+view 10 8

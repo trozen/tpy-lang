@@ -1,0 +1,5 @@
+main.py:26: error: Type argument 'list[Holder]' does not satisfy bound 'Copyable' for type parameter 'T' of 'need'
+list[Holder] is not copyable
++-- type argument 'Holder'
+    +-- field 'u: N | int32'
+        +-- N is not copyable (declared @nocopy)

@@ -195,7 +195,7 @@ def loop_reuse() -> None:
             # Rebinding g reuses its storage, so h cannot keep the first one:
             # the warned divergence, which is why the read below prints a
             # fixed token rather than the value h reaches.
-            h = g  # tpyc: warning(/'h' will not keep the object it was given.*'g' cannot be copied/)
+            h = g  # tpyc: warning(/'h' will not keep the object it was given.*both names share its storage$/)
     for v in h:
         print("loop_reuse read")
         break

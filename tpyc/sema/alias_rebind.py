@@ -2296,20 +2296,18 @@ class _Replay:
                 f"was given -- '{name}' is rebound here into that object's "
                 f"storage; bind the new value to a name of its own", stmt)
             return
-        if var_type is not None and self.ctx.is_type_nocopy(var_type):
-            fix = (f"both names share its storage and '{name}' cannot be "
-                   f"copied; bind the new value to a name of its own")
-        elif (clobbered[alias] is BorrowKind.ALIAS and whole_object
-              # A protocol-typed local has no `copy()` spelling.
-              and not (var_type is not None
-                       and is_protocol_type(peel_slot(var_type)))):
+        if (clobbered[alias] is BorrowKind.ALIAS and whole_object
+                # Neither has a `copy()`: an uncopyable local, a protocol-typed one.
+                and not (var_type is not None
+                         and (self.ctx.is_type_non_copyable(var_type)
+                              or is_protocol_type(peel_slot(var_type))))):
             # Not for a tuple: its copy duplicates the elements it owns,
             # where CPython's `copy` of a tuple is the same object.
             fix = (f"both names share its storage; bind '{alias}' with "
                    f"copy({name}), or bind the new value to a name of its own")
         else:
-            # The loan points INTO the object, so `copy(name)` is not the
-            # spelling that detaches it -- name only the remedy that always is.
+            # `copy(name)` is refused, or does not detach a loan that points
+            # INTO the object -- name only the remedy that always works.
             fix = ("both names share its storage; bind the new value to a name "
                    "of its own")
         self.ctx.warning(

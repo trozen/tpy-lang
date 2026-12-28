@@ -1,1 +1,1 @@
-main.py:20: error: cannot copy non-copyable type 'Node' into owned storage (use Own[...] to transfer ownership, copy() if a copy is truly intended, or let auto-move apply at last use)
+main.py:20: error: non-copyable type 'Node' (field 'tag' has non-copyable type 'Box[int32]') cannot be copied into 'object: Own[Node]'. Only the original owner can be moved at its last use.

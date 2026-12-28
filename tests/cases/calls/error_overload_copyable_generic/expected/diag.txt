@@ -1,0 +1,3 @@
+main.py:41: error: Ambiguous overload for 'choose': multiple candidates match equally:
+  choose(Copyable, HasK)
+  choose(HasK, Copyable)

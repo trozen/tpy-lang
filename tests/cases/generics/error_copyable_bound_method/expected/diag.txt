@@ -1,0 +1,5 @@
+main.py:31: warning: may copy T into field if not a value type; use copy() to make this explicit
+main.py:39: error: Type argument 'Holder' does not satisfy bound 'Dup' for type parameter 'U' of 'need'
+Holder is not copyable
++-- field 'u: N | int32'
+    +-- N is not copyable (declared @nocopy)

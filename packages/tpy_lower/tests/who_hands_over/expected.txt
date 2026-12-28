@@ -49,15 +49,15 @@ class HoldsNumbers[N: number] copyable
   field xs: Array[i32,N]
 class Nested[T] copyable[T]
   field x: Holder[T]
-class Phantom[T] copyable[T]
+class Phantom[T] copyable
   field n: i32
 class GenericDies[T]
   field x: T
-class MadeFrom[T] copyable[T]
+class MadeFrom[T] copyable
   field n: i32
 class Views[T] value copyable
   field s: Span[T]
-class ValuePair[T: value ValueType] value copyable
+class ValuePair[T: value ValueType] value copyable[T]
   field a: T
   field b: i32
 class Basic copyable
@@ -69,7 +69,7 @@ class HoldsBasic copyable
   field a: Basic
 class HoldsNone copyable
   field xs: Array[P,0]
-class HoldsView
+class HoldsView copyable
   field s: Span[Only]
 class Tree copyable
   field kids: list[Tree]

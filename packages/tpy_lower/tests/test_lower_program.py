@@ -143,6 +143,11 @@ def of_numbers(lowered: Lower, text: str, gives: str) -> str:
     ("a < 1", "bool", "lt(read a, 1:i64):bool"),
     ("d < 2", "bool", "lt(read d, 2.0:f64):bool"),
     ("s == 1.5", "bool", "eq(read s, 1.5:f32):bool"),
+    # Of two types it is the one that has every value of the other, a constant's own, too.
+    ("a < n", "bool", "lt(read a, convert i64(read n)):bool"),
+    ("n < d", "bool", "lt(convert f64(read n), read d):bool"),
+    ("s < d", "bool", "lt(convert f64(read s), read d):bool"),
+    ("x < 300", "bool", "lt(convert i32(read x), 300:i32):bool"),
     # Python's own arithmetic on constants.
     ("7 / 2", "float", "3.5:f64"),
     ("1.5 + 2", "float", "3.5:f64"),
@@ -161,14 +166,11 @@ def test_numbers(lowered: Lower, text: str, gives: str, thir: str) -> None:
 
 
 @pytest.mark.parametrize("text, gives, what", [
-    # The analysis picks no method for these.
-    ("a < n", "bool", "a comparison of int64 and int32"),
-    ("n < d", "bool", "a comparison of int32 and float"),
+    # The analysis refuses these: neither type has every value of the other.
     ("a == d", "bool", "a comparison of int64 and float"),
     ("n < u", "bool", "a comparison of int32 and uint64"),
     # Nor for a constant that is none of the other type.
     ("s == 16777217", "bool", "a comparison of float32 and int32"),
-    ("x < 300", "bool", "a comparison of uint8 and int32"),
     ("u > -1", "bool", "a comparison of uint64 and int32"),
     ("bool(n)", "bool", "a conversion of anything but a number to a number"),
     ("int32(n < 1)", "int32", "a conversion of anything but a number to a number"),
@@ -212,7 +214,7 @@ BIG = ("def f(a: int, b: int, n: int32, k: int32, i: int64, x: uint8, u: uint64,
     ("a < b", "bool", "lt(read a, read b):bool"),
     ("a == 1", "bool", "eq(read a, 1:int):bool"),
     ("n < a", "bool", "lt(convert int(read n), read a):bool"),
-    ("n < 3000000000", "bool", "lt(convert int(read n), 3000000000:int):bool"),
+    ("n < 3000000000", "bool", "lt(convert i64(read n), 3000000000:i64):bool"),
     ("n", "int", "convert int(read n)"),
     ("int(x)", "int", "convert int(read x)"),
     ("int(a)", "int", "read a"),

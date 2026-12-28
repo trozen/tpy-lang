@@ -1,0 +1,2 @@
+main.py:15: error: Type argument 'Iterator[int32]' does not satisfy bound 'Copyable' for type parameter 'T' of 'need'
+Iterator[int32] is not copyable (a generator or coroutine object)

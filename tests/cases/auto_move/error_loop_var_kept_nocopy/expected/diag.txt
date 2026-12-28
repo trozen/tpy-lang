@@ -1,0 +1,1 @@
+main.py:17: error: reference to 'x' may outlive its storage

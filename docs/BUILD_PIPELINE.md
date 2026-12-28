@@ -33,16 +33,16 @@ all translation units, skipping header parsing entirely.
 
 ```bash
 # Build PCH once (~3s)
-g++ -std=c++23 -g -O0 -x c++-header tpy/tpy.hpp -o tpy/tpy.hpp.gch
+g++ -ffp-contract=off -std=c++23 -g -O0 -x c++-header tpy/tpy.hpp -o tpy/tpy.hpp.gch
 
 # Each TU automatically picks up the .gch if flags match
-g++ -std=c++23 -g -O0 -I ... -c module.cpp
+g++ -ffp-contract=off -std=c++23 -g -O0 -I ... -c module.cpp
 ```
 
 **Impact**: Per-TU compile time drops from ~1.2s to ~0.35s (3.4x faster).
 
 **Gotchas**:
-- The `.gch` must be compiled with identical flags (`-std`, `-O`, `-g`, `-D`)
+- The `.gch` must be compiled with identical flags (`-std`, `-O`, `-g`, `-D`, `-f...`)
   as the source files, otherwise g++ silently ignores it.
 - Only one PCH per translation unit.
 - Compiler-version-specific (not portable across g++ versions).
@@ -178,8 +178,8 @@ relative to the caller's cwd, in more spellings than a rewrite can follow. So
 a CLI or REPL build shares only when the user supplied none
 (`CppCompilerConfig.shares_build_dir`, decided where the config is built): the
 compiler is a bare name `PATH` resolves to an absolute path, or an absolute
-path, followed only by the words tpyc adds itself (zig's `c++`, the darwin
-version pin); no extra flags were given; and `CPATH`, `CPLUS_INCLUDE_PATH`,
+path, followed only by the words tpyc adds itself (zig's `c++`,
+`-ffp-contract=off`, the darwin version pin); no extra flags were given; and `CPATH`, `CPLUS_INCLUDE_PATH`,
 `C_INCLUDE_PATH` and `LIBRARY_PATH` are unset or empty. Otherwise its steps
 run from the caller's cwd with the environment untouched and share nothing
 across programs.

@@ -1,0 +1,1 @@
+main.py:31: error: field 'h' of type 'Hold[T]' has no default constructor and is not initialized before the constructor body

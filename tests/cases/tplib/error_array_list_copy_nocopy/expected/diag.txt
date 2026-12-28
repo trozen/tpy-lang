@@ -1,0 +1,1 @@
+main.py:19: error: non-copyable type 'ArrayList[N, 2]' (type argument 'N' is non-copyable) is used after this point and cannot be moved into 'object: Own[ArrayList[N, 2]]'. Remove later uses or restructure the code.

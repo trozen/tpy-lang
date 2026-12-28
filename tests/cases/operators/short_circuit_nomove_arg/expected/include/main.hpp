@@ -36,7 +36,7 @@ int32_t take_ref(Pinned& p);
 bool ref_param(bool flag);
 // def ref_param_hatch(flag: bool) -> bool:
 bool ref_param_hatch(bool flag);
-// def take_own(p: Own[Pinned]) -> int32:  # tpyc: warning(/never consumed/)
+// def take_own(p: Own[Pinned]) -> int32:
 int32_t take_own(Pinned&& p);
 // def own_param(flag: bool) -> bool:
 bool own_param(bool flag);

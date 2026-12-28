@@ -1,7 +1,7 @@
 # A raised exception is copied, so an exception class must be copyable
 # (docs/EXCEPTION_DESIGN.md "Copy-Constructibility Constraint"): one
-# whose base is non-copyable through its type argument is refused.
-from tpy import nocopy
+# whose base stores a type argument that is non-copyable is refused.
+from tpy import Own, nocopy
 
 
 @nocopy
@@ -11,7 +11,8 @@ class Res:
 
 
 class Carrier[T](Exception):
-    pass
+    def __init__(self, held: Own[T]) -> None:
+        self.held = held
 
 
 class Carried(Carrier[Res]):  # tpyc: error(/Exception class 'Carried' cannot be copied: base 'Carrier\[Res\]' is non-copyable; exceptions must be copyable/)
@@ -20,7 +21,7 @@ class Carried(Carrier[Res]):  # tpyc: error(/Exception class 'Carried' cannot be
 
 def main() -> None:
     try:
-        raise Carried("x")
+        raise Carried(Res(1))
     except Carried:
         print("caught")
 

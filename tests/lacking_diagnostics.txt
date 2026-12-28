@@ -1254,18 +1254,26 @@ cases/native/error_unbound_self_renamed_native_field
     main.py:16: error: in function 'read': this construct is not yet supported by C++ code generation (stmt.return:field.receiver_shape)
 cases/native/error_varargs_view_of_temporary
     main.py:30: error: in function 'main': this construct is not yet supported by C++ code generation (expr.call:arg.lends_from_temporary)
+cases/nested_def/error_def_captures_nocopy_local
+    main.py:18: error: in function 'make': Escaping closure 'read' cannot capture 'h': it holds @nocopy type 'Handle', and a closure used as a 'Callable' must be copyable
+cases/nested_def/error_def_captures_owning_tuple
+    main.py:19: error: in function 'main': Escaping closure 'read' cannot capture 't': it holds @nocopy type 'N', and a closure used as a 'Callable' must be copyable
 cases/nested_def/error_enum_method_nested_self_lambda_capture
     main.py:14: error: in function 'bump': this construct is not yet supported by C++ code generation (expr.lambda:lambda.self_capture)
 cases/nested_def/error_frame_lambda_nocopy_snapshot
-    main.py:25: error: in function 'gen': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_nocopy)
+    main.py:25: error: in function 'gen': Lambda cannot capture 'g': it holds non-copyable type 'Guard' (it defines __del__ and no __copy__ of its own), and a closure used as a 'Callable' must be copyable
 cases/nested_def/error_frame_lambda_ref_capture
     main.py:17: error: in function 'gen': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_frame_slot)
 cases/nested_def/error_lambda_body_detail
     main.py:16: error: in function 'main': this construct is not yet supported by C++ code generation (expr.lambda:lambda.body:subscript.tuple_shape)
+cases/nested_def/error_lambda_captures_owning_loop_tuple
+    main.py:18: error: in function 'main': Lambda cannot capture 't': it holds @nocopy type 'N', and a closure used as a 'Callable' must be copyable
+cases/nested_def/error_lambda_captures_owning_tuple
+    main.py:18: error: in function 'main': Lambda cannot capture 't': it holds @nocopy type 'N', and a closure used as a 'Callable' must be copyable
 cases/nested_def/error_lambda_narrowed_escaping_capture
     main.py:31: error: in function 'run': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_narrowed_reference)
 cases/nested_def/error_lambda_nocopy_snapshot
-    main.py:29: error: in function 'run': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_nocopy)
+    main.py:29: error: in function 'run': Lambda cannot capture 'g': it holds non-copyable type 'Guard' (it defines __del__ and no __copy__ of its own), and a closure used as a 'Callable' must be copyable
 cases/nested_def/error_name_collision_in_async
     main.py:17: error: in function 'work': this construct is not yet supported by C++ code generation (res.nested_def_member)
 cases/nested_def/error_name_collision_in_generator
@@ -1394,6 +1402,8 @@ cases/protocols/error_opt_dyn_protocol_local_rebind
     main.py:27: error: rvalue construction of 'Dog' into local 'p: Optional[Pet]' with rvalue rebind is not yet supported; pass the value directly as an argument or assign to a typed local of type 'Dog'.
 cases/protocols/error_optional_static_protocol_slot
     main.py:20: error: in function 'proto_slot': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.opt_slot_pointee)
+cases/protocols/error_own_dynamic_capture
+    main.py:19: error: in function 'make': Lambda cannot capture 'd': it holds non-copyable type 'Shape' (it is a @dynamic protocol), and a closure used as a 'Callable' must be copyable
 cases/protocols/error_poly_isinstance_or_spine
     main.py:30: error: in function 'check_or': this construct is not yet supported by C++ code generation (expr.call:call.special_form.isinstance)
 cases/protocols/error_protocol_own_return_value_position
@@ -1407,9 +1417,9 @@ cases/readonly/error_auto_readonly_ptr_tuple_return
 cases/readonly/error_const_source_mixed_slot
     main.py:31: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.reseat_source)
 cases/readonly/error_readonly_lambda_nocopy_capture
-    main.py:25: error: in function 'fn': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_nocopy)
+    main.py:25: error: in function 'fn': Lambda cannot capture 'x': it holds @nocopy type 'N', and a closure used as a 'Callable' must be copyable
 cases/readonly/error_readonly_lambda_nocopy_list_capture
-    main.py:23: error: in function 'fn': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_nocopy)
+    main.py:23: error: in function 'fn': Lambda cannot capture 'xs': it holds non-copyable type 'Array[readonly[N], 1]' (type argument 'readonly[N]' is non-copyable), and a closure used as a 'Callable' must be copyable
 cases/readonly/error_readonly_mixed_tuple_whole_generic
     main.py:17: error: in function 'f': this construct is not yet supported by C++ code generation (expr.call:call.generic_arg_shape)
 cases/readonly/error_readonly_mixed_tuple_whole_literal
@@ -1440,6 +1450,10 @@ cases/records/error_deref_native_function_method
     main.py:19: error: in function 'last': this construct is not yet supported by C++ code generation (expr.method_call:method.marker.deref.builtin)
 cases/records/error_field_chain_receiver_nonf1_link
     main.py:26: error: in function 'use': this construct is not yet supported by C++ code generation (expr.method_call:method.recv.field_chain)
+cases/records/error_late_field_no_default_ctor
+    main.py:32: error: field 'h' of non-default-constructible type 'Hold' must be initialized before any local variable is bound or any other statement runs in this constructor: a prior statement in the constructor body would run before this initializer. The field has no default constructor, so the initializer cannot run later than the member initializer list.
+      Constructor order: super().__init__() -> field assignments (self.x = ...) -> other logic.
+      To pre-compute arguments, move the logic into a @staticmethod on 'Hold'. Two shapes work: (a) factory returning Own[Self] -- `self.h = Hold.factory(ctor_params)`; (b) helper returning a raw Ptr[T] called from 'Hold.__init__' -- takes high-level args and assigns via `self.h = Hold(high_level_args)`
 cases/records/error_method_lambda_field
     main.py:23: error: in function 'install': this construct is not yet supported by C++ code generation (expr.lambda)
 cases/records/error_method_receiver_module_global_arm

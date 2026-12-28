@@ -16,9 +16,8 @@ it.
                                       form of a parameter follows, too; an object:
                                       ProtocolChecker.satisfies_bound
   a value type                        is_value_type
-  can be copied                       a value: RecordInfo.copy_deleted, as nothing
-                                      else is asked where one is read; an object:
-                                      SemanticContext.is_type_non_copyable
+  can be copied                       RecordInfo.is_nocopy; nocopy_params for the type
+                                      parameters that have to be copyable for it
   has a constructor by default        type_conforms_to_protocol(.., Default)
   what a result refers to             return_borrows_from, element_borrows_from
 

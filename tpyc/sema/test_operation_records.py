@@ -2,21 +2,31 @@
 (`SemanticContext.operation`, `SemanticContext.loop`): which function runs,
 decided once the body settled."""
 
+import re
+
 import pytest
 
+from ..diagnostics import DiagnosticLevel, SemanticError
+from ..modules.defs import BINOP_TO_METHOD
 from ..parse import TpyBinOp, TpyIntLiteral, TpyNestedDef
 from ..parse.nodes import walk_body_stmts
 from ..testing import _compile, _entry
-from ..typesys import CompareHow, Comparison, LoopHow, LoopSteps
+from ..type_def_registry import (float_traits_of, int_traits_of,
+                                 is_big_int_type, is_bool_type)
+from ..typesys import (BIGINT, BOOL, FLOAT, FLOAT32, INT8, INT16, INT32, INT64,
+                       UINT8, UINT16, UINT32, UINT64, CompareHow, Comparison,
+                       LoopHow, LoopSteps, is_float_type)
 from .context import Operand, PendingOperation, loop_key
+from .number_compare import comparison_type
 from .operations import RECORDED_OPS
 
 PRELUDE = """
 from enum import Enum, IntEnum
 from typing import (Any, Final, Iterable, Iterator, Literal, Protocol, Self,
                     TypedDict)
-from tpy import (BytesView, Own, StrView, dispatch, int16, int32, int64,
-                 uint32, float32, char, String, readonly)
+from tpy import (BytesView, Own, StrView, dispatch, int8, int16, int32, int64,
+                 uint8, uint32, float32, char, String, readonly)
+from tpy.extern import native
 
 
 type Nest = int32 | tuple[int32, Nest | None]
@@ -29,6 +39,28 @@ class Plain(Enum):
 
 class Level(IntEnum):
     LOW = 1
+
+
+class Step(IntEnum):
+    ONE = 1
+
+
+@native("NativeBag")
+class NativeBag:
+    @native("has", args={"n": "compared"})
+    @readonly
+    def __contains__(self, n: int32) -> bool: ...
+
+
+@native("NativeText")
+class NativeText:
+    @native("has", args={"n": "compared"})
+    @readonly
+    def __contains__(self, n: int32) -> bool: ...
+
+    @native("each")
+    @readonly
+    def __iter__(self) -> Iterator[str]: ...
 
 
 class E:
@@ -178,6 +210,22 @@ class Modes:
         yield 2
 
 
+class SameName[T](set[T]):
+    pass
+
+
+class OtherName[E](set[E]):
+    pass
+
+
+class NoName(set[float32]):
+    pass
+
+
+class Swapped[A, B](dict[B, A]):
+    pass
+
+
 class Takes:
     def __iter__(self, n: int32) -> Iterator[int32]:
         yield n
@@ -197,11 +245,18 @@ class Ticks:
 """
 
 
-def _record(params: str, body: str, *, tparams: str = "") -> Comparison:
-    """The record of the one operation in `body`, a function's."""
+def _record(params: str, body: str, *, tparams: str = "",
+            default_int: str = "int32", refused: str = "") -> Comparison:
+    """The record of the one operation in `body`, a function's; `refused` is
+    what refusing its two numbers says."""
     _, modules = _compile(
         PRELUDE + f"def probe{tparams}({params}) -> None:\n"
-        + "".join(f"    {line}\n" for line in body.split("\n")))
+        + "".join(f"    {line}\n" for line in body.split("\n")),
+        default_int=default_int)
+    assert [d.message for d in _entry(modules).analyzer.diagnostics
+            if d.level is DiagnosticLevel.ERROR and d.message.startswith(
+                ("Cannot compare", "Cannot look for"))] == (
+                    [refused] if refused else [])
     entry = _entry(modules)
     probe = next(f for f in entry.ast.functions if f.name == "probe")
     found = []
@@ -253,19 +308,6 @@ def test_a_method_answers(params, expr, method, swapped, negated):
 
 
 @pytest.mark.parametrize("params, expr, how", [
-    ("a: int64, b: float", "a == b", CompareHow.NUMBERS),
-    ("a: int32, b: uint32", "a < b", CompareHow.NUMBERS),
-    ("a: bool, b: int32", "a == b", CompareHow.NUMBERS),
-    ("a: Level, b: int32", "a < b", CompareHow.NUMBERS),
-    ("a: Level, b: Level", "a == b", CompareHow.NUMBERS),
-    ("a: float", "a == 9007199254740993", CompareHow.NUMBERS),
-    ("a: float32", "a == 0.1", CompareHow.NUMBERS),
-    ("a: float32", "0.1 == a", CompareHow.NUMBERS),
-    ("a: float32", "a < 0.1", CompareHow.NUMBERS),
-    ("a: float32", "0.1 < a", CompareHow.NUMBERS),
-    ("a: float32", "a == 16777217", CompareHow.NUMBERS),
-    ("a: float", "9007199254740992.0 < 9007199254740993",
-     CompareHow.NUMBERS),
     ("a: str, b: String", "a == b", CompareHow.TEXT),
     ("a: Literal['ab'], b: StrView", "a == b", CompareHow.TEXT),
     # Neither class's method is declared to take the other.
@@ -289,10 +331,170 @@ def test_no_one_method_answers(params, expr, how):
     assert (record.how, record.call) == (how, None)
 
 
-def test_a_float_that_holds_the_literal_compares_by_its_method():
-    record = _record("a: float", "r = a == 2")
-    assert record.how is CompareHow.METHOD
-    assert record.call.method.name == "__eq__"
+def _runs(record: Comparison) -> str:
+    """The method `record` runs with its parameter, "" where none does."""
+    if record.how is not CompareHow.METHOD:
+        return ""
+    (param,) = record.call.method.params
+    return f"{record.call.receiver_type}.{record.call.method.name}({param.type})"
+
+
+_SWAPPED = {"==": "==", "!=": "!=", "<": ">", ">": "<", "<=": ">=",
+            ">=": "<="}
+
+
+@pytest.mark.parametrize("params, left, op, right, both", [
+    ("a: int32, b: int64", "a", "<", "b", "int64"),
+    ("a: bool, b: int32", "a", "==", "b", "int32"),
+    ("a: int64, b: uint32", "a", ">=", "b", "int64"),
+    ("a: int32, b: float", "a", "<", "b", "float"),
+    ("a: float32, b: float", "a", "==", "b", "float"),
+    ("a: uint32, b: int", "a", "<=", "b", "int"),
+    ("a: Level, b: int32", "a", "<", "b", "int32"),
+    ("a: Level, b: Level", "a", "==", "b", "int32"),
+    ("a: Level, b: Step", "a", "==", "b", "int32"),
+    ("a: Level, b: float", "a", "<", "b", "float"),
+    ("a: readonly[int32], b: readonly[int64]", "a", "<", "b", "int64"),
+    ("a: float", "1", "<", "a", "float"),
+    ("a: uint8", "a", "<", "300", "int32"),
+    ("a: uint8", "a", "<", "200", "uint8"),
+    ("a: uint32", "a", ">", "-3000000000", "int64"),
+    ("a: uint32", "a", "==", "(c := 2)", "uint32"),
+    ("a: float32", "a", "<", "0.1", "float"),
+    ("a: float32", "a", "==", "0.1", "float"),
+    ("a: float32", "a", "<", "0.5", "float32"),
+])
+@pytest.mark.parametrize("default_int", ["int32", "BigInt"])
+def test_two_numbers_compare_in_one_type(params, left, op, right, both,
+                                         default_int):
+    for a, how, b in (left, op, right), (right, _SWAPPED[op], left):
+        record = _record(params, f"r = {a} {how} {b}",
+                         default_int=default_int)
+        name = "__eq__" if how == "!=" else BINOP_TO_METHOD[how]
+        assert _runs(record) == f"{both}.{name}({both})"
+        assert not record.call.is_reverse
+
+
+@pytest.mark.parametrize("params, expr, method", [
+    ("n: int64, xs: list[int32]", "n in xs", "list[int32].__contains__(int64)"),
+    ("n: int64, s: set[int32]", "n in s", "set[int32].__contains__(int64)"),
+    ("i: int32, s: set[int64]", "i in s", "set[int64].__contains__(int64)"),
+    ("n: int64, d: dict[str, int32]", "n in d.values()",
+     "dict_values[str, int32].__contains__(int64)"),
+    ("n: int64, d: dict[str, int32 | None]", "n in d.values()",
+     "dict_values[str, int32 | None].__contains__(int64)"),
+    ("s: set[float32]", "0.1 in s", "set[float32].__contains__(float32)"),
+    ("s: set[float32]", "16777217 in s", "set[float32].__contains__(float32)"),
+    # A subclass looks up what the set or dict it extends does, whatever its
+    # own type parameters are called.
+    ("s: SameName[float32]", "16777217 in s",
+     "SameName[float32].__contains__(float32)"),
+    ("s: OtherName[float32]", "16777217 in s",
+     "OtherName[float32].__contains__(float32)"),
+    ("s: NoName", "16777217 in s", "NoName.__contains__(float32)"),
+    ("s: Swapped[int32, float32]", "16777217 in s",
+     "Swapped[int32, float32].__contains__(float32)"),
+    ("n: int64, s: OtherName[int32]", "n in s",
+     "OtherName[int32].__contains__(int64)"),
+    ("ys: list[float32]", "0.1 in ys", "list[float32].__contains__(float)"),
+    ("d: dict[str, float32]", "0.1 in d.values()",
+     "dict_values[str, float32].__contains__(float)"),
+    ("u: uint32", "u in {1, 2}", "set[int32].__contains__(uint32)"),
+    ("u: uint32", "u in [1, 2]", "Array[int32, 2].__contains__(uint32)"),
+    # A class with no iteration, and one whose elements are no numbers: an
+    # ordinary call, at the parameter it declares.
+    ("n: int8, b: NativeBag", "n in b", "NativeBag.__contains__(int32)"),
+    ("n: int8, b: NativeText", "n in b", "NativeText.__contains__(int32)"),
+])
+def test_a_needle_enters_at_the_type_the_lookup_compares_in(
+        params, expr, method):
+    assert _runs(_record(params, f"r = {expr}")) == method
+
+
+_NEITHER = "neither type has every value of the other"
+
+
+@pytest.mark.parametrize("params, expr, refused", [
+    ("a: int64, b: float", "a == b",
+     f"Cannot compare int64 with float: {_NEITHER}. Write float(...) around "
+     "the int64 (exact only up to 2**53)"),
+    ("a: int32, b: uint32", "a < b",
+     f"Cannot compare int32 with uint32: {_NEITHER}. Write int64(...) around "
+     "one of them"),
+    ("a: float", "a == 9007199254740993",
+     "Cannot compare float with the constant 9007199254740993: float has no "
+     "such value"),
+    ("a: float32", "a == 16777217",
+     "Cannot compare float32 with the constant 16777217: float32 has no such "
+     "value. Write float(...) around the float32"),
+    ("a: float", "9007199254740992.0 < 9007199254740993",
+     "Cannot compare the constant 9007199254740992.0 with the constant "
+     "9007199254740993: no number type has both"),
+])
+def test_two_numbers_no_one_type_holds_are_refused(params, expr, refused):
+    record = _record(params, f"r = {expr}", refused=refused)
+    assert (record.how, record.call) == (CompareHow.NUMBERS, None)
+
+
+@pytest.mark.parametrize("params, expr, said", [
+    ("e: Level, o: float | None", "e == o",
+     "Cannot compare 'Level' with 'float'"),
+    ("e: Level, o: bool | None", "e == o",
+     "Cannot compare 'Level' with 'bool'"),
+    # C++ would wrap it to -1.
+    ("n: int64", "n in (18446744073709551615, 7)",
+     "Tuple element type 'int' is not compatible with membership test type "
+     "'int64'"),
+    ("n: int64", "18446744073709551615 in (n, 3)",
+     "Tuple element type 'int64' is not compatible with membership test type "
+     "'int'"),
+    ("u: uint32, i: int32", "(u, (i, 1)) == ((1, 1),)",
+     "Cannot compare tuples of different lengths: "
+     "tuple[uint32, tuple[int32, int32]] vs tuple[tuple[int32, int32]]"),
+    ("a: uint8", "(a, 1) in ((300, 1), (44, 2))",
+     "Tuple element type 'tuple[int32, int32]' is not compatible with "
+     "membership test type 'tuple[uint8, int32]'"),
+])
+def test_the_type_check_refuses_first(params, expr, said):
+    with pytest.raises(SemanticError, match=re.escape(said)):
+        _record(params, f"r = {expr}")
+
+
+def _extremes(t) -> list[int]:
+    """Values of number type `t` a narrower or a differently signed type, or
+    a float of fewer digits, does not have."""
+    if is_bool_type(t):
+        return [0, 1]
+    if is_float_type(t):
+        return [int(float_traits_of(t).max_finite)]
+    if is_big_int_type(t):
+        return [-(10 ** 400), 10 ** 400]
+    traits = int_traits_of(t)
+    return [traits.min_value, traits.max_value]
+
+
+def _has(t, value: int) -> bool:
+    if is_float_type(t):
+        return float_traits_of(t).rounded(value) == value
+    if is_big_int_type(t):
+        return True
+    low, high = _extremes(t)
+    return low <= value <= high
+
+
+_NUMBERS = (BOOL, INT8, INT16, INT32, INT64, UINT8, UINT16, UINT32, UINT64,
+            BIGINT, FLOAT32, FLOAT)
+
+
+def test_the_comparison_type_has_the_values_of_both():
+    for a in _NUMBERS:
+        for b in _NUMBERS:
+            both = comparison_type(a, b)
+            assert both == comparison_type(b, a)
+            fits = [t for t, other in ((a, b), (b, a))
+                    if all(_has(t, v) for v in _extremes(other))
+                    and not (is_float_type(other) and not is_float_type(t))]
+            assert (both in fits) if fits else both is None
 
 
 def _picks(record: Comparison | None) -> tuple[str, bool, bool] | None:
@@ -392,9 +594,16 @@ def _hows(records) -> list[CompareHow]:
 
 def test_a_tuple_has_a_part_per_element():
     record = _record("a: tuple[int32, str], b: tuple[uint32, str]",
-                     "r = a != b")
+                     "r = a != b", refused=(
+        "Cannot compare int32 with uint32 in element 0 of the tuples: "
+        "neither type has every value of the other"))
     assert record.how is CompareHow.ELEMENTS and record.negated
     assert _hows(record.parts) == [CompareHow.NUMBERS, CompareHow.METHOD]
+    record = _record("i: int32, x: float, n: int64", "r = (i, x) < (n, i)")
+    assert list(map(_runs, record.parts)) == [
+        "int64.__eq__(int64)", "float.__eq__(float)"]
+    assert list(map(_runs, record.order_parts)) == [
+        "int64.__lt__(int64)", "float.__lt__(float)"]
     ordered = _record("a: tuple[int32, E], b: tuple[int32, E]", "r = a < b")
     assert [p.call.method.name for p in ordered.parts] == ["__eq__"] * 2
     assert [p.call.method.name for p in ordered.order_parts] == ["__lt__"] * 2
@@ -405,9 +614,9 @@ def test_a_tuple_has_a_part_per_element():
 
 
 def test_an_optional_and_a_union_have_parts():
-    record = _record("a: int32 | None, b: int32", "r = a == b")
+    record = _record("a: int32 | None, b: int64", "r = a == b")
     assert record.how is CompareHow.OPTIONAL
-    assert _hows(record.parts) == [CompareHow.METHOD]
+    assert list(map(_runs, record.parts)) == ["int64.__eq__(int64)"]
     record = _record("a: int32 | str, b: int32 | str", "r = a == b")
     assert record.how is CompareHow.UNION and len(record.parts) == 4
 

@@ -45,6 +45,7 @@ struct Child : Base {
 
     // def __init__(self, b: int32, c: int32):
     explicit Child(int32_t b, int32_t c);
+    // non-copyable
     Child(const Child&) = delete;
     Child& operator=(const Child&) = delete;
     Child(Child&& other) noexcept;

@@ -1,0 +1,1 @@
+main.py:28: error: Type 'Key' is non-copyable and cannot be used as a set element; set elements must be copy-constructible

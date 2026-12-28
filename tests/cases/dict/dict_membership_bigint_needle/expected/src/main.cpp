@@ -5,9 +5,9 @@ namespace tpyapp::main {
 
 
 // def in_readonly_values(d: readonly[dict[str, uint32]], n: int32) -> bool:
-//     return n in d.values()  # the readonly view compares by value as well
+//     return int64(n) in d.values()  # the readonly view compares by value as well
 bool in_readonly_values(const ::tpy::ordered_map<std::string, uint32_t>& d, int32_t n) {
-    return (::tpy::dict_values(d).contains(n));
+    return (::tpy::dict_values(d).contains(::tpy::int_cast_check<int64_t>(n)));
 }
 
 // def main():
@@ -43,13 +43,13 @@ bool in_readonly_values(const ::tpy::ordered_map<std::string, uint32_t>& d, int3
 //     print(neg in ucounts.values())
 //     umax: dict[str, uint32] = {"a": 4294967295}
 //     n32 = -1
-//     print(n32 in umax.values())  # by value: -1 is not 4294967295
+//     print(int64(n32) in umax.values())  # by value: -1 is not 4294967295
 //     print(in_readonly_values(umax, n32))
 //     uopt: dict[str, uint32 | None] = {"a": 4294967295}
-//     print(n32 in uopt.values())  # an Optional value compares its payload by value
+//     print(int64(n32) in uopt.values())  # an Optional value compares its payload by value
 //     sopt: dict[str, uint32 | None] = {"a": None, "b": 7}
 //     s32 = 7
-//     print(s32 in sopt.values())  # ... and finds an equal payload
+//     print(int64(s32) in sopt.values())  # ... and finds an equal payload
 //     xs: list[int32] = [1, 2]
 //     print(big in xs)
 //     print(k in xs)
@@ -86,13 +86,13 @@ void main() {
     std::cout << ::tpy::print_bool((::tpy::dict_values(ucounts).contains(neg))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, uint32_t> umax = ::tpy::ordered_map<std::string, uint32_t>({{"a", static_cast<uint32_t>(4294967295)}});
     int32_t n32 = -1;
-    std::cout << ::tpy::print_bool((::tpy::dict_values(umax).contains(n32))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((::tpy::dict_values(umax).contains(::tpy::int_cast_check<int64_t>(n32)))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpyapp::main::in_readonly_values(umax, n32)) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, std::optional<uint32_t>> uopt = ::tpy::ordered_map<std::string, std::optional<uint32_t>>({{"a", static_cast<int64_t>(4294967295)}});
-    std::cout << ::tpy::print_bool((::tpy::dict_values(uopt).contains(n32))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((::tpy::dict_values(uopt).contains(::tpy::int_cast_check<int64_t>(n32)))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, std::optional<uint32_t>> sopt = ::tpy::ordered_map<std::string, std::optional<uint32_t>>({{"a", std::nullopt}, {"b", 7}});
     int32_t s32 = 7;
-    std::cout << ::tpy::print_bool((::tpy::dict_values(sopt).contains(s32))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((::tpy::dict_values(sopt).contains(::tpy::int_cast_check<int64_t>(s32)))) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> xs = {1, 2};
     std::cout << ::tpy::print_bool(::tpy::seq_contains(xs, big)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::seq_contains(xs, k)) << "\n" << ::tpy::check_signals;

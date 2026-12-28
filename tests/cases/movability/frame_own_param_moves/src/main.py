@@ -20,7 +20,7 @@ class Mover:
         pass
 
 
-def gen(m: Own[Mover]) -> Iterator[int32]:  # tpyc: warning(/never consumed/)
+def gen(m: Own[Mover]) -> Iterator[int32]:
     yield m.n
 
 
@@ -28,7 +28,7 @@ def gen_g[T](x: Own[T]) -> Iterator[Own[T]]:
     yield x
 
 
-async def co(m: Own[Mover]) -> int32:  # tpyc: warning(/never consumed/)
+async def co(m: Own[Mover]) -> int32:
     return m.n
 
 

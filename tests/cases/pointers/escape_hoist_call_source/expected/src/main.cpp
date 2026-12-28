@@ -328,7 +328,7 @@ void two_roots_section() {
 //     holder = Rec(0)
 //     for i in range(3):
 //         s = Sealed(i)
-//         holder = s.rec_m()  # tpyc: warning(/'s' cannot be copied/)
+//         holder = s.rec_m()  # tpyc: warning(/both names share its storage$/)
 //         holder.x += 10
 //         print("nocopy in-loop:", s.m.x)
 //     print("nocopy:", holder.x)

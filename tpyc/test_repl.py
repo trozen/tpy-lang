@@ -278,6 +278,7 @@ def test_backend_build_steps_run_from_the_session_dir(monkeypatch, tmp_path, com
     import os
     import subprocess as sp
     from .repl_backends import CompileBackend
+    from .toolchain import FP_CONTRACT_OFF_FLAG
 
     runs: list[tuple[list[str], dict]] = []
 
@@ -320,7 +321,7 @@ def test_backend_build_steps_run_from_the_session_dir(monkeypatch, tmp_path, com
             assert kwargs["env"]["CCACHE_BASEDIR"] == str(session)
         else:
             assert "cwd" not in kwargs and "env" not in kwargs
-            assert cmd[:2] == compiler
+            assert cmd[:3] == ["cxx", "-Iinc", FP_CONTRACT_OFF_FLAG]
         assert all(os.path.isabs(arg) for arg in cmd if "/" in arg and not arg.startswith("-"))
     assert str(tmp_path / "vendor" / "include") in runs[2][0]
 
@@ -475,3 +476,21 @@ def test_clang_repl_scans_skip_native_module_init_decls(tmp_path):
     assert backend._extract_namespace_body(cpp) == [
         "void f() {\n::tpy::print(2);\n}",
     ]
+
+
+def test_clang_repl_does_not_fuse_float_operations(monkeypatch, tmp_path):
+    # clang-repl is not a compiler command, so it takes the flag on its own
+    # argument list.
+    commands: list[list[str]] = []
+
+    class Started(Exception):
+        pass
+
+    def fake_popen(cmd, **kwargs):
+        commands.append(cmd)
+        raise Started
+
+    monkeypatch.setattr("tpyc.repl_backends.subprocess.Popen", fake_popen)
+    with pytest.raises(Started):
+        ClangReplBackend("clang-repl", tmp_path, "repl").startup(silent=True)
+    assert "-Xcc=-ffp-contract=off" in commands[0]
