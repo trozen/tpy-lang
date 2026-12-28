@@ -38,8 +38,8 @@ from ..facts import (FACT_CHECKS, Fact, Seal, check_trait_query, close_trait_win
 
 if TYPE_CHECKING:
     from .registration import LateGroup
-    from ..parse import (TpyBinOp, TpyComprehensionGenerator, TpyForEach,
-                         TpyGeneratorExpression)
+    from ..parse import (TpyBinOp, TpyBlock, TpyComprehensionGenerator,
+                         TpyForEach, TpyGeneratorExpression)
     from .flow_facts import FlowFacts
     from .pending_num import DeferredIntOp, PendingNumCell
     from ..parse.type_resolver import TypeResolver
@@ -3907,6 +3907,8 @@ class SemanticContext:
     # The names each function body binds (`local_names_for`), computed once.
     function_local_names: 'IdentityMap[TpyFunction, dict]' = field(
         default_factory=IdentityMap)
+    # The first macro block analyzed: C++ code generation refuses the module.
+    first_block: 'TpyBlock | None' = None
     # The lexical positions of each function body's statements and nested
     # defs (`def_reach.DefReach`), computed once.
     def_reach_cache: IdentityMap = field(default_factory=IdentityMap)

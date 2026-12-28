@@ -39,8 +39,8 @@ from ..compilation_context import get_current_compiler
 from ..module_names import public_module_name
 from ..namespace import (BindingKind, Blocked, ConstantDecl, ConstantKind,
                          Namespace, NameBinding)
-from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
-from ..parse.nodes import RecordLinkage, defs_in, value_capture_lambdas
+from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, TpyBlock, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
+from ..parse.nodes import RecordLinkage, blocks_opened, defs_in, value_capture_lambdas
 from .registration import (
     receiver_self_type, _vararg_span_type, skipped_base_ctor_error,
     skipped_base_init_warning, skipped_base_inits, publish_written_type,
@@ -239,7 +239,10 @@ def _body_has_raise(stmts: list[TpyStmt], exception_type: str) -> bool:
                 and isinstance(stmt.resolved_type, NominalType)
                 and stmt.resolved_type.qualified_name() == exception_type):
             return True
-        if isinstance(stmt, TpyIf):
+        if isinstance(stmt, TpyBlock):
+            if _body_has_raise(stmt.body, exception_type):
+                return True
+        elif isinstance(stmt, TpyIf):
             if _body_has_raise(stmt.then_body, exception_type) or _body_has_raise(stmt.else_body, exception_type):
                 return True
         elif isinstance(stmt, (TpyWhile, TpyForEach)):
@@ -850,6 +853,7 @@ class SemanticAnalyzer:
         # every call-macro expansion in the module.
         self.ctx.macro_data = module.macro_data
         self.ctx.source_lines = module.source_lines
+        self.ctx.name_allocator.avoid_written(module.source_lines)
         self.ctx.module_bindings = written_bindings(module)
         self.ctx.module_def_names = frozenset(
             f.name for owner, f in module_defs(module) if owner is None)
@@ -3025,6 +3029,7 @@ class SemanticAnalyzer:
         read the top-level rule does not see. Asked only of a lambda that
         captures one."""
         captured_defs = self.ctx.func.closure_captured_defs
+        body = blocks_opened(body)
         for stmt in body:
             lambdas = [lam for lam, _ in
                        value_capture_lambdas([stmt], nested=True)
@@ -3930,7 +3935,8 @@ class SemanticAnalyzer:
                 record_info = self.ctx.registry.get_record(record.name)
                 if self.ctx.func.super_del_call is not None:
                     # super().__del__() must be the last non-docstring statement
-                    last_real_stmt = MethodAnalyzer.find_last_non_docstring_stmt(method.body)
+                    last_real_stmt = MethodAnalyzer.find_last_non_docstring_stmt(
+                        blocks_opened(method.body))
                     if last_real_stmt is not None and not is_super_del_call(last_real_stmt):
                         raise self._error(
                             "super().__del__() must be the last statement in __del__",
@@ -4115,14 +4121,15 @@ class SemanticAnalyzer:
         # Parent-initializer calls all sit in the leading run (already
         # enforced), so the field inits start where that run ends.
         init_section_fields: set[str] = set()
-        split_idx = len(method.body)
-        leading_end = init_leading_run_end(method.body)
+        body = blocks_opened(method.body)
+        split_idx = len(body)
+        leading_end = init_leading_run_end(body)
         if any(self._base_init_sets_message(record_info, stmt)
-               for stmt in method.body[:leading_end]):
+               for stmt in body[:leading_end]):
             init_section_fields.add(qnames.EXCEPTION_MESSAGE_FIELD)
 
-        for i in range(leading_end, len(method.body)):
-            stmt = method.body[i]
+        for i in range(leading_end, len(body)):
+            stmt = body[i]
             if is_init_trivia(stmt):
                 continue
             if (isinstance(stmt, TpyAssign)
@@ -4151,7 +4158,7 @@ class SemanticAnalyzer:
         # assigned in the constructor body before any branch or method call uses them.
         depth0_assigned: set[str] = {
             stmt.target.field
-            for stmt in method.body
+            for stmt in body
             if (isinstance(stmt, TpyAssign)
                 and isinstance(stmt.target, TpyFieldAccess)
                 and isinstance(stmt.target.obj, TpyName)
@@ -4162,7 +4169,7 @@ class SemanticAnalyzer:
         first_error: SemanticError | None = None
 
         if own_fields:
-            split_node = method.body[split_idx] if split_idx < len(method.body) else None
+            split_node = body[split_idx] if split_idx < len(body) else None
             for field_name, field_info in own_fields.items():
                 if field_name in init_section_fields:
                     continue
@@ -4218,6 +4225,8 @@ class SemanticAnalyzer:
                             )
                             if first_error is None:
                                 first_error = err
+                elif isinstance(stmt, TpyBlock):
+                    walk_body(stmt.body, depth)
                 elif isinstance(stmt, TpyIf):
                     walk_body(stmt.then_body, depth + 1)
                     walk_body(stmt.else_body, depth + 1)
@@ -4271,9 +4280,9 @@ class SemanticAnalyzer:
         meaning (a docstring or `pass` precedes nothing observable; a
         multi-base `__init__` calls one base after another).
         """
-        end = init_leading_run_end(method.body)
+        body = blocks_opened(method.body)
         leading: IdentitySet[TpyExpr] = IdentitySet(
-            stmt.expr for stmt in method.body[:end]
+            stmt.expr for stmt in body[:init_leading_run_end(body)]
             if isinstance(stmt, TpyExprStmt) and is_base_init_call(stmt))
         registry = self.ctx.registry
         record_info = registry.get_record(record.name)

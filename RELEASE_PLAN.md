@@ -52,8 +52,6 @@ release.
 
 Features
 
-- `dataclasses.asdict` / `astuple` back, refused since 0.8.0 -- TODO:
-  "Dataclass conversion"
 - SIMD foundations: the `Simd[T, N]` library type over vector extensions
   (spelling decided at design) -- TODO: "A `Simd[T, N]` library type"
 - Unchecked access proved in numeric inner loops -- TODO: "Checks that

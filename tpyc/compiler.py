@@ -1681,12 +1681,8 @@ class Compiler:
             if analyzer is not None:
                 # The deferred borrow, copy and match-subject checks raise
                 # here, after every component's mutation-fact propagation.
-                try:
+                with self._errors_attributed_to(compiled):
                     analyzer.finalize_borrow_checks(compiled.ast)
-                except SemanticError as e:
-                    if e.filename is None and not compiled.is_entry_point:
-                        e.filename = os.path.relpath(compiled.path)
-                    raise
 
         self._validate_ext_module_exports()
         self._decide_init_work()
@@ -1822,6 +1818,11 @@ class Compiler:
         program compiles stays out of what codegen consults."""
         imported, visible = self.init_import_scope(mod_name)
         with self._errors_attributed_to(compiled):
+            block = compiled.analyzer.ctx.first_block
+            if block is not None:
+                raise CodeGenError(
+                    f"call macro '{block.macro}' expands to statements, which "
+                    f"C++ code generation does not support yet", block.loc)
             return codegen.lower_module(
                 compiled.ast, mod_name,
                 is_entry_point=compiled.is_entry_point,
@@ -3862,6 +3863,9 @@ class Compiler:
         try:
             yield
         except (SemanticError, CodeGenError) as e:
+            if compiled.analyzer is not None:
+                e.message, e.loc = compiled.analyzer.name_allocator.shown(
+                    e.message, e.loc)
             if (e.filename is None and compiled.path is not None
                     and not compiled.is_entry_point):
                 e.filename = os.path.relpath(compiled.path)

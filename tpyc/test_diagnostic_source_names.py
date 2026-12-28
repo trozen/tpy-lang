@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from .cli import main_tpyc
 from .diagnostics import Diagnostic, DiagnosticLevel, format_diagnostics
 from .parse.nodes import SourceLocation
+from .sema.name_alloc import NameAllocator
 
 
 def test_a_plugin_source_is_named_as_a_module_source() -> None:
@@ -19,7 +20,9 @@ def test_a_plugin_source_is_named_as_a_module_source() -> None:
                              SourceLocation(line=5))
     compiler = SimpleNamespace(diagnostics=[plugin_diag])
     module = SimpleNamespace(path=Path("/src/main.py"),
-                             analyzer=SimpleNamespace(diagnostics=[module_diag]))
+                             analyzer=SimpleNamespace(
+                                 diagnostics=[module_diag],
+                                 name_allocator=NameAllocator()))
 
     def source_name(path: Path) -> str:
         return f"rel/{path.name}"

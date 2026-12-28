@@ -3,22 +3,24 @@
 A macro's generated names (`ast.fresh_tmp` handles), a call macro's
 emitted helpers and a builder's temporaries are spelled when minted, under
 the `__tpy_` prefix the compiler reserves (`__tpy_m_<hint>`, suffixed
-`_2`, `_3`, ... among the module's other generated names). A user name
-spelled under the prefix is the user's error, not checked. A name installed
+`_2`, `_3`, ... among the module's other generated names). A generated
+name steps around one the source spells under `__tpy_m_` (`avoid_written`);
+the rest of the prefix is not checked. A name installed
 from a handle is a `Tok`: only a `Tok` is ever accepted as a compiler-made
 name, a plain string that reads the same being the program's own text.
 """
 from __future__ import annotations
 
 import re
-from dataclasses import fields
+import unicodedata
+from dataclasses import fields, replace
 from typing import Any, Callable, Iterable, Iterator, NoReturn
 
 from ..diagnostics import SemanticError
 from ..identity_map import Shared
 from ..macro_api import Binder, Helper, MacroError
 from ..macro_state import MACRO_RUNNING
-from ..parse.nodes import lexical_fields
+from ..parse.nodes import SourceLocation, lexical_fields
 
 PREFIX = "__tpy_m_"
 
@@ -90,6 +92,9 @@ class NameAllocator:
         # keeps a handle across runs (a class macro's deferred callback)
         # names the same binding.
         self._handles: dict[Binder, Tok] = {}
+        # Per token made, what a diagnostic says of it: its hint, and the call
+        # macros whose expansion it is a name of.
+        self._made: dict[str, tuple[str, tuple[str, ...]]] = {}
         # Whether a macro output reached this module (a token minted or a
         # handle installed): else nothing of it is left to check.
         self.touched = False
@@ -97,6 +102,16 @@ class NameAllocator:
     def avoid(self, names: Iterable[str]) -> None:
         """Names no spelling may take (members a class inherits)."""
         self._reserved.update(names)
+
+    def avoid_written(self, lines: Iterable[str]) -> None:
+        """Names of the source `lines` spelled as a generated one, which a
+        generated name would otherwise meet in one scope."""
+        for line in lines:
+            if not line.isascii():
+                # As Python reads an identifier.
+                line = unicodedata.normalize("NFKC", line)
+            if PREFIX in line:
+                self.avoid(re.findall(PREFIX + r"\w*", line))
 
     def take(self, hint: str, candidates: Iterable[str] | None = None) -> str:
         """A spelling now, reserved: the first candidate no earlier mint
@@ -116,10 +131,26 @@ class NameAllocator:
             yield f"{stem}_{k}"
             k += 1
 
-    def token(self, kind: str, hint: str) -> Tok:
-        """A compiler-made name, spelled now."""
+    def token(self, kind: str, hint: str,
+              macros: tuple[str, ...] = ()) -> Tok:
+        """A compiler-made name, spelled now, in the expansion of the call
+        macros `macros`."""
         self.touched = True
-        return Tok(self.take(hint), kind, hint, self)
+        text = self.take(hint)
+        self._made[text] = (hint, macros)
+        return Tok(text, kind, hint, self)
+
+    def shown(self, message: str, loc: SourceLocation | None
+              ) -> tuple[str, SourceLocation | None]:
+        """A diagnostic with each name the program does not have shown as
+        the macro calls it, at a location that says which macro that is."""
+        def hint(m: re.Match[str]) -> str:
+            nonlocal loc
+            text, macros = self._made.get(m[0], (m[0], ()))
+            if macros and loc is not None and not loc.macros:
+                loc = replace(loc, macros=macros)
+            return text
+        return re.sub(rf"\b{PREFIX}\w*", hint, message), loc
 
     def name_of(self, b: Binder) -> Tok | str:
         """This module's name for handle `b`: its class-macro spelling, or

@@ -1,0 +1,1 @@
+main.py:6: error: call macro 'add' puts an ast.block inside other syntax; a block is only what the macro returns

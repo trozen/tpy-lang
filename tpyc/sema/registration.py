@@ -90,7 +90,7 @@ from .storage_walk import holder_root
 from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultCallee,
                           DefaultReferent, binds_in_class_body,
                           home_of, is_bound_callee, walk_expr_tree,
-                          OverloadForm, SourceLocation,
+                          OverloadForm, SourceLocation, blocks_opened,
                           is_base_init_call, walk_body_stmts, written_names)
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.parser import auto_declare_fields_from_init, order_fields_by_init
@@ -1558,7 +1558,7 @@ def skipped_base_inits(registry: 'TypeRegistry', child_info: RecordInfo,
     order. Each is default-constructed: sema warns or rejects per base,
     codegen value-initializes it."""
     called: IdentitySet[RecordInfo] = IdentitySet()
-    for stmt in init_method.body:
+    for stmt in blocks_opened(init_method.body):
         if not is_base_init_call(stmt):
             continue
         assert isinstance(stmt, TpyExprStmt) and isinstance(stmt.expr, TpyMethodCall)
@@ -4773,7 +4773,7 @@ class TypeRegistrar:
             return base_info.name if base_info is not None else None
 
         call_sequence: list[tuple[str, TpyExprStmt]] = []
-        for stmt in init_method.body:
+        for stmt in blocks_opened(init_method.body):
             n = base_name_of(stmt)
             if n is not None:
                 assert isinstance(stmt, TpyExprStmt)

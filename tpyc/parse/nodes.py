@@ -52,6 +52,17 @@ class SourceLocation:
     file: str | None = None  # Source file path (optional)
     end_line: int | None = None  # 1-indexed last line of the node, when known
     end_column: int | None = None  # 0-indexed column just past the node's end
+    # Of a node a macro's block built: the call macros it came through, the
+    # one the source calls last.
+    macros: tuple[str, ...] = ()
+
+    def note(self) -> str:
+        """What a diagnostic here adds to its text: the macros whose code it
+        is about, which the source line does not show."""
+        if not self.macros:
+            return ""
+        chain = ", used by ".join(f"'{m}'" for m in self.macros)
+        return f" (in the expansion of call macro {chain})"
 
     def span_text(self, lines: Sequence[str]) -> str | None:
         """The source text this one-line span covers in `lines`, the
@@ -253,14 +264,28 @@ class TpyInferFromDefaultRef:
 
 def quoted_ref(ref: 'ResolverInputNode') -> 'ResolverInputNode':
     """`ref` with every named ref in it marked `quoted`."""
+    ref = _with_parts(ref, quoted_ref)
+    return replace(ref, quoted=True) if isinstance(ref, TpyTypeRef) else ref
+
+
+def ref_at(ref: 'ResolverInputNode',
+           loc: 'SourceLocation') -> 'ResolverInputNode':
+    """`ref` standing at `loc`, with every ref in it."""
+    return replace(_with_parts(ref, lambda part: ref_at(part, loc)), loc=loc)
+
+
+def _with_parts(ref: 'ResolverInputNode',
+                fix: 'Callable[[ResolverInputNode], ResolverInputNode]'
+                ) -> 'ResolverInputNode':
+    """`ref` with `fix(r)` for each ref `r` directly in it."""
     if isinstance(ref, TpyTypeRef):
-        return replace(ref, quoted=True, args=tuple(
-            a if isinstance(a, int) else quoted_ref(a) for a in ref.args))
+        return replace(ref, args=tuple(
+            a if isinstance(a, int) else fix(a) for a in ref.args))
     if isinstance(ref, TpyUnionRef):
-        return replace(ref, members=tuple(quoted_ref(m) for m in ref.members))
+        return replace(ref, members=tuple(fix(m) for m in ref.members))
     if isinstance(ref, TpyCallableRef):
-        return replace(ref, params=tuple(quoted_ref(p) for p in ref.params),
-                       return_type=quoted_ref(ref.return_type))
+        return replace(ref, params=tuple(fix(p) for p in ref.params),
+                       return_type=fix(ref.return_type))
     # A literal names nothing; a resolved type was looked up already.
     return ref
 
@@ -1756,6 +1781,43 @@ class TpyStmt(_Node):
     def sub_bodies(self) -> list[list[TpyStmt]]:
         """Return sub-statement bodies for recursive walking."""
         return []
+
+
+@dataclass
+class MacroBlock:
+    """What `ast.block` gives: statements and an optional result. No
+    statement or expression itself, so it cannot stand in a tree; the
+    expander makes a `TpyBlock` of the one a call macro returns."""
+    stmts: list[TpyStmt]
+    result: 'TpyExpr | None' = None
+
+
+@dataclass
+class TpyBlock(TpyStmt):
+    """The statements of a call macro, run where its call stood: always
+    entered, left at its end. With a result, the caller's own statement
+    (the expression statement or the `return`), now holding the result, is
+    the last one of `body`."""
+    body: list[TpyStmt]
+    macro: str
+    # The call was the operand of a `return` and `macro` gives no value.
+    returns_nothing: bool = False
+    # Set by sema: True when a test or subject it decided left the end of
+    # the block unreachable, as `TpyIf.decided` is for its arm.
+    decided: bool | None = None
+
+    @property
+    def names(self) -> set[str]:
+        """The names that end with the block: all that its statements bind,
+        a temporary a desugar made of one included. Not a walrus target:
+        only the caller writes one, in an argument."""
+        out: set[str] = set()
+        walk_body_stmts(self.body, lambda e: None,
+                        lambda s: out.update(written_names(s, walrus=False)))
+        return out
+
+    def sub_bodies(self) -> list[list[TpyStmt]]:
+        return [self.body]
 
 
 class VarLinkage(Enum):
@@ -4374,7 +4436,8 @@ def stamp_stands_for(temps: list[TpyStmt], target: str,
     """Stamp the temporaries among `temps` that `value` carries to the
     program's variable `target` -- the one `value` names, and through each
     copy one temporary makes of another, the one it names -- with
-    `TpyVarDecl.stands_for`. Every temporary the parser or a desugar mints
+    `TpyVarDecl.stands_for`: display text, so a macro's generated name goes
+    in as its plain spelling. Every temporary the parser or a desugar mints
     is stamped here; the first variable to claim one keeps it."""
     decls: dict[str, list[TpyVarDecl]] = {}
 
@@ -4387,9 +4450,19 @@ def stamp_stands_for(temps: list[TpyStmt], target: str,
     while work:
         for d in decls.get(work.pop(), ()):
             if d.stands_for is None:
-                d.stands_for = target
+                d.stands_for = str(target)
                 if isinstance(d.init, TpyName):
                     work.append(d.init.name)
+
+
+def blocks_opened(stmts: list[TpyStmt]) -> list[TpyStmt]:
+    """`stmts` with a macro's block replaced by its statements, which run
+    whenever it is reached: for a reader of what one statement list runs, in
+    order."""
+    out: list[TpyStmt] = []
+    for s in stmts:
+        out += blocks_opened(s.body) if isinstance(s, TpyBlock) else [s]
+    return out
 
 
 def walk_body_stmts(

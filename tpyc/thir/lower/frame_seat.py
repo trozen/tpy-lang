@@ -13,8 +13,9 @@ from ...codegen_cpp.forms import LoopBinding, binds_handed_over_step, loop_bindi
 from ...parse.nodes import (
     TpyTruthRaise, TpyTruthResult, TpyUnionTruth,
     TpyArrayLiteral, TpyAssert, TpyAssign, TpyAugAssign, TpyAwait,
-    TpyBreak, TpyContinue, TpyDelAttr, TpyDelItem, TpyDelVar, TpyGlobal,
-    TpyImport, TpyNonlocal, TpyPassStmt, TpyRaise, TpyReturn, TpyTry,
+    TpyBlock, TpyBreak, TpyContinue, TpyDelAttr, TpyDelItem, TpyDelVar,
+    TpyGlobal, TpyImport, TpyNonlocal, TpyPassStmt, TpyRaise, TpyReturn,
+    TpyTry,
     TpyTupleUnpack, TpyVarDecl, TpyYield, TpyExprStmt, TpyIf, TpyMatch,
     TpyNestedDef, TpyWhile, TpyWith, TpyBinOp, TpyBoolLiteral,
     TpyBytesLiteral, TpyCall, TpyCallLike, TpyChainedCompare, TpyCoerce,
@@ -1157,7 +1158,7 @@ _STMT_RULES: 'dict[type, Callable]' = {
     **dict.fromkeys((TpyVarDecl, TpyTupleUnpack, TpyReturn,
                      TpyYield, TpyBreak, TpyContinue, TpyPassStmt,
                      TpyGlobal, TpyNonlocal, TpyImport, TpyDelVar,
-                     TpyNestedDef, TpyTry), _none),
+                     TpyNestedDef, TpyTry, TpyBlock), _none),
 }
 
 

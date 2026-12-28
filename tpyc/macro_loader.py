@@ -22,7 +22,7 @@ from .build_cache import capture_input
 from .macro_state import builder_running, macro_running
 from .facts import FactError
 from .parse.module_settings import read_source_settings
-from .parse.nodes import ParseError
+from .parse.nodes import MacroBlock, ParseError, TpyExpr, TpyStmt
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +272,8 @@ def expand_call_macro(
     macro_name: str,
     loc: Any,
 ) -> Any:
-    """Validate args and call a call-site macro, returning the replacement TpyExpr.
+    """Validate args and call a call-site macro, returning the replacement
+    TpyExpr or MacroBlock.
 
     Kwargs annotated with simple types (str, int, float, bool) are extracted
     from the MacroArg automatically. Wraps unexpected exceptions as SemanticError.
@@ -301,6 +302,9 @@ def expand_call_macro(
     try:
         with macro_running():
             result = macro_fn(ctx, *macro_args, **resolved_kwargs)
+            if isinstance(result, MacroBlock):
+                # Checked again: the macro may have changed its parts.
+                result = _macro_api.ast.block(result.stmts, result.result)
     except MacroError as e:
         raise SemanticError(str(e), e.loc or loc) from e
     except SemanticError as e:
@@ -317,13 +321,16 @@ def expand_call_macro(
             loc,
         ) from e
 
-    from .parse import TpyExpr
-    if not isinstance(result, TpyExpr):
+    if not isinstance(result, (TpyExpr, MacroBlock)):
+        kind = type(result)
+        got = ("None" if result is None else
+               "a statement" if isinstance(result, TpyStmt) else
+               f"{'an' if kind.__name__[0] in 'aeiou' else 'a'} "
+               f"{kind.__name__}" if kind.__module__ == "builtins" else
+               "something else")
         raise SemanticError(
-            f"{macro_name}(): call macro must return a TpyExpr, "
-            f"got {type(result).__name__}",
-            loc,
-        )
+            f"call macro '{macro_name.rpartition('.')[2]}' must return an "
+            f"expression or an ast.block, got {got}", loc)
     return result
 
 

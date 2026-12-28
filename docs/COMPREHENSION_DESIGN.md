@@ -753,9 +753,10 @@ in xs)`, or a lazy combinator over the genexpr. The statement that binds it
 scans the rest of the enclosing body (`_check_retained_genexprs` in
 `tpyc/sema/statements.py`; the module's top-level statements at module level)
 for a rebind of a narrowed capture while the value is still live -- from the
-binding, by source position so a rebind later on the same line counts, up to
-the last read of the kept name, widened to the end of any loop that read sits
-in. A name the value is handed on to (`h = g`) is kept as well, a `nonlocal`
+binding, in the order of the statements (not their lines: what a macro builds
+has the line of its call), up to the last read of the kept name, widened to the
+end of any loop that read sits in. A name of a macro's block ends with the
+block, so only what the block holds is scanned for it. A name the value is handed on to (`h = g`) is kept as well, a `nonlocal`
 write in a nested def counts as a rebind, and a nested def READING the kept
 name leaves the range open. A rebind inside that range is a located error
 naming the fix (bind the narrowed value to a local first). The same scan

@@ -1,0 +1,1 @@
+main.py:8: error: call macro 'bump' assigns to an argument; copy it to a generated name first (ast.fresh_tmp)

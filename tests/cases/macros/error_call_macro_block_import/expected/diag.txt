@@ -1,0 +1,1 @@
+main.py:7: error: macro 'root': imports are only supported at the top level of a module ('import math') at line 1 (source: `import math`)

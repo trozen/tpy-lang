@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..identity_map import IdentityMap
-from ..parse.nodes import (TpyForEach, TpyFunction, TpyIf, TpyMatch,
+from ..parse.nodes import (TpyBlock, TpyForEach, TpyFunction, TpyIf, TpyMatch,
                            TpyNestedDef, TpyStmt, TpyTry, TpyWhile, TpyWith)
 
 # How a diagnostic names the compound statement a nested `def` sits in.
@@ -86,7 +86,11 @@ class DefReach:
         self.paths: IdentityMap = IdentityMap()
         self.owners: IdentityMap = IdentityMap()
         self.order: IdentityMap = IdentityMap()
+        # The `order` of the last statement inside each.
+        self.last: IdentityMap = IdentityMap()
         self.by_func: IdentityMap = IdentityMap()
+        # The macro block each generated name ends with.
+        self.blocks: dict[str, TpyBlock] = {}
         self.defs: dict[str, list[_Def]] = {}
         self._walk(body, (), 0, None)
 
@@ -96,14 +100,17 @@ class DefReach:
             path = prefix + ((which, i),)
             self.paths[stmt] = path
             self.owners[stmt] = owner
-            self.order[stmt] = len(self.order)
+            self.order[stmt] = self.last[stmt] = len(self.order)
             if isinstance(stmt, TpyNestedDef):
                 self.by_func[stmt.func] = stmt
                 self.defs.setdefault(stmt.func.name, []).append(
                     _Def(stmt, path, owner, self.order[stmt]))
                 continue
+            if isinstance(stmt, TpyBlock):
+                self.blocks.update(dict.fromkeys(stmt.names, stmt))
             for k, sub in _source_order(stmt):
                 self._walk(sub, path, k, stmt)
+            self.last[stmt] = len(self.order) - 1
 
     def knows(self, stmt: TpyStmt) -> bool:
         return stmt in self.paths
@@ -144,6 +151,19 @@ class DefReach:
         depth = len(d.path) - 1
         return (len(at) > depth and at[:depth] == d.path[:depth]
                 and at[depth][0] == d.path[depth][0])
+
+    def block_holding(self, stmt: TpyStmt, names: set[str]
+                      ) -> TpyBlock | None:
+        """The innermost macro block around `stmt` that all of `names` end
+        with: bound by it or by a block inside it."""
+        homes = [self.blocks.get(name) for name in names]
+        around = self.owners.get(stmt) if homes else None
+        while around is not None and not (
+                isinstance(around, TpyBlock)
+                and all(home is around or home is not None
+                        and self._inside(home, around) for home in homes)):
+            around = self.owners.get(around)
+        return around
 
     def reach(self, name: str, stmt: TpyStmt) -> Reach:
         """What a read of `name` at statement `stmt` reaches. A def the

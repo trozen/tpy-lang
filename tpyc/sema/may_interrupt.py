@@ -18,8 +18,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..parse import (TpyAssert, TpyAssign, TpyAugAssign, TpyBreak, TpyContinue,
-                     TpyDelVar, TpyExprStmt, TpyForEach, TpyIf, TpyNestedDef,
+from ..parse import (TpyAssert, TpyAssign, TpyAugAssign, TpyBlock, TpyBreak,
+                     TpyContinue, TpyDelVar, TpyExprStmt, TpyForEach, TpyIf, TpyNestedDef,
                      TpyPassStmt, TpyRaise, TpyReturn, TpyStmt, TpyTry,
                      TpyTupleUnpack, TpyVarDecl, TpyWhile, TpyYield)
 from ..parse.nodes import (
@@ -29,7 +29,8 @@ from ..parse.nodes import (
     TpyFloatLiteral, TpyFString, TpyIfExpr, TpyIntLiteral, TpyListRepeat,
     TpyMethodCall, TpyName, TpyNamedExpr, TpyNoneLiteral, TpySetLiteral,
     TpySlice, TpyStrLiteral, TpySubscript, TpyTupleLiteral, TpyUnaryOp,
-    TpyVarargPack, VarLinkage, is_super_del_call, walk_body_stmts)
+    TpyVarargPack, VarLinkage, blocks_opened, is_super_del_call,
+    walk_body_stmts)
 from ..type_def_registry import (RUNTIME_CONTAINER_CATEGORIES,
                                  RUNTIME_VALUE_CATEGORIES, type_def_of)
 from ..typesys import (FunctionInfo, PendingContainerType, PtrType, TupleType, element_access,
@@ -127,7 +128,7 @@ class InertWalk:
             self.require(self.admits_unwinding)
         if isinstance(s, (TpyExprStmt, TpyIf, TpyWhile, TpyReturn, TpyAssert,
                           TpyTry, TpyPassStmt, TpyBreak, TpyContinue,
-                          TpyYield)):
+                          TpyYield, TpyBlock)):
             return
         if isinstance(s, TpyNestedDef):
             self.require(self.admits_nested)
@@ -486,7 +487,8 @@ def body_may_interrupt(ctx: 'SemanticContext', func: 'TpyFunction') -> bool:
     walk = InertWalk(ctx, func)
     # `super().__del__()` emits nothing: the parent's destructor runs after
     # this one as a body of its own, with its own fact.
-    body = [s for s in func.body if not is_super_del_call(s)]
+    body = [s for s in blocks_opened(func.body)
+            if not is_super_del_call(s)]
     try:
         walk.walk_body(body)
         return False

@@ -51,6 +51,7 @@ from ..parse import (
     TpyRaise, TpyReturn, TpySlice, TpyStmt, TpySubscript,
     TpyTry,
     TpyTupleLiteral, TpyTupleUnpack, TpyVarDecl, TpyWhile, TpyWith,
+    TpyBlock,
     TupleElemCapture, iter_capture_bindings,
 )
 from ..parse.nodes import (RebindStorage, read_names,
@@ -1553,6 +1554,13 @@ class _Replay:
             return out
         if isinstance(s, TpyTry):
             return self.walk_try(s, st)
+        if isinstance(s, TpyBlock):
+            out = self.walk_stmts(s.body, st)
+            if out is not None:
+                for name in s.names:
+                    out.origins[name] = frozenset()
+                    out.loans.pop(name, None)
+            return out
         if isinstance(s, TpyDelVar):
             for name in s.names:
                 st.origins[name] = frozenset()
