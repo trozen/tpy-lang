@@ -1,0 +1,53 @@
+str fresh: a text made by a call, x
+str fresh, param: a text made by a call, a parameter's text
+str fresh, both: a text made by a call, a text made by a call, 
+str fresh, char: a text made by a call, a
+str chain: the first long text, the second long text, the third
+str chain, left: the first long text, 
+str chain, right group: the first long text, the second long text, the third
+str chain, again: the first long text, the second long text, the first long text, the second long text, 
+str named: a text made by a call, extended by this text
+str named, left: a text made by a call, 
+str twice: a text made by a call, a text made by a call, 
+str twice, left: a text made by a call, 
+str field: a text held by a field, a text made by a call, 
+str field, left: a text held by a field, 
+str element: a text made by a call, a text made by a call, 
+str element, left: a text made by a call, 
+str conditional: a text made by a call, y
+str conditional, left: a text made by a call, 
+str or: a text made by a call, a text made by a call, 
+str or, left: a text made by a call, 
+str walrus: a text made by a call, x
+str walrus, left: a text made by a call, 
+del: a text of a temporary,  b'bytes of a temporary, '
+dying str: a text of a temporary, !
+del: a text of a temporary,  b'bytes of a temporary, '
+dying str, conditional: a text of a temporary, !
+del: a text of a temporary,  b'bytes of a temporary, '
+dying bytes: b'bytes of a temporary, !'
+bytes, right views left: b'bytes made by a call, bytes made by a call, '
+str global: a text made by a call, x
+str global, left: a text made by a call, 
+str in a generator: a text made by a call, x
+str in a generator: a text made by a call, 
+String fresh, constructor: a String without a name, a parameter's text
+String fresh: 123456789012345678901234567890 is a long number
+String named: a String with a name, extended
+String named, left: a String with a name, 
+bytes fresh: b'bytes made by a call, x'
+bytes fresh, param: b"bytes made by a call, a parameter's bytes"
+bytes fresh, both: b'bytes made by a call, bytes made by a call, '
+bytes fresh, empty: b'bytes made by a call, '
+bytes chain: b'the first long bytes, the second long bytes, the third'
+bytes chain, left: b'the first long bytes, '
+bytes named: b'bytes made by a call, extended by these bytes'
+bytes named, left: b'bytes made by a call, '
+bytes twice: b'bytes made by a call, bytes made by a call, '
+bytes twice, left: b'bytes made by a call, '
+bytes field: b'bytes held by a field, bytes made by a call, '
+bytes field, left: b'bytes held by a field, '
+bytearray left: bytearray(b'a bytearray with a name, bytes on the right')
+bytearray left, after: bytearray(b'a bytearray with a name, ')
+bytearray right: b'bytes made by a call, a bytearray with a name, '
+bytearray right, after: bytearray(b'a bytearray with a name, ')

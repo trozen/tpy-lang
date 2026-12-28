@@ -413,6 +413,18 @@ def test_open_t_composite_result_is_a_hedged_copy():
     ("    @native(result={\"self\": \"borrow\"})\n"
      "    def pick(self, other: Node) -> Node: ...\n",
      "does not say what the result holds of 'other'"),
+    # Taking the receiver over needs one the call does not own already.
+    ("    @staticmethod\n"
+     "    @native(result={\"self\": \"adopts\"})\n"
+     "    def make(other: Node) -> int32: ...\n",
+     "names 'self', which names no parameter of the static method"),
+    ("    @classmethod\n"
+     "    @native(result={\"self\": \"adopts\"})\n"
+     "    def make(cls, other: Node) -> int32: ...\n",
+     "names 'self', which names no parameter of the class method"),
+    ("    @native(result={\"self\": \"adopts\"})\n"
+     "    def take(self: Own[Self]) -> int32: ...\n",
+     "the result cannot take it over"),
     # "none" says nothing unless the map declares a borrow, on the
     # receiver as on any parameter.
     ("    @native(result={\"self\": \"none\", \"other\": \"none\"})\n"
@@ -577,12 +589,12 @@ def test_adopts_errors(decl, message):
     ("@native(result={\"a\": \"adopts\"})\n"
      "def f(a: list[int32]) -> list[int32]:\n"
      "    return a\n",
-     "must have `...` body"),
+     "@native function 'f' must have `...` body"),
     ("@native(\"Node\")\nclass Node:\n"
      "    v: int32\n"
      "    @native(result={\"other\": \"adopts\"})\n"
      "    def pick(self, other: Node) -> Node: ...\n",
-     "gives 'other' \"adopts\", which is only valid on a free function stub"),
+     "gives 'other' \"adopts\", which a method stub declares for 'self' only"),
 ])
 def test_adopts_spelling_errors(decl, message):
     with pytest.raises(ParseError, match=message):
@@ -599,6 +611,49 @@ def test_adopts_stamps_the_parameters():
     fn = next(f for f in entry.ast.functions if f.name == "f")
     call, = _calls(fn.body, [])
     assert call.resolved_function_info.root.adopted_params == frozenset({1})
+
+
+def test_adopts_stamps_a_methods_receiver():
+    """On a method only `self` is declared: the receiver, index -1."""
+    entry = _entry(_NATIVE + "from tpy import Own\n" + _NODE
+                   + "    @native(result={\"self\": \"adopts\"})\n"
+                   "    def joined(self, other: Node) -> Own[Node]: ...\n"
+                   "\n\n"
+                   "def f(a: Node) -> int32:\n"
+                   "    return a.joined(a).v\n")
+    fn = next(f for f in entry.ast.functions if f.name == "f")
+    call, = _method_calls(fn.body, [])
+    root = call.resolved_function_info.root
+    assert root.adopted_params == frozenset({-1})
+    assert not root.borrow_declared
+
+
+def test_adopts_beside_a_borrow():
+    """A map may name the parameter taken over and the one borrowed."""
+    entry = _entry(_NATIVE + _NODE
+                   + "    @native(result={\"self\": \"adopts\", \"other\": \"borrow\"})\n"
+                   "    def joined(self, other: Node) -> Node: ...\n"
+                   "\n\n"
+                   "def f(a: Node, b: Node) -> int32:\n"
+                   "    return a.joined(b).v\n")
+    fn = next(f for f in entry.ast.functions if f.name == "f")
+    call, = _method_calls(fn.body, [])
+    root = call.resolved_function_info.root
+    assert root.adopted_params == frozenset({-1})
+    assert root.return_borrows_from == frozenset({0})
+
+
+@pytest.mark.parametrize("source, count", [
+    ("def f(a: str, b: String, c: StrView, d: char) -> None:\n"
+     "    print(a + a, a + b, a + c, a + d)\n", 4),
+    ("def f(a: bytes, b: bytearray, c: BytesView) -> None:\n"
+     "    print(a + a, a + b, a + c)\n", 3),
+])
+def test_concat_adopts_its_left_operand(source, count):
+    entry = _entry("from tpy import String, StrView, char, BytesView\n" + source)
+    adopted = [op.resolved_binop.method.root.adopted_params
+               for op in entry.ast.functions[0].body[0].expr.args]
+    assert adopted == [frozenset({-1})] * count
 
 
 _ELEM = (

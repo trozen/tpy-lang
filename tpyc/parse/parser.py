@@ -1281,11 +1281,12 @@ class Parser:
                         f"@{name}(result=...) gives '{key}' the relation "
                         f"'{rel}'; a result relation is \"borrow\", "
                         f"\"element\", \"adopts\" or \"none\"", dec)
-                if rel == "adopts" and method:
+                if rel == "adopts" and method and key != "self":
                     raise ParseError(
                         f"@{name}(result=...) gives '{key}' \"adopts\", which "
-                        f"is only valid on a free function stub: it declares "
-                        f"what a bound C++ call's result takes over", dec)
+                        f"a method stub declares for 'self' only: the "
+                        f"receiver is the one argument of a method its "
+                        f"result can take over", dec)
         if "args" in kw:
             if not method:
                 raise ParseError(

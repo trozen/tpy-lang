@@ -447,7 +447,7 @@ result borrowed from a temporary" removes):
 |---|---|---|
 | `result=` | `"borrow"` | the result IS the argument (or lives inside its storage) |
 | `result=` | `"element"` | the result is handed out by ITERATING the argument |
-| `result=` | `"adopts"` | the result takes a FRESH argument over (free functions only; below) |
+| `result=` | `"adopts"` | the result may take a FRESH argument over (on a method `self` only; below) |
 | `result=` | `"none"` | the result holds nothing of the argument |
 | `args=` | `"writes"` | (`self` only) the method replaces elements in place and moves none ("Declaring element storage") |
 | `args=` | `"compared"` / `"stored"` | the method only compares the argument with what it holds, or holds it from then on ("Declaring element storage") |
@@ -697,8 +697,9 @@ builds a new object returns `Own[X]` (`bytearray.strip()`).
 
 A lazy binding whose result keeps an argument (an iterator over it) may own
 a TEMPORARY argument instead of borrowing it: its C++ has an rvalue overload
-that moves the argument into the result. `"adopts"` names those parameters,
-on a free function's `@native` / `@cpp_template`:
+that moves the argument into the result. `"adopts"` names those parameters
+on the `@native` / `@cpp_template` of a free function, and `"self"`, the
+receiver, on that of a method:
 
 ```python
 @cpp_template("::lib::walk({0})", result={"items": "adopts"})
@@ -715,8 +716,26 @@ iterator is still bound to a local first, since the iterator may point into
 it and the result could not move. The builtin `iter`, `enumerate`, `zip`,
 `map`, `filter` and `reversed` declare it on their iterable parameters
 (the function argument is not named: the map declares no borrow). A name
-must be a parameter that can hold
-storage; a method stub refuses the value and a `@native` class the keyword.
+must be a parameter that can hold storage; a `@native` class refuses the
+keyword.
+
+On a method only `"self"` takes the value; another parameter is refused, and
+so is `"self"` on a static, class or consuming method. The builtin `+` of `str` and `bytes` declares it:
+
+```python
+@cpp_template("::tpy::str_concat({self}, {0})", transient=True, result={"self": "adopts"})
+def __add__(self, other: str) -> String: ...
+```
+
+The declaration is a permission: it changes no C++ text, and an argument is
+taken over only where the binding's C++ has an rvalue overload that does so.
+The C++ of `+` has none today and copies both operands. C++ picks an rvalue
+overload for a field of a temporary object too (`H().text`), and the object's
+`__del__` then sees the field emptied.
+
+Declare it only where the result holds nothing of a receiver it does not take
+over: a result that still points into its receiver (a view or an iterator over
+it) borrows it.
 
 ### Declaring element storage: `elements=True` and `args={"self": "writes"}`
 

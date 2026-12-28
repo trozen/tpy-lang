@@ -12094,9 +12094,10 @@ class FunctionInfo:
     # (`result=` "element" on `@native` / `@cpp_template`): handed out by iterating the
     # argument, so only a container argument lends it.
     element_borrows_from: frozenset[int] = frozenset()
-    # Declared `result=` "adopts": a FRESH argument at one of these parameters
-    # is owned by the result (the binding's rvalue overload moves it in), so
-    # the call keeps nothing of its storage; a named one is lent as declared.
+    # Declared `result=` "adopts": the result may take over a FRESH argument at
+    # one of these parameters (an rvalue overload of the binding moves it in),
+    # and the call then keeps nothing of its storage; a named one is lent as
+    # declared. On a method only the receiver (-1).
     adopted_params: frozenset[int] = frozenset()
     held_whole_params: frozenset[int] = frozenset()
     # The part of return_borrows_from the result holds only as a reference to

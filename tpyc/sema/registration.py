@@ -3041,11 +3041,9 @@ class TypeRegistrar:
             if compiler is not None and not method.is_stub:
                 compiler.method_bodies.setdefault(
                     (owning_type_qname, method.name), []).append(method)
-            contract = self._resolve_result_contract(method, func_info)
-            if contract is not None and contract.declares_borrow:
-                # What the stub declares replaces the signature inference.
-                self._stamp_declared_borrow(func_info, contract)
-            elif lends_by_signature(func_info):
+            # What the stub declares replaces the signature inference.
+            if (not self._stamp_result_contract(method, func_info)
+                    and lends_by_signature(func_info)):
                 # Body-less stubs get no body-derived borrow facts: the
                 # lifetime checks read what their signature lets the result
                 # point into (`stub_result_lenders`, open type parameters
@@ -5412,10 +5410,9 @@ class TypeRegistrar:
     def _stamp_result_borrows(self, func: TpyFunction, info: FunctionInfo) -> None:
         """The registration-time `return_borrows_from` of a free function:
         what `result=` declares, else the frame / combinator retention."""
-        contract = self._resolve_result_contract(func, info)
-        if contract is not None and contract.declares_borrow:
-            self._stamp_declared_borrow(info, contract)
-        elif lends_by_signature(info):
+        if self._stamp_result_contract(func, info):
+            return
+        if lends_by_signature(info):
             # As for a method stub (`stub_result_lenders`).
             info.return_borrows_from = stub_result_lenders(
                 info, self.ctx.registry)
@@ -5425,8 +5422,6 @@ class TypeRegistrar:
             # A frame's retention: whether the body yields is decided on
             # the expanded body.
             self._hold_frame_retention(func, info)
-        if contract is not None and contract.adopts:
-            info.adopted_params = contract.adopts
 
     def _resolve_result_contract(self, func: TpyFunction,
                                  info: FunctionInfo) -> '_ResultContract | None':
@@ -5491,10 +5486,11 @@ class TypeRegistrar:
                         f"result= names 'self', which names no parameter of "
                         f"the {kind} method {where}", func.loc)
                 if func.is_consuming and rel != "none":
+                    held = "take it over" if rel == "adopts" else "borrow it"
                     raise SemanticError(
                         f"result= names 'self', but {where} consumes its "
                         f"receiver: the receiver is moved into the call, so "
-                        f"the result cannot borrow it", func.loc)
+                        f"the result cannot {held}", func.loc)
                 # The receiver is the owning record: it always lends.
                 by_relation[rel].add(-1)
                 continue
@@ -5529,17 +5525,27 @@ class TypeRegistrar:
             elements=frozenset(by_relation["element"]),
             adopts=frozenset(by_relation["adopts"]))
 
-    @staticmethod
-    def _stamp_declared_borrow(info: FunctionInfo,
-                               contract: '_ResultContract') -> None:
-        """Stamp a binding's declared "borrow" / "element" parameters:
-        `return_borrows_from` holds every one -- the fact a def body
-        returning one of them records, so every provenance consumer reads
-        one field whether the callee has a body or not -- and
-        `element_borrows_from` the ones the result is an ELEMENT of."""
+    def _stamp_result_contract(self, func: TpyFunction,
+                               info: FunctionInfo) -> bool:
+        """Stamp what a binding's `result=` map declares, for a free function
+        and a method alike; whether it declares a borrow, which replaces
+        what the signature says the result borrows.
+
+        `return_borrows_from` holds every "borrow" / "element" parameter --
+        the fact a def body returning one of them records, so every
+        provenance consumer reads one field whether the callee has a body or
+        not -- and `element_borrows_from` the ones the result is an ELEMENT
+        of."""
+        contract = self._resolve_result_contract(func, info)
+        if contract is None:
+            return False
+        info.adopted_params = contract.adopts
+        if not contract.declares_borrow:
+            return False
         info.return_borrows_from = contract.borrows | contract.elements
         info.element_borrows_from = contract.elements
         info.borrow_declared = True
+        return True
 
     @staticmethod
     def _declared_arg_effects(
