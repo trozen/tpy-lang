@@ -110,7 +110,8 @@ struct CopyOnly {
     bool operator==(const CopyOnly& o) const { return s == o.s; }
 };
 
-// Trivially copyable, but a copy from a const object runs a conversion of its own.
+// A copy from a const object runs a conversion of its own. Compilers disagree
+// on whether the type is trivially copyable; it is given up either way.
 struct Converting {
     int v;
     explicit Converting(int x) : v(x) {}
@@ -118,8 +119,7 @@ struct Converting {
     Converting(Converting&&) = default;
     template<typename U> Converting(const U& o) : v(o.v + 100) {}
 };
-static_assert(std::is_trivially_copyable_v<Converting>
-              && std::is_copy_constructible_v<Converting>);
+static_assert(std::is_copy_constructible_v<Converting>);
 
 // The same with a move that runs a conversion of its own.
 struct Forwarding {
