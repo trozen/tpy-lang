@@ -188,8 +188,27 @@ inline BigInt round_bigint(const BigInt& x, int32_t ndigits) {
 // divmod(float, float) -> tuple[float, float]  (Python semantics)
 inline std::tuple<double, double> divmod_float(double a, double b) {
     if (b == 0.0) raise_zero_division_error("float divmod()");
-    double q = std::floor(a / b);
-    double r = a - q * b;
+    // CPython's float divmod: floor(a / b) can round up to the next integer
+    // (1.0 / 0.1), so the quotient comes from the exact remainder. The
+    // truncated remainder, not ::tpy::fmod: the quotient is computed before
+    // the sign shift, which is infinite for an infinite divisor.
+    double r = std::fmod(a, b);
+    double d = (a - r) / b;
+    if (r != 0.0) {
+        if ((b < 0.0) != (r < 0.0)) {
+            r += b;
+            d -= 1.0;
+        }
+    } else {
+        r = std::copysign(0.0, b);
+    }
+    double q;
+    if (d != 0.0) {
+        q = std::floor(d);
+        if (d - q > 0.5) q += 1.0;
+    } else {
+        q = std::copysign(0.0, a / b);
+    }
     return {q, r};
 }
 

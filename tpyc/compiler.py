@@ -89,6 +89,7 @@ from . import DEFAULT_INT_CHOICES  # noqa: F401 -- canonical home is tpyc/__init
 from . import get_lib_dir
 from .toolchain import (  # noqa: F401 -- re-exported: external callers import these via tpyc.compiler
     CompilerNotFoundError, ToolchainUnsupportedError, CppCompilerConfig,
+    FP_CONTRACT_OFF_FLAG,
     list_compilers,
     strict_warn_flags, discover_runtime_cpp_sources,
     third_party_source_driver, darwin_cross_ld_flags, shared_link_flags,
@@ -489,6 +490,9 @@ class BuildLayout:
                                (`--no-signals`); empty by default. They change
                                the runtime headers, so they go on every TU
                                that includes them, the host's own included.
+          TPYC_COMPILE_OPTIONS -- compiler options the generated code needs
+                               for CPython's float results; they go on the
+                               same TUs.
           TPYC_CXX_STANDARD -- required C++ standard (23)
 
         When bundle_runtime is True (default), the runtime headers are copied
@@ -573,6 +577,7 @@ class BuildLayout:
             "#   target_include_directories(myapp PRIVATE ${TPYC_INCLUDE_DIRS})",
             "#   target_link_libraries(myapp PRIVATE ${TPYC_LIBRARIES})",
             "#   target_compile_definitions(myapp PRIVATE ${TPYC_COMPILE_DEFINITIONS})",
+            "#   target_compile_options(myapp PRIVATE ${TPYC_COMPILE_OPTIONS})",
             "#   set_target_properties(myapp PROPERTIES CXX_STANDARD ${TPYC_CXX_STANDARD})",
             "",
             "set(TPYC_SOURCES",
@@ -651,6 +656,11 @@ class BuildLayout:
         lines.append("set(TPYC_COMPILE_DEFINITIONS")
         for definition in (compile_definitions or []):
             lines.append(f"    {definition}")
+        lines.append(")")
+        lines.append("")
+
+        lines.append("set(TPYC_COMPILE_OPTIONS")
+        lines.append(f"    {FP_CONTRACT_OFF_FLAG}")
         lines.append(")")
         lines.append("")
 

@@ -1325,6 +1325,15 @@ class TestGenerateCmake:
             compile_definitions=["TPY_NO_SIGNALS"]).read_text()
         assert "set(TPYC_COMPILE_DEFINITIONS\n    TPY_NO_SIGNALS\n)\n" in opted_out
 
+    def test_compile_options_variable(self, tmp_path: Path):
+        layout = self._make_layout(tmp_path)
+        content = layout.generate_cmake(
+            runtime_include_dir=get_runtime_dir() / "cpp" / "include",
+            cpp_files=self._dummy_cpp(layout), bundle_runtime=False).read_text()
+        assert "set(TPYC_COMPILE_OPTIONS\n    -ffp-contract=off\n)\n" in content
+        assert ("#   target_compile_options(myapp PRIVATE ${TPYC_COMPILE_OPTIONS})\n"
+                in content)
+
 
 def _make_skeleton_module(records=(), protocols=(), functions=(), enums=()):
     """Build a minimal CompiledModule with given exports populated

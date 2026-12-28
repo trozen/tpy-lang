@@ -9053,6 +9053,14 @@ CPython 3.12 has no `math.fma`. `ulp` returns finite spacing for either sign
 of the largest finite float. These scalar adapters preserve the existing
 argument signatures and do not change arbitrary user `@native` bindings.
 
+`fma` is the only fused multiply-add: `a * b + c` rounds the product and then
+the sum, as in CPython, on every target and at every optimization level. The
+build passes `-ffp-contract=off` for that, unless the `CXX` command carries its
+own `-ffp-contract`: `CXX="g++ -ffp-contract=fast"` lets the C++ compiler fuse
+where it can, and results may then differ from CPython's in the last digits. A project
+that builds the generated C++ itself applies `TPYC_COMPILE_OPTIONS`
+(`docs/NATIVE_INTEROP.md`, "Building from `sources.cmake`").
+
 ```python
 import math
 

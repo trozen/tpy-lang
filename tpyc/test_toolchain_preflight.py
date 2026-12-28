@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from .toolchain import (
-    CppCompilerConfig, ToolchainUnsupportedError,
+    FP_CONTRACT_OFF_FLAG, CppCompilerConfig, ToolchainUnsupportedError,
     _auto_detect_compiler, _find_all_zig, _probe_toolchain,
     toolchain_is_viable,
 )
@@ -260,7 +260,7 @@ def test_env_cxx_multi_token(sandbox, monkeypatch, capsys):
     fake = _write_fake_compiler(sandbox, "weird++", exit_code=1)
     monkeypatch.setenv("CXX", f"{fake} -m32")
     config = CppCompilerConfig.from_env(cxx="auto")
-    assert config.compiler[:2] == [str(fake), "-m32"]
+    assert config.compiler == [str(fake), "-m32", FP_CONTRACT_OFF_FLAG]
     assert "C++23" in capsys.readouterr().err
 
 

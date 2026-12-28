@@ -251,6 +251,7 @@ add_executable(myapp ${TPYC_SOURCES})
 target_include_directories(myapp PRIVATE ${TPYC_INCLUDE_DIRS})
 target_link_libraries(myapp PRIVATE ${TPYC_LIBRARIES})
 target_compile_definitions(myapp PRIVATE ${TPYC_COMPILE_DEFINITIONS})
+target_compile_options(myapp PRIVATE ${TPYC_COMPILE_OPTIONS})
 set_target_properties(myapp PROPERTIES CXX_STANDARD ${TPYC_CXX_STANDARD})
 ```
 
@@ -259,6 +260,12 @@ set_target_properties(myapp PROPERTIES CXX_STANDARD ${TPYC_CXX_STANDARD})
 out of the runtime for code embedded in a host (no SIGINT handler, no
 `KeyboardInterrupt` from a signal, no check points; the generated code is
 the same).
+
+`TPYC_COMPILE_OPTIONS` holds `-ffp-contract=off`: without it the C++ compiler
+may fuse `a * b + c` into one operation, and float results can differ from
+CPython's. The options go on every source that includes the generated headers.
+CMake puts them after `CMAKE_CXX_FLAGS`, so a host that wants fusing leaves the
+line out.
 
 The generated code needs C++23 and the GCC statement-expression extension:
 g++ 13+, clang++ 19+ or another LLVM-based compiler. MSVC is not supported.

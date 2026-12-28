@@ -1313,6 +1313,17 @@ What stays in an opted-out build, next to the syscalls it sits beside: a
 blocking socket operation still tries without waiting and then polls, and
 `asyncio.run` still asks once whether to watch for SIGINT and is told no.
 
+### Building from `sources.cmake`
+
+`sources.cmake` sets `TPYC_COMPILE_OPTIONS` to `-ffp-contract=off`: without it
+the C++ compiler may fuse `a * b + c`, and float results can differ from
+CPython's. Templates and inline functions compile in the including file, so it
+goes on every translation unit that includes the generated headers
+(`target_compile_options(myapp PRIVATE ${TPYC_COMPILE_OPTIONS})`). Target
+options land after `CMAKE_CXX_FLAGS`, so a `-ffp-contract=fast` there does not
+win; a host that wants fusing leaves the line out. The bundled C libraries' own
+CMake targets do not get it.
+
 ---
 
 ## Module settings (`__tpy__`)

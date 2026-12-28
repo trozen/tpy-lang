@@ -21,8 +21,8 @@ import pytest
 
 from tpyc import repl_backends, toolchain
 from tpyc.toolchain import (
-    PCH_DEPS, PCH_GCH, PCH_HEADER, CppCompilerConfig, pch_entry, pch_is_path_sensitive,
-    pch_ready, shared_pch,
+    FP_CONTRACT_OFF_FLAG, PCH_DEPS, PCH_GCH, PCH_HEADER, CppCompilerConfig, pch_entry,
+    pch_is_path_sensitive, pch_ready, shared_pch,
 )
 
 DAY = 86400
@@ -984,12 +984,15 @@ def test_tpycs_own_compiler_command_shares_the_build_dir(monkeypatch, tmp_path):
     bin_dir = _isolate_build_settings(monkeypatch, tmp_path)
     assert _plain_config().shares_build_dir
     assert CppCompilerConfig(compiler=[str(bin_dir / "cxx")]).shares_build_dir
-    # zig's subcommand and the darwin pin are tpyc's own words.
+    # zig's subcommand, the contraction flag and the darwin pin are tpyc's own
+    # words.
+    assert CppCompilerConfig.for_compiler(["cxx"]).shares_build_dir
     assert CppCompilerConfig.for_compiler([str(bin_dir / "zig"), "c++"]).shares_build_dir
     monkeypatch.setattr(toolchain, "compiler_dumpmachine",
                         lambda compiler: "arm64-apple-darwin23.0.0")
     darwin = CppCompilerConfig.for_compiler(["cxx"])
-    assert darwin.compiler == ["cxx", f"-mmacosx-version-min={toolchain.MACOS_VERSION_MIN}"]
+    assert darwin.compiler == ["cxx", FP_CONTRACT_OFF_FLAG,
+                               f"-mmacosx-version-min={toolchain.MACOS_VERSION_MIN}"]
     assert darwin.shares_build_dir
     assert not CppCompilerConfig.for_compiler(["cxx", "-DX"]).shares_build_dir
     # Re-decided with the command that replaces it.
@@ -1002,10 +1005,12 @@ def test_cxx_from_the_environment_or_a_relative_path_is_not_rewritten(monkeypatc
     monkeypatch.setattr(toolchain, "warn_toolchain_unsupported", lambda compiler: None)
     monkeypatch.chdir(tmp_path)
     relative = CppCompilerConfig.from_env("bin/cxx")
-    assert relative.compiler == ["bin/cxx"] and not relative.shares_build_dir
+    assert relative.compiler == ["bin/cxx", FP_CONTRACT_OFF_FLAG]
+    assert not relative.shares_build_dir
     monkeypatch.setenv("CXX", "cxx -Iinc @opts")
     from_env = CppCompilerConfig.from_env()
-    assert from_env.compiler == ["cxx", "-Iinc", "@opts"] and not from_env.shares_build_dir
+    assert from_env.compiler == ["cxx", "-Iinc", "@opts", FP_CONTRACT_OFF_FLAG]
+    assert not from_env.shares_build_dir
     monkeypatch.setenv("CXX", "cxx")
     assert CppCompilerConfig.from_env().shares_build_dir
 
@@ -1034,7 +1039,8 @@ def test_cli_with_user_settings_runs_from_the_callers_cwd(monkeypatch, tmp_path,
         assert os.path.isabs(cmd[cmd.index("-o") + 1])
     compiles = [cmd for cmd, _ in build.runs if "-c" in cmd]
     if kind == "cxx-word":
-        assert all(cmd[:5] == ["cxx", *_USER_WORDS] for cmd in compiles)
+        assert all(cmd[:6] == ["cxx", *_USER_WORDS, FP_CONTRACT_OFF_FLAG]
+                   for cmd in compiles)
     elif kind == "extra-flags":
         assert all(any(cmd[i:i + 4] == _USER_WORDS for i in range(len(cmd)))
                    for cmd in compiles if not cmd[-1].endswith(".c"))

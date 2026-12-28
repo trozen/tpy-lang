@@ -351,12 +351,37 @@ def _is_zig(compiler: list[str]) -> bool:
 _BUILD_PATH_ENV = ("CPATH", "CPLUS_INCLUDE_PATH", "C_INCLUDE_PATH", "LIBRARY_PATH")
 
 
+# CPython rounds a multiply and the add after it separately; compilers fuse
+# them by default wherever the target has the instruction, which prints
+# different digits.
+FP_CONTRACT_OFF_FLAG = "-ffp-contract=off"
+
+_CXX_DRIVER_RE = re.compile(r"(.+-)?(g|clang|c)\+\+([-.\d].*)?")
+
+
+def _with_fp_contract_off(compiler: list[str]) -> list[str]:
+    """`compiler` with FP_CONTRACT_OFF_FLAG, unless it carries its own
+    -ffp-contract. The flag follows the driver word, so that a launcher before
+    it does not take the flag for its own and a response file after it can
+    override; a driver of an unknown name gets it last, where it cannot reach
+    a launcher either."""
+    if any(word.startswith("-ffp-contract") for word in compiler):
+        return compiler
+    # The first match: a later one is an option's value (`-isystem .../c++`).
+    at = next((i + 1 for i, word in enumerate(compiler)
+               if not word.startswith("-") and "=" not in word
+               and _CXX_DRIVER_RE.fullmatch(os.path.basename(word))),
+              len(compiler))
+    return [*compiler[:at], FP_CONTRACT_OFF_FLAG, *compiler[at:]]
+
+
 def _shares_build_dir(compiler: list[str], extra_flags: list[str]) -> bool:
     """True when nothing in the compiler command, `extra_flags` or the
     search-path environment came from the user: a bare compiler name PATH
     resolves to an absolute path, or an absolute one, followed only by the
-    words tpyc itself adds (zig's `c++`, the darwin version pin). The
-    user's settings are never parsed; any of them opts out."""
+    words tpyc itself adds (zig's `c++`, the contraction flag, the darwin
+    version pin). The user's settings are never parsed; any of them opts
+    out."""
     if not compiler or extra_flags:
         return False
     if any(os.environ.get(name) for name in _BUILD_PATH_ENV):
@@ -371,6 +396,8 @@ def _shares_build_dir(compiler: list[str], extra_flags: list[str]) -> bool:
         if found is None or not os.path.isabs(found):
             return False
     if _is_zig(compiler) and rest[:1] == ["c++"]:
+        rest = rest[1:]
+    if rest[:1] == [FP_CONTRACT_OFF_FLAG]:
         rest = rest[1:]
     return rest in ([], [_DARWIN_VERSION_MIN_FLAG])
 
@@ -1590,10 +1617,13 @@ class CppCompilerConfig:
     @classmethod
     def for_compiler(cls, compiler: list[str]) -> CppCompilerConfig:
         """The config for an already resolved compiler command, carrying
-        every flag its target needs on the command itself; the CLI, the
+        every flag tpyc needs on the command itself; the CLI, the
         harness (both through `from_env`), the REPL and `build_cpp_commands`'
         default build theirs here."""
         config = cls(compiler=compiler)
-        config.use_compiler([*compiler, *darwin_version_min_flags(
-            compiler, config.target_platform)])
+        # Not `use_compiler`: it would probe the target of the longer command,
+        # and none of these flags changes it.
+        config.compiler = [*_with_fp_contract_off(compiler),
+                           *darwin_version_min_flags(compiler, config.target_platform)]
+        config.shares_build_dir = _shares_build_dir(config.compiler, config.extra_flags)
         return config

@@ -1,0 +1,17 @@
+below ten 9.0 0.09999999999999995
+inexact divisor 333.0 0.1000000000000037
+large quotient 3.3333333333333332e+16 1.0
+rounded up 329.0 0.09999999999999817
+negative divisor -3.0 -2.0
+negative dividend -3.0 2.0
+both negative 2.0 -1.0
+exact, negative divisor -2.0 -0.0
+zero 0.0 0.0
+negative zero -0.0 0.0
+zero, negative divisor -0.0 -0.0
+small dividend 0.0 1.0
+infinite divisor 0.0 5.0
+infinite divisor, signs differ -1.0 inf
+infinite dividend nan nan
+nan divisor nan nan
+by zero ZeroDivisionError
