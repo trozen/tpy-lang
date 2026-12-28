@@ -54,6 +54,8 @@ def of_integers(a: int64, b: int64, c: uint8, d: uint8, e: uint64):
 
 def constants():
     print(3.5 + 1e22)
+    print(7 / 2 + 1e22)
+    print(9007199254740993 / 9007199254740991)
     print(-0.0)
     print(0.1 + 0.2)
     print(1e999)

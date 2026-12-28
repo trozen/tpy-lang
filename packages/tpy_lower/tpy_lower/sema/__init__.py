@@ -47,7 +47,7 @@ from . import syntax
 from .bodies import (
     Code, File, arguments, body, callee, compared, constant, converted, counted, default,
     entry, expression_type, functions_of, imported_names, is_variable, module_code, module_name,
-    never_zero, number_type, operands, picked, picked_unary, refuse_declarations, refuse_large,
+    never_zero, number_type, operands, picked, picked_unary, refuse_declarations,
     refuse_signature, result_type, runs_modules, says_type, stored_as, variable_type,
 )
 from .registered import (
@@ -75,7 +75,7 @@ __all__ = [
     "is_pure", "is_same", "is_value", "is_variable", "like", "line", "methods", "module",
     "module_code", "module_name", "moves_none", "name", "never_zero", "number_type",
     "operands", "params", "picked", "picked_unary", "promises", "receiver",
-    "refuse_declarations", "refuse_form", "refuse_kind", "refuse_large", "refuse_signature",
+    "refuse_declarations", "refuse_form", "refuse_kind", "refuse_signature",
     "result", "result_from", "result_from_elements", "result_type", "runs_modules",
     "says_type", "self_type", "stored_as", "stores_its_arguments", "syntax", "type_params",
     "unchecked", "variable_type",

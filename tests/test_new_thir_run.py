@@ -264,3 +264,145 @@ def test_a_module_may_have_any_name(name: str, tpy: Tpy, tmp_path: Path) -> None
     outs.append(tpy(*_on("minimal", tmp_path), prog.name))
     assert [(o.returncode, o.stdout) for o in outs] == [(0, "4\n8\n"), (0, "2\n4\n")], [
         o.stderr for o in outs]
+
+
+def test_what_a_native_function_gives_is_a_new_number(tpy: Tpy, tmp_path: Path) -> None:
+    """Its C++ may give the number that a variable holds, as a function in TPy never does."""
+    (tmp_path / "prog.py").write_text(_HEAD + """\
+from tpy.extern import native
+G: int = 100000000000000000000
+
+@native(cpp_template="{0}", transient=True)
+def same(n: int) -> int: ...
+
+@native(cpp_template="G")
+def current() -> int: ...
+
+def sets(n: int) -> int:
+    global G
+    G = 2
+    return n
+
+def reset() -> int:
+    global G
+    G = 100000000000000000000
+    return 0
+
+print(sets(same(G)) + reset())
+print(sets(same(same(G))) + reset())
+print(sets(same(+G)) + reset())
+print(sets(current()) + reset())
+
+def local() -> int:
+    kept = same(G)
+    sets(1)
+    return kept
+
+print(local() + reset())
+kept = same(G)
+sets(1)
+print(kept)
+""")
+    done = tpy(*_on("minimal", tmp_path), "prog.py")
+    assert (done.returncode, done.stdout) == (0, "100000000000000000000\n" * 6), done.stderr
+
+
+def test_what_a_native_function_gives_stays_without_a_variable_of_the_module(
+        tpy: Tpy, tmp_path: Path) -> None:
+    """Two that declare nothing may share a number that only their C++ knows."""
+    (tmp_path / "prog.py").write_text(_HEAD + """\
+from tpy.extern import native
+
+@native(cpp_template="[](int32_t k) -> const ::tpy::BigInt& {{ static ::tpy::BigInt x(0); "
+                     "x = ::tpy::BigInt(k); return x; }}({0})")
+def state(k: int32) -> int: ...
+
+def f(n: int, k: int32) -> int:
+    if k == 0:
+        return n
+    # Not in the call, where its check for an overflow would have the number saved, too.
+    less = k - 1
+    r = f(state(k), less)
+    print(n)
+    return r
+
+print(f(9, 3))
+""")
+    done = tpy(*_on("minimal", tmp_path), "prog.py")
+    assert (done.returncode, done.stdout) == (0, "2\n3\n9\n1\n"), done.stderr
+
+
+@pytest.mark.parametrize("value, error", [
+    ("n % (n - n)", "ZeroDivisionError: integer modulo by zero"),
+    ("n / (n - n)", "ZeroDivisionError: division by zero"),
+    ("int(int8(n - 71))", "OverflowError: int8 overflow"),
+    ("int(uint8(-n))", "OverflowError: uint8 overflow"),
+    ("int(int64(n * 100000000000000000))", "OverflowError: int64 overflow"),
+    ("int(uint64(n * 100000000000000000))", "OverflowError: uint64 overflow"),
+    # Converted without a word in the program.
+    ("due(n * 1000000000000000000)", "OverflowError: int32 overflow"),
+])
+def test_an_int_that_does_not_do_fails(value: str, error: str, tpy: Tpy, tmp_path: Path) -> None:
+    (tmp_path / "prog.py").write_text(
+        f"{_HEAD}def due(n: int) -> int32:\n    return n\n"
+        f"def f(n: int) -> None:\n    print({value})\nprint(1)\nf(200)\nprint(2)\n")
+    done = tpy(*_on("minimal", tmp_path), "prog.py")
+    assert done.returncode != 0 and done.stdout == "1\n", done.stderr
+    assert error in done.stderr
+
+
+def test_an_int_and_the_other_numbers_of_fixed_size(tpy: Tpy, tmp_path: Path) -> None:
+    """Those that the minimal library does not have."""
+    (tmp_path / "prog.py").write_text("""\
+from tpy import *
+from testlib import print
+
+def f(a: int16, b: uint16, c: uint32) -> None:
+    print(int(a))
+    print(int(b))
+    print(int(c))
+
+def back(n: int, m: int, k: int) -> None:
+    f(int16(n), uint16(m), uint32(k))
+
+f(-32768, 65535, 4294967295)
+back(-32768, 0, 0)
+back(32767, 65535, 4294967295)
+""")
+    done = tpy(*_on("real", tmp_path), "prog.py")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.split() == [
+        "-32768", "65535", "4294967295", "-32768", "0", "0", "32767", "65535", "4294967295"]
+
+
+def test_a_function_that_allocates_nothing_may_use_an_int(tpy: Tpy, tmp_path: Path) -> None:
+    """Nothing checks yet what it does."""
+    (tmp_path / "prog.py").write_text("""\
+from tpy import *
+from tpy import noalloc
+from testlib import print
+
+@noalloc
+def next_one(n: int) -> int:
+    n = n + 1
+    return n
+
+@noalloc
+def square(n: int) -> int:
+    return n * n
+
+@noalloc
+def total(n: int) -> int:
+    all: int = 0
+    for i in range(n):
+        all += i
+    return all
+
+print(next_one(100000000000000000000))
+print(square(100000000000000000000))
+print(total(5))
+""")
+    done = tpy(*_on("real", tmp_path), "prog.py")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == (
+        "100000000000000000001\n10000000000000000000000000000000000000000\n10\n")

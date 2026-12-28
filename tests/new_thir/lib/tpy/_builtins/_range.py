@@ -30,3 +30,19 @@ def range[T: AnyFixedInt](start: T, stop: T, /) -> Range[T]: ...
 @readonly
 @pure
 def range[T: AnyFixedInt](start: T, stop: T, step: T, /) -> Range[T]: ...
+
+@dispatch
+@native(cpp_template="::tpy::Range<::tpy::BigInt>({0})")
+@readonly
+@pure
+def range(stop: int, /) -> Range[int]: ...
+@dispatch
+@native(cpp_template="::tpy::Range<::tpy::BigInt>({0}, {1})")
+@readonly
+@pure
+def range(start: int, stop: int, /) -> Range[int]: ...
+@dispatch
+@native(cpp_template="::tpy::Range<::tpy::BigInt>({0}, {1}, {2})")
+@readonly
+@pure
+def range(start: int, stop: int, step: int, /) -> Range[int]: ...

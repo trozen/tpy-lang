@@ -1,4 +1,5 @@
-"""What the declarations say together: whether a value may refer to something."""
+"""What the declarations say together: whether a value may refer to something, and whether it is
+expensive to copy."""
 
 from __future__ import annotations
 
@@ -8,8 +9,8 @@ from thir_samples import (
 )
 
 from tpy_thir import (
-    Borrowed, ClassDecl, ClassId, ClassType, FieldDecl, Index, NativeClass, Ref, Type, TypeVar,
-    check,
+    BigInt, Bool, Borrowed, Bytes, Char, ClassDecl, ClassId, ClassType, FieldDecl, FixedInt, Float,
+    Index, NativeClass, Ref, Str, Type, TypeVar, Unit, check, expensive_to_copy,
 )
 
 
@@ -76,3 +77,23 @@ def test_the_order_of_the_classes_says_nothing() -> None:
     for c in CLASSES:
         t = ClassType(c.id, tuple(I32 for _ in c.type_params))
         assert back.may_refer(t) == INDEX.may_refer(t)
+
+
+def _below(c: type[Type]) -> set[type[Type]]:
+    return set(c.__subclasses__()).union(*map(_below, c.__subclasses__()))
+
+
+def test_every_type_says_whether_it_is_expensive_to_copy() -> None:
+    index = Index(program(classes=CLASSES))
+    known = {BigInt(): True, Str(): True, Bytes(): True, FixedInt(32): False, Float(): False,
+             Bool(): False, Char(): False, Unit(): False}
+    # Which classes are is decided with them; a reference is no value.
+    open_yet = (VIEW, TypeVar("T"), Ref(VIEW), Borrowed(TypeVar("T")))
+    # A new type has to be named here, too, and says it itself: none takes it from another.
+    assert {type(t) for t in (*known, *open_yet)} == _below(Type)
+    assert {c for c in (Type, *_below(Type)) if "expensive_to_copy" in vars(c)} == set(
+        map(type, known))
+    assert {t: expensive_to_copy(index, t) for t in known} == known
+    for t in open_yet:
+        with pytest.raises(TypeError, match="nothing says yet"):
+            expensive_to_copy(index, t)

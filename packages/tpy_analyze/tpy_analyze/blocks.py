@@ -13,7 +13,7 @@ from tpy_mir import (
 )
 from tpy_mir import Return as Leave
 from tpy_thir import (
-    Block, Bool, Break, Call, Check, Continue, Convert, Count, ExprStmt, FixedInt, Float, ForEach,
+    NUMBERS, BigInt, Block, Bool, Break, Call, Check, Continue, Convert, Count, ExprStmt, ForEach,
     FuncId, FunctionDecl, Global, If, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp,
     Op, Operation, Place, Read, Return, Stmt, Store, Type, Typing, Unit, Value, While,
     known_step, operands,
@@ -22,9 +22,9 @@ from tpy_thir import (
 from .errors import NotAnalyzed
 
 Operand = Read | Literal
-# The types whose values every pass has rules for: such a value is kept as it is and never
-# refers to anything.
-_KNOWN = (FixedInt, Float, Bool)
+# The types whose values every pass has rules for: such a value refers to nothing. An `int` may
+# be looked at where another variable holds it, which is what `storage` and `saves` tell.
+_KNOWN = (*NUMBERS, Bool)
 
 
 @dataclass
@@ -225,8 +225,8 @@ class _Blocks:
         self.round(s.body, again, after)
         self.go(again)
         self.here = again
-        if goes_by in (1, -1):
-            # It stops at a number of the type.
+        if goes_by in (1, -1) or isinstance(t, BigInt):
+            # It stops at a number of the type, or the type has every number.
             self.simple(counter.place, Op(Operation.ADD, (counter, step), frozenset(), t))
             self.go(head)
         else:

@@ -2,7 +2,7 @@
 
 **Status (2026-12-27): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
 deleted. Built: the two data packages, `tpy_thir` and `tpy_mir`; of `tpy_lower` the declarations of functions and classes,
-and bodies over fixed-size integers, floats and `bool`, with `while` and loops over `range(..)`; `tpy_analyze` and `tpy_cpp` for the same
+and bodies over `int`, fixed-size integers, floats and `bool`, with `while` and loops over `range(..)`; `tpy_analyze` and `tpy_cpp` for the same
 bodies. `tpyc/backend.py` runs them one after the other. Everything else in a program is an error at its line that names
 it ("compiling a class is not supported yet").** The checker accepts what
 small programs need and refuses the forms that have no rules yet. The pipeline is to replace the old lowering
@@ -290,7 +290,7 @@ Rules
 - Both sides of a comparison have the same type; the checker refuses any other [111]. So have the operands of an
   arithmetic `Op` and its result, except for `/`, shifts and powers [112]. The type of the result is sema's: for `int8 + int8`, an `int32`, both
   operands are converted to it first; `int32 / int32` gives a `float`; `&`, `|`, `^` and the shifts give whole numbers. An `Op` names only checks that its operation and
-  result can have at all: `overflow` for a fixed-size result of `+ - * // **`, `<<` and negation, `zero_division` for `/ // %`,
+  result can have at all: `overflow` for a fixed-size result of `+ - * // **`, `<<` and negation, and for `/` of two `int` [113], `zero_division` for `/ // %`,
   `range` for a shift and a power. A `Convert` to a whole number is checked unless it is known that the number
   fits [112]; the lowering knows it where every value of the one type is one of the other.
 - Copy of a class with its own `__copy__` is refused (write the Call). Nested copies, and == / hash / str of Optional / Union
@@ -376,10 +376,10 @@ Passes, each once per function (recursive functions: summaries repeated until th
     effects / may raise; unsure = yes. One rule for the arguments of a call and the operands of an operator, in the order in
     which they run. A call whose arguments run in another order than its parameters stand has those saved that anybody could
     notice. Two checks of the compiler's own that raise the same class of error (two overflows, not an overflow and a division by 0) may run in either order: which of them
-    is told is left open.
+    is told is left open. The call itself may change a variable whose `int` it is given: that one is saved, too [113].
     Saving a class operand is never a copy: it stays a reference, warned. [104]
 Other answers: set certainly / maybe / not at a point, also fields of self in `__init__` [detail]; what continues after a
-`finally`; view or own copy per str / bytes / big-int local. [35, 46]
+`finally`; view or own copy per str / bytes / big-int parameter and local. [35, 46, 113]
 Loops refill one slot: build the new object aside, destroy the old, move the new in; a failed build keeps the old. [39]
 Unknown calls (native, Dynamic, Indirect): may change anything mutable they can reach and any global; may keep what the types
 allow: not warned at the call, and no life is lengthened for it; a native that keeps an argument declares it. Warned instead
@@ -570,7 +570,7 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   counter, which each round copies into the variable: right in every case, so also where it is unclear. Start, stop and step
   run once each, in this order, before the loop. A step that is computed, or written as 0, is checked for 0 and compared both
   ways; any other number goes one way. By another step than 1 or -1 the number after
-  the last may not fit the type: `range_step` gives the limit of the type then, which ends the loop, too [112]. The
+  the last may not fit a type of fixed size: `range_step` gives the limit of the type then, which ends the loop, too [112]. The
   variable of a loop in THIR is one of the function: for one of the module a hidden one counts, and each round stores it.
   `for .. else` is refused as `while .. else` is.
 - **111** (2026-12-27) The lowering writes every conversion between numbers out. Arithmetic is done in the type of its
@@ -590,6 +590,33 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   `float32`. A bool converts to a number, but no number to a bool: `bool(x)` is a test. The lowering converts only where
   sema says so. Two places are left where it does not: the variable of a loop over numbers that has another type than these,
   and the default of a parameter.
+- **113** (2026-12-27) `int` has no limit, and is a value like any other number. What it shares is never seen.
+  What follows about references, copies and views holds for each value type that is expensive to copy (`expensive_to_copy`:
+  copying may allocate). `int` is the first that is built; for a value class see 35 and the unit about classes.
+  - A parameter is a `const BigInt&`. The caller makes sure that the number stays the same until the call is done: an argument
+    that is a variable of the module is saved where the call itself may change it, besides 104. So is what a native function
+    gives, whose C++ may hand out the number of such a variable: as a function in TPy it gives a new one. This depends on
+    whether the function is native, never on its C++ text, and so amends 105, by which the analysis does not know that a call
+    is one. A local needs nothing, as nobody else changes it. A function that stores to its parameter starts with a copy,
+    `__param_n` being what it was given.
+  - That rule holds for a function that runs to its end at once. A generator or an async function has to own its `int`
+    parameters, and a local must not look at a variable of the module across a `yield` or `await`. For the unit about frames.
+  - A local looks at the variable whose value it is given (`const BigInt& b = a`) if it is stored to once, where it is declared,
+    and nothing writes that variable from there to the end of the list of statements that the local lives in. Else, and where
+    the value is new, it has its own. `r = r * n; x = r` in a loop: `x` looks, as each round has a new `x`. The analysis
+    answers this for every parameter and local of the type (`storage`).
+  - What is saved is a copy, never a view. No copy is warned. `@noalloc` is not checked until the check for all types
+    exists. `print` of a variable of the module copies it, as nothing can declare that a function only writes something out.
+  - A constant is one of the type at once, also as an argument. A number of fixed size beside an `int` is converted, which
+    never fails; the other way is checked. `/` of two `int` gives the float next to the exact quotient, as in 111, and
+    fails where that is too large for a float, which is its check `overflow`. The functions behind `//`, `%` and `/` always
+    look for a 0 themselves, whatever is known of the divisor.
+  - A loop over numbers may be one over `int`, as `range` of a `uint8` and a negative step is, too. Start, stop and step are
+    kept before it, constants included where each round needs them; a step of 1 or -1 and a constant start stand in the loop.
+    A start that is kept is moved into what the loop counts in.
+    There is no limit that the next number could pass. The variable of a loop always has its own number.
+  - Refused still: conversions between `int` and the floats, shifts, powers, bit operators, and the truth of an `int`.
+    `int` to `float` is to be checked, as it raises OverflowError, and waits for a function of the runtime that does it.
 
 ## Without a reader
 

@@ -128,6 +128,29 @@ def _functions_x_globals(n: int) -> str:
         f"    return f{k - 1}(n) + 1\n" for k in range(1, n)))
 
 
+def _int_views(n: int) -> str:
+    """Locals that look at one that is stored to again, and at each other."""
+    return "def f(n: int) -> int:\n    r = n + 1\n" + _each(n, """\
+    x$ = r
+    y$ = x$
+    r = r + y$
+""") + "    return r\n"
+
+
+def _int_calls(n: int) -> str:
+    """Each call may change the variable whose number it is given."""
+    return ("G: int = 5\ndef s(n: int) -> int:\n    global G\n    G = n\n    return n\n"
+            "def f() -> int:\n    return " + "s(G + " * n + "1" + ")" * n + "\n")
+
+
+def _int_loops(n: int) -> str:
+    return "def f(n: int) -> int:\n" + _each(n, """\
+    for i$ in range(n):
+        b$ = i$
+        n = n + b$
+""") + "    return n\n"
+
+
 def _circle(n: int) -> str:
     """Functions that all call each other in the end."""
     return _each(n, "G$ = $\n") + "".join(
@@ -193,6 +216,7 @@ _LIMITS = {_depth: 2.04, _first_set: 2.04, _functions_x_globals: 2.12}
     (_refused_lowering, 40), (_calls_x_globals, 40), (_keywords, 25), (_nested, 12),
     (_chain, 30), (_sum, 40), (_constants, 40), (_elif, 40), (_first_set, 40),
     (_functions, 40), (_functions_x_globals, 40), (_circle, 40),
+    (_int_views, 40), (_int_calls, 6), (_int_loops, 20),
     (_module_code, 40), (_modules, 25),
 ], ids=lambda x: x.__name__.strip("_") if callable(x) else "")
 def test_twice_the_program_more_is_twice_the_work_more(

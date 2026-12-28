@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from ..model.nodes import (
     Call, Check, Construct, Convert, Count, Literal, Op, Operation as O, Value,
 )
-from ..model.types import INTEGERS, NUMBERS, Bool, Char, FixedInt, Float, Type
+from ..model.types import INTEGERS, NUMBERS, BigInt, Bool, Char, FixedInt, Float, Type
 
 UNARY = (O.NEG, O.INVERT, O.NOT)
 _COMPARISONS = (O.EQ, O.NE, O.LT, O.LE, O.GT, O.GE)
@@ -59,13 +59,17 @@ def can_give(op: O, operands: Sequence[Type], result: Type) -> bool:
             and all(t == result for t in operands))
 
 
-def checks_of(op: O, result: Type) -> frozenset[Check]:
-    """The checks an operation with this result can have at all."""
+def checks_of(op: O, operands: Sequence[Type], result: Type) -> frozenset[Check]:
+    """The checks an operation of these types can have at all."""
     found = set()
     if (op in (O.ADD, O.SUB, O.MUL, O.NEG, O.POW, O.FLOORDIV, O.SHL)
             and isinstance(result, FixedInt)
             # Of all quotients only one by -1 can be too large.
             and (op is not O.FLOORDIV or result.signed)):
+        found.add(Check.OVERFLOW)
+    # No float is as large as the largest quotient of two numbers without a limit. One of
+    # fixed size always has a float next to it, and floats go on to infinity.
+    if op is O.TRUEDIV and any(isinstance(t, BigInt) for t in operands):
         found.add(Check.OVERFLOW)
     if op in (O.FLOORDIV, O.TRUEDIV, O.MOD):
         found.add(Check.ZERO_DIVISION)
@@ -77,6 +81,8 @@ def checks_of(op: O, result: Type) -> frozenset[Check]:
 def always_fits(t: Type, result: Type) -> bool:
     """Whether a whole number type has every value of another one, so that nothing has to be
     checked when one is converted to the other."""
+    if isinstance(result, BigInt):
+        return isinstance(t, INTEGERS)
     if not isinstance(t, FixedInt) or not isinstance(result, FixedInt):
         return t == result
     if t.signed and not result.signed:

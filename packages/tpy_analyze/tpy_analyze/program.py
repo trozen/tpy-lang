@@ -16,6 +16,7 @@ from .does import Doing
 from .errors import NotAnalyzed
 from .saves import Operands
 from .slots import slots
+from .storage import storage
 from .summaries import summaries
 
 
@@ -50,8 +51,9 @@ def analyze(program: Program) -> Analysis:
     for fn in functions:
         effects = doing.effects(doing.calls[fn.id])
         results[fn.id] = MirResult(Summary(effects, frozenset(_lines(fn))))
-        Operands(doing, fn, results[fn.id])
-        slots(fn, results[fn.id])
+        ran = Operands(doing, fn, results[fn.id])
+        stores = slots(fn, results[fn.id])
+        storage(index, fn, stores, ran.stays, results[fn.id])
     return Analysis(results, tuple(b for b in found if b is not None))
 
 

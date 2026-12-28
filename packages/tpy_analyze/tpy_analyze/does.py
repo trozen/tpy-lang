@@ -124,6 +124,12 @@ class Doing:
                     or a.fails and b.fails and (
                         len(either) > 1 or any(isinstance(f, Failure) for f in either)))
 
+    def may_change(self, a: Does, b: Does) -> bool:
+        """Whether `a` may write something that `b` reads. Of two calls that do not say what
+        they do it may be something that is no variable of the program."""
+        return (not a.known and not b.known
+                or bool(self._may_write(a) & (b.reads if b.known else b.reads | self.globals)))
+
     def _may_write(self, d: Does) -> int:
         return d.writes if d.known else d.writes | self.globals
 

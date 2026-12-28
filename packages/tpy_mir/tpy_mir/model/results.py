@@ -246,7 +246,8 @@ class MirResult:
       `drops`: a body, or a statement that leaves one or refills a slot -> the
           locals that end there, in this order.
       `saves`: a statement or value -> the operands that run before the rest of it.
-      `storage`: a local of a text, bytes or big int type -> a view, or a copy of its own.
+      `storage`: a parameter or local of a text, bytes or big int type -> a view, or a copy of
+          its own.
       `counter`: a loop over numbers -> what it counts in.
       `moves`: a read of a text, bytes or big int -> whether it hands its own over.
       `fails`: a value -> how it can fail.

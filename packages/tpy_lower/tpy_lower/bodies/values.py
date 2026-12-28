@@ -10,9 +10,9 @@ from fractions import Fraction
 from typing import TypeVar
 
 from tpy_thir import (
-    Block, Bool, Call, Check, Convert, Fixed, FixedInt, Float, FuncId, FunctionDecl, Global,
-    Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Node, Op, Operation, Place, Read,
-    Store, Type, Typing, Value, always_fits, checks_of,
+    INTEGERS, NUMBERS, BigInt, Block, Bool, Call, Check, Convert, Fixed, FixedInt, Float, FuncId,
+    FunctionDecl, Global, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Node, Op,
+    Operation, Place, Read, Store, Type, Typing, Value, always_fits, checks_of,
 )
 
 from .. import sema
@@ -120,8 +120,8 @@ class Values:
         t = self._type(value, line)
         if t == want:
             return value
-        if not isinstance(t, (FixedInt, Float)) or not isinstance(want, (FixedInt, Float)) \
-                or isinstance(t, Float) and isinstance(want, FixedInt):
+        if not isinstance(t, NUMBERS) or not isinstance(want, NUMBERS) \
+                or isinstance(t, Float) and isinstance(want, INTEGERS):
             raise NotSupported(line, "a conversion from one type to another")
         return self.convert(value, want, line)
 
@@ -135,7 +135,11 @@ class Values:
             number = _as(value.value, want)
             if number is not None:
                 return self.at(line, Literal(number, want))
-        checked = isinstance(want, FixedInt) and not always_fits(t, want)
+        if isinstance(t, BigInt) and isinstance(want, Float):
+            raise NotSupported(line, "a conversion of an int to a float")
+        if isinstance(t, Float) and isinstance(want, BigInt):
+            raise NotSupported(line, "a conversion of a float to an int")
+        checked = isinstance(want, INTEGERS) and not always_fits(t, want)
         return self.at(line, Convert(value, want, checked))
 
     def _type(self, value: Value, line: int | None) -> Type:
@@ -162,7 +166,6 @@ class Values:
         number = sema.constant(self.code, e)
         if number is not None:
             if literal is None:
-                sema.refuse_large(self.code, e)
                 literal = sema.number_type(self.code, sema.expression_type(self.code, e), line)
             return _constant(number, literal, line)
         if isinstance(e, sema.syntax.TpyCoerce):
@@ -196,7 +199,7 @@ class Values:
         self._number(sema.picked_unary(e), e.op, line)
         result = sema.number_type(self.code, sema.result_type(self.code, e), line)
         value = self.into(self.value(e.operand), result, line)
-        return self._arithmetic(Operation.NEG, (value,), result) if e.op == "-" else value
+        return self._arithmetic(Operation.NEG, (value,), result, line) if e.op == "-" else value
 
     def _binary(self, e: sema.syntax.TpyBinOp, line: int | None) -> Value:
         if e.op not in (*_LOGIC, *_COMPARISONS, *_ARITHMETIC):
@@ -217,32 +220,33 @@ class Values:
         float next to the exact quotient, which the quotient of two floats is not always."""
         if e.op not in _ARITHMETIC:
             raise NotSupported(line, f"the operator {_WRITTEN.get(e.op, e.op)}")
-        sema.refuse_large(self.code, left, right)
         takes = sema.picked(e)
         result = sema.number_type(self.code, sema.result_type(self.code, e), line)
         values = [self.value(x) for x in (left, right)]
         wants = [result, result]
-        if e.op == "div" and all(isinstance(self._type(v, line), FixedInt) for v in values):
+        if e.op == "div" and all(isinstance(self._type(v, line), INTEGERS) for v in values):
             wants = [self._number(t, e.op, line) for t in takes]
         return self._arithmetic(_ARITHMETIC[e.op], tuple(
-            self.into(v, t, line) for v, t in zip(values, wants)), result, sema.never_zero(e))
+            self.into(v, t, line) for v, t in zip(values, wants)), result, line,
+            sema.never_zero(e))
 
     def _number(self, t: sema.TpyType | None, op: str, line: int | None) -> Type:
         """What the method behind an operator takes, where that is a number's own."""
         found = sema.number_type(self.code, t, line)
-        if not isinstance(found, (FixedInt, Float)):
+        if not isinstance(found, NUMBERS):
             raise NotSupported(line, f"the operator {op} on anything but numbers")
         return found
 
     def _arithmetic(self, op: Operation, args: tuple[Value, ...], result: Type,
-                    never_zero: bool = False) -> Value:
-        checks, by = checks_of(op, result), args[-1]
+                    line: int | None, never_zero: bool = False) -> Value:
+        checks = checks_of(op, [self._type(a, line) for a in args], result)
+        by = args[-1]
         if Check.ZERO_DIVISION in checks:
             known = by.value if isinstance(by, Literal) else None
             if never_zero or known:
                 checks -= {Check.ZERO_DIVISION}
-            if known not in (None, -1):
-                # Of all quotients only one by -1 can be too large.
+            if op is Operation.FLOORDIV and known not in (None, -1):
+                # Of all whole quotients only one by -1 can be too large.
                 checks -= {Check.OVERFLOW}
         return Op(op, args, checks, result)
 
@@ -308,9 +312,8 @@ class Values:
             if number is not None and isinstance(want, Float):
                 # At once, not by way of the type that the constructor takes.
                 return _constant(number, want, line)
-            sema.refuse_large(self.code, given)
             value = self.value(given)
-            if not all(isinstance(t, (FixedInt, Float)) for t in (want, self._type(value, line))):
+            if not all(isinstance(t, NUMBERS) for t in (want, self._type(value, line))):
                 raise NotSupported(line, "a conversion of anything but a number to a number")
             return self.convert(value, want, line)
         fid = self.names.use(sema.callee(e), line)
@@ -343,6 +346,8 @@ class Values:
 def _constant(number: int | float, t: Type, line: int | None) -> Literal:
     """A constant whose place gives it the type `t`."""
     found = _as(number, t)
+    if found is None and isinstance(number, int) and isinstance(t, Float):
+        raise NotSupported(line, "a whole number too large for a float")
     if found is None:
         raise NotSupported(line, f"the constant {number} as another type than its own")
     return Literal(found, t)
@@ -357,6 +362,8 @@ def _stays(v: Value) -> bool:
 def _as(number: int | float, t: Type) -> int | float | None:
     """A constant as one of the type `t`, as the program would convert it. None: it has to be
     converted at run time, where it fails or loses its fraction."""
+    if isinstance(t, BigInt):
+        return number if isinstance(number, int) else None
     if isinstance(t, FixedInt):
         low = -(1 << t.bits - 1) if t.signed else 0
         return number if isinstance(number, int) and low <= number < low + (1 << t.bits) else None

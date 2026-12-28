@@ -21,7 +21,7 @@ _LIB = _HERE / "lib"
 _REAL = _HERE.parents[1] / "lib" / "tpy"
 _FILES = sorted(p.relative_to(_LIB).as_posix() for p in _LIB.rglob("*.py")
                 if p.name != "testlib.py")
-_NUMBERS = {"bool", "float", "float32", "int32", "int64", "uint8", "uint64"}
+_NUMBERS = {"bool", "float", "float32", "int", "int8", "int32", "int64", "uint8", "uint64"}
 _CASES = _HERE.parent / "cases" / "new_thir"
 _PROGRAMS = sorted(p.parent.name for p in _CASES.glob("*/src"))
 

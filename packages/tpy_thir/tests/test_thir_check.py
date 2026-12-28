@@ -1206,6 +1206,18 @@ def test_the_checks_an_operation_can_have(name: str, checks: tuple[str, ...]) ->
         assert found == ([] if c in checks else ["operation"]), c
 
 
+@pytest.mark.parametrize("number, checks", [
+    (num(1, BigInt()), ("overflow", "zero_division")), (num(1), ("zero_division",)),
+    (num(1, FixedInt(64)), ("zero_division",)), (Literal(1.0, Float()), ("zero_division",)),
+])
+def test_only_a_quotient_without_a_limit_can_be_too_large(number: Literal,
+                                                          checks: tuple[str, ...]) -> None:
+    for c in ("overflow", "range", "zero_division"):
+        found = [x.rule for x in check(value(
+            op("truediv", number, number, type=Float(), checks=(c,))))]
+        assert found == ([] if c in checks else ["operation"]), c
+
+
 def test_the_names_of_outputs_and_modules_are_checked_everywhere() -> None:
     odd = {"a b": Binding(BindingKind.TYPE, "x")}
     p = program()

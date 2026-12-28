@@ -88,6 +88,8 @@ void of_integers(int64_t a, int64_t b, uint8_t c, uint8_t d, uint64_t e) {
 
 // def constants():
 //     print(3.5 + 1e22)
+//     print(7 / 2 + 1e22)
+//     print(9007199254740993 / 9007199254740991)
 //     print(-0.0)
 //     print(0.1 + 0.2)
 //     print(1e999)
@@ -95,6 +97,8 @@ void of_integers(int64_t a, int64_t b, uint8_t c, uint8_t d, uint64_t e) {
 //     print(5e-324)
 void constants() {
     std::cout << ::tpy::print_float(1e+22) << "\n";
+    std::cout << ::tpy::print_float(1e+22) << "\n";
+    std::cout << ::tpy::print_float(1.0000000000000002) << "\n";
     std::cout << ::tpy::print_float((-0.0)) << "\n";
     std::cout << ::tpy::print_float(0.30000000000000004) << "\n";
     std::cout << ::tpy::print_float(std::numeric_limits<double>::infinity()) << "\n";

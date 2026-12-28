@@ -7,7 +7,7 @@ from dataclasses import replace
 from thir_samples import ARRAY, I32, PICK, call, num, op, read, text
 
 from tpy_thir import (
-    ClassType, Construct, Convert, Count, FixedInt, always_fits, known_step,
+    BigInt, ClassType, Construct, Convert, Count, FixedInt, Float, always_fits, known_step,
     operands,
 )
 
@@ -33,5 +33,7 @@ def test_a_step_that_is_written_as_a_number_is_known() -> None:
 def test_a_type_that_has_every_value_of_another() -> None:
     i8, u8, i32, u32, i64, u64 = (FixedInt(b, s) for b in (8, 32, 64) for s in (True, False))
     for t, result, fits in ((i32, i64, True), (i64, i32, False), (u8, i32, True), (u32, i32, False),
-                            (u32, i64, True), (i8, u64, False), (u64, u64, True), (i32, i32, True)):
+                            (u32, i64, True), (i8, u64, False), (u64, u64, True), (i32, i32, True),
+                            (i8, BigInt(), True), (u64, BigInt(), True), (BigInt(), u64, False),
+                            (BigInt(), BigInt(), True), (Float(), BigInt(), False)):
         assert always_fits(t, result) is fits

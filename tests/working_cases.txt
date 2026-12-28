@@ -2216,11 +2216,16 @@ cases/nested_def/error_recursive
 cases/nested_def/error_sibling_read_block_dead
 cases/nested_def/error_try_def_read_in_handler
 cases/nested_def/error_two_block_defs_read_after
+cases/new_thir/big_int
 cases/new_thir/functions
 cases/new_thir/names
 cases/new_thir/native_text
 cases/new_thir/numbers
 cases/new_thir/order
+cases/new_thir/panic_big_int_narrowing
+cases/new_thir/panic_big_int_quotient
+cases/new_thir/panic_big_int_step_zero
+cases/new_thir/panic_big_int_zero_division
 cases/new_thir/panic_float_too_large
 cases/new_thir/panic_narrowing
 cases/new_thir/panic_overflow

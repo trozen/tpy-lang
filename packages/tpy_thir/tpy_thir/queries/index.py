@@ -151,6 +151,15 @@ class Index:
         return found
 
 
+def expensive_to_copy(index: Index, t: Type) -> bool:
+    """Whether `t` is a value type whose copy may allocate. Such a value is given and held by
+    reference where nobody can see that, and copied where somebody could."""
+    try:
+        return t.expensive_to_copy
+    except AttributeError:
+        raise TypeError(f"nothing says yet whether it is expensive to copy: {t!r}") from None
+
+
 def _all_of(parts: Iterable[frozenset[str] | None]) -> frozenset[str] | None:
     out: frozenset[str] = frozenset()
     for p in parts:

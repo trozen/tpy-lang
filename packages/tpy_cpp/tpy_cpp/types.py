@@ -6,7 +6,7 @@ import math
 from enum import IntEnum
 
 from tpy_mir import type_name
-from tpy_thir import Bool, FixedInt, Float, Literal, Type, Unit
+from tpy_thir import BigInt, Bool, FixedInt, Float, Literal, Type, Unit
 
 from .errors import NotPrinted
 
@@ -35,8 +35,18 @@ def type_text(t: Type) -> str:
         return f"{'' if t.signed else 'u'}int{t.bits}_t"
     if isinstance(t, Float):
         return "float" if t.bits == 32 else "double"
+    if isinstance(t, BigInt):
+        return "::tpy::BigInt"
     if isinstance(t, Unit):
         return "void"
+    raise NotPrinted(f"the type {type_name(t)}")
+
+
+def shared_text(t: Type) -> str:
+    """The type of a variable that looks at a value which another one holds."""
+    if isinstance(t, BigInt):
+        return f"const {type_text(t)}&"
+    # A text or bytes will be a view, given by value.
     raise NotPrinted(f"the type {type_name(t)}")
 
 
@@ -50,6 +60,8 @@ def literal(v: Literal) -> Text:
             return f"{v.value + 1} - 1", Level.SUM
         suffix = "u" if v.value >= 2**63 else ""
         return f"{v.value}{suffix}", Level.UNARY if v.value < 0 else Level.PRIMARY
+    if isinstance(v.value, int) and isinstance(v.type, BigInt):
+        return f"::tpy::BigInt{_from(v.value)}", Level.PRIMARY
     if isinstance(v.value, float) and isinstance(v.type, Float):
         if not math.isfinite(v.value):
             # Python has no word for these: a constant that is too large, or one worked out.
@@ -60,6 +72,19 @@ def literal(v: Literal) -> Text:
         text = f"{v.value!r}{'f' if v.type.bits == 32 else ''}"
         return text, Level.UNARY if text.startswith("-") else Level.PRIMARY
     raise NotPrinted(f"a constant of the type {type_name(v.type)}", v)
+
+
+def _from(n: int) -> str:
+    """What makes an `int` of this size. Each constant has exactly the type that one of the
+    constructors takes, on every machine."""
+    if abs(n) < 2**31:
+        return f"({n})"
+    if n == -2**63:
+        # Without its sign the number is none of the type.
+        return f"(static_cast<int64_t>({n + 1}LL - 1))"
+    if abs(n) < 2**63:
+        return f"(static_cast<int64_t>({n}LL))"
+    return f'::from_str("{n}")'
 
 
 def typed_literal(v: Literal) -> Text:

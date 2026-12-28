@@ -32,13 +32,13 @@ LIMIT = 2
 
 
 def twice(n: int) -> int:
-    return 2 * n
+    return n << 1
 
 
 print(twice(LIMIT))
 """
 _REFUSED = [
-    "prog.py:6: error: compiling the type int is not supported yet",
+    "prog.py:7: error: compiling the operator << is not supported yet",
     "prog.py:10: error: compiling a call of print is not supported yet"]
 
 _WORKS = """\

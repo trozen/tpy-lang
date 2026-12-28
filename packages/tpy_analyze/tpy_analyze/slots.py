@@ -19,8 +19,9 @@ from tpy_thir import (
 )
 
 
-def slots(fn: FunctionDecl, result: MirResult) -> None:
-    """Fills `slots` and `counter` of one function."""
+def slots(fn: FunctionDecl, result: MirResult) -> Counter[str]:
+    """Fills `slots` and `counter` of one function. Gives how many places store to each of its
+    variables, the parameters included."""
     found = _Slots()
     found.body(fn.statements, BodyId())
     names = {v.name for v in fn.locals}
@@ -33,6 +34,7 @@ def slots(fn: FunctionDecl, result: MirResult) -> None:
         own = (name in names and found.lives[name].body == BodyId(loop)
                and found.stores[name] == 1)
         result.counter.put(loop, Counts.SAME if own else Counts.SEPARATE)
+    return found.stores
 
 
 class _Lives(NamedTuple):

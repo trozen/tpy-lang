@@ -158,9 +158,9 @@ class _Statements:
         hidden one counts, and each round stores it."""
         code, values = self.values.code, self.values
         start, stop, step = sema.counted(code, s)
-        sema.syntax.only(s, "var", "iterable", "body", "elem_type", "iter_text", "hoist_loop_var",
-                         "loop_body_rebinds", "var_live_after")
         t = sema.number_type(code, sema.variable_type(code, s), line)
+        sema.syntax.only(s, "var", "iterable", "body", "elem_type", "iter_text", "hoist_loop_var",
+                         "loop_body_rebinds", "var_live_after", "const_loop_var")
         place = values.place(s.var, line)
 
         def bound(e: sema.syntax.TpyExpr | None, default: int) -> Value:

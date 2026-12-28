@@ -6,7 +6,7 @@ from __future__ import annotations
 import ast
 import re
 from collections import Counter
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator
 from dataclasses import fields
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,10 +16,9 @@ import pytest
 
 from tpy_lower import MissingFact, NotSupported, Refused, lower, sema
 from tpy_lower.bodies.statements import declared
-from tpy_lower.errors import Unlowered
 from tpy_lower.sema import bodies
 from tpy_lower.sema.syntax import FORMS, WORDS, only
-from tpy_thir import LocalKind, Program, Unit, check, index_of, to_text
+from tpy_thir import Count, ForEach, LocalKind, Program, Unit, check, index_of, to_text
 from tpyc import get_lib_dir
 from tpyc.compilation_context import activate_compiler
 from tpyc.compiler import Compiler
@@ -180,6 +179,84 @@ def test_what_numbers_cannot_do_yet(lowered: Lower, text: str, gives: str, what:
     assert found == f"__main__:4: {what}"
 
 
+BIG = ("def f(a: int, b: int, n: int32, k: int32, i: int64, x: uint8, u: uint64, d: float, "
+       "s: float32) -> {}:\n"
+       "    return {}\n")
+
+
+@pytest.mark.parametrize("text, gives, thir", [
+    # A number of fixed size beside an `int` is one, a constant at once. That never fails.
+    ("a + n", "int", "add(read a, convert int(read n)):int"),
+    ("n - a", "int", "sub(convert int(read n), read a):int"),
+    ("a * u", "int", "mul(read a, convert int(read u)):int"),
+    ("a + 1", "int", "add(read a, 1:int):int"),
+    ("a + 10000000000", "int", "add(read a, 10000000000:int):int"),
+    ("-a", "int", "neg(read a):int"),
+    ("+a", "int", "read a"),
+    # Nothing is too large, but a divisor may be 0.
+    ("a // b", "int", "floordiv[zero_division](read a, read b):int"),
+    ("a // -1", "int", "floordiv(read a, -1:int):int"),
+    ("a % n", "int", "mod[zero_division](read a, convert int(read n)):int"),
+    ("a / n", "float", "truediv[overflow, zero_division](read a, convert int(read n)):f64"),
+    ("a / b", "float", "truediv[overflow, zero_division](read a, read b):f64"),
+    # A divisor that is known says nothing of how large the quotient is.
+    ("a / 3", "float", "truediv[overflow](read a, 3:int):f64"),
+    ("a / -1", "float", "truediv[overflow](read a, -1:int):f64"),
+    ("n / 3", "float", "truediv(read n, 3:i32):f64"),
+    ("n / k", "float", "truediv[zero_division](read n, read k):f64"),
+    ("i / 3", "float", "truediv(read i, 3:i64):f64"),
+    ("i / i", "float", "truediv[zero_division](read i, read i):f64"),
+    ("d / 3.0", "float", "truediv(read d, 3.0:f64):f64"),
+    ("d / d", "float", "truediv[zero_division](read d, read d):f64"),
+    ("n / a", "float", "truediv[overflow, zero_division](convert int(read n), read a):f64"),
+    ("a < b", "bool", "lt(read a, read b):bool"),
+    ("a == 1", "bool", "eq(read a, 1:int):bool"),
+    ("n < a", "bool", "lt(convert int(read n), read a):bool"),
+    ("n < 3000000000", "bool", "lt(convert int(read n), 3000000000:int):bool"),
+    ("n", "int", "convert int(read n)"),
+    ("int(x)", "int", "convert int(read x)"),
+    ("int(a)", "int", "read a"),
+    ("int(5)", "int", "5:int"),
+    ("int32(a)", "int32", "convert checked i32(read a)"),
+    ("uint64(a + 1)", "uint64", "convert checked u64(add(read a, 1:int):int)"),
+    ("-9223372036854775809", "int", "-9223372036854775809:int"),
+    ("2147483647 + 1", "int", "2147483648:int"),
+    # A constant is a float at once, too.
+    ("d + 9007199254740993", "float", "add(read d, 9007199254740992.0:f64):f64"),
+    ("float(9007199254740993)", "float", "9007199254740992.0:f64"),
+    ("3000000000 / 2", "float", "1500000000.0:f64"),
+])
+def test_numbers_without_a_limit(lowered: Lower, text: str, gives: str, thir: str) -> None:
+    p = lowered(BIG.format(gives, text), real=True)
+    fn = next(f for f in p.functions if f.id.name == "f")
+    found = re.sub(r"#\d+ ", "", to_text(fn.statements[0], p, fn))
+    assert found.removeprefix("return ").strip() == thir
+
+
+@pytest.mark.parametrize("text, gives, what", [
+    ("float(a)", "float", "a conversion of an int to a float"),
+    ("float32(a)", "float32", "a conversion of an int to a float"),
+    ("a * 0.5", "float", "a conversion of an int to a float"),
+    ("d / a", "float", "a conversion of an int to a float"),
+    ("a", "float", "a conversion of an int to a float"),
+    (f"d * {10**400}", "float", "a whole number too large for a float"),
+    ("int(d)", "int", "a conversion of a float to an int"),
+    ("int(2.5)", "int", "a conversion of a float to an int"),
+    ("int(n < 1)", "int", "a conversion of anything but a number to a number"),
+    ("a < 2.5", "bool", "a comparison of int and float"),
+    ("a << 2", "int", "the operator <<"),
+    ("a >> n", "int", "the operator >>"),
+    ("a ** 2", "int", "the operator **"),
+    ("a & b", "int", "the operator &"),
+    ("~a", "int", "the operator ~"),
+    ("not a", "bool", "the truth of anything but a bool"),
+])
+def test_what_numbers_without_a_limit_cannot_do_yet(lowered: Lower, text: str, gives: str,
+                                                    what: str) -> None:
+    [found] = told(lowered, BIG.format(gives, text), real=True)
+    assert found == f"__main__:4: {what}"
+
+
 def test_a_variable_keeps_the_type_it_was_given(lowered: Lower) -> None:
     p = lowered("def f(n: int32) -> None:\n    a: int64 = n\n    a = n + 1\n    a += n\n")
     fn = next(f for f in p.functions if f.id.name == "f")
@@ -222,6 +299,24 @@ def test_the_bounds_of_a_loop_are_not_converted_either(lowered: Lower) -> None:
         lowered(source)
         assert told(lowered, source, spoil=spoil) == [
             "__main__:4: internal: no conversion to the type that is due (from the analysis)"]
+
+
+@pytest.mark.parametrize("numbers, count", [
+    ("a", "0:int, read a, 1:int"), ("n, a", "convert int(read n), read a, 1:int"),
+    ("a, 10000000000, -2", "read a, 10000000000:int, -2:int"),
+    # The analysis takes these as `int`, as no uint8 is -1.
+    ("x, x, -1", "convert int(read x), convert int(read x), -1:int"),
+])
+def test_a_loop_over_numbers_without_a_limit(lowered: Lower, numbers: str, count: str) -> None:
+    p = lowered(f"def f(a: int, n: int32, x: uint8) -> None:\n    for i in range({numbers}):\n"
+                "        pass\n", real=True)
+    fn = next(f for f in p.functions if f.id.name == "f")
+    text = re.sub(r"#\d+ ", "", to_text(fn, p))
+    assert "locals i: int" in text
+    [loop] = [s for s in fn.statements if isinstance(s, ForEach)]
+    assert isinstance(loop.source, Count)
+    assert ", ".join(re.sub(r"#\d+ ", "", to_text(v, p, fn)) for v in (
+        loop.source.start, loop.source.stop, loop.source.step)) == count
 
 
 def test_a_comparison_takes_the_types_of_the_method(lowered: Lower,
@@ -350,7 +445,6 @@ F = "def f(n: int32, b: bool) -> None:\n    "
      "a `for` loop over anything but `range(..)`"),
     (F + "for i in range(n):\n        pass\n    else:\n        n = 1\n", "a `for` with `else`"),
     (F + "x = range(3)\n", "the type Range[int32]"),
-    ("def f(n: int) -> None:\n    for i in range(n):\n        pass\n", "the type int"),
     (F + "while b:\n        pass\n    else:\n        n = 1\n", "a `while` with `else`"),
     (F + "x = 1 if b else 2\n", "`a if c else b`"),
     (F + "n ** 2\n", "the operator **"),
@@ -363,7 +457,7 @@ F = "def f(n: int32, b: bool) -> None:\n    "
     (F + "x = n and 1\n", "the truth of anything but a bool"),
     (F + "x = 'a'\n", "the type str"),
     (F + "x: int32 | None = None\n", "an Optional"),
-    (F + "x: int = 1\n", "the type int"),
+    (F + "x: bytes = b'a'\n", "the type bytes"),
     (F + "x = [1]\n", "the type Array[int32, 1]"),
     (F + "x = (1, 2)\n", "a tuple"),
     (F + "assert b\n", "an `assert`"),
@@ -469,12 +563,6 @@ def test_a_call_that_makes_an_object_is_refused(lowered: Lower) -> None:
         "4: the type bytearray is not supported yet"]
 
 
-def refused(lowered: Lower, source: str) -> Sequence[tuple[str, Unlowered]]:
-    with pytest.raises(Refused) as e:
-        lowered(source, real=True)
-    return e.value.problems
-
-
 def told(lowered: Lower, source: str, **more: Any) -> list[str]:
     """The errors: module, line and text of each."""
     with pytest.raises(Refused) as refused:
@@ -532,19 +620,6 @@ def test_a_variable_that_a_refused_statement_binds(lowered: Lower) -> None:
     assert told(lowered, "for i in [1, 2]:\n    j = 1\nprint(j)\n", real=True) == [loop]
 
 
-@pytest.mark.parametrize("line", [
-    "x = 2147483647 + 1", "x = -2147483649", "print(n < 3000000000)", "n * 2147483648",
-    "print(2147483647 * 2 > n)"])
-def test_a_large_number_is_named(lowered: Lower, line: str) -> None:
-    [(_, problem)] = refused(lowered, F + line + "\n")
-    assert (problem.line, str(problem)) == (
-        4, "a whole number outside int32 is not supported yet")
-
-
-def test_a_type_that_is_written_is_named(lowered: Lower) -> None:
-    assert "__main__:4: the type int" in told(lowered, F + "x: int = 3000000000\n", real=True)
-
-
 def test_a_store_of_a_variable_without_a_type_is_an_error(lowered: Lower) -> None:
     f = "def f() -> None:\n    global X\n    X = g(1)\n"
     g = "def g(n: int32) -> int32:\n    return n\n"
@@ -557,8 +632,9 @@ def test_a_store_of_a_variable_without_a_type_is_an_error(lowered: Lower) -> Non
                 "def f() -> None:\n    global X\n    X = 2\n") == [
         f"__main__:{line}: internal: no declaration of tpy.int16 (from the library)"
         for line in (4, 7)]
-    assert told(lowered, "X: int = 1\ndef f() -> None:\n    global X\n    X += 1\n",
-                real=True) == ["__main__:3: the type int", "__main__:6: the type int"]
+    assert told(lowered, "X: bytes = b'a'\ndef f() -> None:\n    global X\n    X += b'b'\n",
+                real=True) == ["__main__:3: the type bytes", "__main__:3: bytes",
+                                      "__main__:6: the type bytes"]
 
 
 def test_a_variable_without_a_value_is_told_once(lowered: Lower) -> None:

@@ -20,11 +20,11 @@ from tpyc.sema.settled import (
     SettledDisagree, SettledMissing, expr_type, operand_types, peel_source,
 )
 from tpyc.typesys import (
-    BIGINT, CompareHow, FunctionInfo, NominalType, NoneType, ResolvedBinop, TpyType, VoidType,
+    CompareHow, FunctionInfo, NominalType, NoneType, ResolvedBinop, TpyType, VoidType,
     unwrap_ref_type,
 )
 
-from tpy_thir import Bool, FixedInt, Float, Type, Unit
+from tpy_thir import NUMBERS, Bool, Type, Unit
 
 from ..errors import MissingFact, NotSupported
 from .registered import Func, Modules, line
@@ -43,9 +43,7 @@ if TYPE_CHECKING:
 File: TypeAlias = "CompiledModule"
 
 # The types a body may use so far.
-_BUILT = (FixedInt, Float, Bool)
-
-_LARGE = "a whole number outside int32"
+_BUILT = (*NUMBERS, Bool)
 
 # What arithmetic on constants that has a float in it or gives one comes to: Python's own, on
 # the same 64 bits as at run time.
@@ -196,14 +194,6 @@ def refuse_signature(c: Code, f: Func, at: int | None) -> None:
     number_type(c, f.info.return_type or VoidType(), at)
 
 
-def refuse_large(c: Code, *expressions: TpyExpr) -> None:
-    """Whole numbers written out that are an `int` only because of their size."""
-    for e in expressions:
-        if -2**31 <= (constant(c, e) or 0) < 2**31 or expression_type(c, e) != BIGINT:
-            continue
-        raise NotSupported(line_of(e), _LARGE)
-
-
 def expression_type(c: Code, e: TpyExpr) -> TpyType:
     """What an expression settles to. A constant that is written as a sum (`constant`)
     has a type as a whole; its parts are never asked for theirs."""
@@ -227,12 +217,8 @@ def operands(c: Code, e: TpyBinOp) -> tuple[TpyType, TpyType]:
     comparison may have another one on each side."""
     with _settled(e):
         left, right = operand_types(c.file.ast, e)
-    found = (left if left is not None else expression_type(c, e.left),
-             right if right is not None else expression_type(c, e.right))
-    for x, t in zip((e.left, e.right), found):
-        if t == BIGINT and constant(c, x) is not None:
-            raise NotSupported(line_of(x), _LARGE)
-    return found
+    return (left if left is not None else expression_type(c, e.left),
+            right if right is not None else expression_type(c, e.right))
 
 
 def variable_type(c: Code, s: TpyVarDecl | TpyForEach) -> TpyType | None:
@@ -241,8 +227,6 @@ def variable_type(c: Code, s: TpyVarDecl | TpyForEach) -> TpyType | None:
         counted(c, s)  # Of no other loop anything is known.
         return s.elem_type
     init = expression_type(c, s.init) if s.init is not None else None
-    if s.init is not None and s.type is None:
-        refuse_large(c, s.init)
     # An IdentityMap has what is asked of it, but is no Mapping.
     return declared_bound_type(s, c.at.ctx.var_types, init)  # type: ignore[arg-type]
 

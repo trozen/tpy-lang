@@ -49,7 +49,7 @@ pushed branch `new-thir` replaces its lowering, THIR, MIR and C++ printer
 
 **This tree has the beginning of a new backend.** `tpyc/thir/`, `tpyc/mir/` and `tpyc/codegen_cpp/` are
 deleted here (`master` has them). `tpyc/backend.py` runs the new packages, which know function bodies over
-fixed-size integers, floats and `bool`, with `while` and `for i in range(..)`, so far; what else a program has stops it with
+`int`, fixed-size integers, floats and `bool`, with `while` and `for i in range(..)`, so far; what else a program has stops it with
 "compiling ... is not supported yet" at its source line, and so does every extension build. What follows
 from it, over the rest of this file:
 

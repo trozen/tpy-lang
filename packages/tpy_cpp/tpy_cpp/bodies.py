@@ -6,17 +6,18 @@ import re
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Sequence
 
-from tpy_mir import SIGNS, BodyId, Gathered, Keep, MirResult
+from tpy_mir import SIGNS, BodyId, Gathered, Keep, MirResult, Storage
 from tpy_mir import Counter as Counts
 from tpy_thir import (
-    BindingKind, Block, Break, Call, Check, Continue, Convert, Count, ExprStmt, FixedInt, Float,
-    ForEach, FuncId, FunctionDecl, Global, If, Index, Literal, Local, Logic, LogicOp, Op, Place,
-    Read, Return, Stmt, Store, Type, Typing, Unit, Value, While, known_step, walk,
+    BigInt, BindingKind, Block, Break, Call, Check, Continue, Convert, Count, ExprStmt, FixedInt,
+    Float, ForEach, FuncId, FunctionDecl, Global, If, Index, Literal, Local, Logic, LogicOp, Op,
+    ParamDecl, Place, Read, Return, Stmt, Store, Type, Typing, Unit, Value, While,
+    expensive_to_copy, known_step, walk,
 )
 from tpy_thir import Operation as O
 
 from .errors import NotPrinted
-from .types import Level, Text, literal, type_text, typed_literal
+from .types import Level, Text, literal, shared_text, type_text, typed_literal
 
 
 _CHECKED = {O.ADD: "add_check", O.SUB: "sub_check", O.MUL: "mul_check", O.NEG: "neg_check"}
@@ -26,6 +27,9 @@ _DIVIDED = {O.FLOORDIV: ("div_check", "div_floor"), O.MOD: ("mod_check", "mod_fl
 _ON_FLOATS = {O.TRUEDIV: "truediv", O.FLOORDIV: "floordiv", O.MOD: "fmod"}
 _SIGNS = {O.ADD: ("+", Level.SUM), O.SUB: ("-", Level.SUM), O.MUL: ("*", Level.PRODUCT),
           O.TRUEDIV: ("/", Level.PRODUCT)}
+# The operators of the class: these two look for a 0 themselves and round as Python does.
+_ON_BIG_INTS = {O.ADD: ("+", Level.SUM), O.SUB: ("-", Level.SUM), O.MUL: ("*", Level.PRODUCT),
+                O.FLOORDIV: ("/", Level.PRODUCT), O.MOD: ("%", Level.PRODUCT)}
 _COMPARED = {O.EQ: "==", O.NE: "!=", O.LT: "<", O.LE: "<=", O.GT: ">", O.GE: ">="}
 
 
@@ -89,11 +93,27 @@ class Body:
                 continue  # `count` declares it.
             self.new.setdefault(slot.at, []).append(name)
 
+    def expensive(self, t: Type) -> bool:
+        return expensive_to_copy(self.index, t)
+
     def params(self) -> str:
-        return ", ".join(f"{type_text(p.type)} {self.cpp_name(p.name)}" for p in self.fn.params)
+        """The type says all of how one is passed, whatever the body does with it."""
+        return ", ".join(
+            f"{shared_text(p.type) if self.expensive(p.type) else type_text(p.type)} "
+            f"{self.given(p.name) if self.copied(p) else self.cpp_name(p.name)}"
+            for p in self.fn.params)
+
+    def copied(self, p: ParamDecl) -> bool:
+        """Whether the body has a variable of its own for a parameter."""
+        return self.expensive(p.type) and self.result.storage[p.name] is Storage.OWN
+
+    def given(self, param: str) -> str:
+        return f"__param_{self.cpp_name(param)}"
 
     def lines(self) -> list[str]:
-        lines = self.body(self.fn.statements)
+        lines = [f"{type_text(p.type)} {self.cpp_name(p.name)} = {self.given(p.name)};"
+                 for p in self.fn.params if self.copied(p)]
+        lines += self.body(self.fn.statements)
         # The analysis has made sure that no way leads to the end without a result.
         if not isinstance(self.fn.result, Unit) and not _ends(self.fn.statements):
             lines.append("__builtin_unreachable();")
@@ -122,7 +142,9 @@ class Body:
         return [f"{self.declared(n)};" for n in self.new.get(number, ())]
 
     def declared(self, name: str) -> str:
-        return f"{type_text(self.types[name])} {self.cpp_name(name)}"
+        t = self.types[name]
+        views = self.expensive(t) and self.result.storage[name] is Storage.VIEW
+        return f"{shared_text(t) if views else type_text(t)} {self.cpp_name(name)}"
 
     def store(self, s: Store) -> list[str]:
         assert s.number is not None
@@ -153,9 +175,10 @@ class Body:
 
     def count(self, s: ForEach, c: Count) -> list[str]:
         """What the loop counts by runs once, before it: what is no constant is kept in a
-        variable."""
+        variable. So is a constant that each round needs and that is expensive to make each time."""
         assert s.number is not None
-        t, step = type_text(self.typing.locals[s.local.name]), known_step(c)
+        number, step = self.typing.locals[s.local.name], known_step(c)
+        t, expensive = type_text(number), self.expensive(number)
         out: list[str] = []
 
         def once(name: str, v: Value, constant: bool) -> Text:
@@ -170,8 +193,8 @@ class Body:
             return kept, Level.PRIMARY
 
         start = once("start", c.start, isinstance(c.start, Literal))
-        stop = once("stop", c.stop, isinstance(c.stop, Literal))
-        by = once("step", c.step, step is not None)[0]
+        stop = once("stop", c.stop, isinstance(c.stop, Literal) and not expensive)
+        by = once("step", c.step, step in (1, -1) or step is not None and not expensive)[0]
         if step is None:
             out.append(f"::tpy::range_check_step_nonzero<{t}>({by});")
 
@@ -182,11 +205,15 @@ class Body:
                    and self.result.slots[s.local.name].in_loop_head)
             counter = self.fresh("i")
             first, i = [f"{f'{t} ' if own else ''}{i} = {counter};"], counter
+        moved = expensive and not isinstance(c.start, Literal)
+        begin = f"std::move({start[0]})" if moved else start[0]
         less, more = (f"{i} {sign} {self.within(stop, Level.UNARY)}" for sign in "<>")
         goes_on = (f"{by} > 0 ? {less} : {more}" if step is None else more if step < 0 else less)
-        goes_by = {1: f"++{i}", -1: f"--{i}"}.get(
-            step or 0, f"{i} = ::tpy::range_step({i}, {by})")
-        return [*out, f"for ({t} {i} = {start[0]}; {goes_on}; {goes_by}) {{",
+        # An `int` has no last number that the next one could pass.
+        further = (f"{i} += {by}" if isinstance(number, BigInt)
+                   else f"{i} = ::tpy::range_step({i}, {by})")
+        goes_by = {1: f"++{i}", -1: f"--{i}"}.get(step or 0, further)
+        return [*out, f"for ({t} {i} = {begin}; {goes_on}; {goes_by}) {{",
                 *indented(first), *self.inside(s.body), "}"]
 
     def alone(self, v: Value) -> str:
@@ -241,8 +268,8 @@ class Body:
             raise NotPrinted("a value that is kept until the end of the statements around it")
         for number, keep in saves.operands:
             v = self.numbered[number]
-            if keep is not Keep.VALUE:
-                raise NotPrinted("a value other than a number or a bool that runs early", v)
+            if keep not in (Keep.VALUE, Keep.OWN):
+                raise NotPrinted("a value that runs early and is no copy", v)
             t = self.typing.value(v)
             assert t is not None
             text = self.at(v, Level.ANY)
@@ -312,6 +339,8 @@ class Body:
             return f"!{self.at(v.args[0], Level.UNARY)}", Level.UNARY
         if isinstance(v.type, Float):
             return self.on_floats(v)
+        if isinstance(v.type, BigInt):
+            return self.on_big_ints(v)
         if v.op in _CHECKED and v.checks == {Check.OVERFLOW}:
             return self.helper(f"{_CHECKED[v.op]}<{type_text(v.type)}>", v)
         if v.op in _DIVIDED:
@@ -327,18 +356,30 @@ class Body:
         """An operation that gives a float. Like any other it writes each operand once: what
         an operand saves is declared where it is written."""
         t = self.typing.value(v.args[0])
+        if v.op is O.TRUEDIV and isinstance(t, BigInt):
+            return self.helper("truediv", v)
         if v.op is O.TRUEDIV and isinstance(t, FixedInt):
             return self.exact_quotient(v, t)
         if v.op is O.NEG:
             return f"-{self.at(v.args[0], Level.PRIMARY)}", Level.UNARY
         if v.op in _SIGNS and not v.checks:
-            sign, own = _SIGNS[v.op]
             # Floats are not added up in another order: the results differ.
-            a, b = self.at(v.args[0], own), self.at(v.args[1], Level(own + 1))
-            return f"{a} {sign} {b}", own
+            return self.between(v, *_SIGNS[v.op])
         if v.op in _ON_FLOATS:
             return self.helper(_ON_FLOATS[v.op] + ("_f32" if v.type == Float(32) else ""), v)
         raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
+
+    def on_big_ints(self, v: Op) -> Text:
+        if v.op is O.NEG:
+            return f"-{self.at(v.args[0], Level.PRIMARY)}", Level.UNARY
+        if v.op in _ON_BIG_INTS:
+            return self.between(v, *_ON_BIG_INTS[v.op])
+        raise NotPrinted(f"the operator {SIGNS[v.op]} on numbers of the type int", v)
+
+    def between(self, v: Op, sign: str, own: Level) -> Text:
+        """An operator of C++ between its operands, which are worked out as they stand."""
+        a, b = self.at(v.args[0], own), self.at(v.args[1], Level(own + 1))
+        return f"{a} {sign} {b}", own
 
     def exact_quotient(self, v: Op, t: FixedInt) -> Text:
         """The function is there for the two largest types, one for signed numbers."""
@@ -350,10 +391,17 @@ class Body:
 
     def conversion(self, v: Convert) -> Text:
         """One of two numbers. A float loses its fraction, as in Python."""
+        t = self.typing.value(v.value)
+        if isinstance(v.type, BigInt) and isinstance(t, FixedInt):
+            return f"{type_text(v.type)}({self.at(v.value, Level.ANY)})", Level.PRIMARY
+        if isinstance(t, BigInt) and isinstance(v.type, FixedInt) and v.checked:
+            number = self.at(v.value, Level.PRIMARY)
+            return f"{number}.to_fixed_check<{type_text(v.type)}>()", Level.PRIMARY
+        if isinstance(t, BigInt) or isinstance(v.type, BigInt):
+            raise NotPrinted("this conversion of an int", v)
         name = "static_cast"
         if v.checked:
-            is_float = isinstance(self.typing.value(v.value), Float)
-            name = "::tpy::from_float_check" if is_float else "::tpy::int_cast_check"
+            name = "::tpy::from_float_check" if isinstance(t, Float) else "::tpy::int_cast_check"
         return f"{name}<{type_text(v.type)}>({self.at(v.value, Level.ANY)})", Level.PRIMARY
 
     def logic(self, v: Logic) -> Text:

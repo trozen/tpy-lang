@@ -1,0 +1,1 @@
+part_constants.py:31: warning: Integer literal 10000000000 is outside default int32 range; inferring int (BigInt).

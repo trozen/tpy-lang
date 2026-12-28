@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
+from typing import ClassVar
 
 
 @dataclass(frozen=True)
@@ -14,7 +15,11 @@ class Type:
     """What kind of value something is: the base of all types.
 
     A type is never modified, and two that say the same are equal.
+
+      `expensive_to_copy`: a value type whose copy may allocate. Each type states its own;
+          one that states none has no answer yet. Asked by the function of this name.
     """
+    expensive_to_copy: ClassVar[bool]
 
 
 @dataclass(frozen=True)
@@ -23,6 +28,7 @@ class FixedInt(Type):
 
       `bits`: 8, 16, 32 or 64.
     """
+    expensive_to_copy = False
     bits: int
     signed: bool = True
 
@@ -33,37 +39,44 @@ class Float(Type):
 
       `bits`: 32 or 64.
     """
+    expensive_to_copy = False
     bits: int = 64
 
 
 @dataclass(frozen=True)
 class Bool(Type):
     """`bool`: True or False."""
+    expensive_to_copy = False
 
 
 @dataclass(frozen=True)
 class Char(Type):
     """`char`: one character of a text."""
+    expensive_to_copy = False
 
 
 @dataclass(frozen=True)
 class Str(Type):
     """`str`: a text, which nothing can change."""
+    expensive_to_copy = True
 
 
 @dataclass(frozen=True)
 class Bytes(Type):
     """`bytes`: a row of bytes, which nothing can change."""
+    expensive_to_copy = True
 
 
 @dataclass(frozen=True)
 class BigInt(Type):
     """`int` without a limit on its size."""
+    expensive_to_copy = True
 
 
 @dataclass(frozen=True)
 class Unit(Type):
     """The type of `None` alone: what a function without a result returns."""
+    expensive_to_copy = False
 
 
 @dataclass(frozen=True)
@@ -86,6 +99,8 @@ class ClassType(Type):
 
       `args`: one for each type parameter of the class: a type, or a number where
           the parameter is one, as the length in `Array[int32, 3]`.
+
+    Whether a value of it is expensive to copy, its declaration will say.
     """
     id: ClassId
     args: tuple[Type | int, ...] = ()
@@ -100,6 +115,8 @@ class Ref(Type):
 
       `target`: the type of the object it refers to.
       `readonly`: the object cannot be changed through this reference.
+
+    It is no value type, so nobody asks whether it is expensive to copy.
     """
     target: Type
     readonly: bool = False
@@ -111,7 +128,8 @@ class TypeVar(Type):
 
     It belongs to the function around it, or to its class. Among the arguments of a
     `ClassType` it may stand for a number, too: the `N` in `Array[T, N]`. In what a
-    protocol asks for, `Self` is the type that has the protocol.
+    protocol asks for, `Self` is the type that has the protocol. Whether it is expensive
+    to copy depends on what is put in, as for a `Borrowed`.
     """
     name: str
 

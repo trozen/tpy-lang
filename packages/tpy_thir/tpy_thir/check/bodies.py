@@ -332,7 +332,7 @@ class FunctionBody:
         known = [t for t in ts if t is not None]
         if len(known) != want:
             return v.type
-        for c in sorted(c.value for c in v.checks - checks_of(v.op, v.type)):
+        for c in sorted(c.value for c in v.checks - checks_of(v.op, known, v.type)):
             self.bad("operation", v, f"{name} has no check {c}")
         if not can_give(v.op, known, v.type):
             self.bad("operation", v, f"no {name} of {', '.join(map(self.show, known))} "

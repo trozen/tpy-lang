@@ -11,10 +11,10 @@ import pytest
 from thir_samples import BOOL, I32, UNIT, call, func, num, op, read
 from tpy_cpp import Home, NotPrinted, Source, Sources, print_program
 from tpy_mir import (
-    BodyId, Counter, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Summary, Table,
+    BodyId, Counter, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Summary, Table,
 )
 from tpy_thir import (
-    Binding, BindingKind, Block, Break, Continue, Convert, Count, Effects, ExprStmt, FixedInt,
+    BigInt, Binding, BindingKind, Block, Break, Continue, Convert, Count, Effects, ExprStmt, FixedInt,
     Float, ForEach,
     FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp,
     Module, NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, TypeParam,
@@ -453,7 +453,10 @@ def test_a_native_function_gets_a_constant_of_the_right_type() -> None:
 
 def test_a_type_without_cpp_stands_at_the_statement_that_needs_it() -> None:
     fn = f(Store(Local("s"), call(LENDS.id, gives=Str())), result=UNIT, s=Str())
-    assert gaps(fn, result(fn, slots={"s": starts(fn.statements[0])})) == [(1, "the type str")]
+    r = result(fn, slots={"s": starts(fn.statements[0])})
+    # Neither a text of its own nor a view of one, which will be no reference as for an `int`.
+    for held in Storage:
+        assert gaps(fn, replace(r, storage=Table("storage", {"s": held}))) == [(1, "the type str")]
 
 
 def test_everything_that_has_no_cpp_is_told() -> None:
@@ -486,7 +489,7 @@ def test_an_answer_of_another_kind_is_an_error() -> None:
     fn = f(Return(add(read("n"), num(1))))
     r = result(fn)
     for saves, what in ((Saves(((0, Keep.VIEW),)),
-                         "a value other than a number or a bool that runs early"),
+                         "a value that runs early and is no copy"),
                         (Saves(((0, Keep.VALUE),), in_body=True),
                          "a value that is kept until the end of the statements around it")):
         given = replace(r, saves=Table("saves", {**r.saves, fn.statements[0].number: saves}))
@@ -715,3 +718,138 @@ def test_types_of_numbers() -> None:
     odd = number(func("odd", ("a", FixedInt(8, signed=False)), ("b", FixedInt(64)), ("c", BOOL),
                       body=()))
     assert "void odd(uint8_t a, int64_t b, bool c);" in files(odd)["main"].header
+
+
+# ---------------------------------------------------- numbers of the type `int`
+
+BIG = BigInt()
+
+
+def of_big(v: Value, gives: Type = BIG) -> str:
+    """`v` as the result of a function with the parameters `a` and `b`, and `k`, an int32."""
+    fn = number(func("f", ("a", BIG), ("b", BIG), ("k", I32), result=gives, body=(Return(v),)))
+    r = replace(result(fn), storage=Table("storage", dict.fromkeys("ab", Storage.VIEW)))
+    return body(fn, r).removeprefix("return ").removesuffix(";")
+
+
+@pytest.mark.parametrize("n, text", [
+    (0, "(0)"), (-1, "(-1)"), (2**31 - 1, "(2147483647)"), (1 - 2**31, "(-2147483647)"),
+    (-2**31, "(static_cast<int64_t>(-2147483648LL))"),
+    (10**10, "(static_cast<int64_t>(10000000000LL))"),
+    (2**63 - 1, "(static_cast<int64_t>(9223372036854775807LL))"),
+    (1 - 2**63, "(static_cast<int64_t>(-9223372036854775807LL))"),
+    (-2**63, "(static_cast<int64_t>(-9223372036854775807LL - 1))"),
+    (2**63, '::from_str("9223372036854775808")'),
+    (-2**63 - 1, '::from_str("-9223372036854775809")'),
+])
+def test_a_constant_of_the_type_int(n: int, text: str) -> None:
+    assert of_big(num(n, BIG)) == f"::tpy::BigInt{text}"
+
+
+def test_operations_on_numbers_of_the_type_int() -> None:
+    a, b, k = read("a"), read("b"), read("k")
+
+    def big(name: str, *args: Value) -> Value:
+        return op(name, *args, type=BIG)
+
+    total = big("add", a, b)
+    for v, text in (
+            (total, "a + b"), (big("sub", a, big("sub", b, a)), "a - (b - a)"),
+            (big("sub", big("sub", a, b), a), "a - b - a"),
+            (big("mul", total, a), "(a + b) * a"), (big("add", a, big("mul", a, b)), "a + a * b"),
+            (big("floordiv", a, b), "a / b"), (big("mod", a, big("mul", a, b)), "a % (a * b)"),
+            (big("mul", a, big("floordiv", a, b)), "a * (a / b)"),
+            (big("neg", total), "-(a + b)"), (big("neg", big("neg", a)), "-(-a)"),
+            (Convert(k, BIG), "::tpy::BigInt(k)"),
+            (big("add", a, Convert(k, BIG)), "a + ::tpy::BigInt(k)")):
+        assert of_big(v) == text
+    # The function looks for both itself, whatever is known of the operands.
+    for checks in ((), ("overflow",), ("overflow", "zero_division")):
+        assert of_big(op("truediv", a, b, type=Float(), checks=checks), Float()) == (
+            "::tpy::truediv(a, b)")
+    assert of_big(less(total, num(1, BIG)), BOOL) == "(a + b) < ::tpy::BigInt(1)"
+    assert of_big(Convert(a, I32, True), I32) == "a.to_fixed_check<int32_t>()"
+    assert of_big(Convert(total, FixedInt(8, False), True), FixedInt(8, False)) == (
+        "(a + b).to_fixed_check<uint8_t>()")
+
+
+def test_what_has_no_cpp_on_numbers_of_the_type_int() -> None:
+    """A conversion that is not checked where it can fail is none of them."""
+    a = read("a")
+    for v, what in ((Convert(a, Float()), "this conversion of an int"),
+                    (Convert(a, I32), "this conversion of an int"),
+                    (Convert(num(1.5, Float()), BIG, True), "this conversion of an int"),
+                    (op("bitand", a, a, type=BIG), "the operator & on numbers of the type int")):
+        with pytest.raises(Gaps, match=what):
+            of_big(v, v.type)
+
+
+def test_a_variable_of_the_type_int_looks_at_another_or_has_its_own() -> None:
+    fn = func("f", ("n", BIG), ("new", BIG), result=BIG, body=(
+        Store(Local("a"), read("n")), Store(Local("b"), read("new")),
+        Store(Local("new"), read("a")), Return(op("add", read("b"), read("new"), type=BIG))))
+    fn = number(replace(fn, locals=(LocalDecl("a", BIG), LocalDecl("b", BIG))))
+    r = replace(
+        result(fn, slots={x: starts(s, k) for k, (x, s) in enumerate(zip("ab", fn.statements))}),
+        storage=Table("storage", {"n": Storage.VIEW, "new": Storage.OWN, "a": Storage.VIEW,
+                                  "b": Storage.OWN}))
+    found = files(fn, results={"f": r}, globals=(GlobalDecl(Global("main", None, "B"), BIG),))
+    head = "::tpy::BigInt f(const ::tpy::BigInt& n, const ::tpy::BigInt& __param_new_)"
+    assert f"{head};" in found["main"].header
+    assert "extern ::tpy::BigInt B;" in found["main"].header
+    assert head + """ {
+    ::tpy::BigInt new_ = __param_new_;
+    const ::tpy::BigInt& a = n;
+    ::tpy::BigInt b = new_;
+    new_ = a;
+    return b + new_;
+}""" in found["main"].code
+    # Whoever printed one without an answer would guess.
+    with pytest.raises(MissingAnswer):
+        files(fn, results={"f": replace(r, storage=Table("storage"))})
+
+
+def test_a_saved_number_of_the_type_int_is_a_copy() -> None:
+    fn = number(func("f", ("a", BIG), result=BIG, body=(
+        Return(op("add", read("a"), num(1, BIG), type=BIG)),)))
+    r = result(fn)
+    r = replace(r, storage=Table("storage", {"a": Storage.VIEW}), saves=Table("saves", {
+        **r.saves, fn.statements[0].number: Saves(((0, Keep.OWN),))}))
+    assert body(fn, r) == """\
+{
+    ::tpy::BigInt __s0 = a;
+    return __s0 + ::tpy::BigInt(1);
+}"""
+
+
+def test_how_a_loop_over_numbers_of_the_type_int_goes() -> None:
+    def printed(start: Value, stop: Value, step: Value, counter: Counter = Counter.SAME) -> str:
+        fn = number(replace(
+            func("f", ("n", BIG), result=UNIT,
+                 body=(ForEach(Local("i"), Count(start, stop, step), (Continue(),)),)),
+            locals=(LocalDecl("i", BIG),)), lambda n: 1)
+        return body(fn, replace(counts(fn, counter), storage=Table(
+            "storage", {"n": Storage.VIEW, "i": Storage.OWN})))
+
+    n, rest = read("n"), " {\n    continue;\n}"
+    assert printed(num(0, BIG), n, num(1, BIG)) == (
+        "::tpy::BigInt __stop0 = n;\n"
+        "for (::tpy::BigInt i = ::tpy::BigInt(0); i < __stop0; ++i)" + rest)
+    # A constant that each round needs is made once. There is no limit that the next number passes.
+    assert printed(n, num(9, BIG), num(-1, BIG)) == (
+        "::tpy::BigInt __start0 = n;\n::tpy::BigInt __stop0 = ::tpy::BigInt(9);\n"
+        "for (::tpy::BigInt i = std::move(__start0); i > __stop0; --i)" + rest)
+    assert printed(num(0, BIG), n, num(3, BIG)) == (
+        "::tpy::BigInt __stop0 = n;\n::tpy::BigInt __step0 = ::tpy::BigInt(3);\n"
+        "for (::tpy::BigInt i = ::tpy::BigInt(0); i < __stop0; i += __step0)" + rest)
+    assert printed(num(0, BIG), n, n) == (
+        "::tpy::BigInt __stop0 = n;\n::tpy::BigInt __step0 = n;\n"
+        "::tpy::range_check_step_nonzero<::tpy::BigInt>(__step0);\n"
+        "for (::tpy::BigInt i = ::tpy::BigInt(0); __step0 > 0 ? i < __stop0 : i > __stop0; "
+        "i += __step0)" + rest)
+    assert printed(num(0, BIG), n, num(1, BIG), Counter.SEPARATE) == (
+        "::tpy::BigInt __stop0 = n;\n"
+        "for (::tpy::BigInt __i0 = ::tpy::BigInt(0); __i0 < __stop0; ++__i0) {\n"
+        "    ::tpy::BigInt i = __i0;\n    continue;\n}")
+    assert printed(n, n, num(1, BIG), Counter.SEPARATE).split("\n")[2] == (
+        "for (::tpy::BigInt __i0 = std::move(__start0); __i0 < __stop0; ++__i0) {")

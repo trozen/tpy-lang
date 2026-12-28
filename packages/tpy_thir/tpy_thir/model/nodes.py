@@ -258,7 +258,7 @@ class Op(Value):
           `&`, `|` and `^` are those of whole numbers, not of bools.
           Shifts and powers have no such rule yet.
       `checks`: what is checked at run time. Only what this operation can need with
-          this result.
+          these operands and this result: `/` is too large for a `float` only of two `int`.
       `type`: the type of the result: a bool for a comparison.
 
     Each operation on floats is rounded to its type by itself. No output makes one of
