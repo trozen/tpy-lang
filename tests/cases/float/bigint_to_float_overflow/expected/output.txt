@@ -1,0 +1,17 @@
+explicit int too large to convert to float
+negative int too large to convert to float
+float32 int too large to convert to float
+operand int too large to convert to float
+reflected int too large to convert to float
+augmented int too large to convert to float 1.5
+user argument int too large to convert to float
+argument int too large to convert to float
+sum int too large to convert to float
+local int too large to convert to float
+optional int too large to convert to float
+return int too large to convert to float
+field int too large to convert to float
+element int too large to convert to float
+largest 1.7976931348623157e+308 -1.7976931348623157e+308
+over int too large to convert to float
+in range 1e+300 5e+19

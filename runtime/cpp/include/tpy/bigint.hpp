@@ -452,13 +452,18 @@ public:
         return static_cast<T>(low);
     }
 
-    // Conversion to double (for float operations)
+    // Conversion to double (for float operations). A value past double's range
+    // raises, as Python's float(n) does.
     double to_double() const {
         if (is_small()) {
             return static_cast<double>(small_value());
         }
         std::string s = to_string();
-        return std::strtod(s.c_str(), nullptr);
+        const double result = std::strtod(s.c_str(), nullptr);
+        if (std::isinf(result)) {
+            raise_overflow_error("int too large to convert to float");
+        }
+        return result;
     }
 
     // Explicit conversion operator for static_cast<double>
