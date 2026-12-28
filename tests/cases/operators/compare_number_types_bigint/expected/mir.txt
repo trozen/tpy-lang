@@ -1,0 +1,8 @@
+main::__tpy_init: uncovered (module initialization)
+main::ints@10:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+main::negatives@21:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+main::floats@25:0: uncovered (unsupported metadata: left_cast), summary: opaque (unsupported metadata: left_cast)
+main::constants@33:0: uncovered (unsupported metadata: left_cast), summary: opaque (unsupported metadata: left_cast)
+main::optional@37:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+main::lookups@42:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::main@49:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

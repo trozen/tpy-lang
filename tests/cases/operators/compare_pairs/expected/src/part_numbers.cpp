@@ -12,8 +12,8 @@ void int32_int32(int32_t a, int32_t b) {
 }
 
 // def int32_uint8(a: int32, b: uint8) -> None:
-//     print("int32_uint8", a == b, a != b, a < b,  # tpyc: warning(/signed and unsigned/)
-//           a <= b, a > b, a >= b)  # tpyc: warning(/signed and unsigned/)
+//     print("int32_uint8", a == b, a != b, a < b,
+//           a <= b, a > b, a >= b)
 void int32_uint8(int32_t a, uint8_t b) {
     std::cout << "int32_uint8" << " " << ::tpy::print_bool(::std::cmp_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_not_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_less(a, b)) << " " << ::tpy::print_bool(::std::cmp_less_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_greater(a, b)) << " " << ::tpy::print_bool(::std::cmp_greater_equal(a, b)) << "\n" << ::tpy::check_signals;
 }
@@ -33,8 +33,8 @@ void int32_float(int32_t a, double b) {
 }
 
 // def int64_uint32(a: int64, b: uint32) -> None:
-//     print("int64_uint32", a == b, a != b, a < b,  # tpyc: warning(/signed and unsigned/)
-//           a <= b, a > b, a >= b)  # tpyc: warning(/signed and unsigned/)
+//     print("int64_uint32", a == b, a != b, a < b,
+//           a <= b, a > b, a >= b)
 void int64_uint32(int64_t a, uint32_t b) {
     std::cout << "int64_uint32" << " " << ::tpy::print_bool(::std::cmp_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_not_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_less(a, b)) << " " << ::tpy::print_bool(::std::cmp_less_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_greater(a, b)) << " " << ::tpy::print_bool(::std::cmp_greater_equal(a, b)) << "\n" << ::tpy::check_signals;
 }
@@ -47,8 +47,8 @@ void int64_int(int64_t a, const ::tpy::BigInt& b) {
 }
 
 // def uint8_int32(a: uint8, b: int32) -> None:
-//     print("uint8_int32", a == b, a != b, a < b,  # tpyc: warning(/signed and unsigned/)
-//           a <= b, a > b, a >= b)  # tpyc: warning(/signed and unsigned/)
+//     print("uint8_int32", a == b, a != b, a < b,
+//           a <= b, a > b, a >= b)
 void uint8_int32(uint8_t a, int32_t b) {
     std::cout << "uint8_int32" << " " << ::tpy::print_bool(::std::cmp_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_not_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_less(a, b)) << " " << ::tpy::print_bool(::std::cmp_less_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_greater(a, b)) << " " << ::tpy::print_bool(::std::cmp_greater_equal(a, b)) << "\n" << ::tpy::check_signals;
 }
@@ -75,8 +75,8 @@ void uint8_float32(uint8_t a, float b) {
 }
 
 // def uint32_int64(a: uint32, b: int64) -> None:
-//     print("uint32_int64", a == b, a != b, a < b,  # tpyc: warning(/signed and unsigned/)
-//           a <= b, a > b, a >= b)  # tpyc: warning(/signed and unsigned/)
+//     print("uint32_int64", a == b, a != b, a < b,
+//           a <= b, a > b, a >= b)
 void uint32_int64(uint32_t a, int64_t b) {
     std::cout << "uint32_int64" << " " << ::tpy::print_bool(::std::cmp_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_not_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_less(a, b)) << " " << ::tpy::print_bool(::std::cmp_less_equal(a, b)) << " " << ::tpy::print_bool(::std::cmp_greater(a, b)) << " " << ::tpy::print_bool(::std::cmp_greater_equal(a, b)) << "\n" << ::tpy::check_signals;
 }

@@ -1,0 +1,33 @@
+uint8 False False True True True True
+int32 True True False
+int64 True False
+uint64 True False
+int True True
+final True True
+uint8 True True True True True True
+int32 False True False
+int64 False False
+uint64 True True
+int False False
+final True True
+negative True True True True
+negative True True True True
+float True True
+float32 False True False False
+int32 float False True
+bool True False
+float False False
+float32 False False False False
+int32 float True False
+bool False True
+constants True True True True
+optional True True True True
+optional False False True False
+list True False False
+set True False False
+tuple True False False
+tuples True
+list False True True
+set False True True
+tuple False True True
+tuples False

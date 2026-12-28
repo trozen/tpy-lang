@@ -19,7 +19,7 @@ class dict_keys[K, V](Iterable[K], NativeIterable[K]):
     @readonly
     def __iter__(self) -> Iterator[K]: ...
 
-    @native("contains")
+    @native("contains", args={"key": "compared"})
     @pure
     @readonly
     def __contains__(self, key: K) -> bool: ...
@@ -38,7 +38,7 @@ class dict_values[K, V](Iterable[V], NativeIterable[V]):
     @readonly
     def __iter__(self) -> Iterator[V]: ...
 
-    @native("contains")
+    @native("contains", args={"value": "compared"})
     @pure
     @readonly
     def __contains__(self, value: V) -> bool: ...

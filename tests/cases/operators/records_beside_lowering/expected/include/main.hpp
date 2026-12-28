@@ -29,8 +29,6 @@ bool in_tuples(A& a, B& b);
 bool union_left(::tpy::Union<Other*, Temp*> u, Temp& t);
 // def two_ranks(x: Rank, y: Rank) -> bool:
 bool two_ranks(Rank& x, Rank& y);
-// def beside_float(i: int, f: float64) -> bool:
-bool beside_float(const ::tpy::BigInt& i, double f);
 // def framed(s: Steps) -> Iterator[int32]:
 __gen_framed framed(Steps& s);
 // def main() -> None:

@@ -1,7 +1,7 @@
 # One shape of each defect in `EXCEPTIONS` (tests/lowered_operations.py), with
 # values whose result is CPython's: a fix fails the check, not the output.
 from typing import Iterator
-from tpy import int32, float64
+from tpy import int32
 
 
 class A:
@@ -82,11 +82,6 @@ def two_ranks(x: Rank, y: Rank) -> bool:
     return x > y  # tpyc: warning(/'Rank' passed as 'int'/)
 
 
-# C++ compares two doubles.
-def beside_float(i: int, f: float64) -> bool:
-    return i == f
-
-
 class Steps:
     n: int32
 
@@ -143,7 +138,6 @@ def main() -> None:
     print("union left", union_left(Other(1), Temp(2)))
     print("not equal", Id(3) != 4)
     print("ranks", two_ranks(Rank(3), Rank(2)))
-    print("float", beside_float(3, 3.0), beside_float(3, 3.5))
     print("framed", list(framed(Steps(2))))
     print("inherited", [n for n in Slow(2)])
     ring = Ring(9)

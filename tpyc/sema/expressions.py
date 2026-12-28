@@ -21,6 +21,7 @@ from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, 
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
                        view_family_for_type, ViewTypeFamily, bare_protocol_param)
 from ..typesys import binds_runtime_symbol, body_function_info, callable_part
+from ..typesys import is_number_literal
 from ..typesys import param_takes_ownership, call_spelling, CallSpellingKind
 from ..typesys import contains_reference_type, loan_class, Loan, classify_result_representation, ResultPosition, ResultRepresentation, bound_as_spelled, is_void_like_type
 from ..typesys import answers_as_call, element_access_getitem, store_slot_type, store_takes_elements
@@ -104,6 +105,8 @@ from ..value_category import (frame_factory_callee, peel_coerce, is_rvalue_sourc
                              lent_operands, origin_shared, call_operands,
                              consuming_only, method_owner_type, origin_open)
 from .alias_rebind import stamp_bind_kind, unpack_target_records
+from .number_compare import (are_numbers, comparison_type, is_number_type,
+                             own_number_type)
 from .operations import RECORDED_OPS
 from .binding_ownership import CompMove, step_handover_paths
 from .elem_paths import leaf_paths
@@ -3682,12 +3685,25 @@ class ExpressionAnalyzer:
             is_comparison = expr.op in ("==", "!=", "<", ">", "<=", ">=")
 
             if is_comparison:
-                # IntEnum vs integer: coerce enum to underlying type
-                if left_is_int_enum and is_any_int_type(right_effective):
-                    expr.int_enum_coercion = left_effective
-                    return BOOL
-                if right_is_int_enum and is_any_int_type(left_effective):
-                    expr.int_enum_coercion = right_effective
+                # IntEnum vs another number: coerce enum to underlying type.
+                # A float or a bool under an Optional has no render beside an
+                # enum narrowed from one
+                # (BUGS.md#int-enum-inside-container-compare-refused).
+                if (is_number_type(left_effective) and is_number_type(right_effective)
+                        and not same_class(left_effective, right_effective)
+                        and all(is_any_int_type(t) or is_int_enum_type(t)
+                                or not isinstance(unwrap_qualifiers(raw),
+                                                  OptionalType)
+                                for t, raw in (
+                                    (left_effective, left_type),
+                                    (right_effective, right_type)))):
+                    # Both of two enums convert to the type of this one.
+                    both = comparison_type(left_effective, right_effective)
+                    expr.int_enum_coercion = (
+                        right_effective if not left_is_int_enum
+                        or right_is_int_enum
+                        and own_number_type(right_effective) == both
+                        else left_effective)
                     return BOOL
                 if is_enum_type(left_effective) and is_enum_type(right_effective):
                     if not same_class(left_effective, right_effective):
@@ -3738,20 +3754,14 @@ class ExpressionAnalyzer:
                 if len(left_effective.element_types) != len(right_effective.element_types):
                     raise self.ctx.error(
                         f"Cannot compare tuples of different lengths: "
-                        f"{left_effective} vs {right_effective}",
+                        f"{self.compat.call_type_text(left_effective)} vs "
+                        f"{self.compat.call_type_text(right_effective)}",
                         expr,
                     )
                 for i, (lt, rt) in enumerate(zip(
                     left_effective.element_types, right_effective.element_types
                 )):
-                    if ((is_pending_num(lt) or is_pending_num(rt))
-                            and value_family(strip_int(lt)) is not None
-                            and value_family(strip_int(lt))
-                            == value_family(strip_int(rt))):
-                        # A member a list's cell decides compares with any
-                        # number of its family, as a pending operand does.
-                        continue
-                    if lt != rt:
+                    if lt != rt and not are_numbers(lt, rt):
                         try:
                             self.compat.check_type_compatible(
                                 lt, rt, "tuple comparison", source_expr=expr,
@@ -3765,7 +3775,8 @@ class ExpressionAnalyzer:
                             except SemanticError:
                                 raise self.ctx.error(
                                     f"Cannot compare tuple element {i}: "
-                                    f"{lt} vs {rt}",
+                                    f"{self.compat.call_type_text(lt)} vs "
+                                    f"{self.compat.call_type_text(rt)}",
                                     expr,
                                 )
                     # For ordering ops, validate that element types support the operator
@@ -3795,13 +3806,6 @@ class ExpressionAnalyzer:
 
         # Comparison operators return Bool
         if expr.op in ("==", "!=", "<", ">", "<=", ">="):
-            # Mixed-sign fixed-int comparison is well-defined under C++'s usual
-            # arithmetic conversions (the signed operand is reinterpreted as
-            # unsigned), but the result rarely matches user intent on negative
-            # values. Codegen routes these through std::cmp_* so the answer is
-            # mathematically correct; warn here so the user can choose to
-            # cast explicitly if they care about readability.
-            self._warn_mixed_sign_compare(expr, left_effective, right_effective)
             # Validate that user record types support the comparison
             self._validate_comparison(expr, left_effective, right_effective)
             self._resolve_comparison(
@@ -3988,11 +3992,20 @@ class ExpressionAnalyzer:
             # Tuple literal membership: x in (1, 2, 3) -> x == 1 || x == 2 || x == 3
             if isinstance(right_type, TupleType) and isinstance(expr.right, TpyTupleLiteral):
                 for et in right_type.element_types:
+                    # C++ would wrap a constant past int64 beside a signed
+                    # number, so such a one still has to fit.
+                    if are_numbers(left_type, et) and not any(
+                            is_number_literal(t)
+                            and own_number_type(t) == BIGINT
+                            for t in (left_type, et)):
+                        continue
                     if not self.compat.is_type_compatible(left_type, et) \
                        and not self.compat.is_type_compatible(et, left_type):
                         raise self.ctx.error(
-                            f"Tuple element type '{et}' is not compatible "
-                            f"with membership test type '{left_type}'",
+                            f"Tuple element type "
+                            f"'{self.compat.call_type_text(et)}' is not "
+                            f"compatible with membership test type "
+                            f"'{self.compat.call_type_text(left_type)}'",
                             expr)
                 return BOOL
             # Right side must be iterable (intrinsically or via NativeIterable protocol)
@@ -4172,20 +4185,6 @@ class ExpressionAnalyzer:
                 {k: v for k, v in step.subst.items()
                  if isinstance(v, TpyType)})
         return readonly_fill_note(facts)
-
-    def _warn_mixed_sign_compare(self, expr: TpyBinOp, left: TpyType,
-                                 right: TpyType) -> None:
-        if not (is_fixed_int_type(left) and is_fixed_int_type(right)):
-            return
-        lt = int_traits_of(left)
-        rt = int_traits_of(right)
-        if lt is not None and rt is not None and lt.signed != rt.signed:
-            self.ctx.warning(
-                f"comparison between signed and unsigned integer types "
-                f"('{left}' and '{right}'); "
-                f"cast one operand to make the type intent explicit",
-                expr,
-            )
 
     def decide_operator(self, result: 'ResolvedBinop | OperatorAmbiguity | None',
                         loc_node: TpyExpr | TpyStmt) -> 'ResolvedBinop | None':
@@ -4445,7 +4444,6 @@ class ExpressionAnalyzer:
         to be the type the operation was typed with, which its consumers
         already took."""
         if expr.op in _COMPARE_OPS:
-            self._warn_mixed_sign_compare(expr, left, right)
             self._resolve_comparison(expr, left, right, (left, right))
             return
         result = self.decide_operator(self.operators.resolve_binop(

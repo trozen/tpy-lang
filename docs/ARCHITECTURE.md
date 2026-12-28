@@ -1307,20 +1307,26 @@ the step does not commit (`TPY_ASSERT_SLOT_EFFECTS`), both set by `conftest.py`;
 ### Operation records
 
 Sema decides which function every comparison, membership test and loop runs, and records it on the
-node: `SemanticContext.operation(node)` is a `Comparison` (its `how`, a `CompareHow`: a method, two
-numbers by value, two texts, identity, a tuple's elements, an Optional's payload, a union's pairs of
-members, by the values' types; two methods where the right operand's declared class is a strict subclass of the left's, since
-which one Python asks first hangs on the objects, `left_first`), `SemanticContext.loop(node)` is a loop's or comprehension clause's `LoopSteps` (the
-`__iter__` and `__next__` that run, and whether the source is taken over). The walk registers an
-operation while its operands' scope is open (`register_operation`); `OperationRecorder`
-(`tpyc/sema/operations.py`) decides the records once the body has settled, over the settled operand
-types. It reads facts only: a diagnostic, a move or a copy decided there would come after everything
-that reads them. A loop's steps are a function of the source's type and its access
-(`loop_steps`, `tpyc/sema/iter_loans.py`). Whether a loop calls `__iter__` at all is one test,
-`get_iter_element_type` (`tpyc/modules/type_resolution.py`), which `loop_steps` and the loop's element
-type both ask; the element type is read there without a `SemanticContext`, so it does not name the
-overload. `is` between two objects has no
-record, and neither has a `match` value pattern (BUGS.md#match-value-pattern-unrecorded).
+node: `SemanticContext.operation(node)` is a `Comparison` (its `how`, a `CompareHow`: a method,
+which two numbers run at the one type they compare in, two numbers by value inside a union, two
+texts, identity, a tuple's elements, an Optional's payload, a union's pairs of members, by the
+values' types; two methods where the right operand's declared class is a strict subclass of the
+left's, since which one Python asks first hangs on the objects, `left_first`),
+`SemanticContext.loop(node)` is a loop's or comprehension clause's `LoopSteps` (the `__iter__` and
+`__next__` that run, and whether the source is taken over). The walk registers an operation while
+its operands' scope is open (`register_operation`); `OperationRecorder` (`tpyc/sema/operations.py`)
+decides the records once the body has settled, over the settled operand types. It reads facts only:
+a move or a copy decided there would come after everything that reads them. Its one verdict is the
+pair of numbers that is refused (`Refusal`, `tpyc/sema/number_compare.py`): no type compares the two
+exactly (`comparison_type`), or the lowering would answer them wrong or not at all where they stand (an
+`IntEnum` or a `list[bool]` element inside a container's comparison, a bool beside a float where tuples
+are ordered). `write_records` returns them, and the analyzer reports them in source order. A loop's
+steps are a function of the source's type and its access (`loop_steps`, `tpyc/sema/iter_loans.py`).
+Whether a loop calls `__iter__` at all is one test, `get_iter_element_type`
+(`tpyc/modules/type_resolution.py`), which `loop_steps` and the loop's element type both ask; the
+element type is read there without a `SemanticContext`, so it does not name the overload. `is`
+between two objects has no record, and neither has a `match` value pattern
+(BUGS.md#match-value-pattern-unrecorded).
 
 The records are keyed by node, so a pass that copies a loop after sema carries its record to the copy
 (`_map_compound_subbodies`, `tpyc/thir/lower/frame.py`). The lowering reads one bit of them: whether
@@ -1783,7 +1789,8 @@ dependencies.
 
 Top-level analyzers (one module each):
 `type_ops`, `compatibility`, `protocols`, `narrowing`, `overloads`,
-`operators`, `expressions`, `calls`, `methods`, `statements`,
+`operators`, `operations`, `number_compare`, `expressions`, `calls`,
+`methods`, `statements`,
 `match`, `registration`, `list_literals`, `local_deduction`,
 `init_tracker`, `scope_tracker`, `iter_loans`, `flow_facts`, `value_range`,
 `numeric_lattice`, `call_writes`, `mutation_propagation`, `method_expansion`,

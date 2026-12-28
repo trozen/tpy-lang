@@ -785,7 +785,11 @@ literal whose numbers are not decided yet (`xs = [1, 2]`) is widened by a stored
 declaring neither decides its numbers first. The widening reads the builtin
 `list`, `dict` and `set` stubs; a `"compared"` argument also warns when its
 key narrows into the element type (*lookup key narrows from int64 to
-int32*), which the `Span` / `Array` `__contains__` stubs declare too.
+int32*), which the `Span` / `Array` `__contains__` stubs declare too. On a `__contains__`,
+`"compared"` also says that a number needle is compared with the elements by
+value, so `in` follows the comparison rule (docs/LANGUAGE_FEATURES.md
+"Comparison"): a needle of a wider type enters as it is, and one no type
+compares exactly with the elements is refused.
 
 **`element_access=True` / `element_access=<twin>` (`@native` and
 `@cpp_template`).** Declared per variant on a `__getitem__`, `__setitem__` or

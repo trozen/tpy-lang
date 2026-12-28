@@ -60,10 +60,11 @@ from tpyc.parse import nodes as P
 from tpyc.parse.parser import split_source_lines
 from tpyc.sema import settled as S
 from tpyc.sema.landings import union_members
+from tpyc.sema.number_compare import own_number_type
 from tpyc.typesys import (INT8, INT64, AnyType, IntLiteralType, LiteralType,
                           OptionalType, SlotKind, TpyType, TupleType, UnionType,
                           contains_type_param, is_any_float_type,
-                          is_integer_type, unwrap_own)
+                          is_integer_type, is_number_literal, unwrap_own)
 
 # ---------------------------------------------------------------- the hook
 
@@ -553,10 +554,11 @@ def _said(got: Any) -> str:
 
 
 def _compared_with(ask: _Readers, holder: Any, role: Any,
-                   settled: TpyType, natural: Any) -> str | None:
+                   settled: TpyType, lit: P.TpyExpr) -> str | None:
     """A literal beside a number in a comparison takes that number's type
-    or keeps its own: the number's type where the record names neither. The
-    boundaries of a chained middle are told apart by nothing else."""
+    or keeps its own (beside another literal the one it has as a variable):
+    the number's type where the record names neither. The boundaries of a
+    chained middle are told apart by nothing else."""
     if (not isinstance(holder, P.TpyBinOp) or holder.op not in S.COMPARE_OPS
             or role[0] not in ("left", "right")):
         return None
@@ -568,7 +570,10 @@ def _compared_with(ask: _Readers, holder: Any, role: Any,
         other = S.peel(other.inner)
     if isinstance(other, LiteralType):
         other = other.base_type
-    if not _is_number(other) or str(settled) in (str(other), str(natural)):
+    t = ask.ctx.expr_types.get(lit)
+    own = own_number_type(t) if t is not None and is_number_literal(t) else t
+    if not _is_number(other) or str(settled) in (
+            str(other), str(own), str(S.natural(ask.ctx, lit))):
         return None
     return str(other)
 
@@ -686,8 +691,7 @@ def check_module(compiled, lowered) -> list[Found]:
         for holder, role, path, e in recs:
             if isinstance(e.type, S.Missing):
                 continue
-            beside = _compared_with(ask, holder, role, e.type,
-                                    S.natural(ctx, o))
+            beside = _compared_with(ask, holder, role, e.type, o)
             if beside is not None:
                 found.append(Found(line, f"{o.value} compared with {beside} "
                                    f"settles to {e.type}"))

@@ -1,0 +1,228 @@
+int16 uint8 True True False True
+int32 uint16 True True False True
+int64 uint32 True True False True
+int64 int8 True True True False
+int16 uint8 False False True False
+int32 uint16 False False True False
+int64 uint32 False False True False
+int64 int8 True True True False
+int32 int64 True False False True
+uint32 uint64 True False False True
+int64 int True False False True
+uint64 int True False False True
+int32 int64 False False True True
+uint32 uint64 False False True True
+int64 int False False True True
+uint64 int False False True True
+int32 float False True False False
+uint32 float False True False False
+uint16 float32 False True False False
+float32 float True False False True
+int32 float False False True True
+uint32 float False True False False
+uint16 float32 False False True True
+float32 float False True False False
+bool ints True False True True True
+bool floats True False True False
+bool ints False True False False False
+bool floats False True False True
+special float True False False True True True
+special float32 True False False True True
+special constants False True True False
+special float False False False True False False
+special float32 False False False True False
+special constants False False True False
+readonly True False False True True False
+readonly fields False False False False True
+uint8 False False True True True True
+int32 True True False
+int64 True False
+uint64 True False
+int True True
+final True True
+uint8 True True True True True True
+int32 False True False
+int64 False False
+uint64 True True
+int False False
+final True True
+negative True True True True
+negative True True True True
+final type True True True
+final type False False True
+float True True
+float32 False True False False
+int32 float False True
+bool True False
+float False False
+float32 False False False False
+int32 float True False
+bool False True
+constants True True True True
+optional True True True True
+optional False False True False
+module True
+chained True True True
+optional False False True True False
+narrowed True True False False
+optional False False True False True
+tuple == False True
+tuple < True True
+tuple constants False True
+tuple nested False
+tuple == True False
+tuple < False True
+tuple constants False True
+tuple nested False
+tuple bool == False True
+tuple bool < False False
+tuple bool constant True False
+tuple bool == True True
+tuple bool < True True
+tuple bool constant True False
+tuple bool == False False
+tuple bool < False True
+tuple bool constant False False
+tuple optional True False
+tuple optional False False
+class True False
+generic True
+generator [True, True]
+async True
+comprehension [0, 4294967295] [False, True]
+loop False False False False False True
+loop True True True True False False
+loop False False False False False False
+loop comprehension [-1] [True, False]
+loop tuple False False
+loop tuple True True
+loop generator [True, False]
+closure True try True
+match True True
+with True
+error_return True
+error_return equal
+counter 6
+tuple literal False False True True
+list literal False True False False
+set literal False False True
+tuples in a list literal False False
+tuple literal True True False False
+list literal False False True True
+set literal False False False
+tuples in a list literal False True
+list False True True False
+Array True False
+Span False False
+range True False
+float32 list True True False False
+list True False True True
+Array True True
+Span True True
+range True True
+float32 list False False False True
+set False False False False True
+float32 set True False True False
+set True True True True True
+float32 set False True True False
+set subclass False False True False
+set subclass True False True False
+float32 values True False True
+optional tuples False True False
+optional tuples True True False
+bool True True True True True
+list[bool] True True True
+list[bool] or bool True
+bool False False True True True
+list[bool] False True True
+list[bool] or bool False
+dict False False
+keys False False
+values False False
+optional values False False
+dict True True
+keys True True
+values True True
+optional values True True
+right True
+2
+left False
+3
+float True True
+4 0.5
+both True
+6
+right False
+2
+left True
+3
+float False True
+4 0.5
+both True
+6
+tuple True
+2
+tuple literal True
+2
+list literal True
+2
+set literal True
+2
+needle True True
+2 2
+tuple False
+2
+tuple literal False
+2
+list literal False
+2
+set literal False
+2
+needle False False
+2 2
+variable True True
+-1 -1
+integers True True True False True True
+float True True False False
+bool False True
+constants False True True False
+integers False False True False False False
+float False False True True
+bool False False
+constants False False True True
+another IntEnum True False True False
+another width True True False False
+another IntEnum False False False True
+another width False False True True
+same False True False False
+same True False True True
+narrowed True True False False True
+one side True True False False
+constant True True True
+len False False False
+one side False False True True
+constant True True True
+len False False True
+around the integer True False True
+float32 False False True
+constants True True True
+division False
+around the integer False False False
+float32 False False False
+constants False True True
+division True
+whole False True True True True
+list False False True True
+written False False False
+range False False
+list True False False False
+written True True True
+range True True
+set False True True
+dict False False False True
+set True False False
+dict True True True False
+enum True True True True
+narrowed True True
+counter 5
+tuple False

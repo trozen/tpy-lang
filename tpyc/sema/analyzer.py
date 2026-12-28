@@ -105,7 +105,7 @@ def _assert_no_pending_locals(locals_dict: dict, func_name: str) -> None:
             )
 
 
-from ..diagnostics import Scope, Diagnostic, DiagnosticLevel, SemanticError
+from ..diagnostics import Scope, Diagnostic, DiagnosticLevel, SemanticError, insert_in_source_order
 from .. import qnames
 from .iter_loans import enclose_head_roots
 from .context import (
@@ -579,8 +579,14 @@ class SemanticAnalyzer:
         def write_operation_records() -> None:
             # The comparisons' settled types read the records written now.
             nodes = [op.node for op in self.ctx.func.pending_operations]
-            write_records()
+            refused = write_records()
             record_comparisons(self.ctx, nodes)
+            for node, refusal in refused:
+                # A trial drops what it appended, so there it goes last.
+                insert_in_source_order(
+                    self.ctx.diagnostics, self.ctx.error_diagnostic(
+                        refusal.text(), node),
+                    len(self.ctx.diagnostics) if self.ctx.trial_depth else 0)
         self.ctx.write_operation_records = write_operation_records
 
         self.pend = PendingNums(self.ctx, self.compat)

@@ -114,9 +114,7 @@ def u_u8_i32(a: uint8 | int32, b: uint8 | int32) -> bool:
 
 
 def t_u8_i32(a: uint8, b: int32) -> bool:
-    # The twin warns where the union does not: the warning is a mixed-sign
-    # SOURCE-level hint, and the union's members are not written as operands.
-    return a == b  # tpyc: warning(/signed and unsigned/)
+    return a == b  # tpyc: ok
 
 
 def u_u32_i32(a: uint32 | int32, b: uint32 | int32) -> bool:
@@ -124,8 +122,9 @@ def u_u32_i32(a: uint32 | int32, b: uint32 | int32) -> bool:
 
 
 def t_u32_i32(a: uint32, b: int32) -> bool:
-    # Same mixed-sign hint at the 32-bit width.
-    return a == b  # tpyc: warning(/signed and unsigned/)
+    # Neither type has every value of the other: the twin is written with a
+    # cast, the union's members compare by value.
+    return a == int64(b)  # tpyc: ok
 
 
 def u_int_f64(a: int | float64, b: int | float64) -> bool:
@@ -133,13 +132,13 @@ def u_int_f64(a: int | float64, b: int | float64) -> bool:
 
 
 def t_int_f64(a: int, b: float64) -> bool:
-    return a == b  # tpyc: ok
+    return float(a) == b  # tpyc: ok
 
 
 # `int` against a float compares EXACTLY in the leaf, as CPython does: the
-# float is decomposed, never the int rounded to a double. The twin still
-# rounds (BUGS.md#int-float-compare-rounds-bigint), so only the union answer
-# is printed at a value beyond 2**53.
+# float is decomposed, never the int rounded to a double. The twin is refused
+# without its cast, which rounds, so only the union answer is printed at a
+# value beyond 2**53.
 def u_int_lt(a: int | float64, b: int | float64) -> bool:
     return a < b  # tpyc: ok
 

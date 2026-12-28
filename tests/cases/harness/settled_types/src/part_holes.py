@@ -24,7 +24,7 @@ def needles(arr: Array[int8 | int64, 2], xs: list[int8 | int64], o: int8 | None,
     print("h_opt", o == 5, 7 == o)  # tpyc: settled(5: int8) settled(7: int8)
     # a list's `__contains__` takes any needle: its own type
     print("h_f32_in", 1.5 in fs)  # tpyc: settled(1.5: float)
-    print("h_f64", f == 9007199254740993)  # tpyc: settled(9007199254740993: int)
+    print("h_f64", f == 9007199254740992)  # tpyc: settled(9007199254740992: float)
 
 
 def main() -> None:

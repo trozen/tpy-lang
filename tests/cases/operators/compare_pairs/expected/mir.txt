@@ -48,16 +48,16 @@ part_numbers_wide::int_int64@5:0: covered (storage: no_proof_required), summary:
 part_numbers_wide::int_uint8@10:0: covered (storage: no_proof_required), summary: known
 part_numbers_wide::int_uint32@15:0: covered (storage: no_proof_required), summary: known
 part_numbers_wide::int_int@20:0: covered (storage: no_proof_required), summary: known
-part_numbers_wide::int_float@25:0: uncovered (unsupported metadata: left_cast), summary: opaque (unsupported metadata: left_cast)
+part_numbers_wide::int_float@25:0: covered (storage: no_proof_required), summary: known
 part_numbers_wide::float_int32@30:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 part_numbers_wide::float_uint8@35:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 part_numbers_wide::float_uint32@40:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
-part_numbers_wide::float_int@45:0: uncovered (unsupported metadata: right_cast), summary: opaque (unsupported metadata: right_cast)
+part_numbers_wide::float_int@45:0: covered (storage: no_proof_required), summary: known
 part_numbers_wide::float_float@50:0: covered (storage: no_proof_required), summary: known
 part_numbers_wide::float_float32@55:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 part_numbers_wide::float32_uint8@60:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 part_numbers_wide::float32_float@65:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
-part_numbers_wide::main@70:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_numbers_wide::main@70:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
 part_text::__tpy_init: uncovered (module initialization)
 part_text::str_str@5:0: covered (storage: no_proof_required), summary: known
 part_text::str_string@10:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)

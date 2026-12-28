@@ -9,8 +9,8 @@ def int32_int32(a: int32, b: int32) -> None:
 
 
 def int32_uint8(a: int32, b: uint8) -> None:
-    print("int32_uint8", a == b, a != b, a < b,  # tpyc: warning(/signed and unsigned/)
-          a <= b, a > b, a >= b)  # tpyc: warning(/signed and unsigned/)
+    print("int32_uint8", a == b, a != b, a < b,
+          a <= b, a > b, a >= b)
 
 
 def int32_int(a: int32, b: int) -> None:
@@ -24,8 +24,8 @@ def int32_float(a: int32, b: float) -> None:
 
 
 def int64_uint32(a: int64, b: uint32) -> None:
-    print("int64_uint32", a == b, a != b, a < b,  # tpyc: warning(/signed and unsigned/)
-          a <= b, a > b, a >= b)  # tpyc: warning(/signed and unsigned/)
+    print("int64_uint32", a == b, a != b, a < b,
+          a <= b, a > b, a >= b)
 
 
 def int64_int(a: int64, b: int) -> None:
@@ -34,8 +34,8 @@ def int64_int(a: int64, b: int) -> None:
 
 
 def uint8_int32(a: uint8, b: int32) -> None:
-    print("uint8_int32", a == b, a != b, a < b,  # tpyc: warning(/signed and unsigned/)
-          a <= b, a > b, a >= b)  # tpyc: warning(/signed and unsigned/)
+    print("uint8_int32", a == b, a != b, a < b,
+          a <= b, a > b, a >= b)
 
 
 def uint8_int(a: uint8, b: int) -> None:
@@ -54,8 +54,8 @@ def uint8_float32(a: uint8, b: float32) -> None:
 
 
 def uint32_int64(a: uint32, b: int64) -> None:
-    print("uint32_int64", a == b, a != b, a < b,  # tpyc: warning(/signed and unsigned/)
-          a <= b, a > b, a >= b)  # tpyc: warning(/signed and unsigned/)
+    print("uint32_int64", a == b, a != b, a < b,
+          a <= b, a > b, a >= b)
 
 
 def uint32_int(a: uint32, b: int) -> None:

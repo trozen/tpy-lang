@@ -4452,7 +4452,11 @@ class SemanticContext:
 
     def emit_error(self, message: str, node: TpyExpr | TpyStmt | None = None) -> None:
         """Record an error diagnostic without raising (allows continued analysis)."""
-        self.diagnostics.append(Diagnostic(DiagnosticLevel.ERROR, message, self._resolve_loc(node)))
+        self.diagnostics.append(self.error_diagnostic(message, node))
+
+    def error_diagnostic(self, message: str,
+                         node: TpyExpr | TpyStmt | None) -> Diagnostic:
+        return Diagnostic(DiagnosticLevel.ERROR, message, self._resolve_loc(node))
 
     def warning(self, message: str, node: TpyExpr | TpyStmt | TpyRecord | None = None) -> Diagnostic:
         """Record a warning diagnostic (doesn't stop compilation)."""

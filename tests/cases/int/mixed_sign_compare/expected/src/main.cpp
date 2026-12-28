@@ -5,34 +5,31 @@ namespace tpyapp::main {
 
 
 // def same_rank(a: int32, b: uint32) -> bool:
-//     return a < b  # tpyc: warning(/comparison between signed and unsigned.*int32.*uint32.*cast one operand/)
+//     return a < int64(b)  # tpyc: ok
 bool same_rank(int32_t a, uint32_t b) {
-    return ::std::cmp_less(a, b);
+    return (a < ::tpy::int_cast_check<int64_t>(b));
 }
 
 // def diff_rank_signed_smaller(a: int32, b: uint64) -> bool:
-//     # Negative int32 reinterpreted as uint64 would be a huge positive value,
-//     # so the codegen handles it; the warning surfaces the type mismatch.
-//     return a < b  # tpyc: warning(/comparison between signed and unsigned.*int32.*uint64.*cast one operand/)
+//     # No fixed type has every value of both; `int` does.
+//     return a < int(b)  # tpyc: ok
 bool diff_rank_signed_smaller(int32_t a, uint64_t b) {
-    return ::std::cmp_less(a, b);
+    return (::tpy::BigInt(a) < ::tpy::BigInt(static_cast<uint64_t>(b)));
 }
 
 // def diff_rank_unsigned_smaller(a: int64, b: uint32) -> bool:
-//     # uint32 widens losslessly to int64 in C++ (so the warning is informational
-//     # here, not a correctness signal) -- TPy warns regardless for consistency.
-//     return a < b  # tpyc: warning(/comparison between signed and unsigned.*int64.*uint32.*cast one operand/)
+//     # int64 has every uint32.
+//     return a < b  # tpyc: ok
 bool diff_rank_unsigned_smaller(int64_t a, uint32_t b) {
     return ::std::cmp_less(a, b);
 }
 
 // def equality_too(a: int32, b: uint32) -> bool:
-//     return a == b  # tpyc: warning(/comparison between signed and unsigned.*int32.*uint32.*cast one operand/)
+//     return a == int64(b)  # tpyc: ok
 bool equality_too(int32_t a, uint32_t b) {
-    return ::std::cmp_equal(a, b);
+    return (a == ::tpy::int_cast_check<int64_t>(b));
 }
 
-// # Negative case: same-sign comparisons must NOT warn.
 // def same_sign_signed(a: int32, b: int32) -> bool:
 //     return a < b  # tpyc: ok
 bool same_sign_signed(int32_t a, int32_t b) {
@@ -46,10 +43,10 @@ bool same_sign_unsigned(uint32_t a, uint32_t b) {
 }
 
 // # A literal-seeded local compares at the type its stores give, decided after
-// # the comparison is read: `k` is int64, so the comparison with a uint32 warns.
+// # the comparison is read: `k` is int64, which has every uint32.
 // def literal_seed(limit: uint32) -> int64:
 //     k = 0
-//     while k < limit:  # tpyc: warning(/comparison between signed and unsigned.*int64.*uint32.*cast one operand/)
+//     while k < limit:  # tpyc: ok
 //         k = k + int64(1)
 //     return k
 int64_t literal_seed(uint32_t limit) {

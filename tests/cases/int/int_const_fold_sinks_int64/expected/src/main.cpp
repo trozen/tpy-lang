@@ -180,13 +180,13 @@ void operands() {
 
 // def unsigned() -> None:
 //     u: uint64 = 5
-//     # A negative literal compares by value against an unsigned operand.
-//     print("unsigned", u > -1, u > -(2**63), u == 5, u < 2**64 - 1)  # tpyc: ok
-//     print("unsigned", -1 < u, -(2**63) < u)  # tpyc: ok
+//     # A negative number has no fixed type in common with a uint64: `int` has both.
+//     print("unsigned", u > int(-1), u > int(-(2**63)), u == 5, u < 2**64 - 1)  # tpyc: ok
+//     print("unsigned", int(-1) < u, int(-(2**63)) < u)  # tpyc: ok
 //     # Below int64 the literal is a BigInt and compares as one.
 //     print("unsigned", u > -(2**64), -(2**64) < u, u > -(2**63) - 1)  # tpyc: ok
 //     w: uint64 = 2**64 - 1
-//     print("unsigned", w == -1, w != -1, -1 < w)  # tpyc: ok
+//     print("unsigned", w == int(-1), w != int(-1), int(-1) < w)  # tpyc: ok
 //     i: int64 = -1
 //     # A literal past int64 renders as uint64; the signed side may be negative.
 //     print("unsigned", 2**63 > i, i < 2**63, 2**64 - 1 == -1)  # tpyc: ok
@@ -203,14 +203,14 @@ void operands() {
 //     p: uint64 | None = 3
 //     if q is not None and p is not None:
 //         # A narrowed side that can be negative compares through its inner value.
-//         print("narrowed", q > 2**63, 2**63 > q, p > -1, -1 < p)  # tpyc: ok
+//         print("narrowed", q > 2**63, 2**63 > q, p > int(-1), int(-1) < p)  # tpyc: ok
 void unsigned_() {
     uint64_t u = 5;
-    std::cout << "unsigned" << " " << ::tpy::print_bool(::std::cmp_greater(u, -1)) << " " << ::tpy::print_bool(::std::cmp_greater(u, static_cast<int64_t>((-9223372036854775807LL - 1)))) << " " << ::tpy::print_bool((u == 5)) << " " << ::tpy::print_bool((u < static_cast<uint64_t>(18446744073709551615ull))) << "\n" << ::tpy::check_signals;
-    std::cout << "unsigned" << " " << ::tpy::print_bool(::std::cmp_less(-1, u)) << " " << ::tpy::print_bool(::std::cmp_less(static_cast<int64_t>((-9223372036854775807LL - 1)), u)) << "\n" << ::tpy::check_signals;
+    std::cout << "unsigned" << " " << ::tpy::print_bool((u > ::tpy::BigInt(-1))) << " " << ::tpy::print_bool((u > ::tpy::BigInt(static_cast<int64_t>(-9223372036854775807LL - 1)))) << " " << ::tpy::print_bool((u == 5)) << " " << ::tpy::print_bool((u < static_cast<uint64_t>(18446744073709551615ull))) << "\n" << ::tpy::check_signals;
+    std::cout << "unsigned" << " " << ::tpy::print_bool((::tpy::BigInt(-1) < ::tpy::BigInt(u))) << " " << ::tpy::print_bool((::tpy::BigInt(static_cast<int64_t>(-9223372036854775807LL - 1)) < ::tpy::BigInt(u))) << "\n" << ::tpy::check_signals;
     std::cout << "unsigned" << " " << ::tpy::print_bool((u > ::tpy::BigInt::from_str("-18446744073709551616"))) << " " << ::tpy::print_bool((::tpy::BigInt::from_str("-18446744073709551616") < ::tpy::BigInt(u))) << " " << ::tpy::print_bool((u > ::tpy::BigInt::from_str("-9223372036854775809"))) << "\n" << ::tpy::check_signals;
     uint64_t w = static_cast<uint64_t>(18446744073709551615ull);
-    std::cout << "unsigned" << " " << ::tpy::print_bool(::std::cmp_equal(w, -1)) << " " << ::tpy::print_bool(::std::cmp_not_equal(w, -1)) << " " << ::tpy::print_bool(::std::cmp_less(-1, w)) << "\n" << ::tpy::check_signals;
+    std::cout << "unsigned" << " " << ::tpy::print_bool((::tpy::BigInt(w) == ::tpy::BigInt(-1))) << " " << ::tpy::print_bool((w != ::tpy::BigInt(-1))) << " " << ::tpy::print_bool((::tpy::BigInt(-1) < ::tpy::BigInt(w))) << "\n" << ::tpy::check_signals;
     int64_t i = -1;
     std::cout << "unsigned" << " " << ::tpy::print_bool(::std::cmp_greater(static_cast<uint64_t>(9223372036854775808ull), i)) << " " << ::tpy::print_bool(::std::cmp_less(i, static_cast<uint64_t>(9223372036854775808ull))) << " " << ::tpy::print_bool(::std::cmp_equal(static_cast<uint64_t>(18446744073709551615ull), -1)) << "\n" << ::tpy::check_signals;
     uint8_t a = 3;
@@ -223,36 +223,36 @@ void unsigned_() {
     std::optional<int64_t> q = -1;
     std::optional<uint64_t> p = 3;
     if (true) {
-        std::cout << "narrowed" << " " << ::tpy::print_bool(::std::cmp_greater((*q), static_cast<uint64_t>(9223372036854775808ull))) << " " << ::tpy::print_bool(::std::cmp_greater(static_cast<uint64_t>(9223372036854775808ull), (*q))) << " " << ::tpy::print_bool(::std::cmp_greater((*p), -1)) << " " << ::tpy::print_bool(::std::cmp_less(-1, (*p))) << "\n" << ::tpy::check_signals;
+        std::cout << "narrowed" << " " << ::tpy::print_bool(::std::cmp_greater((*q), static_cast<uint64_t>(9223372036854775808ull))) << " " << ::tpy::print_bool(::std::cmp_greater(static_cast<uint64_t>(9223372036854775808ull), (*q))) << " " << ::tpy::print_bool(((*p) > ::tpy::BigInt(-1))) << " " << ::tpy::print_bool((::tpy::BigInt(-1) < ::tpy::BigInt((*p)))) << "\n" << ::tpy::check_signals;
     }
 }
 
 // def unproven(q: int64 | None, p: uint64 | None) -> None:
 //     # An unproven Optional side compares through its checked inner read.
-//     print("unproven", q < 2**63, 2**63 > q, p > -1, -1 < p)  # tpyc: warning(/Potential None access/)
+//     print("unproven", q < 2**63, 2**63 > q, p > int(-1), int(-1) < p)  # tpyc: warning(/Potential None access/)
 void unproven(std::optional<int64_t> q, std::optional<uint64_t> p) {
-    std::cout << "unproven" << " " << ::tpy::print_bool(::std::cmp_less(::tpy::none_operand(q, "<", "int"), static_cast<uint64_t>(9223372036854775808ull))) << " " << ::tpy::print_bool(::std::cmp_greater(static_cast<uint64_t>(9223372036854775808ull), ::tpy::none_operand("int", ">", q))) << " " << ::tpy::print_bool(::std::cmp_greater(::tpy::none_operand(p, ">", "int"), -1)) << " " << ::tpy::print_bool(::std::cmp_less(-1, ::tpy::none_operand("int", "<", p))) << "\n" << ::tpy::check_signals;
+    std::cout << "unproven" << " " << ::tpy::print_bool(::std::cmp_less(::tpy::none_operand(q, "<", "int"), static_cast<uint64_t>(9223372036854775808ull))) << " " << ::tpy::print_bool(::std::cmp_greater(static_cast<uint64_t>(9223372036854775808ull), ::tpy::none_operand("int", ">", q))) << " " << ::tpy::print_bool((::tpy::none_operand(p, ">", "int") > ::tpy::BigInt(-1))) << " " << ::tpy::print_bool((::tpy::BigInt(-1) < ::tpy::BigInt(::tpy::none_operand("int", "<", p)))) << "\n" << ::tpy::check_signals;
 }
 
 // def union_narrowed(x: int64 | str, y: uint64 | str) -> None:
 //     # A condition-narrowed union side compares through its member read.
 //     print("union", not isinstance(x, str) and x > 2**63)  # tpyc: ok
-//     print("union", not isinstance(y, str) and y > -1)  # tpyc: ok
+//     print("union", not isinstance(y, str) and y > int(-1))  # tpyc: ok
 void union_narrowed(const ::tpy::Union<int64_t, std::string>& x, const ::tpy::Union<std::string, uint64_t>& y) {
     std::cout << "union" << " " << ::tpy::print_bool(((!(std::holds_alternative<std::string>(x))) && ::std::cmp_greater(std::get<int64_t>(x), static_cast<uint64_t>(9223372036854775808ull)))) << "\n" << ::tpy::check_signals;
-    std::cout << "union" << " " << ::tpy::print_bool(((!(std::holds_alternative<std::string>(y))) && ::std::cmp_greater(std::get<uint64_t>(y), -1))) << "\n" << ::tpy::check_signals;
+    std::cout << "union" << " " << ::tpy::print_bool(((!(std::holds_alternative<std::string>(y))) && (std::get<uint64_t>(y) > ::tpy::BigInt(-1)))) << "\n" << ::tpy::check_signals;
 }
 
 // def enum_compare(s: Sign) -> None:
-//     # An IntEnum compares at its underlying width, so a negative member
-//     # against a literal past int64 or an unsigned operand compares by value.
+//     # An IntEnum compares as its underlying type, so a negative member
+//     # against a literal past int64 compares by value; a uint64 needs the cast.
 //     print("enumcmp", 2**63 > s, s < 2**63, 2**64 - 1 == s)  # tpyc: ok
 //     u: uint64 = 5
-//     print("enumcmp", u > s, s < u)  # tpyc: ok
+//     print("enumcmp", int(u) > s, s < int(u))  # tpyc: ok
 void enum_compare(Sign s) {
     std::cout << "enumcmp" << " " << ::tpy::print_bool(::std::cmp_greater(static_cast<uint64_t>(9223372036854775808ull), static_cast<int32_t>(s))) << " " << ::tpy::print_bool(::std::cmp_less(static_cast<int32_t>(s), static_cast<uint64_t>(9223372036854775808ull))) << " " << ::tpy::print_bool(::std::cmp_equal(static_cast<uint64_t>(18446744073709551615ull), static_cast<int32_t>(s))) << "\n" << ::tpy::check_signals;
     uint64_t u = 5;
-    std::cout << "enumcmp" << " " << ::tpy::print_bool(::std::cmp_greater(u, static_cast<int32_t>(s))) << " " << ::tpy::print_bool(::std::cmp_less(static_cast<int32_t>(s), u)) << "\n" << ::tpy::check_signals;
+    std::cout << "enumcmp" << " " << ::tpy::print_bool((::tpy::BigInt(static_cast<uint64_t>(u)) > static_cast<int32_t>(s))) << " " << ::tpy::print_bool((static_cast<int32_t>(s) < ::tpy::BigInt(static_cast<uint64_t>(u)))) << "\n" << ::tpy::check_signals;
 }
 
 // def comprehensions() -> None:

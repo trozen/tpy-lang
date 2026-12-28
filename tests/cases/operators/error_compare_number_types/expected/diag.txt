@@ -1,0 +1,99 @@
+main.py:12: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:20: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:35: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:36: error: Cannot compare uint64 with int32: neither type has every value of the other. Write int(...) around one of them
+main.py:37: error: Cannot compare int64 with uint64: neither type has every value of the other. Write int(...) around one of them
+main.py:38: error: Cannot compare int8 with uint8: neither type has every value of the other. Write int16(...) around one of them
+main.py:39: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:39: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:43: error: Cannot compare int64 with float: neither type has every value of the other. Write float(...) around the int64 (exact only up to 2**53)
+main.py:44: error: Cannot compare float with int: neither type has every value of the other. Write float(...) around the int (exact only up to 2**53)
+main.py:45: error: Cannot compare int32 with float32: neither type has every value of the other. Write float(...) around one of them
+main.py:46: error: Cannot compare int64 with float: neither type has every value of the other. Write float(...) around the int64 (exact only up to 2**53)
+main.py:47: error: Cannot compare uint64 with float: neither type has every value of the other. Write float(...) around the uint64 (exact only up to 2**53)
+main.py:48: error: Cannot compare float with int64: neither type has every value of the other. Write float(...) around the int64 (exact only up to 2**53)
+main.py:52: error: Cannot compare uint32 with the constant -1: uint32 has no such value. Write int64(...) around the uint32
+main.py:53: error: Cannot compare uint64 with the constant -1: uint64 has no such value. Write int(...) around the uint64
+main.py:54: error: Cannot compare int64 with the constant 0.0: float does not have every int64. Write 0
+main.py:55: error: Cannot compare int with the constant 1000000000.0: float does not have every int. Write 1000000000
+main.py:56: error: Cannot compare int64 with the constant 1e+18: float does not have every int64. Write int(1e18)
+main.py:57: error: Cannot compare the constant 0.5 with int64: float does not have every int64. Write float(...) around the int64 (exact only up to 2**53)
+main.py:58: error: Cannot compare uint64 with the constant -1.0: float does not have every uint64
+main.py:59: error: Cannot compare float32 with the constant 16777217: float32 has no such value. Write float(...) around the float32
+main.py:60: error: Cannot compare float with the constant 100000000000... (401 digits): float has no such value
+main.py:61: error: Cannot compare the constant 9007199254740992.0 with the constant 9007199254740993: no number type has both
+main.py:66: error: Cannot compare uint32 with a constant of unknown value: uint32 may not have it
+main.py:67: error: Cannot look for a constant of unknown value among uint32 values: uint32 may not have it
+main.py:72: error: Cannot compare int64 | None with float: neither type has every value of the other
+main.py:73: error: Cannot compare int64 | None with the constant 1e+18: float does not have every int64
+main.py:74: error: Cannot compare uint32 with int32 | None: neither type has every value of the other
+main.py:78: error: Cannot compare uint32 with int32 in element 0 of the tuples: neither type has every value of the other
+main.py:79: error: Cannot compare uint32 with int32 in element 1 of the tuples: neither type has every value of the other
+main.py:80: error: Cannot compare int32 with uint32 in element 0 of the tuples: neither type has every value of the other
+main.py:86: error: Cannot order bool with float in element 0 of the tuples: the answer would differ from Python's for a NaN. Write float(...) for the bool
+main.py:87: error: Cannot order float32 with bool in element 1 of the tuples: the answer would differ from Python's for a NaN. Write float(...) for the bool
+main.py:88: error: Cannot order bool with float in element 0 of the tuples: the answer would differ from Python's for a NaN. Write float(...) for the bool
+main.py:89: error: Cannot order bool with float in element 0 of the tuples: the answer would differ from Python's for a NaN. Write float(...) for the bool
+main.py:95: error: Cannot compare uint32 with int32 in element 0 of the tuples: neither type has every value of the other
+main.py:96: error: Cannot compare uint32 with the constant -1 in element 0 of the tuples: uint32 has no such value
+main.py:97: error: Cannot look for uint32 among int32 values in element 1 of the tuples: neither type has every value of the other
+main.py:101: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:102: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:107: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:109: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:112: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:114: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:119: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:120: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:121: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:122: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:123: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around the uint32
+main.py:124: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:130: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:132: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around the uint32
+main.py:133: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around the uint32
+main.py:134: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around the int32
+main.py:135: error: Cannot compare int32 with uint32 in element 0 of the tuples: neither type has every value of the other
+main.py:136: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around the uint32
+main.py:137: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:139: error: Cannot compare int32 with uint32 in element 0 of the tuples: neither type has every value of the other
+main.py:140: error: Cannot compare int32 with uint32 in element 0 of the tuples: neither type has every value of the other
+main.py:141: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around the uint32
+main.py:146: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:147: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:151: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:152: error: Cannot compare int32 with uint64: neither type has every value of the other. Write int(...) around one of them
+main.py:156: error: Cannot look for int32 among uint32 values: neither type has every value of the other. Write int64(...) around the int32
+main.py:157: error: Cannot look for int32 among float32 values: neither type has every value of the other. Write float(...) around the int32
+main.py:158: error: Cannot look for float among int64 values: neither type has every value of the other
+main.py:159: error: Cannot look for the constant -1 among uint32 values: uint32 has no such value. Write int64(-1)
+main.py:160: error: Cannot look for uint32 among int32 values: neither type has every value of the other. Write int64(...) around the uint32
+main.py:161: error: Cannot compare uint32 with int32: neither type has every value of the other. Write int64(...) around one of them
+main.py:162: error: Cannot compare uint32 with the constant -1: uint32 has no such value. Write int64(...) around the uint32
+main.py:163: error: Cannot look for int32 among uint32 values in element 0 of the tuples: neither type has every value of the other
+main.py:168: error: Cannot compare int64 with the constant 0.0: float does not have every int64
+main.py:169: error: Cannot compare the constant 0.0 with int64: float does not have every int64
+main.py:170: error: Cannot compare int64 with the constant 0.0: float does not have every int64. Write 0
+main.py:174: error: Cannot look for the constant 16777217 among float32 values: float32 has no such value. Write float(16777217)
+main.py:175: error: Cannot look for the constant 16777217 among float32 values: float32 has no such value
+main.py:176: error: Cannot look for the constant 1.0 among uint64 values: float does not have every uint64. Write 1
+main.py:186: error: Cannot compare int with bool: an element of a list[bool] there does not compare with int. Write bool(...) around the element
+main.py:187: error: Cannot compare bool with int: an element of a list[bool] there does not compare with int. Write bool(...) around the element
+main.py:188: error: Cannot compare bool with int: an element of a list[bool] there does not compare with int. Write bool(...) around the element
+main.py:189: error: Cannot compare int with bool: an element of a list[bool] there does not compare with int. Write bool(...) around the element
+main.py:192: error: Cannot compare int with bool: an element of a list[bool] there does not compare with int. Write bool(...) around the element
+main.py:193: error: Cannot compare int with bool: an element of a list[bool] there does not compare with int. Write bool(...) around the element
+main.py:208: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around one of them
+main.py:212: error: Cannot look for int32 among uint32 values: neither type has every value of the other. Write int64(...) around the int32
+main.py:213: error: Cannot look for int32 among float32 values: neither type has every value of the other. Write float32(...) around the int32 (exact only up to 2**24)
+main.py:214: error: Cannot compare int32 with uint32: neither type has every value of the other. Write int64(...) around the int32
+main.py:215: error: Cannot look for int32 among uint32 values: neither type has every value of the other. Write int64(...) around the int32
+main.py:216: error: Cannot look for int32 among uint32 values: neither type has every value of the other. Write int64(...) around the int32
+main.py:217: error: Cannot look for int32 among uint32 values: neither type has every value of the other. Write int64(...) around the int32
+main.py:223: error: Cannot compare Level with uint32: neither type has every value of the other
+main.py:224: error: Cannot compare Level | None with float: an IntEnum there does not compare as its number
+main.py:225: error: Cannot compare Level | None with the constant 1: an IntEnum there does not compare as its number
+main.py:226: error: Cannot look for Level among int32 values: an IntEnum there does not compare as its number
+main.py:227: error: Cannot compare the constant 1 with Level: an IntEnum there does not compare as its number
+main.py:228: error: Cannot look for the constant 1 among Level values: an IntEnum there does not compare as its number
+main.py:229: error: Cannot compare Level with the constant 1 in element 0 of the tuples: an IntEnum there does not compare as its number

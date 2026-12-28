@@ -23,8 +23,8 @@ def int_int(a: int, b: int) -> None:
 
 
 def int_float(a: int, b: float) -> None:
-    print("int_float", a == b, a != b, a < b,
-          a <= b, a > b, a >= b)
+    print("int_float", float(a) == b, float(a) != b, float(a) < b,
+          float(a) <= b, float(a) > b, float(a) >= b)
 
 
 def float_int32(a: float, b: int32) -> None:
@@ -43,8 +43,8 @@ def float_uint32(a: float, b: uint32) -> None:
 
 
 def float_int(a: float, b: int) -> None:
-    print("float_int", a == b, a != b, a < b,
-          a <= b, a > b, a >= b)
+    print("float_int", a == float(b), a != float(b), a < float(b),
+          a <= float(b), a > float(b), a >= float(b))
 
 
 def float_float(a: float, b: float) -> None:

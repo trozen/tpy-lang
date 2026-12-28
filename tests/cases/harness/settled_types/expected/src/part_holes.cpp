@@ -32,12 +32,12 @@ void unary_and_arms(bool c) {
 //     print("h_opt", o == 5, 7 == o)  # tpyc: settled(5: int8) settled(7: int8)
 //     # a list's `__contains__` takes any needle: its own type
 //     print("h_f32_in", 1.5 in fs)  # tpyc: settled(1.5: float)
-//     print("h_f64", f == 9007199254740993)  # tpyc: settled(9007199254740993: int)
+//     print("h_f64", f == 9007199254740992)  # tpyc: settled(9007199254740992: float)
 void needles(std::array<::tpy::Union<int64_t, int8_t>, 2>& arr, std::vector<::tpy::Union<int64_t, int8_t>>& xs, std::optional<int8_t> o, double f, std::vector<float>& fs) {
     std::cout << "h_in_union" << " " << ::tpy::print_bool(::tpy::seq_contains(arr, static_cast<int64_t>(17))) << " " << ::tpy::print_bool(::tpy::seq_contains(xs, static_cast<int64_t>(19))) << "\n" << ::tpy::check_signals;
     std::cout << "h_opt" << " " << ::tpy::print_bool((o == 5)) << " " << ::tpy::print_bool((7 == o)) << "\n" << ::tpy::check_signals;
     std::cout << "h_f32_in" << " " << ::tpy::print_bool(::tpy::seq_contains(fs, 1.5)) << "\n" << ::tpy::check_signals;
-    std::cout << "h_f64" << " " << ::tpy::print_bool((f == static_cast<double>(static_cast<int64_t>(9007199254740993)))) << "\n" << ::tpy::check_signals;
+    std::cout << "h_f64" << " " << ::tpy::print_bool((f == static_cast<double>(static_cast<int64_t>(9007199254740992)))) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

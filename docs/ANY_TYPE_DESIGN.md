@@ -311,11 +311,11 @@ integral-valued float as the `int` it equals.
 `dict[Any, V]` and `set[Any]` therefore dedupe `1`, `1.0` and `True` into
 one key, as CPython does. `!=` is the C++20 rewrite of `==`.
 
-On that int-against-float row `Any` and the value-union leaf are
-deliberately MORE CPython-correct than the unboxed monomorphic compare,
-which still rounds the integer to a double
-(`BUGS.md#int-float-compare-rounds-bigint`). The monomorphic side is what
-must move; nobody should "fix" these two toward the rounding twin.
+On that int-against-float row `Any` and the value-union leaf answer pairs
+the unboxed monomorphic compare refuses: `int64` or `int` against a float,
+where neither type has every value of the other
+(`docs/LANGUAGE_FEATURES.md` "Comparison"). Nobody should "fix" these two
+toward a compare that rounds.
 
 **Residual divergences from CPython** (both acknowledged, neither fixed in v1):
 two cells of one record type with no `__eq__` compare False where CPython

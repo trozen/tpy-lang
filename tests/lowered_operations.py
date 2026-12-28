@@ -14,30 +14,37 @@ method that is `_hidden_from_operators` where the lowering, which knows none, pi
 another. The unit tests of the records cover those
 (tpyc/sema/test_operation_records.py)."""
 
+import re
 from collections import Counter, defaultdict
 from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import fields
 
 from tpyc.compiler import CompiledModule
 from tpyc.identity_map import IdentityMap
-from tpyc.modules.defs import COMPARE_TO_REFLECTED_METHOD
+from tpyc.modules.defs import BINOP_TO_METHOD, COMPARE_TO_REFLECTED_METHOD
 from tpyc.parse import (TpyComprehensionGenerator, TpyForEach, TpyFunction,
                         TpyName, TpyReturn)
 from tpyc.parse.nodes import walk_body_stmts
 from tpyc.sema.context import SemanticContext
 from tpyc.sema.landings import union_members
-from tpyc.sema.operations import IDENTITY_OPS, is_number
+from tpyc.sema.list_literals import IterableHelper
+from tpyc.sema.number_compare import (comparison_type, is_number_type,
+                                      own_number_type)
+from tpyc.sema.operations import IDENTITY_OPS
 from tpyc.thir.module import LoweredModule
 from tpyc.thir.nodes import (
-    THIRBinOp, THIRCall, THIRConsumingIter, THIRExpr, THIRForEach,
-    THIRForIterProto, THIRMembership, THIRMethodCall, THIRStrMembership,
-    THIRTupleMembership, THIRUnaryNot)
+    THIRBinOp, THIRCall, THIRCoerce, THIRConsumingIter, THIRExpr, THIRForEach,
+    THIRForIterProto, THIRLiteral, THIRMembership, THIRMethodCall, THIRName,
+    THIRStrMembership, THIRTupleMembership, THIRUnaryNot, THIRWalrus)
 from tpyc.type_def_registry import (
-    float_traits_of, int_traits_of, is_big_int_type, is_set)
+    enum_info_of, float_traits_of, int_traits_of, is_big_int_type,
+    is_int_enum_type, is_set)
 from tpyc.typesys import (
-    CompareHow, Comparison, IntLiteralType, LiteralType, LoopHow, LoopSteps,
-    NominalType, OptionalType, ResolvedBinop, TpyType, TupleType,
-    call_spelling, is_any_int_type, unwrap_qualifiers, view_family_of)
+    FLOAT, CompareHow, Comparison, FloatLiteralType, IntLiteralType,
+    LiteralType, LoopHow, LoopSteps, NominalType, OptionalType, ResolvedBinop,
+    TpyType, TupleType, call_spelling, is_number_literal, resolve_int_literals,
+    unwrap_qualifiers,
+    view_family_of)
 
 COMPARISONS = frozenset(("==", "!=", "<", "<=", ">", ">="))
 
@@ -50,14 +57,13 @@ EXCEPTIONS = {
         "BUGS.md#frame-for-skips-self-iterator-iter",
     "synthesized __iter__": "BUGS.md#synthesized-iter-shadows-base-iter",
     "__iter__ returns another of its class": "BUGS.md#frame-stored-iter-copied",
-    "integer compared as a float": "BUGS.md#int-float-compare-rounds-bigint",
     "!= runs its own __eq__": "BUGS.md#subclass-ne-runs-own-eq",
     "inherits a builtin's method": "BUGS.md#builtin-subclass-ordering-refused",
     # The lowering always asks the left operand first.
     "subclass first": "BUGS.md#compare-subclass-reflected-priority",
     "union on the left": "BUGS.md#union-left-operand-reflected-compare",
 }
-(_SELF_ITER, _SYNTHESIZED_ITER, _OTHER_OF_CLASS, _INT_FLOAT, _OWN_EQ,
+(_SELF_ITER, _SYNTHESIZED_ITER, _OTHER_OF_CLASS, _OWN_EQ,
  _HIDDEN, _SUBCLASS_FIRST, _UNION_LEFT) = EXCEPTIONS
 
 
@@ -96,6 +102,7 @@ class _Check:
                 continue
             if isinstance(node, THIRUnaryNot):
                 negated.add(id(node.operand))
+            self._compares_exactly(node)
             op = _operator(node, id(node) in negated)
             if op is None:
                 continue
@@ -138,12 +145,33 @@ class _Check:
         if excused:
             self.used |= excused
             return
-        left, right = _operands(node)
+        left, right = self._operands(node)
         self._wrong(node.loc, op, f"{_rendered(node)} at {left} and {right}",
                     records)
 
+    def _compares_exactly(self, node: THIRExpr) -> None:
+        """Whether C++ compares the numbers `node` lowered to as they are,
+        judged by their types alone, the record and the rule it follows
+        aside."""
+        if isinstance(node, THIRTupleMembership):
+            pairs = [(node.left, e) for e in node.elements]
+            bare = True
+        elif isinstance(node, THIRBinOp) and node.op in COMPARISONS:
+            pairs = [(node.left, node.right)]
+            bare = "::std::cmp_" not in (node.template_override or "")
+        else:
+            return
+        for pair in pairs:
+            a, b = map(self._operand, pair)
+            for t, other in ((a, b), (b, a)):
+                wrong = _rounds(t, other) or bare and _wraps(t, other)
+                if wrong:
+                    self.problems.append(
+                        f"{self.mod.name}:{getattr(node.loc, 'line', '?')}: "
+                        f"C++ {wrong} the {t} it compares with {other}")
+
     def _comparison_agrees(self, node: THIRBinOp, r: Comparison) -> bool:
-        lt, rt = _operands(node)
+        lt, rt = self._operands(node)
         if r.how is CompareHow.OPTIONAL:
             if len(r.parts) != 1:
                 return False
@@ -151,10 +179,9 @@ class _Check:
             return (payload.negated == _negates(node.op, payload)
                     and self._comparison_agrees(node, payload))
         template = node.template_override or ""
-        if "::std::cmp_" in template:
-            return r.how is CompareHow.NUMBERS or (
-                r.how is CompareHow.METHOD
-                and any(isinstance(t, IntLiteralType) for t in (lt, rt)))
+        if (r.how is CompareHow.METHOD and is_number_type(lt)
+                and is_number_type(rt)):
+            return _compares_numbers(node, r.call, lt, rt)
         if "::tpy::tuple_" in template:
             return (r.how is CompareHow.ELEMENTS and _has_parts(r, lt)
                     and not self._parts_ask_right_first(r))
@@ -162,8 +189,6 @@ class _Check:
             return r.how in (CompareHow.UNION, CompareHow.BY_VALUE)
         if r.how is CompareHow.METHOD:
             return self._same_pick(node, r.call, lt, rt)
-        if r.how is CompareHow.NUMBERS:
-            return is_number(lt) and is_number(rt) and not _rounds(lt, rt)
         if r.how is CompareHow.TEXT:
             family = view_family_of(lt)
             return family is not None and family is view_family_of(rt)
@@ -207,8 +232,8 @@ class _Check:
     def _receives(self, call: ResolvedBinop, operand: TpyType) -> bool:
         """Whether the record's receiver is of the operand's class."""
         said = _bare(call.receiver_type)
-        if isinstance(operand, IntLiteralType) or is_number(operand):
-            return is_number(said)
+        if isinstance(operand, IntLiteralType) or is_number_type(operand):
+            return is_number_type(said)
         family = view_family_of(said)
         if family is not None and family is view_family_of(operand):
             return True
@@ -237,7 +262,7 @@ class _Check:
                     and len(r.parts) == len(node.elements))
         if isinstance(node, THIRCall):
             return r.how is CompareHow.FIELD
-        _, haystack = _operands(node)
+        needle, haystack = self._operands(node)
         if isinstance(node, THIRMembership) and (
                 node.iter_loop or not node.method_cpp):
             return (r.how is CompareHow.ITERATE and len(r.parts) == 1
@@ -245,7 +270,8 @@ class _Check:
         if (r.how is not CompareHow.METHOD
                 or r.call.method.name != "__contains__"
                 or not r.call.is_reverse
-                or not self._receives(r.call, haystack)):
+                or not self._receives(r.call, haystack)
+                or not self._takes(r.call, node, needle, haystack)):
             return False
         method = r.call.method
         if isinstance(node, THIRMembership):
@@ -261,16 +287,66 @@ class _Check:
                             p.type for p in method.params))
         return True
 
+    def _takes(self, call: ResolvedBinop, node: THIRExpr, needle: TpyType,
+               haystack: TpyType) -> bool:
+        """Whether the lookup's parameter is the lowered number's own type,
+        which it has under a conversion that keeps its every value, or the
+        elements' where that has the number's every value; a constant may be
+        converted to theirs."""
+        said = _bare(call.method.params[0].type)
+        if not (is_number_type(needle) and is_number_type(said)):
+            return True
+        elem = IterableHelper(self.ctx).get_iterable_element_type_or_none(
+            haystack)
+        source = getattr(node, "needle", None)
+        if isinstance(source, THIRCoerce):
+            source = source.expr
+            given = (IntLiteralType(source.value)
+                     if isinstance(source, THIRLiteral)
+                     and type(source.value) is int
+                     else _bare(source.result_type))
+            if (is_number_type(given) and said == own_number_type(given)
+                    and comparison_type(needle, given) == needle):
+                return True
+        return said == own_number_type(needle) or (
+            elem is not None and said == _bare(elem)
+            and (is_number_literal(needle)
+                 or comparison_type(said, needle) == said))
+
+    def _operands(self, node: THIRExpr) -> tuple[TpyType, TpyType | None]:
+        """The types `node`'s operands lowered at, the haystack on the
+        right."""
+        if isinstance(node, THIRTupleMembership):
+            return _bare(node.left.result_type), None
+        if isinstance(node, THIRBinOp):
+            return self._operand(node.left), self._operand(node.right)
+        if isinstance(node, THIRMethodCall):
+            return (_bare(node.args[0].result_type),
+                    _bare(node.receiver.result_type))
+        if isinstance(node, THIRCall):
+            return _bare(node.args[0].result_type), None
+        return _bare(node.needle.result_type), _bare(node.receiver.result_type)
+
+    def _operand(self, e: THIRExpr) -> TpyType:
+        """The type of `e`; a walrus over a number constant compares as that, a
+        name typed as one (a loop variable over constants) as its own type."""
+        value = e.value if isinstance(e, THIRWalrus) else e
+        if (isinstance(value, THIRName)
+                and is_number_literal(value.result_type)):
+            return (FLOAT if isinstance(value.result_type, FloatLiteralType)
+                    else resolve_int_literals(
+                        value.result_type, self.ctx.default_int_for_literal))
+        return _bare((value if is_number_literal(value.result_type)
+                      else e).result_type)
+
     def _excuse(self, node: THIRExpr, op: str, r: Comparison) -> str | None:
         if op in ("in", "not in"):
             return None
-        lt, rt = _operands(node)
+        lt, rt = self._operands(node)
         if r.how is CompareHow.OPTIONAL:
             if len(r.parts) != 1:
                 return None
             (r,) = r.parts
-        if r.how is CompareHow.NUMBERS and _rounds(lt, rt):
-            return _INT_FLOAT
         # The runtime compares the elements of a tuple and the members of a
         # union, so no node says in which order: a runtime that asks the
         # right one first leaves this in use.
@@ -451,19 +527,6 @@ def _has_parts(r: Comparison, *operands: TpyType) -> bool:
     return bool(r.parts) or not any(map(union_members, operands))
 
 
-def _operands(node: THIRExpr) -> tuple[TpyType, TpyType | None]:
-    """The types `node`'s operands lowered at, the haystack on the right."""
-    if isinstance(node, THIRTupleMembership):
-        return _bare(node.left.result_type), None
-    if isinstance(node, THIRBinOp):
-        return _bare(node.left.result_type), _bare(node.right.result_type)
-    if isinstance(node, THIRMethodCall):
-        return _bare(node.args[0].result_type), _bare(node.receiver.result_type)
-    if isinstance(node, THIRCall):
-        return _bare(node.args[0].result_type), None
-    return _bare(node.needle.result_type), _bare(node.receiver.result_type)
-
-
 def _bare(t: TpyType) -> TpyType:
     t = unwrap_qualifiers(t)
     if isinstance(t, OptionalType):
@@ -477,21 +540,65 @@ def _class_name(t: TpyType) -> str:
             else type(t).__name__)
 
 
-def _rounds(lt: TpyType, rt: TpyType) -> bool:
-    """Whether C++ compares the two numbers in a float that does not hold
-    every value of the integer one."""
-    for number, other in ((lt, rt), (rt, lt)):
-        traits = float_traits_of(other)
-        if traits is None or not is_any_int_type(number):
-            continue
-        if isinstance(number, IntLiteralType):
-            return (number.value is not None
-                    and traits.rounded(number.value) != number.value)
-        if is_big_int_type(number):
-            return True
-        top = int_traits_of(number).max_value
-        return traits.rounded(top) != top
-    return False
+# What `::std::cmp_*` says of the operator, as Python spells it.
+_CMP = {"equal": "==", "not_equal": "!=", "less": "<", "less_equal": "<=",
+        "greater": ">", "greater_equal": ">="}
+
+
+def _rounds(t: TpyType, other: TpyType) -> str:
+    """"rounds" where `t` is an integer that float `other` may not have."""
+    floats = float_traits_of(FLOAT if isinstance(other, FloatLiteralType)
+                             else other)
+    if floats is None:
+        return ""
+    if isinstance(t, IntLiteralType):
+        exact = t.value is None or floats.rounded(t.value) == t.value
+    else:
+        bits = int_traits_of(_number(t))
+        exact = (not is_big_int_type(t) if bits is None else
+                 bits.bits - bits.signed <= floats.significand_bits)
+    return "" if exact else "rounds"
+
+
+def _wraps(t: TpyType, other: TpyType) -> str:
+    """"wraps" where a C++ operator converts signed `t`, which may be
+    negative, to the type of unsigned `other`."""
+    unsigned = int_traits_of(_number(other))
+    if unsigned is None or unsigned.signed or unsigned.bits < 32:
+        return ""
+    if isinstance(t, IntLiteralType):
+        # A literal is an int, a long where that is too small, or else a
+        # BigInt, which converts nothing.
+        signed = t.value is not None and -2**63 <= t.value < 0
+        bits = 32 if signed and t.value >= -2**31 else 64
+    else:
+        traits = int_traits_of(_number(t))
+        signed = traits is not None and traits.signed
+        bits = traits.bits if signed else 0
+    return "wraps" if signed and unsigned.bits >= bits else ""
+
+
+def _number(t: TpyType) -> TpyType:
+    return enum_info_of(t).underlying_type if is_int_enum_type(t) else t
+
+
+def _compares_numbers(node: THIRBinOp, call: ResolvedBinop, lt: TpyType,
+                      rt: TpyType) -> bool:
+    """Whether the record runs the operator the C++ does, at the type the
+    operands the lowering built compare in."""
+    said = re.search(r"::std::cmp_(\w+)", node.template_override or "")
+    if said is not None and _CMP[said[1]] != node.op:
+        return False
+    at = _bare(call.receiver_type)
+    if isinstance(lt, IntLiteralType) and isinstance(rt, IntLiteralType):
+        holds = comparison_type(at, lt) == comparison_type(at, rt) == at
+    else:
+        holds = comparison_type(lt, rt) == at
+    return (holds and call.method.name in (BINOP_TO_METHOD[node.op],
+                                           "__eq__" if node.op == "!="
+                                           else None)
+            and not call.is_reverse
+            and _bare(call.method.params[0].type) == at)
 
 
 def _returns_only_self(func: TpyFunction) -> bool:

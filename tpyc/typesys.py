@@ -5557,7 +5557,7 @@ def certified_primitive_op(method: 'FunctionInfo | None', operands: 'Sequence[Tp
     def operand_ok(index: int, t: TpyType) -> bool:
         if _leaf_value(through_view(t)):
             return True
-        if not _is_number_literal(t):
+        if not is_number_literal(t):
             return False
         # A literal converts at compile time into the type at its own
         # position: the receiver into the method's owner, an argument into
@@ -5583,7 +5583,7 @@ def certified_primitive_comparison(left: TpyType, right: TpyType) -> bool:
     reads (`view_owned_leaf`). Sema accepts any unresolved comparison, so its
     acceptance certifies nothing; these facts do."""
     left, right = through_view(left), through_view(right)
-    typed = [t for t in (left, right) if not _is_number_literal(t)]
+    typed = [t for t in (left, right) if not is_number_literal(t)]
     if not typed:
         return False
     if any(t != typed[0] for t in typed):
@@ -5593,7 +5593,7 @@ def certified_primitive_comparison(left: TpyType, right: TpyType) -> bool:
         return False
     if is_inert_leaf(typed[0]):
         return True
-    literals = [t for t in (left, right) if _is_number_literal(t)]
+    literals = [t for t in (left, right) if is_number_literal(t)]
     return is_owned_leaf(typed[0]) and all(
         isinstance(t, IntLiteralType) and td.compares_fixed_ints for t in literals)
 
@@ -5673,7 +5673,7 @@ def _leaf_value(t: TpyType) -> bool:
     return is_inert_leaf(t) or is_owned_leaf(t)
 
 
-def _is_number_literal(t: TpyType) -> bool:
+def is_number_literal(t: TpyType) -> bool:
     return isinstance(t, (IntLiteralType, FloatLiteralType))
 
 
@@ -13350,9 +13350,12 @@ class ResolvedBinop:
 class CompareHow(Enum):
     """How a comparison or a membership test finds its answer."""
     # `call.method` runs on `call`'s receiver (`ResolvedBinop.receiver_of`).
+    # Two numbers both convert to the receiver's type. The needle of an `in`
+    # enters at the parameter's type, and the container compares it with its
+    # elements by value, whatever their type.
     METHOD = auto()
-    # Two numbers no one method compares exactly: by value, each at its own
-    # type.
+    # Two numbers no one type compares exactly: refused, except as members
+    # of a union, which the runtime compares by value.
     NUMBERS = auto()
     # Two of the str or the bytes family, a class derived from one
     # included, that no declared method compares: by value.

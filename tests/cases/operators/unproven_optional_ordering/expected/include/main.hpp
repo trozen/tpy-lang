@@ -9,8 +9,8 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-// def f(a: int32 | None, b: uint32) -> bool:
-bool f(std::optional<int32_t> a, uint32_t b);
+// def f(a: int64 | None, b: uint32) -> bool:
+bool f(std::optional<int64_t> a, uint32_t b);
 // def main() -> None:
 void main();
 

@@ -31,13 +31,6 @@ bool two_ranks(Rank& x, Rank& y) {
     return ((y) < (x));
 }
 
-// # C++ compares two doubles.
-// def beside_float(i: int, f: float64) -> bool:
-//     return i == f
-bool beside_float(const ::tpy::BigInt& i, double f) {
-    return (static_cast<double>(i) == f);
-}
-
 
 // def framed(s: Steps) -> Iterator[int32]:
 __gen_framed framed(Steps& s) {
@@ -50,7 +43,6 @@ __gen_framed framed(Steps& s) {
 //     print("union left", union_left(Other(1), Temp(2)))
 //     print("not equal", Id(3) != 4)
 //     print("ranks", two_ranks(Rank(3), Rank(2)))
-//     print("float", beside_float(3, 3.0), beside_float(3, 3.5))
 //     print("framed", list(framed(Steps(2))))
 //     print("inherited", [n for n in Slow(2)])
 //     ring = Ring(9)
@@ -62,7 +54,6 @@ void main() {
     std::cout << "union left" << " " << ::tpy::print_bool(::tpyapp::main::union_left(::tpy::Union<Other*, Temp*>{&(::tpy::as_mut_lvalue(Other(1)))}, ::tpy::as_mut_lvalue(Temp(2)))) << "\n" << ::tpy::check_signals;
     std::cout << "not equal" << " " << ::tpy::print_bool((!((Id(3)) == (4)))) << "\n" << ::tpy::check_signals;
     std::cout << "ranks" << " " << ::tpy::print_bool(::tpyapp::main::two_ranks(::tpy::as_mut_lvalue(Rank(3)), ::tpy::as_mut_lvalue(Rank(2)))) << "\n" << ::tpy::check_signals;
-    std::cout << "float" << " " << ::tpy::print_bool(::tpyapp::main::beside_float(::tpy::BigInt(3), 3.0)) << " " << ::tpy::print_bool(::tpyapp::main::beside_float(::tpy::BigInt(3), 3.5)) << "\n" << ::tpy::check_signals;
     Steps __tmp_1 = Steps(2);
     std::cout << "framed" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::framed(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "inherited" << " " << ::tpy::ListPrinter(({
