@@ -49,8 +49,8 @@ class _CapturingBackend(REPLBackend):
         pass
 
 
-def _run_line(source: str):
-    session = REPLSession(lib_dirs=_lib_dirs())
+def _run_line(source: str, *more_dirs: Path):
+    session = REPLSession(lib_dirs=[*more_dirs, *_lib_dirs()])
     backend = _CapturingBackend()
     session._backend = backend
     success, output = session._try_compile_and_run(source, maybe_auto_print=False)
@@ -165,6 +165,28 @@ def test_repl_reports_a_repeated_warning_once():
         f"repl:9: warning: copies P into field (tuple element {i}); use "
         f"copy() to make this explicit" for i in (0, 1)], output
     _assert_only_refused(success, output)
+
+
+def test_repl_shows_a_generated_name_as_the_macro_calls_it(tmp_path):
+    (tmp_path / "mac.py").write_text(
+        '__tpy__ = {"mod": "macro"}\n'
+        "from tpyc.macro_api import ast, call_macro\n"
+        "@call_macro\n"
+        "def lams(ctx, xs):\n"
+        '    return ast.quote_expr("[(lambda: e) for e in X]", names={\n'
+        '        "e": ast.fresh_tmp("e"), "X": xs.expr})\n')
+    _, _, success, output = _run_line(
+        "from typing import Callable\n"
+        "from mac import lams\n"
+        "from tpy import auto_readonly\n"
+        "class C:\n"
+        "    @auto_readonly\n"
+        "    def f(self, xs: list[int]) -> None:\n"
+        "        fs: list[Callable[[], int]] = lams(xs)\n", tmp_path)
+    _assert_only_refused(success, output)
+    # Each clone of the method has a name of its own for `e`.
+    assert output.count("warning: 'e' is bound again") == 1
+    assert "(in the expansion of call macro 'lams')" in output
 
 
 @needs_backend

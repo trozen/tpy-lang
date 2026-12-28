@@ -218,7 +218,7 @@ def filled_default(default: TpyExpr, call_loc: 'SourceLocation | None',
             and loc is not None):
         filled.loc = QuotedLocation(loc.line, loc.column, loc.file,
                                     loc.end_line, loc.end_column,
-                                    quote=judged.spelled)
+                                    macros=loc.macros, quote=judged.spelled)
     return filled
 
 

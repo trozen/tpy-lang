@@ -17,7 +17,7 @@ from ..parse.nodes import (DefaultCallee, TpyAssign, TpyBoolLiteral,
                            TpyBytesLiteral, TpyCall, TpyCoerce, TpyExprStmt,
                            TpyFieldAccess, TpyFloatLiteral, TpyIntLiteral,
                            TpyName, TpyNoneLiteral, TpyPassStmt,
-                           TpyStrLiteral, TpyUnaryOp)
+                           TpyStrLiteral, TpyUnaryOp, blocks_opened)
 from ..type_def_registry import is_enum_type, type_def_of
 from ..typesys import (CycleWalk, FieldInfo, FloatLiteralType,
                        IntLiteralType, NominalType, NoneType, OptionalType,
@@ -156,7 +156,7 @@ class _Walk:
                 if d is not None:
                     effects = effects.join(self._default(d))
             fields = {f.name for f in rec.fields}
-            for stmt in fn.body:
+            for stmt in blocks_opened(fn.body):
                 if isinstance(stmt, TpyPassStmt):
                     continue
                 if (isinstance(stmt, TpyExprStmt)

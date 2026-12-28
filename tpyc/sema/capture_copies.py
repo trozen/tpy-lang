@@ -39,9 +39,9 @@ from typing import TYPE_CHECKING
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.nodes import (TpyCall, TpyComprehensionGenerator, TpyExpr,
                            TpyForEach, TpyLambda, TpyMethodCall, TpyName,
-                           TpyNestedDef, TpyStmt, TpyTupleUnpack, TpyWhile,
-                           lambdas_of, value_capture_lambdas, walk_body_stmts,
-                           walk_expr_tree)
+                           TpyBlock, TpyNestedDef, TpyStmt, TpyTupleUnpack,
+                           TpyWhile, lambdas_of, value_capture_lambdas,
+                           walk_body_stmts, walk_expr_tree)
 from ..prescan import loop_bindings_of
 from ..type_def_registry import has_view_param_form
 from ..typesys import (CallableType, FrameType, OptionalType, TpyType,
@@ -640,9 +640,11 @@ def sibling_copy_message(closure: Closure, name: str,
 
 def warn_once(ctx: 'SemanticContext', message: str, node: Closure) -> None:
     """Emit a capture warning once per source position: the two bodies of
-    an `@auto_readonly` pair are one source occurrence."""
+    an `@auto_readonly` pair are one source occurrence. Two macros' lambdas
+    share the line of the call, and are two."""
     loc = node.loc
-    key = (loc.line, loc.column, message) if loc is not None else None
+    key = ((loc.line, loc.column, loc.macros, message)
+           if loc is not None else None)
     if key is not None:
         if key in ctx.capture_warnings:
             return
@@ -662,10 +664,15 @@ def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
     each capture its move analysis copies."""
     defs: list[TpyNestedDef] = []
     loops: list[TpyStmt] = []
+    # The statements a function runs one after the other: its own and, as a
+    # called function's would be, those of each macro block in it.
+    runs = [body]
 
     def on_stmt(s: TpyStmt) -> None:
         if isinstance(s, TpyNestedDef):
             defs.append(s)
+        elif isinstance(s, TpyBlock):
+            runs.append(s.body)
         elif isinstance(s, (TpyForEach, TpyWhile)):
             loops.append(s)
 
@@ -723,7 +730,8 @@ def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
             if (binding is not None and binding.kind is ReadKind.SITE
                     and isinstance(binding.node, TpyComprehensionGenerator)):
                 warn_once(ctx, loop_message(closure, name, True), closure)
-    _warn_rebound_after(ctx, body, captures)
+    for run in runs:
+        _warn_rebound_after(ctx, run, captures)
     for loop in loops:
         _warn_loop_rebinds(ctx, loop, captures)
 
@@ -764,13 +772,19 @@ def _warn_loop_rebinds(ctx: 'SemanticContext', loop: TpyStmt,
     value. Not an escape-hoisted local, which every closure reads through
     one slot, as a Python cell does."""
     facts = loop_bindings_of(ctx.loop_bindings, loop, ctx.write_summaries)
-    rebound = facts.body | facts.target
     fs = ctx.func
     inside: list[Closure] = [lam for lam, _ in
                              value_capture_lambdas(loop.body, nested=True)]
-    walk_body_stmts(loop.body, lambda e: None,
-                    lambda s: inside.append(s)
-                    if isinstance(s, TpyNestedDef) else None)
+    # A name of a macro's block in the body is a new variable on each pass.
+    fresh: set[str] = set()
+
+    def on_stmt(s: TpyStmt) -> None:
+        if isinstance(s, TpyNestedDef):
+            inside.append(s)
+        elif isinstance(s, TpyBlock):
+            fresh.update(s.names)
+    walk_body_stmts(loop.body, lambda e: None, on_stmt)
+    rebound = (facts.body | facts.target) - fresh
     for closure in inside:
         names, bindings = captures.get(closure) or ([], {})
         for name in names:

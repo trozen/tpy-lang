@@ -16,7 +16,7 @@ from .settled import (Kind, landed as settled_landed, record_aug,
                       record_natural, record_value, settle_record)
 from ..compilation_context import get_current_compiler
 from ..holders import Holder, IterHolder
-from ..typesys import peel_slot, readonly_object, pending_view_of, readonly_protects, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
+from ..typesys import VoidType, peel_slot, readonly_object, pending_view_of, readonly_protects, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
 from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, holds_reference_object, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
                        holds_result_member, holds_readonly, canonical_readonly,
                        local_readonly_form,
@@ -61,7 +61,7 @@ from ..parse import (
     TpyExpr,
     TpyStmt, TpyVarDecl, TpyTupleUnpack, TpyAssign, TpyAugAssign, TpyDelItem, TpyDelVar, TpyDelAttr, TpyExprStmt, TpyReturn, TpyYield,
     TpyIf, TpyWhile, TpyForEach, TpyBreak, TpyContinue, TpyAssert,
-    TpyRaise, TpyExceptHandler, TpyTry, TpyWith, TpyWithItem, TryTier,
+    TpyRaise, TpyExceptHandler, TpyTry, TpyWith, TpyWithItem, TryTier, TpyBlock,
     TpyGlobal, TpyNonlocal, TpyNestedDef,
     TpyAwait, TpyCall, TpyCallLike, TpyMethodCall, TpyArrayLiteral, TpyListComprehension, TpyCoerce,
     TpyListRepeat, TpyDictLiteral, TpySetLiteral,
@@ -125,7 +125,7 @@ from .storage_walk import (EscapePosition, LoanSource, MarkRequest, Unkeyed,
                            path_key, receiver_leaves,
                            storage_key, storage_roots, StorageKey,
                            view_leaves)
-from .def_reach import def_reach
+from .def_reach import DefReach, def_reach
 from .flow_facts import FlowFacts, condition_walrus_targets
 from .literal_utils import bound_value_from_expr, is_char_literal_init
 from ..diagnostics import SemanticError, TypeMismatchError, NOCOPY_REMEDIATION_HINT, not_assigned_message
@@ -802,6 +802,12 @@ def _handle_pinned_view_rebind(ctx: SemanticContext, name: str, stmt: TpyStmt) -
                 f" (reassignment invalidates view '{view_name}')",
                 stmt
             )
+    _drop_pinned_view(ctx, name)
+
+
+def _drop_pinned_view(ctx: SemanticContext, name: str) -> None:
+    """``name`` pins no source as a view any more."""
+    aliases = ctx.func.pinned_view_aliases
     for source in list(aliases):
         views = aliases[source]
         if name in views:
@@ -1701,6 +1707,32 @@ class StatementAnalyzer:
         self.ctx.copy_warning(
             lambda n: f"copies {shown} into owned storage; {remedy()}{n}",
             value, value, note=self.compat.binding_note(value))
+
+    def _analyze_macro_block(self, block: TpyBlock) -> None:
+        """The statements of a call macro, then the end of the names it
+        generated: what they borrowed is free again."""
+        if self.ctx.first_block is None:
+            self.ctx.first_block = block
+        self._check_returns_nothing(block)
+        block.decided = self.analyze_block(block.body) or None
+        for name in block.names:
+            self.ctx.func.borrow_tracker.remove_borrower(name)
+            self.ctx.func.pinned_view_aliases.pop(name, None)
+            _drop_pinned_view(self.ctx, name)
+
+    def _check_returns_nothing(self, block: TpyBlock) -> None:
+        """`return m()` of a macro without a result is judged as one of a
+        function that returns nothing; before its statements, which may end
+        before the `return`."""
+        if not block.returns_nothing:
+            return
+        fn = self.ctx.func.current_function
+        # At module level a written `return` passes too.
+        if fn is not None and (fn.is_generator or not isinstance(
+                unwrap_ref_type(fn.return_type), VoidType)):
+            raise self.ctx.error(
+                f"call macro '{block.macro}' gives no value to return",
+                block)
 
     def _analyze_return_value(self, stmt: TpyReturn) -> None:
         """The value half of a `return` statement's analysis."""
@@ -2679,7 +2711,7 @@ class StatementAnalyzer:
         self.pend.resolve_ready()
 
     def analyze_block(self, stmts: list[TpyStmt], *,
-                      enter: Callable[[TpyStmt], None] | None = None) -> None:
+                      enter: Callable[[TpyStmt], None] | None = None) -> bool:
         """Analyze a statement list in order. Once a decided statement
         (`dead_arms`) leaves the list terminated, the statements after it
         are unreachable, a dead arm as any other: they are dropped
@@ -2688,7 +2720,10 @@ class StatementAnalyzer:
         The prescans (hoisting, written names, alias and loop-frame scans,
         liveness) ran over the list as written: what they found in a dead
         arm or a dropped tail is a superset of what the analyzed list
-        holds, and stays sound for it."""
+        holds, and stays sound for it.
+
+        Whether it dropped them: a macro's block that ends so ends the list
+        around it too."""
         f = self.ctx.func
         for i, s in enumerate(stmts):
             if enter is not None:
@@ -2698,7 +2733,8 @@ class StatementAnalyzer:
             if (getattr(s, "decided", None) is not None
                     and not was_terminated and f.init_terminated):
                 del stmts[i + 1:]
-                return
+                return True
+        return False
 
     def analyze_stmt(self, stmt: TpyStmt) -> None:
         """Analyze a statement."""
@@ -2823,14 +2859,15 @@ class StatementAnalyzer:
         fn = self.ctx.func.current_function
         body = (fn.body if isinstance(fn, TpyFunction)
                 else self.ctx.module_top_level_stmts)
-        if body is None or stmt.loc is None:
+        if body is None:
             return None
-        start = (stmt.loc.line, stmt.loc.column)
+        # Not by line: all that a macro builds has the line of its call.
+        order = DefReach(body)
+        first, last = order.order, order.last
+        if stmt not in first:
+            return None
+        start = first[stmt]
         unknown = 1 << 60
-
-        def end_of(s: TpyStmt) -> int:
-            return (s.loc.end_line if s.loc is not None and s.loc.end_line
-                    else unknown)
 
         # Where the kept value stops being live. A read inside a loop keeps it
         # live to the end of the outermost such loop; a nested def that reads
@@ -2859,23 +2896,26 @@ class StatementAnalyzer:
             for s in stmts:
                 here = loop_end
                 if here is None and isinstance(s, (TpyForEach, TpyWhile)):
-                    here = end_of(s)
+                    here = last[s]
                 if isinstance(s, TpyNestedDef):
                     if kept & _nested_def_free_names(
                             s.func, self.ctx.local_names_for(s.func)):
                         horizon = unknown
                     continue
-                if (s is not stmt and s.loc is not None
-                        and (s.loc.line, s.loc.column) > start
+                if (first[s] > start
                         and any(kept & collect_name_refs(e) for e in s.exprs())):
-                    horizon = max(horizon, here if here is not None else end_of(s))
+                    horizon = max(horizon, here if here is not None else last[s])
                 for sub in s.sub_bodies():
                     reads(sub, here)
-        reads(body, None)
+        # A name of a macro's block is gone at the end of the block: only what
+        # is in the block can run while its value is live.
+        block = order.block_holding(stmt, kept)
+        reads(body if block is None else block.body, None)
 
         names: set[str] = set()
         enclosing = [s for s in self.ctx.func.compound_stack
-                     if isinstance(s, (TpyForEach, TpyWhile))]
+                     if isinstance(s, (TpyForEach, TpyWhile))
+                     and (block is None or first[s] > first[block])]
 
         def scan(stmts: 'list[TpyStmt]', always: bool) -> None:
             def on_stmt(s: TpyStmt) -> None:
@@ -2883,9 +2923,7 @@ class StatementAnalyzer:
                     return
                 if isinstance(s, TpyNestedDef) or always:
                     names.update(_names_rebound_by(s))
-                elif (s.loc is not None
-                        and start < (s.loc.line, s.loc.column)
-                        and s.loc.line <= horizon):
+                elif start < first[s] <= horizon:
                     names.update(_names_rebound_by(s))
             walk_body_stmts(stmts, lambda e: None, on_stmt)
         scan(body, False)
@@ -2968,6 +3006,8 @@ class StatementAnalyzer:
 
         if isinstance(stmt, TpyVarDecl):
             self._analyze_var_decl(stmt)
+        elif isinstance(stmt, TpyBlock):
+            self._analyze_macro_block(stmt)
         elif isinstance(stmt, TpyTupleUnpack):
             self._analyze_tuple_unpack(stmt)
         elif isinstance(stmt, TpyAssign):

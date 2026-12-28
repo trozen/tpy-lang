@@ -897,6 +897,7 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
 
     # Heavy imports, deferred past the warm path (see top-of-module note).
     from .parse import ParseError
+    from .diagnostics import as_shown
     from .sema import SemanticError, DiagnosticLevel, format_diagnostics
     from .explain import explain_facts, explain_send_sync
     from .facts import FactError, FactLog
@@ -1067,7 +1068,8 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             if not building:
                 # Sema's warnings were printed before codegen.
                 for compiled, diag in emission.warnings:
-                    print(diag.format(source_name_of(compiled.path), source_name_of),
+                    print(as_shown(diag, compiled).format(
+                              source_name_of(compiled.path), source_name_of),
                           file=sys.stderr)
             # The summary and the build cache list every warning in source order.
             warning_messages = [line for diag, line in format_diagnostics(

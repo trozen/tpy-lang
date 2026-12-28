@@ -16,7 +16,7 @@ import sys
 import textwrap
 from contextlib import contextmanager
 from dataclasses import dataclass, field, fields
-from typing import Any, Callable, Iterator, Literal, NoReturn, Sequence, TYPE_CHECKING
+from typing import Any, Callable, Iterable, Iterator, Literal, NoReturn, Sequence, TYPE_CHECKING
 
 from .parse.nodes import ParseError as _ParseError, unshare as _unshare, assignment as _assignment, is_parse_node as _is_parse_node
 from .typesys import BYTES as _BYTES
@@ -62,7 +62,7 @@ from .macro_state import (BUILDER_TMP as _BUILDER_TMP,
                           CURRENT as _ALLOC_CURRENT, MACRO_NAME as _MACRO_NAME,
                           MacroError, MacroMisuseError as _MacroMisuseError,
                           NOW as _ALLOC_NOW)
-from .parse.nodes import lexical_fields as _lexical_fields, SynthName as _SynthName, LinkedDefHandedOver as _LinkedDefHandedOver, copy_referring as _copy_referring, fresh_copy as _fresh_copy, mark_given as _mark_given, locate_default as _locate_default, same_default as _same_default, set_homes as _set_homes, take_over as _take_over
+from .parse.nodes import MacroBlock as _MacroBlock, lexical_fields as _lexical_fields, SynthName as _SynthName, LinkedDefHandedOver as _LinkedDefHandedOver, copy_referring as _copy_referring, fresh_copy as _fresh_copy, mark_given as _mark_given, locate_default as _locate_default, same_default as _same_default, set_homes as _set_homes, take_over as _take_over
 
 # Public type aliases for macro module type annotations
 Expr = TpyExpr
@@ -263,7 +263,8 @@ def call_macro(fn: Callable) -> Callable:
     """Mark a function as a call-site macro.
 
     Call macros receive a CallMacroContext + MacroArg per argument.
-    They return a replacement TpyExpr that sema analyzes.
+    They return a replacement TpyExpr that sema analyzes, or an `ast.block`
+    whose statements run where the call stands.
     """
     fn._is_call_macro = True
     return fn
@@ -861,6 +862,12 @@ class CallMacroContext(_MacroContextBase):
         self._emitter: Callable | None = None
         self._constant = False
         self._composed = False
+        # Set by the expander: the call's arguments in the order written,
+        # and the macro's parameter each goes to.
+        self._args: list[MacroArg] = []
+        self._arg_names: list[str] = []
+        # What `bind` gave, by the argument's position in `_args`.
+        self._bound: dict[int, Binder] = {}
 
     def emit_function(self, name: str, params: list[tuple[Any, TpyType]],
                       return_type: TpyType, body: list[TpyStmt]) -> Helper:
@@ -880,6 +887,24 @@ class CallMacroContext(_MacroContextBase):
         """The macro's own module (None), or a module its `macro_deps`
         declares: a root for `ast.method_call` / `ast.field_access`."""
         return self._forms.module_form(name, self._loc)
+
+    def bind(self, arg: MacroArg) -> TpyExpr:
+        """The value of an argument of this call, as a function's parameter
+        has it. The argument runs once, before the statements of the
+        `ast.block` the macro returns, and the bound arguments run in the
+        order the caller wrote them, whatever the order of the `bind` calls;
+        one bound and not used runs too. The expression this gives may be put
+        in any number of places. It cannot be assigned to: copy it to a
+        generated name (`ast.fresh_tmp`) first. `arg.expr` is the argument as
+        written instead, which runs where, and as often as, the macro puts
+        it."""
+        at = next((i for i, a in enumerate(self._args) if a is arg), None)
+        if at is None:
+            raise MacroError(f"macro '{_MACRO_NAME.get()}': ctx.bind takes an "
+                             f"argument of the call")
+        if at not in self._bound:
+            self._bound[at] = Binder(self._arg_names[at])
+        return TpyName(self._bound[at])
 
     def builtin(self, name: str) -> TpyExpr:
         """The builtin `name`, whatever the caller binds."""
@@ -2366,6 +2391,25 @@ class AstBuilder:
     def assign(self, target: Expr, value: Expr) -> Stmt:
         return _assignment(target, value)
 
+    def block(self, stmts: list[Stmt], result: Expr | None = None
+              ) -> _MacroBlock:
+        """What a call macro returns to run `stmts` (from `ast.quote` or the
+        builders) where its call stands, `result` being the call's value; a
+        macro without one gives no value, as a function that returns nothing.
+        The call must stand alone on a line or be the whole operand of a
+        `return`. As in a function, the generated names end with the block
+        and nothing in it returns from, or jumps in, the calling code."""
+        def refuse(what: str) -> NoReturn:
+            raise MacroError(
+                f"macro '{_MACRO_NAME.get()}': ast.block takes {what}")
+
+        held = list(stmts) if isinstance(stmts, Iterable) else [None]
+        if not all(isinstance(s, TpyStmt) for s in held):
+            refuse("a list of statements")
+        if result is not None and not isinstance(result, TpyExpr):
+            refuse("an expression as its result")
+        return _MacroBlock(held, result)
+
     def expr_stmt(self, expr: Expr) -> Stmt:
         return TpyExprStmt(expr=expr)
 
@@ -2549,12 +2593,21 @@ def _fragment_errors(source: str) -> Iterator[None]:
         yield
     except SyntaxError as e:
         raise MacroError(
-            f"syntax error in quoted source: `{_fragment_line(source, e.lineno)}`") from None
+            f"{_of_macro()}syntax error in quoted source: "
+            f"`{_fragment_line(source, e.lineno)}`") from None
     except _ParseError as e:
         preview = _fragment_line(source, e.lineno)
         if len(preview) > 60:
             preview = preview[:57] + "..."
-        raise MacroError(f"{e} (source: `{preview}`)") from None
+        raise MacroError(
+            f"{_of_macro()}{e} (source: `{preview}`)") from None
+
+
+def _of_macro() -> str:
+    """How an error about the running macro's quote starts: the quoted text
+    is not in the source the error's line shows."""
+    name = _MACRO_NAME.get()
+    return f"macro '{name}': " if name else ""
 
 
 def _fragment_line(source: str, lineno: int | None) -> str:

@@ -6,7 +6,8 @@ from __future__ import annotations
 from dataclasses import MISSING, Field, fields
 
 from tpyc.parse.nodes import (
-    TpyArrayLiteral, TpyAssert, TpyAssign, TpyAugAssign, TpyAwait, TpyBinOp, TpyBoolLiteral,
+    TpyArrayLiteral, TpyAssert, TpyAssign, TpyAugAssign, TpyAwait, TpyBinOp, TpyBlock,
+    TpyBoolLiteral,
     TpyBreak, TpyBytesLiteral, TpyCall, TpyCallLike, TpyChainedCompare, TpyCoerce, TpyContinue,
     TpyDelAttr, TpyDelItem, TpyDelVar, TpyDictComprehension, TpyDictLiteral, TpyExpr, TpyExprStmt,
     TpyFieldAccess, TpyFloatLiteral, TpyForEach, TpyFString, TpyFunction, TpyGeneratorExpression,
@@ -64,7 +65,7 @@ WORDS: dict[type, str] = {
     TpyContinue: "a `continue`", TpyPassStmt: "a `pass`", TpyGlobal: "a `global`",
     TpyNonlocal: "a `nonlocal`", TpyRaise: "a `raise`", TpyTry: "a `try`", TpyWith: "a `with`",
     TpyNestedDef: "a `def` inside another statement", TpyMatch: "a `match`",
-    TpyImport: "an import",
+    TpyImport: "an import", TpyBlock: "a call macro that gives statements",
 }
 # What makes one of these forms that are refused, by the field that says so.
 FORMS: dict[tuple[type, str], str] = {

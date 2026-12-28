@@ -1,0 +1,21 @@
+main::__tpy_init: uncovered (module initialization)
+main::scale@7:0: covered (storage: no_proof_required), summary: known
+main::half@11:0: covered (storage: no_proof_required), summary: known
+main::user_argument@15:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::explicit@23:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::negative@31:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::narrow@39:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::operand@47:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::reflected@55:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::augmented@63:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::library_argument@72:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::summed@80:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::annotated_local@90:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::optional_local@99:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::returned@109:0: covered (storage: no_proof_required), summary: known
+main::return_value@113:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::field@128:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::element@138:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::limits@148:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+main::main@159:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Point.__init__@124:4: covered (storage: no_proof_required), summary: known

@@ -641,6 +641,8 @@ cases/locals/error_view_call_elem_decl
     main.py:13: error: in function 'via_tail': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.borrow_source)
 cases/macros/call_macro_name_forms
     part_helpers.py:32: warning: the return type 'list[int32]' lends the result, but 'x' is created inside 'dangling' and freed when it returns; declare the return type 'Own[list[int32]]' to hand it over
+cases/macros/error_call_macro_block_codegen
+    main.py:7: error: call macro 'show' expands to statements, which C++ code generation does not support yet
 cases/macros/error_call_macro_nested_error_return
     main.py:21: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:error_return.nested_call)
 cases/match/error_as_capture_record_tier

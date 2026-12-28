@@ -23,7 +23,7 @@ from .identity_map import IdentityMap, IdentitySet
 from .parse import (
     TpyStmt, TpyExpr, TpyVarDecl, TpyTupleUnpack, TpyAssign, TpyAugAssign,
     TpyIf, TpyWhile, TpyForEach, TpyReturn, TpyBreak, TpyContinue, TpyRaise,
-    TpyMatch, TpyNestedDef, TpyDelVar, TpyTry, TpyWith, TpyNonlocal,
+    TpyMatch, TpyNestedDef, TpyDelVar, TpyTry, TpyWith, TpyBlock, TpyNonlocal,
     TpyName, TpyFieldAccess, TpySubscript, TpyNamedExpr, TpyFunction,
     TpyBoolLiteral, TpyAssert, TpyTupleLiteral, TpyLambda,
 )
@@ -33,6 +33,7 @@ from .parse.nodes import (comp_scope, iter_capture_bindings,
                           walrus_bindings,
                           written_names)
 from .prescan import local_names_of
+from .storage_trace import Trace, trace
 
 # source_name -> set[alias_name] reverse map
 _Aliases = dict[str, set[str]]
@@ -101,6 +102,10 @@ class _Walk:
     # may run again and the enclosing frame may read them after it, so no
     # read of one in this body is a last use.
     captured: frozenset[str] = frozenset()
+    # The names the innermost macro block around binds, gone at its end.
+    block_names: frozenset[str] = frozenset()
+    # alias_name -> source_name, as recorded.
+    alias_sources: dict[str, str] = field(default_factory=dict)
 
 
 def _holders(live: set[Holder]) -> frozenset[Holder]:
@@ -163,13 +168,6 @@ def analyze_last_uses(
     `captured` is what this body, itself a closure, reads from outside.
     """
     source_aliases = _build_source_aliases(alias_sources) if alias_sources else {}
-    # Per-alias detachment: aliases created before their source's reassignment
-    # point to old storage and don't constrain moves of the new value.
-    # Re-activated at the reassignment point going backward.
-    detached_aliases, first_reassign_pos = (
-        _compute_alias_detachment(stmts, source_aliases, alias_sources)
-        if alias_sources else (set(), {})
-    )
     # A name a nested def or lambda captures is never moved anywhere in the
     # body: the closure reads the variable itself whenever it runs, and
     # where that can be -- a later call, a copy of the def passed on, a
@@ -182,10 +180,10 @@ def analyze_last_uses(
     if pinned is None:
         pinned = closure_pinned_names(stmts)
     live: set[Holder] = set(pinned)
-    w = _Walk(IdentitySet(), source_aliases, detached_aliases,
+    w = _Walk(IdentitySet(), source_aliases, set(),
               returned_through=_returned_names_by_try(stmts), pinned=pinned,
-              captured=captured)
-    _analyze_stmts_backward(stmts, live, w, first_reassign_pos)
+              captured=captured, alias_sources=alias_sources or {})
+    _analyze_run(stmts, live, w)
     if same_stmt_alias_reads is not None:
         same_stmt_alias_reads.update(w.same_stmt_alias_reads)
     if repeated_reads is not None:
@@ -383,6 +381,8 @@ def stmts_terminate(stmts: list[TpyStmt], *,
     def term(body: list[TpyStmt]) -> bool:
         return stmts_terminate(body, any_with_suppresses=any_with_suppresses)
 
+    if isinstance(last, TpyBlock):
+        return term(last.body)
     if isinstance(last, TpyIf):
         # A test sema decided runs one arm only (`sema.dead_arms`).
         if last.decided is not None:
@@ -479,6 +479,17 @@ def _has_loop_jump(stmts: list[TpyStmt],
 
 # -- Backward analysis --------------------------------------------------------
 
+def _analyze_run(stmts: list[TpyStmt], live: set[Holder], w: _Walk) -> None:
+    """The statements of a function, or of a macro's block, which binds its
+    names as a called function's body does. An alias created before its
+    source's reassignment points to old storage and does not constrain moves
+    of the new value; going backward, it does again at the reassignment."""
+    detached, first_reassign_pos = _compute_alias_detachment(
+        stmts, w.source_aliases, w.alias_sources)
+    w.detached_aliases |= detached
+    _analyze_stmts_backward(stmts, live, w, first_reassign_pos)
+
+
 def _analyze_stmts_backward(
     stmts: list[TpyStmt],
     live: set[Holder],
@@ -524,6 +535,24 @@ def _hide_new_aliases(names: Iterable[str | None], value: TpyExpr,
     return hidden
 
 
+def _lend_to_block(names: Iterable[str | None], value: TpyExpr,
+                   live: set[Holder], w: _Walk) -> None:
+    """What a macro block's own names take is lent to them, as to a
+    parameter: the object is its owner's when the block ends."""
+    if not w.block_names.isdisjoint(names):
+        live |= _held(trace(value)) - w.block_names
+
+
+def _held(t: Trace) -> set[str]:
+    """The names whose object, or a part of it, the value `t` climbs is or
+    refers to: a tuple refers to its elements, a list owns them."""
+    if isinstance(t.end, TpyName):
+        return {t.end.name}
+    parts = (map(trace, t.end.children()) if isinstance(t.end, TpyTupleLiteral)
+             else t.arms)
+    return {n for part in parts for n in _held(part)}
+
+
 def _analyze_stmt(stmt: TpyStmt, live: set[Holder], w: _Walk) -> None:
     """Analyze a single statement for last uses; a walrus in its own
     expressions binds where what is live after it or on entry to it may be
@@ -564,6 +593,7 @@ def _analyze_stmt_kind(stmt: TpyStmt, live: set[Holder], w: _Walk) -> None:
         _kill_carry(stmt.name, live)
         # Reads from the init expression
         if stmt.init:
+            _lend_to_block([stmt.name], stmt.init, live, w)
             hidden = _hide_new_aliases([stmt.name], stmt.init, live, w)
             _process_reads(stmt.init, live, w)
             live |= hidden
@@ -578,6 +608,7 @@ def _analyze_stmt_kind(stmt: TpyStmt, live: set[Holder], w: _Walk) -> None:
         for name in stmt.targets:
             if name is not None:
                 _kill_carry(name, live)
+        _lend_to_block(stmt.targets, stmt.value, live, w)
         hidden = _hide_new_aliases(stmt.targets, stmt.value, live, w)
         _process_reads(stmt.value, live, w)
         live |= hidden
@@ -636,6 +667,10 @@ def _analyze_stmt_kind(stmt: TpyStmt, live: set[Holder], w: _Walk) -> None:
 
     elif isinstance(stmt, TpyWith):
         _analyze_with(stmt, live, w)
+
+    elif isinstance(stmt, TpyBlock):
+        _analyze_run(stmt.body, live,
+                     replace(w, block_names=frozenset(stmt.names)))
 
     elif isinstance(stmt, TpyTry):
         _analyze_try(stmt, live, w)

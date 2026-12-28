@@ -1,0 +1,1 @@
+main.py:6: error: macro 'show': ctx.bind takes an argument of the call

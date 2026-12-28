@@ -1,0 +1,1 @@
+main.py:6: error: call macro 'stop_at' expands to a 'return', which would act on the calling code

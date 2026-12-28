@@ -992,19 +992,20 @@ def _frontend_registry_for(src_file: Path):
 def _case_diagnostics(compiler, modules) -> list[tuple[Diagnostic, str]]:
     """`format_diagnostics` without the warnings about the files of the case's own
     `library`: they stand for the standard library, whose files get none."""
-    found = format_diagnostics(compiler, modules)
     library = _own_library(compiler.entry_point)
     if library is None:
-        return found
+        return format_diagnostics(compiler, modules)
 
     def of_library(path: Path | None) -> bool:
         return path is not None and Path(path).resolve().is_relative_to(library.resolve())
 
-    theirs = {id(d) for m in modules if m.analyzer is not None and of_library(m.path)
-              for d in m.analyzer.diagnostics}
-    return [(d, line) for d, line in found
+    drivers = format_diagnostics(compiler, ())
+    found = [(None, *shown) for shown in drivers]
+    for m in modules:
+        found += [(m.path, *shown) for shown in format_diagnostics(compiler, [m])[len(drivers):]]
+    return [(d, line) for path, d, line in found
             if d.level == DiagnosticLevel.ERROR
-            or not (id(d) in theirs or of_library(d.loc.file if d.loc else None))]
+            or not (of_library(path) or of_library(d.loc.file if d.loc else None))]
 
 
 def _accumulated_warnings(compiler) -> list[str]:

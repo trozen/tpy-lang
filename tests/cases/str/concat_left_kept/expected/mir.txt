@@ -1,0 +1,20 @@
+main::__tpy_init: uncovered (module initialization)
+main::make@8:0: covered (storage: no_proof_required), summary: known
+main::make_bytes@12:0: covered (storage: no_proof_required), summary: known
+main::str_fresh@37:0: covered (storage: no_proof_required), summary: known
+main::str_chain@44:0: covered (storage: no_proof_required), summary: known
+main::str_named@51:0: covered (storage: no_proof_required), summary: known
+main::str_chosen@65:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::dying_field@77:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)
+main::view_of_left@86:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
+main::str_global@95:0: covered (storage: no_proof_required), summary: known
+main::frame_texts@100:0: uncovered (unsupported hoisted value)
+main::string_left@106:0: covered (storage: no_proof_required), summary: known
+main::bytes_fresh@114:0: covered (storage: no_proof_required), summary: known
+main::bytes_chain@121:0: covered (storage: no_proof_required), summary: known
+main::bytes_named@126:0: covered (storage: no_proof_required), summary: known
+main::with_bytearray@137:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::main@145:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Dying.__del__@33:4: uncovered (missing receiver fact)
+main::Holder.__init__@20:4: covered (storage: no_proof_required), summary: known
+main::Dying.__init__@29:4: uncovered (custom record special member), summary: opaque (custom record special member)

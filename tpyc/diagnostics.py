@@ -137,7 +137,8 @@ class Diagnostic:
             if self.loc.file:
                 name = (path_name(Path(self.loc.file)) if path_name is not None
                         else self.loc.file)
-            return f"{name}:{self.loc.line}: {self.level.value}: {self.message}"
+            return (f"{name}:{self.loc.line}: {self.level.value}: "
+                    f"{self.message}{self.loc.note()}")
         return f"{filename}: {self.level.value}: {self.message}"
 
 
@@ -156,8 +157,8 @@ def distinct_diagnostics(diagnostics: Iterable[Diagnostic]) -> list[Diagnostic]:
     kept: list[Diagnostic] = []
     for d in diagnostics:
         loc = d.loc
-        key = ((d.level, d.message, loc.file, loc.line, loc.column) if loc
-               else (d.level, d.message))
+        key = ((d.level, d.message, loc.file, loc.line, loc.column, loc.macros)
+               if loc else (d.level, d.message))
         if key in seen:
             continue
         seen.add(key)
@@ -212,8 +213,25 @@ def format_diagnostics(
             continue
         name = path_name(module.path)
         out.extend((d, d.format(name, path_name))
-                   for d in distinct_diagnostics(module.analyzer.diagnostics))
+                   for d in shown_diagnostics(module))
     return out
+
+
+def as_shown(diagnostic: Diagnostic, module: 'CompiledModule') -> Diagnostic:
+    """A diagnostic of the analyzed `module` as every printer gives it: with
+    the names macros generated told as the macros call them."""
+    assert module.analyzer is not None
+    return Diagnostic(diagnostic.level, *module.analyzer.name_allocator.shown(
+        diagnostic.message, diagnostic.loc))
+
+
+def shown_diagnostics(module: 'CompiledModule') -> list[Diagnostic]:
+    """What a printer gives of the analyzed `module`: repeats are told once
+    shown, as the clones of one body each have a generated name of their
+    own for what the macro calls one thing."""
+    assert module.analyzer is not None
+    return distinct_diagnostics(as_shown(d, module)
+                                for d in module.analyzer.diagnostics)
 
 
 def _base_name(path: Path) -> str:
@@ -233,7 +251,8 @@ class SemanticError(Exception):
         """Format error with file:line prefix."""
         name = self.filename or filename
         if self.loc:
-            return f"{name}:{self.loc.line}: error: {self.message}"
+            return (f"{name}:{self.loc.line}: error: {self.message}"
+                    f"{self.loc.note()}")
         return f"{name}: error: {self.message}"
 
 

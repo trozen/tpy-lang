@@ -14,6 +14,8 @@ class _SourceLine(Protocol):
     does not import the parser."""
     line: int
 
+    def note(self) -> str: ...
+
 
 class CodeGenError(Exception):
     """Error during C++ code generation."""
@@ -29,5 +31,6 @@ class CodeGenError(Exception):
         """Format error with file:line prefix."""
         name = self.filename or filename
         if self.loc:
-            return f"{name}:{self.loc.line}: error: {self.message}"
+            return (f"{name}:{self.loc.line}: error: {self.message}"
+                    f"{self.loc.note()}")
         return f"{name}: error: {self.message}"

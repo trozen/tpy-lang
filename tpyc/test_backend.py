@@ -20,6 +20,7 @@ from .compilation_context import activate_compiler
 from .compiler import Compiler
 from .cpp_names import module_init_cpp_name
 from .repl import REPLSession
+from .sema.name_alloc import NameAllocator
 from .testing import is_refusal
 from .toolchain import CppCompilerConfig
 
@@ -323,7 +324,8 @@ def test_a_module_is_found_once_for_all_errors(monkeypatch) -> None:
     asked = []
     monkeypatch.setattr(backend, "module_name", lambda m: asked.append(m) or m.name)
     modules = [SimpleNamespace(name=f"m{k}", is_entry_point=k == 0, path=Path(f"m{k}.py"),
-                               ast=SimpleNamespace(directives=SimpleNamespace(ext_module=False)))
+                               ast=SimpleNamespace(directives=SimpleNamespace(ext_module=False)),
+                               analyzer=SimpleNamespace(name_allocator=NameAllocator()))
                for k in range(50)]
 
     def refuse(_modules):

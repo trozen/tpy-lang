@@ -1,0 +1,4 @@
+main::__tpy_init: uncovered (module initialization)
+main::relay@8:0: uncovered (unsupported parameter type)
+main::straight@13:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::<genexpr>@16:13: uncovered (unsupported capture of an enclosing local)

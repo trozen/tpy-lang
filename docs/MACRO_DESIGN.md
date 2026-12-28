@@ -7,7 +7,7 @@
 | 1 | Class macros: `@class_macro` decorator, `ClassInfo`/`FieldInfo`/`TypeInfo` API, `__tpy__ = {"mod": "macro"}` marker, `@dataclass` replacement | Done |
 | 1b | Macro kwargs validation: typed macro signatures with automatic validation via `inspect.signature` | Done |
 | 1c | Generic `field()` handling: `Field` descriptor + `field()` function in macro module, `call_macro_field_function` infrastructure | Done |
-| 2 | Call-site macros: `@call_macro` functions are handed the written argument syntax (`MacroArg`: expr + declared type) and return the replacement `TpyExpr`, which takes the call's slot before analysis (see "How Call-Site Macros Work"). Resolver macros (`@resolver_macro`) pick a plain call from the operands' types. Use cases: `struct.unpack` / `calcsize`, logging, query expressions (`asdict` / `astuple` are not supported yet: TODO.md "dataclass conversion") | Done |
+| 2 | Call-site macros: `@call_macro` functions are handed the written argument syntax (`MacroArg`: expr + declared type) and return the replacement `TpyExpr`, which takes the call's slot before analysis, or an `ast.block` of statements (front end only so far) (see "How Call-Site Macros Work"). Resolver macros (`@resolver_macro`) pick a plain call from the operands' types. Use cases: `struct.unpack` / `calcsize`, logging, query expressions (`asdict` / `astuple` are not supported yet: TODO.md "dataclass conversion") | Done |
 | 3+4 | Source-based macro authoring: `quote()` / `add_method_from_source` for writing macro output as TPy source strings instead of AST builder calls | Done |
 | 5 | CPython compatibility: `lib/cpy/tpyc/macro_api.py` backend targeting Python `ast` module | Dropped |
 | 6 | TpyMini VM: tree-walking interpreter for self-hosted compiler | Not started |
@@ -30,7 +30,7 @@ below.
 | Macro ordering / composition | Multiple macros on one class, inner-to-outer application order |
 | FieldInfo.metadata | Typed metadata for macro-specific field annotations (e.g. `proto.Field`) |
 | API tightening | `set_match_args()` is boilerplate -- auto-derive from init params. More broadly, reduce exposed compiler internals; common patterns (field management, method generation, match support) should be automatic |
-| `TpyBlockExpr` | Block expression: sequence of statements + result expression. Codegen hoists statements to enclosing scope |
+| Blocks where a value is needed | `ast.block` in `x = m(...)` and inside expressions; the statement forms are built ("Blocks" below). TODO.md "`ast.block` where a value is needed" |
 | AST splicing in `quote()` | Embed computed `Expr`/`Stmt` objects into quoted source via `${expr}` syntax. Requires custom parse pass. Enables mixing static method shapes with dynamic AST fragments (e.g., computed comparison chains). Deferred -- f-string interpolation covers common cases |
 | Top-level companion records / functions | Lift the module-level emission methods (``emit_record``, ``emit_function``, ``replace_call``, ``fresh_module_name``) from ``BuilderContext`` into a shared ``ModuleEmitter`` helper held by ``ClassInfo`` and ``CallMacroContext`` too. Lets a class macro generate sibling records and free functions next to the decorated class (e.g. a key enum for JSON field dispatch, or a factory helper). Implementable today -- the BuilderTraceExpander prototype already does the work; only the home of the API would change. Caveats: the emission ordering caveats in ``emit_record``'s docstring (skipped inheritance / value-type validation) apply here too |
 | Nested companion types | ``cls.add_companion_type(name, ...)`` -- generate types nested *inside* the decorated class (rather than as siblings). Requires nested-class support in parser/sema/codegen first; the top-level companion item above is the simpler precursor |
@@ -280,7 +280,7 @@ the forms below. The forms:
 | Form | Meaning |
 |---|---|
 | a pasted argument (`arg.expr`, and each node `ast.clone` copied from it) | the caller's syntax, resolving where the caller wrote it; a node the macro put into a clone afterwards is macro-built |
-| `ast.fresh_tmp(hint)` | a generated name: a handle for any binder or read (`ast.name(h)`, `names=` of a quote), spelled when minted as `__tpy_m_<hint>` (suffixed `_2`, `_3`, ... among the module's generated names) under the prefix the compiler reserves, so no caller binding captures it or is captured by it -- a user name spelled `__tpy_...` is the user's error, not checked; never text -- `str(h)`, `f"{h}"`, `+`, `%` are errors |
+| `ast.fresh_tmp(hint)` | a generated name: a handle for any binder or read (`ast.name(h)`, `names=` of a quote), spelled when minted as `__tpy_m_<hint>` (suffixed `_2`, `_3`, ... among the module's generated names) under the prefix the compiler reserves, so no caller binding captures it or is captured by it -- a name the program itself spells `__tpy_m_...` is avoided, any other user name spelled `__tpy_...` is the user's error, not checked; never text -- `str(h)`, `f"{h}"`, `+`, `%` are errors |
 | `ctx.module()` / `ctx.module("dep")` | the macro's own module or one its `macro_deps` declares, the root of a member access or method call (`ast.method_call(ctx.module("dep"), "f", ...)`), through a hidden binding (`<md:dep>` / `<mm:mod>`) no program can write; of a macro module only its call macros and resolvers |
 | `ctx.builtin("len")` | the builtin, whatever the caller binds (a shadowed `print` / `iter` call or builtin value is not supported yet: BUGS.md#macro-built-print-under-caller-binding) |
 | `ctx.caller_ref(name)` | the caller module's binding of `name` (or a builtin); a local shadowing it at the call, or a name the module does not bind, is a located error |
@@ -308,8 +308,8 @@ passes the value as an argument); a dotted macro call is only
 `module.macro(...)` (a longer package path is refused until
 BUGS.md#dotted-package-path-binding); a call macro builds no `:=` (a
 walrus the caller wrote, which the parser's order rule judged, may be
-pasted; the macro binds with `ast.fresh_tmp` and an assignment in an
-emitted helper), and a pasted walrus moved into a comprehension's iterable
+pasted; the macro binds with `ast.fresh_tmp` and an assignment in a block
+or an emitted helper), and a pasted walrus moved into a comprehension's iterable
 is refused as in written code; syntax kept from another call's expansion
 is refused.
 
@@ -324,8 +324,83 @@ beside its string-returning `fresh_module_name` / `emit_function`; a handle
 another macro kind made, passed to a builder as a declaration's name, is
 spelled at once.
 
-**Single evaluation.** A macro that needs an argument once in a value it
-reads twice expands to a helper call: `ctx.emit_function(name, params,
+**Blocks.** A call macro may also give statements, with an optional result:
+
+```python
+@call_macro
+def clamp(ctx, x):
+    v = ast.fresh_tmp("v")
+    return ast.block(ast.quote("v = X\nif v > 10:\n    v = 10",
+                               names={"v": v, "X": ctx.bind(x)}),
+                     ast.name(v))
+
+return clamp(n + 1)     # x = n + 1; v = x; if v > 10: v = 10; return v
+```
+
+`ast.block(stmts, result=None)` takes statements from `ast.quote` or the
+`ast.*` builders. They run where the call stands, which must be alone on its
+line or the whole operand of a `return`; anywhere else (`y = m(...)`, a call
+inside an expression) a block is refused (TODO.md "`ast.block` where a value
+is needed"). A block behaves as the body of a called function: the names it
+generates end with it, and so do the borrows they hold. `return m()` of a macro
+without a result is accepted where the function returns nothing.
+
+**C++ generation does not support blocks yet.** A program with one passes the
+front end; the compiler then stops at the call with *call macro 'm' expands to
+statements, which C++ code generation does not support yet*. Blocks need the
+new code generation pipeline.
+
+An argument goes into a block in one of two ways:
+
+| | What it is | When it runs |
+|---|---|---|
+| `ctx.bind(arg)` | the argument's value, as a function's parameter has it | once, before the block's statements; bound arguments run in the order the caller wrote them, whatever the order of the `bind` calls, one that is never used included |
+| `arg.expr` | the argument as written | where the macro puts it, as often as it puts it there |
+
+What `bind` gives may be put in any number of places. It is a variable named
+after the macro's parameter. What can never change is written in place instead:
+a literal, number literals combined by `+`, `-`, `*`, `<<` and `~`, a lambda,
+and the name of a function, class or module that nothing else binds, bare or
+through a module (`m.f`). A
+`Final`'s name and `1 / 2` get a variable. A macro that returns an expression
+cannot bind: the variable needs a statement.
+
+Refused in a block, at the call and naming the macro:
+
+| In the block | Instead |
+|---|---|
+| an assignment to an argument, bound or as written (`A = 1`, `A += 1`); changing the object (`A.append(1)`) is fine | copy it to a generated name first |
+| an assignment to any other name of the caller | a generated name (`ast.fresh_tmp`) |
+| `return`, `yield`, and a `break` / `continue` of a loop around the call | the block's result; loops of its own |
+| `def` | `ctx.emit_function` |
+| `import` | `macro_deps` |
+| `class`, `global`, `nonlocal` | -- |
+| `:=` the macro builds | an assignment to a generated name |
+| `await`, `async for` or `async with` the macro builds | the caller writes the `await` in an argument |
+| a block inside other syntax | the block is what the macro returns |
+
+Limits:
+
+- A bound argument has a type of its own, as in `a = <argument>`: `[]` and a
+  choice between two lambdas are refused.
+- A caller's `@nocopy` local that is bound cannot be given away as `Own`; paste
+  `arg.expr` for that.
+- A `:=` the caller wrote, pasted under an `if` of the block and read after the
+  call, is refused without naming the macro. Bound, it works.
+- A macro that swaps the callee of a call it was handed for a block macro and
+  returns that call is refused; one that builds the call works.
+- `raise A` and `except A` with a name put in for `A` (a bound argument or
+  `arg.expr`) are refused; `raise A()` works.
+- A `raise` in a block at module level is refused, as a written one there is.
+- The name of a nested `def`, bound before that `def` runs, is refused only if
+  the block reads it.
+
+An error sema finds in what a block's macro built ends in *(in the expansion of
+call macro 'a', used by 'b')*; one in an argument is the caller's own.
+
+**Single evaluation.** A macro that returns an expression and reads an
+argument twice expands to a helper call (one that returns a block uses
+`ctx.bind`): `ctx.emit_function(name, params,
 return_type, body)` with `params` `(handle, type)` pairs returns a `Helper`
 handle (`ast.call(h, args)`, `ast.name(h)`; a keyword argument is labelled
 by the parameter's handle). Equal definitions share one private function;
@@ -490,6 +565,7 @@ class CallMacroContext:
     def module(name=None) -> Expr: ...                   # own module / a macro_deps module, a member-access root
     def builtin(name) -> Expr: ...                       # the builtin, whatever the caller binds
     def emit_function(name, params, return_type, body) -> Helper: ...  # params (handle, type); private helper, compiled once a reached call uses it
+    def bind(arg) -> Expr: ...                           # an argument's value, run once before the returned ast.block's statements (see "Blocks")
 
     # Diagnostics
     def warning(msg, loc=None) -> None: ...
@@ -538,7 +614,8 @@ def arg(ctx, x):
 | `ctx.body` (function macro) | the body itself, its types resolved | the body as the callback leaves it |
 | `FieldInfo.default_expr` of the class's own field | a copy | edits in place and `set_default` / `clear_default`, as the callback leaves them |
 | a default from `get_parent_fields()` or `ctx.get_record_fields()` | a copy | nothing; the copy may be edited (a call macro) or cloned, then placed elsewhere |
-| `MacroArg.expr` (call macro) | a copy | the returned expression |
+| `MacroArg.expr` (call macro) | a copy | the returned expression or block |
+| `ctx.bind(arg)` (call macro) | a name for the argument's value | the argument as the caller wrote it; edits of `arg.expr` do not reach it |
 | `MacroArg.expr` (builder) | the argument itself | what the builder emits or passes to `replace_call` |
 | `ResolverArg.expr`, `ctx.metadata` | a copy per run | the answer |
 
@@ -1086,11 +1163,12 @@ def model(cls: ClassInfo) -> None:
     cls.add_method(...)
 ```
 
-### Call-site macros (expression macros) -- Phase 2, done
+### Call-site macros (expressions and statements) -- Phase 2, done
 
 Look like function calls but expand inline at the call site, before
 analysis. The macro receives `MacroArg` wrappers (written AST expr + declared
-type) and returns a replacement `TpyExpr`.
+type) and returns a replacement `TpyExpr`, or an `ast.block` of statements
+("Blocks" above; not in C++ yet).
 
 ```python
 @call_macro
@@ -1160,7 +1238,7 @@ configuration (logging setup, route registration, schema declaration).
 Applied as a decorator on a free function. The compiler runs the macro in
 the expansion step (see "Phase order"; before the body is type-checked) with a `FunctionMacroContext`
 that exposes the function's signature and body and lets the macro mutate the
-body in place. Unlike a call-site macro (one expression) or a builder trace
+body in place. Unlike a call-site macro (one call) or a builder trace
 (one call chain), a function macro sees the *whole body* across statements --
 the granularity a cross-statement resolver (e.g. local-variable type
 deduction) needs.

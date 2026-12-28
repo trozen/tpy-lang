@@ -63,10 +63,10 @@ class Callable: ...
 # the argument (or lives inside its storage); "element" -- it is handed out
 # by ITERATING the argument, so a container lends its elements and an
 # iterator never does (its step is valid only until the next); "adopts"
-# (free functions only) -- the bound C++ has an rvalue overload that moves a
-# FRESH argument into the result, so the call keeps nothing of its storage
-# and the caller holds no temporary for it (a named one is lent as the
-# signature says); "none" -- nothing. A map with a "borrow" / "element"
+# (a method: `self` only) -- the result may take a FRESH argument over: an
+# rvalue overload of the bound C++ moves it in, so the call keeps nothing of
+# its storage and the caller holds no temporary for it (a named one is lent
+# as the signature says); "none" -- nothing. A map with a "borrow" / "element"
 # names every parameter that can lend storage; "none" only there. "borrow" also
 # admits an owned leaf the C++ passes by reference (`int`, `String`) when
 # the result is an owned value: `std::min` over `const BigInt&` hands back

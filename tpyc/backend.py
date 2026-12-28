@@ -298,7 +298,9 @@ def _lowered(files: _Files) -> Program:
 
 def _error(files: _Files, module: str, line: int | None, message: str) -> CodeGenError:
     m = files[module]
-    return CodeGenError(message, SourceLocation(line) if line is not None else None,
+    message, loc = m.analyzer.name_allocator.shown(
+        message, SourceLocation(line) if line is not None else None)
+    return CodeGenError(message, loc,
                         None if m.is_entry_point else os.path.relpath(m.path), m.name)
 
 

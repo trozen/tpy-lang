@@ -1,0 +1,1 @@
+main.py:11: error: call macro 'run' expands to an 'await' outside its arguments

@@ -397,7 +397,7 @@ implemented with the coupled contract in checkpoint 4.
     `@native` / `@cpp_template` -- `@native("tpy::next_or",
     result={"default": "borrow", "iterator": "element"})` -- which replaced a
     separate decorator at the user's decision (2026-10-04), stamped by
-    `TypeRegistrar._stamp_declared_borrow`; its users are `min` / `max`
+    `TypeRegistrar._stamp_result_contract`; its users are `min` / `max`
     (two or three operands, one iterable with and without `key=`),
     `next(it, default)` and the method `dict.get(key, default)`
     (`result={"default": "borrow", "self": "element", "key": "none"}`), the

@@ -27,6 +27,7 @@ from ..parse.nodes import (
     SynthName, TpyBoolLiteral, TpyBytesLiteral, TpyExprStmt, TpyFloatLiteral,
     TpyFunction, TpyIntLiteral, TpyModule, TpyName, TpyNoneLiteral, TpyStmt,
     TpyExpr, TpyStrLiteral, TpyTupleUnpack, TpyVarDecl, read_names,
+    stamp_stands_for,
 )
 
 # Exactly the nodes an `ast.Name` / `ast.Constant` element parses to: none of
@@ -115,14 +116,12 @@ def _lower(stmt: TpyTupleUnpack, elts: list[TpyExpr],
         temp = SynthName(f"__unpack_{n}_{i}")
         # The temp is live only between eval and bind; keep it a local of
         # the enclosing body (incl. module __tpy_init), never a global.
-        # `stands_for` is display text, no lexical field: a macro's
-        # generated target (a `Tok`) goes in as its plain spelling.
         evals.append(TpyVarDecl(temp, None, elt, loc=loc,
-                                module_init_local=True,
-                                stands_for=str(target)))
+                                module_init_local=True))
         binds.append(TpyVarDecl(target, declared.pop(target, None),
                                 TpyName(temp, loc=loc), loc=loc,
                                 unpack_target=True))
+        stamp_stands_for(evals[-1:], target, binds[-1].init)
     return evals + binds
 
 

@@ -1578,12 +1578,8 @@ class Compiler:
             if analyzer is not None:
                 # The deferred borrow, copy and match-subject checks raise
                 # here, after every component's mutation-fact propagation.
-                try:
+                with self._errors_attributed_to(compiled):
                     analyzer.finalize_borrow_checks(compiled.ast)
-                except SemanticError as e:
-                    if e.filename is None and not compiled.is_entry_point:
-                        e.filename = os.path.relpath(compiled.path)
-                    raise
 
         self._validate_ext_module_exports()
         self._decide_init_work()
@@ -3663,6 +3659,9 @@ class Compiler:
         try:
             yield
         except (SemanticError, CodeGenError) as e:
+            if compiled.analyzer is not None:
+                e.message, e.loc = compiled.analyzer.name_allocator.shown(
+                    e.message, e.loc)
             if (e.filename is None and compiled.path is not None
                     and not compiled.is_entry_point):
                 e.filename = os.path.relpath(compiled.path)
