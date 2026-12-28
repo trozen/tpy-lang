@@ -2,6 +2,7 @@
 programs on the real one, what the pipeline cannot do yet (an error at its line, never
 other C++), and what needs a file name, a C++ compiler or a build of its own."""
 
+import itertools
 import os
 import shutil
 import subprocess
@@ -373,6 +374,79 @@ back(32767, 65535, 4294967295)
     assert done.returncode == 0, done.stderr
     assert done.stdout.split() == [
         "-32768", "65535", "4294967295", "-32768", "0", "0", "32767", "65535", "4294967295"]
+
+
+# The whole numbers that a type has without a gap, and values to compare, as a program writes them.
+# Two neighbours at the limit, which are equal in a type that is too small. Each value is exactly
+# one of its type: the test itself has no float32.
+_NOT_A_NUMBER = "1e308 * 10.0 - 1e308 * 10.0"
+_ALL = float("inf")
+_NUMBERS: dict[str, tuple[float, float, list[str]]] = {
+    "bool": (0, 1, ["False", "True"]),
+    **{f"int{n}": (-2 ** (n - 1), 2 ** (n - 1) - 1,
+                   [str(-2 ** (n - 1)), "-1", "1", str(2 ** (n - 1) - 2),
+                    str(2 ** (n - 1) - 1)]) for n in (8, 16, 32, 64)},
+    **{f"uint{n}": (0, 2 ** n - 1, ["0", "1", str(2 ** n - 2), str(2 ** n - 1)]) for n in (8, 16, 32, 64)},
+    "int": (-_ALL, _ALL, [str(-2 ** 70), "-1", "1", str(2 ** 63), str(2 ** 70), str(2 ** 70 + 1)]),
+    "float32": (-2 ** 24, 2 ** 24, ["-0.5", "1.0", "16777216.0", f"float32({_NOT_A_NUMBER})"]),
+    "float": (-2 ** 53, 2 ** 53, ["-0.5", "1.0", "16777216.0", "16777217.0", "2147483647.5",
+                                    _NOT_A_NUMBER]),
+}
+_COMPARISONS = ["a < b", "a <= b", "a == b", "a != b", "a >= b", "a > b"]
+
+
+def _has_every_value_of(one: str, other: str) -> bool:
+    (low, high, _), (other_low, other_high, _) = _NUMBERS[one], _NUMBERS[other]
+    return (low <= other_low and other_high <= high
+            and (one.startswith("float") or not other.startswith("float")))
+
+
+def _comparing(pairs: list[tuple[str, str]]) -> list[str]:
+    return ["from tpy import *\nfrom testlib import print\n", *(
+        f"def f{i}(a: {a}, b: {b}) -> None:\n" + "".join(f"    print({c})\n" for c in _COMPARISONS)
+        for i, (a, b) in enumerate(pairs))]
+
+
+def test_two_numbers_compare_as_in_python_or_not_at_all(tpy: Tpy, tmp_path: Path) -> None:
+    """Every type beside every other: where one of the two has all values of the other."""
+    right, refused, not_yet = [], [], []
+    for a, b in itertools.product(_NUMBERS, repeat=2):
+        if not _has_every_value_of(a, b) and not _has_every_value_of(b, a):
+            refused.append((a, b))
+        elif a != b and "bool" in (a, b):
+            not_yet.append((a, b))
+        else:
+            right.append((a, b))
+    options = _on("real", tmp_path)
+
+    def is_error(pairs: list[tuple[str, str]], message: str) -> None:
+        source = "".join(_comparing(pairs))
+        (tmp_path / "prog.py").write_text(source)
+        done = tpy(*options, "prog.py")
+        assert done.returncode == 1 and done.stdout == "", done.stderr
+        found = [e.split(":")[1:4] for e in done.stderr.splitlines() if ": error: " in e]
+        lines = [n for n, line in enumerate(source.splitlines(), 1) if "print(" in line]
+        each = [pair for pair in pairs for _ in _COMPARISONS]
+        assert sorted((int(line), text.strip()) for line, _error, text in found) == [
+            (line, message.format(a, b)) for line, (a, b) in zip(lines, each, strict=True)]
+
+    is_error(refused, "Cannot compare {} with {}")
+    is_error(not_yet, "compiling a conversion from one type to another is not supported yet")
+
+    program = _comparing(right)
+    expected: list[tuple[str, str]] = []
+    for i, (a, b) in enumerate(right):
+        for x, y in itertools.product(_NUMBERS[a][2], _NUMBERS[b][2]):
+            program.append(f"f{i}({x}, {y})\n")
+            values = {"a": eval(x, {"float32": float}), "b": eval(y, {"float32": float})}
+            expected += [(f"{a} {x}, {b} {y}: {c}", str(eval(c, values))) for c in _COMPARISONS]
+    (tmp_path / "prog.py").write_text("".join(program))
+    done = tpy(*options, "prog.py")
+    assert done.returncode == 0, done.stderr
+    found = done.stdout.split()
+    wrong = [f"{what} is {answer}, not {f}"
+             for (what, answer), f in zip(expected, found, strict=True) if f != answer]
+    assert not wrong, "\n".join(wrong)
 
 
 def test_a_function_that_allocates_nothing_may_use_an_int(tpy: Tpy, tmp_path: Path) -> None:
