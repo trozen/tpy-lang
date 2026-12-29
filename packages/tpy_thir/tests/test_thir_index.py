@@ -7,13 +7,14 @@ from dataclasses import replace
 
 import pytest
 from thir_samples import (
-    ARRAY, I32, ITEM, ITERATOR, LIST, SPAN, STR, T, array_of, func, iterator_of, list_of, params,
-    program,
+    ARRAY, I32, ITEM, ITERATOR, LIST, SPAN, STR, T, VIEWS, array_of, func, iterator_of, list_of,
+    params, program,
 )
 
 from tpy_thir import (
-    BigInt, Bool, Borrowed, Bytes, Char, ClassDecl, ClassId, ClassType, FieldDecl, FixedInt, Float,
-    FuncId, Index, NativeClass, Ref, Str, Type, TypeVar, Unit, check, expensive_to_copy, view_can_change,
+    BigInt, Bool, Borrowed, BuiltinDecl, Bytes, Char, ClassDecl, ClassId, ClassType, FieldDecl,
+    FixedInt, Float, FuncId, FunctionKind, Index, NativeClass, Ref, Str, Type, TypeVar, Unit, check,
+    expensive_to_copy, view_can_change,
 )
 
 
@@ -109,6 +110,22 @@ def test_a_view_of_a_text_can_change_a_reference_cannot() -> None:
     assert {t: view_can_change(t) for t in known} == known
     with pytest.raises(TypeError, match="nothing says yet"):
         view_can_change(Bool())
+
+
+def test_the_view_of_a_type() -> None:
+    like = {n: ClassDecl(ClassId("main", n), (), NativeClass(like=Str())) for n in ("A", "B")}
+    index = Index(program(classes=(like["A"], *VIEWS, like["B"])))
+    assert {t: c.id.name for t, c in index.views.items()} == {
+        Str(): "StrView", Bytes(): "BytesView"}
+
+
+def test_the_methods_of_a_built_in_type_are_those_of_its_class() -> None:
+    c = ClassId("main", "Whole")
+    f = replace(func("f", ("self", BigInt())), id=FuncId("main", "Whole", "f"),
+                kind=FunctionKind.METHOD)
+    index = Index(program(f, builtins=(BuiltinDecl(c, BigInt()),)))
+    assert (index.own_type(c), index.methods(BigInt(), "f"), index.methods(Str(), "f")) == (
+        BigInt(), [f], [])
 
 
 def test_what_an_output_writes_has_statements() -> None:

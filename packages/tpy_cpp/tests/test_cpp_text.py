@@ -8,17 +8,19 @@ from typing import Any
 
 import pytest
 
-from thir_samples import BOOL, I32, UNIT, call, func, num, op, read
+from thir_samples import (
+    BOOL, BUILTINS, I32, STR, UNIT, VIEWS, call, cpp_type, func, is_kept, named, named_views, num,
+    op, read,
+)
 from tpy_cpp import Home, NotPrinted, Source, Sources, print_program
 from tpy_mir import (
     BodyId, Counter, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Summary, Table,
 )
 from tpy_thir import (
-    BigInt, Binding, BindingKind, Block, Break, Char, Continue, Convert, Count, Effects, ExprStmt,
-    FixedInt, Float, ForEach,
-    FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp,
-    Module, NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Type, TypeParam,
-    TypeVar, Value, While, check, number, walk,
+    BigInt, Binding, BindingKind, Block, Break, BuiltinDecl, Char, ClassDecl, ClassId, Continue,
+    Convert, Count, Effects, ExprStmt, FixedInt, Float, ForEach, FuncId, FunctionDecl, Global,
+    GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module, NativeFunction, ParamDecl,
+    Program, Read, Return, Stmt, Store, Type, TypeParam, TypeVar, Value, While, check, number, walk,
 )
 
 HOMES = {"main": Home("app::prog", "prog.hpp"), "other": Home("app::other", "other.hpp"),
@@ -106,17 +108,18 @@ def cpp_name(name: str) -> str:
 
 def files(*functions: FunctionDecl, results: dict[str, MirResult] | None = None,
           code: tuple[Stmt, ...] = (), globals: tuple[GlobalDecl, ...] = (),
+          builtins: tuple[BuiltinDecl, ...] = BUILTINS, views: tuple[ClassDecl, ...] = VIEWS,
           **options: Any) -> dict[str, Sources]:
     start = func("__init__", body=code)
     numbered = (TWICE, SWAP, OUT, MORE, BRACED, TYPED, DIGIT, PAIR, PLUS, LENDS, BOUND, UNBOUND,
                 FOREIGN, VOID, number(OTHER), number(start), *functions)
-    program = Program((Module("lib"), Module("other"), Module("headers"),
-                       Module("main", start.id)), numbered, (), (),
-                      (GlobalDecl(G, I32), *globals), "main")
+    program = Program((*map(Module, ("lib", "other", "headers", "builtins", "tpy")),
+                       Module("main", start.id)), numbered, views, (),
+                      (GlobalDecl(G, I32), *globals), "main", builtins)
     assert check(program) == ()
     given = results or {}
     return print_program(program, {f.id: given.get(f.id.name) or result(f) for f in numbered
-                                   if f.native is None}, HOMES, cpp_name, **options)
+                                   if f.native is None}, HOMES, cpp_name, is_kept, **options)
 
 
 def body(fn: FunctionDecl, r: MirResult | None = None, more: tuple[FunctionDecl, ...] = (),
@@ -716,6 +719,136 @@ def test_types_of_numbers() -> None:
     odd = number(func("odd", ("a", FixedInt(8, signed=False)), ("b", FixedInt(64)), ("c", BOOL),
                       body=()))
     assert "void odd(uint8_t a, int64_t b, bool c);" in files(odd)["main"].header
+
+
+# --------------------------------------------- types as the library names them
+
+def test_a_type_has_the_name_that_the_library_declares() -> None:
+    # The function `Num` of the program is in the namespace where the type is written.
+    num_ = number(func("Num", ("n", BigInt()), body=()))
+    r = replace(result(num_), storage=Table("storage", {"n": Storage.VIEW}))
+    show = number(func("show", ("a", I32), ("b", FixedInt(64)), ("c", Float()), ("s", STR),
+                       body=()))
+    r2 = replace(result(show), storage=Table("storage", {"s": Storage.VIEW}))
+    big = GlobalDecl(Global("main", None, "B"), BigInt())
+    header = files(num_, show, results={"Num": r, "show": r2}, globals=(big,),
+                   views=named_views(StrView="::my::View"),
+                   builtins=named(int="::Num", int32="::Real", int64="::long int",
+                                  float="::std::float64_t"))["main"].header
+    assert "extern ::Num B;" in header
+    assert "void Num(const ::Num& n);" in header
+    assert "void show(::Real a, long int b, std::float64_t c, ::my::View s);" in header
+
+
+@pytest.mark.parametrize("declared, cpp", [
+    # What a function `new` of the program is called: only a word of C++ itself hides nothing.
+    ("::new_", "::new_"), ("::long_", "::long_"), ("::My", "::My"), ("::std::byte", "std::byte"),
+    ("::long int", "long int"), ("::int32_t", "int32_t"),
+    # Its first word is no name of the program where a namespace is.
+    ("::new_::T", "::new_::T"), ("::standard::T", "::standard::T"), ("::stdx::T", "::stdx::T")])
+def test_what_stands_before_a_declared_name(declared: str, cpp: str) -> None:
+    g = GlobalDecl(Global("main", None, "X"), FixedInt(64))
+    assert f"extern {cpp} X;" in files(globals=(g,), builtins=named(int64=declared))["main"].header
+
+
+@pytest.mark.parametrize("t, name", [
+    (BigInt(), "int"), (FixedInt(8), "int8"), (Float(), "float"), (BOOL, "bool")])
+def test_a_result_and_a_variable_have_the_declared_name(t: Type, name: str) -> None:
+    fn = func("f", ("n", t), result=t, body=(Store(Local("a"), read("n")), Return(read("a"))))
+    fn = number(replace(fn, locals=(LocalDecl("a", t),)))
+    r = replace(result(fn, slots={"a": starts(fn.statements[0])}), storage=Table(
+        "storage", {"n": Storage.VIEW, "a": Storage.OWN} if t == BigInt() else {}))
+    found = files(fn, results={"f": r}, builtins=named(**{name: "::my::Own"}))["main"]
+    assert "\n::my::Own f(" in found.code and "\n::my::Own f(" in found.header
+    assert "\n    ::my::Own a = n;\n" in found.code
+
+
+def test_an_int_that_becomes_a_number_of_fixed_size_has_its_declared_name() -> None:
+    small = FixedInt(8)
+    fn = number(func("f", ("n", BigInt()), result=small, body=(
+        Return(Convert(read("n"), small, True)),)))
+    r = replace(result(fn), storage=Table("storage", {"n": Storage.VIEW}))
+    assert body(fn, r, builtins=named(int8="::Small")) == (
+        "return n.to_fixed_check<::Small>();")
+
+
+def test_a_loop_has_the_declared_names() -> None:
+    def printed(t: Type, step: Value) -> str:
+        fn = number(replace(
+            func("f", ("n", t), result=UNIT, body=(
+                ForEach(Local("i"), Count(num(0, t), read("n"), step), (Continue(),)),)),
+            locals=(LocalDecl("i", t),)), lambda n: 1)
+        r = replace(counts(fn, Counter.SEPARATE), storage=Table(
+            "storage", {"n": Storage.VIEW, "i": Storage.OWN} if t == BigInt() else {}))
+        return body(fn, r, builtins=named(int="::my::Int", int32="::Whole"))
+
+    assert printed(BigInt(), read("n")) == """\
+::my::Int __stop0 = n;
+::my::Int __step0 = n;
+::tpy::range_check_step_nonzero<::my::Int>(__step0);
+for (::my::Int __i0 = ::my::Int(0); __step0 > 0 ? __i0 < __stop0 : __i0 > __stop0; \
+__i0 += __step0) {
+    ::my::Int i = __i0;
+    continue;
+}"""
+    assert printed(I32, num(1)) == """\
+::Whole __stop0 = n;
+for (::Whole __i0 = 0; __i0 < __stop0; ++__i0) {
+    ::Whole i = __i0;
+    continue;
+}"""
+
+
+def test_constants_and_conversions_have_the_declared_name() -> None:
+    names = named(int="::my::Int", int8="::Small", int64="::long int", float="::Real",
+                  int32="::Whole")
+
+    def one(v: Any) -> str:
+        return body(f(Return(v), result=v.type), builtins=names).removeprefix("return ")
+
+    assert one(num(5, BigInt())) == "::my::Int(5);"
+    assert one(num(2**70, BigInt())) == f'::my::Int::from_str("{2**70}");'
+    assert one(Convert(read("n"), BigInt())) == "::my::Int(n);"
+    assert one(Convert(read("n"), FixedInt(64))) == "static_cast<long int>(n);"
+    assert one(Convert(read("n"), FixedInt(8), True)) == "::tpy::int_cast_check<::Small>(n);"
+    assert one(add(read("n"), num(1))) == "::tpy::add_check<::Whole>(n, 1);"
+    for sign, checks, text in (("floordiv", (), "div_floor"), ("mod", (), "mod_floor"),
+                               ("floordiv", ("zero_division",), "div_check"),
+                               ("mod", ("zero_division",), "mod_check")):
+        assert one(op(sign, read("n"), num(2), checks=checks)) == f"::tpy::{text}<::Whole>(n, 2);"
+    # Where C++ takes the type from the constant.
+    small = replace(TWICE, params=(ParamDecl("a", FixedInt(8)),), result=FixedInt(8),
+                    id=replace(TWICE.id, name="small"))
+    fn = f(Return(call(small.id, num(5, FixedInt(8)), gives=FixedInt(8))), result=FixedInt(8))
+    assert body(fn, more=(small,), builtins=names) == (
+        "return ((static_cast<::Small>(5) + static_cast<::Small>(5)));")
+    assert one(Literal(float("inf"), Float())) == "std::numeric_limits<::Real>::infinity();"
+    assert one(replace(op("truediv", read("n"), num(2)), type=Float())) == (
+        "::tpy::truediv(static_cast<long int>(n), static_cast<long int>(2));")
+
+
+def test_a_type_that_the_library_gives_no_name_is_an_error() -> None:
+    fn = number(func("f", result=I32, body=(Return(num(1)),)))
+    without = tuple(b for b in BUILTINS if b.type != I32)
+    for builtins in (named(int32=None), without):
+        with pytest.raises(Gaps, match="the type int32 is not"):
+            files(fn, builtins=builtins)
+
+
+def test_a_view_that_the_library_does_not_name_is_an_error() -> None:
+    """Never a reference, which cannot be pointed elsewhere. An `int` is lent as one."""
+    fn = number(func("f", ("s", STR), body=()))
+    r = replace(result(fn), storage=Table("storage", {"s": Storage.VIEW}))
+    for views in ((), named_views(StrView=None)):
+        with pytest.raises(Gaps, match="a view of the type str is not"):
+            files(fn, results={"f": r}, views=views)
+
+
+def test_a_char_is_refused_though_the_library_names_it() -> None:
+    char = BuiltinDecl(ClassId("tpy", "char"), Char(), cpp_type("::char"))
+    with pytest.raises(Gaps, match="the type char is not"):
+        files(globals=(GlobalDecl(Global("main", None, "C"), Char()),),
+              builtins=(*BUILTINS, char))
 
 
 # ---------------------------------------------------- numbers of the type `int`

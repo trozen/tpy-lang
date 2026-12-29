@@ -27,12 +27,12 @@ from thir_samples import (
 
 import tpy_thir
 from tpy_thir import (
-    SELF, Argument, BigInt, Binding, BindingKind, Block, Borrow, Borrowed, Break, Change, ClassDecl,
-    ClassId, ClassType, Construct, Copy, Effects, Element, Elements, ExprStmt, Field, FieldDecl,
-    Fixed, FixedInt, Float, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl, If, Literal,
-    Local, LocalDecl, LocalKind, Module, NativeClass, NativeFunction, ParamDecl, ParamKind, Path,
-    Move, Pointee, Problem, Program, ProtocolDecl, Read, Ref, Return, Stmt, Store, Str,
-    Type, TypeParam, TypeVar, Value, While, check, number, quote, to_text, walk,
+    SELF, Argument, BigInt, Binding, BindingKind, Block, Borrow, Borrowed, Break, BuiltinDecl,
+    Change, ClassDecl, ClassId, ClassType, Construct, Copy, Effects, Element, Elements, ExprStmt,
+    Field, FieldDecl, Fixed, FixedInt, Float, FuncId, FunctionDecl, FunctionKind, Global,
+    GlobalDecl, If, Literal, Local, LocalDecl, LocalKind, Module, NativeClass, NativeFunction,
+    ParamDecl, ParamKind, Path, Move, Pointee, Problem, Program, ProtocolDecl, Read, Ref, Return,
+    Stmt, Store, Str, Type, TypeParam, TypeVar, Value, While, check, number, quote, to_text, walk,
 )
 
 EXPECTED = {
@@ -588,6 +588,21 @@ def test_binding_of_a_global() -> None:
     final = replace(p, globals=(replace(g, final=True),))
     assert "global final out: i32\n  bind" in to_text(final)
     assert_says_all(final)
+
+
+def test_a_built_in_type_and_how_an_output_writes_it() -> None:
+    p = program(builtins=(
+        BuiltinDecl(ClassId("tpy", "int32"), I32, {"cpp": Binding(BindingKind.TYPE, "::int32_t")}),
+        BuiltinDecl(ClassId("builtins", "whole"), BigInt())))
+    assert """
+module tpy
+builtin int32 = i32
+  bind cpp type "::int32_t"
+
+module builtins
+builtin whole = int
+class list[T]""" in to_text(p)
+    assert_says_all(p)
 
 
 def test_flag_is_said() -> None:

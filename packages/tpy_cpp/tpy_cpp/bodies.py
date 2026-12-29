@@ -18,7 +18,7 @@ from tpy_thir import (
 from tpy_thir import Operation as O
 
 from .errors import NotPrinted
-from .types import Level, Text, has_suffix, literal, shared_text, type_text, typed_literal
+from .types import Level, Text, Types, has_suffix
 
 
 _CHECKED = {O.ADD: "add_check", O.SUB: "sub_check", O.MUL: "mul_check", O.NEG: "neg_check"}
@@ -65,23 +65,24 @@ class Body:
           full. A function always is: C++ looks for the name of one that is called where
           the types of the arguments come from, too.
       `cpp_name`: how a name of the function itself is.
+      `types`: how a type is, and a constant.
       `with_headers`: the modules that name C++ headers of their own.
       `gaps`: takes the statements that have no C++, the next ones are printed.
     """
 
     def __init__(self, index: Index, fn: FunctionDecl, result: MirResult,
                  function_name: Callable[[FuncId], str], global_name: Callable[[Global], str],
-                 cpp_name: Callable[[str], str], with_headers: Collection[str],
+                 cpp_name: Callable[[str], str], types: Types, with_headers: Collection[str],
                  gaps: Gathered) -> None:
         self.index, self.fn, self.result = index, fn, result
         self.function_name, self.global_name = function_name, global_name
-        self.cpp_name = cpp_name
+        self.cpp_name, self.types = cpp_name, types
         self.with_headers, self.gaps = with_headers, gaps
         self.typing = Typing(self.index, fn)
         self.made: Counter[str] = Counter()
-        self.types = {v.name: v.type for v in fn.locals}
+        self.locals = {v.name: v.type for v in fn.locals}
         # What the names of the function itself are in C++: they hide those of the module.
-        self.own = {cpp_name(n) for n in (*(p.name for p in fn.params), *self.types)}
+        self.own = {cpp_name(n) for n in (*(p.name for p in fn.params), *self.locals)}
         self.numbered = {n.number: n for n in walk(fn.statements) if isinstance(n, Value)}
         # Whether a text is written as `"x"sv`, which C++ has to be told the meaning of.
         self.has_sv = False
@@ -106,7 +107,7 @@ class Body:
     def params(self) -> str:
         """The type says all of how one is passed, whatever the body does with it."""
         return ", ".join(
-            f"{shared_text(p.type) if self.expensive(p.type) else type_text(p.type)} "
+            f"{self.types.shared(p.type) if self.expensive(p.type) else self.types.text(p.type)} "
             f"{self.given(p.name) if self.copied(p) else self.cpp_name(p.name)}"
             for p in self.fn.params)
 
@@ -124,7 +125,7 @@ class Body:
                 # From a view C++ makes its own only where that is said.
                 start = (f"{{{self.given(p.name)}}}" if self.viewed(p.type)
                          else f" = {self.given(p.name)}")
-                lines.append(f"{type_text(p.type)} {self.cpp_name(p.name)}{start};")
+                lines.append(f"{self.types.text(p.type)} {self.cpp_name(p.name)}{start};")
         lines += self.body(self.fn.statements)
         # The analysis has made sure that no way leads to the end without a result.
         if not isinstance(self.fn.result, Unit) and not _ends(self.fn.statements):
@@ -154,8 +155,8 @@ class Body:
         return [f"{self.declared(n)};" for n in self.new.get(number, ())]
 
     def declared(self, name: str) -> str:
-        t = self.types[name]
-        return (f"{shared_text(t) if self.looks(name, t) else type_text(t)} "
+        t = self.locals[name]
+        return (f"{self.types.shared(t) if self.looks(name, t) else self.types.text(t)} "
                 f"{self.cpp_name(name)}")
 
     def looks(self, name: str, t: Type) -> bool:
@@ -167,7 +168,7 @@ class Body:
         new, before = self.new.get(s.number), self.declarations(s.number)
         if new and self.result.slots[new[-1]].starts:
             # The one that is stored to is named last.
-            own = not self.looks(new[-1], self.types[new[-1]])
+            own = not self.looks(new[-1], self.locals[new[-1]])
             return [*before[:-1],
                     f"{self.declared(new[-1])} = {self.unit(s.value, s.number, own=own)};"]
         return [*before, *self.simple(s.value, s.number, f"{self.place(s.place, s)} = ")]
@@ -197,7 +198,7 @@ class Body:
         variable. So is a constant that each round needs and that is expensive to make each time."""
         assert s.number is not None
         number, step = self.typing.locals[s.local.name], known_step(c)
-        t, expensive = type_text(number), self.expensive(number)
+        t, expensive = self.types.text(number), self.expensive(number)
         out: list[str] = []
 
         def once(name: str, v: Value, constant: bool) -> Text:
@@ -219,7 +220,7 @@ class Body:
 
         i, first = self.cpp_name(s.local.name), []
         if self.result.counter[s.number] is Counts.SEPARATE:
-            own = (s.local.name in self.types
+            own = (s.local.name in self.locals
                    and self.result.slots[s.local.name].at == s.number
                    and self.result.slots[s.local.name].in_loop_head)
             counter = self.fresh("i")
@@ -293,7 +294,7 @@ class Body:
             assert t is not None
             text = self.owned(v)
             self.saved[number] = self.fresh("s")
-            out.append(f"{type_text(t)} {self.saved[number]} = {text};")
+            out.append(f"{self.types.text(t)} {self.saved[number]} = {text};")
         return out
 
     def unit_text(self, v: Value, key: int, own: bool = False) -> Text:
@@ -310,7 +311,7 @@ class Body:
     def owned(self, v: Value) -> str:
         """`v` where a new object is made of it."""
         text, t = self.at(v, Level.ANY), self.typing.value(v)
-        return text if self.holds(v) or t is None else f"{type_text(t)}({text})"
+        return text if self.holds(v) or t is None else f"{self.types.text(t)}({text})"
 
     def holds(self, v: Value) -> bool:
         """Whether C++ makes a new object of what is written for `v` without a word. It does
@@ -365,11 +366,11 @@ class Body:
 
     def constant(self, v: Literal, typed: bool) -> Text:
         self.has_sv |= has_suffix(v, typed)
-        return typed_literal(v) if typed else literal(v)
+        return self.types.typed_literal(v) if typed else self.types.literal(v)
 
     def place(self, p: Place, at: Read | Store) -> str:
         if isinstance(p, Local):
-            if p.name in self.types:
+            if p.name in self.locals:
                 # One that is not declared is an error here, not in the C++.
                 self.result.slots[p.name]
             return self.cpp_name(p.name)
@@ -390,10 +391,10 @@ class Body:
         if isinstance(v.type, BigInt):
             return self.on_big_ints(v)
         if v.op in _CHECKED and v.checks == {Check.OVERFLOW}:
-            return self.helper(f"{_CHECKED[v.op]}<{type_text(v.type)}>", v)
+            return self.helper(f"{_CHECKED[v.op]}<{self.types.text(v.type)}>", v)
         if v.op in _DIVIDED:
             name = _DIVIDED[v.op][Check.ZERO_DIVISION not in v.checks]
-            return self.helper(f"{name}<{type_text(v.type)}>", v)
+            return self.helper(f"{name}<{self.types.text(v.type)}>", v)
         raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
 
     def helper(self, name: str, v: Op) -> Text:
@@ -433,7 +434,7 @@ class Body:
         """The function is there for the two largest types, one for signed numbers."""
         wide = FixedInt(64, t.signed)
         args = [self.at(x, Level.ANY) if t == wide and not isinstance(x, Literal)
-                else f"static_cast<{type_text(wide)}>({self.at(x, Level.ANY)})"
+                else f"static_cast<{self.types.text(wide)}>({self.at(x, Level.ANY)})"
                 for x in v.args]
         return f"::tpy::truediv({', '.join(args)})", Level.PRIMARY
 
@@ -441,16 +442,16 @@ class Body:
         """One of two numbers. A float loses its fraction, as in Python."""
         t = self.typing.value(v.value)
         if isinstance(v.type, BigInt) and isinstance(t, FixedInt):
-            return f"{type_text(v.type)}({self.at(v.value, Level.ANY)})", Level.PRIMARY
+            return f"{self.types.text(v.type)}({self.at(v.value, Level.ANY)})", Level.PRIMARY
         if isinstance(t, BigInt) and isinstance(v.type, FixedInt) and v.checked:
             number = self.at(v.value, Level.PRIMARY)
-            return f"{number}.to_fixed_check<{type_text(v.type)}>()", Level.PRIMARY
+            return f"{number}.to_fixed_check<{self.types.text(v.type)}>()", Level.PRIMARY
         if isinstance(t, BigInt) or isinstance(v.type, BigInt):
             raise NotPrinted("this conversion of an int", v)
         name = "static_cast"
         if v.checked:
             name = "::tpy::from_float_check" if isinstance(t, Float) else "::tpy::int_cast_check"
-        return f"{name}<{type_text(v.type)}>({self.at(v.value, Level.ANY)})", Level.PRIMARY
+        return f"{name}<{self.types.text(v.type)}>({self.at(v.value, Level.ANY)})", Level.PRIMARY
 
     def logic(self, v: Logic) -> Text:
         """`&&` inside `||` stands in parentheses, too, or C++ compilers warn."""
@@ -514,4 +515,4 @@ class Body:
         t = self.typing.value(a)
         if t is None or not self.viewed(t):
             raise NotPrinted("a value that is only lent to what may take it over", a)
-        return f"{shared_text(t)}{{{text}}}"
+        return f"{self.types.shared(t)}{{{text}}}"

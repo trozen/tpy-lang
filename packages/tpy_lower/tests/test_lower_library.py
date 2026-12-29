@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import importlib.util
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 
@@ -76,7 +77,13 @@ def samples() -> ModuleType:
 
 def test_the_library_written_by_hand_is_the_real_one(small: Read) -> None:
     real = {d.id: d for d in (*small.declarations.functions, *small.declarations.classes,
-                                *small.declarations.protocols)}
+                                *small.declarations.protocols, *small.declarations.builtins)}
     by_hand = samples()
     for d in (*by_hand.LIBRARY, *by_hand.LIBRARY_CLASSES, *by_hand.PROTOCOLS):
         assert d == real[d.id]
+    # What these are called in C++ is for the library alone to say.
+    for b in by_hand.BUILTINS:
+        assert replace(b, bindings=real[b.id].bindings) == real[b.id]
+    for v in by_hand.VIEWS:
+        cls = real[v.id]
+        assert replace(v, fields=replace(v.native, bindings=cls.native.bindings)) == cls

@@ -9,9 +9,9 @@ from dataclasses import dataclass, replace
 from typing import TypeAlias
 
 from tpy_thir import (
-    Argument, Borrowed, Change, ClassDecl, ClassId, ClassType, Effects, Element, FieldDecl,
-    FixedInt, FuncId, FunctionDecl, FunctionKind, NativeClass, NativeFunction, ParamDecl, Path,
-    ProtocolDecl, Ref, Type, TypeParam, TypeVar, Unit,
+    Argument, Borrowed, BuiltinDecl, Change, ClassDecl, ClassId, ClassType, Effects, Element,
+    FieldDecl, FixedInt, FuncId, FunctionDecl, FunctionKind, NativeClass, NativeFunction,
+    ParamDecl, Path, ProtocolDecl, Ref, Type, TypeParam, TypeVar, Unit,
 )
 
 from . import sema
@@ -31,6 +31,7 @@ class Declarations:
     functions: tuple[FunctionDecl, ...]
     classes: tuple[ClassDecl, ...]
     protocols: tuple[ProtocolDecl, ...]
+    builtins: tuple[BuiltinDecl, ...]
     left_out: Mapping[Id, Unlowered]
 
 
@@ -38,6 +39,7 @@ def declarations(modules: sema.Modules) -> Declarations:
     """What the compiler registered for these modules, without bodies."""
     modules = list(modules)
     found: dict[Id, Decl] = {}
+    builtins: list[BuiltinDecl] = []
     left_out: dict[Id, Unlowered] = {}
     known = sema.all_classes(modules)
     functions = func_ids(modules)
@@ -65,8 +67,9 @@ def declarations(modules: sema.Modules) -> Declarations:
         except Unlowered as e:
             left_out[cid] = e
             continue
-        if cls is None:
-            continue  # a built-in type, which needs no declaration
+        if isinstance(cls, BuiltinDecl):
+            builtins.append(cls)  # it names no other, and every program has it
+            continue
         found[cid] = cls
         if isinstance(cls, ProtocolDecl):
             continue
@@ -86,7 +89,8 @@ def declarations(modules: sema.Modules) -> Declarations:
     _leave_out_users(found, left_out)
     return Declarations(tuple(d for d in found.values() if isinstance(d, FunctionDecl)),
                         tuple(d for d in found.values() if isinstance(d, ClassDecl)),
-                        tuple(d for d in found.values() if isinstance(d, ProtocolDecl)), left_out)
+                        tuple(d for d in found.values() if isinstance(d, ProtocolDecl)),
+                        tuple(builtins), left_out)
 
 
 def func_ids(modules: sema.Modules) -> list[tuple[sema.Func, FuncId]]:
@@ -281,18 +285,18 @@ def _protocol(c: sema.Cls) -> ProtocolDecl:
     return ProtocolDecl(sema.class_id(c), sema.type_params(c), sema.extends(c))
 
 
-def _class(c: sema.Cls) -> ClassDecl | None:
+def _class(c: sema.Cls) -> ClassDecl | BuiltinDecl:
     sema.refuse_kind(c)
     t = sema.self_type(c)
+    binding = sema.class_binding(c)
+    bindings = {"cpp": binding} if binding is not None else {}
     if not isinstance(t, ClassType):
-        return None
+        return BuiltinDecl(sema.class_id(c), t, bindings)
     fields: tuple[FieldDecl, ...] | NativeClass
     if sema.has_fields(c):
         fields = tuple(FieldDecl(n, ft) for n, ft in sema.fields(c))
     else:
-        binding = sema.class_binding(c)
-        fields = NativeClass({"cpp": binding} if binding is not None else {},
-                             sema.carries_ref(c), sema.is_fixed_array(c), sema.like(c))
+        fields = NativeClass(bindings, sema.carries_ref(c), sema.is_fixed_array(c), sema.like(c))
     return ClassDecl(t.id, sema.type_params(c), fields, sema.is_value(c), sema.copyable(c),
                      sema.home(c))
 

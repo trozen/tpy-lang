@@ -3,15 +3,17 @@ call. Every sample is one function `f` of `main`."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from tpy_thir import (
-    SELF, Argument, Binding, BindingKind, Block, Bool, Borrow, Borrowed, Call, Change, Check,
-    Choose, ClassDecl, ClassId, ClassType, Construct, Copy, Count, Effects, Element, Elements,
-    ExprStmt, Field, FieldDecl, Fixed, FixedInt, ForEach, FuncId, FunctionDecl, FunctionKind, If,
-    Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Module, NativeClass, NativeFunction, Op,
-    Operation, ParamDecl, Move, ParamKind, Path, Pointee, Program, ProtocolDecl, Read, Ref, Return,
-    Stmt, Store, Str, Type, TypeParam, TypeVar, Unit, Use, Value, Walk, substitute,
+    SELF, Argument, BigInt, Binding, BindingKind, Block, Bool, Borrow, Borrowed, BuiltinDecl, Bytes,
+    Call, Change, Check, Choose, ClassDecl, ClassId, ClassType, Construct, Copy, Count, Effects,
+    Element, Elements, ExprStmt, Field, FieldDecl, Fixed, FixedInt, Float, ForEach, FuncId,
+    FunctionDecl, FunctionKind, If, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Module,
+    NativeClass, NativeFunction, Op, Operation, ParamDecl, Move, ParamKind, Path, Pointee, Program,
+    ProtocolDecl, Read, Ref, Return, Stmt, Store, Str, Type, TypeParam, TypeVar, Unit, Use, Value,
+    Walk, substitute,
 )
 
 I32 = FixedInt(32)
@@ -231,6 +233,42 @@ LIBRARY_CLASSES = (
               value=True, copyable=(), home="tpy._builtins._types"),
 )
 
+# Only where an output has to write the types: a program that needs none has none of these.
+BUILTINS = tuple(BuiltinDecl(ClassId(module, name), t, {"cpp": Binding(BindingKind.TYPE, cpp)})
+                 for module, name, t, cpp in (
+    ("builtins", "bool", BOOL, "::bool"), ("builtins", "int", BigInt(), "::tpy::BigInt"),
+    ("builtins", "float", Float(), "::double"), ("tpy", "float32", Float(32), "::float"),
+    ("builtins", "str", STR, "::std::string"), ("builtins", "bytes", Bytes(), "::tpy::Bytes"),
+    *(("tpy", f"{sign}int{bits}", FixedInt(bits, not sign), f"::{sign}int{bits}_t")
+      for sign in ("", "u") for bits in (8, 16, 32, 64))))
+VIEWS = tuple(ClassDecl(ClassId("tpy", name), (), NativeClass(
+    {"cpp": Binding(BindingKind.TYPE, cpp)}, carries_ref=True, like=t), value=True, copyable=(),
+    home=f"tpy._core.{home}")
+              for name, t, cpp, home in (("StrView", STR, "::std::string_view", "_types"),
+                                         ("BytesView", Bytes(), "::tpy::BytesView", "_bytes_view")))
+
+
+def is_kept(name: str) -> bool:
+    """Whether C++ keeps a word for itself, as an output is told."""
+    return name in {b.bindings["cpp"].text.removeprefix("::") for b in BUILTINS} | {"long", "new"}
+
+
+def cpp_type(name: str | None) -> dict[str, Binding]:
+    return {"cpp": Binding(BindingKind.TYPE, name)} if name is not None else {}
+
+
+def named(**names: str | None) -> tuple[BuiltinDecl, ...]:
+    """The built-in types, some with another name in C++, or with none."""
+    assert names.keys() <= {b.id.name for b in BUILTINS}
+    return tuple(replace(b, bindings=cpp_type(names[b.id.name])) if b.id.name in names else b
+                 for b in BUILTINS)
+
+
+def named_views(**names: str | None) -> tuple[ClassDecl, ...]:
+    assert names.keys() <= {v.id.name for v in VIEWS}
+    return tuple(replace(v, fields=replace(v.native, bindings=cpp_type(names[v.id.name])))
+                 if v.id.name in names and v.native is not None else v for v in VIEWS)
+
 
 PROTOCOLS = (
     ProtocolDecl(ITERATOR, params("T")), ProtocolDecl(ITERABLE, params("T")),
@@ -294,12 +332,13 @@ HELPERS = (P_INIT, R_INIT, ITEM_INIT, BUMP, AREA, SHOW, RENAME, RENAMED, MK, PIC
 
 
 def program(*functions: FunctionDecl, classes: tuple[ClassDecl, ...] = (),
-            protocols: tuple[ProtocolDecl, ...] = ()) -> Program:
+            protocols: tuple[ProtocolDecl, ...] = (),
+            builtins: tuple[BuiltinDecl, ...] = ()) -> Program:
     """The library and the helpers, and `functions` after them."""
     return Program(tuple(map(Module, ("typing", "tpy", "builtins", _FUNCS, "main"))),
                    (*LIBRARY, *HELPERS, *functions), (*LIBRARY_CLASSES, *CLASSES, *classes),
                    (*PROTOCOLS, *protocols), (),
-                   "main")
+                   "main", builtins)
 
 
 def main(*body: Stmt, locals: tuple[LocalDecl, ...] = (), params: tuple[tuple[str, Type], ...] = (),

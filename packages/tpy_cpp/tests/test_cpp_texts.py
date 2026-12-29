@@ -8,15 +8,17 @@ from typing import Any
 
 import pytest
 
-from thir_samples import I32, UNIT, call, func, num, read
+from thir_samples import (
+    BUILTINS, I32, UNIT, VIEWS, call, func, is_kept, named, named_views, num, read,
+)
 from tpy_cpp import Home, print_program
 from tpy_mir import (
     BodyId, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Summary, Table,
 )
 from tpy_thir import (
-    Binding, BindingKind, Block, Bytes, Call, Effects, ExprStmt, FuncId, FunctionDecl, Global,
-    GlobalDecl, Literal, Local, LocalDecl, Module, NativeFunction, ParamDecl, Program, Read,
-    Return, Stmt, Store, Str, Type, Value, check, number, walk,
+    Binding, BindingKind, Block, BuiltinDecl, Bytes, Call, ClassDecl, Effects, ExprStmt, FuncId,
+    FunctionDecl, Global, GlobalDecl, Literal, Local, LocalDecl, Module, NativeFunction, ParamDecl,
+    Program, Read, Return, Stmt, Store, Str, Type, Value, check, number, walk,
 )
 
 STR, BYTES = Str(), Bytes()
@@ -69,6 +71,7 @@ def _at(n: Stmt | Value) -> int:
 def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = (),
             result: Type = UNIT, params: tuple[tuple[str, Type], ...] = (),
             storage: Mapping[str, Storage] | None = None, whole: bool = False,
+            builtins: tuple[BuiltinDecl, ...] = BUILTINS, views: tuple[ClassDecl, ...] = VIEWS,
             **locals: Type) -> str:
     """The lines of a function. `moves`: the answers for the operands that may be taken over,
     in the order they stand in. `saved`: what runs before the first statement."""
@@ -91,13 +94,15 @@ def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = 
         answers.moves.put(number_, yes)
     start = number(func("__init__"))
     natives = (ADD, BOTH, GIVEN, JOIN, SAY, SIZE)
-    program = Program((Module("lib"), Module("main", start.id)), (*natives, SAME, start, fn), (),
-                      (), (GlobalDecl(G, STR), GlobalDecl(replace(G, name="H"), BYTES)), "main")
+    program = Program((*map(Module, ("lib", "builtins", "tpy")), Module("main", start.id)),
+                      (*natives, SAME, start, fn), views, (),
+                      (GlobalDecl(G, STR), GlobalDecl(replace(G, name="H"), BYTES)), "main",
+                      builtins)
     assert check(program) == ()
     same = MirResult(Summary(), storage=Table("storage", {"a": VIEW}))
     same.saves.put(_at(SAME.statements[0]), Saves())
     code = print_program(program, {start.id: MirResult(Summary()), SAME.id: same, fn.id: answers},
-                         HOMES, lambda name: name)["main"].code
+                         HOMES, lambda name: name, is_kept)["main"].code
     if whole:
         return code
     lines = code[code.index(" f("):]
@@ -175,6 +180,37 @@ std::string f(std::string_view p, std::string_view __param_q, ::tpy::BytesView r
 """ in whole
     with pytest.raises(MissingAnswer):
         printed(Return(read("p")), params=params[:1], result=STR)
+
+
+def test_every_type_in_a_function_has_the_declared_name() -> None:
+    v, o, w, c, d = (Local(n) for n in "vowcd")
+    whole = printed(
+        Store(v, read("p")), Store(o, read("p")), Store(w, read("o")), Store(Local("q"), read("v")),
+        Store(c, read("r")), Store(d, read("r")),
+        Store(o, add(call(SAME.id, text("b"), gives=STR), text("c"))), Return(read("v")),
+        params=(("p", STR), ("q", STR), ("r", BYTES)), result=STR, whole=True, moves=(False,),
+        v=STR, w=STR, o=STR, c=BYTES, d=BYTES, saved=(0,),
+        storage={"p": VIEW, "q": OWN, "r": VIEW, "v": VIEW, "o": OWN, "w": VIEW, "c": OWN,
+                 "d": VIEW},
+        builtins=named(str="::my::Text", bytes="::my::Bytes"),
+        views=named_views(StrView="::my::TextView", BytesView="::my::BytesView"))
+    assert """
+::my::Text f(::my::TextView p, ::my::TextView __param_q, ::my::BytesView r) {
+    ::my::Text q{__param_q};
+""" in whole
+    assert "::my::Text __s0 = ::my::Text(p);" in whole
+    assert """
+    ::my::Text o = ::my::Text(p);
+    ::my::TextView w = o;
+    q = v;
+    ::my::Bytes c = ::my::Bytes(r);
+    ::my::BytesView d = r;
+    o = ::tpy::str_concat(::my::TextView{::app::prog::same("b")}, "c"sv);
+    return ::my::Text(v);
+}
+""" in whole
+    names = whole[whole.index("::my::Text f("):]
+    assert "std::string" not in names and "::tpy::Bytes" not in names
 
 
 def test_what_the_result_may_take_over_is_said_by_the_analysis() -> None:

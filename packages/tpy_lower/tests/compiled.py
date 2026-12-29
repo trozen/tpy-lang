@@ -86,6 +86,6 @@ def _is_part(x: object) -> bool:
 def program(d: Declarations) -> Program:
     """The declarations alone, as a program that runs nothing."""
     names = dict.fromkeys((*(f.id.module for f in d.functions), *(c.id.module for c in d.classes),
-                           *(p.id.module for p in d.protocols)))
+                           *(p.id.module for p in d.protocols), *(b.id.module for b in d.builtins)))
     return Program(tuple(map(Module, names)), d.functions, d.classes, d.protocols, (),
-                   next(iter(names)))
+                   next(iter(names)), d.builtins)

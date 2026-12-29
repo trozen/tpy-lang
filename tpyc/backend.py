@@ -31,7 +31,7 @@ from tpy_thir import (
 from tpy_thir import to_text as thir_text
 
 from .codegen_error import CodeGenError
-from .cpp_names import escape_cpp_name, module_to_cpp_namespace, module_to_include_path
+from .cpp_names import escape_cpp_name, is_kept, module_to_cpp_namespace, module_to_include_path
 from .identity_map import IdentityMap
 from .inspect_tree import Tree, tree_of
 from .parse.module_settings import find_settings_header
@@ -160,7 +160,7 @@ def _emitted(files: _Files, program: Program, options: CodeGenOptions) -> Progra
     sources = (_sources(files, program, options.comment_line_numbers)
                if options.emit_source_comments else None)
     with _gaps(files, program):
-        printed = print_program(program, analysis.results, homes, escape_cpp_name,
+        printed = print_program(program, analysis.results, homes, escape_cpp_name, is_kept,
                                 main=not options.no_main, sources=sources)
     _refuse_settings(files, [name for name, m in files.items()
                              if name in printed and m.ast.directives.includes],

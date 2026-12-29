@@ -17,7 +17,7 @@ from tpy_lower import declarations
 from tpy_lower.declarations import func_ids
 from tpy_lower.sema import all_classes, class_id, is_protocol
 from tpy_thir import (
-    Binding, BindingKind, Borrowed, Change, ClassDecl, ClassType, Effects, FieldDecl,
+    Binding, BindingKind, Borrowed, BuiltinDecl, Change, ClassDecl, ClassType, Effects, FieldDecl,
     FunctionDecl, Index, NativeClass, NativeFunction, ParamDecl, ParamKind, Path, Program,
     ProtocolDecl, Ref, Type, TypeParam, Unit,
 )
@@ -32,6 +32,7 @@ NOT_COMPARED = {
     "Effects.fails": "the compiler records nothing about it, so it says anything can happen",
     "ClassDecl.id": "it finds the class, in the compiler and in THIR",
     "ProtocolDecl.id": "it finds the protocol, in the compiler and in THIR",
+    "BuiltinDecl.id": "it finds the class, in the compiler and in THIR",
 }
 
 # What a field may hold that holds nothing.
@@ -132,6 +133,7 @@ def test_every_field_is_compared_or_said_not_to_be() -> None:
         known = all_classes(modules)
         p = program(declarations(modules))
         nothing = ClassDecl(asked.OBJECT)
+        builtins = {b.id: b for b in p.builtins}
         index = Index(replace(p, classes=(*p.classes, nothing)))
         for f, fid in func_ids(modules):
             thir = index.functions.get(fid)
@@ -152,6 +154,12 @@ def test_every_field_is_compared_or_said_not_to_be() -> None:
                     for name, y in others("", protocol):
                         note(name, bool(asked.different(*asked.protocol_facts(c, y, index))), y)
                 continue
+            builtin = builtins.get(class_id(c))
+            if builtin is not None:
+                assert asked.different(*asked.builtin_facts(c, builtin)) == {}
+                for name, b in others("", builtin):
+                    note(name, bool(asked.different(*asked.builtin_facts(c, b))), b)
+                continue
             cls = index.classes.get(class_id(c))
             if cls is None:
                 continue
@@ -165,6 +173,6 @@ def test_every_field_is_compared_or_said_not_to_be() -> None:
     assert {n: (len(xs), xs[0]) for n, xs in missed.items()} == {}
     every = {f"{c.__name__}.{f.name}" for c in (
         FunctionDecl, ParamDecl, TypeParam, NativeFunction, Effects, Binding, ClassDecl,
-        FieldDecl, NativeClass, ProtocolDecl) for f in fields(c)}
+        FieldDecl, NativeClass, ProtocolDecl, BuiltinDecl) for f in fields(c)}
     every.remove("NativeFunction.effects")  # each part of it is changed
     assert every <= tried.keys() | NOT_COMPARED.keys()

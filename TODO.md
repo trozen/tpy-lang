@@ -1652,12 +1652,19 @@ Existing defects remain in BUGS.md; this section groups the architectural work.
       number each round.
     - The checker takes no checked Convert of an `int` to a float yet; it is to come with that
       conversion (113, last point).
-  - **[new-thir] The library alone names the C++ type of `str`, `bytes` and `int` (user, 2026-12-29; next unit after `str` and `bytes`,
-    before lists and classes).** Today `type_text` and `shared_text` (`packages/tpy_cpp/tpy_cpp/types.py`) write `std::string`,
-    `std::string_view`, `::tpy::Bytes`, `::tpy::BytesView` and `::tpy::BigInt`, and the library declares the same names
-    (`@native("std::string") class str`, `StrView`, `BytesView`). Whoever wants another type should change the library only.
-    The names have to reach the printer through THIR, as those of native functions do. To design: how the library says what a
-    constant looks like (`"x"sv`, `::tpy::bytes_literal(..)`, `::tpy::BigInt(..)`), and whether the numbers follow.
+  - **[new-thir] Left over from the C++ names of the built-in types (2026-12-29).** Rules: `docs/NEW_THIR_DESIGN.md` 115.
+    - The library cannot declare what a constant of `str` or `bytes` looks like: the printer writes `"x"`, `"x"sv` and
+      `::tpy::bytes_literal("x", 1)`, and another C++ type has to be made from these. To add when somebody needs it.
+    - The front end has the C++ names of the built-in types in a table of its own (`_populate`, `tpyc/type_def_registry.py`),
+      which master's printer reads. Sema reads it, too. `proven_cast` (`int_narrowing.py`), `resolve_cpp_template_type_params`
+      (`calls.py`) and `_fixed_int_widening_wrap` (`operators.py`) write C++ for that printer and go with it. Two overloads of
+      a method that take the same C++ types are refused (`_cpp_param_key`, `registration.py`): the table can go after the
+      switch, when that is asked another way.
+    - The library's own code for functions names the C++ types of `str`, `bytes` and `int` again (`tpy::BigInt::abs`,
+      `std::string(::tpy::repr_of({0}))`, the ranges, `math.py`): `grep -rnE "BigInt|std::string|tpy::Bytes" lib/tpy`. Another
+      type has to work with these lines, or they change, too.
+    - The new printer refuses a function of a module that names a C++ header (`__tpy__` "includes"). So outside the tests
+      another C++ type has to be visible through `tpy.hpp`.
   - **[new-thir] Left over from `str` and `bytes` (2026-12-28).** Rules: `docs/NEW_THIR_DESIGN.md` 114.
     - A view that is pointed elsewhere counts as written, also where another one has looked at the
       old text and keeps it: `a = "x"; b = a; b = "y"; a = p` copies `b` without need.

@@ -429,6 +429,108 @@ every other native template keeps `T` (`Bag[readonly[Node]]` renders
 and allocators reject a const element type. The readonly-ness of a storage
 template's element is enforced by sema alone.
 
+### The C++ types of the built-in types
+
+The library names the C++ type of every built-in type, with `@native` on its
+class: `str`, `bytes`, `int`, `int8` to `uint64`, `float`, `float32` and `bool`.
+(`char` has one, too, but nothing that uses a `char` compiles yet.)
+The views of a `str` and of `bytes` have the names of `StrView` and `BytesView`.
+This is the one place for the type of all that the compiler itself writes:
+variables, parameters, results, conversions and constants of `int`. To use
+another C++ type, change the name there:
+
+```python
+@native("my::Text")
+class str(...): ...
+
+@native("my::TextView", borrowing_view=True)
+class StrView(...): ...
+```
+
+```cpp
+::my::Text f(::my::TextView s) {
+    ::my::Text t = ::my::Text(s);
+```
+
+The type has to be visible through `tpy.hpp`, which all generated code includes.
+A module cannot bring a header for it: a call of a native function whose module
+names one (`"includes"`) is refused for now.
+
+The library's own code for a function names C++ types, too: `tpy::BigInt::abs`,
+`std::string(::tpy::repr_of({0}))`, the ranges, `lib/tpy/math.py` and others,
+some 40 lines. Another type has to work with them, or these lines change, too:
+
+    grep -rnE "BigInt|std::string|tpy::Bytes" lib/tpy
+
+Only the name is declared. The generated code uses the operations of today's
+type, so another one has to have them, too. The C++ compiler reports what is
+missing. It does **not** report these, which give wrong results:
+
+- a `str` or `bytes` whose assignment from its view does not work where the view
+  looks into the same object: `t = first_of(t, 9)` is one;
+- an `int` whose `/` and `%` round otherwise than Python's `//` and `%`, or do not
+  raise `ZeroDivisionError` themselves: the generated code does not look for a 0;
+- a number of fixed size, a float or `bool` that is a class of its own (below).
+
+No test holds the following lists to what the generated code does.
+
+**The type of `str` or `bytes`** needs:
+
+- a constructor without arguments, a copy and a move;
+- conversions that need no word in the code: for `str` from `"x"` (`return "a"`),
+  and from what the functions of the library return (`return s + "x"`):
+  `::tpy::str_concat` a `std::string`, or a `::tpy::String` for a type that is
+  derived from that, `::tpy::bytes_concat` a `::tpy::Bytes`;
+- constructors that the code names, which may be explicit: from its view, and from
+  `"x"sv` or a `::tpy::BytesView`, which `::tpy::bytes_literal` returns;
+- an assignment from all of these and from itself, none of them ambiguous, also
+  from a view that looks into the same object;
+- comparisons with itself, with its view, with constants and with what the
+  functions of the library return.
+
+`s += "x"` makes the text longer in place only where its type is `std::string` or
+`::tpy::String`, for bytes `::tpy::Bytes`. The functions of the library copy a text
+of any other type each time, also of one that is derived from these.
+
+**The type of `StrView` or `BytesView`** needs:
+
+- a constructor without arguments, a copy and an assignment;
+- conversions that need no word in the code: from the type it looks at, from
+  `std::string_view` or `::tpy::BytesView`, from what the functions of the library
+  return, and for `StrView` from `"x"`;
+- comparisons with all of these.
+
+**The type of `int`** needs:
+
+- a constructor without arguments, also as `{}`, that makes a 0, and construction
+  and assignment by copy and by move;
+- a conversion from `::tpy::BigInt` that needs no word in the code: functions of
+  the library return one, as `abs`;
+- a constructor from every number type of fixed size, and
+  `from_str("123")`, a static function, for a constant that no signed number of
+  64 bits can be;
+- `+`, `-`, `*` and the unary `-`. What they return becomes an `int` without a word
+  in the code, and can itself do all that is listed here: `a + b * c` has no
+  `int` in between;
+- `/` and `%`, with the same result types, that round as Python's `//` and `%` and
+  raise `ZeroDivisionError` themselves;
+- `++`, `--` and `+=`, whose results are not used;
+- all comparisons, also with a plain `0`;
+- `to_fixed_check<T>()`, also of a const one, which raises `OverflowError`;
+- `::tpy::truediv` and `::tpy::range_check_step_nonzero<T>` have to take it.
+
+All of them have to be accepted by the functions that the library itself binds
+for the type (`print`, `len`, `hash`, the methods), as their declarations say. Most
+of those for a text or bytes take a `std::string_view` or a `::tpy::BytesView`: a
+conversion to it that needs no word in the code does for these.
+
+**A number of fixed size, `float`, `float32` or `bool`** may only be given another
+name of the same C++ type (`using Real = double;`). Nothing checks this:
+`std::numeric_limits<T>::infinity()` is 0 for a type it does not know.
+
+A constant of `int` is written with the declared name, `::my::Int(5)`. Those of
+`str` and `bytes` are always `"x"`, `"x"sv` and `::tpy::bytes_literal("x", 1)`.
+
 ### The binding contract: `result=` and `args=`
 
 A binding behaves as the TPy function with the same signature: its C++

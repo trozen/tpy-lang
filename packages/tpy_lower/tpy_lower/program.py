@@ -74,7 +74,10 @@ class _Program:
         self.untyped = frozenset(Global(main, None, n) for n in wrong)
         variables_ = tuple(GlobalDecl(Global(main, None, n), t) for n, t in types.items())
         self.index = Index(Program((), tuple(self.known.values()), self.declared.classes,
-                                   self.declared.protocols, variables_, main))
+                                   self.declared.protocols, variables_, main,
+                                   self.declared.builtins))
+        # No declaration names the view that an output may lend a text as.
+        self._take_classes(c.id for c in self.index.views.values())
         named = sum((i.module, i.owner, i.name) == (main, None, MODULE_CODE) for i in self.source)
         start = FunctionDecl(FuncId(main, None, MODULE_CODE, named), (), Unit(), None)
         self._lower(code, start)
@@ -98,9 +101,10 @@ class _Program:
                      *(self.functions[i] for i in self.source if i in self.functions))
         classes = [c for c in self.known_classes.values() if c.id in self.classes]
         return Program(tuple(Module(m, start.id if m == main else None) for m in dict.fromkeys(
-                           d.id.module for d in (*functions, *classes))),
+                           d.id.module for d in (*functions, *classes, *self.declared.builtins))),
                        functions, tuple(c for c in classes if isinstance(c, ClassDecl)),
-                       tuple(c for c in classes if isinstance(c, ProtocolDecl)), variables_, main)
+                       tuple(c for c in classes if isinstance(c, ProtocolDecl)), variables_, main,
+                       self.declared.builtins)
 
     def _note(self, module: str, *problems: Unlowered) -> None:
         self.problems += [(module, e) for e in problems]
@@ -126,12 +130,12 @@ class _Program:
         if decl.native is None:
             self.todo.append(fid)
         self.functions[fid] = decl
-        self._take_classes(decl)
+        self._take_classes(uses(decl))
 
-    def _take_classes(self, decl: FunctionDecl) -> None:
-        """Takes what a declaration names, and all that this names. What a protocol asks for
+    def _take_classes(self, ids: Iterable[ClassId]) -> None:
+        """Takes these classes and protocols, and all that they name. What a protocol asks for
         belongs to it."""
-        todo = list(uses(decl))
+        todo = list(ids)
         while todo:
             id = todo.pop()
             if id in self.classes:

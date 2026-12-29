@@ -309,12 +309,18 @@ class NativeClass:
       `fixed_array`: a `Construct` makes it directly from its elements. It has two
           type parameters: the type of the elements, and how many there are.
       `like`: the `Str` or `Bytes` that its objects convert from and to, as those of
-          `StrView` do with `str`.
+          `StrView` do with `str`. No two classes with `carries_ref` are like the same one.
     """
     bindings: Mapping[str, Binding] = field(default_factory=dict)
     carries_ref: bool = False
     fixed_array: bool = False
     like: Type | None = None
+
+    @property
+    def view_of(self) -> Type | None:
+        """The `like` whose values its objects look at. `String` and `bytearray`, which
+        are like one, too, hold a value of their own."""
+        return self.like if self.carries_ref else None
 
 
 @dataclass(frozen=True)
@@ -372,6 +378,23 @@ class ProtocolDecl:
 
 
 @dataclass(frozen=True)
+class BuiltinDecl:
+    """A built-in type as the library declares it: `@native("::tpy::BigInt") class int`.
+
+      `id`: the class. Functions with it as their owner are the methods of the type.
+      `type`: the type that the class is: one that THIR has for itself, never a
+          `ClassType`. No other class is the same one.
+      `bindings`: how an output spells the type, by the name of the output (`cpp`).
+
+    A view of its values is a class of its own, with a name of its own: `StrView` for
+    `str` (`NativeClass.view_of`).
+    """
+    id: ClassId
+    type: Type
+    bindings: Mapping[str, Binding] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class GlobalDecl:
     """A name of a module, `limit` in a top-level `limit = 3`, or a class variable.
 
@@ -409,10 +432,13 @@ class Program:
       `modules`: every module that something here is declared in.
       `globals`: the class variables among them.
       `entry`: the module whose code the program starts with.
+      `builtins`: every built-in type that the library declares, also one that nothing
+          here names: an output may need it, as the `int64` for the quotient of two
+          `int32`. For the same reason the classes of their views are among `classes`.
 
     The code of another module is run by a call of it where the source imports it,
-    and runs once. The order of `modules`, `functions`, `classes`, `protocols` and
-    `globals` means nothing.
+    and runs once. The order of `modules`, `functions`, `classes`, `protocols`,
+    `globals` and `builtins` means nothing.
     """
     modules: tuple[Module, ...]
     functions: tuple[FunctionDecl, ...]
@@ -420,3 +446,4 @@ class Program:
     protocols: tuple[ProtocolDecl, ...]
     globals: tuple[GlobalDecl, ...]
     entry: str
+    builtins: tuple[BuiltinDecl, ...] = ()

@@ -12,13 +12,14 @@ from collections.abc import Callable
 from random import Random
 
 from tpy_thir import (
-    AnyPath, Argument, BigInt, Binding, BindingKind, Block, Bool, Borrow, Borrowed, Break, Bytes,
-    Call, Change, Check, Char, Choose, ClassDecl, ClassId, ClassType, Clear, Construct, Continue,
-    Convert, Copy, Count, Effects, Element, Elements, ExprStmt, Failure, Field, FieldDecl, Fixed,
-    FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl, If, Literal,
-    Local, LocalDecl, LocalKind, Logic, LogicOp, Module, NativeClass, NativeFunction, Op, Operation,
-    Move, ParamDecl, ParamKind, Path, Place, Pointee, Program, ProtocolDecl, Read, Ref, Result,
-    Return, Stmt, Store, Str, Type, TypeParam, TypeVar, Unit, Use, Value, Walk, While, number,
+    AnyPath, Argument, BigInt, Binding, BindingKind, Block, Bool, Borrow, Borrowed, Break,
+    BuiltinDecl, Bytes, Call, Change, Check, Char, Choose, ClassDecl, ClassId, ClassType, Clear,
+    Construct, Continue, Convert, Copy, Count, Effects, Element, Elements, ExprStmt, Failure, Field,
+    FieldDecl, Fixed, FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global,
+    GlobalDecl, If, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Module, NativeClass,
+    NativeFunction, Op, Operation, Move, ParamDecl, ParamKind, Path, Place, Pointee, Program,
+    ProtocolDecl, Read, Ref, Result, Return, Stmt, Store, Str, Type, TypeParam, TypeVar, Unit, Use,
+    Value, Walk, While, number,
 )
 
 LOCALS = ("x", "read", "expr", "add", "block", "_h", "effects", "any", "result", "lines", "new",
@@ -241,6 +242,9 @@ class Maker:
     def protocol_decl(self, id: ClassId) -> ProtocolDecl:
         return ProtocolDecl(id, self.type_params(), self.some(self.cls))
 
+    def builtin_decl(self) -> BuiltinDecl:
+        return BuiltinDecl(ClassId(*self.r.choice(CLASSES)), self.type(), self.bindings())
+
     def program(self) -> Program:
         classes = tuple(self.class_decl(c) for c in self.classes if c not in self.protocols)
         protocols = tuple(self.protocol_decl(c) for c in self.classes if c in self.protocols)
@@ -250,7 +254,7 @@ class Maker:
         functions = tuple(self.function(f) for f in self.funcs)
         modules = tuple(Module(m, self.maybe(lambda: self.r.choice(self.funcs))) for m in MODULES)
         return Program(modules, functions, classes, protocols, globals_,
-                       self.r.choice(MODULES))
+                       self.r.choice(MODULES), self.some(self.builtin_decl))
 
 
 def random_program(seed: int) -> Program:

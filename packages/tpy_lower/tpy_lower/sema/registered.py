@@ -165,7 +165,9 @@ def refuse_kind(c: Cls) -> None:
         what = ("a protocol that is dispatched at run time" if c.info.is_dynamic else
                 "a protocol with fields" if c.info.fields else None)
     else:
-        what = ("a name that only means something in an annotation" if c.info.is_keyword_stub else
+        # One with a C++ type is a type, also where nothing is declared of it but that.
+        only_a_word = c.info.is_keyword_stub and c.info.native_name is None
+        what = ("a name that only means something in an annotation" if only_a_word else
                 "a Ptr" if c.info.qualified_name() == PTR else
                 "the methods of an enum" if c.info.enum_companion_of is not None else
                 "a class with a base class" if c.info.parents else

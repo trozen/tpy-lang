@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import re
+import shutil
 from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import fields, replace
@@ -18,7 +19,10 @@ from tpy_lower import Invalid, MissingFact, NotSupported, Refused, lower, sema
 from tpy_lower.bodies.statements import declared
 from tpy_lower.sema import bodies
 from tpy_lower.sema.syntax import FORMS, WORDS, only
-from tpy_thir import Count, ForEach, LocalKind, Program, Unit, check, index_of, to_text
+from tpy_thir import (
+    BigInt, Bool, Bytes, Char, ClassId, Count, FixedInt, Float, ForEach, LocalKind, Program, Str,
+    Unit, check, index_of, to_text,
+)
 from tpyc import get_lib_dir
 from tpyc.compilation_context import activate_compiler
 from tpyc.compiler import Compiler
@@ -41,7 +45,7 @@ Lower = Callable[..., Program]
 def lowered(tmp_path: Path) -> Lower:
     """A program on the minimal library, `more` its other modules. `spoil` changes
     what the analysis has decided about the user's module."""
-    def run(source: str, real: bool = False,
+    def run(source: str, real: bool = False, library: Path = LIB,
             spoil: Callable[[TpyModule], None] = lambda _: None, **more: str) -> Program:
         for name, text in more.items():
             # The settings of a module come before everything else.
@@ -51,12 +55,12 @@ def lowered(tmp_path: Path) -> Lower:
         if real:
             (tmp_path / "testlib.py").write_text((LIB / "testlib.py").read_text())
         compiler = Compiler(tmp_path / "prog.py", default_int="int32",
-                            lib_dirs=[get_lib_dir() / "tpy" if real else LIB])
+                            lib_dirs=[get_lib_dir() / "tpy" if real else library])
         modules = compiler.compile()
         spoil(sema.entry(modules).ast)
         with activate_compiler(compiler):
             program = lower(modules)
-        assert check(program) == ()
+        assert check(program) == (), check(program)
         return program
     return run
 
@@ -422,6 +426,43 @@ def test_what_the_program_reaches(lowered: Lower) -> None:
     assert sorted(names[1:]) == [("__main__", "own", 0), ("part", "inner", 0), ("part", "used", 0),
                                  ("testlib", "print", 0)]
     assert [m.name for m in p.modules if m.code is not None] == ["__main__"]
+
+
+@pytest.mark.parametrize("real", [False, True], ids=["minimal", "real"])
+def test_what_an_output_writes_types_with_is_in_every_program(lowered: Lower, real: bool) -> None:
+    """The program names none of them, and an output may need any."""
+    p = lowered("print(1)\n", real)
+    sizes = (8, 16, 32, 64) if real else (8, 32, 64)
+    assert {b.type for b in p.builtins} == {
+        *(FixedInt(n, s) for n in sizes for s in (True, False) if real or (n, s) != (32, False)),
+        Float(), Float(32), Bool(), BigInt(), Str(), Bytes(), *([Char()] if real else [])}
+    views = index_of(p).views
+    assert views.keys() == {Str(), Bytes()}
+    assert all(b.bindings["cpp"].text for b in p.builtins)
+    assert all(c.native is not None and c.native.bindings["cpp"].text for c in views.values())
+
+
+def _changed(tmp_path: Path, pattern: str, new: str) -> Path:
+    """A copy of the minimal library with another text in `tpy/_core/_types.py`."""
+    shutil.copytree(LIB, tmp_path / "lib")
+    file = tmp_path / "lib" / "tpy" / "_core" / "_types.py"
+    text, n = re.subn(pattern, new, file.read_text(), flags=re.S)
+    assert n == 1
+    file.write_text(text)
+    return tmp_path / "lib"
+
+
+def test_a_built_in_type_without_methods_is_one(lowered: Lower, tmp_path: Path) -> None:
+    library = _changed(tmp_path, r"class int64\(.*?(?=\n@builtin_type)", "class int64: ...\n")
+    p = lowered("def f(n: int32) -> float:\n    return n / 2\n", library=library)
+    [int64] = [b for b in p.builtins if b.type == FixedInt(64)]
+    assert int64.id == ClassId("tpy", "int64") and "cpp" in int64.bindings
+
+
+def test_a_view_without_methods_is_one(lowered: Lower, tmp_path: Path) -> None:
+    library = _changed(tmp_path, r"class StrView\(.*?(?=\n@builtin_type|\Z)", "class StrView: ...\n")
+    p = lowered("def f(s: str) -> None:\n    print(s)\n", library=library)
+    assert index_of(p).views[Str()].id == ClassId("tpy", "StrView")
 
 
 def test_a_default_belongs_to_the_module_of_its_function(lowered: Lower) -> None:

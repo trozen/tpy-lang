@@ -2,9 +2,10 @@
 
 from .check import RULES, Problem, check
 from .model.decls import (
-    SELF, AnyPath, Argument, Binding, BindingKind, Change, ClassDecl, Effects, Element, Failure,
-    FieldDecl, FunctionDecl, FunctionKind, GlobalDecl, LocalDecl, LocalKind, Module, NativeClass,
-    NativeFunction, ParamDecl, ParamKind, Path, Program, ProtocolDecl, Result, TypeParam,
+    SELF, AnyPath, Argument, Binding, BindingKind, BuiltinDecl, Change, ClassDecl, Effects, Element,
+    Failure, FieldDecl, FunctionDecl, FunctionKind, GlobalDecl, LocalDecl, LocalKind, Module,
+    NativeClass, NativeFunction, ParamDecl, ParamKind, Path, Program, ProtocolDecl, Result,
+    TypeParam,
 )
 from .queries.index import Index, expensive_to_copy, gives_new, never_modified, view_can_change
 from .text.names import fail_text, index_of, quote
@@ -27,7 +28,7 @@ from .text.write import to_text
 
 __all__ = [
     "INTEGERS", "NUMBERS", "RULES", "SELF", "AnyPath", "Argument", "BigInt", "Binding",
-    "BindingKind", "Block", "Bool", "Borrow", "Borrowed", "Break", "Bytes", "Call",
+    "BindingKind", "Block", "Bool", "Borrow", "Borrowed", "Break", "BuiltinDecl", "Bytes", "Call",
     "Change", "Char", "Check", "Choose", "ClassDecl", "ClassId", "ClassType", "Clear",
     "Construct", "Continue", "Convert", "Copy", "Count", "Effects", "Element", "Elements",
     "ExprStmt", "Failure", "Field", "FieldDecl", "Fixed", "FixedInt", "Float", "ForEach",

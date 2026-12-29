@@ -23,8 +23,8 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 
 from ..model.decls import (
-    AnyPath, Argument, Binding, ClassDecl, Effects, FunctionDecl, LocalDecl, Path,
-    Program, ProtocolDecl, Result, Step, TypeParam,
+    AnyPath, Argument, Binding, BuiltinDecl, ClassDecl, Effects, FunctionDecl, LocalDecl,
+    Path, Program, ProtocolDecl, Result, Step, TypeParam,
 )
 from ..model.nodes import (
     Block, Body, Borrow, Break, Call, Choose, Clear, Construct, Continue, Convert, Copy, ExprStmt,
@@ -99,6 +99,9 @@ class _Writer:
                 out.extend(["", f"module {name}"])
                 module = name
 
+        for b in p.builtins:
+            section(b.id.module)
+            out.extend(self.builtin(b))
         for c in p.classes:
             section(c.id.module)
             out.extend(self.cls(c))
@@ -120,6 +123,9 @@ class _Writer:
 
     def type_params(self, params: Iterable[TypeParam]) -> str:
         return bracket(type_param_text(p, self.names) for p in params)
+
+    def builtin(self, b: BuiltinDecl) -> list[str]:
+        return [f"builtin {b.id.name} = {self.type(b.type)}", *self.bindings(b.bindings)]
 
     def cls(self, c: ClassDecl) -> list[str]:
         native = c.native

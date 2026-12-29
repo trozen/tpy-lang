@@ -8,21 +8,22 @@ from typing import Any
 
 import pytest
 from thir_samples import (
-    AREA, ARRAY, BOOL, EQUATABLE, I32, ITER, ITERABLE, ITERATOR, ITER_SELF, KEEP, LIST,
-    LIST_APPEND, LIST_AT, LIST_FROM, LIST_GET, LIST_ITER, LIST_ITER_OWNED,
-    LIST_NEW, P, PICK, P_INIT, R, SAMPLES, STR, T, TAKE, UNIT, USE, array_of, borrow, call, declare,
-    func, init_of, iterable_of, iterator_of, list_of, main, num, op, over, params, program, read,
-    sample, text, through,
+    AREA, ARRAY, BOOL, BUILTINS, EQUATABLE, I32, ITER, ITERABLE, ITERATOR, ITER_SELF, KEEP, LIST,
+    LIST_APPEND, LIST_AT, LIST_FROM, LIST_GET, LIST_ITER, LIST_ITER_OWNED, LIST_NEW, P, PICK,
+    P_INIT, R, SAMPLES, STR, T, TAKE, UNIT, USE, VIEWS, array_of, borrow, call, declare, func,
+    init_of, iterable_of, iterator_of, list_of, main, num, op, over, params, program, read, sample,
+    text, through,
 )
 
 from tpy_thir import (
     RULES, SELF, AnyPath, Argument, BigInt, Binding, BindingKind, Block, Bool, Borrow, Borrowed,
-    Break, Bytes, Call, Change, Char, Choose, ClassDecl, ClassId, ClassType, Clear, Construct,
-    Continue, Convert, Copy, Count, Effects, Element, Elements, ExprStmt, Field, FieldDecl,
-    FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl, If, Index,
-    Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Module, NativeClass, NativeFunction,
-    Move, ParamDecl, ParamKind, Path, Pointee, Program, ProtocolDecl, Read, Ref, Result,
-    Return, Stmt, Store, Str, Type, TypeParam, TypeVar, Use, Value, Walk, While, check, number,
+    Break, BuiltinDecl, Bytes, Call, Change, Char, Choose, ClassDecl, ClassId, ClassType, Clear,
+    Construct, Continue, Convert, Copy, Count, Effects, Element, Elements, ExprStmt, Field,
+    FieldDecl, FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl, If,
+    Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Module, NativeClass,
+    NativeFunction, Move, ParamDecl, ParamKind, Path, Pointee, Program, ProtocolDecl, Read, Ref,
+    Result, Return, Stmt, Store, Str, Type, TypeParam, TypeVar, Use, Value, Walk, While, check,
+    number,
 )
 from tpy_thir.queries.typing import Typing
 
@@ -148,6 +149,11 @@ def method(*params: ParamDecl, kind: FunctionKind = FunctionKind.METHOD, owner: 
     return declared(FunctionDecl(
         FuncId("main", owner, "__init__", 9) if kind is FunctionKind.INIT and not name else
         FuncId("main", owner, name or "g"), params, result, (), kind))
+
+
+def with_builtins(p: Program, **types: Type) -> Program:
+    """`types`: by the names of their classes in `main`."""
+    return replace(p, builtins=tuple(BuiltinDecl(ClassId("main", n), t) for n, t in types.items()))
 
 
 def effects(of: Type = I32, **changes: Any) -> Program:
@@ -338,9 +344,16 @@ BROKEN: dict[str, dict[str, Program]] = {
         "loop into what is no local": with_body(ForEach(
             Field(Local("p"), "n"), Count(num(0), num(1), num(1)), ())),  # type: ignore[arg-type]
         "element of a number in an effect": effect(Path(0, (Element(),))),
-        "methods of a type in two classes": with_functions(with_body(), *(
-            FunctionDecl(FuncId("main", owner, "m"), (ParamDecl("self", BigInt()),), UNIT, None,
-                         FunctionKind.METHOD) for owner in ("One", "Two"))),
+        "built-in type twice": with_builtins(with_body(), One=BigInt(), Two=BigInt()),
+        "built-in type called like a class": with_builtins(with_body(), P=BigInt()),
+        "built-in type called like a protocol": replace(program(), builtins=(
+            BuiltinDecl(EQUATABLE, BigInt()),)),
+        "module of a built-in type": replace(program(), builtins=(
+            BuiltinDecl(ClassId("elsewhere", "int"), BigInt()),)),
+        "name of a built-in type": with_builtins(program(), **{"a b": BigInt()}),
+        "name of an output of a built-in type": replace(program(), builtins=(BuiltinDecl(
+            ClassId("main", "int"), BigInt(), {"c++": Binding(BindingKind.TYPE, "x")}),)),
+        "class of a method of a built-in type": method(ParamDecl("self", BigInt()), owner="Whole"),
         "loop target": with_body(ForEach(Local("nobody"), Count(num(0), num(1), num(1)), ())),
         "global": value(Read(Global("main", None, "nobody"))),
         "field": value(Read(Field(Local("p"), "nobody"))),
@@ -395,7 +408,6 @@ BROKEN: dict[str, dict[str, Program]] = {
             ClassId("main", "C"), params("T.U"), NativeClass()),)),
         "name of a field": change_class(P, fields=(FieldDecl("n", I32), FieldDecl("a b", I32))),
         "name of a function": declared(func("g.h", body=())),
-        "name of an owner": method(ParamDecl("self", BigInt()), owner="a b"),
         "name of a local": with_body(more=(LocalDecl("", I32),)),
         "name of a type parameter": plain("g", type_params=params("T U")),
         "name of a global": replace(program(), globals=(GlobalDecl(
@@ -427,17 +439,18 @@ BROKEN: dict[str, dict[str, Program]] = {
         "reference as self, owned receiver": method(replace(ME, owned=True)),
         "constructor that is given the object": method(
             ParamDecl("self", OBJECT, owned=True), kind=FunctionKind.INIT),
-        "constructor of a value": method(ParamDecl("self", BigInt()),
-                                         kind=FunctionKind.INIT,
-                                         owner="Whole"),
+        "constructor of a value": with_builtins(method(
+            ParamDecl("self", BigInt()), kind=FunctionKind.INIT, owner="Whole"), Whole=BigInt()),
+        "class that is said to be a built-in type": with_builtins(program(), Whole=OBJECT),
+        "None as a built-in type": with_builtins(program(), Whole=UNIT),
         "constructor for some type arguments": with_functions(
             with_body(), FunctionDecl(FuncId("builtins", "list", "__init__", 9),
                                       (ParamDecl("self", Ref(list_of(I32))), ParamDecl("n", I32)),
                                       UNIT, None, FunctionKind.INIT, params("T"))),
         "constructor of a number": method(ParamDecl("self", Ref(I32)),
                                           kind=FunctionKind.INIT),
-        "constructors of two types": with_functions(
-            value(num(1)), *(FunctionDecl(FuncId("main", "Whole", "__init__", n),
+        "constructors of two types": with_functions(with_builtins(
+            value(num(1)), Whole=BigInt()), *(FunctionDecl(FuncId("main", "Whole", "__init__", n),
                                           (ParamDecl("self", Ref(t, readonly=True)),
                                            ParamDecl("n", I32)), UNIT, None, FunctionKind.INIT)
                              for n, t in enumerate((BigInt(), STR)))),
@@ -495,6 +508,7 @@ BROKEN: dict[str, dict[str, Program]] = {
     "type": {
         "width of an Int": plain("g", result=FixedInt(0)),
         "width of a Float": plain("g", result=Float(16)),
+        "width of a built-in type": with_builtins(program(), Whole=FixedInt(7)),
         "width in an operation": value(op("add", *[num(1, FixedInt(7))] * 2, type=FixedInt(7))),
         "width of a conversion": value(Convert(num(1), FixedInt(7))),
         **{f"{what} that is lent either way": plain("g", body=None, params=(
@@ -908,8 +922,8 @@ ALLOWED = {
     "a constructor with a readonly self": method(ParamDecl("self", Ref(OBJECT, True)),
                                                  kind=FunctionKind.INIT),
     "constructors of a built-in type": with_functions(
-        store("big", call(FuncId("main", "Whole", "__init__"),
-                          num(1), new=True, gives=BigInt())),
+        with_builtins(store("big", call(FuncId("main", "Whole", "__init__"),
+                                        num(1), new=True, gives=BigInt())), Whole=BigInt()),
         *(FunctionDecl(FuncId("main", "Whole", "__init__", k),
                        (ParamDecl("self", Ref(BigInt(), readonly)), ParamDecl("n", I32)), UNIT,
                        None, FunctionKind.INIT) for k, readonly in enumerate((False, True)))),
@@ -986,7 +1000,11 @@ ALLOWED = {
     "a parameter to take over": with_functions(with_body(), FunctionDecl(
         FuncId("main", None, "g"), (ParamDecl("a", STR),), STR, NativeFunction(
             adopts=frozenset({0})))),
-    "a value type as self": method(ParamDecl("self", STR), owner="Text2"),
+    "a value type as self": with_builtins(method(ParamDecl("self", STR), owner="Text2"),
+                                          Text2=STR),
+    "every built-in type": replace(program(classes=VIEWS), builtins=BUILTINS),
+    "a class like a str that is no view of one": program(classes=(*VIEWS, ClassDecl(
+        ClassId("main", "Text"), (), NativeClass(like=STR)))),
     "a method of a nested class": program(
         FunctionDecl(FuncId("main", "Out.In", "f"), (ParamDecl(
             "self", Ref(ClassType(ClassId("main", "Out.In")))),), UNIT, (), FunctionKind.METHOD),

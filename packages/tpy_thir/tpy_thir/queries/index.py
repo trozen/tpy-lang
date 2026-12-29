@@ -7,9 +7,9 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from functools import cached_property
 
-from ..model.decls import SELF, FunctionDecl, FunctionKind, ParamKind, Program
+from ..model.decls import SELF, ClassDecl, FunctionDecl, ParamKind, Program
 from ..model.nodes import Call, Global
-from ..model.types import Borrowed, ClassId, ClassType, Ref, Type, TypeVar, target_of
+from ..model.types import Borrowed, ClassId, ClassType, Ref, Type, TypeVar
 
 
 class Index:
@@ -20,6 +20,7 @@ class Index:
         self.functions = {f.id: f for f in program.functions}
         self.classes = {c.id: c for c in program.classes}
         self.protocols = {p.id: p for p in program.protocols}
+        self.builtins = {b.id: b.type for b in program.builtins}
         self.globals = {g.place: g.type for g in program.globals}
         self.finals = frozenset(g.place for g in program.globals if g.final)
         self.fields = {c.id: {f.name: f.type for f in c.known_fields}
@@ -47,18 +48,10 @@ class Index:
         return {c: tuple(gs) for c, gs in out.items()}
 
     @cached_property
-    def builtins(self) -> dict[ClassId, Type]:
-        """The type whose functions an owner holds that is not declared itself
-        (`int`, `str`): what the first of them takes as `self`."""
-        out: dict[ClassId, Type] = {}
-        for c, fs in self.members.items():
-            if c in self.classes or c in self.protocols:
-                continue
-            found = next((target_of(f.params[0].type) for f in fs
-                          if f.kind is not FunctionKind.FUNCTION and f.params), None)
-            if found is not None and not isinstance(found, ClassType):
-                out[c] = found
-        return out
+    def views(self) -> dict[Type, ClassDecl]:
+        """For a type the class whose objects look at a value of it, `StrView` for `str`."""
+        return {c.native.view_of: c for c in self.program.classes
+                if c.native is not None and c.native.view_of is not None}
 
     def own_type(self, c: ClassId) -> Type | None:
         """The `self` of the functions of the class or protocol, by its own type

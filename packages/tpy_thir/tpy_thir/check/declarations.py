@@ -5,8 +5,9 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 
 from ..model.decls import (
-    SELF, AnyPath, Argument, Binding, ClassDecl, Element, FieldDecl, FunctionDecl, FunctionKind,
-    LocalDecl, ParamDecl, ParamKind, Path, Program, ProtocolDecl, Result, Step, TypeParam,
+    SELF, AnyPath, Argument, Binding, BuiltinDecl, ClassDecl, Element, FieldDecl, FunctionDecl,
+    FunctionKind, LocalDecl, ParamDecl, ParamKind, Path, Program, ProtocolDecl, Result, Step,
+    TypeParam,
 )
 from ..model.nodes import (
     Call, Construct, Convert, ForEach, FuncId, Global, Literal, Op, Stmt, Value, Walk, walk,
@@ -36,18 +37,19 @@ class Declarations:
     def run(self) -> list[Problem]:
         p = self.program
         modules = {m.name for m in p.modules}
+        classes = [*class_ids(p), *(b.id for b in p.builtins)]
         for kind, ids in (("module", [m.name for m in p.modules]),
                           ("function", [f.id for f in p.functions]),
-                          ("class", class_ids(p)),
+                          ("class", classes),
                           ("global", [g.place for g in p.globals])):
             for twice in repeated(ids):
                 self.bad("declared", f"{kind} {self.named(twice)} is declared twice")
-        for t in repeated(self.index.builtins.values()):
+        for t in repeated([b.type for b in p.builtins]):
             assert isinstance(t, Type)
-            self.bad("declared", f"two classes have the methods of {type_text(t, self.names)}")
+            self.bad("declared", f"two classes are {type_text(t, self.names)}")
         self.identifiers(*modules, dotted=True)
         for name in dict.fromkeys([p.entry, *(f.id.module for f in p.functions),
-                                   *(c.module for c in class_ids(p)),
+                                   *(c.module for c in classes),
                                    *(g.place.module for g in p.globals)]):
             if name not in modules:
                 self.bad("declared", f"no module {name}")
@@ -69,6 +71,8 @@ class Declarations:
             self.cls(c)
         for q in p.protocols:
             self.protocol(q)
+        for b in p.builtins:
+            self.builtin(b)
         for f in p.functions:
             self.function(f)
         # A type is written many times.
@@ -138,6 +142,15 @@ class Declarations:
             if p not in self.typing.kinds:
                 self.bad("declared", f"no type parameter {p}")
 
+    def builtin(self, b: BuiltinDecl) -> None:
+        self.identifiers(b.id.name, dotted=True)
+        self.bindings(b.bindings)
+        if isinstance(b.type, (*NUMBERS, Bool, Char, Str, Bytes)):
+            self.type(b.type)
+        else:
+            self.bad("declaration", f"{self.names.cls(b.id)} is {type_text(b.type, self.names)}, "
+                                    "which is no built-in type")
+
     def protocol(self, p: ProtocolDecl) -> None:
         name = self.names.cls(p.id)
         self.identifiers(p.id.name, dotted=True)
@@ -161,7 +174,6 @@ class Declarations:
     def function(self, f: FunctionDecl) -> None:
         self.where = f.id
         self.identifiers(f.id.name)
-        self.identifiers(*([f.id.owner] if f.id.owner is not None else []), dotted=True)
         if f.id.overload < 0:
             self.bad("declaration", f"no overload has the number {f.id.overload}")
         self.type_params(f.type_params, f)

@@ -383,15 +383,15 @@ def test_a_bound_whose_steps_are_not_known_leaves_its_user_out() -> None:
 
 
 def test_every_registered_class_is_accounted_for(found: Read) -> None:
-    """There, left out with a reason, or a type of its own in THIR."""
+    """There, or left out with a reason."""
     ids = {*(c.id for c in found.declarations.classes),
            *(p.id for p in found.declarations.protocols),
+           *(b.id for b in found.declarations.builtins),
            *(i for i in found.declarations.left_out if isinstance(i, ClassId))}
-    builtin = {i.name for i in found.classes - ids}
-    assert builtin == {
+    assert ids == found.classes
+    assert {b.id.name for b in found.declarations.builtins} == {
         "int", "bool", "float", "float32", "char", "str",
         "bytes", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64"}
-    assert ids <= found.classes
 
 
 def test_errors() -> None:

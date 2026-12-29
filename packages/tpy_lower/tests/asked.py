@@ -23,9 +23,9 @@ from tpyc.typesys import (
 
 from tpy_lower.sema import Cls, Func
 from tpy_thir import (
-    SELF, Argument, BigInt, Binding, BindingKind, Bool, Borrowed, Bytes, Char, ClassDecl, ClassId,
-    ClassType, Element, FixedInt, Float, FunctionDecl, FunctionKind, Index, ParamKind,
-    ProtocolDecl, Ref, Str, Type, TypeParam, TypeVar, Typing, Unit,
+    SELF, Argument, BigInt, Binding, BindingKind, Bool, Borrowed, BuiltinDecl, Bytes, Char,
+    ClassDecl, ClassId, ClassType, Element, FixedInt, Float, FunctionDecl, FunctionKind, Index,
+    ParamKind, ProtocolDecl, Ref, Str, Type, TypeParam, TypeVar, Typing, Unit,
 )
 
 Facts = dict[str, object]
@@ -408,6 +408,13 @@ def class_facts(c: Cls, thir: ClassDecl, index: Index) -> tuple[Facts, Facts]:
                       for a in args)
         told[f"copyable at {args}"] = index.copyable(ClassType(thir.id, shown))
     return asked, told
+
+
+def builtin_facts(c: Cls, thir: BuiltinDecl) -> tuple[Facts, Facts]:
+    assert isinstance(c.info, RecordInfo)
+    return ({"type": _Asked(None, c.info, c.at).own_type(), "written in C++ as": Binding(
+                BindingKind.TYPE, c.info.native_name or "")},
+            {"type": BUILT_IN.get(thir.type), "written in C++ as": thir.bindings.get("cpp")})
 
 
 def has_default_constructor(c: Cls) -> bool:

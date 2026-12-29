@@ -108,6 +108,8 @@ bodies and element types, `str` included.
    the C++ text they carry today is not read: changing it changes nothing. `wrap_add` and the like are ordinary calls. [101]
 4. A type may declare a faster way to do the same thing, and an output uses it when it can. Two exist: `NativeIterable` (walk
    the elements without `__next__`) and `element_access=` (index without a check, once sema proved the index in range).
+5. The built-in types, too, have their C++ names from their classes: `@native("std::string") class str`. A program in THIR
+   has a declaration for each of them (`BuiltinDecl`), and no output has a list of its own. [115]
 
 Loops [72]: `for x in xs` never costs more than today's loop, in any output. THIR has the one `ForEach`; the C++ output
 prints `begin` / `end` for every type declared `NativeIterable` and steps with `__next__` only for the others, and for a
@@ -183,8 +185,9 @@ loop over a parameter declared with a protocol.
   with a protocol it is refused where the parameter is given the thing itself (`xs: Iterable[Own[T]]`). Where it is only
   lent, `def f(x: Looks)` and `def f[I: Looks](x: I)` are one declaration in THIR; sema refuses a readonly object for the
   first and accepts it for the second, and the checker accepts both.
-- Parameter and return forms depend on the type alone, never on bodies or analysis: str -> string_view, bytes -> BytesView,
-  int -> const BigInt&, `-> str` owned, a user value type by value. [35]
+- Parameter and return forms depend on the type alone, never on bodies or analysis: str and bytes -> the C++ type of their
+  view (`std::string_view`, `::tpy::BytesView`), int -> `const ::tpy::BigInt&`, `-> str` owned, a user value type by value.
+  [35, 115]
 
 ### What sema decided stands in the program [77]
 The lowering writes down what sema decided, and the checker looks it up and holds the program against it. The checker never
@@ -269,7 +272,8 @@ Rules
   one compile only and is never stored longer. The text form shows it as `f#2`, or the types where they tell enough. [82]
 - What stands in place of a body says who provides the function: statements; `NativeFunction`, with what it does, the names the
   outputs have for it; or nothing, for a constructor that only sets the defaults, a method that
-  a protocol asks for, and a body that is not lowered yet. A class has fields or is a `NativeClass`. Only a native function
+  a protocol asks for, and a body that is not lowered yet. A class has fields or is a `NativeClass`; that of a built-in type
+  is a `BuiltinDecl`, which says the type and the names the outputs have for it [115]. Only a native function
   declares effects, and only a native class says that its objects may refer to what they do not own: otherwise the body and
   the fields say it. One query answers that for every type, from the fields, the mark and the type arguments. [79, 81]
 - A parameter that takes its argument over says so (`owned`): `Own[str]` and `str` have one type and are two overloads. An
@@ -401,9 +405,11 @@ Which stores share a slot, the declaration order and the refill drops are answer
 
 ### C++ printer
 Reads THIR plus the answers, decides nothing about lifetime, order or what follows a finally. Each named local in the
-block MIR chose, a temporary in its statement. The C++ text of a native function is only filled in, never looked into [105]. Returned errors:
-std::expected + goto to the handler; thrown: throw / catch; one finally for both. Closures and frame classes stay inside
-their function's body unless the header needs them. [24, 32]
+block MIR chose, a temporary in its statement. The C++ text of a native function is only filled in, never looked into [105].
+A type is written with the name that the library declares; the printer's own are `void` and the `int64_t` in a large constant
+of `int`. The constants of texts are its own, too. [115]
+Returned errors: std::expected + goto to the handler; thrown: throw / catch; one finally for both. Closures and frame
+classes stay inside their function's body unless the header needs them. [24, 32]
 Generics: ONE shared template with helpers choosing by type; MIR's combined answers say what can happen, the careful one holds
 for every type, LLVM's concrete copies use the same. Answers are stored per type. No specializations for now. [37]
 A `T` that is itself a union, or already a member, at `int32 | T`: THIR keeps the conversion into `T`; the helper and the
@@ -671,6 +677,25 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     can be assigned a view; and sema's check of what the box of an `Any` takes.
   - Refused still: methods, elements, slices, loops over a text, its truth, conversions, f-strings, `*`, `in`, `String`,
     `StrView`, `BytesView`, `char`, `bytearray`, `Own[str]`, `Own[bytes]`.
+- **115** (2026-12-29) The type of what the compiler itself writes for a built-in type has one place, its class in the library:
+  `@native("::tpy::BigInt") class int`. This holds for all of them: `str`, `bytes`, `int`, the numbers of fixed size, the
+  floats and `bool`. `char` has its declaration, too, but the printer still refuses the type.
+  - The library's own code for a function names C++ types of its own (`tpy::BigInt::abs`, `std::string(::tpy::repr_of({0}))`).
+    Whoever changes the name of a class needs a type that works with these lines, or changes them, too.
+  - `Program.builtins` has one `BuiltinDecl` for each that the library declares, whether the program names it or not: the
+    quotient of two `int32` is worked out in `int64`. So it says, too, which type a class is that methods belong to.
+  - The view of `str` and `bytes` has the name of its class, `StrView` or `BytesView`: the `NativeClass` that is `like` the
+    type and has `carries_ref`, of which there is one at most (`NativeClass.view_of`). These two are in every program.
+    A type whose view cannot be pointed elsewhere (`view_can_change`), as `int`, is lent as `const T&`. Without a name for
+    the view the printer refuses a `str`, as a reference would not do what the analysis takes for granted.
+  - The library declares names, no operations. Another C++ type offers what today's does, and the C++ compiler tells what is
+    missing, but not what does something else. The list is in `docs/NATIVE_INTEROP.md` "The C++ types of the built-in
+    types". A number of fixed size, a float or `bool` may only have another name of the same C++ type:
+    `std::numeric_limits` of a class compiles and gives 0. Nothing checks that.
+  - A name stands with `::` before it, as the program may have a function of the same name. Not so in `std::`, and not where
+    the name begins with a word of C++ (`long int`, `double`) or with `int32_t` and the like, which no name of a program is.
+  - A constant of `int` is made with the declared name: `::tpy::BigInt(5)`, `::tpy::BigInt::from_str(..)`. Those of texts stay
+    the printer's (`"x"`, `"x"sv`, `::tpy::bytes_literal("x", 1)`): the library has no way to declare them.
 
 ## Without a reader
 
@@ -686,12 +711,17 @@ stay easy.
 - `value_category.py`: `call_result_*`, `for_source_is_rvalue`, `for_hands_source_over`; `frame_capture.py`: `capture_*`;
   `typesys.py`: `storage_move*`, `certified_primitive_*`, `passing_representation`; `TypeDef.copy_may_raise`.
 
-**C++ spellings, to delete at the switch** (`tpy_cpp` has its own):
+**C++ spellings, to delete at the switch** (`tpy_cpp` reads the library or has its own):
 - `typesys.py`: the unread `*_cpp` helpers, `RenderEnv` with `ModuleRenderEnvs`, `qualifying_shadowed_*`,
   `expand_fi_template`, `container_to_str_template`, `placeholder_suffix`, `polymorphic_*`, `member_pointers`.
 - `type_def_registry.py`: `record_base_cpp`, `view_owned_copy_init`, `zero_value_of`, `cpp_member_name_map`;
   `frame_capture.param_type_cpp`; `emitted_members.py`: `dynamic_protocol_param`, `frame_struct_is_template`, `receiver_suffix`; `value_category.py`:
   `const_*`, `frame_temp_elem_plan`; `parse/nodes.py`: `TpyAwait.suspension_index`, `TpyReturn.finally_deferred_*`.
+- Not yet unread: the C++ names of the built-in types (`_populate`, `type_def_registry.py`), which the library declares, too.
+  Sema still asks them. `proven_cast` (`sema/int_narrowing.py`), `resolve_cpp_template_type_params` (`sema/calls.py`) and
+  `_fixed_int_widening_wrap` (`sema/operators.py`) write C++ for the old printer and go with it. `_cpp_param_key`
+  (`sema/registration.py`) asks whether two overloads of a method would take the same C++ types: that has to be asked
+  another way first.
 
 ## Merging master
 
