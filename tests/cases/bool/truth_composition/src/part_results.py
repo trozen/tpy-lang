@@ -1,5 +1,5 @@
 # The result a truth dunder returns, checked as CPython checks it.
-from tpy import Own, int32
+from tpy import Own, int32, readonly
 
 
 class LenBool:
@@ -13,7 +13,7 @@ class GenBool[T]:
         # an open T may be a reference type, which the field copies
         self.v = v  # tpyc: warning(/may copy T into field/)
 
-    def __bool__(self) -> T:  # tpyc: ok
+    def __bool__(self) -> readonly[T]:  # tpyc: ok
         return self.v
 
 

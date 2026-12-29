@@ -1,7 +1,7 @@
 # Regression: unary operator dispatch (`-x`) on a generic wrapper whose __neg__
 # has `[T: Comparable]` shadowing class T. The class-shadowed bound must be
 # enforced at the resolve_unaryop dispatch site.
-from tpy import Comparable
+from tpy import Comparable, readonly
 
 
 class NotComparable:
@@ -17,7 +17,7 @@ class Wrap[T]:
     def __init__(self, value: T) -> None:
         self.value = value
 
-    def __neg__[T: Comparable](self) -> Wrap[T]:
+    def __neg__[T: Comparable](self) -> readonly[Wrap[T]]:
         return self
 
 

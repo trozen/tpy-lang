@@ -511,12 +511,13 @@ def g() -> None:
 
 def test_a_property_store_is_the_setters_place() -> None:
     entry = _analyzed("""
+from tpy import auto_readonly
 class B:
     _t: tuple[P, int32]
     def __init__(self) -> None:
         self._t = (P(1), 1)
     @property
-    def t(self) -> tuple[P, int32]:
+    def t(self) -> tuple[auto_readonly[P], int32]:
         return self._t
     @t.setter
     def t(self, v: Own[tuple[P, int32]]) -> None:

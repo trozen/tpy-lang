@@ -352,9 +352,9 @@ def _apply_implicit_auto_readonly(method: TpyFunction) -> bool | None:
              or method.has_auto_readonly_decorator or method.auto_readonly)
     if isinstance(rtype, AutoReadonlyType):
         rtype = rtype.wrapped
-    # A returned copy carries no aliasing risk, and a tuple's elements are
-    # marked one by one (`readonly_result`): the IMPLICIT_READONLY path
-    # handles both (single const overload).
+    # A returned copy carries no aliasing risk, and a tuple's access is its
+    # elements', each as declared: both get the one const overload of the
+    # IMPLICIT_READONLY path.
     if not _whole_borrow(rtype):
         return None
     if not asked:

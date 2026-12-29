@@ -62,13 +62,13 @@ struct H {
     // def __init__(self) -> None:
     H();
 
-    // def __neg__(self) -> A | None:
+    // def __neg__(self) -> readonly[A] | None:
     const A* __neg__() const;
 
-    // def __pos__(self) -> A | B:
+    // def __pos__(self) -> readonly[A | B]:
     ::tpy::Union<const A*, const B*> __pos__() const;
 
-    // def __invert__(self) -> A:
+    // def __invert__(self) -> readonly[A]:
     const A& __invert__() const;
 
     friend const A* operator-(const H& operand) {
@@ -103,19 +103,19 @@ inline B::B(int32_t w) : w(w) {}
 //     self.a = A(1)
 inline H::H() : a(A(1)) {}
 
-// def __neg__(self) -> A | None:
+// def __neg__(self) -> readonly[A] | None:
 //     return self.a
 inline const A* H::__neg__() const {
     return &(this->a);
 }
 
-// def __pos__(self) -> A | B:
+// def __pos__(self) -> readonly[A | B]:
 //     return self.a
 inline ::tpy::Union<const A*, const B*> H::__pos__() const {
     return &(this->a);
 }
 
-// def __invert__(self) -> A:
+// def __invert__(self) -> readonly[A]:
 //     return self.a
 inline const A& H::__invert__() const {
     return this->a;

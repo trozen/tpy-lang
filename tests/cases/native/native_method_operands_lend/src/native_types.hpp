@@ -110,4 +110,9 @@ struct Spell {
     Node& get_bare() { return own; }
     Node operator+(const Node& o) const { return Node{own.v + o.v}; }
     Node operator-(const Node& o) const { return Node{own.v - o.v}; }
+    // `*` returns a new value, `|` its operand, `^` a node of no operand.
+    Node operator*(const Node& o) const { return Node{own.v * o.v}; }
+    const Node& operator|(const Node& o) const { return o; }
+    Node& operator^(const Node&) const { return shared; }
+    inline static Node shared{7};
 };

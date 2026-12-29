@@ -28,10 +28,10 @@ class Cell:
     def __init__(self, value: int32) -> None:
         self.value = value
 
-    def __add__(self, other: "Cell") -> "Cell":
+    def __add__(self, other: "Cell") -> "readonly[Cell]":
         return self if self.value > other.value else other
 
-    def __neg__(self) -> "Cell":
+    def __neg__(self) -> "readonly[Cell]":
         return self
 
     def keep(self) -> int32:

@@ -241,15 +241,12 @@ class Box:
 ```
 
 **Note on return types:** the declared return type is the contract (see
-"The return type is the contract" below). An explicit `@readonly` method that
-returns its own storage must declare it `-> readonly[T]`; returning what a
-`Ptr` field points at, `-> T` hands out a mutable `T&` from a `const` method.
-A readonly the user did not spell -- an implicitly-readonly dunder, a `@pure`
-method, a frozen record -- declares its borrowed return readonly along with
-it; an `Iterator[T]` result is a value, not a borrow, so it stays as
-written, a generator's frame or an `iter(...)` alike (`@pure def
-__iter__(self) -> Iterator[int32]: return iter(self.ns)` iterates). A free `@pure` function's return stays as written, as a free `@readonly`
-one's does: returning a parameter needs `-> readonly[P]`, and a fresh
+"The return type is the contract" below), whatever makes the method readonly:
+`@readonly`, an implicitly readonly dunder, `@pure`, a frozen class. A
+readonly method that returns its own storage must declare it
+`-> readonly[T]`; returning what a `Ptr` field points at, `-> T` hands out a
+mutable `T&` from a `const` method. A free `@pure` or `@readonly` function is
+the same: returning a parameter needs `-> readonly[P]`, and a fresh
 `Own[...]` value returns as any function's does.
 
 A method that never mutates `self` but declares nothing is not `const` in
@@ -797,9 +794,9 @@ Allowed:
 6. **Declared readonly union returns do not lower** -- a `-> readonly[A | B]`
    return and every binding of one are THIR rejects
    (BUGS.md#declared-readonly-return-lowering-gaps), behind the general
-   union-result gap its mutable twin `-> A | B` meets first. An implicitly
-   readonly method (a dunder, `@pure`, a frozen record) returning a
-   pointer-variant union borrow declares exactly that shape.
+   union-result gap its mutable twin `-> A | B` meets first. A readonly
+   method returning a pointer-variant union borrow of its own storage has to
+   declare exactly that shape.
 
 7. **Sema/codegen mismatch for dual overloads** -- sema analyzes each method
    body once, but codegen may generate two C++ overloads (const + non-const)
@@ -1099,11 +1096,25 @@ is `std::optional<std::tuple<const A*, B*>>`, an unmarked
 
 - An explicit `@readonly` method returning a pointee at `-> A` emits
   `A& get() const`.
-- An explicit `@readonly` method returning its OWN storage at a mutable return
-  type is an error: `self.own` is `readonly[A]` there, and it does not fit an
-  `A` (*Cannot return readonly[A] at mutable return type 'A'; declare the
-  return as 'readonly[A]'*). The same holds for a `@readonly` function
-  returning a parameter's storage.
+- A readonly method returning its OWN storage at a mutable return type is an
+  error: `self.own` is `readonly[A]` there, and it does not fit an `A`
+  (*Cannot return readonly[A] at mutable return type 'A'; declare the return
+  as 'readonly[A]'*). The same holds for a readonly callable returning a
+  parameter's storage. A tuple is judged element by element, a whole tuple
+  field and a tuple under an Optional included (*Cannot return readonly[P] as
+  tuple element 0 at mutable return type 'tuple[P, int32]'; declare the
+  return as 'tuple[readonly[P], int32]'*).
+- The rule is the same whatever makes the method readonly. Where the source
+  does not spell `@readonly`, the error says why: `def __neg__(self) -> V:
+  return self` is *... at mutable return type 'V': '__neg__' is implicitly
+  readonly; declare the return as 'readonly[V]'*; a frozen class's method
+  *'start' is readonly in a frozen class*; a `@pure` one *'get' is readonly as
+  @pure*. A value readonly on its own account (a readonly global, a call's
+  `-> readonly[V]` result) gets no reason. The author writes
+  `-> readonly[V]`, `-> Own[V]` for a fresh or copied value, or
+  `@readonly(False)` on a method that hands out writable storage. A mutable
+  object that is not the receiver's or an operand's (a module global, a value
+  of a global container) returns at `-> V` as a writable `V&`.
 - A member narrowed out of a readonly union (`if isinstance(u, A)` over
   `u: readonly[A | B]`) is `readonly[A]`, as a narrowed readonly Optional's
   inner is: it returns at `-> readonly[A]`, and at `-> A` it is the same
@@ -1117,14 +1128,6 @@ is `std::optional<std::tuple<const A*, B*>>`, an unmarked
   body for every method a declaration does not decide (consuming,
   `@readonly(False)`, a `@dynamic` override, an `@auto_readonly` mutable
   clone): constructors, in-place operators and accessors included.
-- A readonly the user did not spell -- an implicitly-readonly dunder
-  (`__add__` returning `self` or a parameter), a `@pure` method (a free
-  `@pure` function's return stays as written), a frozen record --
-  wraps what its declared return borrows in `readonly[...]` where that
-  readonly is applied (registration; `typesys.readonly_result`, a tuple's
-  reference elements one by one): `const Acc&`, and `c = a + b; c.n = 5` is a
-  located error. Only an explicit `@readonly` / `readonly[...]` makes the
-  user own the return type.
 - The only results that follow the receiver are the declared ones: an
   `auto_readonly[...]` marker, the implicit `__deref__` / `__getitem__` /
   `__span__` pair, a `@property` getter, and an `@auto_readonly` method with no

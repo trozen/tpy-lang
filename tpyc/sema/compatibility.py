@@ -22,7 +22,7 @@ from ..typesys import (owned_readonly_form, owned_leaf_parts, type_component, Un
 from ..typesys import (
     contains_reference_type, inner_type_param_names, result_lends,
     same_class, Representation, return_representation,
-    make_readonly, make_span,
+    ReadonlyCause, make_readonly, make_span, nested_types, readonly_reason,
     ELEM,
     TpyType, IntLiteralType, FloatLiteralType, ListRepeatType,
     PendingListType, PendingDictType, PendingSetType, PendingStrType, PendingBytesType, PendingViewType, UnknownElementType,
@@ -145,8 +145,8 @@ from ..type_def_registry import (
 )
 from .slot_hint import ClassMember
 from .overloads import type_matches_numeric
-from .receiver_calls import (readonly_receiver_may_run, readonly_receiver_reason,
-                             readonly_span_refusal)
+from .receiver_calls import (current_method_info, readonly_receiver_may_run,
+                             readonly_receiver_reason, readonly_span_refusal)
 from .int_narrowing import narrowing_proven_safe, site_value_range
 from .pending_num import (ContainerCells, at_path, container_parts,
                           is_numeric_slot, is_pending_num, literal_entries,
@@ -732,14 +732,65 @@ def nested_member_sink(sink: 'TupleSink | None', owned: bool,
     return TupleSink.CONTAINER
 
 
+def _readonly_return_parts(
+        actual: TpyType, slot: TpyType, path: tuple[int, ...] = (),
+) -> tuple[TpyType, list[tuple[tuple[int, ...], TpyType]]]:
+    """The parts of a returned `actual` that are readonly borrows where
+    `slot` hands out a mutable reference, each with its tuple path (empty
+    for the whole value), and `slot` declared to take them. A tuple, under an
+    Optional too, is judged element by element: readonly on it is readonly
+    on each element. An element of an open type parameter is not judged:
+    whether it lends is the type argument's to say."""
+    a = unwrap_ref_type(unwrap_send_sync(actual))
+    e = unwrap_ref_type(unwrap_send_sync(slot))
+    lent, readonly = unwrap_ref_type(unwrap_readonly(a)), isinstance(a, ReadonlyType)
+    held = e
+    if isinstance(e, OptionalType):
+        held = unwrap_ref_type(e.inner)
+        if isinstance(lent, OptionalType):
+            readonly = readonly or isinstance(unwrap_ref_type(lent.inner), ReadonlyType)
+            lent = unwrap_ref_type(unwrap_readonly(unwrap_ref_type(lent.inner)))
+    if (isinstance(lent, TupleType) and isinstance(held, TupleType)
+            and len(lent.element_types) == len(held.element_types)):
+        declared: list[TpyType] = []
+        refused: list[tuple[tuple[int, ...], TpyType]] = []
+        for i, (lent_elem, elem) in enumerate(zip(lent.element_types,
+                                                  held.element_types)):
+            fixed, parts = _readonly_return_parts(
+                make_readonly(unwrap_ref_type(lent_elem)) if readonly
+                else lent_elem, elem, (*path, i))
+            declared.append(fixed)
+            refused += parts
+        fix = TupleType(tuple(declared))
+        return e.with_inner(fix) if isinstance(e, OptionalType) else fix, refused
+    if (not isinstance(a, ReadonlyType) or a.wrapped.is_value_type()
+            or isinstance(e, (ReadonlyType, OwnType)) or e.is_value_type()
+            or (path and isinstance(e, TypeParamRef))):
+        return slot, []
+    # A union return with a readonly member takes the readonly borrow there.
+    if isinstance(e, UnionType) and any(
+            isinstance(unwrap_ref_type(m), ReadonlyType) for m in e.members):
+        return slot, []
+    return ReadonlyType(e), [(path, a.wrapped)]
+
+
+def _spells_readonly(t: TpyType) -> bool:
+    """Whether a declared type says `readonly` anywhere."""
+    return any(isinstance(part, ReadonlyType) for part in nested_types(t))
+
+
 def _call_member(m: TpyExpr) -> bool:
     """A tuple-literal member that is a call (`(b.get(), 1)`,
-    `(d.get(k, fb), 1)`): a LOCAL holds its result by value, not by
+    `(d.get(k, fb), 1)`), an operator's method included (`(-v, 1)` as
+    `(v.__neg__(), 1)`): a LOCAL holds its result by value, not by
     pointer -- a lent result's element has no pointer render yet (TODO.md
     "Sink capture keys on the shared lending verdict") -- so it is owned
     storage there and takes that slot's copy rule, as the binding's record
     does."""
-    return isinstance(peel_value_wrappers(m), TpyCallLike)
+    m = peel_value_wrappers(m)
+    return (isinstance(m, TpyCallLike)
+            or (isinstance(m, TpyBinOp) and m.resolved_binop is not None)
+            or (isinstance(m, TpyUnaryOp) and m.resolved_unaryop is not None))
 
 
 @dataclass(frozen=True)
@@ -1534,37 +1585,86 @@ class TypeCompatibility:
         return actual
 
     def _check_readonly_return(self, actual: TpyType, expected: TpyType,
-                               loc: SourceLocation | None) -> None:
+                               loc: SourceLocation | None,
+                               source: TpyExpr | None) -> None:
         """The declared return type is the contract of the slot: a readonly
-        borrow does not fit a mutable reference return. A slot that copies
-        (a value type, `Own[...]`) takes it."""
-        a = unwrap_ref_type(unwrap_send_sync(actual))
-        e = unwrap_ref_type(unwrap_send_sync(expected))
-        if (not isinstance(a, ReadonlyType) or a.wrapped.is_value_type()
-                or isinstance(e, (ReadonlyType, OwnType)) or e.is_value_type()):
+        borrow does not fit a mutable reference return, nor a mutable
+        element of a returned tuple. A slot that copies (a value type,
+        `Own[...]`) takes it. The refusal names the first part refused and
+        the declaration that takes them all."""
+        declared, refused = _readonly_return_parts(actual, expected)
+        if not refused:
             return
-        # A union return with a readonly member takes the readonly borrow there.
-        if isinstance(e, UnionType) and any(
-                isinstance(unwrap_ref_type(m), ReadonlyType) for m in e.members):
-            return
+        path, lent = refused[0]
+        where = f" as tuple element {'.'.join(map(str, path))}" if path else ""
+        literal = peeled_read(source) if source is not None else None
+        if path and isinstance(literal, TpyTupleLiteral):
+            source = as_name_read(literal.elements[path[0]])
+            if self.is_dangling_return(source):
+                return  # `check_dangling_reference` names the remedy it needs
+            loc = source.loc
         raise SemanticError(
-            f"Cannot return readonly[{a.wrapped}] "
-            f"{self.readonly_return_hint(e, a.wrapped)}", loc)
+            f"Cannot return readonly[{lent}]{where} "
+            + self._readonly_return_hint(unwrap_ref_type(unwrap_send_sync(expected)),
+                                         lent, declared, source), loc)
 
-    def readonly_return_hint(self, slot: TpyType, returned: TpyType,
-                             fix: TpyType | None = None) -> str:
-        """Where a readonly borrow of `returned` was returned and how to
-        declare that part of the result: `readonly[...]` on it (`fix`, the
-        whole `slot` by default), or, in the const clone of an
-        `@auto_readonly` def, an `auto_readonly[...]` marker on it in the
-        result as the user declared it -- never the clone's own projection
-        of that result."""
+    def _readonly_return_hint(self, slot: TpyType, returned: TpyType,
+                              fix: TpyType, source: TpyExpr | None) -> str:
+        """Where a readonly borrow of `returned` (read off `source`) was
+        returned, why it is readonly when the method does not spell it, and
+        how to declare the result: as `fix`, or, in the const clone of an
+        `@auto_readonly` def, with an `auto_readonly[...]` marker on that
+        part of the result as the user declared it -- never the clone's own
+        projection of that result."""
         fn = self.ctx.func.current_function
         if getattr(fn, "auto_readonly_polarity", None) == "apply" and fn.marked_return_type is not None:
             return (f"at a mutable part of return type '{fn.marked_return_type}' of an "
                     f"@auto_readonly method; mark that part 'auto_readonly[{returned}]'")
-        return (f"at mutable return type '{slot}'; declare the return as "
-                f"'{fix if fix is not None else ReadonlyType(slot)}'")
+        return (f"at mutable return type '{slot}'{self._readonly_method_why(source)}; "
+                f"declare the return as '{fix}'")
+
+    def _readonly_method_why(self, returned: TpyExpr | None) -> str:
+        """Why the method made `returned` readonly, where that is certain:
+        it is a place in `self` or in a parameter, of a method readonly by
+        its class, its name or `@pure`, and no declaration on the way to it
+        says `readonly`. Empty for anything else, a local included: what it
+        holds may be readonly on its own account."""
+        fi = current_method_info(self.ctx)
+        if (returned is None or fi is None or not fi.readonly_causes
+                or fi.readonly_causes & {ReadonlyCause.SPELLED,
+                                         ReadonlyCause.SELF}):
+            return ""
+        root: TpyExpr | None = None
+
+        def step(node: TpyExpr, _stepped: bool) -> bool:
+            nonlocal root
+            root = node
+            return self._step_spells_readonly(node)
+
+        if (const_place(peeled_read(returned), self.ctx.get_expr_type, step)
+                or not isinstance(root, TpyName)):
+            return ""
+        site = self.ctx.binding_site(root.name)
+        params = {p.name for p in fi.params if not _spells_readonly(p.type)}
+        if (self.ctx.self_site_is_receiver(site) if root.name == "self"
+                else site is None and root.name in params
+                and self.ctx.is_unrebound_param(root.name)):
+            return f": {readonly_reason(repr(fi.name), fi.readonly_causes)}"
+        return ""
+
+    def _step_spells_readonly(self, step: TpyExpr) -> bool:
+        """Whether a step of a place may be readonly on its own account: a
+        field whose declared type says so, or anything but a name, a field
+        or an element."""
+        if not isinstance(step, TpyFieldAccess):
+            return not isinstance(step, (TpyName, TpySubscript))
+        owner = self.ctx.get_expr_type(step.obj)
+        record = (self.ctx.registry.receiver_record(
+                      unwrap_readonly(unwrap_ref_type(owner)))
+                  if owner is not None else None)
+        declared = (self.protocols.lookup_record_field(record, step.field)
+                    if record is not None else None)
+        return declared is None or _spells_readonly(declared.type)
 
     def check_type_compatible(
         self, actual: TpyType, expected: TpyType, context: str,
@@ -1827,7 +1927,7 @@ class TypeCompatibility:
                 raise SemanticError(refused.message, refused.loc)
             self._check_readonly_return(
                 self._narrowed_member_access(actual, source_expr), expected,
-                loc)
+                loc, source_expr)
         if local is not None or param is not None or is_return:
             # A local, a parameter or a result holds a readonly Optional in
             # one form, owned or not (`owned_readonly_form`); a field or
@@ -2365,8 +2465,10 @@ class TypeCompatibility:
                         expected, is_mutable_span, param)
                 return self.readonly_into_mutable_error(
                     actual.wrapped, expected, context, loc, is_return,
-                    declare=declare, copy_admits=not (is_return
-                                                      or is_mutable_span))
+                    declare=declare,
+                    why=(self._readonly_method_why(source_expr)
+                         if is_return else ""),
+                    copy_admits=not (is_return or is_mutable_span))
             span_refused = readonly_span_refusal(self.ctx, actual.wrapped,
                                                  expected)
             if span_refused is not None:
@@ -4955,7 +5057,7 @@ class TypeCompatibility:
     def readonly_into_mutable_error(
             self, held: TpyType, expected: TpyType, context: str,
             loc: 'SourceLocation | None', is_return: bool, *,
-            declare: str = "", copy_admits: bool = False,
+            declare: str = "", why: str = "", copy_admits: bool = False,
             fresh: bool = False, collapsed: bool = False,
             tuple_source: bool = False,
             owning_iterable: bool = False) -> CompatError:
@@ -4987,7 +5089,7 @@ class TypeCompatibility:
                 f"{context}" + (f" -- {remedy}" if remedy else ""), loc)
         if is_return:
             return CompatError(
-                f"Cannot return readonly[{held}] as mutable {expected}; "
+                f"Cannot return readonly[{held}] as mutable {expected}{why}; "
                 f"use Span[readonly[T]] or annotate return type with "
                 f"auto_readonly[T]", loc, copy_admits=copy_admits)
         return CompatError(

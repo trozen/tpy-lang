@@ -61,7 +61,7 @@ class Ret:
     def __init__(self, k: int32) -> None:
         self.k = k
 
-    def __add__(self, o: "Ret") -> "Ret":
+    def __add__(self, o: "Ret") -> "readonly[Ret]":
         return o
 
 

@@ -54,7 +54,7 @@ struct Cup {
     // def __add__(self, k: int32) -> int32:
     int32_t __add__(int32_t k) const;
 
-    // def __neg__(self) -> T:
+    // def __neg__(self) -> readonly[T]:
     ::tpy::val_or_cref_t<__tpy_tp_T> __neg__() const;
 
     friend decltype(auto) operator+(const Cup& lhs, int32_t k) {
@@ -106,7 +106,7 @@ struct Token {
     // def __radd__(self, k: int32) -> int32:
     int32_t __radd__(int32_t k) const;
 
-    // def __pos__(self) -> Token:
+    // def __pos__(self) -> readonly[Token]:
     const Token& __pos__() const;
 
     friend int32_t operator+(const Token& lhs, int32_t k) {
@@ -236,7 +236,7 @@ inline int32_t Token::__radd__(int32_t k) const {
 }
 
 // # Handed out by reference: a copy would not compile.
-// def __pos__(self) -> Token:
+// def __pos__(self) -> readonly[Token]:
 //     return self
 inline const Token& Token::__pos__() const {
     return (*this);
@@ -282,7 +282,7 @@ inline int32_t Cup<__tpy_tp_T>::__add__(int32_t k) const {
 }
 
 // # The result type is the class's parameter.
-// def __neg__(self) -> T:
+// def __neg__(self) -> readonly[T]:
 //     return self.v
 template<typename __tpy_tp_T>
 inline ::tpy::val_or_cref_t<__tpy_tp_T> Cup<__tpy_tp_T>::__neg__() const {

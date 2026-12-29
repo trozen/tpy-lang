@@ -68,10 +68,10 @@ class Acc:
     def __init__(self, n: int32):
         self.n = n
 
-    def __add__(self, o: "Acc") -> "Acc":
+    def __add__(self, o: "Acc") -> "readonly[Acc]":
         return self if self.n >= o.n else o
 
-    def __neg__(self) -> "Acc":
+    def __neg__(self) -> "readonly[Acc]":
         return self
 
 

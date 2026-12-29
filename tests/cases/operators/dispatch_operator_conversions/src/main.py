@@ -3,7 +3,7 @@
 import asyncio
 from datetime import timedelta
 from typing import Any, Iterator, Literal, cast
-from tpy import dispatch, int8, int16, int32, int64, float32, Own
+from tpy import dispatch, int8, int16, int32, int64, float32, Own, readonly
 
 
 class B:
@@ -281,11 +281,11 @@ class Pick:
         self.own = Pt(0)
 
     @dispatch
-    def __or__(self, p: Pt) -> Pt:
+    def __or__(self, p: Pt) -> readonly[Pt]:
         return p
 
     @dispatch
-    def __or__(self, x: float) -> Pt:
+    def __or__(self, x: float) -> readonly[Pt]:
         return self.own
 
 

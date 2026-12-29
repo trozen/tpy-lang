@@ -216,7 +216,7 @@ struct S {
     S() = default;
     explicit S(int32_t n);
 
-    // def __add__(self, n: int32) -> "S":
+    // def __add__(self, n: int32) -> "readonly[S]":
     const S& __add__(int32_t n) const;
 
     friend const S& operator+(const S& lhs, int32_t n) {
@@ -500,7 +500,7 @@ inline U::U()
 //     self.n = n
 inline S::S(int32_t n) : n(n) {}
 
-// def __add__(self, n: int32) -> "S":
+// def __add__(self, n: int32) -> "readonly[S]":
 //     return self
 inline const S& S::__add__(int32_t n) const {
     return (*this);

@@ -75,10 +75,10 @@ struct Cell {
     Cell() = default;
     explicit Cell(int32_t value);
 
-    // def __add__(self, other: "Cell") -> "Cell":
+    // def __add__(self, other: "Cell") -> "readonly[Cell]":
     const Cell& __add__(const Cell& other) const;
 
-    // def __neg__(self) -> "Cell":
+    // def __neg__(self) -> "readonly[Cell]":
     const Cell& __neg__() const;
 
     // def keep(self) -> int32:
@@ -141,13 +141,13 @@ inline Box::Box(Inner&& inner) : inner(std::move(inner)) {}
 //     self.value = value
 inline Cell::Cell(int32_t value) : value(value) {}
 
-// def __add__(self, other: "Cell") -> "Cell":
+// def __add__(self, other: "Cell") -> "readonly[Cell]":
 //     return self if self.value > other.value else other
 inline const Cell& Cell::__add__(const Cell& other) const {
     return (((this->value > other.value)) ? ((*this)) : (other));
 }
 
-// def __neg__(self) -> "Cell":
+// def __neg__(self) -> "readonly[Cell]":
 //     return self
 inline const Cell& Cell::__neg__() const {
     return (*this);

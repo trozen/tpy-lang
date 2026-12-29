@@ -1,8 +1,10 @@
 # The undecorated and bare-`@native` spellings of a native
 # method lend as the renamed one does: a temporary argument or receiver is
 # warned, two results of a non-`@readonly` method held at once warn the
-# receiver's mutation, and an operator dunder lends from its operands.
+# receiver's mutation, and an operator dunder lends from its operands and
+# returns what the stub declares.
 __tpy__ = {"includes": ["native_types.hpp"]}
+from tpy import Own, readonly
 from tpy.extern import native
 from fixtures import Node
 
@@ -21,10 +23,16 @@ class Spell:
     @native
     def get_bare(self) -> Node: ...
 
-    def __add__(self, o: Node) -> Node: ...
+    def __add__(self, o: Node) -> readonly[Node]: ...
 
     @native
-    def __sub__(self, o: Node) -> Node: ...
+    def __sub__(self, o: Node) -> readonly[Node]: ...
+
+    def __mul__(self, o: Node) -> Own[Node]: ...
+
+    def __or__(self, o: Node) -> readonly[Node]: ...
+
+    def __xor__(self, o: Node) -> Node: ...
 
 
 def main() -> None:
@@ -51,3 +59,14 @@ def main() -> None:
     e = o1 + Node(2)  # tpyc: warning(/Result borrows from temporary argument 'o'/)
     f = o2 - Node(1)  # tpyc: warning(/Result borrows from temporary argument 'o'/)
     print("spellings: operators")
+    # the operator's result is what the stub declares: a value owned here,
+    # an operand lent readonly, a node of no operand written through
+    n = Node(5)
+    m = o1 * n  # tpyc: ok
+    m.v += 1
+    k = o1 | n  # tpyc: ok
+    n.v = 6
+    q = Node(1)
+    g = o1 ^ q  # tpyc: ok
+    g.v += 1
+    print("spellings: declared", m.v, k.v, (o2 ^ Node(1)).v)

@@ -28,6 +28,17 @@ namespace tpyapp::part_spellings {
 //     e = o1 + Node(2)  # tpyc: warning(/Result borrows from temporary argument 'o'/)
 //     f = o2 - Node(1)  # tpyc: warning(/Result borrows from temporary argument 'o'/)
 //     print("spellings: operators")
+//     # the operator's result is what the stub declares: a value owned here,
+//     # an operand lent readonly, a node of no operand written through
+//     n = Node(5)
+//     m = o1 * n  # tpyc: ok
+//     m.v += 1
+//     k = o1 | n  # tpyc: ok
+//     n.v = 6
+//     q = Node(1)
+//     g = o1 ^ q  # tpyc: ok
+//     g.v += 1
+//     print("spellings: declared", m.v, k.v, (o2 ^ Node(1)).v)
 void main() {
     ::Spell s = ::Spell();
     ::Spell s2 = ::Spell();
@@ -48,6 +59,15 @@ void main() {
     const ::Node& e = ((o1) + (::Node(2)));
     const ::Node& f = ((o2) - (::Node(1)));
     std::cout << "spellings: operators" << "\n" << ::tpy::check_signals;
+    ::Node n = ::Node(5);
+    ::Node m = ((o1) * (n));
+    m.v = ::tpy::add_check<int32_t>(m.v, 1);
+    const ::Node& k = ((o1) | (n));
+    n.v = 6;
+    ::Node q = ::Node(1);
+    ::Node& g = ((o1) ^ (q));
+    g.v = ::tpy::add_check<int32_t>(g.v, 1);
+    std::cout << "spellings: declared" << " " << m.v << " " << k.v << " " << ((o2) ^ (::Node(1))).v << "\n" << ::tpy::check_signals;
 }
 
 // from tpy.extern import native

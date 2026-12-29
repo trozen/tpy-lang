@@ -188,7 +188,7 @@ struct Ret {
     Ret() = default;
     explicit Ret(int32_t k);
 
-    // def __add__(self, o: "Ret") -> "Ret":
+    // def __add__(self, o: "Ret") -> "readonly[Ret]":
     const Ret& __add__(const Ret& o) const;
 
     friend const Ret& operator+(const Ret& lhs, const Ret& o) {
@@ -575,7 +575,7 @@ inline bool Bag::__eq__(const std::vector<std::string>& o) const {
 //     self.k = k
 inline Ret::Ret(int32_t k) : k(k) {}
 
-// def __add__(self, o: "Ret") -> "Ret":
+// def __add__(self, o: "Ret") -> "readonly[Ret]":
 //     return o
 inline const Ret& Ret::__add__(const Ret& o) const {
     return o;

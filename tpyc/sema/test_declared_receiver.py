@@ -203,10 +203,10 @@ def test_pure_auto_readonly_self_generic_method_compiles() -> None:
     # No pair beside `@pure`, so no generic-method pair refusal.
     _compile("""
 from typing import Self
-from tpy import auto_readonly, int32, pure
+from tpy import auto_readonly, int32, pure, readonly
 class Adapter:
     @pure
-    def identity[T](self: auto_readonly[Self], x: T) -> T:
+    def identity[T](self: auto_readonly[Self], x: T) -> readonly[T]:
         return x
 print(Adapter().identity(int32(3)))
 """)

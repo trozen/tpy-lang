@@ -4,7 +4,7 @@
 # method-call spelling takes -- the dunder borrows an ARGUMENT (its operand),
 # which no temporary receiver can bound. The copy is the ACKNOWLEDGED CPython
 # divergence, so the case prints only what both agree on.
-from tpy import int32, Own, copy
+from tpy import int32, Own, copy, readonly
 
 
 class Acc:
@@ -13,7 +13,7 @@ class Acc:
     def __init__(self, n: int32) -> None:
         self.n = n
 
-    def __add__(self, o: 'Acc') -> 'Acc':
+    def __add__(self, o: 'Acc') -> 'readonly[Acc]':
         return self if self.n >= o.n else o
 
 

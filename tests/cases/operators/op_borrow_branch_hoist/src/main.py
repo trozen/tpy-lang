@@ -4,7 +4,7 @@
 # of the branches, which used to pick a pointer form the const borrow
 # couldn't bind (C++ build failure); straight-line and single-branch
 # bindings don't hoist and never tripped it.
-from tpy import int32
+from tpy import int32, readonly
 
 
 class Acc:
@@ -13,10 +13,10 @@ class Acc:
     def __init__(self, n: int32):
         self.n = n
 
-    def __add__(self, o: "Acc") -> "Acc":
+    def __add__(self, o: "Acc") -> "readonly[Acc]":
         return self if self.n >= o.n else o
 
-    def __neg__(self) -> "Acc":
+    def __neg__(self) -> "readonly[Acc]":
         return self
 
 

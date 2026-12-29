@@ -122,7 +122,7 @@ struct Bag {
 
     Bag() = default;
 
-    // def __add__(self, o: Rec) -> Rec:
+    // def __add__(self, o: Rec) -> readonly[Rec]:
     const Rec& __add__(const Rec& o) const;
 
     // def pick(self, o: Rec) -> Rec:
@@ -323,7 +323,7 @@ inline const std::vector<int32_t>& H::mixed() const {
     return (*G);
 }
 
-// def __add__(self, o: Rec) -> Rec:
+// def __add__(self, o: Rec) -> readonly[Rec]:
 //     return o
 inline const Rec& Bag::__add__(const Rec& o) const {
     return o;

@@ -25,14 +25,14 @@ from .diagnostics import DiagnosticLevel
 _STDLIB_DIRS = [get_lib_dir() / "tpy"]
 
 _ACC_BORROW = (
-    "from tpy import int32\n"
+    "from tpy import int32, readonly\n"
     "class Acc:\n"
     "    n: int32\n"
     "    def __init__(self, n: int32):\n"
     "        self.n = n\n"
-    "    def __add__(self, o: 'Acc') -> 'Acc':\n"
+    "    def __add__(self, o: 'Acc') -> 'readonly[Acc]':\n"
     "        return self if self.n >= o.n else o\n"
-    "    def __neg__(self) -> 'Acc':\n"
+    "    def __neg__(self) -> 'readonly[Acc]':\n"
     "        return self\n"
 )
 
