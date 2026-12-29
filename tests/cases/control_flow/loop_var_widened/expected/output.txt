@@ -1,0 +1,14 @@
+declared 5000000002
+parameter 5000000002
+no_round 5000000000
+to_float 0.5
+to_int 100000000000000000002
+elements 9000000000
+elements 1.5
+literals 5000000002
+widened_later 5000000002
+widened_in_body 10000000003
+generator 5000000000
+generator 5000000001
+awaited 5000000007
+module 5000000002

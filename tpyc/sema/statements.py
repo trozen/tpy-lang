@@ -92,7 +92,7 @@ from ..liveness import (analyze_last_uses, closure_pinned_names,
                         stmts_terminate, tuple_literal_leaves,
                         while_head_always_true)
 from ..parse.nodes import (
-    NarrowFacts, as_name_read, is_property_getter_read,
+    NarrowFacts, StepConversion, as_name_read, is_property_getter_read,
     SourceLocation, VarLinkage, op_spelling, name_path, DeferredCapture,
     method_call_through, walrus_bindings, written_names,
 )
@@ -5621,12 +5621,32 @@ class StatementAnalyzer:
         bindings decide (`derived_binding`); a pending one is decided
         with its function. A head assigning an existing local declares
         nothing."""
+        self._note_step_conversion(stmt, declared)
         if not self.ctx.func.placement.assigns(stmt):
             stmt.elem_type = make_ref(declared)
         self._record_for_loop_var_type(
             stmt, unwrap_ref_type(stmt.elem_type))
         if contains_pending_leaf(stmt.elem_type):
             self.ctx.func.pending_elem_type_fields.append((stmt, "elem_type"))
+
+    def _note_step_conversion(self, stmt: TpyForEach, slot: TpyType) -> None:
+        """Record the conversion of each number loop `stmt` iterates into its
+        variable of type `slot` (`TpyForEach.step_conversion`), once both
+        types are decided. Read off `elem_type` before the variable's type
+        replaces it there."""
+        stmt.step_conversion = None
+        elem = unwrap_readonly(unwrap_ref_type(unwrap_own(stmt.elem_type)))
+        slot = unwrap_readonly(unwrap_ref_type(unwrap_own(slot)))
+
+        def note(types: tuple[TpyType, ...]) -> None:
+            actual, expected = map(self._resolve_literal_type, types)
+            if (actual != expected and is_numeric_type(actual)
+                    and is_numeric_type(expected)):
+                stmt.step_conversion = StepConversion(actual, expected)
+        if value_leaves(elem) or value_leaves(slot):
+            self.pend.defer(stmt, (elem, slot), note)
+        else:
+            note((elem, slot))
 
     def _loop_var_cell_type(self, stmt: TpyForEach,
                             elem_type: TpyType) -> tuple[TpyType, TpyType]:

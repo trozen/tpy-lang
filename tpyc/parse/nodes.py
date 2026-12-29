@@ -2171,6 +2171,13 @@ class TpyWhile(TpyStmt):
         return [self.body, self.orelse]
 
 
+class StepConversion(NamedTuple):
+    """A `for` head's variable is wider than the numbers it iterates: each
+    is converted from `actual` to `expected`, a widening that cannot fail."""
+    actual: TpyType
+    expected: TpyType
+
+
 @dataclass
 class TpyForEach(TpyStmt):
     """For-each loop over a collection."""
@@ -2180,6 +2187,13 @@ class TpyForEach(TpyStmt):
     orelse: list[TpyStmt] = field(default_factory=list)
     enum_iterable: 'NominalType | None' = None  # set by sema when iterating over enum type
     elem_type: 'TpyType | None' = None  # set by sema: resolved element type for codegen
+    # Set by sema on a scalar head; None: each number is stored as it is, or
+    # the name is one a `global` statement declares, which sema does not
+    # compare with the element (BUGS.md#except-target-declared-global-local).
+    # `elem_type` cannot say it: for a variable the head declares it is the
+    # variable's type, not the element's. By keyword: macros build loops by
+    # position.
+    step_conversion: StepConversion | None = field(default=None, kw_only=True)
     is_tuple_unpack: bool = False  # set by parser: synthetic loop var for tuple destructuring
     const_loop_var: bool = False  # set by sema: an expensive value loop var nothing writes binds const T&
     # Set by sema: the variable takes its own copy of the element -- the
