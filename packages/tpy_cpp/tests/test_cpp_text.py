@@ -285,12 +285,20 @@ def test_one_of_a_right_side_runs_only_with_it() -> None:
 
 
 def test_one_of_the_value_of_a_block_runs_after_its_steps() -> None:
-    fn = f(Return(Block((ExprStmt(call(OTHER.id, num(1), gives=I32)),),
-                        add(read("n"), num(2)))))
-    block = v_of(fn)
-    assert body(fn, result(fn, saved=(block.value.args[0].number,), unit=block.value.number)) == (
+    block = Block((ExprStmt(call(OTHER.id, num(1), gives=I32)),), add(read("n"), num(2)))
+    fn = f(Return(block))
+    last = v_of(fn).value
+    assert body(fn, result(fn, saved=(last.args[0].number,), unit=last.number)) == """\
+::app::other::new_(1);
+{
+    int32_t __s0 = n;
+    return ::tpy::add_check<int32_t>(__s0, 2);
+}"""
+    fn = f(Return(less(block, num(3))), result=BOOL)
+    last = v_of(fn).args[0].value
+    assert body(fn, result(fn, saved=(last.args[0].number,), unit=last.number)) == (
         "return ({ ::app::other::new_(1); int32_t __s0 = n; "
-        "::tpy::add_check<int32_t>(__s0, 2); });")
+        "::tpy::add_check<int32_t>(__s0, 2); }) < 3;")
 
 
 def test_a_value_that_nothing_takes_is_marked_so() -> None:
@@ -314,9 +322,9 @@ def test_a_text_takes_a_comparison_in_parentheses() -> None:
 def test_a_text_without_a_result_is_a_statement() -> None:
     out = call(OUT.id, num(1), gives=UNIT)
     assert body(f(ExprStmt(out), result=UNIT)) == "cout << 1;"
-    # Where a value is needed, it is one that nobody can use.
     fn = f(ExprStmt(Block((ExprStmt(out),), out)), result=UNIT)
-    assert body(fn) == "({ cout << 1; (void)(cout << 1); });"
+    assert body(fn) == "cout << 1;\ncout << 1;"
+    # Where a value is needed, it is one that nobody can use.
     assert body(f(Return(out), result=UNIT)) == "return (void)(cout << 1);"
     # The call decides, whatever the function is declared to give: a T may be `None`.
     gives = replace(OUT, id=FuncId("lib", None, "gives"), result=TypeVar("T"),
@@ -592,11 +600,55 @@ def test_a_variable_without_a_slot_is_an_error() -> None:
 def test_a_block_is_one_value_after_its_steps() -> None:
     block = Block((Store(Local("h0"), read("n")), Store(Local("h1"), NEW)),
                   less(read("h0"), read("h1")))
+    fn = f(Return(op("not", block, type=BOOL)), result=BOOL, h0=I32, h1=I32)
+    assert body(fn, result(fn, slots=in_block(v_of(fn).args[0]))) == (
+        "return !({ int32_t h0 = n; int32_t h1 = ::app::other::new_(1); h0 < h1; });")
+    # Where nothing is around it, they are statements.
     fn = f(Return(block), result=BOOL, h0=I32, h1=I32)
-    [h0, h1] = fn.statements[0].value.body
-    slots = {"h0": starts(h0), "h1": starts(h1, 1)}
-    assert body(fn, result(fn, slots=slots)) == (
-        "return ({ int32_t h0 = n; int32_t h1 = ::app::other::new_(1); h0 < h1; });")
+    assert body(fn, result(fn, slots=in_block(v_of(fn)))) == """\
+{
+    int32_t h0 = n;
+    int32_t h1 = ::app::other::new_(1);
+    return h0 < h1;
+}"""
+
+
+def in_block(b: Any) -> dict[str, Slot]:
+    """Each step of a block stores to a variable first, which is declared there."""
+    return {s.place.name: replace(starts(s, k), body=BodyId(b.number))
+            for k, s in enumerate(b.body)}
+
+
+NONE = Literal(None, UNIT)
+
+
+@pytest.mark.parametrize("s, text", [
+    (ExprStmt(Block((ExprStmt(NEW),), NONE)), "::app::other::new_(1);"),
+    (ExprStmt(Block((ExprStmt(NEW),), read("n"))), "::app::other::new_(1);\n(void)n;"),
+    (Return(Block((ExprStmt(NEW),), NONE)), "::app::other::new_(1);\nreturn;"),
+    # What only a list further inside declares needs no braces around all.
+    (ExprStmt(Block((ExprStmt(Block((Store(Local("x"), NEW),), NONE)), ExprStmt(num(2))), NONE)),
+     "{\n    int32_t x = ::app::other::new_(1);\n}\n(void)2;"),
+    (ExprStmt(Block((ExprStmt(num(2)),), Block((Store(Local("x"), NEW),), read("x")))),
+     "(void)2;\n{\n    int32_t x = ::app::other::new_(1);\n    (void)x;\n}"),
+    # The `return` is still there where a list goes on after it.
+    (If(read("b"), (Return(Block((ExprStmt(num(1)),), NONE)),)),
+     "if (b) {\n    (void)1;\n    return;\n}"),
+])
+def test_a_block_that_is_a_whole_statement(s: Stmt, text: str) -> None:
+    fn = f(s, result=UNIT, **({"x": I32} if "int32_t x" in text else {}))
+    slots = {k: v for b in walk(fn.statements) if isinstance(b, Block)
+             and isinstance(b.body[0], Store) for k, v in in_block(b).items()}
+    assert body(fn, result(fn, slots=slots)) == text
+
+
+def test_what_is_declared_at_a_return_with_steps_is_declared_once() -> None:
+    fn = f(Return(Block((Store(Local("x"), num(1)),), NONE)), ExprStmt(read("x")),
+           result=UNIT, x=I32)
+    at = fn.statements[0].number
+    assert at is not None
+    assert body(fn, result(fn, slots={"x": Slot(BodyId(), 0, at)})) == (
+        "int32_t x;\nx = 1;\nreturn;\n(void)x;")
 
 
 def test_a_variable_of_a_module_is_written_in_full_only_where_it_has_to_be() -> None:
@@ -705,14 +757,20 @@ def test_a_slot_of_another_kind_is_an_error(slot: Slot) -> None:
 def test_a_variable_that_only_the_value_of_a_block_names_is_declared() -> None:
     inner = Block((Store(Local("x"), num(1)),), read("x"))
     fn = f(Return(Block((ExprStmt(num(1)),), inner)), x=I32)
-    last = fn.statements[0].value.value
-    assert body(fn, result(fn, slots={"x": stands(last)})) == (
-        "return ({ (void)1; int32_t x; ({ x = 1; x; }); });")
+    block = fn.statements[0].value
+    slots = {"x": replace(stands(block.value), body=BodyId(block.number))}
+    assert body(fn, result(fn, slots=slots)) == """\
+{
+    (void)1;
+    int32_t x;
+    x = 1;
+    return x;
+}"""
 
 
 def test_a_block_of_a_call_without_a_result_is_no_unused_value() -> None:
     fn = f(ExprStmt(Block((ExprStmt(num(1)),), call(VOID.id, gives=UNIT))), result=UNIT)
-    assert body(fn) == "({ (void)1; ::app::other::nothing(); });"
+    assert body(fn) == "(void)1;\n::app::other::nothing();"
 
 
 def test_types_of_numbers() -> None:

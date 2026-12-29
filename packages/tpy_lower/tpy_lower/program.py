@@ -69,7 +69,7 @@ class _Program:
         code = self.codes[main]
         self._note(main, *sema.refuse_declarations(entry))
         self._note(main, *_bound_twice(code, entry))
-        types, wrong = variables(code)
+        types, wrong = variables(code, code.variables)
         self._note(main, *wrong.values())
         self.untyped = frozenset(Global(main, None, n) for n in wrong)
         variables_ = tuple(GlobalDecl(Global(main, None, n), t) for n, t in types.items())

@@ -56,7 +56,7 @@ def analyze(program: Program) -> Analysis:
         ran = Operands(doing, fn, results[fn.id])
         variables = slots(fn, results[fn.id])
         seen = storage(doing, fn, variables, ran, results[fn.id])
-        moves(index, fn, body, seen, ran, results[fn.id])
+        moves(index, fn, body, seen, variables.within, ran, results[fn.id])
         ran.tell()
     return Analysis(results, tuple(b for b in found if b is not None))
 

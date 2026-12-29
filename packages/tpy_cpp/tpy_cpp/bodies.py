@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Sequence
+from dataclasses import replace
 
 from tpy_mir import SIGNS, BodyId, Gathered, Keep, MirResult, Storage
 from tpy_mir import Counter as Counts
@@ -90,6 +91,8 @@ class Body:
         self.saved: dict[int, str] = {}
         # The variables that are declared at a statement or value, by its number.
         self.new: dict[int | None, list[str]] = {}
+        # The lists of statements that variables are declared in.
+        self.declaring = {slot.body for slot in result.slots.values()}
         for name, slot in sorted(result.slots.items(), key=lambda x: x[1].position):
             if slot.static or slot.optional:
                 raise NotPrinted(f"the variable {name}, which is static or starts empty,")
@@ -175,6 +178,8 @@ class Body:
 
     def statement(self, s: Stmt) -> list[str]:
         assert s.number is not None
+        if isinstance(s, (ExprStmt, Return)) and isinstance(s.value, Block):
+            return self.steps(s, s.value)
         if isinstance(s, ExprStmt):
             return self.simple(s.value, s.number, "", self.alone)
         if isinstance(s, Return):
@@ -192,6 +197,17 @@ class Body:
         if isinstance(s, Continue):
             return ["continue;"]
         raise NotPrinted(s)
+
+    def steps(self, s: ExprStmt | Return, b: Block) -> list[str]:
+        """A statement whose whole value is a block: the steps, and last the same statement with
+        what stands after them. In braces where a variable of the block is declared."""
+        assert b.number is not None
+        nothing = isinstance(b.value, Literal) and b.value.value is None
+        last = () if nothing else (replace(s, value=b.value, number=b.value.number),)
+        lines = self.body((*b.body, *last))
+        if nothing and isinstance(s, Return):
+            lines.append("return;")
+        return ["{", *indented(lines), "}"] if BodyId(b.number) in self.declaring else lines
 
     def count(self, s: ForEach, c: Count) -> list[str]:
         """What the loop counts by runs once, before it: what is no constant is kept in a

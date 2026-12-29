@@ -32,6 +32,9 @@ std::string beside(std::string_view a);
 // def compared_with_longer(a: str, more: str) -> bool:
 bool compared_with_longer(std::string_view a, std::string_view more);
 
+// def compared_inside(a: str) -> bool:
+bool compared_inside(std::string_view a);
+
 // def in_a_loop(a: str):
 void in_a_loop(std::string_view a);
 

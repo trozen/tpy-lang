@@ -192,7 +192,10 @@ _h2 < _h3 && _h3 < 9; })) {
 ({ int32_t _h5 = say(4); 3 < _h5 && _h5 < 5; })); })) {
         x = ::tpy::add_check<int32_t>(x, 1);
     }
-    return ({ int32_t _h6 = say(6); x < _h6 && _h6 < 7; });
+    {
+        int32_t _h6 = say(6);
+        return x < _h6 && _h6 < 7;
+    }
 }
 
 """

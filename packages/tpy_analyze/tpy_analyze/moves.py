@@ -10,8 +10,11 @@ its old value any more:
   - Nothing reads it again before the next store to it, on any way through the function.
   - Of the same statement only the other operands read it: anything else that runs earlier may
     still look at the text when the function runs.
-  - No other variable looks at it. That is not asked where the statement stores to it: one that
-    looks at it is there only where nothing does (`storage`), so none is in use here.
+  - No other variable looks at it where the call runs. One that lives in a list of statements
+    that the call is not in is not there yet, or gone. This is not asked where the result goes
+    back into the variable at once: one that looks at it is there only where nothing stores to
+    it (`storage`), so none is in use here. The steps of a block run before the store: one of
+    theirs may be in use.
   - It is a variable of the function; or one of a module, which gets the result at once, as in
     `G = G + x`.
 
@@ -24,11 +27,11 @@ copies that text. So nothing is won, and the variable is lent."""
 
 from __future__ import annotations
 
-from bisect import bisect_left
-from collections.abc import Collection, Iterable, Mapping
+from bisect import bisect_left, bisect_right
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
-from tpy_mir import Branch, Invoke, MirBody, MirResult, Storage
+from tpy_mir import BodyId, Branch, Invoke, MirBody, MirResult, Storage
 from tpy_mir import Return as Leave
 from tpy_thir import (
     Block, Call, Convert, FunctionDecl, Index, Literal, Local, Logic, Op, Place, Read, Stmt, Store,
@@ -42,11 +45,11 @@ from .saves import Operands, may_be_shared, parts
 _Span = tuple[int, int]
 
 
-def moves(index: Index, fn: FunctionDecl, body: MirBody, seen: Collection[Place],
-          ran: Operands, result: MirResult) -> None:
+def moves(index: Index, fn: FunctionDecl, body: MirBody, seen: Mapping[Place, Sequence[str]],
+          within: Mapping[BodyId, range], ran: Operands, result: MirResult) -> None:
     """Fills `moves` of one function, whose `storage` is there, and adds to what `ran` saves.
-    `seen`: the variables that another one looks at."""
-    _Moves(index, fn, body, seen, ran, result).run()
+    `seen`: which variables look at another one. `within`: the numbers in each list."""
+    _Moves(index, fn, body, seen, within, ran, result).run()
 
 
 @dataclass(frozen=True)
@@ -91,8 +94,8 @@ class _Statement:
             self.value(v.b)
         elif isinstance(v, Block):
             # How often a round of a loop reads something `read_later` sees.
-            for s in _statements(v.body):
-                for part in parts(s)[0]:
+            for s, values in _statements(v.body):
+                for part in values:
                     self.value(part, _stored(s))
             self.value(v.value)
         elif not isinstance(v, Literal):
@@ -106,18 +109,23 @@ class _Statement:
 
 
 class _Moves:
-    def __init__(self, index: Index, fn: FunctionDecl, body: MirBody, seen: Collection[Place],
+    def __init__(self, index: Index, fn: FunctionDecl, body: MirBody,
+                 seen: Mapping[Place, Sequence[str]], within: Mapping[BodyId, range],
                  ran: Operands, result: MirResult) -> None:
         self.index, self.fn, self.blocks = index, fn, body.blocks
-        self.seen, self.ran, self.result = seen, ran, result
+        self.ran, self.result = ran, result
         self.typing, self.saved = ran.typing, ran.saved
+        # Where a variable is looked at. A parameter looks at one in the whole function.
+        whole = within[BodyId()]
+        self.looked = {p: _joined(within[result.slots[n].body] if n in result.slots else whole
+                                  for n in names) for p, names in seen.items()}
 
     def run(self) -> None:
         # Those that are handed over if nothing reads them later, and those without a name.
         open_yet: list[tuple[_Operand, str]] = []
         nameless: list[Value] = []
-        for s in _statements(self.fn.statements):
-            found = _Statement(self.ran.adopted, parts(s)[0], _stored(s))
+        for s, values in _statements(self.fn.statements):
+            found = _Statement(self.ran.adopted, values, _stored(s))
             for o in found.operands:
                 assert o.value.number is not None
                 if isinstance(o.value, Read) and self.nobody_looks(o, o.value, found):
@@ -162,12 +170,19 @@ class _Moves:
         p, others = v.place, [(a, span) for a, span in zip(o.call.args, o.spans) if a is not v]
         t = self.typing.place(p)
         assert t is not None
-        if (v.number in self.saved or p in self.seen and here.stored != p
+        if (v.number in self.saved or here.stored != p and self.looked_at(p, o.call)
                 or not never_modified(t)
                 or isinstance(p, Local) and self.result.storage[p.name] is not Storage.OWN):
             return False
         return (len(here.reads[p]) - here.within(p, (span for _, span in others)) == 1
                 and not any(self.may_be(a, p, here.within(p, (span,))) for a, span in others))
+
+    def looked_at(self, p: Place, call: Call) -> bool:
+        """Whether a variable that looks at `p` is there when the call runs."""
+        assert call.number is not None
+        ranges = self.looked.get(p, [])
+        k = bisect_right(ranges, call.number, key=lambda r: r.start)
+        return k > 0 and call.number in ranges[k - 1]
 
     def may_be(self, a: Value, p: Place, reads: int) -> bool:
         """Whether the value of an operand that reads `p` so many times may be the text of `p`.
@@ -210,19 +225,39 @@ class _Moves:
                 and b.end.what.number is not None}
 
 
-def _statements(body: Iterable[Stmt]) -> Iterable[Stmt]:
-    """All statements in the lists of others, too, but not those inside a value: they are part
+def _statements(body: Iterable[Stmt]) -> Iterable[tuple[Stmt, list[Value]]]:
+    """All statements in the lists of others, too, each with its values. Where a block is all of
+    a value, its steps are statements of their own, as nothing around them is half worked out,
+    and what stands after them is the value. The steps of a block further inside a value are part
     of the statement around it. In no order."""
     todo = [*body]
     while todo:
         s = todo.pop()
-        yield s
-        for inside in parts(s)[1]:
+        values, lists = parts(s)
+        for inside in lists:
             todo += inside
+        left = []
+        for v in values:
+            while isinstance(v, Block):
+                todo += v.body
+                v = v.value
+            left.append(v)
+        yield s, left
+
+
+def _joined(ranges: Iterable[range]) -> list[range]:
+    """The numbers of all, in their order. Of two lists one is inside the other, or they are
+    apart."""
+    out: list[range] = []
+    for r in sorted(ranges, key=lambda r: (r.start, -r.stop)):
+        if not out or r.start >= out[-1].stop:
+            out.append(r)
+    return out
 
 
 def _stored(s: Stmt) -> Place | None:
-    return s.place if isinstance(s, Store) else None
+    """The variable that takes what the statement works out, with nothing done before."""
+    return s.place if isinstance(s, Store) and not isinstance(s.value, Block) else None
 
 
 def _bit(p: Place | None, bits: dict[str, int]) -> int:

@@ -14,11 +14,11 @@ from tpy_analyze.does import Doing
 from tpy_analyze.moves import moves
 from tpy_analyze.saves import Operands
 from tpy_analyze.slots import slots
-from tpy_mir import MirBody, MirResult, Storage, Summary
+from tpy_mir import BodyId, BodyPart, MirBody, MirResult, Storage, Summary
 from tpy_thir import (
     BigInt, Binding, BindingKind, Block, Break, Bytes, Call, Convert, Count, ExprStmt, ForEach,
     FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module,
-    NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, Value, While,
+    NativeFunction, Node, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, Value, While,
     check, index_of, number, walk,
 )
 
@@ -170,6 +170,11 @@ APPEND = Store(A, asked(read("a"), text()))
 APPENDED = Store(A, add(read("a"), text()))
 SAYS_A, SAYS_ASKED = (ExprStmt(of(SAYS, v)) for v in (read("a"), asked(read("a"), text())))
 LAST = Return(read("a"))
+NONE = Literal(None, UNIT)
+SAYS_B, SAYS_C = (ExprStmt(of(SAYS, read(n))) for n in ("b", "c"))
+C_A, D = Store(C, read("a")), Local("d")
+LOOKS = (B_A, SAYS_B)
+ASKS = Return(asked(read("a"), text()))
 
 
 @pytest.mark.parametrize("yes, body", [
@@ -198,6 +203,39 @@ LAST = Return(read("a"))
     (False, (A_NEW, B_A, ExprStmt(of(SAYS, asked(read("a"), text()))),
              ExprStmt(of(SAYS, read("b"))))),
     (False, (A_NEW, B_A, Store(C, asked(read("a"), text())), ExprStmt(of(SAYS, read("b"))))),
+    # Only until the end of the list that it lives in: here it is gone.
+    (True, (A_NEW, If(SOME, LOOKS), ASKS)),
+    (True, (A_NEW, ExprStmt(Block(LOOKS, NONE)), ASKS)),
+    (True, (A_NEW, loop(*LOOKS), ASKS)),
+    (True, (A_NEW, If(SOME, (B_A, Store(C, read("b")), ExprStmt(of(SAYS, read("c"))))), ASKS)),
+    (True, (A_NEW, If(SOME, LOOKS, (SAYS_ASKED,)))),
+    (True, (A_NEW, ForEach(K, Count(Block(LOOKS, num(0)), of(SIZE, asked(read("a"), text())),
+                                    num(1)), ()))),
+    # Here it is not there yet.
+    (True, (A_NEW, If(SOME, (SAYS_ASKED,), LOOKS))),
+    # The call is in that list, or in one inside it.
+    (False, (A_NEW, If(SOME, (B_A, SAYS_ASKED, SAYS_B)))),
+    (False, (A_NEW, ExprStmt(Block((B_A, SAYS_ASKED), read("b"))))),
+    (False, (A_NEW, ExprStmt(Block((B_A,), asked(read("a"), text()))))),
+    (False, (A_NEW, B_A, If(SOME, (SAYS_ASKED,)), SAYS_B)),
+    (False, (A_NEW, B_A, loop(SAYS_ASKED, Break()), SAYS_B)),
+    (False, (A_NEW, If(SOME, (B_A, If(SOME, (Store(C, read("b")),)), SAYS_ASKED, SAYS_B)))),
+    (False, (A_NEW, ForEach(K, Count(Block((B_A,), of(PLUS, of(SIZE, asked(read("a"), text())),
+                                                      of(SIZE, read("b")))), num(9), num(1)), ()))),
+    # Two that look at it: in two lists apart, and in one inside the other.
+    (False, (A_NEW, If(SOME, (B_A, SAYS_B), (C_A, Store(D, asked(read("a"), text())), SAYS_C)))),
+    (False, (A_NEW, If(SOME, (B_A, Store(D, asked(read("a"), text())), SAYS_B), (C_A, SAYS_C)))),
+    (False, (A_NEW, B_A, If(SOME, (C_A, SAYS_C)), Store(D, asked(read("a"), text())), SAYS_B)),
+    (False, (A_NEW, C_A, If(SOME, (B_A, SAYS_B)), Store(D, asked(read("a"), text())), SAYS_C)),
+    (True, (A_NEW, If(SOME, (B_A, SAYS_B), (C_A, SAYS_C)), ASKS)),
+    # A parameter looks only at what nothing in the function stores to: that is not handed over
+    # anyway.
+    (False, (Store(P, Read(G)), If(SOME, (Store(P, read("q")),)),
+             Store(H, asked(Read(G), text())))),
+    # One of the steps before the store, whatever is stored to.
+    (False, (A_NEW, Store(A, Block((B_A,), add(asked(read("a"), text()), read("b")))), LAST)),
+    (False, (Store(G, Block((Store(B, Read(G)),), asked(Read(G), read("b")))),)),
+    (True, (A_NEW, Store(A, Block(LOOKS, text())), Return(asked(read("a"), text())))),
     # But where the result goes back into the variable, no such view is in use.
     (True, (A_NEW, loop(APPEND), B_A, Return(read("b")))),
     (True, (A_NEW, loop(APPEND, B_A, ExprStmt(of(SAYS, read("b")))))),
@@ -250,6 +288,19 @@ LAST = Return(read("a"))
     (True, (A_NEW, Store(C, Block((Store(G, asked(Read(G), text())),), text())))),
     (True, (Store(C, Block((loop(Store(G, asked(Read(G), text()))),), text())),)),
     (False, (Store(G, Block((Store(H, asked(Read(G), text())),), text())),)),
+    # Of a block that is all of a value each step is a statement of its own, and so is what
+    # stands after them.
+    (True, (A_NEW, ExprStmt(Block((APPEND,), NONE)), LAST)),
+    (True, (A_NEW, Return(Block((SAYS_A,), asked(read("a"), text()))))),
+    (True, (A_NEW, Return(Block((SAYS_A,), Block((SAYS_A,), asked(read("a"), text())))))),
+    (True, (A_NEW, If(Block((SAYS_ASKED,), of(SAME_TEXT, text(), text())), ()))),
+    (False, (A_NEW, Return(Block((SAYS_ASKED,), read("a"))))),
+    # Further inside, the statement around it still looks at the variable.
+    (False, (A_NEW, ExprStmt(of(SAME_TEXT, read("a"), Block((SAYS_ASKED,), text()))))),
+    (True, (A_NEW, ExprStmt(of(SAME_TEXT, text(), Block((SAYS_ASKED,), text()))))),
+    # One that is all of a step of a block further inside is asked about once.
+    (True, (A_NEW, ExprStmt(of(SAME_TEXT, text(), Block(
+        (Store(C, Block((SAYS_ASKED,), text())),), read("c")))))),
     # Each round reads it again.
     (False, (A_NEW, Store(C, Block((While(SOME, (SAYS_ASKED,)),), text())))),
     (False, (A_NEW, Store(C, Block((loop(SAYS_ASKED),), text())))),
@@ -333,6 +384,27 @@ def test_a_loop_that_stores_to_a_variable_is_told() -> None:
     assert found.all_given("p") == [fn.statements[1]] and found.all_given("a") == []
 
 
+def test_the_numbers_in_each_list() -> None:
+    def block(name: str) -> Block:
+        return Block((ExprStmt(of(SAYS, read(name))), If(SOME, (SAYS_A,))), of(NEW, read(name)))
+
+    # The second argument runs first, but has the higher numbers.
+    pair = replace(of(SAME_TEXT, block("p"), block("q")), order=(1, 0))
+    fn = f(A_NEW, If(pair, (loop(SAYS_A, SAYS_B),)), LAST)
+    lists: dict[BodyId, tuple[Node, ...]] = {BodyId(): fn.statements}
+    for n in walk(fn.statements):
+        if isinstance(n, If):
+            lists |= {BodyId(n.number, BodyPart.THEN): n.then,
+                      BodyId(n.number, BodyPart.ELSE): n.orelse}
+        elif isinstance(n, Block):
+            lists[BodyId(n.number)] = (*n.body, n.value)
+        elif isinstance(n, ForEach):
+            lists[BodyId(n.number)] = n.body
+    found = slots(fn, MirResult(Summary())).within
+    assert {k: list(v) for k, v in found.items()} == {
+        k: [n.number for n in walk(v) if isinstance(n, (Stmt, Value))] for k, v in lists.items()}
+
+
 def test_what_is_not_known_is_an_error() -> None:
     fn = f(A_NEW)
     program = Program((Module("main"),), (fn,), (), (), (), "main")
@@ -341,7 +413,8 @@ def test_what_is_not_known_is_an_error() -> None:
         with pytest.raises(TypeError, match=f"no rule for {what}"):
             result = MirResult(Summary())
             ran = Operands(Doing(program, index), replace(fn, body=()), result)
-            moves(index, replace(fn, body=(s,)), MirBody(fn.id, (), ()), (), ran, result)
+            moves(index, replace(fn, body=(s,)), MirBody(fn.id, (), ()), {},
+                  {BodyId(): range(0)}, ran, result)
 
 
 A_SIZE = of(SIZE, read("a"))

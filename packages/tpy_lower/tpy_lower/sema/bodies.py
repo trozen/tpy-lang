@@ -31,7 +31,7 @@ from ..errors import Invalid, MissingFact, NotSupported
 from .functions import is_native, params
 from .registered import Func, Modules, line
 from .syntax import (
-    TpyAugAssign, TpyBinOp, TpyBoolLiteral, TpyBytesLiteral, TpyCall, TpyCoerce, TpyExpr,
+    TpyAugAssign, TpyBinOp, TpyBlock, TpyBoolLiteral, TpyBytesLiteral, TpyCall, TpyCoerce, TpyExpr,
     TpyFloatLiteral, TpyForEach, TpyFunction, TpyImport, TpyIntLiteral, TpyMethodCall, TpyStmt,
     TpyStrLiteral, TpyUnaryOp,
     TpyVarDecl, line_of, only,
@@ -93,6 +93,27 @@ class Code:
         params = [n for n, _ in self.function.params] if self.function is not None else []
         return frozenset(bound_names_in(self.statements, params))
 
+    @cached_property
+    def locals(self) -> frozenset[str]:
+        """Those of `names` that are variables of this code alone: in a function all, in the code
+        of a module the names that end with a block of a macro. The others are the module's."""
+        return self.names if self.function is not None else frozenset(_block_names(self.statements))
+
+    @cached_property
+    def variables(self) -> frozenset[str]:
+        """Those of `names` that are variables of the module, in its own code."""
+        return self.names - self.locals
+
+
+def _block_names(body: Iterable[TpyStmt]) -> Iterator[str]:
+    """The names that the blocks of macros bind. A block has those of the blocks in it, too."""
+    for s in body:
+        if isinstance(s, TpyBlock):
+            yield from s.names
+        else:
+            for inside in s.sub_bodies():
+                yield from _block_names(inside)
+
 
 def module_name(m: CompiledModule) -> str:
     """As functions and classes name the module they belong to."""
@@ -123,8 +144,8 @@ def body(f: Func, outside: Code) -> Code:
 
 
 def is_variable(c: Code, name: str) -> bool:
-    """Whether the code of its module binds a name."""
-    return name in (c.outside or c).names
+    """Whether a name is a variable of its module."""
+    return name in (c.outside or c).variables
 
 
 def imported_names(m: CompiledModule) -> Iterator[tuple[str, int]]:

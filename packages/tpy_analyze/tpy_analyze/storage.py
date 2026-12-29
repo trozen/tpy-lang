@@ -31,9 +31,9 @@ from .slots import Variables
 
 
 def storage(doing: Doing, fn: FunctionDecl, variables: Variables, ran: Operands,
-            result: MirResult) -> frozenset[Place]:
-    """Fills `storage` of one function, whose `slots` are there. Gives the variables that
-    another one looks at."""
+            result: MirResult) -> dict[Place, list[str]]:
+    """Fills `storage` of one function, whose `slots` are there. Gives for each variable that
+    others look at which ones do."""
     return _Storage(doing, fn, variables, ran, result).run()
 
 
@@ -42,9 +42,9 @@ class _Storage:
                  result: MirResult) -> None:
         self.doing, self.fn, self.variables = doing, fn, variables
         self.ran, self.result = ran, result
-        self.seen: set[Place] = set()
+        self.seen: dict[Place, list[str]] = {}
 
-    def run(self) -> frozenset[Place]:
+    def run(self) -> dict[Place, list[str]]:
         index = self.doing.index
         for p in self.fn.params:
             if expensive_to_copy(index, p.type):
@@ -54,13 +54,14 @@ class _Storage:
         for v in self.fn.locals:
             if expensive_to_copy(index, v.type):
                 self.put(v.name, self.local(v.name, v.type))
-        return frozenset(self.seen)
+        return self.seen
 
     def put(self, name: str, views: bool) -> None:
         self.result.storage.put(name, Storage.VIEW if views else Storage.OWN)
         if views:
-            self.seen |= {s.value.place for s in self.variables.given.get(name, ())
-                          if isinstance(s.value, Read)}
+            for s in self.variables.given.get(name, ()):
+                if isinstance(s.value, Read):
+                    self.seen.setdefault(s.value.place, []).append(name)
 
     def local(self, name: str, t: Type) -> bool:
         if not self.variables.stores[name]:

@@ -59,6 +59,14 @@ def compared_with_longer(a: str, more: str) -> bool:
     return t < t + more
 
 
+def compared_inside(a: str) -> bool:
+    t = a + " compared"
+    # The chain needs a step, and stands inside another chain, which needs one, too.
+    # Here it is a part of the argument of `print`.
+    print(False == ("a" < t + "b" < "z") == True)
+    return False == ("a" < t + "b" < "z") == True
+
+
 def in_a_loop(a: str):
     t = a + "."
     for i in range(3):
@@ -98,6 +106,7 @@ def append():
     print(beside("a text"))
     print(compared_with_longer("a text that is", "!"))
     print(compared_with_longer("a text that is", ""))
+    print(compared_inside("a text"))
     in_a_loop("again and again")
     print(in_an_arm("the text of an arm", True))
     print(in_an_arm("the text of an arm", False))

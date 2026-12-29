@@ -71,7 +71,7 @@ class Values:
 
     def meant(self, name: str) -> Local | Global:
         """The variable that a name means in this body."""
-        if self.code.function is not None and name in self.code.names:
+        if name in self.code.locals:
             return Local(name)
         return Global(self.code.module, None, name)
 

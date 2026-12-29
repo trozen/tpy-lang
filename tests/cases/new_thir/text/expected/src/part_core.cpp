@@ -74,7 +74,10 @@ void compared(std::string_view a, std::string_view b) {
 //     # The middle runs once and is compared twice.
 //     return "b" <= s + "" < "d"
 bool between(std::string_view s) {
-    return ({ std::string _h0 = ::tpy::str_concat(s, ""sv); ::tpy::le("b"sv, _h0) && (_h0 < "d"sv); });
+    {
+        std::string _h0 = ::tpy::str_concat(s, ""sv);
+        return ::tpy::le("b"sv, _h0) && (_h0 < "d"sv);
+    }
 }
 
 // def core():

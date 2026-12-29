@@ -13,6 +13,7 @@ import pytest
 
 import settled_compare
 from tpyc.compiler import CompiledModule, Compiler
+from tpyc.parse.module_settings import module_kind
 from tpyc.parse.nodes import TpyBinOp
 from tpyc.testing import analysis_lines
 
@@ -99,12 +100,15 @@ def test_a_changed_declaration_is_found() -> None:
 
 
 def copy_with_testlib(case: Path, to: Path) -> None:
-    """The case's files for the real library, whose own `print` does not compile yet."""
+    """The case's files for the real library, whose own `print` does not compile yet. A module
+    of macros stays as it is: they take the `print` of the module that calls them."""
     own = "from tpy import *\n"
     for source in (case / "src").glob("*.py"):
         text = source.read_text()
-        assert text.count(own) == 1, source
-        (to / source.name).write_text(text.replace(own, "from testlib import print; " + own))
+        if module_kind(source) != "macro":
+            assert text.count(own) == 1, source
+            text = text.replace(own, "from testlib import print; " + own)
+        (to / source.name).write_text(text)
 
 
 def _analyzed(program: Path, libs: list[Path]) -> tuple[Compiler, list[CompiledModule]]:
@@ -122,7 +126,7 @@ def test_sema_decides_the_same_on_both_libraries(program: str, tmp_path: Path) -
     compiler, small = _analyzed(_CASES / program / "src" / "main.py", [_LIB])
     other, real = _analyzed(tmp_path / "main.py", [tmp_path, _REAL])
     assert [m.name for m in small] == [m.name for m in real]
-    assert len(small) == len(list((_CASES / program / "src").glob("*.py")))
+    assert len(small) == sum(module_kind(p) != "macro" for p in (_CASES / program / "src").glob("*.py"))
     for a, b in zip(small, real):
         assert [d.message for d in a.analyzer.diagnostics] == [
             d.message for d in b.analyzer.diagnostics]

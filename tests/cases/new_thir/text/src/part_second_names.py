@@ -89,6 +89,25 @@ def new_in_one_arm(s: str, c: bool) -> str:
     return t
 
 
+def gone(s: str, c: bool) -> str:
+    t = s + " that was looked at"
+    if c:
+        x = t
+        print(x)
+    # `x` is gone at the end of the arm, so nobody needs `t`.
+    return t + "!"
+
+
+def still_there(s: str) -> str:
+    t = s + " that is looked at"
+    x = t
+    if len(s) < 100:
+        # `x` lives around this arm, so `t` is copied.
+        u = t + "!"
+        print(u)
+    return x
+
+
 def second_names():
     print(looks("looked at by two names"))
     print(changed_later("the text before the change"))
@@ -106,3 +125,6 @@ def second_names():
     print(in_each_arm("a text for the arms", 2))
     print(new_in_one_arm("a text made longer", True))
     print(new_in_one_arm("a text as it is", False))
+    print(gone("a text of some length", True))
+    print(gone("a text of some length", False))
+    print(still_there("a text of some length"))

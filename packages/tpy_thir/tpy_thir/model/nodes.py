@@ -393,7 +393,8 @@ class Choose(Value):
 @dataclass(frozen=True)
 class Block(Value):
     """Some statements and then a value, where the source has one expression that needs
-    steps before it.
+    steps before it, or a call of a macro that gives statements. The value of one that has no
+    result is `None`, or what its last statement works out: nobody uses it.
 
     Nothing jumps out of it: no return, and no break or continue of a loop around.
     """

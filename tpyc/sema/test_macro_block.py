@@ -1,6 +1,6 @@
 """Call macros that give statements (`ast.block`) and bind their arguments
-(`ctx.bind`), through the front end: the C++ side refuses a block, so no
-snippet case can show an accepted one."""
+(`ctx.bind`), through the front end. Their C++ is that of the case
+`new_thir/macro_blocks`."""
 
 import re
 import textwrap
@@ -10,7 +10,6 @@ from typing import Iterator
 import pytest
 
 from .. import get_lib_dir
-from ..backend import NotSupportedError
 from ..codegen_error import CodeGenError
 from ..compilation_context import activate_compiler
 from ..compiler import Compiler
@@ -1335,19 +1334,6 @@ def test_a_block_stands_for_its_statements_in_a_constructor(tmp_path):
     assert _front(tmp_path, main.format("R(1)", "X.r = Y\nX.n = 1"))[1] == []
     refused = _refusal(tmp_path, main.format("R(1)", "if 1 > 0:\n    X.r = Y"))
     assert "field 'r' of type 'R' has no default constructor" in refused
-
-
-@pytest.mark.parametrize("main", [
-    "show(1)",
-    "if __name__ == '__main__':\n    show(1)",
-    "def f() -> None:\n    show(1)\n\n\nf()",
-])
-def test_the_backend_refuses_a_block(tmp_path, main):
-    compiler, _ = _front(tmp_path, main)
-    with pytest.raises(NotSupportedError) as caught:
-        compiler.emit_program(compiler.modules.values())
-    assert ("compiling a call macro that gives statements is not supported yet"
-            in [e.message for e in caught.value.errors])
 
 
 def test_a_kept_generator_expression_read_in_an_else(tmp_path):

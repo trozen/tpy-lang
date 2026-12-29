@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from tpy_thir import (
-    Bool, Break, Continue, Count, ExprStmt, ForEach, FunctionDecl, If, Literal, Local, LocalDecl,
-    Read, Return, Stmt, Store, Type, Unit, Value, While, number,
+    Block, Bool, Break, Continue, Count, ExprStmt, ForEach, FunctionDecl, If, Literal, Local,
+    LocalDecl, Read, Return, Stmt, Store, Type, Unit, Value, While, number,
 )
 
 from .. import sema
@@ -26,28 +26,24 @@ class Lowered:
 def lower_body(code: sema.Code, decl: FunctionDecl, names: Names) -> Lowered:
     """`decl` with the statements of `code`."""
     problems: list[Unlowered] = []
-    untyped = names.untyped
-    if code.function is not None:
-        found, wrong = variables(code, (p.name for p in decl.params))
-        problems += wrong.values()
-        untyped |= {Local(n) for n in wrong}
-        decl = replace(decl, locals=tuple(LocalDecl(n, t) for n, t in found.items()))
+    found, wrong = variables(code, code.locals - {p.name for p in decl.params})
+    problems += wrong.values()
+    untyped = names.untyped | {Local(n) for n in wrong}
+    decl = replace(decl, locals=tuple(LocalDecl(n, t) for n, t in found.items()))
     values = Values(code, names, decl, untyped)
     body = _Statements(values, problems).body(code.statements)
     decl = replace(decl, body=body, locals=(*decl.locals, *values.hidden))
     return Lowered(number(decl, lambda n: values.lines.get(id(n), (n, None))[1]), tuple(problems))
 
 
-def variables(code: sema.Code, params: Iterable[str] = ()
+def variables(code: sema.Code, names: Collection[str]
               ) -> tuple[dict[str, Type], dict[str, Unlowered]]:
-    """The variables that a body binds, each with its type, and why others have none.
-    In a function without those that it declares global."""
+    """Those of `names` that a body binds, each with its type, and why others have none."""
     out: dict[str, Type] = {}
     problems: dict[str, Unlowered] = {}
-    known = set(params)
     for s, line in declared(code.statements):
         name = sema.syntax.bound_name(s)
-        if name in known or name not in code.names:
+        if name not in names:
             continue
         try:
             t = sema.body_type(code, sema.variable_type(code, s), line)
@@ -73,7 +69,7 @@ def declared(body: Sequence[sema.syntax.TpyStmt]
             yield s, line
         elif isinstance(s, sema.syntax.TpyIf):
             yield from declared((*s.then_body, *s.else_body))
-        elif isinstance(s, sema.syntax.TpyWhile):
+        elif isinstance(s, (sema.syntax.TpyWhile, sema.syntax.TpyBlock)):
             yield from declared(s.body)
         elif isinstance(s, sema.syntax.TpyForEach):
             yield s, line
@@ -136,8 +132,31 @@ class _Statements:
             yield Break()
         elif isinstance(s, syntax.TpyContinue):
             yield Continue()
+        elif isinstance(s, syntax.TpyBlock):
+            yield from self._block(s, line)
         else:
             raise NotSupported(line, syntax.shown(s))
+
+    def _block(self, s: sema.syntax.TpyBlock, line: int | None) -> Iterator[Stmt]:
+        """The statements of a macro are the steps of one statement, at whose end their names
+        end. That is the statement around the call: where the macro has a result, the compiler
+        leaves it as the last of them, and its value stands after the steps. Where a macro
+        without a result ends with a value of its own, that is taken for it; nobody uses it."""
+        syntax = sema.syntax
+        syntax.only(s, "body", "macro", "returns_nothing", "decided")
+        ends = bool(s.body) and isinstance(
+            s.body[-1], (syntax.TpyExprStmt, syntax.TpyReturn, syntax.TpyBlock))
+        steps = self.body(s.body[:-1] if ends else s.body)
+        # Behind a `return` of nothing stands no value: it stays behind the steps.
+        last = self.body(s.body[-1:]) if ends else ()
+        if not steps:
+            yield from last
+            return
+        taken = [x for x in last if isinstance(x, (ExprStmt, Return)) and x.value is not None]
+        end = taken[0] if taken else ExprStmt(self.values.at(line, Literal(None, Unit())))
+        assert end.value is not None
+        yield replace(end, value=self.values.at(line, Block(steps, end.value)))
+        yield from last[len(taken):]
 
     def _condition(self, e: sema.syntax.TpyExpr) -> Value:
         return self._head(lambda: self.values.test(e), Literal(False, Bool()))

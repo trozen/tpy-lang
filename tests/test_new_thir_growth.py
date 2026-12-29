@@ -151,6 +151,29 @@ def _int_loops(n: int) -> str:
 """) + "    return n\n"
 
 
+def _text_views(n: int) -> str:
+    """Each looks at one text for a while, which may be handed over after all of them."""
+    return ("def f(s: str, b: bool) -> str:\n    t = s + 'a'\n"
+            + _each(n, "    if b:\n        x$ = t\n        print(x$)\n")
+            + _each(n, "    u$ = t + 'b'\n") + "    return u0\n")
+
+
+def _macros(n: int) -> str:
+    calls = _each(n, "show($ + T)\nshow('a text')\n")
+    return ("from macros import show\nT = 0\n" + calls + "def f(s: str) -> None:\n"
+            + _each(n, "    show(s + 'a')\n    show(s)\n"))
+
+
+_SHOW = """\
+__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import ast, call_macro
+@call_macro
+def show(ctx, x):
+    names = {"X": ctx.bind(x), "p": ctx.builtin("print")}
+    return ast.block(ast.quote("p(X)", names=names))
+"""
+
+
 def _circle(n: int) -> str:
     """Functions that all call each other in the end."""
     return _each(n, "G$ = $\n") + "".join(
@@ -217,12 +240,14 @@ _LIMITS = {_depth: 2.04, _first_set: 2.04, _functions_x_globals: 2.12}
     (_chain, 30), (_sum, 40), (_constants, 40), (_elif, 40), (_first_set, 40),
     (_functions, 40), (_functions_x_globals, 40), (_circle, 40),
     (_int_views, 40), (_int_calls, 6), (_int_loops, 20),
+    (_text_views, 40), (_macros, 15),
     (_module_code, 40), (_modules, 25),
 ], ids=lambda x: x.__name__.strip("_") if callable(x) else "")
 def test_twice_the_program_more_is_twice_the_work_more(
         shape: Callable[[int], str], size: int, tmp_path: Path) -> None:
     """From `size` to twice that, and from there to four times. The difference leaves out
     what does not depend on the size, which would hide a small part that grows faster."""
+    (tmp_path / "macros.py").write_text(_SHOW)
     for k in range(4 * size):
         (tmp_path / f"m{k}.py").write_text(
             f"from tpy import int32\ndef f{k}(n: int32) -> int32:\n    return n\n")

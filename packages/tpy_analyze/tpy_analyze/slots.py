@@ -7,6 +7,7 @@ else stores to it."""
 
 from __future__ import annotations
 
+import sys
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -22,13 +23,17 @@ from tpy_thir import (
 
 @dataclass
 class Variables:
-    """What `storage` needs to know of the variables of a function, its parameters included.
+    """What `storage` and `moves` need to know of the variables of a function, its parameters
+    included.
 
       `stores`: how many places store to each, a loop to its own variable among them.
       `given`: the stores to each but those of loops.
+      `within`: the numbers of all that is in a list of statements, those of the lists inside it
+          and of the value after the statements of a block among them.
     """
     stores: Counter[str] = field(default_factory=Counter)
     given: dict[str, list[Store]] = field(default_factory=dict)
+    within: dict[BodyId, range] = field(default_factory=dict)
 
     def all_given(self, name: str) -> list[Store] | None:
         """The stores to a variable; None: a loop stores to it, too."""
@@ -60,6 +65,10 @@ class _Lives(NamedTuple):
     starts: bool
 
 
+# The lowest and the highest number of a list with nothing in it.
+_NO_NUMBERS = sys.maxsize, -1
+
+
 class _Slots:
     """Goes through a body once, in the order of the source.
 
@@ -67,6 +76,9 @@ class _Slots:
       `all`: what else is found out about them.
       `loops`: the variable of each loop over numbers.
       `here`: the list of statements that is gone through now, and `now` the one of them.
+      `low`, `high`: the lowest and the highest number in `here` so far. Not the first and the
+          last: operands are gone through in the order they run, but numbered in the order of
+          the parameters. The numbers of one list have no gap.
       `around`: for each list that is done, the one around it and the statement there that
           it is a part of; or one further out, where `still_open` has gone that way before.
     """
@@ -77,6 +89,12 @@ class _Slots:
         self.loops: dict[int, str] = {}
         self.around: dict[BodyId, tuple[BodyId, int]] = {}
         self.here, self.now = BodyId(), 0
+        self.low, self.high = _NO_NUMBERS
+
+    def numbers(self, low: int | None, high: int | None) -> None:
+        """Takes these and what is between them into the list that is gone through."""
+        assert low is not None and high is not None
+        self.low, self.high = min(self.low, low), max(self.high, high)
 
     def still_open(self, before: _Lives) -> _Lives:
         """The same in the innermost list around it that is not done."""
@@ -93,6 +111,7 @@ class _Slots:
         """`value`: what stands after the statements of a block. `each`: the variable of a
         loop, which every round stores first."""
         outer, self.here = (self.here, self.now), id
+        before, (self.low, self.high) = (self.low, self.high), _NO_NUMBERS
         if each is not None:
             self.place(each, stored=True)
         for s in statements:
@@ -103,11 +122,14 @@ class _Slots:
             assert value.number is not None
             self.now = value.number
             self.value(value)
+        self.all.within[id] = range(self.low, self.high + 1)
+        self.numbers(*before)
         self.here, self.now = outer
         if id != self.here:
             self.around[id] = outer
 
     def statement(self, s: Stmt) -> None:
+        self.numbers(s.number, s.number)
         if isinstance(s, If):
             self.value(s.cond)
             self.body(s.then, BodyId(s.number, BodyPart.THEN))
@@ -134,6 +156,7 @@ class _Slots:
             raise TypeError(f"no rule for the variables of {s!r}")
 
     def value(self, v: Value) -> None:
+        self.numbers(v.number, v.number)
         if isinstance(v, Read):
             self.place(v.place)
         elif isinstance(v, (Op, Convert, Call)):

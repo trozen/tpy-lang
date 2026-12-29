@@ -1,0 +1,127 @@
+alone
+2
+3
+returned
+8
+10
+6
+number
+2
+True
+number
+30
+False
+number
+2
+True
+leaves
+2
+leaves
+leaves
+goes on
+order
+number
+1
+number
+2
+2
+1
+number
+3
+number
+4
+nested
+1
+1
+number
+2
+2
+2
+21
+10
+under
+5
+4
+3
+under
+-2
+module variables
+the text of the module
+b'the bytes of the module'
+100000000000000000000
+from the call
+the text of the module
+another text of the module
+names
+4
+50
+60
+types
+5
+6
+5
+6
+1.5
+False
+True
+a text
+a text, longer
+a text!
+a text, longer
+a text, longer
+b'some bytes'
+b'some bytes, longer'
+b'some bytes!'
+b'some bytes, longer'
+b'some bytes, longer'
+loops
+0
+0
+2
+0
+2
+0
+0
+2
+2
+3
+9
+texts
+a text from outside!?
+a text from outside!?
+a text, long enoughab
+a text, long enoughab.ab
+a text, long enoughab.ab.
+a text, long enough
+a text, long enough!
+a text, long enough?
+a text, long enough
+a text, long enough.
+a text, long enough to have memory of its own!
+a text, long enough to have memory of its own
+b'bytes, long enough'
+b'bytes, long enough.'
+a text of the rounds:-
+a text of the rounds:-+-
+a text of the rounds:-+-+
+a text of the rounds.
+a text of the rounds.x
+a text of the rounds.xx
+a text of the rounds.xxx
+module
+70
+6
+5
+5
+0
+2
+0
+0
+2
+1
+another text of the module
+from the module
+another text of the module
+another text of the moduleab
+another text of the moduleab.ab
+another text of the moduleab.ab.

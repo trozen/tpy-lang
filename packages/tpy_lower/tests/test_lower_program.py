@@ -20,8 +20,8 @@ from tpy_lower.bodies.statements import declared
 from tpy_lower.sema import bodies
 from tpy_lower.sema.syntax import FORMS, WORDS, only
 from tpy_thir import (
-    BigInt, Bool, Bytes, Char, ClassId, Count, FixedInt, Float, ForEach, LocalKind, Program, Str,
-    Unit, check, index_of, to_text,
+    BigInt, Block, Bool, Bytes, Char, ClassId, Count, ExprStmt, FixedInt, Float, ForEach, Local,
+    LocalKind, Program, Store, Str, Unit, check, index_of, to_text, walk,
 )
 from tpyc import get_lib_dir
 from tpyc.compilation_context import activate_compiler
@@ -414,6 +414,103 @@ fn f(n: i32) -> i32
   return read x
   lines 0-1: 5, 2-5: 6, 6-9: 7, 10-13: 8, 14-17: 9, 18-20: 12, 21-24: 13, 25-26: 14
 """
+
+
+MACROS = '''__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import ast, call_macro
+
+
+@call_macro
+def show(ctx, x):
+    return ast.block(ast.quote("p(A)", names={"p": ctx.caller_ref("print"), "A": ctx.bind(x)}))
+
+
+@call_macro
+def clamp(ctx, x):
+    v = ast.fresh_tmp("v")
+    return ast.block(ast.quote("v = A\\nif v > 9:\\n    v = 9", names={"v": v, "A": ctx.bind(x)}),
+                     ast.name(v))
+
+
+@call_macro
+def around(ctx, x):
+    return ast.block(ast.quote("s(A)", names={"s": ctx.caller_ref("same"), "A": x.expr}),
+                     ast.call(ctx.caller_ref("clamp"), [x.expr]))
+
+
+@call_macro
+def loop(ctx, n):
+    return ast.block(ast.quote("for i in r(N):\\n    p(i)", names={
+        "i": ast.fresh_tmp("i"), "r": ctx.builtin("range"), "p": ctx.caller_ref("print"),
+        "N": ctx.bind(n)}))
+
+
+@call_macro
+def same(ctx, x):
+    return ast.block([], ctx.bind(x))
+
+
+@call_macro
+def empty(ctx):
+    return ast.block([])
+'''
+MACRO_NAMES = "from bm import around, clamp, empty, loop, same, show\n"
+
+
+@pytest.mark.parametrize("source, gives, thir", [
+    # A constant argument is no variable, so no name ends here.
+    ("show(3)", "None", "expr call print(3:i32)"),
+    ("show(n)", "None", "expr block { x = read n; => call print(read x) }"),
+    ("return show(n)", "None", "expr block { x = read n; expr call print(read x); => None:unit } return"),
+    ("loop(n)", "None",
+     "expr block { n_ = read n foreach i count 0:i32 .. read n_ step 1:i32 "
+     "{ expr call print(read i) } => None:unit }"),
+    ("return loop(n)", "None",
+     "expr block { n_ = read n foreach i count 0:i32 .. read n_ step 1:i32 "
+     "{ expr call print(read i) } => None:unit } return"),
+    ("same(n)", "None", "expr block { x = read n; => read x }"),
+    ("empty()", "None", ""),
+    ("return empty()", "None", "return"),
+    ("return clamp(n)", "int32",
+     "return block { x = read n v = read x if gt(read v, 9:i32):bool { v = 9:i32 } => read v }"),
+    ("return around(n)", "int32",
+     "return block { expr block { x = read n; => read x } => block { x_2 = read n "
+     "v = read x_2 if gt(read v, 9:i32):bool { v = 9:i32 } => read v } }"),
+])
+def test_a_macro_that_gives_statements(lowered: Lower, source: str, gives: str,
+                                       thir: str) -> None:
+    p = lowered(f"{MACRO_NAMES}def f(n: int32) -> {gives}:\n    {source}\n", bm=MACROS)
+    fn = next(f for f in p.functions if f.id.name == "f")
+    assert set(fn.lines.values()) <= {5}
+    found = " ".join(re.sub(r"#\d+ ", "", to_text(s, p, fn)) for s in fn.statements)
+    # The names are `__tpy_m_x`; that of the parameter `n` clashes with none.
+    found = found.replace("__tpy_m_n", "n_").replace("__tpy_m_", "")
+    assert " ".join(found.split()) == thir
+
+
+def test_the_block_of_a_macro_has_the_line_of_the_call(lowered: Lower) -> None:
+    p = lowered(MACRO_NAMES + "def f(n: int32) -> None:\n    n += 1\n    loop(n)\n", bm=MACROS)
+    fn = next(f for f in p.functions if f.id.name == "f")
+    call = fn.statements[1]
+    assert isinstance(call, ExprStmt) and isinstance(call.value, Block)
+    assert [fn.lines[n.number or 0] for n in (call, call.value, call.value.value)] == [6, 6, 6]
+
+
+def test_the_names_of_a_macro_are_never_of_the_module(lowered: Lower) -> None:
+    p = lowered(MACRO_NAMES + "G = 1\nshow(G)\nif G < 2:\n    clamp(G)\n"
+                "def f() -> int32:\n    return G\n", bm=MACROS)
+    code = next(f for f in p.functions if f.id.name == "__init__")
+    assert [g.place.name for g in p.globals] == ["G"]
+    names = {v.name for v in code.locals}
+    assert len(names) == 3 and all(n.startswith("__tpy_m_") for n in names)
+    assert {n.place.name for n in walk(code.statements)
+            if isinstance(n, Store) and isinstance(n.place, Local)} == names
+
+
+def test_what_a_macro_builds_is_refused_at_the_call(lowered: Lower) -> None:
+    macro = MACROS.replace("v = A\\n", "v = A if A > 1 else 2\\n")
+    assert told(lowered, MACRO_NAMES + "def f(n: int32) -> int32:\n    return clamp(n)\n",
+                bm=macro) == ["__main__:5: `a if c else b`"]
 
 
 def test_what_the_program_reaches(lowered: Lower) -> None:

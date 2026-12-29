@@ -243,7 +243,7 @@ The rest is seen by the C++ compiler and the comparison with CPython.
 | `Convert(value, type, checked)` | the same value as another type. Now: between two numbers, widening included, and within str, char and the classes `like` a str, or bytes and the classes `like` it; the result may refer to `value`. A text literal is always a `str`, a bytes literal `bytes`: a `StrView` made of one is a `Convert`. Later: wrap, inject alt, as a @dynamic protocol, as a base, as Callable, downcast after `Is` |
 | `Is(value, alt / class)` | which member or class a value has |
 | `Choose(c, a, b)` | one of two values |
-| `Block(stmts, value)` | statements, then a value |
+| `Block(stmts, value)` | statements, then a value: a step that an expression needs first, or what a call macro gives; where it has no result, `None` or what its last statement works out |
 
 | Statement (13) | Meaning |
 |---|---|
@@ -307,6 +307,11 @@ Rules
 - `a < b < c` is an `and` of two ordinary comparisons. A middle value that is a constant or a local, parameters included, is
   read twice; any other one goes into a hidden local, which stays, and what stands to its left into one before it:
   `block { _h0 = say(1); _h1 = say(2) => and(lt(_h0, _h1), lt(_h1, say(3))) }`. [106]
+- The statements of a call macro (`TpyBlock`) are one `Block` that is all of an `ExprStmt` or a `Return`: the caller's own statement,
+  with the macro's result as the value. The bare `return` of `return m()`, with an `m` that gives nothing, stands behind it. At the end
+  of the Block the names of the macro end. `tpy_analyze` takes the steps of a Block that is all of a statement's value as statements
+  of their own, and `tpy_cpp` prints such a Block as statements, whatever made it, in braces where it declares a variable; one inside
+  a larger expression is `({ ... })`. (2026-12-29)
 - `xs[i] = v` runs `v` first, then `xs` and `i`; so does every store. It comes with indexing.
 - `d[k].n += f(d)`: the target object is looked up once, first, and held as a borrow; then the old value is read; then the
   right side; then the store. A user get / set pair: two Calls, receiver and key once. [47]
@@ -321,7 +326,8 @@ Rules
   a finally guarded by an "exception seen" flag. [detail, 42]
 - Refused before THIR: reading a possibly unset name (also `e` after its handler), non-constant defaults, a field without
   default constructor set outside the leading section of `__init__`, a visible move of a started frame. [41, 44, 46]
-- Module code is an ordinary function, every module name a Global, run once ("already ran" check); import = a call. [31, 46]
+- Module code is an ordinary function, every module name a Global (the names of a macro's statements are Locals of it), run once
+  ("already ran" check); import = a call. [31, 46]
 - Closures: a class with a field per capture and `__call__`. Used only inside its function and the variable is reassigned:
   it refers to the variable: `b` is then a `Ref Box` local over hidden owning locals, the capture a `Ref(Ref Box)`; a str /
   bytes / big int captured so always owns. Escaping: its own copies, warned; `nonlocal` refused. `nonlocal` rebinding an
@@ -638,7 +644,9 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     that it allows: what another call has just made, as an inner `+`, but not what a native function gives that adopts
     nothing, as that may be a view of what it was given; and a variable with a text of its own that nobody needs any
     more. Nothing reads that before the next store to it, on any way; of its own statement only the right side reads
-    it, and gives a new text; and no view looks at it. The last is not asked where the statement stores to the variable: a
+    it, and gives a new text; and no view that is there when the call runs looks at it. A view is there until the end of the
+    list of statements that it lives in, used or not, one that is a parameter in the whole function (2026-12-29); a macro's
+    `x` in `show(t)` ends with its Block. Views are not asked about where the result goes back into the variable with no step before: a
     view of it is there only where nothing does, so none is in use then. `out += x` in a loop and `result = out` behind it
     make `out` longer in place. A variable of the module is handed over only in `G = G + x`. Every other
     operand is given as a variable or, by the printer, as a view: `std::string_view{..}`.

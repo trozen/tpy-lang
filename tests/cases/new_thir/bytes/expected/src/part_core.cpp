@@ -72,7 +72,10 @@ void compared(::tpy::BytesView a, ::tpy::BytesView b) {
 //     # The middle runs once and is compared twice.
 //     return b"b" <= s + b"" < b"d"
 bool between(::tpy::BytesView s) {
-    return ({ ::tpy::Bytes _h0 = ::tpy::bytes_concat(s, ::tpy::bytes_literal("", 0)); ::tpy::le(::tpy::bytes_literal("b", 1), _h0) && (_h0 < ::tpy::bytes_literal("d", 1)); });
+    {
+        ::tpy::Bytes _h0 = ::tpy::bytes_concat(s, ::tpy::bytes_literal("", 0));
+        return ::tpy::le(::tpy::bytes_literal("b", 1), _h0) && (_h0 < ::tpy::bytes_literal("d", 1));
+    }
 }
 
 // def core():

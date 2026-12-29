@@ -35,6 +35,12 @@ std::string in_each_arm(std::string_view p, int32_t n);
 // def new_in_one_arm(s: str, c: bool) -> str:
 std::string new_in_one_arm(std::string_view s, bool c);
 
+// def gone(s: str, c: bool) -> str:
+std::string gone(std::string_view s, bool c);
+
+// def still_there(s: str) -> str:
+std::string still_there(std::string_view s);
+
 // def second_names():
 void second_names();
 

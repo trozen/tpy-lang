@@ -22,8 +22,8 @@ from tpyc.parse.nodes import (
 from ..errors import NotSupported
 
 __all__ = [
-    "TpyAugAssign", "TpyBinOp", "TpyBoolLiteral", "TpyBreak", "TpyBytesLiteral", "TpyCall",
-    "TpyChainedCompare", "TpyCoerce", "TpyContinue", "TpyExpr", "TpyExprStmt",
+    "TpyAugAssign", "TpyBinOp", "TpyBlock", "TpyBoolLiteral", "TpyBreak", "TpyBytesLiteral",
+    "TpyCall", "TpyChainedCompare", "TpyCoerce", "TpyContinue", "TpyExpr", "TpyExprStmt",
     "TpyFloatLiteral", "TpyForEach", "TpyFunction", "TpyGlobal", "TpyIf", "TpyImport",
     "TpyIntLiteral", "TpyMethodCall", "TpyName", "TpyPassStmt", "TpyReturn", "TpyStmt",
     "TpyStrLiteral",

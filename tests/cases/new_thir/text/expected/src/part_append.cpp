@@ -100,6 +100,21 @@ bool compared_with_longer(std::string_view a, std::string_view more) {
     return (t < ::tpy::str_concat(t, more));
 }
 
+// def compared_inside(a: str) -> bool:
+//     t = a + " compared"
+//     # The chain needs a step, and stands inside another chain, which needs one, too.
+//     # Here it is a part of the argument of `print`.
+//     print(False == ("a" < t + "b" < "z") == True)
+//     return False == ("a" < t + "b" < "z") == True
+bool compared_inside(std::string_view a) {
+    std::string t = ::tpy::str_concat(a, " compared"sv);
+    std::cout << ::tpy::print_bool(({ bool _h1 = ({ std::string _h0 = ::tpy::str_concat(t, "b"sv); ("a"sv < _h0) && (_h0 < "z"sv); }); false == _h1 && _h1 == true; })) << "\n";
+    {
+        bool _h3 = ({ std::string _h2 = ::tpy::str_concat(std::move(t), "b"sv); ("a"sv < _h2) && (_h2 < "z"sv); });
+        return false == _h3 && _h3 == true;
+    }
+}
+
 // def in_a_loop(a: str):
 //     t = a + "."
 //     for i in range(3):
@@ -167,6 +182,7 @@ std::string of_a_parameter(std::string_view __param_s) {
 //     print(beside("a text"))
 //     print(compared_with_longer("a text that is", "!"))
 //     print(compared_with_longer("a text that is", ""))
+//     print(compared_inside("a text"))
 //     in_a_loop("again and again")
 //     print(in_an_arm("the text of an arm", True))
 //     print(in_an_arm("the text of an arm", False))
@@ -184,6 +200,7 @@ void append() {
     std::cout << ::tpyapp::part_append::beside("a text") << "\n";
     std::cout << ::tpy::print_bool(::tpyapp::part_append::compared_with_longer("a text that is", "!")) << "\n";
     std::cout << ::tpy::print_bool(::tpyapp::part_append::compared_with_longer("a text that is", "")) << "\n";
+    std::cout << ::tpy::print_bool(::tpyapp::part_append::compared_inside("a text")) << "\n";
     ::tpyapp::part_append::in_a_loop("again and again");
     std::cout << ::tpyapp::part_append::in_an_arm("the text of an arm", true) << "\n";
     std::cout << ::tpyapp::part_append::in_an_arm("the text of an arm", false) << "\n";

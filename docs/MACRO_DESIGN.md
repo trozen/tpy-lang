@@ -7,7 +7,7 @@
 | 1 | Class macros: `@class_macro` decorator, `ClassInfo`/`FieldInfo`/`TypeInfo` API, `__tpy__ = {"mod": "macro"}` marker, `@dataclass` replacement | Done |
 | 1b | Macro kwargs validation: typed macro signatures with automatic validation via `inspect.signature` | Done |
 | 1c | Generic `field()` handling: `Field` descriptor + `field()` function in macro module, `call_macro_field_function` infrastructure | Done |
-| 2 | Call-site macros: `@call_macro` functions are handed the written argument syntax (`MacroArg`: expr + declared type) and return the replacement `TpyExpr`, which takes the call's slot before analysis, or an `ast.block` of statements (front end only so far) (see "How Call-Site Macros Work"). Resolver macros (`@resolver_macro`) pick a plain call from the operands' types. Use cases: `struct.unpack` / `calcsize`, logging, query expressions (`asdict` / `astuple` are not supported yet: TODO.md "dataclass conversion") | Done |
+| 2 | Call-site macros: `@call_macro` functions are handed the written argument syntax (`MacroArg`: expr + declared type) and return the replacement `TpyExpr`, which takes the call's slot before analysis, or an `ast.block` of statements (see "How Call-Site Macros Work"). Resolver macros (`@resolver_macro`) pick a plain call from the operands' types. Use cases: `struct.unpack` / `calcsize`, logging, query expressions (`asdict` / `astuple` are not supported yet: TODO.md "dataclass conversion") | Done |
 | 3+4 | Source-based macro authoring: `quote()` / `add_method_from_source` for writing macro output as TPy source strings instead of AST builder calls | Done |
 | 5 | CPython compatibility: `lib/cpy/tpyc/macro_api.py` backend targeting Python `ast` module | Dropped |
 | 6 | TpyMini VM: tree-walking interpreter for self-hosted compiler | Not started |
@@ -338,10 +338,23 @@ is needed"). A block behaves as the body of a called function: the names it
 generates end with it, and so do the borrows they hold. `return m()` of a macro
 without a result is accepted where the function returns nothing.
 
-**C++ generation does not support blocks yet.** A program with one passes the
-front end; the compiler then stops at the call with *call macro 'm' expands to
-statements, which C++ code generation does not support yet*. Blocks need the
-new code generation pipeline.
+In C++ the statements stand in braces where the call stood, without them where
+they declare no variable, and a result under `return` is what the last of them
+returns (the variables are called `py__tpy_m_x` and so on, shortened here):
+
+```cpp
+{
+    int32_t x = ::tpy::add_check<int32_t>(n, 1);
+    int32_t v = x;
+    if (v > 10) {
+        v = 10;
+    }
+    return v;
+}
+```
+
+What the code generation has no C++ for yet is refused at the line of the call,
+as in any other statement.
 
 An argument goes into a block in one of two ways:
 
@@ -1168,7 +1181,7 @@ above that import and below it. The library's own macros are no exception
 Look like function calls but expand inline at the call site, before
 analysis. The macro receives `MacroArg` wrappers (written AST expr + declared
 type) and returns a replacement `TpyExpr`, or an `ast.block` of statements
-("Blocks" above; not in C++ yet).
+("Blocks" above).
 
 ```python
 @call_macro

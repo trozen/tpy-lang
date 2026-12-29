@@ -168,6 +168,40 @@ std::string new_in_one_arm(std::string_view s, bool c) {
     return t;
 }
 
+// def gone(s: str, c: bool) -> str:
+//     t = s + " that was looked at"
+//     if c:
+//         x = t
+//         print(x)
+//     # `x` is gone at the end of the arm, so nobody needs `t`.
+//     return t + "!"
+std::string gone(std::string_view s, bool c) {
+    std::string t = ::tpy::str_concat(s, " that was looked at"sv);
+    if (c) {
+        std::string_view x = t;
+        std::cout << x << "\n";
+    }
+    return ::tpy::str_concat(std::move(t), "!"sv);
+}
+
+// def still_there(s: str) -> str:
+//     t = s + " that is looked at"
+//     x = t
+//     if len(s) < 100:
+//         # `x` lives around this arm, so `t` is copied.
+//         u = t + "!"
+//         print(u)
+//     return x
+std::string still_there(std::string_view s) {
+    std::string t = ::tpy::str_concat(s, " that is looked at"sv);
+    std::string_view x = t;
+    if (::tpy::__len__(s) < 100) {
+        std::string u = ::tpy::str_concat(t, "!"sv);
+        std::cout << u << "\n";
+    }
+    return std::string(x);
+}
+
 // def second_names():
 //     print(looks("looked at by two names"))
 //     print(changed_later("the text before the change"))
@@ -185,6 +219,9 @@ std::string new_in_one_arm(std::string_view s, bool c) {
 //     print(in_each_arm("a text for the arms", 2))
 //     print(new_in_one_arm("a text made longer", True))
 //     print(new_in_one_arm("a text as it is", False))
+//     print(gone("a text of some length", True))
+//     print(gone("a text of some length", False))
+//     print(still_there("a text of some length"))
 void second_names() {
     std::cout << ::tpyapp::part_second_names::looks("looked at by two names") << "\n";
     std::cout << ::tpyapp::part_second_names::changed_later("the text before the change") << "\n";
@@ -202,6 +239,9 @@ void second_names() {
     std::cout << ::tpyapp::part_second_names::in_each_arm("a text for the arms", 2) << "\n";
     std::cout << ::tpyapp::part_second_names::new_in_one_arm("a text made longer", true) << "\n";
     std::cout << ::tpyapp::part_second_names::new_in_one_arm("a text as it is", false) << "\n";
+    std::cout << ::tpyapp::part_second_names::gone("a text of some length", true) << "\n";
+    std::cout << ::tpyapp::part_second_names::gone("a text of some length", false) << "\n";
+    std::cout << ::tpyapp::part_second_names::still_there("a text of some length") << "\n";
 }
 
 } // namespace tpyapp::part_second_names
