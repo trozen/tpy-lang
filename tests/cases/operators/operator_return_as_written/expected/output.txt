@@ -1,0 +1,26 @@
+lent 5
+fresh 6 5
+opt_out 6
+global 101
+container 201
+reflected 201
+frozen 3
+frozen_fresh 5 3
+frozen_global 1
+pure 8
+pure_global 2
+borrow 8 8
+value 5 5 4
+tuple_readonly (4, 1)
+tuple_property (3, 1)
+tuple_auto (3, 2)
+tuple_property class 6
+tuple_auto class 7
+tuple_function (7, 1)
+tuple field 9 9 9 2
+tuple elements 10 10 51
+walrus 52 11
+value_bound 6 6
+literal 52 3 52 3
+literal operand 4
+builtin 3 ab [1, 2]

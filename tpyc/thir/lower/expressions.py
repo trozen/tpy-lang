@@ -4066,9 +4066,8 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                   rtype))) if rtype is not None else None, analyzer)
               and rb is not None):
             # Record slice: a CONTAINER result reaches this arm only from a
-            # user dunder returning a borrow of a field, which the dunder
-            # declares readonly (`readonly_result`); no lowering row binds
-            # that container alias yet (BUGS.md#dunder-borrow-container-own-return).
+            # user dunder returning a borrow; no lowering row binds that
+            # container alias yet (BUGS.md#dunder-borrow-container-own-return).
             # A RECORD-result dunder (`a // b` -> Meters via the injected
             # `({self}).__floordiv__({0})` template; `td1 + td2` via the
             # @native operator template): the template render is shared with

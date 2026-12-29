@@ -291,20 +291,20 @@ struct Passer {
     Passer() = default;
     explicit Passer(int32_t k);
 
-    // def __add__(self, x: cyc_b.Item) -> cyc_b.Item:  # tpyc: ok
+    // def __add__(self, x: cyc_b.Item) -> readonly[cyc_b.Item]:  # tpyc: ok
     const ::tpyapp::cyc_b::Item& __add__(const ::tpyapp::cyc_b::Item& x) const;
 
-    // def __or__(self, x: cyc_b.Item) -> cyc_b.Item | None:  # tpyc: ok
+    // def __or__(self, x: cyc_b.Item) -> readonly[cyc_b.Item] | None:  # tpyc: ok
     const ::tpyapp::cyc_b::Item* __or__(const ::tpyapp::cyc_b::Item& x) const;
 
     // def __and__(self, x: Ptr[cyc_b.Item]) -> Ptr[cyc_b.Item]:  # tpyc: ok
     ::tpyapp::cyc_b::Item* __and__(::tpyapp::cyc_b::Item* x) const;
 
     // @error_return(Refused)
-    // def __xor__(self, x: cyc_b.Item) -> cyc_b.Item:  # tpyc: ok
+    // def __xor__(self, x: cyc_b.Item) -> readonly[cyc_b.Item]:  # tpyc: ok
     std::expected<::tpy::val_or_ref<const ::tpyapp::cyc_b::Item>, Refused> __xor__(const ::tpyapp::cyc_b::Item& x) const;
 
-    // def __mul__(self, x: cyc_b.Item) -> tuple[cyc_b.Item, int32]:  # tpyc: ok
+    // def __mul__(self, x: cyc_b.Item) -> tuple[readonly[cyc_b.Item], int32]:  # tpyc: ok
     std::tuple<const ::tpyapp::cyc_b::Item*, int32_t> __mul__(const ::tpyapp::cyc_b::Item& x) const;
 
     // def __truediv__(self, xs: Span[cyc_b.Val]) -> int32:  # tpyc: ok

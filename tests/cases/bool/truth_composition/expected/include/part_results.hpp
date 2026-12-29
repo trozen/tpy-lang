@@ -54,7 +54,7 @@ struct GenBool {
     GenBool() = default;
     explicit GenBool(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
-    // def __bool__(self) -> T:  # tpyc: ok
+    // def __bool__(self) -> readonly[T]:  # tpyc: ok
     ::tpy::val_or_cref_t<__tpy_tp_T> __bool__() const;
     static constexpr std::string_view __tpy_class_name__ = "part_results.GenBool";
 };
@@ -234,7 +234,7 @@ inline void NoneBool::__bool__() const {
 template<typename __tpy_tp_T>
 inline GenBool<__tpy_tp_T>::GenBool(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
-// def __bool__(self) -> T:  # tpyc: ok
+// def __bool__(self) -> readonly[T]:  # tpyc: ok
 //     return self.v
 template<typename __tpy_tp_T>
 inline ::tpy::val_or_cref_t<__tpy_tp_T> GenBool<__tpy_tp_T>::__bool__() const {

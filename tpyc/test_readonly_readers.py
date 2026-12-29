@@ -70,6 +70,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/sema/expressions.py", "_extract_awaitable_inner"): EFFECT,
     ("tpyc/sema/expressions.py", "_protocol_subscript_key"): DECLARATION,
     ("tpyc/sema/expressions.py", "_try_unbound_self_field_access"): ACCEPTANCE,
+    ("tpyc/sema/compatibility.py", "_readonly_method_why"): ACCEPTANCE,
     ("tpyc/sema/iter_loans.py", "_declares_element_cursor"): ACCEPTANCE,
     ("tpyc/sema/iter_loans.py", "visit"): ACCEPTANCE,
     ("tpyc/sema/list_elem.py", "without_readonly_twins"): SELECTION,

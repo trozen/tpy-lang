@@ -80,7 +80,7 @@ struct Cup {
     // def __getitem__(self, i: int32) -> T:
     ::tpy::val_or_cref_t<__tpy_tp_T> __getitem__(int32_t i) const;
 
-    // def __add__(self, k: int32) -> T:
+    // def __add__(self, k: int32) -> readonly[T]:
     ::tpy::val_or_cref_t<__tpy_tp_T> __add__(int32_t k) const;
 
     // def __len__(self) -> int32:
@@ -299,7 +299,7 @@ inline ::tpy::val_or_cref_t<__tpy_tp_T> Cup<__tpy_tp_T>::__getitem__(int32_t i) 
     return this->v;
 }
 
-// def __add__(self, k: int32) -> T:
+// def __add__(self, k: int32) -> readonly[T]:
 //     return self.v
 template<typename __tpy_tp_T>
 inline ::tpy::val_or_cref_t<__tpy_tp_T> Cup<__tpy_tp_T>::__add__(int32_t k) const {

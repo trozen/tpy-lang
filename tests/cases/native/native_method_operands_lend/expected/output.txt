@@ -29,3 +29,4 @@ reach base-part call: 2 3 4
 spellings: bound
 spellings: held 6 6
 spellings: operators
+spellings: declared 16 6 8

@@ -32,13 +32,13 @@ class V:
     def __init__(self, n: int32) -> None:
         self.n = n
 
-    def __add__(self, k: int32) -> V:
+    def __add__(self, k: int32) -> readonly[V]:
         return self
 
-    def __radd__(self, k: int32) -> V:
+    def __radd__(self, k: int32) -> readonly[V]:
         return self
 
-    def __neg__(self) -> V:
+    def __neg__(self) -> readonly[V]:
         return self
 
     def __mul__(self, k: int32) -> Own[V]:

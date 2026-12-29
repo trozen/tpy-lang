@@ -27,7 +27,7 @@ struct Acc {
     Acc() = default;
     explicit Acc(int32_t n);
 
-    // def __add__(self, o: 'Acc') -> 'Acc':
+    // def __add__(self, o: 'Acc') -> 'readonly[Acc]':
     const Acc& __add__(const Acc& o) const;
 
     friend const Acc& operator+(const Acc& lhs, const Acc& o) {
@@ -46,7 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Acc& obj) {
 //     self.n = n
 inline Acc::Acc(int32_t n) : n(n) {}
 
-// def __add__(self, o: 'Acc') -> 'Acc':
+// def __add__(self, o: 'Acc') -> 'readonly[Acc]':
 //     return self if self.n >= o.n else o
 inline const Acc& Acc::__add__(const Acc& o) const {
     return (((this->n >= o.n)) ? ((*this)) : (o));

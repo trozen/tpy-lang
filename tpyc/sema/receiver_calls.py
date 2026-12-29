@@ -21,14 +21,14 @@ from typing import TYPE_CHECKING
 
 from ..compilation_context import get_current_compiler
 from ..parse import (
-    TpyBinOp, TpyChainedCompare, TpyCoerce, TpyExpr, TpyFieldAccess, TpyMethodCall,
-    TpyName, TpyStmt, TpySubscript, TpyUnaryOp,
+    TpyChainedCompare, TpyCoerce, TpyExpr, TpyFieldAccess, TpyMethodCall,
+    TpyName, TpyStmt, TpySubscript,
 )
 from ..value_category import peel_coerce
 from ..type_def_registry import is_borrowing_view_type, is_span, protocol_info_of
 from ..parse import TpyFunction
 from ..typesys import (
-    CallArgWrites, FunctionInfo, ReadonlyCause, MutationCallEdge,
+    CallArgWrites, FunctionInfo, MutationCallEdge,
     body_method_info,
     NominalType, OptionalType, PtrType, readonly_reason,
     ReadonlyType, RecordInfo, RefType, TpyType, UnionType,
@@ -211,7 +211,7 @@ def _callee_label(fi: FunctionInfo) -> str:
     return f"{owner.rsplit('.', 1)[-1]}.{root.name}" if owner else root.name
 
 
-def _current_method_info(ctx: SemanticContext) -> FunctionInfo | None:
+def current_method_info(ctx: SemanticContext) -> FunctionInfo | None:
     """The FunctionInfo of the method body being analyzed, found through
     its `self` binding's record."""
     cur = ctx.func.current_function if ctx.func is not None else None
@@ -233,7 +233,7 @@ def _readonly_receiver_why(ctx: SemanticContext, recv: TpyExpr | None) -> str:
     leaves = receiver_leaves(recv) if recv is not None else []
     if not any(_roots_at_self(leaf) for leaf in leaves):
         return ""
-    fi = _current_method_info(ctx)
+    fi = current_method_info(ctx)
     if fi is None or not fi.readonly_causes:
         return ""
     cur = ctx.func.current_function
@@ -606,41 +606,6 @@ def receiver_is_readonly(ctx: SemanticContext, recv: TpyExpr | None,
         return True
     return any(isinstance(leaf, TpyName) and ctx.is_readonly_name(leaf.name)
                for leaf in leaves)
-
-
-def implicit_readonly_result_hint(ctx: SemanticContext, obj: TpyExpr) -> str:
-    """The way out of a write through the result of a method readonly
-    without the user spelling it (`readonly_result`): the place written,
-    or the local it is read off, is that call's result."""
-    while True:
-        obj = peel_coerce(obj)
-        if isinstance(obj, (TpyFieldAccess, TpySubscript)):
-            obj = obj.obj
-        elif (isinstance(obj, TpyName)
-                and (decl := ctx.func.var_decl_by_name.get(obj.name)) is not None
-                and decl.init is not None):
-            obj = decl.init
-        else:
-            break
-    fi = (obj.resolved_function_info if isinstance(obj, TpyMethodCall)
-          else obj.resolved_binop.method
-          if isinstance(obj, TpyBinOp) and obj.resolved_binop is not None
-          else obj.resolved_unaryop.method
-          if isinstance(obj, TpyUnaryOp) and obj.resolved_unaryop is not None
-          else None)
-    reason = fi.root.implicit_readonly_result if fi is not None else None
-    if reason is ReadonlyCause.PURE:
-        how = f"'@pure' method '{fi.name}' returns it readonly; drop @pure"
-    elif reason is ReadonlyCause.FROZEN:
-        how = (f"method '{fi.name}' of a frozen record returns it readonly; "
-               f"mark it @readonly(False)")
-    elif reason is ReadonlyCause.DUNDER:
-        how = (f"'{fi.name}' returns it readonly; declare '-> Own[...]' "
-               f"to return a fresh value")
-    else:
-        return ""
-    return f" ({how}, or copy() the result)"
-
 
 
 def implicit_call_mutates_receiver(ctx: SemanticContext, recv: TpyExpr,

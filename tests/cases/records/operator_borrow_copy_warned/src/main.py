@@ -2,7 +2,7 @@
 # the pointer form (`-> A | None`, `-> A | B`) is that dunder's call, no new
 # value: at an `Own` return it copies, warned as the `-> A` twin does. The
 # copy is the warned divergence from CPython, so no output observes it.
-from tpy import Own, int32
+from tpy import Own, int32, readonly
 
 
 class A:
@@ -21,13 +21,13 @@ class H:
     def __init__(self) -> None:
         self.a = A(1)
 
-    def __neg__(self) -> A | None:
+    def __neg__(self) -> readonly[A] | None:
         return self.a
 
-    def __pos__(self) -> A | B:
+    def __pos__(self) -> readonly[A | B]:
         return self.a
 
-    def __invert__(self) -> A:
+    def __invert__(self) -> readonly[A]:
         return self.a
 
 

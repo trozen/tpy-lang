@@ -3,7 +3,7 @@
 # else raises TypeError at the test.
 from enum import IntEnum
 from typing import Any
-from tpy import int32, char, readonly, dispatch, Own
+from tpy import int32, char, copy, readonly, dispatch, Own
 
 
 class Num(IntEnum):
@@ -81,8 +81,8 @@ class GenBool[T]:
         # an open T may be a reference type, which the field copies
         self.v = v  # tpyc: warning(/may copy T into field/)
 
-    def __bool__(self) -> T:  # tpyc: ok
-        return self.v
+    def __bool__(self) -> Own[T]:  # tpyc: ok
+        return copy(self.v)
 
 
 class GenRoBool[T]:

@@ -253,7 +253,7 @@ struct M {
     const A& own_ro() const;
 
     // @pure
-    // def own_pure(self) -> A:
+    // def own_pure(self) -> readonly[A]:
     const A& own_pure() const;
 
     // def via_closure(self) -> None:
@@ -424,7 +424,7 @@ struct Frozen {
     Frozen() = default;
     explicit Frozen(Key&& k);
 
-    // def first(self) -> Key:
+    // def first(self) -> readonly[Key]:
     const Key& first() const;
 
     // @readonly(False)
@@ -493,13 +493,13 @@ struct GV {
     GV() = default;
     explicit GV(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
-    // def __add__(self, o: int32) -> T:
+    // def __add__(self, o: int32) -> readonly[T]:
     ::tpy::val_or_cref_t<__tpy_tp_T> __add__(int32_t o) const;
 
     __coro_GV_aread<__tpy_tp_T> aread();
 
     // @pure
-    // def get(self) -> T:
+    // def get(self) -> readonly[T]:
     ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     // def rget(self) -> readonly[T]:
@@ -544,7 +544,7 @@ struct Sh {
     // def __init__(self) -> None:
     Sh();
 
-    // def __add__(self, o: int32) -> tuple[A, int32]:  # tpyc: ok
+    // def __add__(self, o: int32) -> tuple[readonly[A], int32]:  # tpyc: ok
     std::tuple<const A*, int32_t> __add__(int32_t o) const;
 
     // def __rmul__(self, o: int32) -> tuple[readonly[A], int32]:  # tpyc: ok
@@ -579,7 +579,7 @@ struct G {
     G();
 
     // @pure
-    // def both(self) -> tuple[A, int32]:
+    // def both(self) -> tuple[readonly[A], int32]:
     std::tuple<const A*, int32_t> both() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
@@ -598,7 +598,7 @@ struct FrozenPair {
     FrozenPair() = default;
     explicit FrozenPair(Key&& k);
 
-    // def both(self) -> tuple[Key, int32]:
+    // def both(self) -> tuple[readonly[Key], int32]:
     std::tuple<const Key*, int32_t> both() const;
 
     bool __eq__(const FrozenPair& other) const;
@@ -1132,9 +1132,9 @@ inline const A& M::own_ro() const {
     return this->own;
 }
 
-// # implicit: a @pure method declares its borrowed return readonly
+// # implicit: a @pure method returning its own storage declares it readonly
 // @pure
-// def own_pure(self) -> A:
+// def own_pure(self) -> readonly[A]:
 //     return self.own  # tpyc: ok
 inline const A& M::own_pure() const {
     return this->own;
@@ -1224,7 +1224,7 @@ inline ::tpy::BigInt Key::__hash__() const {
 
 inline Frozen::Frozen(Key&& k) : k(std::move(k)) {}
 
-// def first(self) -> Key:
+// def first(self) -> readonly[Key]:
 //     return self.k  # tpyc: ok
 inline const Key& Frozen::first() const {
     return this->k;
@@ -1291,7 +1291,7 @@ inline int32_t IntSrc::get() {
 //     self.a = A(3)
 inline Sh::Sh() : a(A(3)) {}
 
-// def __add__(self, o: int32) -> tuple[A, int32]:  # tpyc: ok
+// def __add__(self, o: int32) -> tuple[readonly[A], int32]:  # tpyc: ok
 //     return (self.a, o)
 inline std::tuple<const A*, int32_t> Sh::__add__(int32_t o) const {
     return std::tuple<const A*, int32_t>{&(this->a), o};
@@ -1320,7 +1320,7 @@ inline std::tuple<A*, int32_t> Sh::operator()(int32_t o) {
 inline G::G() : a(A(1)) {}
 
 // @pure
-// def both(self) -> tuple[A, int32]:
+// def both(self) -> tuple[readonly[A], int32]:
 //     return (self.a, 2)  # tpyc: ok
 inline std::tuple<const A*, int32_t> G::both() const {
     return std::tuple<const A*, int32_t>{&(this->a), 2};
@@ -1328,7 +1328,7 @@ inline std::tuple<const A*, int32_t> G::both() const {
 
 inline FrozenPair::FrozenPair(Key&& k) : k(std::move(k)) {}
 
-// def both(self) -> tuple[Key, int32]:
+// def both(self) -> tuple[readonly[Key], int32]:
 //     return (self.k, 3)  # tpyc: ok
 inline std::tuple<const Key*, int32_t> FrozenPair::both() const {
     return std::tuple<const Key*, int32_t>{&(this->k), 3};
@@ -1469,7 +1469,7 @@ inline int32_t PHold<__tpy_tp_T>::touch() {
 template<typename __tpy_tp_T>
 inline GV<__tpy_tp_T>::GV(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
-// def __add__(self, o: int32) -> T:
+// def __add__(self, o: int32) -> readonly[T]:
 //     return self.v
 template<typename __tpy_tp_T>
 inline ::tpy::val_or_cref_t<__tpy_tp_T> GV<__tpy_tp_T>::__add__(int32_t o) const {
@@ -1477,7 +1477,7 @@ inline ::tpy::val_or_cref_t<__tpy_tp_T> GV<__tpy_tp_T>::__add__(int32_t o) const
 }
 
 // @pure
-// def get(self) -> T:
+// def get(self) -> readonly[T]:
 //     return self.v
 template<typename __tpy_tp_T>
 inline ::tpy::val_or_cref_t<__tpy_tp_T> GV<__tpy_tp_T>::get() const {

@@ -13,12 +13,12 @@ part_lend_reach.py:109: warning: Result borrows from temporary argument 'x'; the
 part_lend_reach.py:116: warning: Result borrows from temporary argument 'a'; the temporary is destroyed at end-of-statement
 part_lend_reach.py:125: warning: Result borrows from temporary argument 'k'; the temporary is destroyed at end-of-statement
 part_lend_reach.py:132: warning: Result borrows from temporary argument 'b'; the temporary is destroyed at end-of-statement
-part_spellings.py:34: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
-part_spellings.py:35: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
-part_spellings.py:37: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement
-part_spellings.py:38: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement
-part_spellings.py:43: warning: Mutation of 't' while borrowed ('get' may invalidate references)
-part_spellings.py:46: warning: Mutation of 'u' while borrowed ('get_bare' may invalidate references)
-part_spellings.py:51: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
-part_spellings.py:52: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
+part_spellings.py:42: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
+part_spellings.py:43: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
+part_spellings.py:45: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement
+part_spellings.py:46: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement
+part_spellings.py:51: warning: Mutation of 't' while borrowed ('get' may invalidate references)
+part_spellings.py:54: warning: Mutation of 'u' while borrowed ('get_bare' may invalidate references)
+part_spellings.py:59: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
+part_spellings.py:60: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
 main.py:39: warning: Result borrows from temporary argument 'other'; the temporary is destroyed at end-of-statement

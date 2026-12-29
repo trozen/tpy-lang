@@ -110,7 +110,7 @@ std::string use_operators() {
 //     p = Passer(2)
 //     it = cyc_b.Item(1)
 //     r = p + it
-//     # the result aliases the argument (an operator's result is readonly)
+//     # the result aliases the argument (lent readonly, as the operator holds it)
 //     it.n = 9
 //     vals = [cyc_b.Val(3), cyc_b.Val(4)]
 //     first = p / vals
@@ -381,13 +381,13 @@ int32_t Adder::operator()(::tpyapp::cyc_b::Val x) {
 //     self.k = k
 Passer::Passer(int32_t k) : k(k) {}
 
-// def __add__(self, x: cyc_b.Item) -> cyc_b.Item:  # tpyc: ok
+// def __add__(self, x: cyc_b.Item) -> readonly[cyc_b.Item]:  # tpyc: ok
 //     return x
 const ::tpyapp::cyc_b::Item& Passer::__add__(const ::tpyapp::cyc_b::Item& x) const {
     return x;
 }
 
-// def __or__(self, x: cyc_b.Item) -> cyc_b.Item | None:  # tpyc: ok
+// def __or__(self, x: cyc_b.Item) -> readonly[cyc_b.Item] | None:  # tpyc: ok
 //     if x.n > self.k:
 //         return x
 //     return None
@@ -405,7 +405,7 @@ const ::tpyapp::cyc_b::Item* Passer::__or__(const ::tpyapp::cyc_b::Item& x) cons
 }
 
 // @error_return(Refused)
-// def __xor__(self, x: cyc_b.Item) -> cyc_b.Item:  # tpyc: ok
+// def __xor__(self, x: cyc_b.Item) -> readonly[cyc_b.Item]:  # tpyc: ok
 //     if x.n < 0:
 //         raise Refused()
 //     return x
@@ -416,7 +416,7 @@ std::expected<::tpy::val_or_ref<const ::tpyapp::cyc_b::Item>, Refused> Passer::_
     return x;
 }
 
-// def __mul__(self, x: cyc_b.Item) -> tuple[cyc_b.Item, int32]:  # tpyc: ok
+// def __mul__(self, x: cyc_b.Item) -> tuple[readonly[cyc_b.Item], int32]:  # tpyc: ok
 //     return (x, self.k)
 std::tuple<const ::tpyapp::cyc_b::Item*, int32_t> Passer::__mul__(const ::tpyapp::cyc_b::Item& x) const {
     return std::tuple<const ::tpyapp::cyc_b::Item*, int32_t>{&(x), this->k};

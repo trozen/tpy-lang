@@ -226,7 +226,7 @@ class S:
     def __init__(self, n: int32) -> None:
         self.n = n
 
-    def __add__(self, n: int32) -> "S":
+    def __add__(self, n: int32) -> "readonly[S]":
         return self
 
 

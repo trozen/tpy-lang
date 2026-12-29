@@ -370,14 +370,14 @@ def test_operator_dunder_binds_the_receiver() -> None:
 
 
 _OPERATOR_AT_OWN_NAME = """
-from tpy import int32, ValueType
+from tpy import int32, readonly, ValueType
 
 
 class Table[A, B, N: int]:
     def __init__(self, value: A) -> None:
         self.value = value
 
-    def __add__(self, k: int32) -> A:
+    def __add__(self, k: int32) -> readonly[A]:
         return self.value
 
 

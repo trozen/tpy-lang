@@ -2,7 +2,7 @@
 # method twin does (BUGS.md#readonly-borrow-of-temporary-receiver); bind `h = mk()` first.
 from typing import Iterator
 
-from tpy import Own, int32
+from tpy import Own, int32, readonly
 
 
 class Rec:
@@ -60,7 +60,7 @@ def keep(r: Rec) -> Rec:
 
 
 class Bag:
-    def __add__(self, o: Rec) -> Rec:
+    def __add__(self, o: Rec) -> readonly[Rec]:
         return o
 
     def pick(self, o: Rec) -> Rec:

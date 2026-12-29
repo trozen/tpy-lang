@@ -14,7 +14,7 @@ Json mk_json() {
 
 // def neg_field(h: Neg) -> None:
 //     # A field off a borrow-returning unary dunder's result (`(-(h)).inner`,
-//     # const: an operator dunder returns readonly); a write through `h` shows.
+//     # const, as declared); a write through `h` shows.
 //     x = (-h).inner  # tpyc: ok
 //     h.inner.value += 3
 //     print("neg_field", x.value)

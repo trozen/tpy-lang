@@ -95,13 +95,13 @@ struct V {
     V() = default;
     explicit V(int32_t n);
 
-    // def __add__(self, k: int32) -> V:
+    // def __add__(self, k: int32) -> readonly[V]:
     const V& __add__(int32_t k) const;
 
-    // def __radd__(self, k: int32) -> V:
+    // def __radd__(self, k: int32) -> readonly[V]:
     const V& __radd__(int32_t k) const;
 
-    // def __neg__(self) -> V:
+    // def __neg__(self) -> readonly[V]:
     const V& __neg__() const;
 
     // def __mul__(self, k: int32) -> Own[V]:
@@ -178,19 +178,19 @@ inline const Cell& Box::__neg__() const {
 //     self.n = n
 inline V::V(int32_t n) : n(n) {}
 
-// def __add__(self, k: int32) -> V:
+// def __add__(self, k: int32) -> readonly[V]:
 //     return self
 inline const V& V::__add__(int32_t k) const {
     return (*this);
 }
 
-// def __radd__(self, k: int32) -> V:
+// def __radd__(self, k: int32) -> readonly[V]:
 //     return self
 inline const V& V::__radd__(int32_t k) const {
     return (*this);
 }
 
-// def __neg__(self) -> V:
+// def __neg__(self) -> readonly[V]:
 //     return self
 inline const V& V::__neg__() const {
     return (*this);

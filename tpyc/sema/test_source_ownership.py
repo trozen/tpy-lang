@@ -1262,7 +1262,7 @@ def run[T](a: T) -> int32:
 # -- the per-leaf record (`source_records`) -----------------------------------
 
 LEAF_PRELUDE = """\
-from tpy import int32, Own, copy, nocopy, Fn
+from tpy import int32, Own, copy, nocopy, Fn, readonly
 from typing import Callable
 class A:
     def __init__(self, v: int32) -> None:
@@ -2677,15 +2677,15 @@ class H4:
     a: A
     def __init__(self) -> None:
         self.a = A(1)
-    def __neg__(self) -> A | None:
+    def __neg__(self) -> readonly[A] | None:
         return self.a
-    def __pos__(self) -> A | B:
+    def __pos__(self) -> readonly[A | B]:
         return self.a
     def __getitem__(self, i: int32) -> A | None:
         return self.a
-    def __add__(self, o: int32) -> A | None:
+    def __add__(self, o: int32) -> readonly[A] | None:
         return self.a
-    def __radd__(self, o: int32) -> A | None:
+    def __radd__(self, o: int32) -> readonly[A] | None:
         return self.a
     def get(self) -> A | None:
         return self.a

@@ -117,9 +117,9 @@ class M:
     def own_ro(self) -> readonly[A]:
         return self.own
 
-    # implicit: a @pure method declares its borrowed return readonly
+    # implicit: a @pure method returning its own storage declares it readonly
     @pure
-    def own_pure(self) -> A:
+    def own_pure(self) -> readonly[A]:
         return self.own  # tpyc: ok
 
     # closure: a nested def writing through the Ptr field
@@ -269,13 +269,13 @@ class Key:
         return hash(self.n)
 
 
-# implicit_frozen: a frozen record's method declares its borrowed return
+# implicit_frozen: a frozen class's method returning its own storage declares it
 # readonly
 @dataclass(frozen=True)
 class Frozen:
     k: Key
 
-    def first(self) -> Key:
+    def first(self) -> readonly[Key]:
         return self.k  # tpyc: ok
 
     # frozen_optout: @readonly(False) / @auto_readonly hand out a mutable borrow
@@ -348,14 +348,14 @@ class GV[T]:
     def __init__(self, v: T) -> None:
         self.v = copy(v)
 
-    def __add__(self, o: int32) -> T:
+    def __add__(self, o: int32) -> readonly[T]:
         return self.v
 
     async def aread(self) -> readonly[T]:
         return self.v
 
     @pure
-    def get(self) -> T:
+    def get(self) -> readonly[T]:
         return self.v
 
     def rget(self) -> readonly[T]:
@@ -425,14 +425,14 @@ def value_dyn(p: DGetter[int32]) -> int32:
 # shim: the operator shim of a tuple-returning dunder spells the method's own
 # return, a readonly element included; `()` is called and written through
 # (a `+` / `*` call of a tuple-returning dunder does not lower,
-# BUGS.md#tuple-result-operator-call-rejects)
+# BUGS.md#tuple-dunder-result-unlowered)
 class Sh:
     a: A
 
     def __init__(self) -> None:
         self.a = A(3)
 
-    def __add__(self, o: int32) -> tuple[A, int32]:  # tpyc: ok
+    def __add__(self, o: int32) -> tuple[readonly[A], int32]:  # tpyc: ok
         return (self.a, o)
 
     def __rmul__(self, o: int32) -> tuple[readonly[A], int32]:  # tpyc: ok
@@ -444,7 +444,7 @@ class Sh:
 
 
 # implicit_tuple: a @pure / frozen method declares the borrowed element of its
-# tuple result readonly, element by element
+# tuple result readonly
 class G:
     a: A
 
@@ -452,7 +452,7 @@ class G:
         self.a = A(1)
 
     @pure
-    def both(self) -> tuple[A, int32]:
+    def both(self) -> tuple[readonly[A], int32]:
         return (self.a, 2)  # tpyc: ok
 
 
@@ -460,7 +460,7 @@ class G:
 class FrozenPair:
     k: Key
 
-    def both(self) -> tuple[Key, int32]:
+    def both(self) -> tuple[readonly[Key], int32]:
         return (self.k, 3)  # tpyc: ok
 
 

@@ -1,0 +1,54 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@45:0: uncovered (unsupported borrowed expression form), summary: opaque (unsupported borrowed expression form)
+main::V.__neg__@16:4: covered (storage: no_proof_required)
+main::V.__pos__@20:4: covered (storage: no_proof_required)
+main::V.__invert__@25:4: covered (storage: no_proof_required)
+main::V.__add__@29:4: uncovered (unknown reference source)
+main::V.__sub__@33:4: uncovered (reference needs local name)
+main::V.__radd__@37:4: uncovered (unknown reference source)
+main::V.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_frozen_pure::__tpy_init: uncovered (module initialization)
+part_frozen_pure::main@56:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_frozen_pure::Point.__eq__@12:4: covered (storage: no_proof_required)
+part_frozen_pure::Point.__hash__@15:4: covered (storage: no_proof_required), summary: known
+part_frozen_pure::Line.start@27:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_frozen_pure::Line.moved@31:4: covered (storage: no_proof_required), summary: known
+part_frozen_pure::Line.origin@35:4: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_frozen_pure::Line.__eq__: uncovered (uncertified binary operation)
+part_frozen_pure::Line.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_frozen_pure::Line.__hash__: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_frozen_pure::Shape.at@47:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_frozen_pure::Shape.origin@52:4: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_frozen_pure::Point.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_frozen_pure::Line.__init__: covered (storage: no_proof_required), summary: known
+part_frozen_pure::Shape.__init__@42:4: covered (storage: no_proof_required), summary: known
+part_generic::__tpy_init: uncovered (module initialization)
+part_generic::first@46:0: uncovered (generic body)
+part_generic::main@50:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_generic::Cup.__pos__@17:4: uncovered (generic body)
+part_generic::Cup.get@21:4: uncovered (generic body)
+part_generic::Cup.entry@26:4: uncovered (generic body)
+part_generic::Mug.pair@36:4: uncovered (generic body)
+part_generic::Mug.pair@36:4#2: uncovered (generic body)
+part_generic::Mug.both@41:4: uncovered (generic body)
+part_generic::Mug.both@41:4#2: uncovered (generic body)
+part_generic::Item.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_generic::Cup.__init__@14:4: uncovered (generic constructor)
+part_generic::Mug.__init__@31:4: uncovered (generic constructor)
+part_tuples::__tpy_init: uncovered (module initialization)
+part_tuples::main@74:0: uncovered (unsupported tuple expression), summary: opaque (unsupported tuple expression)
+part_tuples::P.__neg__@11:4: covered (storage: no_proof_required)
+part_tuples::P.__add__@14:4: uncovered (unknown reference source)
+part_tuples::P.me@17:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_tuples::Pair.get@32:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_tuples::Pair.whole@37:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_tuples::Pair.taken@42:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_tuples::Pair.beside@47:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_tuples::Pair.bound@52:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_tuples::Pair.pair@57:4: uncovered (unsupported return type)
+part_tuples::Pair.pair@57:4#2: uncovered (unsupported return type)
+part_tuples::Cell.__neg__@66:4: uncovered (generic body)
+part_tuples::Cell.pair@70:4: uncovered (generic body)
+part_tuples::P.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_tuples::Pair.__init__@27:4: covered (storage: no_proof_required), summary: known
+part_tuples::Cell.__init__@63:4: uncovered (generic constructor)

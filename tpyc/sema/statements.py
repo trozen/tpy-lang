@@ -135,7 +135,7 @@ from .scope_tracker import ScopeTracker
 from .init_tracker import FlowJoin, InitTracker
 from .receiver_calls import (
     check_implicit_readonly_receiver, credit_implicit_receiver_call,
-    implicit_readonly_result_hint, receiver_is_readonly,
+    receiver_is_readonly,
     record_implicit_call, record_receiver_edges,
 )
 from .aug_hold import aug_hold_parts
@@ -1834,8 +1834,6 @@ class StatementAnalyzer:
                 self._annotate_tuple_elem_capture(
                     returned, tuple_target, sink=TupleSink.RETURN,
                     sink_slot=tuple_slot,
-                    return_slot=(expected if tuple_slot is not expected
-                                 else None),
                     members_checked=True)
             # A tuple's per-leaf check leaves a name a closure pins to this
             # whole-value copy, at an `Own[tuple[...]]` slot too.
@@ -2213,7 +2211,6 @@ class StatementAnalyzer:
         *, sink: TupleSink = TupleSink.LOCAL,
         sink_dest: str = "owned storage",
         sink_slot: TpyType | None = None,
-        return_slot: OptionalType | None = None,
         members_checked: bool = False,
         boundary: 'Boundary | None' = None
     ) -> None:
@@ -2230,8 +2227,6 @@ class StatementAnalyzer:
             sink_slot: The slot the sink fills, as declared (an
                 `Own[tuple[...]]` return owns every nested leaf too);
                 `tuple_type` when not given.
-            return_slot: The declared nullable return `tuple_type` is the
-                non-None value of, named as such in a remedy.
             members_checked: The members took their copy rule already: a
                 walrus bound the literal (the local's rule, the sink copying
                 the name's read), or the result check ran it
@@ -2284,21 +2279,6 @@ class StatementAnalyzer:
                 if self.compat.is_dangling_return(elem):
                     # Will error separately in check_dangling_reference
                     literal.elem_capture.append(V)
-                elif self.compat.is_const_ref_source(elem):
-                    if elem_declared_readonly:
-                        literal.elem_capture.append(CR)
-                    else:
-                        fix = TupleType(tuple(
-                            make_readonly(t) if j == i else t
-                            for j, t in enumerate(tuple_type.element_types)))
-                        slot: TpyType = tuple_type
-                        if return_slot is not None:
-                            slot, fix = return_slot, return_slot.with_inner(fix)
-                        raise self.ctx.error(
-                            f"Cannot return readonly[{et}] as tuple element {i} "
-                            f"{self.compat.readonly_return_hint(slot, et, fix)}",
-                            elem
-                        )
                 elif elem_declared_readonly:
                     literal.elem_capture.append(CR)
                 else:
@@ -2597,8 +2577,7 @@ class StatementAnalyzer:
                         or isinstance(target.obj, TpyName)
                         and self.ctx.is_readonly_name(target.obj.name)):
                     raise self.ctx.error(
-                        "Cannot mutate readonly reference"
-                        + implicit_readonly_result_hint(self.ctx, target.obj), target)
+                        "Cannot mutate readonly reference", target)
                 # A field reached through a user __deref__ writes the deref
                 # TARGET, not the receiver: a mutable handle over a readonly
                 # payload (Rc[readonly[T]] / Box[readonly[T]]) is readonly there

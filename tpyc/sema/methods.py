@@ -63,7 +63,7 @@ from .type_ops import InferenceBindings, settle_inferred
 from .iter_loans import iterated_storage
 from .receiver_calls import (call_mutates_receiver, check_receiver_call_loans,
                              consumer_decides,
-                             credit_receiver_mutation, implicit_readonly_result_hint,
+                             credit_receiver_mutation,
                              readonly_receiver_may_run, readonly_receiver_refusal,
                              check_readonly_deref_hop,
                              receiver_is_readonly, record_protocol_arg_calls)
@@ -1095,8 +1095,7 @@ class MethodAnalyzer:
                     if info is not None and not readonly_receiver_may_run(info):
                         raise self.ctx.error(
                             readonly_receiver_refusal(
-                                self.ctx, info, expr.method, expr.obj)
-                            + implicit_readonly_result_hint(self.ctx, expr.obj),
+                                self.ctx, info, expr.method, expr.obj),
                             expr)
                 # Enforce consuming methods: receiver must be a local variable.
                 # The receiver's move is the call's body, the same at

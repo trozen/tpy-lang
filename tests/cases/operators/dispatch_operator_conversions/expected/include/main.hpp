@@ -643,12 +643,12 @@ struct Pick {
     Pick();
 
     // @dispatch
-    // def __or__(self, p: Pt) -> Pt:
+    // def __or__(self, p: Pt) -> readonly[Pt]:
     const Pt& __or____Pt(const Pt& p) const;
     const Pt& __or__(const Pt& p) const;
 
     // @dispatch
-    // def __or__(self, x: float) -> Pt:
+    // def __or__(self, x: float) -> readonly[Pt]:
     const Pt& __or____float(double x) const;
     const Pt& __or__(double x) const;
 
@@ -1388,7 +1388,7 @@ inline Pt::Pt(int32_t x) : x(x) {}
 inline Pick::Pick() : own(Pt(0)) {}
 
 // @dispatch
-// def __or__(self, p: Pt) -> Pt:
+// def __or__(self, p: Pt) -> readonly[Pt]:
 //     return p
 inline const Pt& Pick::__or____Pt(const Pt& p) const {
     return p;
@@ -1399,7 +1399,7 @@ inline const Pt& Pick::__or__(const Pt& p) const {
 }
 
 // @dispatch
-// def __or__(self, x: float) -> Pt:
+// def __or__(self, x: float) -> readonly[Pt]:
 //     return self.own
 inline const Pt& Pick::__or____float(double x) const {
     return this->own;

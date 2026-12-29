@@ -40,7 +40,7 @@ from ..emitted_members import clone_families
 from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_own,
     param_takes_ownership, without_value_own, ReadonlyType, AutoOwnType,
     readonly_reason, param_readonly_as_declared, param_access_core, declared_param,
-    ReadonlyCause, READONLY_RESULT_CAUSE_RANK, strongest_readonly_cause, readonly_result, readonly_protects, RESULT_ROOT,
+    ReadonlyCause, readonly_protects, RESULT_ROOT,
     mark_overload_group, name_overload_variants,
     unique_cpp_name,
     TpyType, NominalType, TypeParamRef, SelfType, RecordInfo, InitInheritBlock, InitInheritBlocker, FieldInfo, FunctionInfo, FunctionLinkage, PropertyInfo, is_fn_type, contains_fn_type,
@@ -87,7 +87,7 @@ from ..parse import (
 from .elem_paths import bare_tuple, leaves_at, owned_leaf_paths
 from .call_lends import NO_CALLS, lends_by_signature, stub_result_lenders
 from .storage_walk import holder_root
-from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultCallee,
+from ..parse.nodes import (INIT_METHOD, DefaultCallee,
                           DefaultReferent, binds_in_class_body,
                           home_of, is_bound_callee, walk_expr_tree,
                           OverloadForm, SourceLocation, blocks_opened,
@@ -2845,25 +2845,6 @@ class TypeRegistrar:
                 (ReadonlyCause.SPELLED, spelled),
                 (ReadonlyCause.SELF, method.readonly_self),
                 (ReadonlyCause.PAIR, method in implicit_pairs)) if holds)
-            # A readonly the user did not spell (an implicitly-readonly
-            # dunder, `@pure`, a frozen record) declares what the result
-            # borrows readonly with it -- in the declared type, which every
-            # reader of the result takes its access from. An explicit
-            # `@readonly` leaves the return type as written.
-            implicit_result: ReadonlyCause | None = None
-            # An iterator is a value the receiver lends nothing to readonly
-            # through, a generator's frame or not.
-            if (resolved_readonly and not method.declared_readonly
-                    and not is_iterator_protocol(method_return)
-                    and not method.is_staticmethod and not method.is_classmethod
-                    # `copy()` hands out what `__copy__` returns: a fresh
-                    # object however its type is spelled.
-                    and method.name != COPY_HOOK):
-                implied = readonly_result(method_return)
-                if not isinstance(unwrap_ref_type(implied), OwnType):
-                    implicit_result = strongest_readonly_cause(
-                        causes, READONLY_RESULT_CAUSE_RANK)
-                method_return = implied
             method.declared_readonly = resolved_readonly
             method.emits_const = resolved_readonly
             method_defaults = method.defaults if method.defaults else []
@@ -3036,7 +3017,6 @@ class TypeRegistrar:
             )
             self._defer_param_defaults(func_info, record)
             func_info.following_components = method.following_components
-            func_info.implicit_readonly_result = implicit_result
             compiler = get_current_compiler()
             if compiler is not None and not method.is_stub:
                 compiler.method_bodies.setdefault(

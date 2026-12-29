@@ -123,6 +123,7 @@ class Kind(NamedTuple):
     fstr: bool = False          # an f-string is a value of `ty`
     sub: str | None = None      # a constructor rvalue of a SUBCLASS of `ty`
     imports: tuple[str, ...] = ()   # what the kind's spellings import
+    getter: str | None = None   # what a getter handing out a stored `ty` returns
     defs: tuple[str, ...] = ()      # the kind's own type definitions
 
 
@@ -198,7 +199,7 @@ KINDS: dict[str, Kind] = {
     "tup_is": Kind(ty="tuple[int32, str]", seed="(1, " + Q + "a" + Q + ")",
                    obs="@X@[0]", lit="(2, " + Q + "b" + Q + ")"),
     "tup_ri": Kind(ty="tuple[R, int32]", seed="(R(1), 2)", obs="@X@[1]",
-                   lit="(R(3), 4)"),
+                   lit="(R(3), 4)", getter="tuple[auto_readonly[R], int32]"),
     "uni_rec": Kind(ty="R | Other", seed="R(1)", obs="1", ctor="R(6)"),
     "uni_vals": Kind(ty="int32 | str", seed="3", obs="1", lit="5"),
     "proto_p": Kind(ty="Impl2", seed="Impl2()", obs="@X@.ping()",
@@ -431,7 +432,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
 
 BASE_IMPORTS = (
     "from typing import Callable, Optional, Protocol",
-    "from tpy import (Array, Deref, Own, Span, StrView, copy, deref, dynamic,"
+    "from tpy import (Array, Deref, Own, Span, StrView, auto_readonly, copy, deref, dynamic,"
     " int32, readonly)",
 )
 
@@ -475,7 +476,7 @@ FIXTURE = (
     "        self._v = @SEED@",
     "",
     "    @property",
-    "    def v(self) -> @TY@:",
+    "    def v(self) -> @GETTER@:",
     "        return self._v",
     "",
     "    @property",
@@ -483,7 +484,7 @@ FIXTURE = (
     "        return @SEED@",
     "",
     "    @property",
-    "    def v_opt(self) -> Optional[@TY@]:",
+    "    def v_opt(self) -> Optional[@GETTER@]:",
     "        return self._v",
     "",
     "    def v_m(self) -> @TY@:",
@@ -532,6 +533,7 @@ def _kind_has(kind: Kind, need: str) -> bool:
 
 def _subst(text: str, kind: Kind) -> str:
     out = text.replace("@TY@", kind.ty).replace("@SEED@", kind.seed)
+    out = out.replace("@GETTER@", kind.getter or kind.ty)
     out = out.replace("@LIT@", kind.lit or "").replace("@EMPTY@",
                                                        kind.empty or "")
     out = out.replace("@COMP@", kind.comp or "")

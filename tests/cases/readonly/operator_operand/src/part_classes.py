@@ -16,7 +16,7 @@ class Cup[T]:
         return k
 
     # The result type is the class's parameter.
-    def __neg__(self) -> T:
+    def __neg__(self) -> readonly[T]:
         return self.v
 
 
@@ -38,7 +38,7 @@ class Token:
         return k * 10 + self.n
 
     # Handed out by reference: a copy would not compile.
-    def __pos__(self) -> Token:
+    def __pos__(self) -> readonly[Token]:
         return self
 
 

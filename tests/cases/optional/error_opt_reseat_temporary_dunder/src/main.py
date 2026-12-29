@@ -1,6 +1,6 @@
 # A const source (a borrow-returning dunder over a temporary) into a mutable
 # pointer local is refused (BUGS.md#ptr-local-mixed-const-reseat-rejects).
-from tpy import int32
+from tpy import int32, readonly
 
 
 class Cell:
@@ -9,7 +9,7 @@ class Cell:
     def __init__(self, value: int32) -> None:
         self.value = value
 
-    def __neg__(self) -> "Cell":
+    def __neg__(self) -> "readonly[Cell]":
         return self
 
 

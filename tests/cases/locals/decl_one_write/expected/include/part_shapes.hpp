@@ -122,7 +122,7 @@ struct Neg {
     Neg() = default;
     explicit Neg(int32_t n);
 
-    // def __neg__(self) -> Neg:
+    // def __neg__(self) -> readonly[Neg]:
     const Neg& __neg__() const;
 
     friend const Neg& operator-(const Neg& operand) {
@@ -219,7 +219,7 @@ inline Deep::Deep(int32_t n) : outer(Outer(n)) {}
 //     self.inner = Cell(n)
 inline Neg::Neg(int32_t n) : inner(Cell(n)) {}
 
-// def __neg__(self) -> Neg:
+// def __neg__(self) -> readonly[Neg]:
 //     return self
 inline const Neg& Neg::__neg__() const {
     return (*this);

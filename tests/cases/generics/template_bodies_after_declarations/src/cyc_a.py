@@ -2,7 +2,7 @@
 # where the peer is complete (the header sees only the peer's forward decls),
 # so their signatures may take the peer's classes by value.
 from typing import Any, Iterable, Iterator, Protocol, overload
-from tpy import Own, Ptr, ReturnException, Span, dispatch, error_return, int32
+from tpy import Own, Ptr, ReturnException, Span, dispatch, error_return, int32, readonly
 import cyc_b
 
 
@@ -201,17 +201,17 @@ class Refused(Exception, ReturnException):
 # view). For `|`, `&`, `^` and `*` the class compiling is the subject: a call
 # is BUGS.md#optional-operator-result-use-rejects /
 # BUGS.md#error-return-dunder-borrow-bind /
-# BUGS.md#tuple-result-operator-call-rejects
+# BUGS.md#tuple-dunder-result-unlowered
 class Passer:
     k: int32
 
     def __init__(self, k: int32) -> None:
         self.k = k
 
-    def __add__(self, x: cyc_b.Item) -> cyc_b.Item:  # tpyc: ok
+    def __add__(self, x: cyc_b.Item) -> readonly[cyc_b.Item]:  # tpyc: ok
         return x
 
-    def __or__(self, x: cyc_b.Item) -> cyc_b.Item | None:  # tpyc: ok
+    def __or__(self, x: cyc_b.Item) -> readonly[cyc_b.Item] | None:  # tpyc: ok
         if x.n > self.k:
             return x
         return None
@@ -220,12 +220,12 @@ class Passer:
         return x
 
     @error_return(Refused)
-    def __xor__(self, x: cyc_b.Item) -> cyc_b.Item:  # tpyc: ok
+    def __xor__(self, x: cyc_b.Item) -> readonly[cyc_b.Item]:  # tpyc: ok
         if x.n < 0:
             raise Refused()
         return x
 
-    def __mul__(self, x: cyc_b.Item) -> tuple[cyc_b.Item, int32]:  # tpyc: ok
+    def __mul__(self, x: cyc_b.Item) -> tuple[readonly[cyc_b.Item], int32]:  # tpyc: ok
         return (x, self.k)
 
     def __truediv__(self, xs: Span[cyc_b.Val]) -> int32:  # tpyc: ok
@@ -239,7 +239,7 @@ def use_passing() -> str:
     p = Passer(2)
     it = cyc_b.Item(1)
     r = p + it
-    # the result aliases the argument (an operator's result is readonly)
+    # the result aliases the argument (lent readonly, as the operator holds it)
     it.n = 9
     vals = [cyc_b.Val(3), cyc_b.Val(4)]
     first = p / vals

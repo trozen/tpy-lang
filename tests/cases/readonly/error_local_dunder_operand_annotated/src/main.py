@@ -1,13 +1,13 @@
-# A dunder returning an operand lends it readonly: binding it to a local
-# declared mutable is refused.
-from tpy import int32
+# A dunder returning an operand lends it `readonly[...]`: binding it to a
+# local declared mutable is refused.
+from tpy import int32, readonly
 
 
 class Cell:
     def __init__(self, n: int32) -> None:
         self.n = n
 
-    def __add__(self, other: "Cell") -> "Cell":
+    def __add__(self, other: "Cell") -> "readonly[Cell]":
         return self if self.n >= other.n else other
 
 

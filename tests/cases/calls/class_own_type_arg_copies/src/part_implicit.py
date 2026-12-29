@@ -22,7 +22,7 @@ class Cup[T]:
     def __getitem__(self, i: int32) -> T:
         return self.v
 
-    def __add__(self, k: int32) -> T:
+    def __add__(self, k: int32) -> readonly[T]:
         return self.v
 
     def __len__(self) -> int32:

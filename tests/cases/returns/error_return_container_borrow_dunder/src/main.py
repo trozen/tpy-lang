@@ -6,10 +6,10 @@
 # EITHER spelling -- `copy(p + q)` rejects at the same place
 # (BUGS.md#dunder-borrow-container-own-return), so the case pins that reject
 # -- the record slice the binop result gate keeps (no row binds the
-# container alias the dunder declares readonly).
+# container alias).
 # Only the reject: the harness replaces accumulated warnings with the error
 # text when a CompileError follows, so the warning cannot be annotated here.
-from tpy import Own, int32
+from tpy import Own, int32, readonly
 
 
 class Pool:
@@ -18,7 +18,7 @@ class Pool:
     def __init__(self):
         self.xs = [1, 2]
 
-    def __add__(self, other: 'Pool') -> list[int32]:
+    def __add__(self, other: 'Pool') -> readonly[list[int32]]:
         return self.xs
 
 

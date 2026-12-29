@@ -4974,9 +4974,8 @@ class ReadonlyCause(Enum):
     `@auto_readonly` (SPELLED), the readonly half of the mutable /
     readonly pair a property getter or a reference-returning dunder gets
     whatever is spelled (PAIR), or `self: readonly[Self]` (SELF), which
-    makes the receiver alone readonly. PURE, FROZEN and DUNDER also make a
-    borrowed result readonly when nothing readonly is spelled
-    (`readonly_result`, `FunctionInfo.implicit_readonly_result`)."""
+    makes the receiver alone readonly. None of them changes the declared
+    return type."""
     PURE = "pure"
     FROZEN = "frozen"
     DUNDER = "dunder"
@@ -4990,19 +4989,12 @@ class ReadonlyCause(Enum):
 READONLY_CAUSE_RANK = (ReadonlyCause.FROZEN, ReadonlyCause.PURE,
                        ReadonlyCause.SPELLED, ReadonlyCause.SELF,
                        ReadonlyCause.PAIR, ReadonlyCause.DUNDER)
-# The order the readonly-result hint names the cause that made a borrowed
-# result readonly in (`FunctionInfo.implicit_readonly_result`): the
-# decorator the user can drop before the class or the dunder rule.
-READONLY_RESULT_CAUSE_RANK = (ReadonlyCause.PURE, ReadonlyCause.FROZEN,
-                              ReadonlyCause.DUNDER)
 
 
-def strongest_readonly_cause(causes: 'Iterable[ReadonlyCause]',
-                             rank: 'tuple[ReadonlyCause, ...]' = READONLY_CAUSE_RANK,
-                             ) -> 'ReadonlyCause | None':
-    """The first of `causes` in ``rank``."""
+def strongest_readonly_cause(causes: 'Iterable[ReadonlyCause]') -> 'ReadonlyCause | None':
+    """The first of `causes` in `READONLY_CAUSE_RANK`."""
     present = set(causes)
-    return next((c for c in rank if c in present), None)
+    return next((c for c in READONLY_CAUSE_RANK if c in present), None)
 
 
 def readonly_reason(name: str, causes: 'frozenset[ReadonlyCause]') -> str:
@@ -5025,18 +5017,6 @@ def settled_substitution(declared: 'TpyType', substituted: 'TpyType') -> 'TpyTyp
     (`readonly[T]` at `T = int32`); a type it left alone keeps its
     declared spelling."""
     return substituted if substituted == declared else canonical_readonly(substituted)
-
-
-def readonly_result(t: 'TpyType') -> 'TpyType':
-    """The declared result of a method that is readonly without the user
-    spelling it (an implicitly readonly dunder, `@pure`, a frozen record):
-    readonly (`make_readonly`), a tuple result element by element."""
-    if isinstance(t, TupleType):
-        elems = tuple(readonly_result(e) for e in t.element_types)
-        if all(n is o for n, o in zip(elems, t.element_types)):
-            return t
-        return TupleType(elems)
-    return make_readonly(t)
 
 
 def has_auto_readonly(t: 'TpyType') -> bool:
@@ -12167,10 +12147,6 @@ class FunctionInfo:
     # stamped on both clones of an `@auto_readonly` pair from its markers.
     # Read through `root`.
     following_components: frozenset = frozenset()
-    # Why the method is readonly though the user did not spell it, which
-    # makes its borrowed result readonly (`readonly_result`); None for any
-    # other method. Read through `root`.
-    implicit_readonly_result: 'ReadonlyCause | None' = None
     # One of SEVERAL callable signatures bound under one name (a @dispatch /
     # @overload group, a method's auto_readonly pair), set where the group
     # is formed. A `str` literal argument then has to be pinned to its view
@@ -13179,11 +13155,10 @@ def held_whole_borrow_sources(fi: FunctionInfo) -> frozenset[int]:
 
 def declared_result_readonly(fi: FunctionInfo | None) -> bool:
     """Whether a call's result is readonly by its callee's DECLARED return:
-    `-> readonly[T]` (spelled, the const clone of an `@auto_readonly` pair,
-    or a method readonly without `@readonly` -- `readonly_result`) or an
-    inherently const view. The return type is the contract; nothing about
-    the receiver or the body projects it. Read off the root: a call site's
-    specialization can predate the facts."""
+    `-> readonly[T]` (spelled, or the const clone of an `@auto_readonly`
+    pair) or an inherently const view. The return type is the contract;
+    nothing about the receiver or the body projects it. Read off the root:
+    a call site's specialization can predate the facts."""
     if fi is None:
         return False
     rt = fi.root.return_type

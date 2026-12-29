@@ -1,0 +1,4 @@
+part_tuples.py:43: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+part_tuples.py:95: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+part_tuples.py:96: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+part_tuples.py:98: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit

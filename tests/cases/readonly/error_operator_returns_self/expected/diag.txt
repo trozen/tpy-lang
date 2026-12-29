@@ -1,0 +1,1 @@
+main.py:14: error: Cannot return readonly[Acc] at mutable return type 'Acc': '__add__' is implicitly readonly; declare the return as 'readonly[Acc]'
