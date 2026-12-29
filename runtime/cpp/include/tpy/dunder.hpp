@@ -356,6 +356,27 @@ concept vector_bool_proxy =
      || std::same_as<T, std::vector<bool>::const_reference>)
     && (!std::same_as<T, bool>);
 
+// A `bool` compares with a `BigInt` through its conversion, which a proxy
+// would need a second one for.
+template<vector_bool_proxy R>
+bool operator==(const R& a, const BigInt& b) { return static_cast<bool>(a) == b; }
+template<vector_bool_proxy R>
+bool operator<(const R& a, const BigInt& b) { return static_cast<bool>(a) < b; }
+template<vector_bool_proxy R>
+bool operator<(const BigInt& a, const R& b) { return a < static_cast<bool>(b); }
+template<vector_bool_proxy R>
+bool operator<=(const R& a, const BigInt& b) { return static_cast<bool>(a) <= b; }
+template<vector_bool_proxy R>
+bool operator<=(const BigInt& a, const R& b) { return a <= static_cast<bool>(b); }
+template<vector_bool_proxy R>
+bool operator>(const R& a, const BigInt& b) { return static_cast<bool>(a) > b; }
+template<vector_bool_proxy R>
+bool operator>(const BigInt& a, const R& b) { return a > static_cast<bool>(b); }
+template<vector_bool_proxy R>
+bool operator>=(const R& a, const BigInt& b) { return static_cast<bool>(a) >= b; }
+template<vector_bool_proxy R>
+bool operator>=(const BigInt& a, const R& b) { return a >= static_cast<bool>(b); }
+
 // The builtins that define `__bool__`: `bool(x)` renders this one call for
 // every argument. Each overload takes its type exactly, or a class deriving
 // it -- an implicit conversion to `bool`, `BigInt` or `std::string_view`

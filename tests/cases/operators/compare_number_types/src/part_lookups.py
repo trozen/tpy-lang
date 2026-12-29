@@ -53,6 +53,18 @@ def bools(b: bool, z: int, i: int32, bs: list[bool], fixed: readonly[list[bool]]
     print("list[bool] or bool", (bs[0] if i > 0 else b) in (z, z))  # tpyc: ok
 
 
+# An element that can only be read compares with an `int` as a bool does, a
+# subscript known to be in range included.
+def readonly_bools(z: int, fixed: readonly[list[bool]]) -> None:
+    print("readonly list[bool]", fixed[0] == z, z != fixed[0], fixed[0] in (z, z))  # tpyc: ok
+    print("ordered", fixed[0] < z, fixed[0] <= z, fixed[0] > z, fixed[0] >= z)  # tpyc: ok
+    print("int first", z < fixed[0], z <= fixed[0], z > fixed[0], z >= fixed[0])  # tpyc: ok
+    for x in fixed:
+        print("each", x == z, x < z)  # tpyc: ok
+    for k in range(len(fixed)):
+        print("in range", fixed[k] == z, z >= fixed[k], fixed[k] in (z, z))  # tpyc: ok
+
+
 # A set written in the lookup and one with a name answer the same.
 def sets(n: int64, i: int32, u: uint32, s: set[uint32], fs: set[float32]) -> None:
     named = {u, 7}
@@ -92,5 +104,7 @@ def main() -> None:
     optional_tuples((0, -1), [pair(False), pair(True)])
     bools(True, 1, 1, [True], [True], [True, False])
     bools(False, 1, 0, [True], [True], [True, False])
+    readonly_bools(1, [True, False])
+    readonly_bools(0, [True, False])
     dicts(-1, {4294967295: 1}, {1: 4294967295}, {1: 4294967295})
     dicts(7, {7: 1}, {1: 7}, {1: None, 2: 7})

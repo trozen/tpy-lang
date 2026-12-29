@@ -68,6 +68,33 @@ void bools(bool b, const ::tpy::BigInt& z, int32_t i, std::vector<bool>& bs, con
     std::cout << "list[bool] or bool" << " " << ::tpy::print_bool(({ auto&& __in_lhs_5 = (((i > 0)) ? (::tpy::__getitem__(bs, 0)) : (b)); ((__in_lhs_5 == z) || (__in_lhs_5 == z)); })) << "\n" << ::tpy::check_signals;
 }
 
+// # An element that can only be read compares with an `int` as a bool does, a
+// # subscript known to be in range included.
+// def readonly_bools(z: int, fixed: readonly[list[bool]]) -> None:
+//     print("readonly list[bool]", fixed[0] == z, z != fixed[0], fixed[0] in (z, z))  # tpyc: ok
+//     print("ordered", fixed[0] < z, fixed[0] <= z, fixed[0] > z, fixed[0] >= z)  # tpyc: ok
+//     print("int first", z < fixed[0], z <= fixed[0], z > fixed[0], z >= fixed[0])  # tpyc: ok
+//     for x in fixed:
+//         print("each", x == z, x < z)  # tpyc: ok
+//     for k in range(len(fixed)):
+//         print("in range", fixed[k] == z, z >= fixed[k], fixed[k] in (z, z))  # tpyc: ok
+void readonly_bools(const ::tpy::BigInt& z, const std::vector<bool>& fixed) {
+    std::cout << "readonly list[bool]" << " " << ::tpy::print_bool((::tpy::__getitem__(fixed, 0) == z)) << " " << ::tpy::print_bool((z != ::tpy::__getitem__(fixed, 0))) << " " << ::tpy::print_bool(({ auto&& __in_lhs_0 = ::tpy::__getitem__(fixed, 0); ((__in_lhs_0 == z) || (__in_lhs_0 == z)); })) << "\n" << ::tpy::check_signals;
+    std::cout << "ordered" << " " << ::tpy::print_bool((::tpy::__getitem__(fixed, 0) < z)) << " " << ::tpy::print_bool((::tpy::__getitem__(fixed, 0) <= z)) << " " << ::tpy::print_bool((::tpy::__getitem__(fixed, 0) > z)) << " " << ::tpy::print_bool((::tpy::__getitem__(fixed, 0) >= z)) << "\n" << ::tpy::check_signals;
+    std::cout << "int first" << " " << ::tpy::print_bool((z < ::tpy::__getitem__(fixed, 0))) << " " << ::tpy::print_bool((z <= ::tpy::__getitem__(fixed, 0))) << " " << ::tpy::print_bool((z > ::tpy::__getitem__(fixed, 0))) << " " << ::tpy::print_bool((z >= ::tpy::__getitem__(fixed, 0))) << "\n" << ::tpy::check_signals;
+    auto& __obj_1 = fixed;
+    auto __beg_1 = __obj_1.begin();
+    auto __end_1 = __obj_1.end();
+    for (; __beg_1 != __end_1; ++__beg_1) {
+        bool x = *__beg_1;
+        std::cout << "each" << " " << ::tpy::print_bool((x == z)) << " " << ::tpy::print_bool((x < z)) << "\n" << ::tpy::check_signals;
+    }
+    int32_t __stop_2 = ::tpy::__len__(fixed);
+    for (int32_t k = 0; k < __stop_2; ++k) {
+        std::cout << "in range" << " " << ::tpy::print_bool((fixed[static_cast<std::size_t>(k)] == z)) << " " << ::tpy::print_bool((z >= fixed[static_cast<std::size_t>(k)])) << " " << ::tpy::print_bool(({ auto&& __in_lhs_3 = fixed[static_cast<std::size_t>(k)]; ((__in_lhs_3 == z) || (__in_lhs_3 == z)); })) << "\n" << ::tpy::check_signals;
+    }
+}
+
 // # A set written in the lookup and one with a name answer the same.
 // def sets(n: int64, i: int32, u: uint32, s: set[uint32], fs: set[float32]) -> None:
 //     named = {u, 7}
@@ -118,6 +145,8 @@ void dicts(int64_t n, ::tpy::ordered_map<uint32_t, int32_t>& d, ::tpy::ordered_m
 //     optional_tuples((0, -1), [pair(False), pair(True)])
 //     bools(True, 1, 1, [True], [True], [True, False])
 //     bools(False, 1, 0, [True], [True], [True, False])
+//     readonly_bools(1, [True, False])
+//     readonly_bools(0, [True, False])
 //     dicts(-1, {4294967295: 1}, {1: 4294967295}, {1: 4294967295})
 //     dicts(7, {7: 1}, {1: 7}, {1: None, 2: 7})
 void main() {
@@ -140,6 +169,8 @@ void main() {
     ::tpyapp::part_lookups::optional_tuples(std::tuple<int32_t, int64_t>{0, -1}, ::tpy::as_mut_lvalue(std::vector<std::optional<std::tuple<int32_t, int32_t>>>{::tpyapp::part_lookups::pair(false), ::tpyapp::part_lookups::pair(true)}));
     ::tpyapp::part_lookups::bools(true, ::tpy::BigInt(1), 1, ::tpy::as_mut_lvalue(std::vector<bool>{true}), {true}, ::tpy::as_mut_lvalue(std::array<bool, 2>{true, false}));
     ::tpyapp::part_lookups::bools(false, ::tpy::BigInt(1), 0, ::tpy::as_mut_lvalue(std::vector<bool>{true}), {true}, ::tpy::as_mut_lvalue(std::array<bool, 2>{true, false}));
+    ::tpyapp::part_lookups::readonly_bools(::tpy::BigInt(1), {true, false});
+    ::tpyapp::part_lookups::readonly_bools(::tpy::BigInt(0), {true, false});
     ::tpyapp::part_lookups::dicts(-1, ::tpy::as_mut_lvalue(::tpy::ordered_map<uint32_t, int32_t>({{static_cast<uint32_t>(4294967295), 1}})), ::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, uint32_t>({{1, static_cast<uint32_t>(4294967295)}})), ::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, std::optional<uint32_t>>({{1, static_cast<int64_t>(4294967295)}})));
     ::tpyapp::part_lookups::dicts(7, ::tpy::as_mut_lvalue(::tpy::ordered_map<uint32_t, int32_t>({{7, 1}})), ::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, uint32_t>({{1, 7}})), ::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, std::optional<uint32_t>>({{1, std::nullopt}, {2, 7}})));
 }
