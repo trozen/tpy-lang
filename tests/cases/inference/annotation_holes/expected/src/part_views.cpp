@@ -17,7 +17,7 @@ int32_t rank(Named& n) {
 //     return out
 std::vector<std::string_view> make() {
     std::vector<std::string_view> out = std::vector<std::string_view>{};
-    out.push_back("m");
+    out.push_back(std::string_view("m"));
     return out;
 }
 
@@ -122,7 +122,7 @@ void comprehensions(std::vector<std::string>& xs) {
 void existing(std::vector<std::string_view>& vs, std::vector<std::string>& xs) {
     std::vector<std::string_view>& ys = vs;
     std::vector<std::string>& zs = xs;
-    ys.push_back("z");
+    ys.push_back(std::string_view("z"));
     zs.push_back("c");
     std::cout << "view existing:" << " " << ::tpy::ListPrinter(vs) << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
 }
@@ -171,9 +171,9 @@ void selected(std::vector<std::string_view>& vs, std::vector<std::string_view>& 
     auto tp = std::tuple<std::vector<std::string_view>*, ::tpy::BigInt>{&(vs), ::tpy::BigInt(1)};
     std::vector<std::string_view> lst = ::tpy::construct<std::vector<std::string_view>>(vs);
     std::vector<std::string_view> mk = ::tpyapp::part_views::make();
-    vs.push_back("z");
-    G->push_back("g");
-    mk.push_back("n");
+    vs.push_back(std::string_view("z"));
+    G->push_back(std::string_view("g"));
+    mk.push_back(std::string_view("n"));
     std::cout << "view selected:" << " " << ::tpy::ListPrinter(tern) << " " << ::tpy::ListPrinter(orr) << " " << ::tpy::ListPrinter(glob) << " " << ::tpy::TuplePrinter(tp) << " " << ::tpy::ListPrinter(lst) << " " << ::tpy::ListPrinter(mk) << "\n" << ::tpy::check_signals;
 }
 
@@ -206,7 +206,7 @@ void whole_values(std::vector<std::string_view>& vs, std::vector<std::string_vie
     std::vector<std::string_view>& t = ((c) ? (vs) : (ws));
     auto tp = std::tuple<std::vector<std::string_view>*, int32_t>{&(vs), 1};
     C<std::string_view> cc = C<std::string_view>(::tpy::str_strip(p));
-    vs.push_back("w");
+    vs.push_back(std::string_view("w"));
     std::cout << "view whole values:" << " " << ::tpy::ListPrinter(g) << " " << ::tpy::ListPrinter(t) << " " << ::tpy::TuplePrinter(tp) << " " << cc.v << "\n" << ::tpy::check_signals;
 }
 
@@ -450,7 +450,7 @@ void main() {
     ::tpyapp::part_views::copied_record(::tpy::as_mut_lvalue(std::vector<Named>{Named("long"), Named("a")}), ::tpy::as_mut_lvalue(Named("b")), true, ::tpy::as_mut_lvalue(std::vector<std::string>{" ab ", " c "}));
     ::tpyapp::part_views::field_reads("fv");
     std::vector<std::string_view> lv = std::vector<std::string_view>{};
-    lv.push_back("lv");
+    lv.push_back(std::string_view("lv"));
     ::tpyapp::part_views::literal_positions("lp", lv, ::tpy::as_mut_lvalue(C<std::string_view>("fo")));
     ::tpyapp::part_views::mixed_select("kept", ::tpy::as_mut_lvalue(std::vector<std::string>{"  old  "}), true);
     ::tpyapp::part_views::mixed_select("kept", ::tpy::as_mut_lvalue(std::vector<std::string>{"  old  "}), false);

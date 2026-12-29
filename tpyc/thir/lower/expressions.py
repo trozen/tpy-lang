@@ -80,7 +80,7 @@ from ...typesys import protocol_getitem_key, ANY, CallSpellingKind, call_spellin
 from ...typesys import (
     qualify_shadowed_nominals,
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
-    param_takes_ownership, result_lends, template_args_cpp)
+    holds_borrowing_view, param_takes_ownership, result_lends, template_args_cpp)
 from ...modules.type_resolution import owning_element_slot, traverses_owning
 from ...typesys import (
     ConcreteFrameType,
@@ -726,6 +726,7 @@ from .storage_write import (PlaceholderPos, WriteDest, WriteRoute,
                             placeholder, stamp_write, write_braced,
                             write_source)
 from .checks import (
+    _text_literal,
     BindingSource,
     _ptr_value_field_read_recv_ok,
     _optional_checked_field_over_select_ok,
@@ -4602,9 +4603,9 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
             needle: THIRExpr = _tuple_literal_copy(e.left, needle_tu, lc,
                                                    declared, loc,
                                                    explicit=False)
-        elif (protocol_needle := _protocol_lookup_needle(
+        elif (call_needle := _call_form_needle(
                 e, lc, declared, temps_ok)) is not None:
-            needle = protocol_needle
+            needle = call_needle
         else:
             # A bytes needle renders against the view: the element compare
             # reads through `::tpy::BytesView` (a str literal is bare for the
@@ -4718,7 +4719,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
         # (`::tpy::bytes_literal("hello", 5)`): the container's transparent
         # lookup reads it through `::tpy::BytesView`, so the owned render
         # would build a buffer per lookup that nothing keeps.
-        needle = _protocol_lookup_needle(e, lc, declared, temps_ok)
+        needle = _call_form_needle(e, lc, declared, temps_ok)
         if needle is None:
             needle = _lower_expr(
                 e.left, lc, declared,
@@ -13585,9 +13586,8 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
     """Lower one container-literal element / dict key / dict value into its
     slot. A view-form str source (BORROW -- a string_view param/local, a slice,
     a StrView-returning call) into an owned `std::string` slot copies
-    explicitly via the S1 view->owned `THIRFormConvert` (`std::string(x)`) --
-    the `_wrap_for_owned_slot`/`_view_source_to_owned` chokepoint at element
-    positions. A literal (VALUE, const char[N]) and an owned source (STORAGE --
+    explicitly (`std::string(x)`) at the shared view->owned chokepoint,
+    `_wrap_view_owned_sink`. A literal (VALUE, const char[N]) and an owned source (STORAGE --
     an owned local, a String local, a concat/f-string rvalue) land bare as
     a brace-init pass-through; scalar slots never wrap.
     A str/bytes FIELD source is admitted here for EVERY element position:
@@ -13986,12 +13986,12 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
         field_owned_str_ok=isinstance(e, TpyFieldAccess))
     if retype_scalars:
         el = _slot_literal_retype(el, slot, lc)
-    # A value-`Optional[str]` slot (a widened value-tuple RETURN element) wraps
-    # its str-view source exactly like the bare owned-str slot: the tuple
-    # brace-init relies on the implicit `std::string -> std::optional<std::string>`
-    # conversion, so the element renders `std::string(view)` (not a spelled
-    # optional wrap). Resolve the str target through the
-    # Optional inner. The converts apply BEFORE the move wrap: the owned-slot
+    # The slot's owned str / bytes / `String` copies a view source at the one
+    # view->owned chokepoint. A value-Optional slot wraps the source exactly
+    # like the bare slot: the brace-init relies on the implicit
+    # `std::string -> std::optional<std::string>` conversion, so the element
+    # renders `std::string(view)` (not a spelled optional wrap) and the target
+    # resolves through the Optional inner. The convert applies BEFORE the move wrap: the owned-slot
     # wrap comes first, then the move takes the WRAPPED temp
     # (`std::move(std::string((*a)))`, the make_vector face).
     unconverted = el
@@ -14000,19 +14000,9 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
     view_slot = (ou.inner if isinstance(ou, OptionalType)
                  and not ou.uses_pointer_repr() else slot)
     st = _resolved_str_value(view_slot, lc.analyzer) if view_slot is not None else None
-    if st is not None and is_str_type(st) and el.form is Form.BORROW:
-        el = THIRFormConvert(result_type=st, value=el, form=Form.STORAGE,
-                             loc=getattr(e, "loc", None))
-    else:
-        # The bytes sibling (S6): a view-form source into an owned `bytes`
-        # element slot copies via `::tpy::Bytes` (a bytes literal lowers
-        # STORAGE and renders its owned form bare). Same Optional peel as the
-        # str arm -- the value-`Optional[bytes]` slot takes the copy too.
-        bt = (_resolved_bytes_value(view_slot, lc.analyzer)
-              if view_slot is not None else None)
-        if bt is not None and is_bytes_type(bt) and el.form is Form.BORROW:
-            el = THIRFormConvert(result_type=bt, value=el, form=Form.STORAGE,
-                                 loc=getattr(e, "loc", None))
+    if st is None and view_slot is not None:
+        st = _resolved_bytes_value(view_slot, lc.analyzer)
+    el = _wrap_view_owned_sink(el, st, getattr(e, "loc", None))
     if (tuple_elem and not suppress_move and isinstance(ou, TupleType)
             and _member_moves_part(e, lc)):
         # A tuple name member some leaves of which move: element by element.
@@ -18324,16 +18314,24 @@ def _literal_at_slot(a: TpyExpr, slot: Slot, ptype: TpyType,
     # The keep plan's decision at the parameter's type at this call
     # (`bytes_literal_view_slot`).
     view_slot = bytes_literal_view_slot(callee_fi, ptype)
-    lit = _peel_coerce(a)
-    if view_slot is not None and isinstance(lit, TpyBytesLiteral):
-        return _lower_expr(lit, lc, declared,
+    peeled = _peel_coerce(a)
+    if view_slot is not None and isinstance(peeled, TpyBytesLiteral):
+        return _lower_expr(peeled, lc, declared,
                            use=_ExprUse(slot_target=view_slot))
-    if (isinstance(lit, TpyStrLiteral)
-            and slot.materializer is Materializer.DEDUCED
-            and slot.representation is Representation.VIEW
-            and slot.construct is not SlotConstruct.DIRECT_INIT):
-        # C++ deduces the parameter off the literal: the twin's view over
-        # its static storage, never the char array.
+    lit = _text_literal(a, lc.analyzer)
+    # A kept view must point at the literal's static storage, not at a copy
+    # seated in the frame. A binding's `StrView` took the pin already; its
+    # `str` may be a `const std::string&`, which no view converts to.
+    kept_view = (slot.retained
+                 and (callee_fi is None or not is_binding(callee_fi))
+                 and (slot.representation is Representation.VIEW
+                      or holds_borrowing_view(slot.type)))
+    # C++ deduces the parameter off the literal: the twin's view over its
+    # static storage, never the char array.
+    deduced_view = (slot.materializer is Materializer.DEDUCED
+                    and slot.representation is Representation.VIEW
+                    and slot.construct is not SlotConstruct.DIRECT_INIT)
+    if lit is not None and (kept_view or deduced_view):
         return _lower_expr(lit, lc, declared,
                            use=_ExprUse(forms=_ONLY_SELF_TYPED))
     if not isinstance(_peel_coerce(a), (TpyIntLiteral, TpyFloatLiteral,
@@ -22604,7 +22602,8 @@ def _literal_pin(a: TpyExpr, ptype: 'TpyType | None', fi,
                  cpp_repicks: bool = False,
                  ) -> 'THIRExpr | None':
     """ONE literal argument of an overload set (a TPy one or an `@native`
-    binding set) rendered as a value of its parameter's own type
+    binding set), or a str literal at any binding's `StrView` parameter,
+    rendered as a value of its parameter's own type
     (`_literal_pin_slot`), or None when it takes no pin. Several variants
     of a method share one C++ name, so C++ picks among them again by its
     own rules: a bare `"x"` binds a `bool` variant, a bare `3` a `bool` or
@@ -22647,6 +22646,10 @@ def _literal_pin(a: TpyExpr, ptype: 'TpyType | None', fi,
             # in, built as that alternative.
             return _member_pin(evaluated or _lower_expr(a, lc, declared),
                                member, slot, ptype, lc)
+        lit = _text_literal(a, lc.analyzer)
+        if lit is not _peel_coerce(a):
+            # At a binding's `StrView` the explicit spelling pins too.
+            a = lit
         return _pinned_str_literal(a, slot, ptype, payload, fi, index,
                                    contract, signature, lc, declared,
                                    evaluated, loc)
@@ -22699,19 +22702,20 @@ def _pinned_str_literal(a: TpyExpr, slot: TpyType, ptype: TpyType,
     # literal and chained-comparison operand alike: its row views the value.
     view_row = (a.coercion if isinstance(a, TpyCoerce)
                 and a.coercion.view_of_bare_operand else None)
+    takes_view = view_row is not None or is_str_view_type(payload)
     # The literal is typed (its static view) at a parameter that takes it
     # as it is; an owning parameter builds its string from the literal.
     value = (evaluated if evaluated is not None
              else _lower_expr(a, lc, declared)
-             if param_takes_ownership(ptype) and view_row is None
+             if param_takes_ownership(ptype) and not takes_view
              else _lower_expr(a, lc, declared,
                               use=_ExprUse(forms=_ONLY_SELF_TYPED)))
+    if evaluated is None and takes_view:
+        # The literal's static view is the parameter's own type already.
+        return value
     # The overload set is re-resolved on the argument's exact type, so the
     # pinned value must arrive already at the slot's type.
     if view_row is not None:
-        if evaluated is None:
-            # Sema's view coerce over the literal's static view.
-            return value
         # The evaluated str spelled as the view under the declared row.
         return stamped(THIRCoerce(
             result_type=payload, expr=evaluated,
@@ -22902,21 +22906,25 @@ def _rb_operand_slots(rb) -> 'tuple[TpyType | None, TpyType | None]':
 _SIDES = ("left", "right")
 
 
-def _protocol_lookup_needle(e: TpyBinOp, lc: '_LowerCtx',
-                            declared: dict[str, TpyType],
-                            temps: bool) -> 'THIRExpr | None':
-    """The needle of a binding's own C++ lookup whose parameter is a
-    structural protocol, converted as the argument of the `__contains__`
-    call the test is (`TpyBinOp.contains_call`), whose record sema shares:
-    the explicit dunder call's form (a `str` literal its view). None for a
-    lookup whose parameter is no structural protocol, which compares the
-    needle as written."""
+def _call_form_needle(e: TpyBinOp, lc: '_LowerCtx',
+                      declared: dict[str, TpyType],
+                      temps: bool) -> 'THIRExpr | None':
+    """The needle of a binding's own C++ lookup in the form the
+    `__contains__` call the test is (`TpyBinOp.contains_call`, whose record
+    sema shares) hands it: a literal as that call takes it
+    (`_pinned_literal_arg`), or any other needle at a structural protocol
+    parameter converted as its argument. None for any other needle, which
+    is compared as written."""
     call = e.contains_call
     fi = call.resolved_function_info if call is not None else None
-    if (fi is None or not fi.params
-            or structural_protocol_slot(fi.params[0].type) is None):
+    if fi is None or not fi.params:
         return None
-    return converted_arg(e.left, fi.params[0].type, lc, declared,
+    param_t = fi.params[0].type
+    pinned = _pinned_literal_arg(e.left, param_t, fi, lc, declared,
+                                 record_site=call)
+    if pinned is not None or structural_protocol_slot(param_t) is None:
+        return pinned
+    return converted_arg(e.left, param_t, lc, declared,
                          callee_fi=fi, arg_index=0, call=call,
                          record_site=call, temps=temps,
                          reason="expr.method_call",

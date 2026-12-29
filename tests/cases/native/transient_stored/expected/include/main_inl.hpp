@@ -17,11 +17,11 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_lines::__next__() 
         __state = S_DONE;  // until a yield sets where to resume
         b.emplace(::std::vector<std::string_view>());
         __state = S_RESUME_0;
-        return ((*b).push_back(item), std::string("first"));
+        return ((*b).push_back(item), std::string(std::string_view("first")));
     }
     case S_RESUME_0: {  // after: yield b.put(item, "first")
         __state = S_RESUME_1;
-        return ((*b).push_back(item), std::string("second"));
+        return ((*b).push_back(item), std::string(std::string_view("second")));
     }
     case S_RESUME_1: {  // after: yield b.put(label="second", item=item)
         __state = S_RESUME_2;
@@ -36,23 +36,20 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_lines::__next__() 
     __builtin_unreachable();
 }
 
-// # generator: a stored literal gets a frame slot, the read one gets none; the bag
-// # dies with the frame (BUGS.md#frame-literal-stored-view-dangles)
-// def literal() -> Iterator[str]:
-//     b = Bag()
+// # generator: neither literal gets a frame slot; the bag outlives the frame
+// def literal(b: Bag) -> Iterator[str]:
 //     yield b.put("stored text long enough for the heap", "read")  # -> S_RESUME_0
 //     yield str(b.at(0))                                           # -> S_RESUME_1
 inline std::expected<std::string, ::tpy::StopIteration> __gen_literal::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        b.emplace(::std::vector<std::string_view>());
         __state = S_RESUME_0;
-        return ((*b).push_back(__head_arg_0.emplace("stored text long enough for the heap")), std::string("read"));
+        return (b.push_back(std::string_view("stored text long enough for the heap")), std::string(std::string_view("read")));
     }
     case S_RESUME_0: {  // after: yield b.put("stored text long enough for the heap", "read")
         __state = S_RESUME_1;
-        return std::string(::tpy::__str__((*b).at(0)));
+        return std::string(::tpy::__str__(b.at(0)));
     }
     case S_RESUME_1: {  // after: yield str(b.at(0))
         __state = S_DONE;

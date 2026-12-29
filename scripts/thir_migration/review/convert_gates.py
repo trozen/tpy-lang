@@ -301,6 +301,12 @@ AUDIT_ALLOW_TESTS = {
                              "what its statement holds reads the held one",
     ("_writes_its_number", "*"): "literal construction: whether the number "
                                  "is spelled in the argument itself",
+    ("_text_literal", "TpyCall"): "literal construction: `StrView(\"text\")` "
+                                  "where a slot takes the literal's static "
+                                  "view",
+    ("_template_ctor_call_fi", "TpyName"): "literal construction: the "
+                                           "constructor `_text_literal` "
+                                           "resolves",
 }
 
 

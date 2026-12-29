@@ -186,6 +186,7 @@ from ..nodes import (
     THIRTupleLayout,
 )
 from .predicates import (
+    _viewfam_ctor_call_fi,
     _chained_field_read_ok,
     fed_formal,
     ord_fold_char,
@@ -3777,6 +3778,38 @@ def _repicked_literal_pins(a: TpyExpr,
                              or widens_without_check(held, payload))
 
 
+def _text_literal(e: TpyExpr, analyzer) -> 'TpyStrLiteral | None':
+    """The text literal `e` is in either spelling, `"text"` or
+    `StrView("text")`, or None. For a slot that takes the literal's static
+    view: a binding's `StrView` parameter, a kept view, and a parameter
+    whose type C++ deduces from a `StrView` (`len(StrView("abc"))`). Anywhere
+    else `StrView("text")` is an ordinary constructor call. Keyed on the
+    constructor sema resolved, so a user function named `StrView` is no
+    literal and an import alias is one."""
+    e = _peel_coerce(e)
+    if isinstance(e, TpyCall):
+        rtype = analyzer.get_expr_type(e)
+        if (is_str_view_type(unwrap_readonly(rtype))
+                and _viewfam_ctor_call_fi(e, rtype, analyzer) is not None):
+            e = _peel_coerce(e.args[0])
+    return e if isinstance(e, TpyStrLiteral) else None
+
+
+def _binding_views_literal(fi: 'FunctionInfo | None',
+                           ptype: 'TpyType | None') -> bool:
+    """Whether `fi` is a binding whose parameter of type `ptype` is a
+    `StrView`, owned or not, an Optional's payload included. A TPy function's
+    own parameter turns the literal into the view; a binding's C++ (a
+    template, an overload set, a constructor) would see the
+    `const char[N]`."""
+    if fi is None or not is_binding(fi) or not isinstance(ptype, TpyType):
+        return False
+    payload = repr_shape(ptype)
+    if isinstance(payload, OptionalType):
+        payload = repr_shape(payload.inner)
+    return is_str_view_type(payload)
+
+
 def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
                       fi, analyzer, member: 'TpyType | None' = None,
                       *, cpp_repicks: bool = False
@@ -3791,7 +3824,8 @@ def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
     named method or operator variant (whose literal would otherwise render
     target-less), at a method of a protocol receiver, whose class C++ picks
     the variant of (`cpp_repicks`; only as `_repicked_literal_pins`
-    allows), or where the slot is a
+    allows), for a str literal at a binding's `StrView` parameter
+    (`_binding_views_literal`), or where the slot is a
     value union and the argument may not render at the member sema chose:
     the bare literal may convert to no alternative (`3` at `uint8 | str`).
     A constant renders at its literal's own C++ type (`_literal_cpp_type`);
@@ -3803,7 +3837,10 @@ def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
     numeric payload (a bare `3` converts to every arithmetic variant alike,
     and outranks the user-defined conversion to BigInt). Every call loop
     asks this with the callee it resolved, whichever way it was spelled."""
-    is_str = isinstance(_peel_coerce(a), TpyStrLiteral)
+    binding_view = _binding_views_literal(fi, ptype)
+    # Elsewhere `StrView("text")` renders as the call it is.
+    is_str = (_text_literal(a, analyzer) is not None if binding_view
+              else isinstance(_peel_coerce(a), TpyStrLiteral))
     lit_t = _numeric_literal_type(a, analyzer)
     if not is_str and lit_t is None:
         return None
@@ -3816,6 +3853,7 @@ def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
                       and fi.overloaded and fi.variant_cpp_name is not None)
     if (not cpp_repicks
             and (fi is None or not (fi.reresolved_by_cpp or method_variant))
+            and not binding_view
             and (member is None or lit_t is None or (
                 _numeric_literal_value(a, analyzer) is not None
                 and member == _literal_cpp_type(

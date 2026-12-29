@@ -1,0 +1,22 @@
+kept inserted literal long enough for the heap
+kept generator literal long enough for the heap
+kept bare literal long enough for the heap
+kept returned literal long enough for the heap
+kept coroutine literal long enough for the heap
+kept 80
+any str argument 1 element str element
+own returned
+field row then
+nul 3
+generator ['list', 'then', 'bare']
+generator ['rebound']
+generator ['string!']
+generator ['optional', None]
+generator [['inner'], ['second']]
+generator firstlast
+generator {'k': 'value', 'n': None}
+coroutine ['list', 'else'] ['string'] ['optional', None] [['inner']] first last {'k': 'value'}
+coroutine ['rebound']
+function ['text'] ['text'] ['text!'] text
+user user literal long enough for the heap 80
+sources returned text long enough for the heap | field text long enough for the heap | element text long enough for the heap 80

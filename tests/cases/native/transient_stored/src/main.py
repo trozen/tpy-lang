@@ -1,8 +1,12 @@
-# A `transient=True` method keeps only the argument `args=` names "stored": one it
-# only reads may view a temporary and gets no frame slot in a generator.
+# What a binding keeps of its arguments (`transient=True`, `args=` "stored"),
+# and the static view a text literal arrives as (`part_kept`, `part_form`, `part_str`).
 from typing import Iterator
 from tpy import Own, StrView, int32, readonly
 from tpy.extern import native, cpp_template
+
+import part_form
+import part_kept
+import part_str
 
 
 @native("std::vector<std::string_view>")
@@ -45,12 +49,14 @@ def lines(item: StrView) -> Iterator[str]:
     yield str(b.at(0)) + str(b.at(1))
 
 
-# generator: a stored literal gets a frame slot, the read one gets none; the bag
-# dies with the frame (BUGS.md#frame-literal-stored-view-dangles)
-def literal() -> Iterator[str]:
-    b = Bag()
+# generator: neither literal gets a frame slot; the bag outlives the frame
+def literal(b: Bag) -> Iterator[str]:
     yield b.put("stored text long enough for the heap", "read")
     yield str(b.at(0))
+
+
+# module-level statement: a literal at a binding, both spellings
+print("module", part_form.kind("abc"), part_form.pick(StrView("abc")))
 
 
 def main() -> None:
@@ -58,8 +64,15 @@ def main() -> None:
     function(name)
     for s in lines(name):
         print("generator", s)
-    for s in literal():
+    b = Bag()
+    for s in literal(b):
         print("literal", s)
+    fillers = part_kept.churn()
+    # the kept view reads the literal, not a string freed with the frame
+    print("literal", b.at(0), len(fillers))
+    part_kept.main()
+    part_form.main()
+    part_str.main()
 
 
 main()

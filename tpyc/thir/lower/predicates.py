@@ -482,22 +482,26 @@ def _coerce_disposition(e: TpyCoerce, *,
 def _wrap_view_owned_sink(value: 'THIRExpr | None',
                           slot_type: 'TpyType | None',
                           loc) -> 'THIRExpr | None':
-    """An owned-str/bytes slot (std::string / std::vector<uint8_t> by value)
-    fed a view source copies explicitly -- `std::string(a)` /
-    `::tpy::Bytes(a)` -- the view->owned construction being explicit.
-    The single chokepoint for that copy. A borrow FORM is one way in; the
-    other is a value whose own TYPE is the family's view, which is how a view
-    local or a slice result arrives (views are value types, so the form tag
-    alone cannot see them). A literal or an owned local / call result lands
-    bare. Shared by the decl, reassign and return sinks and the generator's
-    iterator slot.
+    """An owned str / bytes / `String` slot fed a view source copies
+    explicitly -- `std::string(a)` / `::tpy::Bytes(a)` / `::tpy::String(a)`
+    -- the view->owned construction being explicit.
+    A borrow FORM is one way in; the other is a value whose own TYPE is the
+    family's view, which is how a view local, a slice result or a
+    `StrView("text")` arrives (views are value types, so the form tag alone
+    cannot see them). A bare literal or an owned local / call result lands
+    bare. The one copy decision of the container-literal element, key and
+    value and of the bytes and Optional declaration and reassign sinks; the
+    `str` declaration and the subscript store still test the form alone.
     """
     if value is None or slot_type is None:
         return value
-    if not (is_str_type(slot_type) or is_bytes_type(slot_type)):
-        return value
     view_typed = is_borrowing_view_type(unwrap_readonly(value.result_type))
-    if value.form is not Form.BORROW and not view_typed:
+    if is_str_type(slot_type) or is_bytes_type(slot_type):
+        copies = view_typed or value.form is Form.BORROW
+    else:
+        # A borrowed `String` copies into its slot implicitly; a view does not.
+        copies = view_typed and is_string_type(slot_type)
+    if not copies:
         return value
     return THIRFormConvert(result_type=slot_type, value=value,
                            form=Form.STORAGE, loc=loc)

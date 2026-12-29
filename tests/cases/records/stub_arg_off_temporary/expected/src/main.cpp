@@ -436,7 +436,7 @@ Rec::Rec(int32_t x)
       buf(::tpy::ByteArray(::tpy::bytes_literal("ab", 2))),
       s("hello world, a string long enough for the heap"),
       views(std::vector<std::string_view>{}) {
-    this->views.push_back("v");
+    this->views.push_back(std::string_view("v"));
     this->table = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}});
     this->keys = ::tpy::ordered_set<int32_t>({4, 5});
     this->pair = std::tuple<Pt, int32_t>{Pt(1), 2};

@@ -4,6 +4,10 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "tpystd/coro.hpp"
+#include "part_form.hpp"
+#include "part_kept.hpp"
+#include "part_str.hpp"
 
 namespace tpyapp::main {
 
@@ -20,8 +24,8 @@ Label fresh();
 void function(std::string_view name);
 // def lines(item: StrView) -> Iterator[str]:
 __gen_lines lines(std::string_view item);
-// def literal() -> Iterator[str]:
-__gen_literal literal();
+// def literal(b: Bag) -> Iterator[str]:
+__gen_literal literal(::std::vector<std::string_view>& b);
 // def main() -> None:
 void main();
 
@@ -66,11 +70,10 @@ struct __gen_lines : public ::tpy::next_iter_mixin<__gen_lines, std::string> {
     }
 };
 
-// def literal() -> Iterator[str]:
+// def literal(b: Bag) -> Iterator[str]:
 struct __gen_literal : public ::tpy::next_iter_mixin<__gen_literal, std::string> {
     ::tpy::frame_state __state;
-    ::tpy::frame_slot<::std::vector<std::string_view>> b;
-    ::tpy::frame_slot<std::string> __head_arg_0;
+    ::std::vector<std::string_view>& b;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -79,7 +82,9 @@ struct __gen_literal : public ::tpy::next_iter_mixin<__gen_literal, std::string>
         S_DONE = 3,
     };
 
-    __gen_literal() : __state(S_INITIAL) {}
+    __gen_literal(::std::vector<std::string_view>& b)
+        : __state(S_INITIAL),
+          b(b) {}
 
     std::expected<std::string, ::tpy::StopIteration> __next__();
     __gen_literal& __iter__() { return *this; }
