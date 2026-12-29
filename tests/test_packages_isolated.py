@@ -18,14 +18,14 @@ pytestmark = pytest.mark.skipif(shutil.which("uv") is None, reason="uv not on PA
 def _alone(package: str, *command: str, cwd: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["uv", "run", "--project", str(REPO_ROOT), "--isolated", "--package", package,
-         "--with", "pytest", *command],
+         "--with", "pytest", "--with", "pytest-xdist", *command],
         cwd=cwd, capture_output=True, text=True, timeout=900)
 
 
 @pytest.mark.parametrize("package", PACKAGES)
 def test_package_passes_alone(package: str) -> None:
     run = _alone(package, "pytest", f"packages/{package}", "--import-mode=importlib",
-                 "-p", "no:cacheprovider", cwd=REPO_ROOT)
+                 "-p", "no:cacheprovider", "-n", "4", cwd=REPO_ROOT)
     assert run.returncode == 0, run.stdout + run.stderr
 
 
