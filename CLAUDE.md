@@ -43,7 +43,8 @@ pushed branch `new-thir` replaces its lowering, THIR, MIR and C++ printer
 - Master is merged into `new-thir` regularly, by the session that owns the branch. Nothing goes from
   `new-thir` to master before the switch.
 - Sema, macros, library, runtime and docs changes are made on master, even when `new-thir` needs them.
-  The one exception is the `print` macro, built on `new-thir`.
+  Two exceptions: the `print` macro, built on `new-thir`, and what `str` and `bytes` needed there
+  (`docs/NEW_THIR_DESIGN.md` 114).
 - On master, the old lowering, THIR, MIR and printer get only regressions and bugs that block somebody;
   everything else about them is filed.
 - On `new-thir`, a test in the list of working tests never breaks again. A new dependency between the
@@ -51,8 +52,9 @@ pushed branch `new-thir` replaces its lowering, THIR, MIR and C++ printer
 
 **This tree has the beginning of a new backend.** `tpyc/thir/`, `tpyc/mir/` and `tpyc/codegen_cpp/` are
 deleted here (`master` has them). `tpyc/backend.py` runs the new packages, which know function bodies over
-`int`, fixed-size integers, floats and `bool`, with `while` and `for i in range(..)`, so far; what else a program has stops it with
-"compiling ... is not supported yet" at its source line, and so does every extension build. What follows
+`int`, fixed-size integers, floats, `bool`, `str` and `bytes`, with `while`, `for i in range(..)` and calls
+of native functions, so far; what else a program has stops it with "compiling ... is not supported yet" at
+its source line, and so does every extension build. What follows
 from it, over the rest of this file:
 
 - `test_case` runs the front end of every case and compares its diagnostics and annotations. A case that is right

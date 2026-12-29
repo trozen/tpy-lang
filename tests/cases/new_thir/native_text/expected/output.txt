@@ -15,3 +15,226 @@
 56
 7
 78
+b'bytes of the module, longer th'
+a text of the module, longer t
+b'bytes that are given and mor!'
+a text that is given and mor!
+b'bytes'
+a text
+on_either_side
+a text longer than fifteen.a text longer than fifteen.!
+a text longer than fifteen.a text longer than fifteen.!
+a text longer than fifteen.a text longer than fifteen.!
+a text longer than fifteen.a text longer than fifteen.!
+a text longer than fifteen.<a text longer than fifteen.>a text longer than fifteen.
+of_a_number
+a text longer than fifteen............................
+nested
+a text longer than fifteen.a text longer than fifteen:a text longer than fifteen:-a text longer than fifteen.
+a text longer than fifteen.a text longer than fifteen:a text longer than fifteen:-a text longer than fifteen.a text longer than fifteen,
+in_conditions
+an if
+True
+a text longer than fifteen............................
+1
+True
+54
+an if
+False
+a text longer than fifteen............................
+1
+True
+54
+in_an_or
+True
+an if
+True
+an elif
+returned
+a text longer than fifteen.a text longer than fifteen.!
+of_a_parameter
+a text longer than fifteen.a text longer than fifteen.!
+two_at_once
+a text longer than fifteen.a text longer than fifteen:a text longer than fifteen.a text longer than fifteen:
+saved_anyway
+6
+2
+a text longer than fifteen.a text
+to_a_protocol
+'a text longer than fifteen'
+'a text longer than fifteen.'
+'a text longer than fifteen!'
+100000000000000000000
+10000000000000000000000000000000000000000
+100000000000000000001
+7
+7
+8
+True
+2.5
+5
+on_either_side
+b'a text longer than fifteen.a text longer than fifteen.!'
+b'a text longer than fifteen.a text longer than fifteen.!'
+b'a text longer than fifteen.a text longer than fifteen.!'
+b'a text longer than fifteen.a text longer than fifteen.!'
+b'a text longer than fifteen.<a text longer than fifteen.>a text longer than fifteen.'
+of_a_number
+b'a text longer than fifteen............................'
+nested
+b'a text longer than fifteen.a text longer than fifteen:a text longer than fifteen:-a text longer than fifteen.'
+b'a text longer than fifteen.a text longer than fifteen:a text longer than fifteen:-a text longer than fifteen.a text longer than fifteen,'
+in_conditions
+an if
+True
+b'a text longer than fifteen............................'
+1
+True
+54
+an if
+False
+b'a text longer than fifteen............................'
+1
+True
+54
+in_an_or
+True
+an if
+True
+an elif
+returned
+b'a text longer than fifteen.a text longer than fifteen.!'
+of_a_parameter
+b'a text longer than fifteen.a text longer than fifteen.!'
+two_at_once
+b'a text longer than fifteen.a text longer than fifteen:a text longer than fifteen.a text longer than fifteen:'
+saved_anyway
+6
+2
+b'a text longer than fifteen.a text'
+to_a_protocol
+b'a text longer than fifteen'
+b'a text longer than fifteen.'
+b'a text longer than fifteen!'
+a text of the module, longer ta text of the module, longer t?
+a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??
+b'bytes of the module, longer thbytes of the module, longer th?'
+b'bytes of the module, longer thbytes of the module, longer th?bytes of the module, longer thbytes of the module, longer th??'
+11
+12
+a text that is given.............................................
+texts
+b'a text longer than fifteen'
+b'a text longer than fifteen and more'
+b'a text longer than fifteen'
+b'a constant'
+b'a text longer than fifteen and more'
+a text longer than fifteen!
+a text longer than fifteen and more!
+a text longer than fifteen!
+a constant!
+a text longer than fifteen and more!
+a text longer than fifteen and more
+some_bytes
+736f6d652062797465732c206d6f7265207468616e206669667465656e
+736f6d652062797465732c206d6f7265207468616e206669667465656e20616e64206d6f7265
+736f6d652062797465732c206d6f7265207468616e206669667465656e
+6120636f6e7374616e74
+736f6d652062797465732c206d6f7265207468616e206669667465656e20616e64206d6f7265
+b'neetfif naht erom ,setyb emos'
+b'erom dna neetfif naht erom ,setyb emos'
+b'neetfif naht erom ,setyb emos'
+b'tnatsnoc a'
+b'erom dna neetfif naht erom ,setyb emos'
+29
+b'some bytes, more than fifteen and more'
+ints
+100000000000000000000
+100000000000000000001
+100000000000000000000
+100000000000000000000
+100000000000000000001
+10000000000000000000000000000000000000000
+10000000000000000000200000000000000000001
+10000000000000000000000000000000000000000
+10000000000000000000000000000000000000000
+10000000000000000000200000000000000000001
+small_ints
+20
+15
+3
+15
+-40
+-30
+-6
+-30
+floats
+2.5
+1.5
+1.5
+1.5
+-1.25
+-0.75
+-0.75
+-0.75
+of_a_protocol
+'a text longer than fifteen'
+'a text longer than fifteen!'
+'a text longer than fifteen'
+"a 'constant'"
+'a text longer than fifteen!'
+b'some bytes, more than fifteen'
+b'some bytes, more than fifteen!'
+b"a 'constant'"
+b'some bytes, more than fifteen!'
+-100000000000000000000
+-99999999999999999999
+-100000000000000000000
+7
+8
+2.5
+True
+True
+True
+True
+True
+True
+False
+True
+results
+a text longer than fifteen!?
+b'neetfif naht erom ,setyb emos?'
+'a text longer than fifteen''a text longer than fifteen'!
+a text longer than fifteen!-!
+612074657874206c6f6e676572207468616e206669667465656e21
+b'some bytes, more than fifteen'
+"b'some bytes, more than fifteen'"
+18
+28
+22539340290692258087863250
+2.0
+in_statements
+an if
+a text longer than fifteen!!!!!
+a text longer than fifteen!!!!!0!1!2!
+b'a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??'
+a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??!
+'a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??'
+True
+6279746573206f6620746865206d6f64756c652c206c6f6e6765722074686279746573206f6620746865206d6f64756c652c206c6f6e6765722074683f6279746573206f6620746865206d6f64756c652c206c6f6e6765722074686279746573206f6620746865206d6f64756c652c206c6f6e6765722074683f3f
+b'??ht regnol ,eludom eht fo setybht regnol ,eludom eht fo setyb?ht regnol ,eludom eht fo setybht regnol ,eludom eht fo setyb'
+b'bytes of the module, longer thbytes of the module, longer th?bytes of the module, longer thbytes of the module, longer th??'
+100000000000000000000
+10000000000000000000000000000000000000000
+-100000000000000000000
+13
+26
+13
+2.5
+-1.25
+-2.5
+a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??!
+154
+a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??!?0!1!
+a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??!?0!1!a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??!?0!1!.
+b'of the module, longer than fifteenof the module, longer than fifteen.'

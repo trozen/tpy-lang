@@ -8,7 +8,7 @@ from collections.abc import Iterable, Iterator
 from functools import cached_property
 
 from ..model.decls import SELF, FunctionDecl, FunctionKind, ParamKind, Program
-from ..model.nodes import Global
+from ..model.nodes import Call, Global
 from ..model.types import Borrowed, ClassId, ClassType, Ref, Type, TypeVar, target_of
 
 
@@ -29,6 +29,13 @@ class Index:
             if f.id.owner is not None:
                 members.setdefault(ClassId(f.id.module, f.id.owner), []).append(f)
         self.members = {c: tuple(fs) for c, fs in members.items()}
+
+    @cached_property
+    def written(self) -> tuple[FunctionDecl, ...]:
+        """The functions that an output makes from their statements: neither those it provides
+        itself nor what a protocol asks for, which nobody calls."""
+        return tuple(f for f in self.program.functions if f.native is None and (
+            f.id.owner is None or ClassId(f.id.module, f.id.owner) not in self.protocols))
 
     @cached_property
     def class_vars(self) -> dict[ClassId, tuple[Global, ...]]:
@@ -158,6 +165,32 @@ def expensive_to_copy(index: Index, t: Type) -> bool:
         return t.expensive_to_copy
     except AttributeError:
         raise TypeError(f"nothing says yet whether it is expensive to copy: {t!r}") from None
+
+
+def view_can_change(t: Type) -> bool:
+    """Of a type that is expensive to copy, whether a variable that looks at the value of
+    another one can look at yet another later."""
+    try:
+        return t.view_can_change
+    except AttributeError:
+        raise TypeError(f"nothing says yet whether a view of it can change: {t!r}") from None
+
+
+def never_modified(t: Type) -> bool:
+    """Whether no operation changes a value of the type."""
+    try:
+        return t.never_modified
+    except AttributeError:
+        raise TypeError(f"nothing says yet whether it can be modified: {t!r}") from None
+
+
+def gives_new(index: Index, call: Call) -> bool:
+    """Whether what a call gives is a value that nobody else has. Asked of a result whose type is
+    expensive to copy, as `str`: an iterator may point into what the function was lent. What a
+    function of the program gives is; the output of a native one may hand out what a variable
+    holds, but for one that adopts, whose declaration promises that it does not."""
+    native = index.functions[call.target.func].native
+    return native is None or bool(native.adopts)
 
 
 def _all_of(parts: Iterable[frozenset[str] | None]) -> frozenset[str] | None:

@@ -115,7 +115,7 @@ def _leave_out_users(found: dict[Id, Decl], left_out: dict[Id, Unlowered]) -> No
                 and id.name in ("__iter__", "__next__"):
             steps[ClassId(id.module, id.owner)].append(id)
     for id, d in found.items():
-        needed = list(_uses(d))
+        needed = list(uses(d))
         if isinstance(d, FunctionDecl):
             if d.id.owner is not None:
                 owner = ClassId(d.id.module, d.id.owner)
@@ -154,7 +154,8 @@ def _shown(id: Id) -> str:
     return ".".join(filter(None, (id.module, getattr(id, "owner", None), id.name)))
 
 
-def _uses(d: Decl) -> Iterator[Id]:
+def uses(d: Decl) -> Iterator[ClassId]:
+    """The classes and protocols that a declaration names."""
     types = [p.bound for p in d.type_params if p.bound is not None]
     if isinstance(d, ClassDecl):
         types += [f.type for f in d.known_fields]
@@ -209,8 +210,10 @@ def _function(f: sema.Func, id: FuncId) -> FunctionDecl:
     native = None
     if sema.is_native(f):
         binding = sema.binding(f)
+        has_self = kind is not FunctionKind.FUNCTION
         native = NativeFunction(_effects(f, params, writable),
-                                {"cpp": binding} if binding is not None else {})
+                                {"cpp": binding} if binding is not None else {},
+                                frozenset(k + has_self for k in sema.adopts(f)))
     return FunctionDecl(id, tuple(params), result, native, kind, tuple(type_params),
                         noalloc=sema.is_noalloc(f))
 

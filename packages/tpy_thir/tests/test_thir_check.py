@@ -403,6 +403,7 @@ BROKEN: dict[str, dict[str, Program]] = {
         "name of a home": change_class(P, home="a b"),
         "name of an output": plain("g", body=NativeFunction(
             bindings={"c++": Binding(BindingKind.TYPE, "x")})),
+        "parameter to take over": plain("g", body=NativeFunction(adopts=frozenset({0}))),
         "field in an effect": effect(Path(0, ("gone",)), Ref(OBJECT)),
         "field in an effect, of an element": effect(Path(0, (Element(), "gone")),
                                                     Ref(list_of(OBJECT))),
@@ -982,6 +983,9 @@ ALLOWED = {
         with_body(), FunctionDecl(FuncId("main", None, "g"), (
             ParamDecl("xs", Ref(list_of(I32))), ParamDecl("n", I32)), UNIT, NativeFunction(Effects(
                 reads=frozenset({Path(0, (Element(Argument(1)),))}))))),
+    "a parameter to take over": with_functions(with_body(), FunctionDecl(
+        FuncId("main", None, "g"), (ParamDecl("a", STR),), STR, NativeFunction(
+            adopts=frozenset({0})))),
     "a value type as self": method(ParamDecl("self", STR), owner="Text2"),
     "a method of a nested class": program(
         FunctionDecl(FuncId("main", "Out.In", "f"), (ParamDecl(

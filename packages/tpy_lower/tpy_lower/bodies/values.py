@@ -4,21 +4,22 @@ from __future__ import annotations
 
 import math
 import struct
+import typing
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import TypeVar
 
 from tpy_thir import (
     INTEGERS, NUMBERS, BigInt, Block, Bool, Call, Check, Convert, Fixed, FixedInt, Float, FuncId,
     FunctionDecl, Global, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Node, Op,
-    Operation, Place, Read, Store, Type, Typing, Value, always_fits, checks_of,
+    Operation, Place, Read, Store, Type, TypeVar, Typing, Value, always_fits, checks_of,
+    target_of,
 )
 
 from .. import sema
 from ..errors import MissingFact, NotSupported
 
-N = TypeVar("N", bound=Node)
+N = typing.TypeVar("N", bound=Node)
 
 _ARITHMETIC = {"+": Operation.ADD, "-": Operation.SUB, "*": Operation.MUL,
                "div": Operation.TRUEDIV, "//": Operation.FLOORDIV, "%": Operation.MOD}
@@ -166,15 +167,19 @@ class Values:
         number = sema.constant(self.code, e)
         if number is not None:
             if literal is None:
-                literal = sema.number_type(self.code, sema.expression_type(self.code, e), line)
+                literal = sema.body_type(self.code, sema.expression_type(self.code, e), line)
             return _constant(number, literal, line)
         if isinstance(e, sema.syntax.TpyCoerce):
             sema.syntax.only(e, "expr", "actual_type", "expected_type", "coercion", "context_kind",
                              "context_msg", "by_step")
             return self.into(self.value(e.expr, literal),
-                             sema.number_type(self.code, e.expected_type, line), line)
+                             sema.body_type(self.code, e.expected_type, line), line)
         if isinstance(e, sema.syntax.TpyBoolLiteral):
             return Literal(e.value, Bool())
+        if isinstance(e, (sema.syntax.TpyStrLiteral, sema.syntax.TpyBytesLiteral)):
+            sema.syntax.only(e, "value")
+            return Literal(e.value, sema.body_type(
+                self.code, sema.expression_type(self.code, e), line))
         if isinstance(e, sema.syntax.TpyName):
             sema.syntax.only(e, "name")
             return Read(self.place(e.name, line))
@@ -197,7 +202,7 @@ class Values:
         if e.op not in ("-", "+"):
             raise NotSupported(line, f"the operator {e.op}")
         self._number(sema.picked_unary(e), e.op, line)
-        result = sema.number_type(self.code, sema.result_type(self.code, e), line)
+        result = sema.body_type(self.code, sema.result_type(self.code, e), line)
         value = self.into(self.value(e.operand), result, line)
         return self._arithmetic(Operation.NEG, (value,), result, line) if e.op == "-" else value
 
@@ -217,11 +222,18 @@ class Values:
         """`left op right`, also where it is written `left op= right`. Python has whole
         numbers of any size: the operation is one on numbers of its result's type, and the
         operands are converted to that. Only `/` of two whole numbers is not: it gives the
-        float next to the exact quotient, which the quotient of two floats is not always."""
+        float next to the exact quotient, which the quotient of two floats is not always.
+        An operator of any other type is a call of the method that the analysis picked."""
         if e.op not in _ARITHMETIC:
             raise NotSupported(line, f"the operator {_WRITTEN.get(e.op, e.op)}")
-        takes = sema.picked(e)
-        result = sema.number_type(self.code, sema.result_type(self.code, e), line)
+        picked = sema.picked(self.code, e)
+        result = sema.body_type(self.code, sema.result_type(self.code, e), line)
+        if not isinstance(result, NUMBERS):
+            if e.op != "+":
+                raise NotSupported(line, f"the operator {_WRITTEN.get(e.op, e.op)} on anything "
+                                         "but numbers")
+            return self._method(picked, self.value(left), self.value(right), line)
+        takes = picked.left, picked.right
         values = [self.value(x) for x in (left, right)]
         wants = [result, result]
         if e.op == "div" and all(isinstance(self._type(v, line), INTEGERS) for v in values):
@@ -232,7 +244,7 @@ class Values:
 
     def _number(self, t: sema.TpyType | None, op: str, line: int | None) -> Type:
         """What the method behind an operator takes, where that is a number's own."""
-        found = sema.number_type(self.code, t, line)
+        found = sema.body_type(self.code, t, line)
         if not isinstance(found, NUMBERS):
             raise NotSupported(line, f"the operator {op} on anything but numbers")
         return found
@@ -254,16 +266,29 @@ class Values:
                  right: Value | None = None) -> Value:
         """`left`, `right`: the operand where it has run already."""
         line = sema.syntax.line_of(e)
+        picked = sema.compared(self.code, e)
         own = self._operand_types(e)
-        takes = [sema.number_type(self.code, t, line) for t in sema.compared(self.code, e)]
+        takes = [sema.body_type(self.code, t, line) for t in (picked.left, picked.right)]
         args = tuple(
             self.into(v if v is not None else self.value(x, literal), t, line)
             for v, x, literal, t in zip((left, right), (e.left, e.right), own, takes))
+        if not all(isinstance(t, (*NUMBERS, Bool)) for t in takes):
+            return self.at(line, self._method(picked, *args, line))
         return self.at(line, Op(_COMPARISONS[e.op], args, frozenset(), Bool()))
+
+    def _method(self, picked: sema.Picked, left: Value, right: Value, line: int | None) -> Call:
+        """An operator as a call of its method."""
+        if not picked.on_left:
+            raise NotSupported(line, f"the operator of {picked.method.name}")
+        fid = self.names.use(picked.method, line)
+        fn = self.names.index.functions[fid]
+        args = tuple(self.due(v, p.type, line)
+                     for v, p in zip((left, right), fn.params, strict=True))
+        return Call(Fixed(fid), (), args, fn.result)
 
     def _operand_types(self, e: sema.syntax.TpyBinOp) -> list[Type]:
         line = sema.syntax.line_of(e)
-        return [sema.number_type(self.code, t, line) for t in sema.operands(self.code, e)]
+        return [sema.body_type(self.code, t, line) for t in sema.operands(self.code, e)]
 
     def _chain(self, e: sema.syntax.TpyChainedCompare, line: int | None) -> Value:
         """`a < b < c` is `a < b and b < c`, but `b` runs once: what may differ the
@@ -307,38 +332,47 @@ class Values:
     def _call(self, e: sema.syntax.TpyCall, line: int | None) -> Value:
         given = sema.converted(e)
         if given is not None:
-            want = sema.number_type(self.code, sema.expression_type(self.code, e), line)
+            want = sema.body_type(self.code, sema.expression_type(self.code, e), line)
             number = sema.constant(self.code, given)
             if number is not None and isinstance(want, Float):
                 # At once, not by way of the type that the constructor takes.
                 return _constant(number, want, line)
             value = self.value(given)
             if not all(isinstance(t, NUMBERS) for t in (want, self._type(value, line))):
-                raise NotSupported(line, "a conversion of anything but a number to a number")
+                of, to = (sema.type_name(self.code, x) for x in (given, e))
+                raise NotSupported(line, f"a conversion of {of} to {to}")
             return self.convert(value, want, line)
         fid = self.names.use(sema.callee(e), line)
         fn = self.names.index.functions[fid]
         args: list[Value] = []
+        # What a parameter asks for by a protocol alone has the type of what it is given.
+        given_types: dict[str, Type] = {}
         turns: list[tuple[int, int]] = []
         for k, (p, a) in enumerate(zip(fn.params, sema.arguments(e), strict=True)):
             if a.turn is None:
                 args.append(self._default(self.names.codes[fid.module], a.value, p.type, line))
                 continue
             turns.append((a.turn, k))
-            args.append(self.due(self.value(a.value), p.type, line))
+            value, want = self.value(a.value), target_of(p.type)
+            if isinstance(want, TypeVar):
+                name, want = want.name, self._type(value, line)
+                given_types[name] = want
+            args.append(self.due(value, want, line))
         written = [k for _, k in sorted(turns)]
         order = None
         if written != sorted(written):
             order = *written, *sorted(set(range(len(args))) - set(written))
-        return Call(Fixed(fid), (), tuple(args), fn.result, order=order)
+        types = tuple(given_types[p.name] for p in fn.type_params)
+        return Call(Fixed(fid), types, tuple(args), fn.result, order=order)
 
     def _default(self, code: sema.Code, e: sema.syntax.TpyExpr, want: Type, line: int | None
                  ) -> Value:
         value = sema.default(code, e)
         if value is None:
-            raise NotSupported(line, "a default that is no number and no bool")
-        t = sema.number_type(code, sema.expression_type(code, e), line)
-        found = Literal(value, t) if isinstance(value, bool) else _constant(value, t, line)
+            raise NotSupported(line, "a default that is no constant")
+        t = sema.body_type(code, sema.expression_type(code, e), line)
+        found = (Literal(value, t) if isinstance(value, (bool, str, bytes))
+                 else _constant(value, t, line))
         # The analysis does not say this conversion.
         return self.into(self.at(line, found), want, line)
 

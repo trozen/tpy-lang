@@ -230,7 +230,7 @@ def bytes_view_clean(v: BytesView) -> int32:  # tpyc: mir(covered)
 # remedy, clean: the remedy the str warnings offer -- a copy under another name is owned storage
 def copy_under_name(s: str) -> str:  # tpyc: mir(covered)
     t = s + "!"
-    u = t  # tpyc: type(String)
+    u = t  # tpyc: type(str)
     for c in u:  # tpyc: ok
         t = t + "x"  # tpyc: ok
     return t + u

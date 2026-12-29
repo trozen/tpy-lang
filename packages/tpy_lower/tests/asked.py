@@ -251,7 +251,8 @@ class _Asked:
             for k in i.return_borrows_from}
         return {"does nothing beside": known, "writes": writes, "keeps": keeps,
                 "reads": {itself if k + me == 0 else str(k + me)
-                          for k in range(-me, len(params))}, "result from": borrows}
+                          for k in range(-me, len(params))}, "result from": borrows,
+                "may take over": {k + me for k in i.adopted_params}}
 
     def checked(self) -> Any:
         def spelled(f: Any) -> tuple[object, ...]:
@@ -337,7 +338,8 @@ class _Said:
                 "does nothing beside": e.known, "reads": set(map(_part, e.reads)),
                 "writes": {(_part(p), how.value) for p, how in e.writes},
                 "keeps": {(_part(by), _part(p)) for by, p in e.keeps},
-                "result from": set(map(_part, e.result_from))}
+                "result from": set(map(_part, e.result_from)),
+                "may take over": set(native.adopts)}
         return out
 
 

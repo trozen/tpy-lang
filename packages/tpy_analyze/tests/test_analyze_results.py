@@ -444,36 +444,36 @@ def test_an_unknown_question_is_an_error() -> None:
 
 
 def test_every_gap_of_a_program_is_told() -> None:
-    text = ExprStmt(call(PRINTS.id, num(1), gives=Str()))
+    text = ExprStmt(call(PRINTS.id, num(1), gives=Char()))
     shift = ExprStmt(op("shl", read("n"), num(2), checks=("overflow", "range")))
     g = replace(f(Return(read("n"))), id=FuncId("main", None, "g"))
     assert gaps(PRINTS, f(While(LOOP, (GONE, shift, text, If(LOOP, (GONE,)))),
                           result=UNIT), g, func("h", result=I32)) == [
         ("f", None, "a `del`"), ("f", None, "the operator <<"),
-        ("f", None, "a value of the type str"), ("f", None, "a `del`"),
+        ("f", None, "a value of the type char"), ("f", None, "a `del`"),
         ("h", None, "h, which may end without a result,")]
 
 
 def test_what_a_condition_has_says_nothing_about_its_statements() -> None:
-    asked = call(LENGTH.id, call(PRINTS.id, num(1), gives=Str()), gives=I32)
+    asked = call(LENGTH.id, call(PRINTS.id, num(1), gives=Char()), gives=I32)
     asks = less(asked, num(1))
     for s in (While(LOOP, (If(asks, (GONE,), (GONE,)),)), While(asks, (GONE, GONE)),
               *(ForEach(Local("i"), Count(*(asked if k == at else num(1) for k in range(3))),
                         (GONE, GONE)) for at in range(3))):
         assert [what for *_, what in gaps(PRINTS, LENGTH, f(s, Return(num(1)), i=I32))] == [
-            "a value of the type str", "a `del`", "a `del`"]
+            "a value of the type char", "a `del`", "a `del`"]
 
 
-PRINTS = replace(SAY, id=FuncId("lib", None, "prints"), result=Str())
-LENGTH = replace(PURE, id=FuncId("lib", None, "length"), params=(ParamDecl("a", Str()),))
+PRINTS = replace(SAY, id=FuncId("lib", None, "prints"), result=Char())
+LENGTH = replace(PURE, id=FuncId("lib", None, "length"), params=(ParamDecl("a", Char()),))
 TAKES_NONE = replace(PURE, id=FuncId("lib", None, "takes"), params=(ParamDecl("a", UNIT),))
 NOTHING = replace(PURE, id=FuncId("lib", None, "nothing"), result=UNIT)
 
 
 @pytest.mark.parametrize("fn, what", [
-    (f(ExprStmt(Literal("a", Str())), result=UNIT), "a value of the type str"),
-    (f(ExprStmt(Literal("a", Str())), result=UNIT, s=Str()), "the type str"),
-    (f(result=UNIT, params=(("s", Str()),)), "the type str"),
+    (f(ExprStmt(Literal("a", Char())), result=UNIT), "a value of the type char"),
+    (f(ExprStmt(Literal("a", Char())), result=UNIT, s=Char()), "the type char"),
+    (f(result=UNIT, params=(("s", Char()),)), "the type char"),
     # `None` is a result, and no value of a variable.
     (f(ExprStmt(call(TAKES_NONE.id, call(NOTHING.id, num(1), gives=UNIT), gives=I32)),
        result=UNIT), "a value of the type None"),

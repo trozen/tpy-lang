@@ -175,14 +175,11 @@ void arguments() {
         int32_t __s4 = ::tpyapp::main::say(1);
         std::cout << ::tpyapp::main::three(::tpyapp::main::say(2), 5, __s4) << "\n";
     }
+    std::cout << ::tpyapp::main::three(::tpyapp::main::say(2), G, 1) << "\n";
     {
-        int32_t __s5 = ::tpyapp::main::say(2);
-        std::cout << ::tpyapp::main::three(__s5, G, 1) << "\n";
-    }
-    {
-        int32_t __s6 = ::tpyapp::main::say(1);
-        int32_t __s7 = ::tpyapp::main::say(2);
-        std::cout << ::tpyapp::main::only(__s6, ::tpyapp::main::say(3), __s7) << "\n";
+        int32_t __s5 = ::tpyapp::main::say(1);
+        int32_t __s6 = ::tpyapp::main::say(2);
+        std::cout << ::tpyapp::main::only(__s5, ::tpyapp::main::say(3), __s6) << "\n";
     }
 }
 
@@ -210,40 +207,37 @@ void by_name() {
     int32_t n = 2;
     std::cout << ::tpyapp::main::three(::tpy::add_check<int32_t>(n, 2), ::tpy::add_check<int32_t>(n, 1), 6) << "\n";
     std::cout << ::tpyapp::main::three(2, ::tpyapp::main::say(4), 6) << "\n";
+    std::cout << ::tpyapp::main::three(G, ::tpyapp::main::say(4), 6) << "\n";
     {
-        int32_t __s0 = ::tpyapp::main::say(4);
+        int32_t __s0 = ::tpyapp::main::add(4);
         std::cout << ::tpyapp::main::three(G, __s0, 6) << "\n";
     }
     {
-        int32_t __s1 = ::tpyapp::main::add(4);
-        std::cout << ::tpyapp::main::three(G, __s1, 6) << "\n";
+        int32_t __s1 = G;
+        std::cout << ::tpyapp::main::three(::tpyapp::main::add(4), __s1, 6) << "\n";
     }
     {
-        int32_t __s2 = G;
-        std::cout << ::tpyapp::main::three(::tpyapp::main::add(4), __s2, 6) << "\n";
+        int32_t __s2 = ::tpyapp::main::say(3);
+        int32_t __s3 = ::tpyapp::main::say(4);
+        std::cout << ::tpyapp::main::three(__s2, ::tpyapp::main::say(5), __s3) << "\n";
     }
     {
-        int32_t __s3 = ::tpyapp::main::say(3);
-        int32_t __s4 = ::tpyapp::main::say(4);
-        std::cout << ::tpyapp::main::three(__s3, ::tpyapp::main::say(5), __s4) << "\n";
+        int32_t __s4 = ::tpyapp::main::add(1);
+        std::cout << ::tpyapp::main::three(G, __s4, n) << "\n";
     }
     {
-        int32_t __s5 = ::tpyapp::main::add(1);
-        std::cout << ::tpyapp::main::three(G, __s5, n) << "\n";
+        int32_t __s5 = ::tpyapp::main::say(1);
+        int32_t __s6 = ::tpyapp::main::three(::tpy::add_check<int32_t>(n, 1), __s5, 6);
+        int32_t __s7 = G;
+        std::cout << ::tpyapp::main::three(::tpyapp::main::three(::tpyapp::main::add(2), 5, __s7), __s6, 6) << "\n";
     }
-    {
-        int32_t __s6 = ::tpyapp::main::say(1);
-        int32_t __s7 = ::tpyapp::main::three(::tpy::add_check<int32_t>(n, 1), __s6, 6);
-        int32_t __s8 = G;
-        std::cout << ::tpyapp::main::three(::tpyapp::main::three(::tpyapp::main::add(2), 5, __s8), __s7, 6) << "\n";
-    }
-    std::cout << ::tpy::print_bool((::tpyapp::main::three(n, ::tpyapp::main::say(1), 6) < 9 && ({ int32_t __s9 = ::tpyapp::main::add(1); int32_t __s10 = ::tpyapp::main::three(G, __s9, 6); __s10 < ::tpyapp::main::three(n, 5, ::tpyapp::main::say(2)); }))) << "\n";
-    std::cout << ::tpy::print_bool((::tpyapp::main::three(n, ::tpyapp::main::say(1), 6) < 9 || ({ int32_t __s11 = ::tpyapp::main::add(1); int32_t __s12 = ::tpyapp::main::three(G, __s11, 6); __s12 < ::tpyapp::main::three(n, 5, ::tpyapp::main::say(2)); }))) << "\n";
+    std::cout << ::tpy::print_bool((::tpyapp::main::three(n, ::tpyapp::main::say(1), 6) < 9 && ({ int32_t __s8 = ::tpyapp::main::add(1); int32_t __s9 = ::tpyapp::main::three(G, __s8, 6); __s9 < ::tpyapp::main::three(n, 5, ::tpyapp::main::say(2)); }))) << "\n";
+    std::cout << ::tpy::print_bool((::tpyapp::main::three(n, ::tpyapp::main::say(1), 6) < 9 || ({ int32_t __s10 = ::tpyapp::main::add(1); int32_t __s11 = ::tpyapp::main::three(G, __s10, 6); __s11 < ::tpyapp::main::three(n, 5, ::tpyapp::main::say(2)); }))) << "\n";
     std::cout << ::tpy::print_bool(({ int32_t _h0 = ::tpyapp::main::say(2); n < _h0 && _h0 < G; })) << "\n";
     std::cout << ::tpy::print_bool(({ int32_t _h1 = ::tpyapp::main::say(3); n < _h1 && _h1 < G; })) << "\n";
     {
-        int32_t __s13 = ::tpyapp::main::say(6);
-        ::tpyapp::main::three(::tpyapp::main::say(7), __s13, 6);
+        int32_t __s12 = ::tpyapp::main::say(6);
+        ::tpyapp::main::three(::tpyapp::main::say(7), __s12, 6);
     }
     ::tpyapp::main::three(n, ::tpyapp::main::say(6), 6);
     G = 1;
@@ -275,18 +269,18 @@ void conditions() {
     if (({ int32_t __s0 = ::tpyapp::main::say(1); (__s0 < ::tpyapp::main::say(2) && ::tpyapp::main::told(false, 7)) || ::tpyapp::main::told(true, 8); })) {
         std::cout << 9 << "\n";
     }
-    while (({ int32_t __s1 = ::tpyapp::main::say(1); int32_t __s2 = ::tpy::add_check<int32_t>(__s1, G); __s2 < ::tpy::add_check<int32_t>(::tpyapp::main::say(2), 20); })) {
+    while (({ int32_t __s1 = ::tpy::add_check<int32_t>(::tpyapp::main::say(1), G); __s1 < ::tpy::add_check<int32_t>(::tpyapp::main::say(2), 20); })) {
         ::tpyapp::main::add(4);
     }
-    std::cout << ::tpy::print_bool((!::tpyapp::main::told(true, 5) || ({ int32_t __s3 = ::tpyapp::main::say(1); __s3 == ::tpyapp::main::say(2); }))) << "\n";
-    std::cout << ::tpy::print_bool((::tpyapp::main::told(true, 5) || ({ int32_t __s4 = ::tpyapp::main::say(1); __s4 == ::tpyapp::main::say(2); }))) << "\n";
+    std::cout << ::tpy::print_bool((!::tpyapp::main::told(true, 5) || ({ int32_t __s2 = ::tpyapp::main::say(1); __s2 == ::tpyapp::main::say(2); }))) << "\n";
+    std::cout << ::tpy::print_bool((::tpyapp::main::told(true, 5) || ({ int32_t __s3 = ::tpyapp::main::say(1); __s3 == ::tpyapp::main::say(2); }))) << "\n";
     {
-        bool __s5 = ::tpyapp::main::told(true, 1) && ::tpyapp::main::told(false, 2);
-        std::cout << ::tpy::print_bool((__s5 == ({ int32_t _h0 = ::tpyapp::main::say(3); int32_t _h1 = ::tpyapp::main::say(4); _h0 < _h1 && _h1 < ::tpyapp::main::say(5); }))) << "\n";
+        bool __s4 = ::tpyapp::main::told(true, 1) && ::tpyapp::main::told(false, 2);
+        std::cout << ::tpy::print_bool((__s4 == ({ int32_t _h0 = ::tpyapp::main::say(3); int32_t _h1 = ::tpyapp::main::say(4); _h0 < _h1 && _h1 < ::tpyapp::main::say(5); }))) << "\n";
     }
     {
-        bool __s6 = ::tpyapp::main::told(false, 1) || ::tpyapp::main::told(true, 2);
-        std::cout << ::tpy::print_bool((__s6 == ::tpyapp::main::told(true, 3))) << "\n";
+        bool __s5 = ::tpyapp::main::told(false, 1) || ::tpyapp::main::told(true, 2);
+        std::cout << ::tpy::print_bool((__s5 == ::tpyapp::main::told(true, 3))) << "\n";
     }
 }
 
@@ -318,14 +312,11 @@ void __tpy_init() {
     ::tpyapp::main::by_name();
     ::tpyapp::main::chains();
     ::tpyapp::main::conditions();
-    {
-        int32_t __s0 = ::tpyapp::main::say(1);
-        std::cout << ::tpy::add_check<int32_t>(__s0, G) << "\n";
-    }
+    std::cout << ::tpy::add_check<int32_t>(::tpyapp::main::say(1), G) << "\n";
     std::cout << ::tpyapp::main::three(1, ::tpyapp::main::say(2), 6) << "\n";
     {
-        int32_t __s1 = ::tpyapp::main::add(1);
-        std::cout << ::tpyapp::main::three(G, __s1, 6) << "\n";
+        int32_t __s0 = ::tpyapp::main::add(1);
+        std::cout << ::tpyapp::main::three(G, __s0, 6) << "\n";
     }
     std::cout << ::tpyapp::main::three(::tpy::add_check<int32_t>(G, 2), ::tpy::add_check<int32_t>(G, 1), 6) << "\n";
 }

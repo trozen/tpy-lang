@@ -246,6 +246,7 @@ cases/bytes/error_bytearray_in_bytes_tuple_arg
 cases/bytes/error_bytearray_return_by_value
 cases/bytes/error_bytearray_slice_assign_str
 cases/bytes/error_bytes_at_bytearray_slot
+cases/bytes/error_bytes_aug_text
 cases/bytes/error_bytes_reassign_int
 cases/bytes/error_bytes_str_mismatch
 cases/bytes/error_bytesview_dangling_after_augassign
@@ -2258,6 +2259,7 @@ cases/nested_def/error_sibling_read_block_dead
 cases/nested_def/error_try_def_read_in_handler
 cases/nested_def/error_two_block_defs_read_after
 cases/new_thir/big_int
+cases/new_thir/bytes
 cases/new_thir/functions
 cases/new_thir/names
 cases/new_thir/native_text
@@ -2274,6 +2276,7 @@ cases/new_thir/panic_overflow_inside
 cases/new_thir/panic_range_step_zero
 cases/new_thir/panic_zero_division
 cases/new_thir/ranges
+cases/new_thir/text
 cases/new_thir/variables
 cases/none_safety/error_narrow_lost_in_loop
 cases/none_safety/error_narrow_lost_in_while

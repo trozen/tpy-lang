@@ -160,6 +160,8 @@ class _Writer:
         if native is not None:
             if native.effects != Effects():
                 out.append("  effects " + "; ".join(self.effects(native.effects)))
+            if native.adopts:
+                out.append("  adopts " + ", ".join(map(self.scope.param, sorted(native.adopts))))
             out += self.bindings(native.bindings)
         if f.locals:
             out.append("  locals " + ", ".join(map(self.local, f.locals)))

@@ -14,10 +14,10 @@ from tpy_mir import (
     BodyId, Counter, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Summary, Table,
 )
 from tpy_thir import (
-    BigInt, Binding, BindingKind, Block, Break, Continue, Convert, Count, Effects, ExprStmt, FixedInt,
-    Float, ForEach,
+    BigInt, Binding, BindingKind, Block, Break, Char, Continue, Convert, Count, Effects, ExprStmt,
+    FixedInt, Float, ForEach,
     FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp,
-    Module, NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, TypeParam,
+    Module, NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Type, TypeParam,
     TypeVar, Value, While, check, number, walk,
 )
 
@@ -40,7 +40,7 @@ TYPED = native("typed", "static_cast<{cpp}>({0})", "a")
 DIGIT = native("digit", "f({\u0660})", "a")
 PAIR = native("pair", "g({0}), {1}", "a", "b")
 PLUS = native("plus", "{0} + 1", "a")
-LENDS = FunctionDecl(FuncId("lib", None, "lends"), (), Str(), NativeFunction(
+LENDS = FunctionDecl(FuncId("lib", None, "lends"), (), Char(), NativeFunction(
     Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "text()")}))
 BOUND = FunctionDecl(FuncId("lib", None, "bound"), (ParamDecl("a", I32),), I32, NativeFunction(
     Effects(), {"cpp": Binding(BindingKind.FUNCTION, "bound")}))
@@ -379,7 +379,7 @@ def gaps(fn: Any, r: MirResult | None = None) -> list[tuple[int | None, str]]:
 
 
 @pytest.mark.parametrize("v, what", [
-    (Literal("a", Str()), "a constant of the type str"),
+    (Literal("a", Char()), "a constant of the type char"),
     (call(MORE.id, num(1), gives=I32), "the C++ text 'f({0}, {1})' of more"),
     (call(TYPED.id, num(1), gives=I32), "the C++ text 'static_cast<{cpp}>({0})' of typed"),
     # Python's `int` reads such a digit, the compiler's own reader of the text does not.
@@ -452,11 +452,9 @@ def test_a_native_function_gets_a_constant_of_the_right_type() -> None:
 
 
 def test_a_type_without_cpp_stands_at_the_statement_that_needs_it() -> None:
-    fn = f(Store(Local("s"), call(LENDS.id, gives=Str())), result=UNIT, s=Str())
+    fn = f(Store(Local("s"), call(LENDS.id, gives=Char())), result=UNIT, s=Char())
     r = result(fn, slots={"s": starts(fn.statements[0])})
-    # Neither a text of its own nor a view of one, which will be no reference as for an `int`.
-    for held in Storage:
-        assert gaps(fn, replace(r, storage=Table("storage", {"s": held}))) == [(1, "the type str")]
+    assert gaps(fn, r) == [(1, "the type char")]
 
 
 def test_everything_that_has_no_cpp_is_told() -> None:
@@ -499,9 +497,9 @@ def test_an_answer_of_another_kind_is_an_error() -> None:
 def test_a_variable_of_a_module_without_cpp_does_not_hide_the_rest() -> None:
     fn = f(ExprStmt(call(BOUND.id, num(1), gives=I32)), result=UNIT)
     with pytest.raises(Gaps) as e:
-        files(fn, globals=(GlobalDecl(Global("main", None, "S"), Str()),))
+        files(fn, globals=(GlobalDecl(Global("main", None, "S"), Char()),))
     assert [(g.function, g.what) for g in e.value.found] == [
-        (None, "the type str"), (fn.id, "the native function bound")]
+        (None, "the type char"), (fn.id, "the native function bound")]
 
 
 def test_functions_that_cpp_cannot_tell_apart_are_an_error() -> None:

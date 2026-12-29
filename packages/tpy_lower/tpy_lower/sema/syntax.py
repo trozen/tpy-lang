@@ -22,10 +22,11 @@ from tpyc.parse.nodes import (
 from ..errors import NotSupported
 
 __all__ = [
-    "TpyAugAssign", "TpyBinOp", "TpyBoolLiteral", "TpyBreak", "TpyCall",
+    "TpyAugAssign", "TpyBinOp", "TpyBoolLiteral", "TpyBreak", "TpyBytesLiteral", "TpyCall",
     "TpyChainedCompare", "TpyCoerce", "TpyContinue", "TpyExpr", "TpyExprStmt",
     "TpyFloatLiteral", "TpyForEach", "TpyFunction", "TpyGlobal", "TpyIf", "TpyImport",
     "TpyIntLiteral", "TpyMethodCall", "TpyName", "TpyPassStmt", "TpyReturn", "TpyStmt",
+    "TpyStrLiteral",
     "TpyUnaryOp", "TpyVarDecl", "TpyWhile", "bound_name", "is_constant", "is_none",
     "line_of", "only", "shown",
 ]
@@ -134,8 +135,8 @@ def _is_set(f: Field[object], value: object) -> bool:
 
 def is_constant(e: TpyExpr) -> bool:
     """A constant, as a docstring is: on a line of its own it does nothing."""
-    return isinstance(e, (TpyStrLiteral, TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
-                          TpyNoneLiteral))
+    return isinstance(e, (TpyStrLiteral, TpyBytesLiteral, TpyIntLiteral, TpyFloatLiteral,
+                          TpyBoolLiteral, TpyNoneLiteral))
 
 
 def is_none(e: TpyExpr | None) -> bool:

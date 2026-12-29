@@ -99,15 +99,15 @@ class bytes(NativeIterable[uint8], Iterable[uint8], Comparable, Equatable):
     def __contains__(self, value: bytes) -> bool: ...
 
     @dispatch
-    @native("tpy::bytes_concat", function=True, result={"self": "adopts"})
+    @native("tpy::bytes_concat", function=True, transient=True, result={"self": "adopts"})
     @readonly
     def __add__(self, other: bytes) -> bytes: ...
     @dispatch
-    @native("tpy::bytes_concat", function=True, result={"self": "adopts"})
+    @native("tpy::bytes_concat", function=True, transient=True, result={"self": "adopts"})
     @readonly
     def __add__(self, other: bytearray) -> bytes: ...
     @dispatch
-    @native("tpy::bytes_concat", function=True, result={"self": "adopts"})
+    @native("tpy::bytes_concat", function=True, transient=True, result={"self": "adopts"})
     @readonly
     def __add__(self, other: BytesView) -> bytes: ...
 

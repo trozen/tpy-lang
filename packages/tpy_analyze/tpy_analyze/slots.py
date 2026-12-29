@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable
+from dataclasses import dataclass, field
 from typing import NamedTuple
 
 from tpy_mir import BodyId, BodyPart, MirResult, Slot
@@ -19,9 +20,24 @@ from tpy_thir import (
 )
 
 
-def slots(fn: FunctionDecl, result: MirResult) -> Counter[str]:
-    """Fills `slots` and `counter` of one function. Gives how many places store to each of its
-    variables, the parameters included."""
+@dataclass
+class Variables:
+    """What `storage` needs to know of the variables of a function, its parameters included.
+
+      `stores`: how many places store to each, a loop to its own variable among them.
+      `given`: the stores to each but those of loops.
+    """
+    stores: Counter[str] = field(default_factory=Counter)
+    given: dict[str, list[Store]] = field(default_factory=dict)
+
+    def all_given(self, name: str) -> list[Store] | None:
+        """The stores to a variable; None: a loop stores to it, too."""
+        found = self.given.get(name, [])
+        return found if len(found) == self.stores[name] else None
+
+
+def slots(fn: FunctionDecl, result: MirResult) -> Variables:
+    """Fills `slots` and `counter` of one function."""
     found = _Slots()
     found.body(fn.statements, BodyId())
     names = {v.name for v in fn.locals}
@@ -32,9 +48,9 @@ def slots(fn: FunctionDecl, result: MirResult) -> Counter[str]:
             count[body] += 1
     for loop, name in found.loops.items():
         own = (name in names and found.lives[name].body == BodyId(loop)
-               and found.stores[name] == 1)
+               and found.all.stores[name] == 1)
         result.counter.put(loop, Counts.SAME if own else Counts.SEPARATE)
-    return found.stores
+    return found.all
 
 
 class _Lives(NamedTuple):
@@ -48,7 +64,7 @@ class _Slots:
     """Goes through a body once, in the order of the source.
 
       `lives`: the variables in the order they are named first.
-      `stores`: how many places store to each, a loop to its own variable among them.
+      `all`: what else is found out about them.
       `loops`: the variable of each loop over numbers.
       `here`: the list of statements that is gone through now, and `now` the one of them.
       `around`: for each list that is done, the one around it and the statement there that
@@ -57,7 +73,7 @@ class _Slots:
 
     def __init__(self) -> None:
         self.lives: dict[str, _Lives] = {}
-        self.stores: Counter[str] = Counter()
+        self.all = Variables()
         self.loops: dict[int, str] = {}
         self.around: dict[BodyId, tuple[BodyId, int]] = {}
         self.here, self.now = BodyId(), 0
@@ -112,6 +128,8 @@ class _Slots:
                 self.value(s.value)
             if isinstance(s, Store):
                 self.place(s.place, stored=True)
+                if isinstance(s.place, Local):
+                    self.all.given.setdefault(s.place.name, []).append(s)
         else:
             raise TypeError(f"no rule for the variables of {s!r}")
 
@@ -131,7 +149,7 @@ class _Slots:
 
     def place(self, p: Place, stored: bool = False) -> None:
         if isinstance(p, Local):
-            self.stores[p.name] += stored
+            self.all.stores[p.name] += stored
             before = self.lives.get(p.name)
             self.lives[p.name] = (_Lives(self.here, self.now, stored) if before is None
                                   else self.still_open(before))

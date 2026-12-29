@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import math
+import re
 from enum import IntEnum
 
 from tpy_mir import type_name
-from tpy_thir import BigInt, Bool, FixedInt, Float, Literal, Type, Unit
+from tpy_thir import BigInt, Bool, Bytes, FixedInt, Float, Literal, Str, Type, Unit
 
 from .errors import NotPrinted
 
@@ -37,6 +38,10 @@ def type_text(t: Type) -> str:
         return "float" if t.bits == 32 else "double"
     if isinstance(t, BigInt):
         return "::tpy::BigInt"
+    if isinstance(t, Str):
+        return "std::string"
+    if isinstance(t, Bytes):
+        return "::tpy::Bytes"
     if isinstance(t, Unit):
         return "void"
     raise NotPrinted(f"the type {type_name(t)}")
@@ -46,8 +51,18 @@ def shared_text(t: Type) -> str:
     """The type of a variable that looks at a value which another one holds."""
     if isinstance(t, BigInt):
         return f"const {type_text(t)}&"
-    # A text or bytes will be a view, given by value.
+    if isinstance(t, Str):
+        return "std::string_view"
+    if isinstance(t, Bytes):
+        return "::tpy::BytesView"
     raise NotPrinted(f"the type {type_name(t)}")
+
+
+def has_suffix(v: Literal, typed: bool) -> bool:
+    """Whether a constant is written as `"x"sv`, which C++ has to be told the meaning of.
+    `typed`: by `typed_literal`. Without the suffix it is a pointer: two of these are compared
+    by where they point, and C++ looks for the end itself, at the first zero byte."""
+    return isinstance(v.value, str) and (typed or "\0" in v.value)
 
 
 def literal(v: Literal) -> Text:
@@ -71,7 +86,35 @@ def literal(v: Literal) -> Text:
         # Python writes as many digits as give the same number again.
         text = f"{v.value!r}{'f' if v.type.bits == 32 else ''}"
         return text, Level.UNARY if text.startswith("-") else Level.PRIMARY
+    if isinstance(v.value, str) and isinstance(v.type, Str):
+        return _text(v, False)
+    if isinstance(v.value, bytes) and isinstance(v.type, Bytes):
+        return f"::tpy::bytes_literal({_quoted(v.value)}, {len(v.value)})", Level.PRIMARY
     raise NotPrinted(f"a constant of the type {type_name(v.type)}", v)
+
+
+def _text(v: Literal, typed: bool) -> Text:
+    return f"{_quoted(_utf8(v))}{'sv' if has_suffix(v, typed) else ''}", Level.PRIMARY
+
+
+def _utf8(v: Literal) -> bytes:
+    assert isinstance(v.value, str)
+    try:
+        return v.value.encode()
+    except UnicodeEncodeError:
+        raise NotPrinted("a text with half a character in it", v) from None
+
+
+_ESCAPED = {ord(c): "\\" + x for c, x in (
+    ("\\", "\\"), ('"', '"'), ("\n", "n"), ("\r", "r"), ("\t", "t"))}
+
+
+def _quoted(data: bytes) -> str:
+    """Bytes between quotes. An octal number has three digits at most, so what follows is never
+    read as a part of it, as it would be after a hexadecimal one."""
+    text = "".join(_ESCAPED.get(b) or (chr(b) if 32 <= b < 127 else f"\\{b:03o}") for b in data)
+    # Two question marks in a row may start a trigraph, which C++ compilers warn of.
+    return '"' + re.sub(r"(?<=\?)\?", r"\\?", text) + '"'
 
 
 def _from(n: int) -> str:
@@ -92,4 +135,6 @@ def typed_literal(v: Literal) -> Text:
     for another type."""
     if isinstance(v.type, FixedInt) and v.type != FixedInt(32):
         return f"static_cast<{type_text(v.type)}>({literal(v)[0]})", Level.PRIMARY
+    if isinstance(v.type, Str):
+        return _text(v, True)
     return literal(v)

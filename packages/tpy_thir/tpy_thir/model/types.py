@@ -18,8 +18,14 @@ class Type:
 
       `expensive_to_copy`: a value type whose copy may allocate. Each type states its own;
           one that states none has no answer yet. Asked by the function of this name.
+      `view_can_change`: of such a type, whether a variable that looks at the value of another
+          one can look at yet another later. A view of a text can, a reference cannot.
+      `never_modified`: of such a type, that no operation changes a value of it, so nobody can
+          see whether two variables share one.
     """
     expensive_to_copy: ClassVar[bool]
+    view_can_change: ClassVar[bool]
+    never_modified: ClassVar[bool]
 
 
 @dataclass(frozen=True)
@@ -59,18 +65,24 @@ class Char(Type):
 class Str(Type):
     """`str`: a text, which nothing can change."""
     expensive_to_copy = True
+    view_can_change = True
+    never_modified = True
 
 
 @dataclass(frozen=True)
 class Bytes(Type):
     """`bytes`: a row of bytes, which nothing can change."""
     expensive_to_copy = True
+    view_can_change = True
+    never_modified = True
 
 
 @dataclass(frozen=True)
 class BigInt(Type):
     """`int` without a limit on its size."""
     expensive_to_copy = True
+    view_can_change = False
+    never_modified = True
 
 
 @dataclass(frozen=True)

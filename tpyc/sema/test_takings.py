@@ -15,7 +15,7 @@ from ..parse import TpyExpr, TpyModule, TpyName, nodes
 from ..parse.nodes import (TpyAssign, TpyNamedExpr, walk_body_stmts,
                            walk_expr_tree)
 from ..testing import _compile, _entry
-from ..typesys import INT32, IntLiteralType, OwnType, SlotKind
+from ..typesys import INT32, STR, IntLiteralType, OwnType, SlotKind
 from . import capture_copies
 from .elem_paths import ElemPath
 from .landings import Role, boundary_of, move_holder
@@ -1030,6 +1030,22 @@ def f(xs: list[P], p: P) -> None:
         roles["param", 0] = right._replace(**change)
         assert any(reason in w for w in misplaced(ctx)), reason
     roles["param", 0] = right
+
+
+def test_the_box_of_an_any_takes_what_it_is_given() -> None:
+    entry = _analyzed("""
+from typing import Any
+def f() -> None:
+    out: list[Any] = []
+    if len(u := str(3)) > 0:
+        out.append(u)
+    print(len(out))
+""")
+    ctx = entry.analyzer.ctx
+    append = next(c for c in _holders(entry, "f", nodes.TpyMethodCall)
+                  if c.method == "append")
+    assert ctx.module_takings[append]["param", 0].slot == OwnType(STR)
+    assert not list(misplaced(ctx))
 
 
 def test_an_alias_read_beside_the_name_keeps_the_object_shared() -> None:

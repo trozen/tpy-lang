@@ -157,11 +157,15 @@ declarations those programs use. Like the real library's, its files get no
 warnings: a case does not report them, only errors. Only `tpy/_bootstrap` and `tpy/_typing` are
 whole copies. They are copied word for word, but the
 operators and constructors of the number types leave out their C++ text (they belong to the
-language, and the C++ output spells them), and a C++ text is always written
+language, and the C++ output spells them). The methods of `str`, `bytes`, `StrView` and
+`BytesView` stand as in the real library, with `@cpp_template` or the name of a C++ function
+(`@native("tpy::str_concat", function=True, ...)`); the last two are there because sema holds
+some locals as views and compares them by the methods of these. Any other C++ text is written
 `@native(cpp_template=...)`. Any other declaration
 enters with the program that needs it, and each program has to be right on the real
 library too. `testlib.py` holds what only tests use, `print` with one value
-per call, which `builtins` passes on until the real `print` compiles.
+per call, which `builtins` passes on until the real `print` compiles. It prints `bytes` as the
+real one does, by the runtime's `BytesPrinter`, so without a copy.
 `tests/test_new_thir_lib.py` holds the declarations to the real ones, and
 `tests/test_new_thir_run.py` runs the same cases on the real library.
 

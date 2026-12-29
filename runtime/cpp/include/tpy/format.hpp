@@ -10,6 +10,7 @@
 #include <cctype>
 #include <charconv>
 #include <cmath>
+#include <concepts>
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
@@ -204,17 +205,33 @@ inline std::string_view char_to_str(char c) {
 }
 
 /**
- * str_concat - Concatenate two string-like values into a new `String`.
+ * str_concat - Concatenate two string-like values into a new text: a
+ * `std::string`, as `str` is, or a `String` where the left one is a `String`.
  *
  * Takes both sides as string_view (zero-copy from std::string, string_view,
  * and const char*) and performs a single optimally-sized allocation.
  */
-inline String str_concat(std::string_view a, std::string_view b) {
-    String result;
+inline std::string str_concat(std::string_view a, std::string_view b) {
+    std::string result;
     result.reserve(a.size() + b.size());
     result.append(a);
     result.append(b);
     return result;
+}
+
+// The left text is made longer in place: a call passes it as a value of its own
+// only where nobody needs it any more. `b` may look into it, `append` allows that.
+template<typename S>
+    requires std::same_as<S, std::string> || std::same_as<S, String>
+inline S str_concat(S&& a, std::string_view b) {
+    a.append(b);
+    return std::move(a);
+}
+
+// A template, so that nothing is converted to a `String` for it.
+template<std::derived_from<String> S>
+inline String str_concat(const S& a, std::string_view b) {
+    return String(str_concat(std::string_view(a), b));
 }
 
 // -- str.split / str.join helpers ------------------------------------------
@@ -618,7 +635,7 @@ inline const char* bool_to_str(bool x) {
  *
  * Returns the TPy type the stub declares, not the std::string the body
  * builds: `String(std::string&&)` moves, so naming it here costs nothing and
- * spares every call site a wrap. Same for str_concat and float_to_str.
+ * spares every call site a wrap. Same for float_to_str.
  */
 template<typename T>
 inline String fixed_to_str(T x) {

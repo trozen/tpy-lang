@@ -7,14 +7,14 @@ import ast
 import re
 from collections import Counter
 from collections.abc import Callable, Iterator
-from dataclasses import fields
+from dataclasses import fields, replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from tpy_lower import MissingFact, NotSupported, Refused, lower, sema
+from tpy_lower import Invalid, MissingFact, NotSupported, Refused, lower, sema
 from tpy_lower.bodies.statements import declared
 from tpy_lower.sema import bodies
 from tpy_lower.sema.syntax import FORMS, WORDS, only
@@ -172,8 +172,8 @@ def test_numbers(lowered: Lower, text: str, gives: str, thir: str) -> None:
     # Nor for a constant that is none of the other type.
     ("s == 16777217", "bool", "a comparison of float32 and int32"),
     ("u > -1", "bool", "a comparison of uint64 and int32"),
-    ("bool(n)", "bool", "a conversion of anything but a number to a number"),
-    ("int32(n < 1)", "int32", "a conversion of anything but a number to a number"),
+    ("bool(n)", "bool", "a conversion of int32 to bool"),
+    ("int32(n < 1)", "int32", "a conversion of bool to int32"),
     ("n ** 2", "int32", "the operator **"),
 ])
 def test_what_numbers_cannot_do_yet(lowered: Lower, text: str, gives: str, what: str) -> None:
@@ -244,7 +244,7 @@ def test_numbers_without_a_limit(lowered: Lower, text: str, gives: str, thir: st
     (f"d * {10**400}", "float", "a whole number too large for a float"),
     ("int(d)", "int", "a conversion of a float to an int"),
     ("int(2.5)", "int", "a conversion of a float to an int"),
-    ("int(n < 1)", "int", "a conversion of anything but a number to a number"),
+    ("int(n < 1)", "int", "a conversion of bool to int"),
     ("a < 2.5", "bool", "a comparison of int and float"),
     ("a << 2", "int", "the operator <<"),
     ("a >> n", "int", "the operator >>"),
@@ -324,7 +324,8 @@ def test_a_loop_over_numbers_without_a_limit(lowered: Lower, numbers: str, count
 def test_a_comparison_takes_the_types_of_the_method(lowered: Lower,
                                                     monkeypatch: pytest.MonkeyPatch) -> None:
     source = "def f(a: int64, n: int32) -> bool:\n    return n < n\n"
-    monkeypatch.setattr(sema, "compared", lambda c, e: (INT64, INT64))
+    real = sema.compared
+    monkeypatch.setattr(sema, "compared", lambda c, e: replace(real(c, e), left=INT64, right=INT64))
     p = lowered(source)
     text = to_text(next(f for f in p.functions if f.id.name == "f"), p)
     assert re.sub(r"#\d+ ", "", text).count("convert i64(read n)") == 2
@@ -376,8 +377,8 @@ def test_a_hidden_variable_has_a_name_of_its_own(lowered: Lower) -> None:
     assert (hidden.name, hidden.kind) == ("__h0", LocalKind.HIDDEN)
 
 
-def test_a_default_that_is_no_constant_number_is_refused(lowered: Lower) -> None:
-    with pytest.raises(Refused, match="5: a default that is no number and no bool"):
+def test_a_default_that_is_no_constant_is_refused(lowered: Lower) -> None:
+    with pytest.raises(Refused, match="5: a default that is no constant"):
         lowered("def f(n: int32 = int32(5)) -> None:\n    pass\nf()\n", real=True)
 
 
@@ -457,9 +458,7 @@ F = "def f(n: int32, b: bool) -> None:\n    "
     (F + "x = not n\n", "the truth of anything but a bool"),
     (F + "x = b and not n\n", "the truth of anything but a bool"),
     (F + "x = n and 1\n", "the truth of anything but a bool"),
-    (F + "x = 'a'\n", "the type str"),
     (F + "x: int32 | None = None\n", "an Optional"),
-    (F + "x: bytes = b'a'\n", "the type bytes"),
     (F + "x = [1]\n", "the type Array[int32, 1]"),
     (F + "x = (1, 2)\n", "a tuple"),
     (F + "assert b\n", "an `assert`"),
@@ -478,7 +477,7 @@ F = "def f(n: int32, b: bool) -> None:\n    "
     (F + "x = print(1)\n", "a variable without a value (None)"),
     ("X: None = None\n", "a variable without a value (None)"),
     # The first of the two has no place of its own: it stands where the value does.
-    ("a = b = 'a'\n", "the type str"),
+    ("a = b = [1]\n", "the type list[int32]"),
     ('from tpy.extern import export\n@export(binding="C")\ndef f(n: int32) -> int32:\n'
      "    return n\n", "an exported function"),
     ("@dispatch\ndef f(a: int32) -> int32:\n    return 1\n"
@@ -499,7 +498,7 @@ def test_everything_else_is_refused_at_its_line(lowered: Lower, source: str,
 
 def test_every_problem_is_told(lowered: Lower) -> None:
     with pytest.raises(Refused) as refused:
-        lowered(F + "n & 2\n    n | 2\n\ndef g() -> None:\n    x = 'a'\n", real=True)
+        lowered(F + "n & 2\n    n | 2\n\ndef g() -> None:\n    x = [1]\n", real=True)
     assert {e.line for _, e in refused.value.problems} == {4, 5, 8}
 
 
@@ -511,6 +510,156 @@ def test_what_a_condition_has_says_nothing_about_its_statements(lowered: Lower) 
     assert [(e.line, str(e).split()[2]) for _, e in refused.value.problems] == [
         (4, "of"), (5, "|"), (7, "^"), (8, "of"), (9, "&"),
         (10, "|"), (10, "^"), (10, "&"), (11, "|")]
+
+
+def body_of(lowered: Lower, source: str, name: str = "f") -> str:
+    p = lowered(source)
+    fn = next(f for f in p.functions if f.id.name == name)
+    text = re.sub(r"#\d+ ", "", to_text(fn, p))
+    return re.sub(r"  lines [^\n]*\n", "", text)
+
+
+def test_texts(lowered: Lower) -> None:
+    assert body_of(lowered, """\
+def g(a: str, b: bytes = b'x', c: str = "y") -> str:
+    return a
+def f(s: str, b: bytes) -> bool:
+    x = "a\\0b"
+    y = s + x
+    x += g(y)
+    b = b + b'\\xff'
+    n = len(s) + len(b)
+    return x < s
+""") == """\
+fn f(s: str, b: bytes) -> bool
+  locals x: str, y: str, n: i32
+  x = "a\\x00b":str
+  y = call str.__add__(read s, read x)
+  x = call str.__add__(read x, call g(read y, b'x':bytes, "y":str))
+  b = call bytes.__add__(read b, b'\\xff':bytes)
+  n = add[overflow](call len[str](read s), call len[bytes](read b)):i32
+  return call str.__lt__(read x, read s)
+"""
+
+
+def test_a_local_that_the_analysis_holds_as_a_view_is_a_text(lowered: Lower) -> None:
+    assert body_of(lowered, """\
+def f(s: str, b: bytes) -> bool:
+    x = "a"
+    y = b
+    if x < s != x or s == x:
+        x = x
+        return x == "b"
+    return b >= y
+""") == """\
+fn f(s: str, b: bytes) -> bool
+  locals x: str, y: bytes
+  x = "a":str
+  y = read b
+  if or(and(call str.__lt__(read x, read s), call str.__ne__(read s, read x)), \
+call str.__eq__(read s, read x))
+    x = read x
+    return call str.__eq__(read x, "b":str)
+  return call bytes.__ge__(read b, read y)
+"""
+
+
+@pytest.mark.parametrize("t", ["str", "bytes"])
+def test_a_view_that_the_analysis_settled_on_is_no_type(lowered: Lower, t: str) -> None:
+    # In one arm it is given another such local, in the other the parameter itself.
+    assert f"  locals v: {t}, w: {t}\n" in body_of(lowered, f"""\
+def f(p: {t}, n: int32) -> {t}:
+    v = p
+    if n == 0:
+        return p
+    elif n == 1:
+        w = v
+    else:
+        w = p
+    return w
+""")
+
+
+TEXT = "def f(s: str, b: bytes, n: int32) -> None:\n    "
+
+
+@pytest.mark.parametrize("source, what", [
+    (TEXT + "s.upper()\n", "a method call"),
+    (TEXT + "s[0]\n", "an element"),
+    (TEXT + "b[1:]\n", "an element"),
+    (TEXT + "for c in b:\n        pass\n", "a `for` loop over anything but `range(..)`"),
+    (TEXT + "if s:\n        pass\n", "the truth of anything but a bool"),
+    (TEXT + "while b:\n        pass\n", "the truth of anything but a bool"),
+    (TEXT + "x = s and 'a'\n", "the truth of anything but a bool"),
+    (TEXT + "x = str(n)\n", "a conversion of int32 to str"),
+    (TEXT + "x = bytes(b)\n", "a conversion of bytes to bytes"),
+    (TEXT + "x = f'{n}'\n", "an f-string"),
+    (TEXT + "x = s * 2\n", "the operator * on anything but numbers"),
+    (TEXT + "x = 2 * b\n", "the operator * on anything but numbers"),
+    (TEXT + "x = 'a' in s\n", "the operator in"),
+    (TEXT + "x = b'a' not in b\n", "the operator not in"),
+    (TEXT + "x = bool(s)\n", "a conversion of str to bool"),
+    (TEXT + "x = s; y = bool(x)\n", "a conversion of str to bool"),
+    (TEXT + "x = s == 1\n", "a comparison of str and int32"),
+    (TEXT + "x = s != b\n", "a comparison of str and bytes"),
+    # Also where the analysis holds one as a view.
+    (TEXT + "x = s; y = b == x\n", "a comparison of bytes and str"),
+    (TEXT + "x = String('a')\n", "the type String"),
+    (TEXT + "x = s + String('a')\n", "the type String"),
+    (TEXT + "x: StrView = s\n", "the type StrView"),
+    (TEXT + "x: BytesView = b\n", "the type BytesView"),
+    (TEXT + "x: StrView\n", "the type StrView"),
+    (TEXT + "x: char = 'a'\n", "the type char"),
+    (TEXT + "x = bytearray(b)\n", "the type bytearray"),
+    ("def f(s: String) -> None:\n    pass\n", "the type String"),
+    ("def f(s: StrView) -> None:\n    pass\n", "the type StrView"),
+    ("def f(s: char) -> None:\n    pass\n", "the type char"),
+    ("def f(s: bytearray) -> None:\n    pass\n", "the type bytearray"),
+    ("def f(b: BytesView) -> None:\n    pass\n", "the type BytesView"),
+    ("def f(b: Own[bytes]) -> None:\n    pass\n", "the type Own[bytes]"),
+    ("def f(s: Own[str]) -> None:\n    pass\n", "the type Own[str]"),
+    ("def f(s: bytes) -> Own[bytes]:\n    return s\n", "the type Own[bytes]"),
+])
+def test_what_a_text_cannot_do_yet_is_refused_at_its_line(lowered: Lower, source: str,
+                                                          what: str) -> None:
+    with pytest.raises(Refused) as refused:
+        lowered("from tpy import *\n" + source, real=True)
+    first = refused.value.problems[0][1]
+    assert (first.line, str(first)) == (5 if source.startswith(TEXT) else 4,
+                                        f"{what} is not supported yet")
+
+
+def test_a_view_that_a_native_function_declares_is_refused(lowered: Lower) -> None:
+    with pytest.raises(Refused) as refused:
+        lowered("""\
+from tpy import *
+from tpy.extern import native
+@native(cpp_template="std::string_view({0}).substr(0, 1)")
+def cut(s: str) -> StrView: ...
+def f(s: str) -> None:
+    x = cut(s)
+""", real=True)
+    first = refused.value.problems[0][1]
+    # Where the local `x` is declared.
+    assert (first.line, str(first)) == (6, "the type StrView is not supported yet")
+
+
+@pytest.mark.parametrize("source, what", [
+    ("b += s", "'+': bytes and str"), ("b += n", "'+': bytes and int32"),
+    ("b -= b'a'", "'-': bytes and bytes"), ("s -= 'a'", "'-': str and str"),
+    ("s /= 'a'", "'/': str and str"), ("s *= 'a'", "'*': str and str"),
+    ("G -= 'a'", "'-': str and str"), ("H += s", "'+': bytes and str"),
+    # Also where the analysis holds the variable as a view.
+    ("x = s; x -= 'a'", "'-': str and str"), ("x = b; x += s", "'+': bytes and str"),
+])
+def test_operands_that_the_analysis_let_pass(lowered: Lower, source: str, what: str) -> None:
+    """The error that it gives for the form with two operands."""
+    head = "G = 'a'\nH = b'a'\n" + TEXT.replace("    ", "    global G, H\n    ")
+    with pytest.raises(Refused) as refused:
+        lowered(head + source + "\n")
+    [(_, problem)] = refused.value.problems
+    assert isinstance(problem, Invalid)
+    assert (problem.line, str(problem)) == (7, f"Invalid operand types for {what}")
 
 
 def test_a_type_without_a_declaration_is_named(lowered: Lower) -> None:
@@ -634,9 +783,11 @@ def test_a_store_of_a_variable_without_a_type_is_an_error(lowered: Lower) -> Non
                 "def f() -> None:\n    global X\n    X = 2\n") == [
         f"__main__:{line}: internal: no declaration of tpy.int16 (from the library)"
         for line in (4, 7)]
-    assert told(lowered, "X: bytes = b'a'\ndef f() -> None:\n    global X\n    X += b'b'\n",
-                real=True) == ["__main__:3: the type bytes", "__main__:3: bytes",
-                                      "__main__:6: the type bytes"]
+    for store, lines in (("X = 'b'", (4,)), ("X += 'b'", (4, 7))):
+        t = "char" if len(lines) == 1 else "String"
+        assert told(lowered, f"from tpy import {t}\nX: {t} = {t}('a')\n"
+                    f"def f() -> None:\n    global X\n    {store}\n", real=True) == [
+            f"__main__:{line}: the type {t}" for line in lines]
 
 
 def test_a_variable_without_a_value_is_told_once(lowered: Lower) -> None:

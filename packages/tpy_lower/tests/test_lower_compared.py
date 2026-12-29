@@ -38,7 +38,7 @@ NOT_COMPARED = {
 SOMETHING: Mapping[str, Any] = {
     "FunctionDecl.params": ParamDecl("a", Unit()), "FunctionDecl.type_params": TypeParam("A"),
     "FunctionDecl.body": NativeFunction(),
-    "NativeFunction.bindings": Binding(BindingKind.FUNCTION, "f"),
+    "NativeFunction.bindings": Binding(BindingKind.FUNCTION, "f"), "NativeFunction.adopts": 0,
     "NativeClass.bindings": Binding(BindingKind.TYPE, "c"), "NativeClass.like": Unit(),
     "TypeParam.bound": ClassType(asked.OBJECT),
     "Effects.reads": Path(0), "Effects.writes": (Path(0), Change.RESIZES),

@@ -3,14 +3,17 @@ expensive to copy."""
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from thir_samples import (
-    ARRAY, I32, ITEM, LIST, SPAN, STR, T, array_of, iterator_of, list_of, params, program,
+    ARRAY, I32, ITEM, ITERATOR, LIST, SPAN, STR, T, array_of, func, iterator_of, list_of, params,
+    program,
 )
 
 from tpy_thir import (
     BigInt, Bool, Borrowed, Bytes, Char, ClassDecl, ClassId, ClassType, FieldDecl, FixedInt, Float,
-    Index, NativeClass, Ref, Str, Type, TypeVar, Unit, check, expensive_to_copy,
+    FuncId, Index, NativeClass, Ref, Str, Type, TypeVar, Unit, check, expensive_to_copy, view_can_change,
 )
 
 
@@ -97,3 +100,21 @@ def test_every_type_says_whether_it_is_expensive_to_copy() -> None:
     for t in open_yet:
         with pytest.raises(TypeError, match="nothing says yet"):
             expensive_to_copy(index, t)
+
+
+def test_a_view_of_a_text_can_change_a_reference_cannot() -> None:
+    known = {BigInt(): False, Str(): True, Bytes(): True}
+    assert {c for c in (Type, *_below(Type)) if "view_can_change" in vars(c)} == set(
+        map(type, known))
+    assert {t: view_can_change(t) for t in known} == known
+    with pytest.raises(TypeError, match="nothing says yet"):
+        view_can_change(Bool())
+
+
+def test_what_an_output_writes_has_statements() -> None:
+    """A function of the library has none, nor has what a protocol asks for."""
+    f = func("f")
+    asked = replace(f, id=FuncId(ITERATOR.module, ITERATOR.name, "asked"), body=None)
+    written = Index(program(asked, f)).written
+    assert f in written and asked not in written
+    assert all(g.native is None for g in written)

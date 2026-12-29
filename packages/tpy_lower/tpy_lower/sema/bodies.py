@@ -11,7 +11,8 @@ from typing import TYPE_CHECKING, TypeAlias
 
 from tpyc.compilation_context import require_current_compiler
 from tpyc.identity_map import IdentityMap
-from tpyc.parse.nodes import bound_names_in
+from tpyc.modules.defs import BINOP_TO_METHOD
+from tpyc.parse.nodes import bound_names_in, op_spelling
 from tpyc.prescan import literal_constant
 from tpyc.sema.analyzer import SemanticAnalyzer
 from tpyc.sema.arg_binding import SlotKind
@@ -20,17 +21,19 @@ from tpyc.sema.settled import (
     SettledDisagree, SettledMissing, expr_type, operand_types, peel_source,
 )
 from tpyc.typesys import (
-    CompareHow, FunctionInfo, NominalType, NoneType, ResolvedBinop, TpyType, VoidType,
-    unwrap_ref_type,
+    CompareHow, FunctionInfo, NominalType, NoneType, PendingViewType, ResolvedBinop, TpyType,
+    VoidType, unwrap_qualifiers, unwrap_ref_type, view_family_of,
 )
 
-from tpy_thir import NUMBERS, Bool, Type, Unit
+from tpy_thir import NUMBERS, Bool, Bytes, Str, Type, Unit
 
-from ..errors import MissingFact, NotSupported
+from ..errors import Invalid, MissingFact, NotSupported
+from .functions import is_native, params
 from .registered import Func, Modules, line
 from .syntax import (
-    TpyAugAssign, TpyBinOp, TpyBoolLiteral, TpyCall, TpyCoerce, TpyExpr, TpyFloatLiteral,
-    TpyForEach, TpyFunction, TpyImport, TpyIntLiteral, TpyMethodCall, TpyStmt, TpyUnaryOp,
+    TpyAugAssign, TpyBinOp, TpyBoolLiteral, TpyBytesLiteral, TpyCall, TpyCoerce, TpyExpr,
+    TpyFloatLiteral, TpyForEach, TpyFunction, TpyImport, TpyIntLiteral, TpyMethodCall, TpyStmt,
+    TpyStrLiteral, TpyUnaryOp,
     TpyVarDecl, line_of, only,
 )
 from .types import type_of
@@ -43,7 +46,7 @@ if TYPE_CHECKING:
 File: TypeAlias = "CompiledModule"
 
 # The types a body may use so far.
-_BUILT = (*NUMBERS, Bool)
+_BUILT = (*NUMBERS, Bool, Str, Bytes)
 
 # What arithmetic on constants that has a float in it or gives one comes to: Python's own, on
 # the same 64 bits as at run time.
@@ -164,12 +167,16 @@ def runs_modules(m: CompiledModule, s: TpyImport) -> tuple[str, ...]:
 
 # ---------------------------------------------------------------------- types
 
-def number_type(c: Code, t: TpyType | None, at: int | None) -> Type:
+def body_type(c: Code, t: TpyType | None, at: int | None) -> Type:
     """The type of a value in a body."""
     if t is None:
         raise MissingFact(at, "type of a value", "the analysis")
     if isinstance(t, (VoidType, NoneType)):
         return Unit()
+    if isinstance(t, PendingViewType):
+        # A text or bytes that the compiler wants to hold as a view where it can. That is
+        # decided after the lowering here, and is no part of the type.
+        t = t.family.owned_type
     try:
         found = type_of(t, None)
     except NotSupported as e:
@@ -189,9 +196,11 @@ def refuse_signature(c: Code, f: Func, at: int | None) -> None:
     assert isinstance(f.info, FunctionInfo)
     if f.info.type_params:
         raise NotSupported(at, "a generic function")
-    for p in f.info.params:
-        number_type(c, p.type, at)
-    number_type(c, f.info.return_type or VoidType(), at)
+    for p, (_, slot) in zip(f.info.params, params(f), strict=True):
+        # What asks for a protocol, as `len` does, takes any type that has it.
+        if not (is_native(f) and slot.protocol is not None and slot.readonly):
+            body_type(c, p.type, at)
+    body_type(c, f.info.return_type or VoidType(), at)
 
 
 def expression_type(c: Code, e: TpyExpr) -> TpyType:
@@ -200,6 +209,12 @@ def expression_type(c: Code, e: TpyExpr) -> TpyType:
     with _settled(e):
         # Without the parents of a node a part of a constant is a missing record.
         return expr_type(c.file.ast, e, None, c.at.ctx.expr_types.get)
+
+
+def type_name(c: Code, e: TpyExpr) -> str:
+    """The type of an expression as a message names it."""
+    t = expression_type(c, e)
+    return str(_text_of(t) or unwrap_qualifiers(t))
 
 
 @contextmanager
@@ -212,9 +227,22 @@ def _settled(e: TpyExpr) -> Iterator[None]:
         raise MissingFact(line_of(e), "single settled type of a value", "the analysis") from why
 
 
-def operands(c: Code, e: TpyBinOp) -> tuple[TpyType, TpyType]:
+def operands(c: Code, e: TpyBinOp) -> list[TpyType]:
     """The types of the two operands. A literal in the middle of a chained
     comparison may have another one on each side."""
+    return [_text_of(t) or t for t in _operands(c, e)]
+
+
+def _text_of(t: TpyType) -> TpyType | None:
+    """`str` or `bytes` where `t` is the view of one. The analysis settles on that for a local
+    variable where it can, which is no part of the type here (`body_type`). A view that the
+    program asks for is refused where it is made."""
+    bare = unwrap_qualifiers(t)
+    family = view_family_of(bare)
+    return family.owned_type if family is not None and bare == family.view_type else None
+
+
+def _operands(c: Code, e: TpyBinOp) -> tuple[TpyType, TpyType]:
     with _settled(e):
         left, right = operand_types(c.file.ast, e)
     return (left if left is not None else expression_type(c, e.left),
@@ -227,8 +255,15 @@ def variable_type(c: Code, s: TpyVarDecl | TpyForEach) -> TpyType | None:
         counted(c, s)  # Of no other loop anything is known.
         return s.elem_type
     init = expression_type(c, s.init) if s.init is not None else None
+    if init is not None:
+        init = _text_of(init) or init
     # An IdentityMap has what is asked of it, but is no Mapping.
-    return declared_bound_type(s, c.at.ctx.var_types, init)  # type: ignore[arg-type]
+    found = declared_bound_type(s, c.at.ctx.var_types, init)  # type: ignore[arg-type]
+    if s.type is None and found is not None:
+        # The view is the analysis' own choice. One that the program asks for is refused where
+        # it comes from.
+        return _text_of(found) or found
+    return found
 
 
 def says_type(c: Code, s: TpyVarDecl | TpyForEach) -> bool:
@@ -284,22 +319,45 @@ def _worked_out(c: Code, e: TpyExpr) -> int | float | None:
     return found.value if found is not None and not found.is_float else None
 
 
-def default(c: Code, e: TpyExpr) -> int | float | bool | None:
+def default(c: Code, e: TpyExpr) -> int | float | bool | str | bytes | None:
     """The value of the default of a parameter, which the analysis does not look at."""
     e = peel_source(e)
-    if isinstance(e, TpyBoolLiteral):
+    if isinstance(e, (TpyBoolLiteral, TpyStrLiteral, TpyBytesLiteral)):
         return e.value
     return constant(c, e)
 
 
 # ----------------------------------------------------------------- operations
 
-def picked(e: TpyBinOp | TpyAugAssign) -> tuple[TpyType | None, TpyType | None]:
-    """The types that the method picked for an operator takes its left and its
-    right operand as."""
+@dataclass(frozen=True)
+class Picked:
+    """The method that the analysis picked for an operator.
+
+      `left`, `right`: the types it takes the two operands as.
+      `on_left`: it belongs to the left operand, not to the right one.
+    """
+    method: FunctionInfo
+    left: TpyType | None
+    right: TpyType | None
+    on_left: bool
+
+
+def picked(c: Code, e: TpyBinOp | TpyAugAssign) -> Picked:
+    if e.resolved_binop is None and isinstance(e, TpyAugAssign):
+        _refuse_operands(c, e)
     if e.resolved_binop is None:
         raise MissingFact(line_of(e), f"method of the operator {e.op}", "the analysis")
     return _taken(e.resolved_binop)
+
+
+def _refuse_operands(c: Code, e: TpyAugAssign) -> None:
+    """Of `s += n` with a text the analysis says nothing where it refuses `s + n`
+    (BUGS.md#text-aug-assign-operands-unchecked): the same error here."""
+    line = line_of(e)
+    if isinstance(body_type(c, expression_type(c, e.target), line), (Str, Bytes)):
+        types = (c.at.ctx.expr_types.get(x) or expression_type(c, x) for x in (e.target, e.value))
+        left, right = (c.at.compat.call_type_text(t) for t in types)
+        raise Invalid(line, f"Invalid operand types for '{op_spelling(e.op)}': {left} and {right}")
 
 
 def picked_unary(e: TpyUnaryOp) -> TpyType | None:
@@ -325,23 +383,40 @@ def stored_as(s: TpyAugAssign) -> TpyType | None:
     return s.stored_value.expected_type
 
 
-def _taken(method: ResolvedBinop) -> tuple[TpyType | None, TpyType | None]:
-    receiver_is_left = method.receiver_of(True, False)
-    return method.operand_slot(receiver_is_left), method.operand_slot(not receiver_is_left)
+def _taken(found: ResolvedBinop) -> Picked:
+    on_left = found.receiver_of(True, False)
+    return Picked(found.method.root, found.operand_slot(on_left),
+                  found.operand_slot(not on_left), on_left)
 
 
-def compared(c: Code, e: TpyBinOp) -> tuple[TpyType | None, TpyType | None]:
-    """The types that a comparison takes its operands as: those of the method that the
-    analysis picked, the same one for two numbers. Where it picked none, nothing here
-    makes up for that."""
+def compared(c: Code, e: TpyBinOp) -> Picked:
+    """The method behind a comparison, which takes two numbers as the same type. Where the
+    analysis picked none, nothing here makes up for that."""
+    text = _text_beside_view(c, e)
+    if text is not None:
+        return text
     found = c.at.ctx.operations.get(e)
     if found is None:
         raise MissingFact(line_of(e), f"record of the comparison {e.op}", "the analysis")
-    if found.how is CompareHow.NUMBERS:
-        raise NotSupported(line_of(e), "a comparison of {} and {}".format(*operands(c, e)))
-    if found.how is not CompareHow.METHOD or found.call is None or found.left_first is not None:
-        raise NotSupported(line_of(e), "a comparison of anything but numbers")
+    if (found.how is not CompareHow.METHOD or found.call is None
+            or found.left_first is not None or found.negated):
+        raise NotSupported(line_of(e), "a comparison of {} and {}".format(
+            *map(unwrap_qualifiers, operands(c, e))))
     return _taken(found.call)
+
+
+def _text_beside_view(c: Code, e: TpyBinOp) -> Picked | None:
+    """What compares two texts, or two bytes, of which the analysis holds one as a view: the
+    method of `str` or `bytes`, not the one of the view that it looked for."""
+    found = _operands(c, e)
+    views = [t for t in map(_text_of, found) if t is not None]
+    if not views or any((_text_of(t) or unwrap_qualifiers(t)) != views[0] for t in found):
+        return None
+    record = c.at.ctx.registry.get_record_for_type(views[0])
+    for f in record.methods.get(BINOP_TO_METHOD[e.op], ()) if record is not None else ():
+        if [unwrap_qualifiers(p.type) for p in f.params] == views[:1]:
+            return Picked(f.root, views[0], views[0], True)
+    raise MissingFact(line_of(e), f"method of the comparison {e.op}", "the library")
 
 
 # ---------------------------------------------------------------------- loops

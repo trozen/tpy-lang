@@ -439,9 +439,11 @@ signature cannot say -- what the body does with its arguments -- is
 declared on its own `@native` or `@cpp_template`, one schema for both,
 keyed by parameter NAME (`"self"` for a method's receiver). These
 declarations are information for the lifetime and copy checks only; they
-do not change the C++ forms (one exception remains, the per-call result
+do not change the C++ forms, with two exceptions: the per-call result
 form of a declared "borrow" / "element", which TODO.md "One rule for a
-result borrowed from a temporary" removes):
+result borrowed from a temporary" removes; and an argument at an
+"adopts", which is written as `std::move(t)`, as a view or as it is
+("Taking over a fresh argument" below):
 
 | Keyword | Value | Says |
 |---|---|---|
@@ -711,7 +713,8 @@ owns it: the call keeps nothing of its storage, so the caller holds no
 temporary for it and nothing warns that it dies; the loans the argument
 carries stay (`walk(reversed(xs))` still borrows `xs`, and `xs.append(1)`
 while the result is alive warns). A named argument (`walk(xs)`) is lent as
-the signature says. A class instance whose `__iter__` builds a separate
+the signature says, but for a variable of the type `str`, `bytes` or `int`
+that nothing reads again: that is taken over, too. A class instance whose `__iter__` builds a separate
 iterator is still bound to a local first, since the iterator may point into
 it and the result could not move. The builtin `iter`, `enumerate`, `zip`,
 `map`, `filter` and `reversed` declare it on their iterable parameters
@@ -723,15 +726,35 @@ On a method only `"self"` takes the value; another parameter is refused, and
 so is `"self"` on a static, class or consuming method. The builtin `+` of `str` and `bytes` declares it:
 
 ```python
-@cpp_template("::tpy::str_concat({self}, {0})", transient=True, result={"self": "adopts"})
-def __add__(self, other: str) -> String: ...
+@native("tpy::str_concat", function=True, transient=True, result={"self": "adopts"})
+def __add__(self, other: str) -> str: ...
 ```
 
-The declaration is a permission: it changes no C++ text, and an argument is
-taken over only where the binding's C++ has an rvalue overload that does so.
-The C++ of `+` has none today and copies both operands. C++ picks an rvalue
-overload for a field of a temporary object too (`H().text`), and the object's
-`__del__` then sees the field emptied.
+The declaration is a permission: an argument is taken over only where the
+binding's C++ has an rvalue overload that does so. For a result of the type
+`str`, `bytes` or `int` it is also a promise: that is always a value of its own,
+never a view of what the function was given or a reference to it, whether it
+took that over or not. (An iterator that `zip(xs)` gives does point into the
+list `xs`, which is only lent.) The C++ may take
+the argument by reference or by value (`std::string a`, or a new
+`std::string({0})` in the text of a template): whatever else in the call reads
+the variable that is handed over is worked out before the call.
+`str_concat` and `bytes_concat` have one, which makes the left text longer and
+gives a value of its type. C++
+picks an rvalue overload for a field of a temporary object too (`H().text`),
+and the object's `__del__` would then see the field emptied. So the compiler
+passes an rvalue only where nobody needs the value any more, and only of a
+type that cannot be modified (`str`, `bytes`, `int`): what a function with a
+body, or a native one that adopts, has just made; or a variable that is not
+read again, as `std::move(t)`. What a native function gives that adopts nothing
+may be a view of what it was given, so it is passed as a view, as is anything
+else that has no name in C++.
+
+A parameter declared `int` may not say "adopts": registration refuses it, as an
+`int` holds no storage that a result could point into. So an `int` value is
+taken over only at a parameter that asks for a protocol, as
+`x: readonly[Representable]`. A number of a fixed size, a float or a `bool` has
+nothing to take over and is passed there as to any other binding.
 
 Declare it only where the result holds nothing of a receiver it does not take
 over: a result that still points into its receiver (a view or an iterator over

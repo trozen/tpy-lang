@@ -26,7 +26,7 @@ from tpy_mir import Gaps
 from tpy_mir import to_text as mir_text
 from tpy_thir import (
     AnyPath, ClassId, Effects, Failure, FuncId, FunctionDecl, Literal, Path, Place, Program, Stmt, Type,
-    Value, check, fail_text, walk,
+    Value, check, fail_text, index_of, walk,
 )
 from tpy_thir import to_text as thir_text
 
@@ -175,7 +175,7 @@ def _sources(files: _Files, program: Program, numbers: bool) -> dict[str, Source
     texts = {name: SourceText(m.ast.source_lines, numbers) for name, m in files.items()}
     signatures: dict[str, dict[FuncId, list[str]]] = {name: {} for name in files}
     definitions: dict[str, dict[FuncId, list[str]]] = {name: {} for name in files}
-    printed = {f.id for f in program.functions if f.native is None}
+    printed = {f.id for f in index_of(program).written}
     for f, id in func_ids(files.values()):
         if id in printed:
             loc = f.info.body.loc

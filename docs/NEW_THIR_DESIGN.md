@@ -1,10 +1,10 @@
 # New THIR, MIR and C++ printer -- Design
 
-**Status (2026-12-27): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
+**Status (2026-12-28): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
 deleted. Built: the two data packages, `tpy_thir` and `tpy_mir`; of `tpy_lower` the declarations of functions and classes,
-and bodies over `int`, fixed-size integers, floats and `bool`, with `while` and loops over `range(..)`; `tpy_analyze` and `tpy_cpp` for the same
-bodies. `tpyc/backend.py` runs them one after the other. Everything else in a program is an error at its line that names
-it ("compiling a class is not supported yet").** The checker accepts what
+and bodies over `int`, fixed-size integers, floats, `bool`, `str` and `bytes`, with `while` and loops over `range(..)`;
+`tpy_analyze` and `tpy_cpp` for the same bodies. `tpyc/backend.py` runs them one after the other. Everything else in a
+program is an error at its line that names it ("compiling a class is not supported yet").** The checker accepts what
 small programs need and refuses the forms that have no rules yet. The pipeline is to replace the old lowering
 (`tpyc/thir/lower/`), THIR, MIR and C++ printer, on trial: the checkpoint in "The route" decides whether it goes on. Sema
 stays and gains the facts it lacks.
@@ -57,7 +57,8 @@ Five packages of one uv workspace, each with its declared dependencies and one p
   steps as on master, then added as one commit; the user looks at the programs that work and their C++ at the end of each
   slice [69]. Master is merged in regularly; nothing goes back before the switch.
 - **Meanwhile on master** [58]: sema, binder, macros, library and runtime go on. The old lowering, MIR and printer get
-  only regressions and bugs that block somebody.
+  only regressions and bugs that block somebody. What `str` and `bytes` needed of the library, the runtime and sema was
+  changed on `new-thir` instead (114).
 - **Slices** [60], with the real library from the first day: (1) small programs; (2) several modules, a class bound to C++,
   compile errors; (3) `*args` of objects, return through `with` / `finally` in generators, `return` in `async with`;
   (4) what the 500 tests need; (5) the checkpoint. LLVM after it.
@@ -351,7 +352,7 @@ Rules
 Every statement and value has a number unique in its function, not part of equality, kept by rebuilding steps and concrete
 copies; MIR nodes name the THIR number they came from. Nodes are never modified. Answers = one table per kind, one owner,
 filled once; a missing answer is an error. Built: slots, fills, means, holds, drops, saves, storage, counter (what a counting
-loop counts in), moves (whether a read of a text or big int hands its own over), fails, and `leading`, the stores that
+loop counts in), moves (whether the result of a native function may take over the text it is given [114]), fails, and `leading`, the stores that
 initialize the fields in a constructor.
 
 ### MIR [26-29, 34, 36]
@@ -379,7 +380,7 @@ Passes, each once per function (recursive functions: summaries repeated until th
     is told is left open. The call itself may change a variable whose `int` it is given: that one is saved, too [113].
     Saving a class operand is never a copy: it stays a reference, warned. [104]
 Other answers: set certainly / maybe / not at a point, also fields of self in `__init__` [detail]; what continues after a
-`finally`; view or own copy per str / bytes / big-int parameter and local. [35, 46, 113]
+`finally`; view or own copy per str / bytes / big-int parameter and local. [35, 46, 113, 114]
 Loops refill one slot: build the new object aside, destroy the old, move the new in; a failed build keeps the old. [39]
 Unknown calls (native, Dynamic, Indirect): may change anything mutable they can reach and any global; may keep what the types
 allow: not warned at the call, and no life is lengthened for it; a native that keeps an argument declares it. Warned instead
@@ -607,7 +608,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     the value is new, it has its own. `r = r * n; x = r` in a loop: `x` looks, as each round has a new `x`. The analysis
     answers this for every parameter and local of the type (`storage`).
   - What is saved is a copy, never a view. No copy is warned. `@noalloc` is not checked until the check for all types
-    exists. `print` of a variable of the module copies it, as nothing can declare that a function only writes something out.
+    exists. A function of the library that declares `transient=True`, as the `print` of the test
+    library does, changes no variable, so what it is given is not copied for it.
   - A constant is one of the type at once, also as an argument. A number of fixed size beside an `int` is converted, which
     never fails; the other way is checked. `/` of two `int` gives the float next to the exact quotient, as in 111, and
     fails where that is too large for a float, which is its check `overflow`. The functions behind `//`, `%` and `/` always
@@ -618,6 +620,57 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     There is no limit that the next number could pass. The variable of a loop always has its own number.
   - Refused still: conversions between `int` and the floats, shifts, powers, bit operators, and the truth of an `int`.
     `int` to `float` is to be checked, as it raises OverflowError, and waits for a function of the runtime that does it.
+- **114** (2026-12-28) `str` and `bytes`. What 113 says of a value type that is expensive to copy holds for them. A parameter is
+  always a view (`std::string_view`, `::tpy::BytesView`), a result always a text of its own.
+  - A view can be pointed elsewhere, a reference to an `int` cannot: `view_can_change` says so of the type. So a local or a
+    parameter that is stored to in several places is a view, too, if each store gives it a constant or the value of a
+    variable that is there as long as it, and that nothing writes from its declaration to the end of the list of statements
+    it lives in, for a parameter in the whole function. To point a view elsewhere counts as a write of it.
+  - The result of `+` may use the memory of its left text, made longer. The library declares it (`result={"self": "adopts"}`),
+    and in THIR it stands in the one field `NativeFunction.adopts`: the numbers of the parameters. C++ would take over
+    whatever has no name, whoever still needs it. So the analysis answers for each such operand (`moves`), and there are two
+    that it allows: what another call has just made, as an inner `+`, but not what a native function gives that adopts
+    nothing, as that may be a view of what it was given; and a variable with a text of its own that nobody needs any
+    more. Nothing reads that before the next store to it, on any way; of its own statement only the right side reads
+    it, and gives a new text; and no view looks at it. The last is not asked where the statement stores to the variable: a
+    view of it is there only where nothing does, so none is in use then. `out += x` in a loop and `result = out` behind it
+    make `out` longer in place. A variable of the module is handed over only in `G = G + x`. Every other
+    operand is given as a variable or, by the printer, as a view: `std::string_view{..}`.
+  - An operand that may be a view of `t`, as in `t + t`, would have to be saved, which copies the same text: `t` is lent then.
+    One that is saved for Python's order has a text of its own, and `t` is handed over.
+  - `std::move(t)` may empty `t` before the other operands are worked out: where the function takes it by value, or its C++
+    text makes a new text of it. C++ says nothing of the order, and nothing asks a function which kind it is. So every
+    other operand of that call that reads `t`, itself or in a function that it calls, is saved, on either side of `t`:
+    `t = t + (t + "!")` is `std::string __s0 = ::tpy::str_concat(t, "!"sv); t = ::tpy::str_concat(std::move(t), __s0);`.
+    What conflicts with it and runs before it is saved already, by the rule for all operands. A saved operand has a name,
+    so it is not handed over itself. The answers come in this order: what is saved for Python's order, which variables are
+    handed over, what is saved for that, and which operands without a name are new.
+  - When `try` arrives: a variable of the module that is handed over is empty for a handler, if the native function raises,
+    or an operand that is worked out after it. Then handing one over must ask `fails`, too.
+  - What a function that adopts gives is a value of its own, never a view, if it is a `str`, `bytes` or `int`: the declaration
+    promises it. An iterator may point into the list that was only lent (`zip(xs)`).
+  - `Operands` alone says which operands may be taken over: what the library declares, but for a type that is cheap to copy,
+    as an `int32` where a parameter asks for a protocol. Only these have an entry in `moves`; the C++ of any other is that
+    for a function that adopts nothing.
+  - Only a value that cannot be modified is handed over, which its type says (`never_modified`). A list at such a
+    parameter is lent, as otherwise its elements would end earlier.
+  - `t += x` is `t = ::tpy::str_concat(std::move(t), x);`, there is no second form for it. An error in `x` leaves `t` as it was.
+  - A constant for a native function is `"x"sv`, as C++ compares two plain ones by their addresses. Anywhere else it is
+    `"x"`, but for one with a zero byte. Constant bytes are `::tpy::bytes_literal("x", 1)`.
+    A view that is stored in bytes of their own goes into the memory they have, `t = v;`, as for a text. The operator of `Bytes`
+    looks whether `v` is a part of `t`, which a vector does not allow.
+  - Sema settles on `StrView` for a local that it wants to hold as a view. That is its own answer to the question above, so the
+    lowering takes the text and the method of `str` for it. A view that the program asks for is refused.
+  - `str + str` gives `str`, no `String`. A native function is called by its name where the library gives a qualified one.
+    That is one path for all of them. So `ord`, `abs`, `hash`, `repr`, `pow` and a program's own native functions compile,
+    too, where their parameters and results have types that do, and they stay (2026-12-29). A `readonly` parameter that asks
+    for a protocol only, as that of `repr`, has the type of what it is given.
+  - The operands of `t += x` that sema lets pass and Python does not, as `b += s`, are the error of `b + s` here.
+  - This changed on `new-thir` and not on master: `+` of `str`, `StrView` and `char` gives a `str`; the `+` of `str` is called
+    by its name; that of `bytes` is `transient`; the C++ `str_concat` and `bytes_concat` make a left text longer; `Bytes`
+    can be assigned a view; and sema's check of what the box of an `Any` takes.
+  - Refused still: methods, elements, slices, loops over a text, its truth, conversions, f-strings, `*`, `in`, `String`,
+    `StrView`, `BytesView`, `char`, `bytearray`, `Own[str]`, `Own[bytes]`.
 
 ## Without a reader
 
@@ -661,10 +714,11 @@ Master keeps the old pipeline and its tests, so a merge brings back parts of it:
 - `transient=True`: how a call that checks for signals counts (as "may change anything" it would hold a copy of a text around
   every `print`), and what copying or destroying an element of a user's `@native` class may run.
 - What the library declares is read too kindly in two ways: no declaration says that a function writes something out (`os`,
-  `time`), and `@pure` is believed of functions that run methods their signature does not show (dict and set lookups, `repr`
-  of containers, `all`, `any`). Both before programs use the library beyond the small test one.
+  `time`), which `print` does not need, as it gives nothing that could stand beside another call; and `@pure` is believed of
+  functions that run methods their signature does not show (dict and set lookups, `repr` of containers, `all`, `any`).
+  Functions of the real library that are bound by a qualified name compile since 114 (`abs`, `ord`, `hash`, `repr`, `pow`),
+  so what they declare is believed already.
 - Slices with a bound left out (`xs[:2]`) need Optional, which has no type yet.
-- `s += "k"` copies the whole text each time; the library needs an `__iadd__` for it.
 - The import-cycle check judges by where the old printer placed a record's members, in the header or in the `.cpp`
   (`tpyc/header_members.py`). Who owns that rule must be settled before `tpy_cpp` places members.
 - `return` inside `async with`: the prototype stopped with a missing answer; slice 3 tests whether 36 holds.

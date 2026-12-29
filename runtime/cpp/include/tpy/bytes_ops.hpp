@@ -475,6 +475,23 @@ inline Bytes bytes_concat(BytesView a, BytesView b) {
     return result;
 }
 
+// The left bytes are made longer in place: a call passes them as a value of its
+// own only where nobody needs them any more. Of this very type, as a value of a
+// derived one is more than its bytes.
+template<std::same_as<Bytes> S>
+inline Bytes bytes_concat(S&& a, BytesView b) {
+    if (b.empty()) {
+        // It may be a place in `a`, which a vector cannot insert, even for nothing.
+        return std::move(a);
+    }
+    if (a.has_part(b)) {
+        // A vector cannot insert a part of itself.
+        return bytes_concat(BytesView(a), b);
+    }
+    a.insert(a.end(), b.begin(), b.end());
+    return std::move(a);
+}
+
 inline Bytes bytes_repeat(BytesView b, int32_t n) {
     if (n <= 0) return {};
     Bytes result;

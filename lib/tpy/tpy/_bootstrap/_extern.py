@@ -66,11 +66,13 @@ class Callable: ...
 # (a method: `self` only) -- the result may take a FRESH argument over: an
 # rvalue overload of the bound C++ moves it in, so the call keeps nothing of
 # its storage and the caller holds no temporary for it (a named one is lent
-# as the signature says); "none" -- nothing. A map with a "borrow" / "element"
-# names every parameter that can lend storage; "none" only there. "borrow" also
-# admits an owned leaf the C++ passes by reference (`int`, `String`) when
-# the result is an owned value: `std::min` over `const BigInt&` hands back
-# one of its arguments.
+# as the signature says, but for a `str`, `bytes` or `int` that nothing reads
+# again, which is moved in too), and a `str`, `bytes` or `int` result is
+# always a value of its own, never a view of the argument; "none" -- nothing.
+# A map with a "borrow" / "element" names every parameter that can lend
+# storage; "none" only there. "borrow" also admits an owned leaf the C++
+# passes by reference (`int`, `String`) when the result is an owned value:
+# `std::min` over `const BigInt&` hands back one of its arguments.
 # The call's result binds as a borrow only where every "borrow" /
 # "element" argument lends; elsewhere it is a value, and a binding that
 # holds it warns. Operator methods and property getters refuse a borrow.

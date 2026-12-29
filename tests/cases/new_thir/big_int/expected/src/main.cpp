@@ -229,12 +229,9 @@ void in_conditions() {
         G = G + ::tpy::BigInt(1);
         rounds = ::tpy::add_check<int32_t>(rounds, 1);
     }
-    {
-        ::tpy::BigInt __s10 = G;
-        std::cout << __s10 << "\n";
-    }
+    std::cout << G << "\n";
     G = ::tpy::BigInt::from_str("100000000000000000000");
-    std::cout << ::tpy::print_bool(({ ::tpy::BigInt _h0 = G; ::tpy::BigInt(0) < _h0 && ({ ::tpy::BigInt __s11 = G; _h0 < ::tpyapp::main::replaced(__s11); }); })) << "\n";
+    std::cout << ::tpy::print_bool(({ ::tpy::BigInt _h0 = G; ::tpy::BigInt(0) < _h0 && ({ ::tpy::BigInt __s10 = G; _h0 < ::tpyapp::main::replaced(__s10); }); })) << "\n";
 }
 
 // def in_a_loop():
@@ -267,23 +264,14 @@ void stored() {
         ::tpy::BigInt __s0 = G;
         G = ::tpyapp::main::replaced(__s0);
     }
+    std::cout << G << "\n";
     {
         ::tpy::BigInt __s1 = G;
-        std::cout << __s1 << "\n";
+        G = __s1 + ::tpyapp::main::add(::tpy::BigInt(1));
     }
-    {
-        ::tpy::BigInt __s2 = G;
-        G = __s2 + ::tpyapp::main::add(::tpy::BigInt(1));
-    }
-    {
-        ::tpy::BigInt __s3 = G;
-        std::cout << __s3 << "\n";
-    }
+    std::cout << G << "\n";
     G = G;
-    {
-        ::tpy::BigInt __s4 = G;
-        std::cout << __s4 << "\n";
-    }
+    std::cout << G << "\n";
 }
 
 // def narrowed(n: int):
@@ -451,10 +439,7 @@ void loop_over_a_global() {
         G = _h0;
         ::tpy::BigInt b = G;
         std::cout << (::tpyapp::main::add(::tpy::BigInt(2)) + b) << "\n";
-        {
-            ::tpy::BigInt __s0 = G;
-            std::cout << __s0 << "\n";
-        }
+        std::cout << G << "\n";
     }
 }
 
@@ -542,19 +527,13 @@ void __tpy_init() {
         std::cout << ::tpyapp::main::two(__s2, ::tpyapp::main::replaced(__s3)) << "\n";
     }
     if (({ ::tpy::BigInt __s4 = G; ::tpy::BigInt __s5 = ::tpyapp::main::replaced(__s4); __s5 != G; })) {
-        {
-            ::tpy::BigInt __s6 = G;
-            std::cout << __s6 << "\n";
-        }
+        std::cout << G << "\n";
     }
     {
-        ::tpy::BigInt __s7 = G;
-        G = ::tpyapp::main::through(__s7);
+        ::tpy::BigInt __s6 = G;
+        G = ::tpyapp::main::through(__s6);
     }
-    {
-        ::tpy::BigInt __s8 = G;
-        std::cout << __s8 << "\n";
-    }
+    std::cout << G << "\n";
     i = ::tpy::BigInt(0);
     ::tpy::BigInt __start0 = G;
     ::tpy::BigInt __stop0 = G + ::tpy::BigInt(6);
@@ -564,15 +543,9 @@ void __tpy_init() {
         if (i == (G + ::tpy::BigInt(2))) {
             continue;
         }
-        {
-            ::tpy::BigInt __s9 = i;
-            std::cout << __s9 << "\n";
-        }
+        std::cout << i << "\n";
     }
-    {
-        ::tpy::BigInt __s10 = i;
-        std::cout << __s10 << "\n";
-    }
+    std::cout << i << "\n";
 }
 
 } // namespace tpyapp::main

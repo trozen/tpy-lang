@@ -1,5 +1,5 @@
 # Test string concatenation with +, += operators
-from tpy import int32, String
+from tpy import int32, char, String, StrView
 
 def test_str_concat() -> None:
     a: str = "hello"
@@ -53,6 +53,20 @@ def test_loop_concat() -> None:
         i += 1
     print(s)  # 01234
 
+def test_result_types(a: str, c: char, s: String) -> None:
+    of_a_view = StrView(a) + a  # tpyc: type(str)
+    of_a_char = c + a  # tpyc: type(str)
+    of_a_string = s + a  # tpyc: type(String)
+    print(of_a_view, of_a_char, of_a_string)
+    # The two arms are of one type.
+    in_an_arm = a if a == "" else a + " " + a  # tpyc: type(str)
+    print(in_an_arm)
+    # So are the elements of the list and the text before.
+    t = a + "!"  # tpyc: type(str)
+    for t in ["x", "y"]:
+        pass
+    print(t)
+
 test_str_concat()
 test_str_plus_eq()
 test_str_multiconcat()
@@ -60,3 +74,4 @@ test_literal_concat()
 test_cross_type_concat()
 test_reassign_concat()
 test_loop_concat()
+test_result_types("ab", char("c"), String("d"))

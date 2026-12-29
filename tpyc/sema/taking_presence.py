@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any, Callable, Iterable, Iterator
 
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse import TpyExpr, TpyModule, TpyNamedExpr, nodes
-from ..typesys import (CallableType, FloatLiteralType, IntLiteralType,
+from ..typesys import (AnyType, CallableType, FloatLiteralType, IntLiteralType,
                        NoneType, OptionalType, OwnType, PendingViewType,
                        ReadonlyType, RefType, SendType, SlotKind, SyncType,
                        TpyType, VoidType, contains_pending_leaf,
@@ -361,9 +361,13 @@ def misplaced(ctx: 'SemanticContext') -> 'Iterator[str]':
             if _unresolved(entry.slot):
                 yield f"{at} has the unresolved slot {entry.slot}"
             declared = _boundary_slot(holder, role)
-            if declared is not None and len({
-                    _payload(ctx.registry.resolve_recursive_refs(t))
-                    for t in (declared, entry.slot)}) > 1:
+            due, given = (
+                None if t is None
+                else _payload(ctx.registry.resolve_recursive_refs(t))
+                for t in (declared, entry.slot))
+            # The box of an `Any` keeps an object of the type it is given.
+            if due is not None and not isinstance(due, AnyType) \
+                    and due != given:
                 yield (f"{at} has slot {entry.slot} where {declared} is "
                        f"declared")
             if entry.source is None:

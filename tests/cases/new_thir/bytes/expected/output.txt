@@ -1,0 +1,128 @@
+b'the first text of the module, longer!?'
+b'the first text of the module, longer!? and longer'
+b'given back'
+b'the first of the two, and the second!'
+b'a, the second one is written last?'
+b'the longer one of the two'
+b'...........filled up'
+b'the other one of the two'
+b'the one that is given'
+True
+False
+False
+True
+False
+True
+False
+True
+True
+True
+False
+False
+False
+True
+False
+False
+True
+True
+False
+True
+True
+True
+False
+False
+True
+False
+7
+2000
+b'abababababababababab'
+b'a text for each-a text for eacha text for each/a text for each'
+b'some text and moresome text and more!'
+b'twice and twice again.twice and twice again.twice and twice again.twice and twice again.'
+b'the beginning of it.the beginning of it., at the end'
+b'a text beside itself|a text beside itself!'
+True
+False
+b'again and again.?'
+b'again and again.?'
+b'again and again.?'
+b'again and again.#$#$#$'
+b'the text of an arm.takennew'
+b'the text of an arm.copiedthe text of an arm.'
+b'the numbers behind 123'
+b'one, two, three, four.'
+b'a "quoted" one, a \'quoted\' one, a \\ and a ?? / {} {{ }}'
+b'a\ttab'
+b'two\nlines'
+b'written in parts'
+b'over\ntwo lines'
+True
+True
+3
+3
+3
+True
+False
+True
+5
+b"??/ ??' ??( ???"
+0
+True
+b'\x00\x01\x1f \x7f\x80\xfe\xff'
+True
+b'both \' and "'
+b"only '"
+b'0123456789012345678901234567890123456789'
+b'each round-+'
+b'each round-+-+'
+b'each round-+-+-+'
+b'a text with a name!'
+b'a text with a name! and more'
+b'a text of three names.a text of three names.'
+b'a text of three names. more'
+b'a.........?'
+b'b.?'
+b'below cz'
+b'd.'
+14
+True
+False
+b'a text that is given back.'
+b'a constant, longer than fifteen, and more'
+b'a text inside itself.a text inside itself.!'
+14
+True
+b'looked at by two names'
+b'the text before the change.the text before the change. morethe text before the change.'
+b'none'
+b'a text that is long enough++'
+b'the a of them all'
+b'a text from the arm'
+b'nothing that was found'
+b'a text that grows by dots...'
+b'the second of the two|the first of the two'
+b'yes, and nothing else'
+b'no, and nothing else'
+b'in the first arm'
+b'a text for the arms'
+b'a text for the arms'
+b'a text made longer!'
+b'a text as it is'
+b'the first text of the module, longer!? and longer!'
+b'the text of the module again?'
+b'the text of the module once morethe text of the module once more!'
+b'the last text of the module / another text of the module, a longer one'
+4
+8
+b'one;two;'
+b'one;two;threethree.'
+b'one;two;threethreefrom the call'
+0
+b'another text of the module, a longer one'
+b'another text of the module, a longer oneanother text of the module, a longer one'
+b'another text of the module, a longer oneanother text of the module, a longer oneanother text of the module, a longer oneanother text of the module, a longer one'
+b'another text of the module, a longer oneanother text of the module, a longer oneanother text of the module, a longer oneanother text of the module, a longer one'
+b'another text of the module, a longer oneanother text of the module, a longer oneanother text of the module, a longer oneanother text of the module, a longer one'
+b'another text of the module, a longer oneanother text of the module, a longer oneanother text of the module, a longer oneanother text of the module, a longer one'
+True
+b"the module's text again / from the call!"

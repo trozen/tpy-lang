@@ -209,7 +209,8 @@ class Maker:
 
     def native_function(self, params: int) -> NativeFunction:
         return NativeFunction(self.effects(params) if self.r.random() < 0.8 else Effects(),
-                              self.bindings())
+                              self.bindings(), frozenset(
+                                  k for k in range(params) if self.r.random() < 0.3))
 
     def function(self, id: FuncId) -> FunctionDecl:
         r = self.r

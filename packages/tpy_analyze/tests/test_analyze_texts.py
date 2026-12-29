@@ -1,0 +1,395 @@
+"""What the analysis answers about texts: which variable looks at a text that another one has,
+and where the result of `+` may take over the text on its left."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+
+from analyze_samples import effects
+from thir_samples import BOOL, I32, UNIT, call, func, num, op, read
+from tpy_analyze import analyze
+from tpy_analyze.does import Doing
+from tpy_analyze.moves import moves
+from tpy_analyze.saves import Operands
+from tpy_analyze.slots import slots
+from tpy_mir import MirBody, MirResult, Storage, Summary
+from tpy_thir import (
+    BigInt, Binding, BindingKind, Block, Break, Bytes, Call, Convert, Count, ExprStmt, ForEach,
+    FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module,
+    NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, Value, While,
+    check, index_of, number, walk,
+)
+
+STR = Str()
+G, H = Global("main", None, "G"), Global("main", None, "H")
+VIEW, OWN = Storage.VIEW, Storage.OWN
+P, Q, A, B, C, K = (Local(n) for n in "pqabck")
+
+
+def text(s: str = "longer than fifteen bytes", t: Type = STR) -> Literal:
+    return Literal(s if t == STR else s.encode(), t)
+
+
+def _native(name: str, *params: Type, result: Type = STR,
+            adopts: frozenset[int] = frozenset()) -> FunctionDecl:
+    return FunctionDecl(
+        FuncId("lib", None, name), tuple(ParamDecl(f"p{k}", t) for k, t in enumerate(params)),
+        result, NativeFunction(effects(), {"cpp": Binding(BindingKind.TEMPLATE, name)},
+                               adopts=adopts))
+
+
+FIRST = frozenset({0})
+ADD = _native("add", STR, STR, adopts=FIRST)
+ASKED = _native("asked", STR, STR, adopts=FIRST)
+SAME_TEXT = _native("same_text", STR, STR, result=BOOL)
+SAYS = _native("says", STR, result=UNIT)
+SIZE = _native("size", STR, result=I32)
+# A function of the library may give the text of a variable without a word.
+SOME_TEXT = _native("some_text", STR)
+CUT = _native("cut", STR, I32, adopts=FIRST)
+PAIR = _native("pair", STR, STR, adopts=frozenset({1}))
+BYTES_ADD = _native("bytes_add", Bytes(), Bytes(), result=Bytes(), adopts=FIRST)
+INT_ADD = _native("int_add", BigInt(), BigInt(), result=BigInt(), adopts=FIRST)
+CUT3 = _native("cut3", I32, STR, I32, adopts=frozenset({1}))
+PLUS = _native("plus", I32, I32, result=I32)
+NOTED = func("noted", ("n", STR), result=I32, body=(Store(G, text()), Return(num(1))))
+SETS = func("sets", ("n", STR), result=STR, body=(Store(G, text()), Return(read("n"))))
+NEW = func("new", ("n", STR), result=STR, body=(Return(read("n")),))
+BOTH = _native("both", STR, STR, adopts=frozenset({0, 1}))
+# What another operand may be a view of, and a call that also has one that says nothing of texts.
+PART = _native("part", STR, I32)
+ASKED3 = _native("asked3", STR, STR, I32, adopts=FIRST)
+LOOK = func("look", result=STR, body=(Return(Read(G)),))
+FUNCTIONS = (ADD, ASKED, ASKED3, BOTH, LOOK, PART, CUT3, PLUS, NOTED, CUT, SAME_TEXT, SAYS, SIZE, SOME_TEXT, PAIR,
+             BYTES_ADD, INT_ADD, SETS, NEW)
+
+
+def of(f: FunctionDecl, *args: Value) -> Call:
+    return call(f.id, *args, gives=f.result)
+
+
+def add(a: Value, b: Value) -> Call:
+    return of(ADD, a, b)
+
+
+def f(*body: Stmt, t: Type = STR) -> FunctionDecl:
+    """`p`, `q`: parameters. `a`, `b`, `c`: locals, as far as the body names them."""
+    names = sorted({n.place.name for n in walk(body) if isinstance(n, (Read, Store))
+                    and isinstance(n.place, Local)} - {"p", "q", "k"})
+    fn = func("f", ("p", t), ("q", t), ("k", I32), result=t,
+              body=body if body and isinstance(body[-1], Return) else (*body, Return(text(t=t))))
+    return number(replace(fn, locals=tuple(LocalDecl(n, t) for n in names)))
+
+
+def analyzed(fn: FunctionDecl, t: Type = STR) -> MirResult:
+    functions = tuple(g if g.native is not None else number(g) for g in FUNCTIONS)
+    program = Program((Module("lib"), Module("main")), (*functions, fn), (), (), tuple(
+        GlobalDecl(g, t) for g in (G, H)) if t == STR else (GlobalDecl(G, STR), GlobalDecl(H, t)),
+        "main")
+    assert check(program) == ()
+    return analyze(program).results[fn.id]
+
+
+SOME = Logic(LogicOp.AND, of(SAME_TEXT, text(), text()), Literal(True, BOOL))
+A_NEW, A_CONST = Store(A, add(read("p"), text())), Store(A, text())
+B_A = Store(B, read("a"))
+
+
+def loop(*body: Stmt) -> ForEach:
+    return ForEach(K, Count(num(0), num(9), num(1)), body)
+
+
+# ------------------------------------------------------------- which variable has its own
+
+@pytest.mark.parametrize("name, how, body", [
+    # A constant, in several places too.
+    ("b", VIEW, (Store(B, text()),)),
+    ("b", VIEW, (Store(B, text()), Store(B, text("b")))),
+    ("b", VIEW, (Store(B, text()), While(SOME, (Store(B, text("b")),)))),
+    ("b", VIEW, (Store(B, text()), If(SOME, (Store(B, read("p")),), (Store(B, read("q")),)))),
+    # Another variable that stays, from the declaration of the local on.
+    ("b", VIEW, (A_NEW, B_A, Store(B, text()))),
+    ("b", VIEW, (A_NEW, A_NEW, B_A, Store(B, text()))),
+    ("b", OWN, (A_NEW, B_A, Store(B, text()), A_NEW)),
+    # Also where the store itself stands further on.
+    ("b", OWN, (A_NEW, Store(B, text()), A_NEW, B_A)),
+    ("b", OWN, (A_NEW, Store(B, text()), While(SOME, (B_A, A_NEW)))),
+    # To point a view elsewhere is a store.
+    ("b", OWN, (A_CONST, B_A, Store(B, text()), Store(A, read("p")))),
+    ("a", VIEW, (A_CONST, B_A, Store(B, text()), Store(A, read("p")))),
+    # The other one lives in the same list, or around it.
+    ("b", VIEW, (A_NEW, If(SOME, (B_A, Store(B, text()))))),
+    ("b", OWN, (Store(B, text()), If(SOME, (A_NEW, B_A)), ExprStmt(of(SAYS, read("b"))))),
+    ("b", OWN, (Store(B, text()), While(SOME, (A_NEW, B_A)), ExprStmt(of(SAYS, read("b"))))),
+    # A variable of the module, and a call that may change it.
+    ("b", VIEW, (Store(B, text()), Store(B, Read(G)))),
+    ("b", OWN, (Store(B, text()), Store(B, Read(G)), Store(G, text()))),
+    ("b", OWN, (Store(B, text()), Store(B, Read(G)), ExprStmt(of(SETS, text())))),
+    ("b", VIEW, (Store(B, text()), Store(B, Read(G)), ExprStmt(of(NEW, text())))),
+    ("b", VIEW, (Store(B, text()), Store(B, Read(G)), Store(H, text()))),
+    # Anything else is new.
+    ("b", OWN, (Store(B, text()), Store(B, add(text(), text())))),
+    ("b", OWN, (Store(B, text()), Store(B, of(NEW, text())))),
+    ("b", OWN, (Store(B, text()), Store(B, Block((), read("p"))))),
+    # A parameter, of which the list is the whole body.
+    ("p", VIEW, ()),
+    ("p", VIEW, (Store(P, text()),)),
+    ("p", VIEW, (Store(P, read("q")),)),
+    ("p", OWN, (Store(Q, text()), Store(P, read("q")))),
+    ("p", VIEW, (Store(P, Read(G)),)),
+    ("p", OWN, (Store(G, text()), Store(P, Read(G)))),
+    ("p", OWN, (A_CONST, Store(P, read("a")))),
+    ("p", OWN, (Store(P, add(read("p"), text())),)),
+    # Itself: nothing new, but a store.
+    ("p", OWN, (Store(P, read("p")),)),
+])
+def test_who_has_a_text_of_its_own(name: str, how: Storage, body: tuple[Stmt, ...]) -> None:
+    assert analyzed(f(*body)).storage[name] is how
+
+
+def test_a_reference_to_an_int_cannot_look_elsewhere() -> None:
+    def storage(t: Type, value: Value) -> Storage:
+        return analyzed(f(Store(P, value), t=t), t).storage["p"]
+
+    assert storage(STR, text()) is VIEW
+    assert storage(Bytes(), text(t=Bytes())) is VIEW
+    fn = func("f", ("p", BigInt()), ("q", BigInt()), result=UNIT, body=(Store(P, read("q")),))
+    assert analyzed(number(fn)).storage["p"] is OWN
+
+
+# --------------------------------------------------- what the result of `+` may take over
+
+def asked(a: Value, b: Value) -> Call:
+    """The one `+` of a body that a test asks about."""
+    return of(ASKED, a, b)
+
+
+APPEND = Store(A, asked(read("a"), text()))
+APPENDED = Store(A, add(read("a"), text()))
+SAYS_A, SAYS_ASKED = (ExprStmt(of(SAYS, v)) for v in (read("a"), asked(read("a"), text())))
+LAST = Return(read("a"))
+
+
+@pytest.mark.parametrize("yes, body", [
+    (True, (A_NEW, APPEND)),
+    (True, (A_NEW, While(SOME, (APPEND,)))),
+    (True, (A_NEW, Return(asked(read("a"), text())))),
+    # Nobody reads it before the next store to it, on any way.
+    (False, (A_NEW, Store(B, asked(read("a"), text())), LAST)),
+    (True, (A_NEW, Store(B, asked(read("a"), text())), A_NEW, LAST)),
+    (False, (A_NEW, If(SOME, (A_NEW,)), Store(B, asked(read("a"), text())),
+             If(SOME, (A_NEW,)), LAST)),
+    (False, (A_NEW, While(SOME, (Store(B, asked(read("a"), text())),)))),
+    (True, (A_NEW, While(SOME, (Store(B, asked(read("a"), text())), Break())))),
+    (False, (A_NEW, loop(ExprStmt(of(SAYS, read("a"))), Store(B, asked(read("a"), text()))))),
+    # Of the same statement the right side alone reads it, and gives a new text.
+    (False, (A_NEW, Store(A, asked(read("a"), read("a"))))),
+    (True, (A_NEW, Store(A, asked(read("a"), of(NEW, read("a")))))),
+    (False, (A_NEW, Store(A, asked(read("a"), of(SOME_TEXT, read("a")))))),
+    (False, (A_NEW, Store(A, asked(read("a"), Block((), read("a")))))),
+    (False, (A_NEW, ExprStmt(of(SAME_TEXT, read("a"), asked(read("a"), text()))))),
+    # A view of it that is saved for another reason is a text of its own then.
+    (False, (A_NEW, Return(of(ASKED3, read("a"), of(PART, read("a"), num(1)), num(2))))),
+    (True, (A_NEW, Return(of(ASKED3, read("a"), of(PART, read("a"), of(NOTED, text())),
+                             of(NOTED, text()))))),
+    # Another one looks at it.
+    (False, (A_NEW, B_A, ExprStmt(of(SAYS, asked(read("a"), text()))),
+             ExprStmt(of(SAYS, read("b"))))),
+    (False, (A_NEW, B_A, Store(C, asked(read("a"), text())), ExprStmt(of(SAYS, read("b"))))),
+    # But where the result goes back into the variable, no such view is in use.
+    (True, (A_NEW, loop(APPEND), B_A, Return(read("b")))),
+    (True, (A_NEW, loop(APPEND, B_A, ExprStmt(of(SAYS, read("b")))))),
+    (True, (A_NEW, APPEND, B_A, Store(C, read("b")), Return(read("c")))),
+    (True, (A_NEW, APPEND, Store(B, text()), If(SOME, (B_A,)), Return(read("b")))),
+    (True, (A_NEW, Store(A, add(asked(read("a"), text()), text())), B_A, Return(read("b")))),
+    (True, (Store(P, of(NEW, read("q"))), Store(P, asked(read("p"), text())), Store(B, read("p")),
+            Return(read("b")))),
+    (True, (Store(G, asked(Read(G), text())), Store(B, Read(G)), Return(read("b")))),
+    # One that looks at the old text has its own, so nobody looks at the variable.
+    (True, (A_NEW, B_A, APPEND, Return(add(read("a"), read("b"))))),
+    # One that only looks at a text has none to hand over.
+    (False, (Store(A, read("p")), Return(asked(read("a"), text())))),
+    (False, (Return(asked(read("p"), text())),)),
+    (True, (Store(P, of(NEW, read("q"))), Return(asked(read("p"), text())))),
+    # One of the module, at once.
+    (True, (Store(G, asked(Read(G), text())),)),
+    (False, (Store(H, asked(Read(G), text())),)),
+    (False, (Store(A, asked(Read(G), text())),)),
+    (False, (Store(G, asked(Read(G), of(SETS, text()))),)),
+    (False, (Store(G, asked(Read(G), Read(G))),)),
+    (False, (Store(G, Block((), asked(Read(G), text()))),)),
+    (False, (Store(G, add(asked(Read(G), text()), text())),)),
+    # Conditions, bounds, and what no way leads to.
+    (False, (A_NEW, While(of(SAME_TEXT, asked(read("a"), text()), text()), (APPENDED,)))),
+    (True, (A_NEW, If(of(SAME_TEXT, asked(read("a"), text()), text()), (A_NEW,)))),
+    (False, (A_NEW, If(of(SAME_TEXT, asked(read("a"), text()), text()), ()), LAST)),
+    (True, (A_NEW, If(Logic(LogicOp.AND, SOME, of(SAME_TEXT, asked(read("a"), text()), text())),
+                      ()))),
+    (False, (A_NEW, If(Logic(LogicOp.AND, of(SAME_TEXT, asked(read("a"), text()), text()),
+                             of(SAME_TEXT, read("a"), text())), ()))),
+    (True, (A_NEW, ForEach(K, Count(num(0), of(SIZE, asked(read("a"), text())), num(1)), ()))),
+    (False, (A_NEW, ForEach(K, Count(num(0), of(SIZE, asked(read("a"), text())), num(1)),
+                            (ExprStmt(of(SAYS, read("a"))),)))),
+    (False, (A_NEW, LAST, APPEND)),
+    # The inner `+` of `a + (a + "!")` is done before the outer one runs.
+    (True, (A_NEW, Store(A, asked(read("a"), add(read("a"), text()))))),
+    # What a call has made, unless it may be the text of a variable.
+    (True, (Return(asked(of(NEW, text()), text())),)),
+    (False, (Return(asked(of(SOME_TEXT, read("p")), text())),)),
+    # What is saved first is a variable of the output.
+    (False, (Return(asked(of(SETS, text()), of(SETS, text()))),)),
+    (False, (A_NEW, Store(A, asked(read("a"), Block((Store(A, text()),), text()))))),
+    # Lists of statements inside a value: what they read counts, and what they hand over.
+    (False, (A_NEW, Store(C, asked(read("a"), Block((If(SOME, (SAYS_A,)),), text()))))),
+    (False, (A_NEW, Store(C, asked(read("a"), Block((loop(SAYS_A),), text()))))),
+    (True, (A_NEW, Store(C, Block((If(SOME, (SAYS_ASKED,)),), text())))),
+    (True, (A_NEW, Store(C, Block((If(SOME, (), (SAYS_ASKED,)),), text())))),
+    (False, (A_NEW, Store(C, Block((If(SOME, (SAYS_ASKED,)),), read("a"))))),
+    (True, (A_NEW, Store(C, Block((Store(G, asked(Read(G), text())),), text())))),
+    (True, (Store(C, Block((loop(Store(G, asked(Read(G), text()))),), text())),)),
+    (False, (Store(G, Block((Store(H, asked(Read(G), text())),), text())),)),
+    # Each round reads it again.
+    (False, (A_NEW, Store(C, Block((While(SOME, (SAYS_ASKED,)),), text())))),
+    (False, (A_NEW, Store(C, Block((loop(SAYS_ASKED),), text())))),
+    (False, (A_NEW, Store(A, Block((loop(SAYS_ASKED),), text())))),
+    # Anything else is not on the list.
+    (False, (Return(asked(text(), text())),)),
+    (False, (Return(asked(Block((), read("p")), text())),)),
+])
+def test_what_the_result_may_take_over(yes: bool, body: tuple[Stmt, ...]) -> None:
+    assert taken(f(*body)) == [yes]
+
+
+def taken(fn: FunctionDecl, t: Type = STR) -> list[bool]:
+    r = analyzed(fn, t)
+    calls = [n for n in walk(fn.statements) if isinstance(n, Call)]
+    # Each operand that may be, whatever it is, has an answer, and no other.
+    assert set(r.moves) == {n.args[k].number for n in calls for g in FUNCTIONS
+                            if g.id == n.target.func and g.native is not None
+                            for k in g.native.adopts}
+    seen = (ASKED.id, ASKED3.id, CUT.id, BYTES_ADD.id, INT_ADD.id)
+    return [r.moves[k] for n in calls if n.target.func in seen
+            for k in [n.args[0].number] if k is not None]
+
+
+def test_each_variable_has_its_own_answer() -> None:
+    says_a, says_b = (ExprStmt(of(SAYS, asked(Read(p), text()))) for p in (A, B))
+    new = Store(B, add(read("q"), text()))
+    assert taken(f(A_NEW, new, says_a, says_b, LAST)) == [False, True]
+    assert taken(f(A_NEW, new, says_a, says_b, Return(read("b")))) == [True, False]
+
+
+def test_only_what_cannot_be_modified_is_taken_over() -> None:
+    for t, plus in ((Bytes(), BYTES_ADD), (BigInt(), INT_ADD)):
+        x: Value = text(t=t) if t == Bytes() else num(1, t)
+        body = (Store(A, of(plus, x, x)), Store(A, of(plus, read("a"), x)), Return(read("a")))
+        assert taken(f(*body, t=t), t) == [False, True]
+
+
+def test_an_int_without_a_name() -> None:
+    """New is what is worked out; what a native function gives may be the number of a variable."""
+    given = _native("given", BigInt(), result=BigInt())
+    show = _native("show", BigInt(), result=UNIT, adopts=FIRST)
+    n = read("n")
+    values: tuple[tuple[Value, bool], ...] = (
+        (op("add", n, num(1, BigInt()), type=BigInt()), True), (Convert(num(1), BigInt()), True),
+        (call(given.id, n, gives=BigInt()), False))
+    fn = number(func("f", ("n", BigInt()), result=UNIT,
+                     body=tuple(ExprStmt(call(show.id, v, gives=UNIT)) for v, _ in values)))
+    program = Program((Module("lib"), Module("main")), (given, show, fn), (), (), (), "main")
+    assert check(program) == ()
+    moves = analyze(program).results[fn.id].moves
+    assert [moves[k] for k in sorted(moves)] == [yes for _, yes in values]
+
+
+def test_what_is_cheap_to_copy_has_nothing_to_take_over() -> None:
+    """The library may say it of a parameter that takes any type with a protocol."""
+    plus = _native("plus", I32, I32, result=I32, adopts=FIRST)
+    fn = number(func("f", ("n", I32), result=I32, body=(
+        Return(of(plus, of(plus, read("n"), num(1)), num(1))),)))
+    program = Program((Module("lib"), Module("main")), (plus, fn), (), (), (), "main")
+    assert not analyze(program).results[fn.id].moves
+
+
+def test_a_type_that_does_not_say_whether_it_can_be_modified_is_an_error(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delattr(Str, "never_modified")
+    for one in (Return(asked(read("p"), text())), Return(asked(of(NEW, text()), text()))):
+        with pytest.raises(TypeError, match="nothing says yet whether it can be modified"):
+            analyzed(f(one))
+    # Of the other operands nobody asks it.
+    monkeypatch.undo()
+    assert taken(f(A_NEW, Store(A, of(CUT, read("a"), of(SIZE, read("a")))))) == [True]
+
+
+def test_a_loop_that_stores_to_a_variable_is_told() -> None:
+    """Its value is not among the stores, so nobody may take these for all."""
+    fn = f(Store(K, num(1)), Store(P, text()), loop(Store(Q, text())))
+    found = slots(fn, MirResult(Summary()))
+    assert found.stores["k"] == 2 and len(found.given["k"]) == 1
+    assert found.all_given("k") is None
+    assert found.all_given("p") == [fn.statements[1]] and found.all_given("a") == []
+
+
+def test_what_is_not_known_is_an_error() -> None:
+    fn = f(A_NEW)
+    program = Program((Module("main"),), (fn,), (), (), (), "main")
+    index = index_of(program)
+    for s, what in ((Stmt(), "the values of"), (ExprStmt(Value()), "what this reads")):
+        with pytest.raises(TypeError, match=f"no rule for {what}"):
+            result = MirResult(Summary())
+            ran = Operands(Doing(program, index), replace(fn, body=()), result)
+            moves(index, replace(fn, body=(s,)), MirBody(fn.id, (), ()), (), ran, result)
+
+
+A_SIZE = of(SIZE, read("a"))
+READER = of(NEW, read("a"))
+
+
+@pytest.mark.parametrize("body, first", [
+    # What reads the variable that is handed over runs before the call.
+    ((A_NEW, Store(A, of(ASKED, read("a"), READER))), ["new"]),
+    ((A_NEW, Store(A, of(PAIR, READER, read("a")))), ["new"]),
+    ((A_NEW, Store(A, of(CUT, read("a"), A_SIZE))), ["size"]),
+    ((A_NEW, Store(A, of(ASKED, read("a"), add(read("p"), READER)))), ["add"]),
+    ((A_NEW, If(Logic(LogicOp.AND, SOME, of(SAME_TEXT, of(ASKED, read("a"), READER), text())),
+                ())), ["new"]),
+    # Only the function that is called says that it reads it.
+    ((Store(G, of(ASKED, Read(G), of(LOOK))),), ["look"]),
+    ((Store(G, of(PAIR, of(LOOK), Read(G))),), ["look"]),
+    # What runs before the reader and may be noticed after it runs before it still.
+    ((A_NEW, Store(A, of(CUT, read("a"), of(PLUS, of(NOTED, text()), A_SIZE)))), ["plus"]),
+    ((A_NEW, Store(A, of(CUT3, of(NOTED, text()), read("a"), of(NOTED, read("a"))))),
+     ["noted", "noted"]),
+    # Nobody else reads it, or it is not handed over.
+    ((A_NEW, Store(A, of(ASKED, read("a"), add(read("p"), read("q"))))), []),
+    ((Store(G, of(ASKED, Read(G), of(NEW, text()))),), []),
+    ((A_NEW, Store(B, of(ASKED, read("a"), READER)), LAST), []),
+    ((A_NEW, Store(A, of(ASKED, read("a"), read("a")))), []),
+    ((A_NEW, Store(A, of(NEW, of(ASKED, READER, text())))), []),
+])
+def test_what_reads_a_variable_that_is_handed_over_runs_first(body: tuple[Stmt, ...],
+                                                              first: list[str]) -> None:
+    fn = f(*body)
+    calls = {n.number: n.target.func.name for n in walk(fn.statements) if isinstance(n, Call)}
+    assert [calls[n] for s in analyzed(fn).saves.values() for n, _ in s.operands] == first
+
+
+def test_what_is_saved_for_a_hand_over_has_a_name() -> None:
+    """So it is not handed over itself, though it is new."""
+    fn = f(A_NEW, Store(A, of(BOTH, read("a"), READER)), Store(A, of(BOTH, READER, text())))
+    r = analyzed(fn)
+    both = [n for n in walk(fn.statements) if isinstance(n, Call) and n.target.func == BOTH.id]
+    assert [r.moves[a.number] for n in both for a in n.args if a.number is not None] == [
+        True, False, True, False]
+
+
+def test_it_is_said_of_the_parameter_that_the_library_names() -> None:
+    fn = f(A_NEW, Return(of(PAIR, text(), read("a"))))
+    r = analyzed(fn)
+    last = fn.statements[-1]
+    assert isinstance(last, Return) and isinstance(last.value, Call)
+    left, right = (a.number for a in last.value.args)
+    assert left not in r.moves and right is not None and r.moves[right]

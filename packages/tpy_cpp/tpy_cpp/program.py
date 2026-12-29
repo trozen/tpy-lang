@@ -82,8 +82,8 @@ class _Printer:
         functions: dict[str, list[FunctionDecl]] = {m.name: [] for m in self.program.modules}
         variables: dict[str, list[GlobalDecl]] = {m.name: [] for m in self.program.modules}
         self.with_headers = {m for m, home in self.homes.items() if home.has_headers}
-        for f in self.program.functions:
-            if f.native is None and f.id not in self.codes:
+        for f in self.index.written:
+            if f.id not in self.codes:
                 functions[f.id.module].append(f)
         for g in self.program.globals:
             variables[g.place.module].append(g)
@@ -102,6 +102,7 @@ class _Printer:
                 variables.append(f"{type_text(g.type)} {self.cpp_name(g.place.name)}")
         code = self.index.functions[m.code] if m.code is not None else None
         source = self.sources.get(m.name, Source({}, {}))
+        self.has_sv = False
         heads, bodies = [], []
         for f in functions:
             head, lines = self.function(f)
@@ -125,6 +126,7 @@ class _Printer:
         cpp = [_GENERATED, f'#include "{home.header}"',
                   *(f'#include "{self.homes[o].header}"' for o in used if o != m.name), "",
                   f"namespace {home.namespace} {{", "",
+                  *(("using namespace std::string_view_literals;", "") if self.has_sv else ()),
                   *(f"{v}{{}};" for v in variables), *([""] if variables else []),
                   *bodies, f"}} // namespace {home.namespace}"]
         if m.name == self.program.entry:
@@ -141,7 +143,9 @@ class _Printer:
             body = Body(self.index, f, self.results[f.id], self.function_name, self.global_name,
                         self.cpp_name, self.with_headers, self.gaps)
             head = f"{type_text(f.result)} {self.cpp_name(f.id.name)}({body.params()})"
-            return head, body.lines()
+            lines = body.lines()
+            self.has_sv |= body.has_sv
+            return head, lines
         return "", []
 
     def global_name(self, g: Global) -> str:

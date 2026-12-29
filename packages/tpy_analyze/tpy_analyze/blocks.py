@@ -13,18 +13,19 @@ from tpy_mir import (
 )
 from tpy_mir import Return as Leave
 from tpy_thir import (
-    NUMBERS, BigInt, Block, Bool, Break, Call, Check, Continue, Convert, Count, ExprStmt, ForEach,
-    FuncId, FunctionDecl, Global, If, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp,
-    Op, Operation, Place, Read, Return, Stmt, Store, Type, Typing, Unit, Value, While,
-    known_step, operands,
+    NUMBERS, BigInt, Block, Bool, Break, Bytes, Call, Check, Continue, Convert, Count, ExprStmt,
+    ForEach, FuncId, FunctionDecl, Global, If, Index, Literal, Local, LocalDecl, LocalKind, Logic,
+    LogicOp, Op, Operation, Place, Read, Return, Stmt, Store, Str, Type, Typing, Unit, Value,
+    While, known_step, operands,
 )
 
 from .errors import NotAnalyzed
 
 Operand = Read | Literal
-# The types whose values every pass has rules for: such a value refers to nothing. An `int` may
-# be looked at where another variable holds it, which is what `storage` and `saves` tell.
-_KNOWN = (*NUMBERS, Bool)
+# The types whose values every pass has rules for: such a value refers to nothing. An `int`, a
+# text or bytes may be looked at where another variable holds it, which is what `storage` and
+# `saves` tell.
+_KNOWN = (*NUMBERS, Bool, Str, Bytes)
 
 
 @dataclass
@@ -107,7 +108,7 @@ class _Blocks:
             if not found[k]:
                 found[k] = True
                 end = self.open[k].end
-                todo += _leads_to(end) if end is not None else ()
+                todo += leads_to(end) if end is not None else ()
         return found
 
     # ---------------------------------------------------------------- blocks
@@ -346,7 +347,7 @@ class _Blocks:
             self.open[self.here].statements.append(Store(into, what))
 
 
-def _leads_to(end: End) -> tuple[int, ...]:
+def leads_to(end: End) -> tuple[int, ...]:
     """The blocks that may run next."""
     if isinstance(end, Goto):
         return (end.block,)

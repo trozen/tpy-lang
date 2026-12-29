@@ -29,6 +29,7 @@
 
 #include <algorithm>
 #include <compare>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -55,6 +56,14 @@ struct String : std::string {
     String(std::string&& s) : std::string(std::move(s)) {}
 };
 
+// What only looks at bytes: a span of them, of a fixed size or not, or a class
+// derived from one, as `BytesView`. An owning buffer is none.
+template<typename V>
+concept ViewOfBytes = requires(const std::remove_cvref_t<V>& v) {
+    []<typename T, std::size_t N>(const std::span<T, N>&)
+        requires std::same_as<std::remove_const_t<T>, std::uint8_t> {}(v);
+};
+
 // TPy `bytes` -- immutable, so a value type; its parameter form is a view.
 //
 // Every buffer-taking constructor is EXPLICIT. A non-explicit one would let the
@@ -71,6 +80,30 @@ struct Bytes : std::vector<std::uint8_t> {
         : std::vector<std::uint8_t>(std::move(v)) {}
     explicit Bytes(std::span<const std::uint8_t> v)
         : std::vector<std::uint8_t>(v.begin(), v.end()) {}
+
+    // Into the memory that is there already, as `std::string` does it. A
+    // template, so that `b = {}` still means empty bytes.
+    template<ViewOfBytes V>
+    Bytes& operator=(const V& view) {
+        const std::span<const std::uint8_t> v = view;
+        if (v.empty()) {
+            // `assign` may not be given a place in the vector itself, even for nothing.
+            clear();
+            return *this;
+        }
+        if (has_part(v)) {
+            // Nor a part of itself.
+            return *this = Bytes(v);
+        }
+        assign(v.begin(), v.end());
+        return *this;
+    }
+
+    // Whether `v`, which is not empty, looks at bytes of this buffer.
+    bool has_part(std::span<const std::uint8_t> v) const {
+        const std::less<const std::uint8_t*> before;
+        return !before(v.data(), data()) && before(v.data(), data() + size());
+    }
 };
 
 // TPy `bytearray` -- a mutable buffer, hence a reference type: locals and

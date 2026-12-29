@@ -6,33 +6,41 @@ from tpy.extern import native
 
 
 @dispatch
-@native(cpp_template='std::cout << {0} << "\\n"')
+@native(cpp_template='std::cout << {0} << "\\n"', transient=True)
 def print(x: int32) -> None: ...
 
 @dispatch
-@native(cpp_template='std::cout << ::tpy::print_bool({0}) << "\\n"')
+@native(cpp_template='std::cout << ::tpy::print_bool({0}) << "\\n"', transient=True)
 def print(x: bool) -> None: ...
 
 @dispatch
-@native(cpp_template='std::cout << {0} << "\\n"')
+@native(cpp_template='std::cout << {0} << "\\n"', transient=True)
 def print(x: int64) -> None: ...
 
 @dispatch
-@native(cpp_template='std::cout << static_cast<int>({0}) << "\\n"')
+@native(cpp_template='std::cout << static_cast<int>({0}) << "\\n"', transient=True)
 def print(x: uint8) -> None: ...
 
 @dispatch
-@native(cpp_template='std::cout << {0} << "\\n"')
+@native(cpp_template='std::cout << {0} << "\\n"', transient=True)
 def print(x: uint64) -> None: ...
 
 @dispatch
-@native(cpp_template='std::cout << ::tpy::print_float({0}) << "\\n"')
+@native(cpp_template='std::cout << ::tpy::print_float({0}) << "\\n"', transient=True)
 def print(x: float) -> None: ...
 
 @dispatch
-@native(cpp_template='std::cout << ::tpy::print_float({0}) << "\\n"')
+@native(cpp_template='std::cout << ::tpy::print_float({0}) << "\\n"', transient=True)
 def print(x: float32) -> None: ...
 
 @dispatch
-@native(cpp_template='std::cout << {0} << "\\n"')
+@native(cpp_template='std::cout << {0} << "\\n"', transient=True)
 def print(x: int) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << "\\n"', transient=True)
+def print(x: str) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << ::tpy::BytesPrinter({0}) << "\\n"', transient=True)
+def print(x: bytes) -> None: ...

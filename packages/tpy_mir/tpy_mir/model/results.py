@@ -249,7 +249,10 @@ class MirResult:
       `storage`: a parameter or local of a text, bytes or big int type -> a view, or a copy of
           its own.
       `counter`: a loop over numbers -> what it counts in.
-      `moves`: a read of a text, bytes or big int -> whether it hands its own over.
+      `moves`: an operand that the result of a native function may take over: the function
+          declares it (`adopts`), and the value has something to take over -> whether it may:
+          what has just been made, or a read that hands over what the variable has. No other
+          one of these may look to an output like one that can be taken.
       `fails`: a value -> how it can fail.
       `leading`: in a constructor, the stores that initialize its fields; None in
           any other function.

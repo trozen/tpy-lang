@@ -51,7 +51,7 @@ Methods available on `str`, `String`, and `StrView` types. All methods are `is_r
 |---------------|--------|-------|
 | `len(s)` | Working | `__len__` -> `s.size()` |
 | `s[i]` | Working | `__getitem__` -> `tpy::get_char`, returns `char` |
-| `s + t` | Working | `__add__` -> `tpy::str_concat`, returns `String` |
+| `s + t` | Working | `__add__` -> `tpy::str_concat`, returns `str` (`String` where `s` is a `String`) |
 | `s.split()` | Working | Whitespace split -> `list[str]` |
 | `s.split(sep)` | Working | Separator split -> `list[str]` |
 | `s.split(sep, maxsplit)` | Working | Split with limit -> `list[str]` |

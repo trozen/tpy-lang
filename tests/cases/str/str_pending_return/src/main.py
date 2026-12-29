@@ -1,6 +1,6 @@
 # Test returning a view local from a str-returning function
 def make_greeting(name: str) -> str:
-    result = "hello " + name  # tpyc: type(String)
+    result = "hello " + name  # tpyc: type(str)
     return result
 
 def echo(msg: str) -> str:

@@ -184,6 +184,8 @@ class Declarations:
             for path in (*e.reads, *e.result_from, *(p for p, _ in e.writes),
                          *(p for pair in e.keeps for p in pair)):
                 self.path(path, f)
+            for k in sorted(f.native.adopts):
+                self.param(k, f)
         for x in walk(f.statements):
             written: tuple[Type | int | None, ...] = ()
             if isinstance(x, (Literal, Op, Convert, Construct)):

@@ -287,11 +287,11 @@ def test_what_no_function_holds_is_refused_too(source, line, what, run, tmp_path
 
 
 def test_an_error_of_another_module_names_its_file(run, tmp_path) -> None:
-    (tmp_path / "part.py").write_text("def f() -> None:\n    x = 'a'\n")
+    (tmp_path / "part.py").write_text("def f() -> None:\n    x = [1]\n")
     (tmp_path / "prog.py").write_text("from part import f\nf()\n")
     rc, _out, err = run("tpyc", "prog.py")
     assert rc == 1
-    assert "part.py:2: error: compiling the type str is not supported yet" in err.splitlines()
+    assert "part.py:2: error: compiling a list is not supported yet" in err.splitlines()
 
 
 @pytest.mark.parametrize("line, refusal", [
@@ -371,7 +371,7 @@ def test_a_dump_is_the_only_action(other, run, capsys) -> None:
 
 def test_the_repl_reports_the_input_and_goes_on() -> None:
     session = REPLSession(lib_dirs=[get_lib_dir() / "tpy"])
-    for source in ("x = 'a'\n", "y = [1]\n"):
+    for source in ("x = {1}\n", "y = [1]\n"):
         success, output = session._try_compile_and_run(source, maybe_auto_print=False)
         assert not success
         errors = [line for line in output.splitlines() if "error" in line]

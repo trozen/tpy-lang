@@ -32,6 +32,8 @@ _SELFCHECKS = [
     ("test_frame_state_pin.cpp",
      "a resumable frame is never copied and moves only before its first entry"),
     ("test_bigint_small_ops.cpp", "BigInt small-operation values and allocations"),
+    ("test_text_concat.cpp",
+     "`+` makes a left text that is handed over longer in place, also by a part of itself"),
     ("test_math_exception_policy.cpp", "math exceptions and IEEE special values"),
     ("test_seq_contains_identity.cpp", "containment's identity-before-== rule"),
     ("test_isinstance_folds.cpp",

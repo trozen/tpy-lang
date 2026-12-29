@@ -6,13 +6,14 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 
 from tpy_thir import (
-    FuncId, FunctionDecl, Global, GlobalDecl, Index, Module, Program, Unit,
+    ClassDecl, ClassId, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl, Index, Module,
+    Program, ProtocolDecl, Unit,
 )
 
 from . import sema
 from .bodies import Names, lower_body
 from .bodies.statements import declared, variables
-from .declarations import declarations, func_ids
+from .declarations import declarations, func_ids, uses
 from .errors import MissingFact, NotSupported, Unlowered
 
 # What the code of a module is called. A function of the source with this name has
@@ -42,11 +43,13 @@ class _Program:
     """Lowers a program from the code of its entry module on.
 
       `functions`: those it has reached so far.
+      `classes`: the classes and protocols that these name.
       `todo`: of these, the ones whose bodies are still to be lowered.
       `problems`: what has no THIR, each with its module.
     """
     modules: list[sema.File]
     functions: dict[FuncId, FunctionDecl] = field(default_factory=dict)
+    classes: dict[ClassId, ClassDecl | ProtocolDecl] = field(default_factory=dict)
     problems: list[tuple[str, Unlowered]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -54,9 +57,10 @@ class _Program:
         found = func_ids(self.modules)
         self.ids = {id(f.info): i for f, i in found}
         self.source = {i: f for f, i in found}
-        known = declarations(self.modules)
-        self.known = {f.id: f for f in known.functions}
-        self.left_out = known.left_out
+        self.declared = declarations(self.modules)
+        self.known = {f.id: f for f in self.declared.functions}
+        self.known_classes: dict[ClassId, ClassDecl | ProtocolDecl] = {
+            c.id: c for c in (*self.declared.classes, *self.declared.protocols)}
         self.todo: list[FuncId] = []
 
     def run(self) -> Program:
@@ -69,7 +73,8 @@ class _Program:
         self._note(main, *wrong.values())
         self.untyped = frozenset(Global(main, None, n) for n in wrong)
         variables_ = tuple(GlobalDecl(Global(main, None, n), t) for n, t in types.items())
-        self.index = Index(Program((), tuple(self.known.values()), (), (), variables_, main))
+        self.index = Index(Program((), tuple(self.known.values()), self.declared.classes,
+                                   self.declared.protocols, variables_, main))
         named = sum((i.module, i.owner, i.name) == (main, None, MODULE_CODE) for i in self.source)
         start = FunctionDecl(FuncId(main, None, MODULE_CODE, named), (), Unit(), None)
         self._lower(code, start)
@@ -91,9 +96,11 @@ class _Program:
             raise Refused(self.problems)
         functions = (self.functions[start.id],
                      *(self.functions[i] for i in self.source if i in self.functions))
-        return Program(tuple(Module(m, start.id if m == main else None)
-                             for m in dict.fromkeys(f.id.module for f in functions)),
-                       functions, (), (), variables_, main)
+        classes = [c for c in self.known_classes.values() if c.id in self.classes]
+        return Program(tuple(Module(m, start.id if m == main else None) for m in dict.fromkeys(
+                           d.id.module for d in (*functions, *classes))),
+                       functions, tuple(c for c in classes if isinstance(c, ClassDecl)),
+                       tuple(c for c in classes if isinstance(c, ProtocolDecl)), variables_, main)
 
     def _note(self, module: str, *problems: Unlowered) -> None:
         self.problems += [(module, e) for e in problems]
@@ -105,18 +112,36 @@ class _Program:
             return
         decl = self.known.get(fid)
         if decl is None:
-            why = self.left_out[fid]
+            why = self.declared.left_out[fid]
             if isinstance(why, MissingFact):
                 raise MissingFact(line, why.fact, why.provider)
             assert isinstance(why, NotSupported)
             raise NotSupported(line, f"{used} ({why.what})" if used else why.what)
-        if fid.owner is not None:
+        if fid.owner is not None and not (
+                decl.kind is FunctionKind.METHOD
+                and ClassId(fid.module, fid.owner) in self.index.builtins):
             raise NotSupported(line, f"a call of {fid.owner}.{fid.name}")
         source = self.source[fid]
         sema.refuse_signature(self.codes[fid.module], source, line)
         if decl.native is None:
             self.todo.append(fid)
         self.functions[fid] = decl
+        self._take_classes(decl)
+
+    def _take_classes(self, decl: FunctionDecl) -> None:
+        """Takes what a declaration names, and all that this names. What a protocol asks for
+        belongs to it."""
+        todo = list(uses(decl))
+        while todo:
+            id = todo.pop()
+            if id in self.classes:
+                continue
+            found = self.classes[id] = self.known_classes[id]
+            todo += uses(found)
+            if isinstance(found, ProtocolDecl):
+                for f in self.index.members.get(id, ()):
+                    self.functions[f.id] = f
+                    todo += uses(f)
 
     def _lower(self, code: sema.Code, decl: FunctionDecl) -> None:
         def use(info: sema.FunctionInfo, line: int | None) -> FuncId:

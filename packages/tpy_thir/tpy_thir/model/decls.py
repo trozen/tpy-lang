@@ -252,9 +252,13 @@ class NativeFunction:
       `effects`: what it does, since no body shows it.
       `bindings`: how an output spells it, by the name of the output (`cpp`). None
           for a constructor that has only the name of its class.
+      `adopts`: the numbers of the parameters whose value the result may take over, as `+`
+          does with its left text: `t + x` may be the memory of `t`, made longer. So a
+          result of a type that is expensive to copy is a value of its own.
     """
     effects: Effects = Effects()
     bindings: Mapping[str, Binding] = field(default_factory=dict)
+    adopts: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True)

@@ -340,8 +340,7 @@ def f(data: bytes) -> None:
     if dead:
         print(struct.unpack("<hhh", data))
 """, get_lib_dir() / "tpy")
-    assert recorded["errors"] == [{"module": "prog", "line": 2,
-                                   "message": "compiling the type bytes is not supported yet"}]
+    assert recorded["errors"] == []
     assert _places(recorded) == [("f", [[2, 5]])]
 
 

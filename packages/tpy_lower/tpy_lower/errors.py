@@ -17,6 +17,14 @@ class NotSupported(Unlowered):
         self.line, self.what = line, what
 
 
+class Invalid(Unlowered):
+    """Python has no meaning for this either, but the analysis let it pass."""
+
+    def __init__(self, line: int | None, text: str) -> None:
+        super().__init__(text)
+        self.line = line
+
+
 class MissingFact(Unlowered):
     """The compiler decided nothing where a decision is needed. `provider`: who
     has to."""

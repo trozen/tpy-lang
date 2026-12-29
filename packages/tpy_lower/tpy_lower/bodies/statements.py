@@ -50,7 +50,7 @@ def variables(code: sema.Code, params: Iterable[str] = ()
         if name in known or name not in code.names:
             continue
         try:
-            t = sema.number_type(code, sema.variable_type(code, s), line)
+            t = sema.body_type(code, sema.variable_type(code, s), line)
             if isinstance(t, Unit):
                 raise NotSupported(line, "a variable without a value (None)")
             if out.setdefault(name, t) != t and sema.says_type(code, s):
@@ -120,7 +120,7 @@ class _Statements:
             result = values.at(line, values.arithmetic(s, s.target, s.value, line))
             stored = sema.stored_as(s)
             if stored is not None:
-                result = values.into(result, sema.number_type(values.code, stored, line), line)
+                result = values.into(result, sema.body_type(values.code, stored, line), line)
             yield self._store(s.target.name, result, line)
         elif isinstance(s, syntax.TpyReturn):
             yield from self._return(s, line)
@@ -158,7 +158,7 @@ class _Statements:
         hidden one counts, and each round stores it."""
         code, values = self.values.code, self.values
         start, stop, step = sema.counted(code, s)
-        t = sema.number_type(code, sema.variable_type(code, s), line)
+        t = sema.body_type(code, sema.variable_type(code, s), line)
         sema.syntax.only(s, "var", "iterable", "body", "elem_type", "iter_text", "hoist_loop_var",
                          "loop_body_rebinds", "var_live_after", "const_loop_var")
         place = values.place(s.var, line)

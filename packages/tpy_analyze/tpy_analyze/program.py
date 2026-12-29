@@ -14,6 +14,7 @@ from tpy_thir import (
 from .blocks import blocks
 from .does import Doing
 from .errors import NotAnalyzed
+from .moves import moves
 from .saves import Operands
 from .slots import slots
 from .storage import storage
@@ -36,7 +37,7 @@ def analyze(program: Program) -> Analysis:
     that no pass knows."""
     index = index_of(program)
     doing = Doing(program, index)
-    functions = [f for f in program.functions if f.native is None]
+    functions = index.written
     gaps = Gathered()
     for g in program.globals:
         with gaps.within(None):
@@ -48,12 +49,15 @@ def analyze(program: Program) -> Analysis:
     gaps.tell()
     summaries(functions, doing)
     results = {}
-    for fn in functions:
+    for fn, body in zip(functions, found, strict=True):
+        assert body is not None
         effects = doing.effects(doing.calls[fn.id])
         results[fn.id] = MirResult(Summary(effects, frozenset(_lines(fn))))
         ran = Operands(doing, fn, results[fn.id])
-        stores = slots(fn, results[fn.id])
-        storage(index, fn, stores, ran.stays, results[fn.id])
+        variables = slots(fn, results[fn.id])
+        seen = storage(doing, fn, variables, ran, results[fn.id])
+        moves(index, fn, body, seen, ran, results[fn.id])
+        ran.tell()
     return Analysis(results, tuple(b for b in found if b is not None))
 
 

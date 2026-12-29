@@ -144,7 +144,12 @@ def test_a_type_the_library_does_not_declare_is_an_error(tpy: Tpy, tmp_path: Pat
     ("@native(cpp_template='static_cast<{cpp}>({0})')\ndef g(n: int32) -> int32: ...\n\n"
      "def f() -> None:\n    print(1)\n    g(1)\n",
      "7:the C++ text 'static_cast<{cpp}>({0})' of g"),
-], ids=["bound", "init", "placeholder"])
+    ("@native(cpp_template='{0}', transient=True)\ndef same(n: int) -> int: ...\n"
+     "@native(cpp_template='take({0})', transient=True, result={'x': 'adopts'})\n"
+     "def show(x: readonly[Equatable]) -> str: ...\n\n"
+     "def f(n: int) -> None:\n    print(show(same(n)))\nf(1)\n",
+     "8:a value that is only lent to what may take it over"),
+], ids=["bound", "init", "placeholder", "lent"])
 def test_what_later_passes_cannot_do_is_an_error_at_its_line(source: str, error: str,
                                                              tpy: Tpy, tmp_path: Path) -> None:
     assert _errors("from tpy.extern import native\n" + source, tpy, tmp_path) == [error]
@@ -374,6 +379,71 @@ back(32767, 65535, 4294967295)
     assert done.returncode == 0, done.stderr
     assert done.stdout.split() == [
         "-32768", "65535", "4294967295", "-32768", "0", "0", "32767", "65535", "4294967295"]
+
+
+def test_builtin_functions_that_are_native(tpy: Tpy, tmp_path: Path) -> None:
+    """Of the real library: the minimal one does not have them. What `hash` gives is not
+    Python's number, but equal values have equal ones."""
+    (tmp_path / "prog.py").write_text("""\
+from tpy import *
+from testlib import print
+TEXT = "it's"
+DATA = b"some bytes"
+BIG: int = -100000000000000000000
+
+def texts(s: str, b: bytes) -> None:
+    own = s + "!"
+    view = s
+    print(repr(s))
+    print(repr(own))
+    print(repr(view))
+    print(repr("a" + repr(b)))
+    print(repr(TEXT))
+    print(repr(DATA + b"!"))
+    print(hash(own) == hash(s + "!"))
+    print(hash(view) == hash(own))
+    print(hash(DATA) == hash(b))
+
+def numbers(n: int, k: int32, x: float) -> None:
+    print(abs(n))
+    print(abs(BIG + 1))
+    print(abs(k) + abs(k - 1))
+    print(abs(x))
+    print(pow(n, 2))
+    print(pow(k, 3))
+    print(pow(x, 2.0))
+    print(repr(n))
+    print(repr(k))
+    print(repr(x))
+    print(repr(k < 1))
+    print(hash(n) == hash(BIG))
+    print(hash(k) == hash(k + 1))
+    print(hash(x) == hash(x + 0.0))
+
+def codes(c: str) -> None:
+    same = c
+    print(ord(c))
+    print(ord(same) - ord("a"))
+    print(ord(c + ""))
+
+texts("a text", b"some bytes")
+numbers(-100000000000000000000, -5, -2.5)
+codes("z")
+r = repr(TEXT)
+r += "."
+print(r)
+if ord("b") > abs(-97):
+    print(pow(abs(-2), 10))
+""")
+    done = tpy(*_on("real", tmp_path), "prog.py")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.splitlines() == [
+        "'a text'", "'a text!'", "'a text'", "\"ab'some bytes'\"", "\"it's\"", "b'some bytes!'",
+        "True", "False", "True",
+        "100000000000000000000", "99999999999999999999", "11", "2.5",
+        "10000000000000000000000000000000000000000", "-125", "6.25",
+        "-100000000000000000000", "-5", "-2.5", "True", "True", "False", "True",
+        "122", "25", "122", "\"it's\".", "1024"]
 
 
 # The whole numbers that a type has without a gap, and values to compare, as a program writes them.

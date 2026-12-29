@@ -571,6 +571,14 @@ def test_class_that_is_a_text_and_readonly_loans() -> None:
     assert_says_all(p)
 
 
+def test_what_a_function_may_take_over() -> None:
+    f = library(FuncId("main", None, "g"), (ParamDecl("a", Str()), ParamDecl("b", Str())), Str(),
+                "x", kind=FunctionKind.FUNCTION)
+    assert isinstance(f.body, NativeFunction)
+    p = program(replace(f, body=replace(f.body, adopts=frozenset({1, 0}))))
+    assert "native g[T](a: str, b: str) -> str\n  adopts a, b\n  bind" in to_text(p)
+
+
 def test_binding_of_a_global() -> None:
     g = GlobalDecl(Global("main", None, "out"), I32,
                    bindings={"cpp": Binding(BindingKind.TEMPLATE, "std::cout")})

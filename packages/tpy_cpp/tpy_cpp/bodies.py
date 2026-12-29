@@ -9,15 +9,16 @@ from collections.abc import Callable, Collection, Iterable, Sequence
 from tpy_mir import SIGNS, BodyId, Gathered, Keep, MirResult, Storage
 from tpy_mir import Counter as Counts
 from tpy_thir import (
-    BigInt, BindingKind, Block, Break, Call, Check, Continue, Convert, Count, ExprStmt, FixedInt,
-    Float, ForEach, FuncId, FunctionDecl, Global, If, Index, Literal, Local, Logic, LogicOp, Op,
+    BigInt, BindingKind, Block, Break, Call, Check, Continue, Convert, Count, ExprStmt,
+    FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global, If, Index, Literal, Local,
+    Logic, LogicOp, Op,
     ParamDecl, Place, Read, Return, Stmt, Store, Type, Typing, Unit, Value, While,
-    expensive_to_copy, known_step, walk,
+    expensive_to_copy, gives_new, known_step, view_can_change, walk,
 )
 from tpy_thir import Operation as O
 
 from .errors import NotPrinted
-from .types import Level, Text, literal, shared_text, type_text, typed_literal
+from .types import Level, Text, has_suffix, literal, shared_text, type_text, typed_literal
 
 
 _CHECKED = {O.ADD: "add_check", O.SUB: "sub_check", O.MUL: "mul_check", O.NEG: "neg_check"}
@@ -35,7 +36,7 @@ _COMPARED = {O.EQ: "==", O.NE: "!=", O.LT: "<", O.LE: "<=", O.GT: ">", O.GE: ">=
 
 # In the C++ text of a native function: the place of an argument, or a brace, which is doubled
 # where it stands for itself.
-_PART = re.compile(r"\{\{|\}\}|\{([0-9]+)\}|[{}]")
+_PART = re.compile(r"\{\{|\}\}|\{([0-9]+|self)\}|[{}]")
 
 
 def indented(lines: Iterable[str]) -> list[str]:
@@ -82,6 +83,8 @@ class Body:
         # What the names of the function itself are in C++: they hide those of the module.
         self.own = {cpp_name(n) for n in (*(p.name for p in fn.params), *self.types)}
         self.numbered = {n.number: n for n in walk(fn.statements) if isinstance(n, Value)}
+        # Whether a text is written as `"x"sv`, which C++ has to be told the meaning of.
+        self.has_sv = False
         # The operands that run before the rest, by their number.
         self.saved: dict[int, str] = {}
         # The variables that are declared at a statement or value, by its number.
@@ -95,6 +98,10 @@ class Body:
 
     def expensive(self, t: Type) -> bool:
         return expensive_to_copy(self.index, t)
+
+    def viewed(self, t: Type | None) -> bool:
+        """Whether a view of such a value is a C++ type of its own, not a reference."""
+        return t is not None and self.expensive(t) and view_can_change(t)
 
     def params(self) -> str:
         """The type says all of how one is passed, whatever the body does with it."""
@@ -111,8 +118,13 @@ class Body:
         return f"__param_{self.cpp_name(param)}"
 
     def lines(self) -> list[str]:
-        lines = [f"{type_text(p.type)} {self.cpp_name(p.name)} = {self.given(p.name)};"
-                 for p in self.fn.params if self.copied(p)]
+        lines = []
+        for p in self.fn.params:
+            if self.copied(p):
+                # From a view C++ makes its own only where that is said.
+                start = (f"{{{self.given(p.name)}}}" if self.viewed(p.type)
+                         else f" = {self.given(p.name)}")
+                lines.append(f"{type_text(p.type)} {self.cpp_name(p.name)}{start};")
         lines += self.body(self.fn.statements)
         # The analysis has made sure that no way leads to the end without a result.
         if not isinstance(self.fn.result, Unit) and not _ends(self.fn.statements):
@@ -143,15 +155,21 @@ class Body:
 
     def declared(self, name: str) -> str:
         t = self.types[name]
-        views = self.expensive(t) and self.result.storage[name] is Storage.VIEW
-        return f"{shared_text(t) if views else type_text(t)} {self.cpp_name(name)}"
+        return (f"{shared_text(t) if self.looks(name, t) else type_text(t)} "
+                f"{self.cpp_name(name)}")
+
+    def looks(self, name: str, t: Type) -> bool:
+        """Whether a variable of the function looks at what another one holds."""
+        return self.expensive(t) and self.result.storage[name] is Storage.VIEW
 
     def store(self, s: Store) -> list[str]:
         assert s.number is not None
         new, before = self.new.get(s.number), self.declarations(s.number)
         if new and self.result.slots[new[-1]].starts:
             # The one that is stored to is named last.
-            return [*before[:-1], f"{self.declared(new[-1])} = {self.unit(s.value, s.number)};"]
+            own = not self.looks(new[-1], self.types[new[-1]])
+            return [*before[:-1],
+                    f"{self.declared(new[-1])} = {self.unit(s.value, s.number, own=own)};"]
         return [*before, *self.simple(s.value, s.number, f"{self.place(s.place, s)} = ")]
 
     def statement(self, s: Stmt) -> list[str]:
@@ -159,7 +177,8 @@ class Body:
         if isinstance(s, ExprStmt):
             return self.simple(s.value, s.number, "", self.alone)
         if isinstance(s, Return):
-            return ["return;"] if s.value is None else self.simple(s.value, s.number, "return ")
+            return (["return;"] if s.value is None else
+                    self.simple(s.value, s.number, "return ", self.owned))
         if isinstance(s, If):
             return self.choice(s)
         if isinstance(s, While):
@@ -220,7 +239,7 @@ class Body:
         """`v` as a statement of its own. C++ compilers warn where nothing takes a value,
         but not after a call."""
         if isinstance(v, Call) and self.index.functions[v.target.func].native is not None:
-            text = self.native(v)
+            text = self.native(v)[0]
             return text if isinstance(v.type, Unit) else f"(void)({text})"
         if isinstance(v, Call) or isinstance(self.typing.value(v), Unit):
             return self.at(v, Level.ANY)
@@ -272,18 +291,41 @@ class Body:
                 raise NotPrinted("a value that runs early and is no copy", v)
             t = self.typing.value(v)
             assert t is not None
-            text = self.at(v, Level.ANY)
+            text = self.owned(v)
             self.saved[number] = self.fresh("s")
             out.append(f"{type_text(t)} {self.saved[number]} = {text};")
         return out
 
-    def unit_text(self, v: Value, key: int) -> Text:
+    def unit_text(self, v: Value, key: int, own: bool = False) -> Text:
+        """`own`: where something new is made of it."""
         # The operands that run first have their names before the rest is written.
         first = self.saves(key)
-        return self.grouped(first, self.value(v))
+        # A view of one of these may not leave the steps that they are part of.
+        text = (self.owned(v), Level.ANY) if own or first else self.value(v)
+        return self.grouped(first, text)
 
-    def unit(self, v: Value, key: int, level: Level = Level.ANY) -> str:
-        return self.within(self.unit_text(v, key), level)
+    def unit(self, v: Value, key: int, level: Level = Level.ANY, own: bool = False) -> str:
+        return self.within(self.unit_text(v, key, own), level)
+
+    def owned(self, v: Value) -> str:
+        """`v` where a new object is made of it."""
+        text, t = self.at(v, Level.ANY), self.typing.value(v)
+        return text if self.holds(v) or t is None else f"{type_text(t)}({text})"
+
+    def holds(self, v: Value) -> bool:
+        """Whether C++ makes a new object of what is written for `v` without a word. It does
+        not of a view, which a native function may give, too."""
+        if v.number in self.saved or not self.viewed(self.typing.value(v)):
+            return True
+        if isinstance(v, Literal):
+            # Bytes are written as a view, and so is a text with the suffix.
+            return isinstance(v.value, str) and not has_suffix(v, typed=False)
+        if isinstance(v, Read):
+            p = v.place
+            return not (isinstance(p, Local) and self.result.storage[p.name] is Storage.VIEW)
+        if isinstance(v, Call):
+            return gives_new(self.index, v)
+        return isinstance(v, Block)
 
     @staticmethod
     def grouped(first: Sequence[str], last: Text) -> Text:
@@ -301,7 +343,7 @@ class Body:
         if v.number in self.saved:
             return self.saved[v.number], Level.PRIMARY
         if isinstance(v, Literal):
-            return literal(v)
+            return self.constant(v, typed=False)
         if isinstance(v, Read):
             return self.place(v.place, v), Level.PRIMARY
         if isinstance(v, Op):
@@ -315,9 +357,15 @@ class Body:
         if isinstance(v, Block):
             assert v.value.number is not None
             steps = self.body(v.body)
-            first, last = self.saves(v.value.number), self.value(v.value)
+            first = self.saves(v.value.number)
+            last = (self.value(v.value) if self.holds(v.value) else
+                    (self.owned(v.value), Level.PRIMARY))
             return self.grouped([*steps, *self.declarations(v.value.number), *first], last)
         raise NotPrinted(v)
+
+    def constant(self, v: Literal, typed: bool) -> Text:
+        self.has_sv |= has_suffix(v, typed)
+        return typed_literal(v) if typed else literal(v)
 
     def place(self, p: Place, at: Read | Store) -> str:
         if isinstance(p, Local):
@@ -416,29 +464,54 @@ class Body:
         fn = self.index.functions[v.target.func]
         if fn.native is not None:
             text = self.native(v)
-            return (f"(void)({text})", Level.UNARY) if isinstance(v.type, Unit) else (
-                text, Level.TEXT)
+            return (f"(void)({text[0]})", Level.UNARY) if isinstance(v.type, Unit) else text
         args = ", ".join(self.at(a, Level.ANY) for a in v.args)
         return f"{self.function_name(fn.id)}({args})", Level.PRIMARY
 
-    def native(self, v: Call) -> str:
-        """The C++ text of a native function with the arguments in their places. Nothing
-        else in it is looked at: whoever wrote it answers for that."""
+    def native(self, v: Call) -> Text:
+        """The C++ of a native function with the arguments in their places. Nothing else in a
+        text of its own is looked at: whoever wrote it answers for that."""
         id = v.target.func
-        native = self.index.functions[id].native
-        binding = native.bindings.get("cpp") if native is not None else None
-        if binding is None or binding.kind is not BindingKind.TEMPLATE:
+        fn = self.index.functions[id]
+        binding = fn.native.bindings.get("cpp") if fn.native is not None else None
+        called = (binding is not None and binding.kind is BindingKind.FUNCTION
+                  and "::" in binding.text)
+        if binding is None or not called and binding.kind is not BindingKind.TEMPLATE:
             raise NotPrinted(f"the native function {id.name}", v)
         if id.module in self.with_headers:
             raise NotPrinted(f"{id.name}, whose module names a C++ header,", v)
-        args = [self.within(typed_literal(a), Level.PRIMARY) if isinstance(a, Literal)
-                else self.at(a, Level.PRIMARY) for a in v.args]
+        level = Level.ANY if called else Level.PRIMARY
+        args = [self.argument(v, k, level) for k in range(len(v.args))]
+        if called:
+            return f"::{binding.text.removeprefix('::')}({', '.join(args)})", Level.PRIMARY
+        names = [str(k) for k in range(len(args))]
+        if fn.kind is FunctionKind.METHOD:
+            names = ["self", *names]
+        given = dict(zip(names, args))
 
         def part(m: re.Match[str]) -> str:
-            if m[1] is not None and int(m[1]) < len(args):
-                return args[int(m[1])]
+            if m[1] is not None and m[1] in given:
+                return given[m[1]]
             if m[0] in ("{{", "}}"):
                 return m[0][0]
             raise NotPrinted(f"the C++ text {binding.text!r} of {id.name}", v)
 
-        return _PART.sub(part, binding.text)
+        return _PART.sub(part, binding.text), Level.TEXT
+
+    def argument(self, v: Call, k: int, level: Level) -> str:
+        """What a native function is given for the parameter `k`."""
+        a = v.args[k]
+        if isinstance(a, Literal):
+            return self.within(self.constant(a, typed=True), level)
+        text = self.at(a, level)
+        if a.number is None or a.number not in self.result.moves:
+            return text
+        if self.result.moves[a.number]:
+            return f"std::move({text})" if isinstance(a, Read) else text
+        if isinstance(a, Read) or a.number in self.saved:
+            return text
+        # C++ takes over what has no name, whoever still needs it.
+        t = self.typing.value(a)
+        if t is None or not self.viewed(t):
+            raise NotPrinted("a value that is only lent to what may take it over", a)
+        return f"{shared_text(t)}{{{text}}}"

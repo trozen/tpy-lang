@@ -195,6 +195,11 @@ def result_from(f: Func) -> frozenset[int]:
     return found
 
 
+def adopts(f: Func) -> frozenset[int]:
+    """The parameters whose value the result may take over, `self` as -1."""
+    return f.info.adopted_params if isinstance(f.info, FunctionInfo) else frozenset()
+
+
 def result_from_elements(f: Func) -> frozenset[int]:
     """Those of `result_from` whose elements the result refers to, never the
     object itself."""

@@ -6,7 +6,7 @@ from .model.decls import (
     FieldDecl, FunctionDecl, FunctionKind, GlobalDecl, LocalDecl, LocalKind, Module, NativeClass,
     NativeFunction, ParamDecl, ParamKind, Path, Program, ProtocolDecl, Result, TypeParam,
 )
-from .queries.index import Index, expensive_to_copy
+from .queries.index import Index, expensive_to_copy, gives_new, never_modified, view_can_change
 from .text.names import fail_text, index_of, quote
 from .model.nodes import (
     Block, Borrow, Break, Call, Check, Choose, Clear, Construct, Continue, Convert, Copy, Count,
@@ -17,7 +17,7 @@ from .model.nodes import (
 from .queries.numbering import number
 from .model.types import (
     INTEGERS, NUMBERS, BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float,
-    Ref, Str, Type, TypeVar, Unit, lent_by, substitute, takes,
+    Ref, Str, Type, TypeVar, Unit, lent_by, substitute, takes, target_of,
 )
 from .queries.operations import (
     always_fits, checks_of, known_step, operands,
@@ -37,6 +37,8 @@ __all__ = [
     "Path", "Place", "Pointee", "Problem", "Program", "ProtocolDecl", "Read", "Ref",
     "Result", "Return", "Stmt", "Store", "Str", "Type", "TypeParam", "TypeVar", "Typing",
     "Unit", "Use", "Value", "Walk", "While", "always_fits", "check", "checks_of",
-    "expensive_to_copy", "fail_text", "index_of", "is_part", "known_step", "lent_by",
-    "number", "operands", "quote", "substitute", "takes", "to_text", "walk",
+    "expensive_to_copy", "fail_text", "gives_new", "index_of", "is_part", "known_step", "lent_by",
+    "never_modified",
+    "number", "operands", "quote", "substitute", "takes", "target_of", "to_text",
+    "view_can_change", "walk",
 ]

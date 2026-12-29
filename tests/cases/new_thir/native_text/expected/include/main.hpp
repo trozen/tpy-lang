@@ -6,6 +6,12 @@
 namespace tpyapp::main {
 
 extern int32_t G;
+extern ::tpy::Bytes DATA;
+extern std::string TEXT;
+extern ::tpy::BigInt big;
+extern double RATIO;
+extern std::string LOUD;
+extern int32_t i;
 
 // def say(n: int32) -> int32:
 int32_t say(int32_t n);
@@ -18,6 +24,21 @@ int32_t one_value(int32_t n);
 
 // def in_order(n: int32) -> None:
 void in_order(int32_t n);
+
+// def cut(b: bytes, s: str) -> None:
+void cut(::tpy::BytesView b, std::string_view s);
+
+// def text_of_the_module() -> str:
+std::string text_of_the_module();
+
+// def data_of_the_module() -> bytes:
+::tpy::Bytes data_of_the_module();
+
+// def adopted_from_the_module(s: str) -> None:
+void adopted_from_the_module(std::string_view s);
+
+// def of_the_module() -> None:
+void of_the_module();
 
 void __tpy_init();
 
