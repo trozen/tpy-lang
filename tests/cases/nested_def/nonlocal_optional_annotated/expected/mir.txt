@@ -1,0 +1,11 @@
+main::__tpy_init: uncovered (module initialization)
+main::find@17:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::find_ro@23:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::set_none@30:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::set_new@48:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::param@66:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::set_readonly@82:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::gen@98:0: uncovered (nested def)
+main::delete@115:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::main@130:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::A.__init__@12:4: covered (storage: no_proof_required), summary: known

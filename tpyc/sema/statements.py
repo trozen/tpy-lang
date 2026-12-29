@@ -246,11 +246,11 @@ from ..type_def_registry import (
 _Rewrite = Callable[[Callable[[TpyType], TpyType]], None]
 
 
-def _nonlocal_rebinds(stmt: TpyStmt, name: str) -> bool:
-    """Whether `stmt` binds `name` to anything but the `None` literal: any
-    binder of it (`written_names`) but an augmented assignment's own target
-    update, which updates the object, and `del`, which unbinds -- a walrus
-    in either still binds."""
+def _nonlocal_rebinds(stmt: TpyStmt, name: str, *, none_counts: bool) -> bool:
+    """Whether `stmt` binds `name` -- to anything but the `None` literal,
+    unless `none_counts`: any binder of it (`written_names`) but an
+    augmented assignment's own target update, which updates the object, and
+    `del`, which unbinds -- a walrus in either still binds."""
     walruses = [w for w in walrus_bindings(stmt) if w.target == name]
     binders: list[TpyExpr | TpyStmt] = list(walruses)
     if (not isinstance(stmt, (TpyAugAssign, TpyDelVar, TpyNestedDef))
@@ -258,8 +258,8 @@ def _nonlocal_rebinds(stmt: TpyStmt, name: str) -> bool:
         if not isinstance(stmt, TpyVarDecl):
             return True
         binders.append(stmt)
-    return any(not isinstance(peel_coerce(v), TpyNoneLiteral)
-               if (v := binding_value(b)) is not None else True
+    return any(none_counts or (v := binding_value(b)) is None
+               or not isinstance(peel_coerce(v), TpyNoneLiteral)
                for b in binders)
 
 
@@ -4989,29 +4989,42 @@ class StatementAnalyzer:
         body cannot re-point the enclosing variable, so the write would
         replace the object it refers to (or copy into it) rather than rebind
         the name (BUGS.md#nonlocal-reference-rebind-copies,
-        BUGS.md#nonlocal-rebind-overwrites-in-place). Binding `None` replaces
-        no object -- the null pointer is written, an alias keeps the old one
-        -- so it compiles. An augmented assignment updates the object (its
-        fallback rebind is `_check_fallback_rebinds_owner`'s) and `del`
-        unbinds (`_nonlocal_rebinds`). Recorded, not raised, so the body's
-        other refusals report too."""
+        BUGS.md#nonlocal-rebind-overwrites-in-place). Binding `None` to a name
+        that points at its object leaves the object to its aliases, so it
+        compiles; a name that owns an Optional object (`Own[P] | None`)
+        would destroy it, so there `None` is refused too. An augmented
+        assignment updates the object (its fallback rebind is
+        `_check_fallback_rebinds_owner`'s) and `del` unbinds
+        (`_nonlocal_rebinds`). Recorded, not raised, so the body's other
+        refusals report too."""
         fs = self.ctx.func
         t = fs.current_scope.bound_type(name)
-        if t is None or not _local_points_into_source(
-                unwrap_own(unwrap_readonly(t))):
+        if t is None:
+            return
+        bare = unwrap_readonly(t)
+        owned = owned_payload(bare) if isinstance(bare, OptionalType) else None
+        if not _local_points_into_source(
+                owned if owned is not None else unwrap_own(bare)):
             return
         fn = fs.current_function
         if fn is None:
             return
 
+        if owned is not None:
+            why = (f"the write would destroy or replace the object other "
+                   f"names may still refer to; to set it to None here, hold "
+                   f"it in a local annotated `{drop_own_marker(bare)}`; for "
+                   f"a new object, return it and assign it to that local in "
+                   f"the function that binds it")
+        else:
+            why = ("the write would replace the existing object rather than "
+                   "rebind the name; rebind it in the function that binds it")
+
         def on_stmt(s: TpyStmt) -> None:
-            if not _nonlocal_rebinds(s, name):
-                return
-            self.ctx.emit_error(
-                f"rebinding nonlocal '{name}' is not supported yet: the "
-                f"write would replace the existing object rather than "
-                f"rebind the name; rebind it in the function that binds it",
-                s)
+            if _nonlocal_rebinds(s, name, none_counts=owned is not None):
+                self.ctx.emit_error(
+                    f"rebinding nonlocal '{name}' is not supported yet: "
+                    f"{why}", s)
 
         walk_body_stmts(fn.body, lambda e: None, on_stmt)
 

@@ -1,0 +1,4 @@
+part_patterns.py:71: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_patterns.py:82: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_patterns.py:92: warning: class pattern 'Kid' on 'A' never matches (static dispatch; use @dynamic for runtime type checks)
+main.py:65: warning: non-exhaustive match on 'Own[A] | None'; missing: None (add 'case _: pass' to suppress)

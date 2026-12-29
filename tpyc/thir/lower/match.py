@@ -39,6 +39,7 @@ from ...typesys import (
     OptionalType,
     TpyType,
     UnionType,
+    owned_payload,
     polymorphic_source_inner,
     polymorphic_source_is_pointer,
     substitute_type_params_simple,
@@ -260,7 +261,7 @@ def _optional_inner_dispatch_ok(t: OptionalType, inner_cases,
     rather than a reject. A record inner dispatches through the record CHAIN
     emitter, which has no guard shape, and only in the pointer repr -- the
     value repr has no record inner dispatch at all."""
-    inner = unwrap_readonly(t.inner)
+    inner = owned_payload(t) or unwrap_readonly(t.inner)
     if isinstance(inner, NominalType) and inner.is_user_record:
         return (t.uses_pointer_repr()
                 and not any(c.guard is not None for c in inner_cases))
@@ -3025,7 +3026,7 @@ def _lower_match_optional_chain(stmt: TpyMatch, lc: _LowerCtx,
     standalone blocks accept always arms anywhere."""
     subj_type = unwrap_readonly(stmt.subject_type)
     uses_ptr = subj_type.uses_pointer_repr()
-    inner_type = subj_type.inner
+    inner_type = owned_payload(subj_type) or subj_type.inner
     null_piece, hasval_piece = _optional_split_pieces(stmt, lc, declared,
                                                       pointer=uses_ptr)
     arms: list[THIRMatchArm] = []

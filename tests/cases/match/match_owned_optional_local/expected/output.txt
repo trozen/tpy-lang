@@ -1,0 +1,125 @@
+class_wildcard other
+none_last none
+none_first none
+exhaustive_return -1
+return_none_first -1
+fields other
+as_alias other
+bare_capture none
+field_alias other
+class_wildcard 1
+none_last 1
+none_first 1
+exhaustive_return 1
+return_none_first 1
+class_only 1
+fields 1
+as_alias 50
+as_alias 150
+as_alias after 150
+bare_capture 60
+field_alias 70
+class_wildcard 2
+none_last 2
+none_first 2
+exhaustive_return 2
+return_none_first 2
+class_only 2
+fields two
+as_alias 50
+as_alias 150
+as_alias after 150
+bare_capture 60
+field_alias 70
+guarded none
+or_values none
+or_none True
+or_none_then_class first
+none_then_or_wildcard none
+or_none_then_or_wildcard first
+subclass_first other
+subclass_owned other
+guarded small 11
+or_values 1
+or_none False
+or_none_then_class first
+none_then_or_wildcard 1
+or_none_then_or_wildcard first
+subclass_first 1
+subclass_owned two
+guarded small 12
+or_values 2
+or_none False
+or_none_then_class 2
+none_then_or_wildcard 2
+or_none_then_or_wildcard 2
+subclass_first 2
+subclass_owned 30 3
+guarded big 7
+or_values rest 7
+or_none False
+or_none_then_class 7
+none_then_or_wildcard 7
+or_none_then_or_wildcard 7
+subclass_first 7
+subclass_owned 30 8
+or_none_borrowed absent
+or_none_borrowed 4
+or_wildcard_borrowed absent
+or_wildcard_borrowed 1
+optional_spelling other
+readonly_payload none
+parameter none
+method other
+closure none
+optional_spelling 2
+readonly_payload one 1
+parameter 80
+method other
+closure 101
+optional_spelling 3
+readonly_payload 2 2 2
+parameter 80
+method 1 1
+closure 102
+generic_payload none
+generic_function -1
+generic_payload rest 3
+generic_function 3
+generic_payload 40 7
+generic_function 40
+loop none
+loop 7
+loop stop
+constructor -1
+try_finally other
+try_finally done
+with_body other
+with_body exit
+error_result none
+error_result missing
+nested none
+constructor 2
+try_finally 101
+try_finally done
+with_body 101 5
+with_body exit
+error_result 41
+nested inner none 1
+constructor 3
+try_finally 102
+try_finally done
+with_body 102 5
+with_body exit
+error_result 42
+nested 91 90
+return_local -1
+append_local none 0
+return_nocopy -1
+append_nocopy other
+pass_nocopy other
+return_local 2
+append_local 2 1 2
+return_nocopy 2
+append_nocopy 2 2
+pass_nocopy 3

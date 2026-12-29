@@ -267,7 +267,10 @@ For concrete subjects: the class must match the subject type. No narrowing
 needed (type is already known). Used for field-value matching.
 
 For Optional subjects: class pattern on the concrete type narrows away
-None.
+None. An owned payload is tested without its wrappers, so `Own[Point] | None`
+and `Own[readonly[Point]] | None` take `case Point():` too. A plain
+`Optional[readonly[Point]]` does not yet
+(`BUGS.md#match-optional-readonly-field-arm-dropped`).
 
 Field bindings (keyword and positional): resolve field names against the
 matched class, check sub-patterns against field types, introduce local
@@ -287,6 +290,8 @@ could narrow to that member -- but this is an edge case for Phase 2.
 Each alternative must be compatible with the subject type. All alternatives
 must bind the **same set of variables** with compatible types (CPython
 requirement). The narrowed type is the union of all alternative narrowings.
+On an Optional subject, a group with an alternative that matches None (`None`
+or a wildcard) leaves the subject Optional, unless an earlier arm took None.
 
 #### As pattern
 
@@ -471,7 +476,8 @@ full set rather than the nearest root. The `isinstance` spelling of the same
 body needs no such step: it
 narrows the subject's OWN binding, so the mutation is already attributed to
 it. For the same reason a capture of a `readonly[...]` subject binds
-`readonly[...]` too, and the write is rejected at sema rather than by the C++
+`readonly[...]` too, as does a field captured from a subject that owns a
+readonly object (`Own[readonly[Cat]] | None`), and the write is rejected at sema rather than by the C++
 compiler. The loan is registered as an OPAQUE borrow, not the subject shape's
 FIELD/ELEMENT: the dangling-binding hazard of a field or element subject is
 owned by the arm-scoped warning described above, and handing the same loan to
@@ -718,6 +724,18 @@ if (__match_subject == nullptr) {
     // None arm
 } else if (__match_subject != nullptr && (*__match_subject).x == 0 && (*__match_subject).y == 0) {
     // origin arm
+}
+```
+
+A local or parameter that owns its record (`Own[Point] | None`) is a
+`std::optional<Point>`; the same chain tests it with `has_value()`:
+
+```cpp
+auto& __match_subject = owned_point;
+if (__match_subject.has_value()) {
+    auto& p = (*__match_subject);  // case Point() as p
+} else {
+    // case _
 }
 ```
 
