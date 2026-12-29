@@ -21,7 +21,7 @@ from ..macro_api import FunctionMacroContext, MacroError, hand_over, handed
 from ..diagnostics import SemanticError
 from ..facts import FactError
 from .name_alloc import install_handles
-from ..parse.nodes import unshare
+from ..parse.nodes import note_globals, unshare
 
 if TYPE_CHECKING:
     from ..parse.nodes import TpyFunction, TpyRecord
@@ -58,7 +58,8 @@ def run_function_macros(
             raise SemanticError(f"Invalid macro name '{qname}'", at)
         mod_name, fn_name = parts
         macro_fn = registry.get_function_macro(mod_name, fn_name)
-        if macro_fn is None:
+        if macro_fn is None or ctx.macro_decorator_is_module(
+                mod_name, fn_name, func.module_macro_reads):
             raise SemanticError(f"Unknown function macro '{qname}'", at)
         fmctx = FunctionMacroContext(ctx, func, module_qname, loc=at,
                                      module_data=module_data, record=record)
@@ -67,6 +68,7 @@ def run_function_macros(
                 with macro_running():
                     macro_fn(fmctx, **kwargs)
                 func.body = hand_over(at, func.body)
+            note_globals(func)
             install_handles(ctx.name_allocator, func, at)
         except MacroError as e:
             raise SemanticError(str(e), e.loc or at) from e

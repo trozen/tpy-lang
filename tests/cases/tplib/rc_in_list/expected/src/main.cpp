@@ -21,9 +21,9 @@ namespace tpyapp::main {
 //     items[1].get().value = int32(42)
 //     print(b.get().value)  # 42 -- shared
 void main() {
-    ::tpystd::tplib::rc::Rc<Node> a = Rc<Node>::new_<Node>(Node(1));
-    ::tpystd::tplib::rc::Rc<Node> b = Rc<Node>::new_<Node>(Node(2));
-    ::tpystd::tplib::rc::Rc<Node> c = Rc<Node>::new_<Node>(Node(3));
+    ::tpystd::tplib::rc::Rc<Node> a = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(1));
+    ::tpystd::tplib::rc::Rc<Node> b = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(2));
+    ::tpystd::tplib::rc::Rc<Node> c = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(3));
     ::tpystd::tplib::rc::Rc<Node> a_alias = a.clone();
     std::vector<::tpystd::tplib::rc::Rc<Node>> items = ::tpy::make_vector<::tpystd::tplib::rc::Rc<Node>>(a.clone(), b.clone(), c.clone());
     a_alias.get().value = 99;

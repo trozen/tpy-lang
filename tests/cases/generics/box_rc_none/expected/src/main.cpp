@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     b = Box(None)
 //     print("box constructed")
 void main() {
-    ::tpystd::tplib::rc::Rc<std::monostate> r = Rc<std::monostate>::new_<std::monostate>(std::monostate{});
+    ::tpystd::tplib::rc::Rc<std::monostate> r = ::tpystd::tplib::rc::Rc<std::monostate>::new_<std::monostate>(std::monostate{});
     std::cout << "rc constructed" << "\n" << ::tpy::check_signals;
     ::tpystd::tplib::box::Box<std::monostate> b = ::tpystd::tplib::box::Box<std::monostate>(std::monostate{});
     std::cout << "box constructed" << "\n" << ::tpy::check_signals;

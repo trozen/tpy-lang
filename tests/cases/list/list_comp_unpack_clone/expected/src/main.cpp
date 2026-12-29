@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def make_pair(i: int32, v: int32) -> Own[tuple[int32, Rc[Node]]]:
 //     return (i, Rc.new(Node(v)))
 std::tuple<int32_t, ::tpystd::tplib::rc::Rc<Node>> make_pair(int32_t i, int32_t v) {
-    return std::tuple<int32_t, ::tpystd::tplib::rc::Rc<Node>>{i, Rc<Node>::new_<Node>(Node(v))};
+    return std::tuple<int32_t, ::tpystd::tplib::rc::Rc<Node>>{i, ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(v))};
 }
 
 // def main() -> None:

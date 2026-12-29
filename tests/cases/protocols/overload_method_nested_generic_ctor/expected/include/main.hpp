@@ -125,7 +125,7 @@ inline Wrapper<__tpy_tp_T>::Wrapper() {
 //     return Rc.new(x)
 template<typename __tpy_tp_T>
 inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> Wrapper<__tpy_tp_T>::wrap__Own_Box_T(::tpystd::tplib::box::Box<__tpy_tp_T>&& x) {
-    return Rc<::tpystd::tplib::box::Box<__tpy_tp_T>>::template new_<::tpystd::tplib::box::Box<__tpy_tp_T>>(std::move(x));
+    return ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>>::template new_<::tpystd::tplib::box::Box<__tpy_tp_T>>(std::move(x));
 }
 
 template<typename __tpy_tp_T>
@@ -138,7 +138,7 @@ inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> Wrapper<__
 //     return Rc.new(Box(x))
 template<typename __tpy_tp_T>
 inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<__tpy_tp_T>::wrap__str(std::string_view x) {
-    return Rc<::tpystd::tplib::box::Box<std::string>>::new_<::tpystd::tplib::box::Box<std::string>>(::tpystd::tplib::box::Box<std::string>(std::string(x)));
+    return ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>>::new_<::tpystd::tplib::box::Box<std::string>>(::tpystd::tplib::box::Box<std::string>(std::string(x)));
 }
 
 template<typename __tpy_tp_T>

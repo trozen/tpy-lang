@@ -144,11 +144,11 @@ void main() {
     ::tpystd::tplib::box::Box<Box> h = ::tpystd::tplib::box::Box<Box>(Box());
     ::tpyapp::main::via_hbox(h);
     std::cout << "hbox" << " " << h.get().v() << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<Box> r = Rc<Box>::new_<Box>(Box());
+    ::tpystd::tplib::rc::Rc<Box> r = ::tpystd::tplib::rc::Rc<Box>::new_<Box>(Box());
     ::tpystd::tplib::rc::Rc<Box> r2 = r.clone();
     r.__deref__().set_v(6);
     std::cout << "rc" << " " << r2.__deref__().v() << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<G<int32_t>> rg = Rc<G<int32_t>>::new_<G<int32_t>>(G<int32_t>(1));
+    ::tpystd::tplib::rc::Rc<G<int32_t>> rg = ::tpystd::tplib::rc::Rc<G<int32_t>>::new_<G<int32_t>>(G<int32_t>(1));
     ::tpystd::tplib::rc::Rc<G<int32_t>> rg2 = rg.clone();
     rg.__deref__().set_v(7);
     std::cout << "rc_generic" << " " << rg2.__deref__().v() << "\n" << ::tpy::check_signals;

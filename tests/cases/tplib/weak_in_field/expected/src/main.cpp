@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     rc = Rc.new(Counter(int32(99)))
 //     return Observer(rc.downgrade())
 Observer make_observer_with_dead_target() {
-    ::tpystd::tplib::rc::Rc<Counter> rc = Rc<Counter>::new_<Counter>(Counter(99));
+    ::tpystd::tplib::rc::Rc<Counter> rc = ::tpystd::tplib::rc::Rc<Counter>::new_<Counter>(Counter(99));
     return Observer(rc.downgrade());
 }
 
@@ -27,7 +27,7 @@ Observer make_observer_with_dead_target() {
 //     dead_obs = make_observer_with_dead_target()
 //     print(dead_obs.read())  # -1
 void main() {
-    ::tpystd::tplib::rc::Rc<Counter> c = Rc<Counter>::new_<Counter>(Counter(10));
+    ::tpystd::tplib::rc::Rc<Counter> c = ::tpystd::tplib::rc::Rc<Counter>::new_<Counter>(Counter(10));
     Observer obs = Observer(c.downgrade());
     std::cout << obs.read() << "\n" << ::tpy::check_signals;
     c.get().value = 42;

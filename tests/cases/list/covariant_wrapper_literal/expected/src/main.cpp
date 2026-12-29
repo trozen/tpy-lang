@@ -24,7 +24,7 @@ void main() {
         auto&& b = *__beg_0;
         std::cout << b.get().name() << "\n" << ::tpy::check_signals;
     }
-    std::vector<::tpystd::tplib::rc::Rc<Pet>> shared = ::tpy::make_vector<::tpystd::tplib::rc::Rc<Pet>>(Rc<Pet>::new_<Dog>(Dog()), Rc<Pet>::new_<Cat>(Cat()));
+    std::vector<::tpystd::tplib::rc::Rc<Pet>> shared = ::tpy::make_vector<::tpystd::tplib::rc::Rc<Pet>>(::tpystd::tplib::rc::Rc<Pet>::new_<Dog>(Dog()), ::tpystd::tplib::rc::Rc<Pet>::new_<Cat>(Cat()));
     auto& __obj_1 = shared;
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();

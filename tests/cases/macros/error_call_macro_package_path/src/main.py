@@ -1,6 +1,6 @@
-# A macro call through a package path longer than `module.macro` is refused
-# (the dotted lookup of plain code joins spellings:
-# BUGS.md#dotted-package-path-binding).
+# A macro call through a package path longer than `module.macro` is refused:
+# the macro lookup does not follow what each package of the path holds
+# (BUGS.md#dotted-package-path-binding).
 import bpkg.sub
 import bpkg as p
 

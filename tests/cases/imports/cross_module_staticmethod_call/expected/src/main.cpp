@@ -10,9 +10,9 @@ namespace tpyapp::main {
 //     z = Counter.zero()  # tpyc: ok
 //     print(z.value)
 void main() {
-    ::tpyapp::factory::Counter c = Counter::make(7);
+    ::tpyapp::factory::Counter c = ::tpyapp::factory::Counter::make(7);
     std::cout << c.value << "\n" << ::tpy::check_signals;
-    ::tpyapp::factory::Counter z = Counter::zero();
+    ::tpyapp::factory::Counter z = ::tpyapp::factory::Counter::zero();
     std::cout << z.value << "\n" << ::tpy::check_signals;
 }
 

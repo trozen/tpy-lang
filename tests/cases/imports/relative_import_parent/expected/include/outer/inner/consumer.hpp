@@ -4,7 +4,6 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "outer.hpp"
 #include "outer/utils.hpp"
 
 namespace tpyapp::outer::inner::consumer {

@@ -10,8 +10,8 @@ namespace tpyapp::main {
 //     c = shapes.Point.at(7)
 //     print(a.x, b.x, c.x)
 void main() {
-    ::tpyapp::shapes::Point a = Point::origin();
-    ::tpyapp::shapes::Point b = P::at(3);
+    ::tpyapp::shapes::Point a = ::tpyapp::shapes::Point::origin();
+    ::tpyapp::shapes::Point b = ::tpyapp::shapes::Point::at(3);
     ::tpyapp::shapes::Point c = ::tpyapp::shapes::Point::at(7);
     std::cout << a.x << " " << b.x << " " << c.x << "\n" << ::tpy::check_signals;
 }

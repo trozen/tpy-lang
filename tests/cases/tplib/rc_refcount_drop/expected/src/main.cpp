@@ -14,7 +14,7 @@ void use(::tpystd::tplib::rc::Rc<State>& r) {
 //     r = Rc.new(State("solo"))
 //     use(r)
 void single_owner() {
-    ::tpystd::tplib::rc::Rc<State> r = Rc<State>::new_<State>(State("solo"));
+    ::tpystd::tplib::rc::Rc<State> r = ::tpystd::tplib::rc::Rc<State>::new_<State>(State("solo"));
     ::tpyapp::main::use(r);
 }
 
@@ -24,7 +24,7 @@ void single_owner() {
 //     use(r1)
 //     use(r2)
 void shared_via_clone() {
-    ::tpystd::tplib::rc::Rc<State> r1 = Rc<State>::new_<State>(State("shared"));
+    ::tpystd::tplib::rc::Rc<State> r1 = ::tpystd::tplib::rc::Rc<State>::new_<State>(State("shared"));
     ::tpystd::tplib::rc::Rc<State> r2 = r1.clone();
     ::tpyapp::main::use(r1);
     ::tpyapp::main::use(r2);

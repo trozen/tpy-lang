@@ -136,7 +136,7 @@ void main() {
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
-    std::cout << "not bound:" << " " << ::tpyapp::own_named::row<int32_t>().size() << " " << row<int32_t>::zero() << "\n" << ::tpy::check_signals;
+    std::cout << "not bound:" << " " << ::tpyapp::own_named::row<int32_t>().size() << " " << ::tpyapp::own_named::row<int32_t>::zero() << "\n" << ::tpy::check_signals;
 }
 
 // # A function's own name is the variable, whatever a star, the module or the

@@ -94,7 +94,7 @@ void main() {
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::through_async(h))) << "\n" << ::tpy::check_signals;
     ::tpystd::tplib::box::Box<Node> b = ::tpystd::tplib::box::Box<Node>(Node(3));
     std::cout << "box" << " " << b.__deref__().twice() << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<Node> r = Rc<Node>::new_<Node>(Node(4));
+    ::tpystd::tplib::rc::Rc<Node> r = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(4));
     std::cout << "rc" << " " << r.__deref__().twice() << "\n" << ::tpy::check_signals;
     Node* p = &n;
     auto inner = [&p]() -> int32_t {

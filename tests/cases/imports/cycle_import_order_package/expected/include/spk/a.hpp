@@ -6,7 +6,6 @@
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
 #include "sb_fwd.hpp"
-#include "spk_fwd.hpp"
 #include "spk/c.hpp"
 
 namespace tpyapp::spk::a {

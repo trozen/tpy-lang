@@ -1,0 +1,73 @@
+conf::__tpy_init: uncovered (module initialization)
+conf.config::__tpy_init: uncovered (module initialization)
+conf.config::show@16:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+conf.config::Config.load@9:4: covered (storage: no_proof_required), summary: known
+conf.config::Config.__init__@5:4: covered (storage: no_proof_required), summary: known
+far::__tpy_init: uncovered (module initialization)
+far.third::__tpy_init: uncovered (module initialization)
+far.third::who@16:0: covered (storage: no_proof_required), summary: known
+far.third::C.__init__@9:4: covered (storage: no_proof_required), summary: known
+kit::__tpy_init: uncovered (module initialization)
+kit::sub@7:0: covered (storage: no_proof_required), summary: known
+kit::twice@11:0: covered (storage: no_proof_required), summary: known
+kit::Fault.again@20:4: uncovered (unmodeled record)
+kit::Fault.__init__@16:4: uncovered (missing record layout)
+kit.C::__tpy_init: uncovered (module initialization)
+kit.C::C.__init__@4:4: covered (storage: no_proof_required), summary: known
+kit.Fault::__tpy_init: uncovered (module initialization)
+kit.Fault::suffix@5:0: covered (storage: no_proof_required), summary: known
+kit.sub::__tpy_init: uncovered (module initialization)
+kit.sub::base@5:0: covered (storage: no_proof_required), summary: known
+lists::__tpy_init: uncovered (module initialization)
+lists.a::__tpy_init: uncovered (module initialization)
+lists.a::who@4:0: covered (storage: no_proof_required), summary: known
+lists.z::__tpy_init: uncovered (module initialization)
+lists.z::who@4:0: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::main@11:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+opts::__tpy_init: uncovered (module initialization)
+opts::read@12:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+opts::Factory.ArgumentParser@6:4: uncovered (unsupported metadata: cpp), summary: opaque (unsupported metadata: cpp)
+opts.cli::__tpy_init: uncovered (module initialization)
+other::__tpy_init: uncovered (module initialization)
+other::who@18:0: covered (storage: no_proof_required), summary: known
+other::C.__init__@11:4: covered (storage: no_proof_required), summary: known
+own::__tpy_init: uncovered (module initialization)
+own::twice@4:0: covered (storage: no_proof_required), summary: known
+own.sub::__tpy_init: uncovered (module initialization)
+own.sub::sub@1:0: covered (storage: no_proof_required), summary: known
+part_objects::__tpy_init: uncovered (module initialization)
+part_objects::bump@25:0: covered (storage: no_proof_required), summary: known
+part_objects::fails@30:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_objects::counts@37:0: covered (storage: no_facts: storage facts have not been published)
+part_objects::main@43:0: uncovered (unsupported metadata: cpp), summary: opaque (unsupported metadata: cpp)
+part_objects::Wide.width@16:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::default@48:0: covered (storage: no_proof_required), summary: known
+part_positions::call@52:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::nested@57:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::arm@64:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::later@73:0: uncovered (async body)
+part_positions::main@92:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Decorated.__eq__: covered (storage: no_proof_required)
+part_positions::Decorated.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_positions::Reader.read@29:4: covered (storage: no_proof_required), summary: known
+part_positions::Reader.shown@34:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_positions::Scope.__enter__@40:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_positions::Scope.__exit__@43:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::Entry.__eq__: covered (storage: no_proof_required)
+part_positions::Entry.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_positions::Bare.__eq__: covered (storage: no_proof_required)
+part_positions::Bare.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_positions::Decorated.__init__: covered (storage: no_proof_required), summary: known
+part_positions::Reader.__init__@25:4: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+part_positions::Entry.__init__: covered (storage: no_proof_required), summary: known
+part_positions::Bare.__init__: covered (storage: no_proof_required), summary: known
+part_sources::__tpy_init: uncovered (module initialization)
+part_sources::constants@9:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_sources::main@14:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_sources::grow@25:0: covered (storage: no_proof_required), summary: known
+relay::__tpy_init: uncovered (module initialization)
+stars::__tpy_init: uncovered (module initialization)
+stars::starred@1:0: covered (storage: no_proof_required), summary: known
+tools::__tpy_init: uncovered (module initialization)

@@ -14,9 +14,9 @@ namespace tpyapp::main {
 //     rc2: Rc[Box[Greeter]] = Rc.new(Box(Cat("Mittens")))  # tpyc: type(Rc[Box[Greeter]])
 //     print(rc2.get().get().greet())
 void main() {
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Greeter>> rc = Rc<::tpystd::tplib::box::Box<Greeter>>::new_<::tpystd::tplib::box::Box<Greeter>>(::tpystd::tplib::box::Box<Greeter>(::tpy::make_adapter<Greeter>(Cat("Whiskers"))));
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Greeter>> rc = ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Greeter>>::new_<::tpystd::tplib::box::Box<Greeter>>(::tpystd::tplib::box::Box<Greeter>(::tpy::make_adapter<Greeter>(Cat("Whiskers"))));
     std::cout << rc.get().get().greet() << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Greeter>> rc2 = Rc<::tpystd::tplib::box::Box<Greeter>>::new_<::tpystd::tplib::box::Box<Greeter>>(::tpystd::tplib::box::Box<Greeter>(::tpy::make_adapter<Greeter>(Cat("Mittens"))));
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Greeter>> rc2 = ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Greeter>>::new_<::tpystd::tplib::box::Box<Greeter>>(::tpystd::tplib::box::Box<Greeter>(::tpy::make_adapter<Greeter>(Cat("Mittens"))));
     std::cout << rc2.get().get().greet() << "\n" << ::tpy::check_signals;
 }
 

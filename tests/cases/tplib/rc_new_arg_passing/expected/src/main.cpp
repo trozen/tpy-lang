@@ -20,7 +20,7 @@ int32_t read_box(::tpystd::tplib::box::Box<Counter>& c) {
 //     print(read_rc(Rc.new(Counter(3))))    # tpyc: ok
 //     print(read_box(Box(Counter(4))))       # tpyc: ok
 void main() {
-    std::cout << ::tpyapp::main::read_rc(::tpy::as_mut_lvalue(Rc<Counter>::new_<Counter>(Counter(3)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_rc(::tpy::as_mut_lvalue(::tpystd::tplib::rc::Rc<Counter>::new_<Counter>(Counter(3)))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::read_box(::tpy::as_mut_lvalue(::tpystd::tplib::box::Box<Counter>(Counter(4)))) << "\n" << ::tpy::check_signals;
 }
 

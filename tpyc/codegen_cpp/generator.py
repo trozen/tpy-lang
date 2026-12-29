@@ -2466,10 +2466,18 @@ class CodeGenerator:
                 # The declarer an import records (a star import of a
                 # re-exported alias records the alias's own declarer).
                 decl = compiler.own_alias_decl(src, orig)
-                if decl is not None:
+                if decl is not None and not self._names_a_namespace(local):
                     out.append((local, src, orig, decl))
             self._imported_alias_list = out
         return self._imported_alias_list
+
+    def _names_a_namespace(self, name: str) -> bool:
+        """Whether C++ has a namespace where an alias `name` in our header
+        would stand: a package may import a name one of its submodules has.
+        No alias is declared then; what names the object names its
+        definition."""
+        return (qualified_cpp_name(self.ctx.module_name, name).removeprefix("::")
+                in require_current_compiler().cpp_namespaces)
 
     def _reexport_buckets(self) -> 'dict[SymbolKind, list[tuple[str, str, str, object]]]':
         """The module's imported names by kind, from its attribute cells,
@@ -2490,6 +2498,10 @@ class CodeGenerator:
             # resolve it to our own definition, which the alias would
             # precede.
             if bd.defining_module == self.ctx.module_name:
+                continue
+            # A function's alias may have another name (an overload's, a C
+            # symbol).
+            if bd.kind is not SymbolKind.FUNCTION and self._names_a_namespace(name):
                 continue
             # The binding's `info` carries the kind-specific payload
             # (function infos / RecordInfo / enum NominalType / variable
@@ -2569,8 +2581,11 @@ class CodeGenerator:
                                  if fi.variant_cpp_name is not None]
                 if variant_names:
                     for vname in variant_names:
-                        hpp.write(f"using {qualified_cpp_name(source_module, vname)};\n")
-                    any_written = True
+                        if not self._names_a_namespace(vname):
+                            hpp.write(f"using {qualified_cpp_name(source_module, vname)};\n")
+                            any_written = True
+                    continue
+                if self._names_a_namespace(local_name):
                     continue
                 qualified = qualified_cpp_name(source_module, original_name)
                 if local_name == original_name:
@@ -3275,10 +3290,16 @@ class CodeGenerator:
                         on_native(parent_info)
                         included.add(parent_pkg)
                         continue
+                    if self.ctx.module_name.startswith(f"{parent_pkg}.") and parent_pkg not in seed:
+                        # Our package's header may be the one that includes ours.
+                        continue
                     on_header(self._module_to_include_path(parent_pkg, prefer_fwd=True))
                     included.add(parent_pkg)
             on_header(self._module_to_include_path(mod_name, prefer_fwd=True))
             included.add(mod_name)
+
+        seed = set(self.ctx.user_module_imports)
+        seed.update(self.analyzer.ctx.reached)
 
         def visit(mod_name: str) -> None:
             if mod_name in chase_visited or mod_name == self.ctx.module_name:
@@ -3308,8 +3329,6 @@ class CodeGenerator:
                 for peer in sorted(peers):
                     visit(peer)
 
-        seed = set(self.ctx.user_module_imports)
-        seed.update(self.analyzer.ctx.reached)
         for user_mod in sorted(seed):
             visit(user_mod)
 

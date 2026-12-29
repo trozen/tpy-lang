@@ -38,7 +38,7 @@ void ro(const C& c, const ::tpystd::tplib::rc::Rc<C>& r) {
 //     print("ro walrus", ro_walrus(C(1), True), ro_walrus(C(1), False),
 //           ro_walrus(1, True), ro_walrus(1, False))
 void main() {
-    ::tpyapp::part_readonly::ro(C(4), Rc<C>::new_<C>(C(5)));
+    ::tpyapp::part_readonly::ro(C(4), ::tpystd::tplib::rc::Rc<C>::new_<C>(C(5)));
     std::cout << "none unused" << " " << ::tpyapp::part_readonly::outer<std::monostate>(std::monostate{}) << "\n" << ::tpy::check_signals;
     std::cout << "ro walrus" << " " << ::tpy::print_bool(::tpyapp::part_readonly::ro_walrus<C>(::tpy::as_mut_lvalue(C(1)), true)) << " " << ::tpy::print_bool(::tpyapp::part_readonly::ro_walrus<C>(::tpy::as_mut_lvalue(C(1)), false)) << " " << ::tpy::print_bool(::tpyapp::part_readonly::ro_walrus<int32_t>(1, true)) << " " << ::tpy::print_bool(::tpyapp::part_readonly::ro_walrus<int32_t>(1, false)) << "\n" << ::tpy::check_signals;
 }

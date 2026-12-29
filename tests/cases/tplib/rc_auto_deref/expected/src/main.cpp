@@ -28,7 +28,7 @@ namespace tpyapp::main {
 //     a2.x = int32(5)       # mutation through clone visible via a
 //     print(a.x, a2.x)      # 5 5
 void main() {
-    ::tpystd::tplib::rc::Rc<State> r = Rc<State>::new_<State>(State(10));
+    ::tpystd::tplib::rc::Rc<State> r = ::tpystd::tplib::rc::Rc<State>::new_<State>(State(10));
     std::cout << r.__deref__().x << "\n" << ::tpy::check_signals;
     std::cout << r.__deref__().doubled() << "\n" << ::tpy::check_signals;
     r.__deref__().x = 99;
@@ -36,7 +36,7 @@ void main() {
     ::tpystd::tplib::rc::Rc<State> r2 = r.clone();
     r2.__deref__().x = 5;
     std::cout << r.__deref__().x << " " << r2.__deref__().x << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::arc::Arc<State> a = Arc<State>::new_<State>(State(10));
+    ::tpystd::tplib::arc::Arc<State> a = ::tpystd::tplib::arc::Arc<State>::new_<State>(State(10));
     std::cout << a.__deref__().x << "\n" << ::tpy::check_signals;
     std::cout << a.__deref__().doubled() << "\n" << ::tpy::check_signals;
     a.__deref__().x = 99;

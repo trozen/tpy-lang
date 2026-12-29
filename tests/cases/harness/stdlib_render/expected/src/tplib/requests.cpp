@@ -49,7 +49,7 @@ std::tuple<bool, double> _parse_http_date(std::string_view raw) {
         ::tpystd::datetime::datetime dt{};
         {
             try {
-                dt = datetime::strptime(raw, fmt);
+                dt = ::tpystd::datetime::datetime::strptime(raw, fmt);
             } catch (const ::tpy::ValueError&) {
                 continue;
             }

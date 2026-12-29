@@ -9,7 +9,6 @@
 #include "tpystd/ssl.hpp"
 #include "tpystd/tplib.hpp"
 #include "tpystd/tplib/box.hpp"
-#include "tpystd/urllib.hpp"
 #include "tpystd/urllib/parse.hpp"
 
 namespace tpystd::urllib::request {

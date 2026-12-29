@@ -109,7 +109,7 @@ inline std::string Frog::greet() {
 //     return Rc.new(value)
 template<typename __tpy_tp_T>
 inline ::tpystd::tplib::rc::Rc<__tpy_tp_T> Wrapper::wrap(::tpy::own_param_t<__tpy_tp_T> value) {
-    return Rc<__tpy_tp_T>::template new_<::tpy::unowned_t<__tpy_tp_T>>(std::move(value));
+    return ::tpystd::tplib::rc::Rc<__tpy_tp_T>::template new_<::tpy::unowned_t<__tpy_tp_T>>(std::move(value));
 }
 
 void __tpy_init();

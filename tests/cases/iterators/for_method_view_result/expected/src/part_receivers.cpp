@@ -77,7 +77,7 @@ void main() {
         t = ::tpy::add_check<int32_t>(t, x);
     }
     std::cout << "box:" << " " << t << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<::tpyapp::fixtures::L> r = Rc<::tpyapp::fixtures::L>::new_<::tpyapp::fixtures::L>(::tpyapp::fixtures::L(4));
+    ::tpystd::tplib::rc::Rc<::tpyapp::fixtures::L> r = ::tpystd::tplib::rc::Rc<::tpyapp::fixtures::L>::new_<::tpyapp::fixtures::L>(::tpyapp::fixtures::L(4));
     t = 0;
     auto __obj_2 = r.__deref__().items();
     auto __beg_2 = __obj_2.begin();

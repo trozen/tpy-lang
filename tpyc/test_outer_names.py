@@ -3,13 +3,15 @@ them, and the parser's reads through it."""
 from __future__ import annotations
 
 import ast
+import re
+import sys
 from pathlib import Path
 
 import pytest
 
 from .compiler import CompileError, Compiler
 from .diagnostics import SemanticError
-from .import_order import ImportOrder
+from .import_order import ImportOrder, deep_imports
 from .outer_names import (
     Layer, OuterNames, OwnKind, Target, TargetState, UnionRead, spread_star_names,
 )
@@ -29,7 +31,9 @@ def _star(source: str, *names: str) -> ImportRecord:
 
 def _compiler(tmp_path: Path, **files: str) -> Compiler:
     for name, text in files.items():
-        (tmp_path / f"{name}.py").write_text(text)
+        path = tmp_path / f"{name}.py"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
     return Compiler(tmp_path / "main.py", lib_dirs=list(_STDLIB_DIRS))
 
 
@@ -268,9 +272,11 @@ def test_the_parsers_form_reads() -> None:
         "parser.py:_is_typed_dict_base: ('typing', 'TypedDict')",
         "parser.py:_names_form: forms",
         "parser.py:_parse_enum: ('enum', 'auto'), ('tpy.extern', 'native_member')",
+        "parser.py:_parse_subscript_type_ref: *_WRAPPERS",
         "parser.py:_parse_subscript_type_ref: _WRAPPERS",
         "parser.py:_parse_type_param_default: resolved",
         "parser.py:_parse_type_params: ('builtins', 'int')",
+        "parser.py:_parse_type_ref: *_BARE_WRAPPERS",
         "parser.py:_parse_type_ref: _BARE_WRAPPERS",
         "parser.py:_parse_unpack_annotation: ('typing', 'Unpack')",
         "parser.py:_resolve_decorator: resolved",
@@ -865,65 +871,256 @@ def test_an_import_takes_the_submodule_the_run_binds(tmp_path: Path, init: str,
 
 
 _SPARE = "import spare as sub\n"
-_READS = ("; TPy reads 'sub' as module 'pkg.sub', and telling a package's attribute "
-          "from its submodule here is not supported yet")
+_WHO_OF_SUB = "print(sub.who())\n"
+_APART = {"pkg/sub": '__tpy__ = {"cpp_namespace": "apart"}\n' + _WHO}
+_NAMED = {"pkg/sub": "x = 1\ndef sub() -> int:\n    return 1\n"}
 
 
-@pytest.mark.parametrize("init, main, files, module, line, run", [
-    (_SPARE, _FROM + "print(sub.who())\n", {}, "main", 1,
-     "CPython binds 'sub' here to module 'spare'"),
-    (_SPARE, "n = 1\n" + _FROM, {}, "main", 2, "CPython binds 'sub' here to module 'spare'"),
-    ("from more import *\n", _FROM, dict(more=_SPARE), "main", 1,
-     "CPython binds 'sub' here to module 'spare'"),
-    (_SPARE, "from relay import sub\n", dict(relay=_FROM), "relay", 1,
-     "CPython binds 'sub' here to module 'spare'"),
-    # In place of the error a body meets reading the module.
-    ("from .sub import sub\n", _FROM + "print(sub())\n",
-     {"pkg/sub": "x = 1\ndef sub() -> int:\n    return 1\n"}, "main", 1,
-     "CPython binds 'sub' here to the 'sub' that 'pkg.sub' binds on line 2"),
+@pytest.mark.parametrize("init, main, files, takes", [
+    (_SPARE, _FROM + _WHO_OF_SUB, {}, ("spare", None)),
+    (_SPARE, "n = 1\n" + _FROM, {}, ("spare", None)),
+    ("from more import *\n", _FROM + _WHO_OF_SUB, dict(more=_SPARE), ("spare", None)),
+    (_SPARE, "from relay import sub\n" + _WHO_OF_SUB, dict(relay=_FROM), ("spare", None)),
+    ("from .sub import sub\n", _FROM + "print(sub())\n", _NAMED, ("pkg", "sub")),
+    ("from .sub import sub\n", "import pkg.sub as sub\nprint(sub())\n", _NAMED, ("pkg", "sub")),
+    (_SPARE + "import pkg.sub\n", "from pkg import *\n" + _WHO_OF_SUB, {}, ("pkg.sub", None)),
+    ("n = 1\ndef sub() -> int:\n    return 1\n", _FROM + "print(sub())\n", {}, ("pkg", "sub")),
+    ("class sub:\n    pass\n", _FROM + "s = sub()\n", {}, ("pkg", "sub")),
+    ("sub = 3\n", _FROM + "print(sub + 1)\n", {}, ("pkg", "sub")),
+    # Neither leaves the package a binding.
+    ("n = 1\nsub: int\n", _FROM + _WHO_OF_SUB, _APART, ("pkg.sub", None)),
+    ("sub = 3\ndel sub\n", _FROM + _WHO_OF_SUB, _APART, ("pkg.sub", None)),
+    # Its import runs after a binding that may not run.
+    ("if False:\n    sub = 1\n", "import pkg.sub\n" + _FROM + _WHO_OF_SUB, {}, ("pkg.sub", None)),
+], ids=["used", "unused", "star", "relay", "same_name", "import_as", "replaced", "defined",
+        "class", "variable", "declared", "deleted", "loaded_after_block"])
+def test_an_import_takes_what_the_package_holds(
+        tmp_path: Path, init: str, main: str, files: dict[str, str],
+        takes: tuple[str, str | None]) -> None:
+    target = _package(tmp_path, init, main, **files).modules[
+        "main"].ast.resolver.chain.lookup("sub").target
+    assert (target.module, target.name) == takes
+
+
+_MODULE = "module 'pkg.sub'"
+_WRITES = "sub = 3\ndef change() -> None:\n    global sub\n    sub = 4\n"
+_TAG = """\
+__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import CallMacroContext, Expr, ast, call_macro, class_macro
+@call_macro
+def tag(ctx: CallMacroContext) -> Expr:
+    return ast.str_lit("ab")
+@class_macro
+def keep(cls):
+    pass
+"""
+_TAGS = {"mac": _TAG, "pkg/sub": _TAG}
+_REBINDS = """\
+__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import FunctionMacroContext, ast, function_macro
+@function_macro
+def rebinds(ctx: FunctionMacroContext) -> None:
+    ctx.body[0:0] = ast.quote("global sub\\nsub = 4")
+"""
+
+
+@pytest.mark.parametrize("init, main, files, module, line, held, read", [
+    # A binding that may not run, and a `del`.
     ("n = 1\nif n > 0:\n    sub = 3\n", _FROM, {}, "main", 1,
-     "CPython may bind 'sub' here to the 'sub' that 'pkg' binds on line 2"),
-    # A `del` that may not run.
+     _MODULE, "the 'sub' that 'pkg' binds on line 2"),
     ("n = (sub := 3)\nif n > 5:\n    del sub\n", _FROM, {}, "main", 1,
-     "CPython may bind 'sub' here to the 'sub' that 'pkg' binds on line 1"),
-    ("from .sub import sub\n", "import pkg.sub as sub\n",
-     {"pkg/sub": "def sub() -> int:\n    return 1\n"}, "main", 1,
-     "CPython binds 'sub' here to the 'sub' that 'pkg.sub' binds on line 1"),
-], ids=["used", "unused", "star", "relay", "same_name", "block", "deleted", "import_as"])
-def test_a_package_attribute_is_not_taken_for_its_submodule(
+     _MODULE, "the 'sub' that 'pkg' binds on line 1"),
+    ("from . import sub\nn = 1\nif n > 0:\n    sub = 3\n", _FROM, {}, "main", 1,
+     _MODULE, "the 'sub' that 'pkg' binds on line 3"),
+    # A read in a body, above the submodule's import.
+    (_SPARE, "import pkg\ndef f() -> int:\n    return pkg.sub.who()\nimport pkg.sub\n", {},
+     "main", 3, "module 'spare'", _MODULE),
+    (_SPARE, "import pkg\nclass C:\n    def f(self) -> int:\n        return pkg.sub.who()\n"
+     "import pkg.sub\n", {}, "main", 4, "module 'spare'", _MODULE),
+    (_SPARE, "from typing import Iterator\nimport pkg\ndef f() -> Iterator[int]:\n"
+     "    yield pkg.sub.who()\nimport pkg.sub\n", {}, "main", 4, "module 'spare'", _MODULE),
+    (_SPARE, "from typing import Callable\nimport pkg\n"
+     "f: Callable[[], int] = lambda: pkg.sub.who()\nimport pkg.sub\n", {}, "main", 3,
+     "module 'spare'", _MODULE),
+    # The package's own read of the value its submodule replaces.
+    ("sub = 3\ndef f() -> int:\n    return sub\n", "import pkg.sub\n", {}, "pkg", 3,
+     "the 'sub' that 'pkg' binds on line 1", _MODULE),
+    # A function writes the name back.
+    (_WRITES, "import pkg.sub\nimport pkg.sub as view\n", {}, "main", 2,
+     "the 'sub' that 'pkg' binds", _MODULE),
+    (_WRITES.replace("def", "if True:\n  def").replace("    ", "      "),
+     "import pkg.sub\nfrom pkg import sub\n", {}, "main", 2,
+     "the 'sub' that 'pkg' binds", _MODULE),
+    # A macro makes it write the name, after the import was run.
+    ("from mac import rebinds\nsub = 3\n@rebinds\ndef change() -> None:\n    pass\n",
+     "import pkg.sub\nfrom pkg import sub\n", {"mac": _REBINDS}, "main", 2,
+     "the 'sub' that 'pkg' binds", _MODULE),
+    # A bare declaration of a name an import binds to a module.
+    ("import spare as sub\nsub: int\nprint(sub)\n", "import pkg\n", {}, "pkg", 3,
+     "module 'spare'", "the 'sub' that 'pkg' declares"),
+    # A macro is found before its call is analyzed, and a decorator, a base
+    # or a wrapper while the module is parsed.
+    ("import mac as sub\nprint(sub.tag())\nfrom .sub import tag as other\n", "import pkg\n",
+     _TAGS, "pkg", 2, "module 'mac'", _MODULE),
+    ("import mac as sub\ndef f() -> None:\n    print(sub.tag())\n"
+     "from .sub import tag as other\n", "import pkg\n", _TAGS, "pkg", 3,
+     "module 'mac'", _MODULE),
+    ("import mac as sub\nfrom .sub import tag as other\n@sub.keep\nclass C:\n    pass\n",
+     "import pkg\n", _TAGS, "pkg", 3, _MODULE, "module 'mac'"),
+    # A macro read off the package, above the submodule's import.
+    ("from mac import tag as sub\n", "import pkg\nprint(pkg.sub())\nimport pkg.sub\n",
+     {"mac": _TAG}, "main", 2, "the 'tag' that 'mac' binds", _MODULE),
+    ("from mac import keep as sub\n",
+     "import pkg\n@pkg.sub\nclass C:\n    pass\nimport pkg.sub\n",
+     {"mac": _TAG}, "main", 2, "the 'keep' that 'mac' binds", _MODULE),
+    (_REBINDS.replace("def rebinds", "def sub"),
+     "import pkg\n@pkg.sub\ndef f() -> None:\n    pass\nimport pkg.sub\n",
+     {}, "main", 2, "the 'sub' that 'pkg' binds", _MODULE),
+    (_REBINDS.replace("def rebinds", "def sub"),
+     "import pkg\nclass C:\n    @pkg.sub\n    def f(self) -> None:\n        pass\nimport pkg.sub\n",
+     {}, "main", 3, "the 'sub' that 'pkg' binds", _MODULE),
+    # The value, read below the import that replaced it.
+    ("sub = 3\nfrom .sub import who\nprint(sub)\n", "import pkg\n", {}, "pkg", 3, _MODULE,
+     "the 'sub' that 'pkg' binds on line 1"),
+    # A type position.
+    (_SPARE, "import pkg\ndef f(c: pkg.sub.C) -> None:\n    pass\nimport pkg.sub\n",
+     {"pkg/sub": "class C:\n    pass\n"}, "main", 2, "module 'spare'", _MODULE),
+], ids=["block", "deleted", "loaded_then_block", "body", "method", "generator", "lambda", "own_value", "global", "global_in_block_def", "macro_global",
+        "declared_module", "macro_call", "macro_call_in_body", "decorator",
+        "macro_call_off_package", "decorator_off_package", "def_decorator_off_package",
+        "method_decorator_off_package", "value_replaced", "type_position"])
+def test_a_read_that_may_find_another_object_is_refused(
         tmp_path: Path, init: str, main: str, files: dict[str, str], module: str,
-        line: int, run: str) -> None:
+        line: int, held: str, read: str) -> None:
     with pytest.raises(CompileError) as refused:
         _package(tmp_path, init, main, **files)
-    assert refused.value.message == run + _READS
+    assert refused.value.message == (
+        f"CPython may find {held} here; TPy reads 'sub' as {read}, and telling a package's "
+        f"attribute from its submodule here is not supported yet")
     assert (refused.value.module_name, refused.value.lineno) == (module, line)
 
 
-def test_a_package_attribute_a_submodule_replaced_is_not_read(tmp_path: Path) -> None:
-    with pytest.raises(CompileError) as refused:
-        _package(tmp_path, _SPARE + "import pkg.sub\n", "from pkg import *\nprint(sub.who())\n")
-    assert refused.value.message.startswith(
-        "CPython binds 'sub' here to module 'pkg.sub'; TPy reads 'sub' as module 'spare'")
+def test_a_builtin_above_a_star_that_brings_a_submodule_of_its_name_is_refused(
+        tmp_path: Path) -> None:
+    with pytest.raises(SemanticError, match="Cannot call module 'repr' directly") as refused:
+        _package(tmp_path, '__all__ = ["repr"]\n', "n = 1\nprint(repr(3))\nfrom pkg import *\n",
+                 **{"pkg/repr": _WHO})
+    assert refused.value.loc.line == 2
+
+
+@pytest.mark.parametrize("use, text", [
+    ("def f(x: pkg.sub) -> int:\n    return 1\n", "Unsupported qualified type: pkg.sub"),
+    ("class D(pkg.sub):\n    pass\n", "Unsupported qualified type: pkg.sub"),
+    ("class D(pkg.Box[int]):\n    pass\n", "Unknown generic type: pkg.Box"),
+    ("def f(x: pkg.sub.Inner) -> int:\n    return 1\n", "'Inner' not found in module 'pkg.sub'"),
+], ids=["annotation", "base", "generic_base", "nested"])
+def test_a_class_its_submodule_replaced_is_no_type(tmp_path: Path, use: str, text: str) -> None:
+    with pytest.raises(CompileError, match=re.escape(text)) as refused:
+        _package(tmp_path, "class sub:\n    n: int = 1\n    class Inner:\n        k: int = 2\n"
+                 "class Box[T]:\n    n: int = 1\n",
+                 "import pkg\nimport pkg.sub\nimport pkg.Box\n" + use, **{"pkg/Box": _WHO})
+    assert (refused.value.module_name, refused.value.lineno) == ("main", 4)
+
+
+def test_a_folder_beside_a_module_holds_no_submodules_of_it(tmp_path: Path) -> None:
+    (tmp_path / "settings").mkdir()
+    compiler = _compiled(tmp_path, main="from settings import mode\nprint(mode)\n", **{
+        "settings": "mode: int\nif True:\n    mode = 42\n", "settings/mode": "value = 9\n"})
+    target = compiler.modules["main"].ast.resolver.chain.lookup("mode").target
+    assert (target.module, target.name) == ("settings", "mode")
+
+
+def test_a_binding_is_described_only_for_a_refusal(tmp_path: Path,
+                                                   monkeypatch: pytest.MonkeyPatch) -> None:
+    def described(*_args: object) -> str:
+        raise AssertionError("no import here is refused")
+    monkeypatch.setattr(Compiler, "_held_word", described)
+    _package(tmp_path, _SPARE, "from relay import sub\n" + _WHO_OF_SUB, relay=_FROM)
+
+
+@pytest.mark.parametrize("init, main", [
+    # The function only reads it.
+    (_WRITES.replace("sub = 4", "pass"),
+     "import pkg.sub\nfrom pkg import sub\n" + _WHO_OF_SUB),
+    # The import runs before the package's `def` of the function.
+    ("from . import sub as taken\n" + _WRITES, "from pkg import taken\nprint(taken.who())\n"),
+], ids=["read_only", "defined_below"])
+def test_a_function_that_cannot_have_written_the_name_refuses_no_import(
+        tmp_path: Path, init: str, main: str) -> None:
+    _package(tmp_path, init, main, **_APART)
 
 
 @pytest.mark.parametrize("init, line, files", [
-    ("n = 1\ndef sub() -> int:\n    return 1\n", 2, {}),
+    ("n = 1\nsub = 3\n", 2, {}),
+    ("n = 1\nsub, m = 3, 4\n", 2, {}),
+    ("n = 1\nif n > 0:\n    sub = 1\nsub = 3\n", 2, {}),
     ("n = 1\nsub: int\n", 2, {}),
-    # In place of the error of reading the class.
-    ("class sub:\n    pass\n", 1, {}),
     ("sub = 3\ndel sub\n", 1, {}),
-    ("sub = 3\n", 1, {"pkg/sub": '__tpy__ = {"cpp_namespace": "tpyapp::pkg::sub"}\n' + _WHO}),
-], ids=["defined", "declared", "class", "deleted", "namespace"])
-def test_a_package_does_not_define_the_name_of_its_submodule(
+    ("n = 1\ndef sub() -> int:\n    return 1\n", 2, {}),
+    ("class sub:\n    pass\n", 1, {}),
+    ("from enum import Enum\nclass sub(Enum):\n    A = 1\n", 2, {}),
+    ("from pkg.sub import who\ndef sub() -> int:\n    return 1\n", 2, {}),
+    ('__tpy__ = {"cpp_namespace": "eng"}\ndef sub() -> int:\n    return 1\n', 2, {}),
+    ("def sub() -> int:\n    return 1\n", 1,
+     {"pkg/sub": '__tpy__ = {"cpp_namespace": "tpyapp::pkg::sub"}\n' + _WHO}),
+], ids=["variable", "unpacked", "block_too", "declared", "deleted", "function", "class", "enum",
+        "loaded_first", "both_moved", "moved_onto"])
+def test_a_definition_and_a_submodule_with_one_cpp_name_are_refused(
         tmp_path: Path, init: str, line: int, files: dict[str, str]) -> None:
     with pytest.raises(CompileError, match="'pkg' defines 'sub' and has a submodule "
                                            "'pkg.sub'") as refused:
-        _package(tmp_path, init, _FROM + "print(sub.who())\n", **files)
+        _package(tmp_path, init, "from pkg.sub import who\nprint(who())\n", **files)
     assert (refused.value.module_name, refused.value.lineno) == ("pkg", line)
 
 
 @pytest.mark.parametrize("init", [
+    "n = 1\nif n > 0:\n    sub = 3\n", "for sub in range(3):\n    pass\n", "print(sub := 3)\n",
+    "n = 1\nif n > 0:\n    def sub() -> int:\n        return 1\n",
+], ids=["block", "loop", "walrus", "block_def"])
+def test_a_cpp_local_of_a_package_stands_beside_a_submodule_at_its_name(tmp_path: Path,
+                                                                        init: str) -> None:
+    _package(tmp_path, init, "from pkg.sub import who\nprint(who())\n", **{
+        "pkg/sub": '__tpy__ = {"cpp_namespace": "tpyapp::pkg::sub"}\n' + _WHO})
+
+
+@pytest.mark.parametrize("init, files, aliases", [
+    ("from .sub import sub\n", _NAMED, False),
+    ("from .sub import C as sub\n", {"pkg/sub": "class C: pass\n"}, False),
+    ("import pkg.sub\nfrom held import C as sub\n", {"held": "class C: pass\n"}, False),
+    ("import pkg.sub\nfrom held import C as other\n", {"held": "class C: pass\n"}, True),
+    # Another module's setting makes the name a namespace.
+    ("from held import C as other\n", {
+        "held": "class C: pass\n", "main": "import pkg\nimport far\n",
+        "far": '__tpy__ = {"cpp_namespace": "tpyapp::pkg::other::deep"}\n' + _WHO}, False),
+    # The submodule is in no namespace of the package.
+    ("import pkg.sub\nfrom held import C as sub\n",
+     {"held": "class C: pass\n", **_APART}, True),
+], ids=["function_from_below", "class_from_below", "from_outside", "other_name", "setting", "moved"])
+def test_an_import_is_aliased_only_where_cpp_has_no_namespace(
+        tmp_path: Path, init: str, files: dict[str, str], aliases: bool) -> None:
+    compiler = _package(tmp_path, init, **{"main": "import pkg\nimport pkg.sub\n", **files})
+    header = compiler.generate_code(compiler.modules["pkg"], tmp_path / "out")[0].read_text()
+    assert ("using " in header) is aliases
+
+
+@pytest.mark.parametrize("namespace, aliased", [
+    ("other", ["other__int32", "other__str"]), ("other__int32", ["other__str"]),
+], ids=["python_name", "variant"])
+def test_an_overload_set_is_aliased_by_the_names_cpp_has(tmp_path: Path, namespace: str,
+                                                         aliased: list[str]) -> None:
+    compiler = _package(tmp_path, "from held import other\n", "import pkg\nimport far\n", **{
+        "far": f'__tpy__ = {{"cpp_namespace": "tpyapp::pkg::{namespace}"}}\n' + _WHO,
+        "held": ("from typing import overload\nfrom tpy import int32\n"
+                 "@overload\ndef other(x: int32) -> int32: ...\n"
+                 "@overload\ndef other(x: str) -> int32: ...\n"
+                 "def other(x: int32 | str) -> int32:\n    return 7\n")})
+    header = compiler.generate_code(compiler.modules["pkg"], tmp_path / "out")[0].read_text()
+    assert re.findall(r"using ::tpyapp::held::(\w+);", header) == aliased
+
+
+@pytest.mark.parametrize("init", [
     'from tpy.extern import native\n@native("std::abs")\ndef sub(x: int) -> int: ...\n',
+    'from tpy.extern import native\n@native("tpyapp::pkg::sub")\ndef other() -> int: ...\n',
     'from tpy.extern import native_global\nsub: int = native_global("ns::n")\n',
     '__tpy__ = {"mod": "native"}\nsub: int\n',
     'from tpy.extern import cpp_template\n@cpp_template("{0}")\ndef sub(x: int) -> int: ...\n',
@@ -937,7 +1134,7 @@ def test_a_package_does_not_define_the_name_of_its_submodule(
     "n = 1\nif n > 0:\n    sub = 3\n",
     "from typing import Any as sub\n",
     '__tpy__ = {"mod": "native", "cpp_namespace": "mylib"}\nfrom spare import who as sub\n',
-], ids=["function", "variable", "module", "template", "renamed", "dispatch", "class", "block",
+], ids=["function", "function_onto_it", "variable", "module", "template", "renamed", "dispatch", "class", "block",
         "import", "native_import"])
 def test_a_name_the_package_does_not_emit_stands_beside_a_submodule(tmp_path: Path,
                                                                     init: str) -> None:
@@ -955,19 +1152,214 @@ def test_a_submodule_without_the_namespace_stands_beside_a_definition(tmp_path: 
              **{"pkg/sub": sub})
 
 
-@pytest.mark.parametrize("main, files", [
-    ("print(missing)\n" + _FROM, {}),
-    ("def f() -> int:\n    return sub()\n" + _FROM + "print(f())\n", {}),
+@pytest.mark.parametrize("main, files, error", [
+    ("print(missing)\n" + _FROM, {}, "Undefined variable: 'missing'"),
+    ("def f() -> int:\n    return sub()\n" + _FROM + "print(f())\n", {},
+     "Cannot call module 'sub' directly"),
     ("from outer import relay\nprint(relay.sub())\n",
-     dict(outer="import relay\n", relay=_FROM)),
-], ids=["above", "body", "indirect"])
-def test_a_mismatch_stands_for_every_error(tmp_path: Path, main: str,
-                                           files: dict[str, str]) -> None:
-    with pytest.raises(CompileError, match="CPython binds 'sub' here to module 'spare'"):
+     dict(outer="import relay\n", relay=_FROM), "Cannot call module 'spare' directly"),
+    ("import pkg.sub\ndef f() -> None:\n    x = pkg.sub\n    print(x.who())\n", {},
+     "'pkg.sub' is not a variable"),
+    # The class the package holds has no such attribute.
+    ("import pkg.held.sub.leaf as m\nprint(m.who())\n",
+     {"pkg/held/__init__": "from .sub import base\nclass sub:\n    x: int = 1\n",
+      "pkg/held/sub/__init__": "base = 1\n", "pkg/held/sub/leaf": _WHO},
+     "'leaf' not found in module 'pkg.held.sub'"),
+], ids=["above", "body", "indirect", "module_value", "path_through_class"])
+def test_an_error_is_of_what_the_package_holds(tmp_path: Path, main: str, files: dict[str, str],
+                                               error: str) -> None:
+    with pytest.raises((CompileError, SemanticError), match=error):
         _package(tmp_path, _SPARE, main, **files)
 
 
-def test_a_mismatch_does_not_hide_an_interrupt(tmp_path: Path,
+def test_a_name_beside_a_submodule_with_another_cpp_name(tmp_path: Path) -> None:
+    # `x_.py` is `x__` in C++, which leaves the package's `x_` alone.
+    _package(tmp_path, "def x_() -> int:\n    return 1\n", "import pkg.x_\n", **{"pkg/x_": _WHO})
+
+
+@pytest.mark.parametrize("main, error", [
+    ("print(pkg.sub())\n", "Cannot call module 'pkg.sub' directly"),
+    ("def f() -> None:\n    print(pkg.sub())\nf()\n", "Cannot call module 'pkg.sub' directly"),
+    ("@pkg.sub\nclass C:\n    pass\n", "Unknown macro 'pkg.sub'"),
+    ("@pkg.sub\ndef f() -> None:\n    pass\n", "Unknown function macro 'pkg.sub'"),
+    ("class C:\n    @pkg.sub\n    def f(self) -> None:\n        pass\n",
+     "Unknown function macro 'pkg.sub'"),
+    ("def f() -> None:\n    p = pkg.sub()\n    p.add_argument('--n')\n",
+     "Cannot call module 'pkg.sub' directly"),
+], ids=["call", "call_in_body", "class", "function", "method", "builder"])
+@pytest.mark.parametrize("init", ["from {0} import {1} as sub\n", ""], ids=["taken", "unbound"])
+def test_a_macro_whose_name_a_submodule_took_is_not_run(tmp_path: Path, init: str, main: str,
+                                                        error: str) -> None:
+    source = (("argparse", "ArgumentParser") if "add_argument" in main
+              else ("mac", "keep") if "@" in main else ("mac", "tag"))
+    init = init.format(*source)
+    if init and "def f" in main and "@" in main:
+        # No re-export of a function macro is one: the package defines it.
+        init = _REBINDS.replace("def rebinds", "def sub")
+    with pytest.raises((CompileError, SemanticError), match=error):
+        _package(tmp_path, init, "import pkg\nimport pkg.sub\n" + main, mac=_TAG)
+
+
+@pytest.mark.parametrize("source", ["from pkg import *\n", "from . import *\n"],
+                         ids=["absolute", "relative"])
+@pytest.mark.parametrize("main", ["from pkg import *\n", "import pkg.sub\n"],
+                         ids=["star", "import"])
+def test_a_submodule_star_importing_itself_off_its_package_is_warned(
+        tmp_path: Path, main: str, source: str) -> None:
+    compiler = _package(tmp_path, '__all__ = ["sub"]\n', main, **{"pkg/sub": source + _WHO})
+    assert any("'pkg.sub' is read while 'pkg.sub' is still being imported -- main.py imports "
+               "'pkg.sub'; a submodule is bound" in d.message
+               for d in compiler.modules["pkg.sub"].analyzer.diagnostics)
+
+
+def test_a_macro_the_package_holds_runs(tmp_path: Path) -> None:
+    """Nothing loads the submodule, or the package binds the macro after it."""
+    main = "import pkg\n@pkg.held\nclass C:\n    pass\nprint(pkg.sub())\n"
+    _package(tmp_path, "from .held import x\nfrom mac import keep as held, tag as sub\n", main,
+             mac=_TAG, **{"pkg/held": "x = 1\n"})
+
+
+def test_an_export_list_stands_beside_a_submodule_named_all(tmp_path: Path) -> None:
+    _package(tmp_path, '__all__ = ["count"]\ncount = 9\n',
+             "from pkg import count\nfrom pkg.__all__ import who\nprint(count, who())\n",
+             **{"pkg/__all__": _WHO})
+
+
+def test_a_star_loads_no_submodule_named_all(tmp_path: Path) -> None:
+    compiler = _package(tmp_path, '__all__ = ["__all__"]\n', "from pkg import *\n",
+                        **{"pkg/__all__": "x = 1\n"})
+    assert "pkg.__all__" not in compiler.modules
+
+
+def test_a_deep_import_chain_compiles(tmp_path: Path) -> None:
+    n = 300
+    limit = sys.getrecursionlimit()
+    chain = {f"m{i}": f"import m{i + 1}\n" for i in range(n)}
+    compiler = _compiled(tmp_path, main="import m0\n", **chain, **{f"m{n}": "x = 1\n"})
+    assert f"m{n}" in compiler.modules
+    assert sys.getrecursionlimit() == limit
+
+
+def test_a_deep_import_chain_is_prepared(tmp_path: Path) -> None:
+    n = 300
+    chain = {f"m{i}": f"import m{i + 1}\n" for i in range(n)}
+    compiler = _compiler(tmp_path, main="import m0\n", **chain, **{f"m{n}": "x = 1\n"})
+    compiler.prepare([["m0"]])
+    assert f"m{n}" in compiler.modules
+
+
+def test_a_run_never_lowers_the_recursion_limit() -> None:
+    limit = sys.getrecursionlimit()
+    try:
+        sys.setrecursionlimit(10 ** 6)
+        with deep_imports():
+            assert sys.getrecursionlimit() == 10 ** 6
+        assert sys.getrecursionlimit() == 10 ** 6
+    finally:
+        sys.setrecursionlimit(limit)
+
+
+_REBINDS_NESTED = """\
+__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import ast, function_macro
+@function_macro
+def rebind_conv(ctx):
+    for s in ctx.body:
+        if hasattr(s, "func"):
+            s.func.body[:] = ast.quote("global conv\\nconv = int")
+"""
+
+
+def test_a_global_a_macro_wrote_into_a_nested_def_is_a_write(tmp_path: Path) -> None:
+    with pytest.raises(SemanticError, match="'conv' may be rebound before this "
+                       "constant by function 'replace'"):
+        _compiled(tmp_path, mac=_REBINDS_NESTED, main=(
+            "from typing import Final\nfrom builtins import float as conv\n"
+            "from mac import rebind_conv\n@rebind_conv\ndef replace() -> None:\n"
+            "    def inner() -> None:\n        pass\n    inner()\nreplace()\n"
+            "K: Final = conv(3.75)\nprint(K)\n"))
+
+
+_ADDS_WRITER = """\
+__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import ast, class_macro, types
+@class_macro
+def writer(cls) -> None:
+    cls.add_method(ast.function("change", [], types.void,
+                                ast.quote("global sub\\nsub = 4"), is_method=True))
+"""
+
+
+def test_a_global_a_class_macro_method_writes_is_a_write(tmp_path: Path) -> None:
+    with pytest.raises(CompileError, match="CPython may find the 'sub' that 'pkg' binds"):
+        _package(tmp_path, "from mac import writer\nsub = 3\n@writer\nclass C:\n    n: int = 1\n",
+                 "import pkg.sub\nfrom pkg import sub\n", mac=_ADDS_WRITER)
+
+
+_REPR_MACRO = """\
+__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import ast, class_macro, types
+@class_macro
+def shown(cls) -> None:
+    cls.add_method(ast.function("text", [], types.str, [ast.return_(ast.quote_expr("repr(3)"))],
+                                is_method=True, is_readonly=True))
+"""
+_SHOWN = "from mac import shown\n@shown\nclass P:\n    n: int = 1\nfrom .repr import x\n"
+
+
+def test_a_macro_naming_a_builtin_reads_the_modules_name(tmp_path: Path) -> None:
+    with pytest.raises(CompileError, match="TPy reads 'repr' as module 'pkg.repr'"):
+        _package(tmp_path, _SHOWN, "import pkg\n", **{"mac": _REPR_MACRO, "pkg/repr": "x = 1\n"})
+
+
+_FROZEN = "from dataclasses import dataclass\n{}@dataclass(frozen=True)\nclass P:\n    x: int\n{}"
+_PARSES = ("import argparse\n{}def run() -> None:\n    p = argparse.ArgumentParser(prog='x')\n"
+           "    p.add_argument('--n', type=int, default=3)\n    a = p.parse_args(['--n', '5'])\n"
+           "    n = a.n\n{}")
+_MODEL = "from tplib.json.model import model\n{}@model\nclass P:\n    x: int\n{}"
+
+
+@pytest.mark.parametrize("above", [True, False], ids=["import_above", "import_below"])
+@pytest.mark.parametrize("init, name", [
+    (_FROZEN, "repr"), (_FROZEN, "hash"),
+    (_FROZEN.replace("class P", "class B:\n    n: int\n@dataclass(frozen=True)\nclass P(B)"), "super"),
+    (_PARSES, "len"), (_PARSES, "print"), (_MODEL, "open"),
+], ids=["repr", "hash", "super", "len", "print", "open"])
+def test_a_library_macro_beside_a_submodule_named_like_a_builtin_it_writes_is_refused(
+        tmp_path: Path, init: str, name: str, above: bool) -> None:
+    """BUGS.md#library-macro-bare-builtin-beside-submodule: refused where the
+    module uses the macro, the class or the call that is expanded."""
+    bring = f"from .{name} import x\n"
+    source = init.format(*((bring, "") if above else ("", bring)))
+    with pytest.raises((CompileError, SemanticError), match=(
+            f"TPy reads '{name}' as module 'pkg.{name}'|Cannot call module '{name}' directly")) as e:
+        _package(tmp_path, source, "import pkg\n", **{f"pkg/{name}": "x = 1\n"})
+    use = "a = p.parse_args(" if init is _PARSES else "class P"
+    line = next(n for n, text in enumerate(source.splitlines(), 1) if use in text)
+    assert (e.value.lineno if isinstance(e.value, CompileError) else e.value.loc.line) == line
+
+
+@pytest.mark.parametrize("source, deps, use", [
+    ("from dataclasses import dataclass as inner\n", "", "print(P(1))\n"),
+    # `model` needs its own modules declared by the macro that wraps it.
+    ("from tplib.json.model import model as inner\n",
+     'macro_deps("tplib.json.parser", "tplib.json.writer", ("tpy", "try_parse"))\n',
+     "print(P(1), P(1).to_json())\n"),
+], ids=["dataclass", "json_model"])
+def test_a_class_macro_wraps_a_library_one(tmp_path: Path, source: str, deps: str,
+                                           use: str) -> None:
+    _compiled(tmp_path, main="from mac import mine\n@mine\nclass P:\n    x: int\n" + use, mac=(
+        '__tpy__ = {"mod": "macro"}\nfrom tpyc.macro_api import class_macro, macro_deps\n'
+        + source + deps + "@class_macro\ndef mine(cls) -> None:\n    inner(cls)\n"))
+
+
+def test_a_library_macro_expands_through_a_reexport(tmp_path: Path) -> None:
+    _compiled(tmp_path, utils="from dataclasses import dataclass\n", main=(
+        "from utils import dataclass\n@dataclass(frozen=True)\nclass P:\n    x: int\n"
+        "print(P(1), hash(P(1)) == hash(P(1)))\n"))
+
+
+def test_an_interrupt_ends_the_analysis(tmp_path: Path,
                                                monkeypatch: pytest.MonkeyPatch) -> None:
     analyze = Compiler._analyze_closed
 

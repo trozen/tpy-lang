@@ -6,6 +6,7 @@
 #include "tpystd/typing/_typing.hpp"
 #include "listed.hpp"
 #include "pkg.hpp"
+#include "pkg/leaf.hpp"
 #include "pkg/twin.hpp"
 #include "relay.hpp"
 #include "store.hpp"

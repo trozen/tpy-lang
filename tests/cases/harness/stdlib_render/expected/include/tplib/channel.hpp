@@ -6,7 +6,6 @@
 #include "tpystd/typing/_typing.hpp"
 #include "tpystd/tpy/atomic.hpp"
 #include "tpystd/tpy/sync.hpp"
-#include "tpystd/tplib.hpp"
 #include "tpystd/tplib/arc.hpp"
 
 namespace tpystd::tplib::channel {
@@ -635,7 +634,7 @@ std::tuple<Sender<__tpy_tp_T>, Receiver<__tpy_tp_T>> channel(int32_t capacity) {
     if ((capacity < 1)) {
         throw ::tpy::ValueError("channel capacity must be >= 1");
     }
-    ::tpystd::tplib::arc::Arc<_Chan<__tpy_tp_T>> chan = Arc<_Chan<__tpy_tp_T>>::template new_<_Chan<__tpy_tp_T>>(_Chan<__tpy_tp_T>(static_cast<uint32_t>(capacity)));
+    ::tpystd::tplib::arc::Arc<_Chan<__tpy_tp_T>> chan = ::tpystd::tplib::arc::Arc<_Chan<__tpy_tp_T>>::template new_<_Chan<__tpy_tp_T>>(_Chan<__tpy_tp_T>(static_cast<uint32_t>(capacity)));
     ::tpystd::tplib::arc::Arc<_Chan<__tpy_tp_T>> chan_for_recv = chan.clone();
     return std::tuple<Sender<__tpy_tp_T>, Receiver<__tpy_tp_T>>{Sender<__tpy_tp_T>(std::move(chan)), Receiver<__tpy_tp_T>(std::move(chan_for_recv))};
 }

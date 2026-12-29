@@ -8,20 +8,24 @@ started returning at once. While a module R runs, a module P that started
 R's chain is suspended at that import statement and has bound only what
 its statements before it bound; an import-time read in R of any other
 name of P fails under CPython. TPy binds every top-level name of a module
-before reading any, so such a program compiles and runs; the interpreter
-here runs the program's top-level statements (`TpyModule.run_statements`)
-as CPython does, keeping each module's namespace over time, so the
-compiler can warn at the reads CPython rejects.
+before reading any, so such a program compiles and runs.
 
-It runs once every read is known (`drain`): a star import's TPy bindings
+`ImportRun` runs the program's top-level statements
+(`TpyModule.run_statements`) as CPython does, keeping each module's
+namespace over time. It runs twice. Discovery is the first run: what an
+import takes, a package's own object or its submodule, is read off it.
+`ImportOrder` is the second, for the warnings at the reads CPython
+rejects, once every read is known (`drain`): a star import's TPy bindings
 and the macro-added names are only then. Library and plugin modules are
 opaque: CPython does not run their TPy source, so they are complete at
 their first import, with TPy's surface as their namespace.
 """
 from __future__ import annotations
 
+import contextlib
 import os
-from dataclasses import dataclass, field
+import sys
+from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Iterator, Mapping
@@ -29,15 +33,33 @@ from typing import TYPE_CHECKING, Callable, Iterator, Mapping
 from .parse.imports import EvalKind, builtins_layer
 from .parse.nodes import (
     AllUpdate, ImportRecord, RelativeImportKey, RunStatement, SourceLocation,
-    OverloadForm, TpyFunction,
+    OverloadForm, TpyFunction, TpyModule,
 )
+from .module_run import ModuleRun, Origin, OriginKind
+from .prescan import global_names_in
 from .run_bindings import (
-    RunBindingKind, declaration_kind, reached_bindings, statement_at,
+    RunBinding, RunBindingKind, declaration_kind, import_bindings, reached_bindings,
 )
 from .symbol_binding import star_exportable
 
 if TYPE_CHECKING:
     from .compiler import CompiledModule
+
+
+# A run nests a dozen frames per import, and a program's imports nest as deep
+# as the program makes them: enough for several thousand.
+_RUN_RECURSION_LIMIT = 100_000
+
+
+@contextlib.contextmanager
+def deep_imports() -> Iterator[None]:
+    """Room on the stack for a run of a program's imports."""
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(max(limit, _RUN_RECURSION_LIMIT))
+    try:
+        yield
+    finally:
+        sys.setrecursionlimit(limit)
 
 
 _OUTSIDE = "move the shared definitions into a module outside the cycle"
@@ -65,52 +87,14 @@ class ReadKind(Enum):
     STAR_ALL = "star-all"
 
 
-class OriginKind(Enum):
-    """How a name came to be bound in a module's namespace."""
-    # A statement that runs unconditionally.
-    BOUND = "bound"
-    # A compound statement (`if`, `for`, `try`, ...), which may not bind
-    # it: taken as bound from its step, so an untaken branch never warns.
-    UNCERTAIN = "uncertain"
-    # A submodule, bound on its package once it finishes.
-    SUBMODULE = "submodule"
-
-
-@dataclass(frozen=True)
-class Origin:
-    """One binding of a name: at global step `step`, by run statement
-    `stmt` of the namespace's module (None for a submodule's attachment);
-    `module` is the module the name is bound to, when it is one. `source`:
-    for a from-import or star copy, the (module, name) it copies; `at`: for
-    an attachment, the package statement running when it happened."""
-    kind: OriginKind
-    step: int
-    stmt: RunStatement | None
-    module: str | None = None
-    source: tuple[str, str] | None = None
-    at: RunStatement | None = None
-    # For an attachment: the item of `at` whose import attached it (its
-    # position in the from-list or `import` list; None for a from-import's
-    # source module, which every item of the statement imports).
-    item: int | None = None
-    # A copy of a binding a compound statement made (it may not exist).
-    uncertain: bool = False
-
-
-# An attachment no item of the running statement made itself.
-FOREIGN_ITEM = -1
-
-
 @dataclass(frozen=True)
 class Rebind:
     """An import statement `stmt` binding `name` over the binding `prior`
-    the module held: `new` is its own binding, by the statement's item
-    `item` (None for a star import)."""
+    the module held: `new` is its own binding."""
     stmt: RunStatement
     name: str
     prior: Origin
     new: Origin
-    item: int | None
 
 
 class _Cause(Enum):
@@ -139,49 +123,10 @@ class Frame:
     stmt: RunStatement
     target: str
     parent: Frame | None
-    # The item of `stmt` importing `target` (its position in the `import`
-    # or from-list; None for a from-import's source module).
-    item: int | None = None
 
     @property
     def line(self) -> int:
         return self.stmt.line
-
-
-@dataclass(eq=False)
-class _Namespace:
-    """A program module as the interpreter runs it."""
-    name: str
-    statements: list[RunStatement]
-    # The global step each run statement starts at, in order.
-    steps: list[int] = field(default_factory=list)
-    names: dict[str, list[Origin]] = field(default_factory=dict)
-    # A name only a bare declaration (`x: T`) names: (declarer, statement).
-    declared: dict[str, tuple[str, RunStatement]] = field(default_factory=dict)
-    # `__all__` as it stands, and each update with the step it ran at.
-    all_value: list[str] | None = None
-    # `__all__` stands at a value that is not a literal.
-    all_unknown: bool = False
-    all_updates: list[tuple[int, AllUpdate, RunStatement]] = field(
-        default_factory=list)
-    start: int = 0
-    finish: int | None = None
-
-    def __post_init__(self) -> None:
-        self._starts = [(s.loc.line, s.loc.column) for s in self.statements]
-
-    def bound(self, name: str, step: int | None = None) -> Origin | None:
-        """The binding of `name` in force before `step` (now, when None)."""
-        found = None
-        for origin in self.names.get(name, ()):
-            if step is not None and origin.step >= step:
-                break
-            found = origin
-        return found
-
-    def statement_at(self, loc: SourceLocation) -> int | None:
-        """The index of the run statement whose span holds `loc`."""
-        return statement_at(self.statements, self._starts, loc)
 
 
 @dataclass(frozen=True)
@@ -239,44 +184,36 @@ class _Copy:
     step: int
 
 
-class ImportOrder:
-    """CPython's run of a program's imports: each program module's
-    namespace over time, the modules suspended below each one while it
-    runs (`stacks`), and the reads of them CPython fails."""
+class ImportRun:
+    """One run of a program's imports as CPython performs it: each module's
+    names over time (`ModuleRun.names`), every binding event in the order it
+    happens. Discovery is a run (`load` discovers what an import names while
+    the run imports it), so what an import item takes and what a package's
+    name means are read off the events so far."""
 
-    def __init__(self, modules: Mapping[str, CompiledModule], entry: str,
-                 walkable: Callable[[str], bool],
-                 identity: Callable[[str, str], tuple[str, str] | None],
-                 base_dir: Path | None,
-                 cycles: Mapping[str, frozenset[str]]):
+    def __init__(self, modules: 'Mapping[str, CompiledModule]',
+                 rows: 'Callable[[TpyModule, int, RunStatement], list[RunBinding]]',
+                 walkable: Callable[[str], bool] = lambda name: True):
         self._modules = modules
-        # What `from module import name` binds (`Compiler._import_identity`).
-        self._import_identity = identity
-        # Each import-cycle member's cycle, as the cycle gate sees it.
-        self._cycles = cycles
+        # What a statement that is no import binds and deletes, in its order.
+        self._rows = rows
         self._walkable = walkable
-        self._base_dir = base_dir
-        self._entry = entry
         # The frame each module started under (None for the entry).
         self.stacks: dict[str, Frame | None] = {}
-        self._spaces: dict[str, _Namespace] = {}
+        self._spaces: dict[str, ModuleRun] = {}
         self._opaque: set[str] = set()
         self._step = 0
-        self._ran = False
+        # The step the last statement started at.
+        self._started_at = 0
+        self._frame: Frame | None = None
         # The modules each module's import statements name.
         self._imports_of: dict[str, set[str]] = {}
         # (reader, module): `reader` reads `module` at import.
         self._reads: set[tuple[str, str]] = set()
-        self._pending: list[tuple[str, str, list[str], EvalKind,
-                                  SourceLocation | None]] = []
         self._from_misses: list[tuple[str, RunStatement, str, str, int]] = []
         self._stars: list[_StarCopy] = []
         self._rebinds: dict[str, list[Rebind]] = {}
         self._copies: list[_Copy] = []
-        self._copy_warnings: list[tuple[str, SourceLocation | None, str]] = []
-        self._failed: list[_FailedRead] = []
-        self._views: dict[str, ReaderView] = {}
-        self._reorders: dict[tuple[str, str], str | None] = {}
 
     # -- the run ---------------------------------------------------------------
 
@@ -284,140 +221,190 @@ class ImportOrder:
         self._step += 1
         return self._step
 
-    def _run(self, name: str, frame: Frame | None) -> None:
-        space = _Namespace(name, self._modules[name].ast.run_statements)
+    def start(self, name: str) -> ModuleRun:
+        """Enter module `name`, parsed, from the import now running."""
+        compiled = self._modules[name]
+        # A frontend's module has no statements but its imports.
+        space = ModuleRun(name, compiled.ast.run_statements or [
+            RunStatement(r.loc or SourceLocation(0, 0), r.loc or SourceLocation(0, 0), r)
+            for r in compiled.ast.import_records], is_package=compiled.is_package_init)
         self._spaces[name] = space
-        self.stacks[name] = frame
+        self.stacks[name] = self._frame
         space.start = self._tick()
-        for stmt in space.statements:
-            space.steps.append(self._tick())
-            self._execute(space, stmt)
-        space.finish = self._tick()
-        parent, _, child = name.rpartition(".")
-        parent_space = self._spaces.get(parent)
-        if parent_space is not None:
-            at = (parent_space.statements[len(parent_space.steps) - 1]
-                  if parent_space.finish is None and parent_space.steps else None)
-            # The package statement's own item attached it, or a module
-            # that statement started did (`FOREIGN_ITEM`: no item's own).
-            own = frame is not None and frame.module == parent and frame.stmt is at
-            self._bind(parent_space, child, OriginKind.SUBMODULE, None,
-                       module=name, at=at,
-                       item=frame.item if own and frame is not None else FOREIGN_ITEM)
+        return space
 
-    def _bind(self, space: _Namespace, name: str, kind: OriginKind,
+    def step(self, space: ModuleRun, stmt: RunStatement) -> None:
+        self._started_at = self._tick()
+        space.steps.append(self._started_at)
+        self._execute(space, stmt)
+
+    def end(self, space: ModuleRun) -> None:
+        space.finish = self._tick()
+        self._attach(space.name)
+
+    def _run(self, name: str) -> None:
+        space = self.start(name)
+        for stmt in space.statements:
+            self.step(space, stmt)
+        self.end(space)
+
+    def enter_foreign(self, name: str, held: 'Mapping[str, str | None] | None' = None) -> None:
+        """Enter `name`, which has no statement TPy reads: a directory without
+        an initializer, or a macro package that holds `held`, each name with
+        the module it is, if one."""
+        space = self._spaces[name] = ModuleRun(name, [], is_package=True)
+        for attribute, module in (held or {}).items():
+            self._bind(space, attribute, OriginKind.BOUND, None, module=module)
+        self.end(space)
+
+    def _attach(self, name: str) -> None:
+        """Bind module `name`, loaded, on its package."""
+        parent, _, child = name.rpartition(".")
+        space = self._spaces.get(parent)
+        if space is not None:
+            self._bind(space, child, OriginKind.SUBMODULE, None, module=name)
+
+    def _bind(self, space: ModuleRun, name: str, kind: OriginKind,
               stmt: RunStatement | None, module: str | None = None,
               source: tuple[str, str] | None = None,
-              at: RunStatement | None = None, item: int | None = None,
-              uncertain: bool = False) -> None:
-        prior = space.bound(name)
-        if (prior is not None and prior.kind is OriginKind.SUBMODULE and stmt is not None
-                and prior.at is stmt and prior.item != FOREIGN_ITEM
-                and (prior.item is None or prior.item == item)):
-            # A submodule this import item attached itself (`from pkg.sub
-            # import sub`) is part of its binding: it replaces what the
-            # name held before the attachment.
-            prior = space.bound(name, prior.step)
-        origin = Origin(kind, self._tick(), stmt, module, source, at, item, uncertain)
-        space.names.setdefault(name, []).append(origin)
-        if (prior is not None and stmt is not None and kind is not OriginKind.SUBMODULE
-                and isinstance(stmt.node, ImportRecord)):
-            self._rebinds.setdefault(space.name, []).append(
-                Rebind(stmt, name, prior, origin, item))
+              uncertain: bool = False, optional: bool = False) -> None:
+        origin = Origin(kind, self._tick(), stmt, module, source, uncertain, optional)
+        held = space.names.setdefault(name, [])
+        if held and held[-1].kind is OriginKind.SUBMODULE and held[-1].step > self._started_at:
+            # `from .sub import sub`: no statement ran with the submodule bound.
+            held.pop()
+        if stmt is not None and isinstance(stmt.node, ImportRecord):
+            prior = next((o for o in reversed(held) if o.kind is not OriginKind.SUBMODULE
+                          and not (o.kind is OriginKind.DELETED and o.optional)), None)
+            if prior is not None:
+                self._rebinds.setdefault(space.name, []).append(
+                    Rebind(stmt, name, prior, origin))
+        held.append(origin)
 
-    def rebinds(self, module: str) -> list[Rebind]:
-        """The import statements of `module` that bound a name it already
-        held, in the order they ran."""
-        return self._rebinds.get(module, [])
+    def leave(self, program: Callable[[str], bool]) -> None:
+        """Forget the modules `program` answers, to run them again."""
+        self._spaces = {name: space for name, space in self._spaces.items()
+                        if name in self._modules and not program(name)}
 
-    def held_bindings(self) -> Iterator[tuple[str, str, Origin]]:
-        """Each (module, name, binding) the statements of the program's
-        modules left, a submodule's attachment aside, in the order the
-        modules finished: a relay before its importer."""
-        for space in sorted(self._spaces.values(), key=lambda s: s.finish or 0):
-            for name, origins in space.names.items():
-                held = next((o for o in reversed(origins) if o.stmt is not None), None)
-                if held is not None:
-                    yield space.name, name, held
+    def space(self, module: str) -> 'ModuleRun | None':
+        return self._spaces.get(module)
+
+    @staticmethod
+    def written_later(space: ModuleRun) -> set[str]:
+        """The names a function of `space`'s module writes, at any time from
+        its `def` on."""
+        while space.unwalked:
+            space.written_later |= global_names_in(space.unwalked.pop())[1]
+        return space.written_later
+
+    def first_binding(self, module: str, name: str, origin: Origin
+                      ) -> tuple[str, str, Origin]:
+        """The binding whose object `module`'s binding `origin` of `name`
+        holds, with its module and name, followed back through the from-
+        and star imports that copied it."""
+        seen: set[int] = set()
+        while (origin.stmt is not None and isinstance(origin.stmt.node, ImportRecord)
+               and origin.source is not None and id(origin) not in seen):
+            seen.add(id(origin))
+            space = self._spaces.get(origin.source[0])
+            prior = space.bound(origin.source[1], origin.step) if space is not None else None
+            if prior is None:
+                break
+            (module, name), origin = origin.source, prior
+        return module, name, origin
 
     def _started(self, name: str) -> bool:
         return name in self._spaces or name in self._opaque
 
-    def _load(self, space: _Namespace, stmt: RunStatement,
-              target: str, item: int | None = None) -> None:
+    def load(self, space: ModuleRun, stmt: RunStatement, target: str) -> None:
         """Import `target` from `space`'s statement `stmt`: its parent
         packages first, a module already started returning at once."""
         parts = target.split(".")
         for k in range(1, len(parts) + 1):
             name = ".".join(parts[:k])
-            if name not in self._modules or name == space.name:
+            if name == space.name:
                 continue
-            self._imports_of.setdefault(space.name, set()).add(name)
-            if self._started(name):
-                continue
-            if not self._walkable(name):
-                self._opaque.add(name)
-                continue
-            self._run(name, Frame(space.name, stmt, name,
-                                  self.stacks[space.name], item))
+            outer, self._frame = self._frame, Frame(space.name, stmt, name, self.stacks[space.name])
+            if space.load is not None:
+                space.load(name, target)
+            if name in self._modules:
+                self._imports_of.setdefault(space.name, set()).add(name)
+            if not self._started(name):
+                if name not in self._modules:
+                    if k < len(parts):
+                        self.enter_foreign(name)
+                elif self._walkable(name):
+                    self._run(name)
+                else:
+                    self._opaque.add(name)
+            self._frame = outer
 
-    def _execute(self, space: _Namespace, stmt: RunStatement) -> None:
+    def _execute(self, space: ModuleRun, stmt: RunStatement) -> None:
         node = stmt.node
         if isinstance(node, ImportRecord):
             self._execute_import(space, stmt, node)
         elif isinstance(node, AllUpdate):
-            if node.names is None:
-                space.all_value, space.all_unknown = None, True
-            elif node.augment and space.all_value is not None:
-                space.all_value.extend(
-                    n for n in node.names if n not in space.all_value)
-            elif not node.augment:
-                space.all_value = list(node.names)
-                space.all_unknown = False
+            space.all_value = node.after(space.all_value)
+            space.all_unknown = node.names is None or node.augment and space.all_unknown
             space.all_updates.append((space.steps[-1], node, stmt))
+            self._bind(space, "__all__", OriginKind.BOUND, stmt)
         else:
+            space.unwalked.extend(stmt.functions())
             ast = self._modules[space.name].ast
             native = ast.directives.native_module
-            for b in reached_bindings(ast).statement_bindings(stmt):
+            for b in self._rows(ast, len(space.steps) - 1, stmt):
                 if b.kind is RunBindingKind.DECLARATION:
                     # A bare declaration binds nothing -- except in a
                     # native module, whose C++ side provides the value.
                     if native:
                         self._bind(space, b.name, OriginKind.BOUND, stmt)
-                    elif b.name not in space.names:
+                    else:
                         space.declared.setdefault(b.name, (space.name, stmt))
+                    continue
+                if b.kind is RunBindingKind.DELETION:
+                    self._bind(space, b.name, OriginKind.DELETED, stmt, optional=not b.certain)
                     continue
                 bound = b.kind is not RunBindingKind.ASSIGNMENT or b.certain
                 self._bind(space, b.name,
                            OriginKind.BOUND if bound else OriginKind.UNCERTAIN,
                            stmt)
 
-    def _execute_import(self, space: _Namespace, stmt: RunStatement,
+    def _execute_import(self, space: ModuleRun, stmt: RunStatement,
                         record: ImportRecord) -> None:
-        bindings = reached_bindings(self._modules[space.name].ast).statement_bindings(stmt)
+        bindings = import_bindings(len(space.steps) - 1, stmt, record)
         if not record.from_module:
-            for k, ((dotted, alias), b) in enumerate(
-                    zip(record.modules or record.names, bindings)):
-                self._load(space, stmt, dotted, k)
+            for (dotted, alias), b in zip(record.modules or record.names, bindings):
+                self.load(space, stmt, dotted)
                 assert b.target is not None
-                package, _, leaf = dotted.rpartition(".")
-                if alias and package in self._spaces:
-                    self._take(space, stmt, package, leaf, alias, k)
+                package, *steps = dotted.split(".") if alias else [dotted]
+                while steps and package in self._spaces:
+                    # `import a.b.c as m` reads each off the one before it.
+                    leaf = steps.pop(0)
+                    held = self._spaces[package].bound(leaf)
+                    if not steps:
+                        self._take(space, stmt, package, leaf, alias)
+                        break
+                    if held is not None and held.module is None:
+                        self._bind(space, alias, OriginKind.BOUND, stmt,
+                                   source=(package, ".".join([leaf, *steps])))
+                        break
+                    package = held.module if held is not None else f"{package}.{leaf}"
                 else:
                     self._bind(space, b.name, OriginKind.BOUND, stmt,
-                               module=b.target.module, item=k)
+                               module=b.target.module)
             return
         source = record.from_module
-        if RelativeImportKey.is_placeholder(source) or source not in self._modules:
-            for k, b in enumerate(bindings):
+        if not RelativeImportKey.is_placeholder(source):
+            self.load(space, stmt, source)
+        src = self._spaces.get(source)
+        if src is None and source not in self._modules:
+            for b in bindings:
                 if b.kind is RunBindingKind.IMPORT:
                     assert b.target is not None and b.target.name is not None
                     self._bind(space, b.name, OriginKind.BOUND, stmt,
-                               source=(source, b.target.name), item=k)
+                               source=(source, b.target.name))
             return
         self._reads.add((space.name, source))
-        self._load(space, stmt, source)
-        src = self._spaces.get(source)
         # A module whose `__all__` is not a literal at this step copies
         # what no one can tell: TPy's star binds it.
         if src is None or (record.star and src.all_unknown):
@@ -429,7 +416,7 @@ class ImportOrder:
                        if isinstance(later.node, ImportRecord)
                        and later.node.from_module == source
                        for _original, local in later.node.names}
-            pairs = ([(name, name) for name in sorted(record.star_names)
+            pairs = ([(name, name) for name in sorted(record.star_names or src and src.names or ())
                       if star_exportable(name, source_all) and name not in renamed]
                      if record.star else
                      [(original, local) for original, local in record.names])
@@ -441,29 +428,28 @@ class ImportOrder:
                     if held is not None and star_exportable(original, None):
                         self._copies.append(_Copy(space.name, stmt, source, original,
                                                   held, self._step))
-            for k, (original, local) in enumerate(pairs):
+            for original, local in pairs:
                 held = src.bound(original) if src is not None else None
                 self._bind(space, local, OriginKind.BOUND, stmt,
                            source=(source, original),
-                           item=None if record.star else k,
-                           uncertain=held is not None and (
-                               held.kind is OriginKind.UNCERTAIN or held.uncertain))
+                           uncertain=held is not None and held.in_block,
+                           optional=held is not None and src.may_be_unbound(original))
             return
         if record.star:
             self._execute_star(space, stmt, source, src)
             return
         # CPython loads the whole from-list (a name that is no attribute
         # of a package is imported as its submodule), then binds it.
-        if self._is_package(source):
-            for k, (original, _local) in enumerate(record.names):
+        if src.is_package:
+            for original, _local in record.names:
                 if src.bound(original) is None:
-                    self._load(space, stmt, f"{source}.{original}", k)
-        for k, b in enumerate(bindings):
+                    self.load(space, stmt, f"{source}.{original}")
+        for b in bindings:
             assert b.target is not None and b.target.name is not None
-            self._take(space, stmt, source, b.target.name, b.name, k)
+            self._take(space, stmt, source, b.target.name, b.name)
 
-    def _take(self, space: _Namespace, stmt: RunStatement, source: str,
-              original: str, local: str, item: int) -> None:
+    def _take(self, space: ModuleRun, stmt: RunStatement, source: str,
+              original: str, local: str) -> None:
         """Bind `local` as `from source import original` does, and `import
         source.original as local`."""
         src = self._spaces[source]
@@ -473,11 +459,12 @@ class ImportOrder:
             self._copies.append(_Copy(space.name, stmt, source, original,
                                       origin, self._step))
             self._bind(space, local, OriginKind.BOUND, stmt,
-                       module=origin.module, source=(source, original), item=item,
-                       uncertain=origin.kind is OriginKind.UNCERTAIN or origin.uncertain)
+                       module=origin.module, source=(source, original),
+                       uncertain=origin.in_block,
+                       optional=src.may_be_unbound(original))
         elif self._started(sub):
             # Not attached yet: CPython takes it from `sys.modules`.
-            self._bind(space, local, OriginKind.BOUND, stmt, module=sub, item=item)
+            self._bind(space, local, OriginKind.BOUND, stmt, module=sub)
         else:
             self._from_misses.append(
                 (space.name, stmt, source, original, space.steps[-1]))
@@ -486,16 +473,16 @@ class ImportOrder:
                 space.declared.setdefault(local, declared)
             else:
                 self._bind(space, local, OriginKind.BOUND, stmt,
-                           source=(source, original), item=item)
+                           source=(source, original))
 
-    def _execute_star(self, space: _Namespace, stmt: RunStatement,
-                      source: str, src: _Namespace) -> None:
+    def _execute_star(self, space: ModuleRun, stmt: RunStatement,
+                      source: str, src: ModuleRun) -> None:
         step = space.steps[-1]
         listed = list(src.all_value) if src.all_value is not None else None
-        if listed is not None and self._is_package(source):
+        if listed is not None and src.is_package:
             for name in listed:
                 if src.bound(name) is None:
-                    self._load(space, stmt, f"{source}.{name}")
+                    self.load(space, stmt, f"{source}.{name}")
         names = [n for n in (listed if listed is not None else src.names)
                  if star_exportable(n, listed)]
         missing = tuple(n for n in names if src.bound(n) is None)
@@ -506,7 +493,8 @@ class ImportOrder:
                                       self._step))
             self._bind(space, name, OriginKind.BOUND, stmt, module=held.module,
                        source=(source, name),
-                       uncertain=held.kind is OriginKind.UNCERTAIN or held.uncertain)
+                       uncertain=held.in_block,
+                       optional=src.may_be_unbound(name))
         for name, declared in src.declared.items():
             if star_exportable(name, listed) and space.bound(name) is None:
                 space.declared.setdefault(name, declared)
@@ -514,8 +502,38 @@ class ImportOrder:
             space.name, stmt, source, step, frozenset(copied),
             tuple(listed) if listed is not None else None, missing))
 
-    def _is_package(self, name: str) -> bool:
-        return self._modules[name].is_package_init
+
+class ImportOrder(ImportRun):
+    """CPython's run of a program's imports: each program module's
+    namespace over time, the modules suspended below each one while it
+    runs (`stacks`), and the reads of them CPython fails."""
+
+    def __init__(self, modules: Mapping[str, CompiledModule], entry: str,
+                 walkable: Callable[[str], bool],
+                 identity: Callable[[str, str], tuple[str, str] | None],
+                 base_dir: Path | None,
+                 cycles: Mapping[str, frozenset[str]]):
+        super().__init__(
+            modules, lambda ast, _k, stmt: reached_bindings(ast).statement_bindings(stmt),
+            walkable)
+        # What `from module import name` binds (`Compiler._import_identity`).
+        self._import_identity = identity
+        # Each import-cycle member's cycle, as the cycle gate sees it.
+        self._cycles = cycles
+        self._base_dir = base_dir
+        self._entry = entry
+        self._ran = False
+        self._pending: list[tuple[str, str, list[str], EvalKind,
+                                  SourceLocation | None]] = []
+        self._copy_warnings: list[tuple[str, SourceLocation | None, str]] = []
+        self._failed: list[_FailedRead] = []
+        self._views: dict[str, ReaderView] = {}
+        self._reorders: dict[tuple[str, str], str | None] = {}
+
+    def rebinds(self, module: str) -> list[Rebind]:
+        """The import statements of `module` that bound a name it already
+        held, in the order they ran."""
+        return self._rebinds.get(module, [])
 
     # -- what a module is missing -----------------------------------------------
 
@@ -591,7 +609,8 @@ class ImportOrder:
         program: every module's surface is known by then."""
         if not self._ran:
             self._ran = True
-            self._run(self._entry, None)
+            with deep_imports():
+                self._run(self._entry)
             self._judge_from_misses()
             self._judge_stars()
             self._judge_copies()
@@ -660,22 +679,6 @@ class ImportOrder:
                 f"here, as {chain}; '{copy.source}''s final `__all__` leaves "
                 f"{them} out, so TPy's star import does not bind {them}: a use "
                 f"reads the module's earlier binding of the name, or the builtin.")))
-
-    def first_binding(self, module: str, name: str, origin: Origin
-                      ) -> tuple[str, str, Origin]:
-        """The binding whose object `module`'s binding `origin` of `name`
-        holds, with its module and name, followed back through the from-
-        and star imports that copied it."""
-        seen: set[int] = set()
-        while (origin.stmt is not None and isinstance(origin.stmt.node, ImportRecord)
-               and origin.source is not None and id(origin) not in seen):
-            seen.add(id(origin))
-            space = self._spaces.get(origin.source[0])
-            prior = space.bound(origin.source[1], origin.step) if space is not None else None
-            if prior is None:
-                break
-            (module, name), origin = origin.source, prior
-        return module, name, origin
 
     def _copy_chain(self, copy: '_Copy') -> str | None:
         """Why `copy.source` is still running at the copy, for a message, or
@@ -763,8 +766,10 @@ class ImportOrder:
         for star in self._stars:
             record = star.stmt.node
             sub_frames = [
-                (name, self.suspended_frame(star.reader,
-                                            f"{star.source}.{name}"))
+                # The submodule may be the reader, suspended nowhere itself.
+                (name, self.stacks.get(star.reader)
+                 if star.reader == f"{star.source}.{name}"
+                 else self.suspended_frame(star.reader, f"{star.source}.{name}"))
                 for name in star.missing
                 if f"{star.source}.{name}" in self._modules]
             sub_missing = [(n, f) for n, f in sub_frames if f is not None]

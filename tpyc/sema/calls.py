@@ -274,7 +274,7 @@ def _filled_copy(default: TpyExpr, call_loc: 'SourceLocation | None',
         if not stamped:
             # An attribute of a value (`Loc(4).v`), read off its receiver.
             return dc_replace(default, obj=again(default.obj), loc=loc)
-        if not (keep_spelling and _scope_names_member(ctx, default)):
+        if not (keep_spelling and _scope_names_member(ctx, default, loc)):
             return _stamped_read(
                 ctx, default.field, loc,
                 module_var_access=default.module_var_access,
@@ -321,7 +321,7 @@ def _filled_qualified_call(default: TpyMethodCall,
     if ref.callee is DefaultCallee.FUNCTION and named is not None:
         return relaid_copy(default, again, obj=bound_callee(
             ref.ctor, named.qualified_name(), loc), loc=loc)
-    if keep_spelling and _scope_names_class(ctx, default, ref, path):
+    if keep_spelling and _scope_names_class(ctx, default, ref, path, loc):
         return relaid_copy(default, again,
                            obj=_clone_path(default.obj, loc), loc=loc)
     return TpyCall(class_callee(owner, loc) if owner is not None else
@@ -334,7 +334,8 @@ def _filled_qualified_call(default: TpyMethodCall,
 
 
 def _scope_names_class(ctx: 'SemanticContext', default: TpyMethodCall,
-                       ref: DefaultReferent, path: list[str]) -> bool:
+                       ref: DefaultReferent, path: list[str],
+                       loc: 'SourceLocation | None') -> bool:
     """Whether the dotted callee of method-call default `default` names
     the class it constructs where it is written (`ref`) in the scope being
     analyzed."""
@@ -342,7 +343,7 @@ def _scope_names_class(ctx: 'SemanticContext', default: TpyMethodCall,
     if here is None:
         return False
     assert ref.ctor is not None
-    bound = ctx.type_ref_bound_path(here, [*path, default.method])
+    bound = ctx.type_ref_bound_path(here, [*path, default.method], loc)
     return bound is not None and bound.info is ref.ctor.record_info
 
 
@@ -534,15 +535,16 @@ def _scope_module_var(ctx: 'SemanticContext',
 
 
 def _scope_names_member(ctx: 'SemanticContext',
-                        default: TpyFieldAccess) -> bool:
+                        default: TpyFieldAccess,
+                        loc: 'SourceLocation | None') -> bool:
     """Whether the dotted spelling of a resolved default reads the same
     referent in the scope being analyzed: the same module's variable, the
     same enum's member, the class constant of the same declaring class --
     resolved the way `_analyze_field_access` resolves it."""
     if default.module_var_access is not None:
-        return (ctx.module_named_by(default.obj)
+        return (ctx.module_named_by(default.obj, loc)
                 == default.module_var_access[0])
-    owner = ctx.type_ref(default.obj)
+    owner = ctx.type_ref(default.obj, at=loc)
     if owner is None:
         return False
     if default.enum_member_of is not None:
@@ -1748,7 +1750,7 @@ class CallAnalyzer:
         module a generic `@builtin_type` class (`Span`, `list`)
         constructs through its type factory, which infers its type
         arguments."""
-        ref = self.ctx.type_ref_bound_path(binding, [name])
+        ref = self.ctx.type_ref_bound_path(binding, [name], None)
         if ref is None or ref.kind != SymbolKind.RECORD:
             return None
         rec = ref.info
@@ -2184,7 +2186,8 @@ class CallAnalyzer:
                 if imported_generic_td is None:
                     raise SemanticError(f"Unknown function '{func_name}' in module '{module_name}'", expr.loc)
             elif binding.kind == BindingKind.MODULE:
-                raise SemanticError(f"Cannot call module '{expr.func_name}' directly; use module.function()", expr.loc)
+                raise SemanticError(f"Cannot call module '{expr.func_name}' directly; use module.function()",
+                                    self.ctx.macro_use_loc() or expr.loc)
             elif binding.kind == BindingKind.ENUM:
                 return self._analyze_enum_from_value(expr, binding.enum_type)
             elif binding.kind == BindingKind.BUILTIN:

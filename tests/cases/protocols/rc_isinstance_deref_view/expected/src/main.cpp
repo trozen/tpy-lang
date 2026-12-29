@@ -29,8 +29,8 @@ std::string describe(::tpystd::tplib::rc::Rc<Pet>& rc) {
 //     print(describe(Rc.new(Dog())))
 //     print(describe(Rc.new(Cat("felix"))))
 void main() {
-    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Rc<Pet>::new_<Dog>(Dog()))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Rc<Pet>::new_<::tpy::Adapter<Pet, Cat>>(Cat("felix")))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(::tpystd::tplib::rc::Rc<Pet>::new_<Dog>(Dog()))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(::tpystd::tplib::rc::Rc<Pet>::new_<::tpy::Adapter<Pet, Cat>>(Cat("felix")))) << "\n" << ::tpy::check_signals;
 }
 
 // # isinstance on the object an Rc[Pet] holds, bound by name (`pet = rc.get()`):

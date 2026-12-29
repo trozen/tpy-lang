@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //     b.get().n.store(100, MemoryOrder.RELAXED)
 //     print(a.get().n.load())    # 100 -- and visible back through a
 void main() {
-    ::tpystd::tplib::arc::Arc<Counter> a = Arc<Counter>::new_<Counter>(Counter(0));
+    ::tpystd::tplib::arc::Arc<Counter> a = ::tpystd::tplib::arc::Arc<Counter>::new_<Counter>(Counter(0));
     ::tpystd::tplib::arc::Arc<Counter> b = a.clone();
     a.get().n.__iadd__(5);
     a.get().n.fetch_add(3);

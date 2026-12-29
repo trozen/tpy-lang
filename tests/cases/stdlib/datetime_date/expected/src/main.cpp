@@ -59,7 +59,7 @@ void main() {
     std::cout << d.weekday() << "\n" << ::tpy::check_signals;
     std::cout << d.isoweekday() << "\n" << ::tpy::check_signals;
     std::cout << d.toordinal() << "\n" << ::tpy::check_signals;
-    std::cout << date::fromordinal(::tpy::BigInt(737854)).isoformat() << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::date::fromordinal(::tpy::BigInt(737854)).isoformat() << "\n" << ::tpy::check_signals;
     std::cout << ::tpystd::datetime::date(::tpy::BigInt(2020), ::tpy::BigInt(2), ::tpy::BigInt(29)).isoformat() << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(((d) < (::tpystd::datetime::date(::tpy::BigInt(2021), ::tpy::BigInt(3), ::tpy::BigInt(8))))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(((d) == (::tpystd::datetime::date(::tpy::BigInt(2021), ::tpy::BigInt(3), ::tpy::BigInt(5))))) << "\n" << ::tpy::check_signals;

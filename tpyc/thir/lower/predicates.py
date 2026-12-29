@@ -200,7 +200,7 @@ from ...codegen_cpp.protocols import (
     dyn_slot_cpp,
 )
 from ...sema.dyn_erasure import DynEntry, DynSlotEntry, dyn_entry
-from ...compilation_context import get_current_compiler
+from ...compilation_context import get_current_compiler, require_current_compiler
 from ...qnames import COPY as COPY_QNAME, ORD as ORD_QNAME
 from ...prescan import literal_constant
 from ..reject import ThirUnsupported, note_detail, stmt_reject_reason
@@ -2464,10 +2464,11 @@ def _enum_member_cpp(e: TpyFieldAccess, analyzer) -> str:
 
 def _chain_module_name(node: TpyExpr, declared: dict[str, TpyType],
                        analyzer) -> 'str | None':
-    """The registered module a name/field chain resolves to (`m` after
-    `import m`, `pkg.sub` after `import pkg.sub`), else None. A name in
-    `declared` (a local/param) is a VARIABLE binding, so it short-circuits to
-    None before the module-level lookup."""
+    """The module a name/field chain resolves to (`m` after `import m`,
+    each further name read off the module before it: `pkg.sub` is what the
+    package holds under `sub`, its submodule or another module), else None.
+    A name in `declared` (a local/param) is a VARIABLE binding, so it
+    short-circuits to None before the module-level lookup."""
     if isinstance(node, TpyName):
         if node.name in declared:
             return None
@@ -2484,8 +2485,7 @@ def _chain_module_name(node: TpyExpr, declared: dict[str, TpyType],
         head = _chain_module_name(node.obj, declared, analyzer)
         if head is None:
             return None
-        dotted = f"{head}.{node.field}"
-        return dotted if analyzer.registry.get_module(dotted) is not None else None
+        return require_current_compiler().module_attribute(head, node.field)
     return None
 
 def _static_type_chain(node: TpyExpr, declared: dict[str, TpyType],

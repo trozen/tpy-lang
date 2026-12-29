@@ -3648,7 +3648,7 @@ class StatementAnalyzer:
                 raise self.ctx.error(
                     f"'raise {stmt.exception_type}' can only be used inside a function", stmt)
             operand, stmt.operand = stmt.operand, None
-            record = self._raised_class(stmt.exception_type)
+            record = self._raised_class(stmt.exception_type, stmt.loc)
             if record is not None:
                 self._raise_class(stmt, record, stmt.exception_type, None)
                 return
@@ -3670,7 +3670,7 @@ class StatementAnalyzer:
         it; any other class is the value it names."""
         record = None
         if isinstance(stmt.cause, TpyName):
-            record = self._raised_class(stmt.cause.name)
+            record = self._raised_class(stmt.cause.name, stmt.cause.loc)
         elif isinstance(stmt.cause, TpyFieldAccess):
             found = self._raised_operand_class(stmt.cause)
             record = found[0] if found is not None else None
@@ -3742,10 +3742,11 @@ class StatementAnalyzer:
         # construction must route through it, not the throw peephole.
         stmt.raise_via_virtual = record.virtual_raise and not is_cf
 
-    def _raised_class(self, name: str) -> 'RecordInfo | None':
+    def _raised_class(self, name: str,
+                      loc: 'SourceLocation | None') -> 'RecordInfo | None':
         """The class a raise names by `name` (`raise E`), resolved like any
         type path; None when the name is not a class."""
-        ref = self.ctx.type_ref_path([name])
+        ref = self.ctx.type_ref_path([name], loc)
         return ref.info if ref is not None and ref.kind == SymbolKind.RECORD else None
 
     def _raised_operand_class(self, raised: TpyExpr
@@ -3792,7 +3793,7 @@ class StatementAnalyzer:
             _, ref = self.ctx.type_ref_of_head(path, h)
             if ref is not None:
                 return ref.info if ref.kind == SymbolKind.RECORD else None
-            miss = self.ctx.type_path_miss(path, "an exception class")
+            miss = self.ctx.type_path_miss(path, "an exception class", h.loc)
             if miss is not None:
                 raise self.ctx.error(miss, h)
             return None

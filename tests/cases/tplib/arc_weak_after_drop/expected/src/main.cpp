@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     # `w` keeps the cell memory alive (weak still 1).
 //     return w
 ::tpystd::tplib::arc::Weak<Cell> make_weak_after_arc_dies() {
-    ::tpystd::tplib::arc::Arc<Cell> arc = Arc<Cell>::new_<Cell>(Cell(7));
+    ::tpystd::tplib::arc::Arc<Cell> arc = ::tpystd::tplib::arc::Arc<Cell>::new_<Cell>(Cell(7));
     ::tpystd::tplib::arc::Weak<Cell> w = arc.downgrade();
     return w;
 }

@@ -200,7 +200,7 @@ __gen_field_of_element_gen field_of_element_gen(int32_t n) {
         __await_lift_0 = std::move(__r0).value();
         __sub_0.reset();
         std::cout << "root_method_awaited" << " " << __await_lift_0 << "\n" << ::tpy::check_signals;
-        __sub_1.emplace(__head_arg_1.emplace(Rc<Acc>::new_<Acc>(Acc(h.k))).__deref__(), 5);
+        __sub_1.emplace(__head_arg_1.emplace(::tpystd::tplib::rc::Rc<Acc>::new_<Acc>(Acc(h.k))).__deref__(), 5);
         __state = S_RESUME_1;
         continue;
     }

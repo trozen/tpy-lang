@@ -12,6 +12,8 @@
 #include "pkg/c.hpp"
 #include "pkg/d.hpp"
 #include "rel.hpp"
+#include "rel/x.hpp"
+#include "rel/y.hpp"
 
 namespace tpyapp::main {
 

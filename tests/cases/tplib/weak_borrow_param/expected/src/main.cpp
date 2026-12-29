@@ -25,7 +25,7 @@ int32_t read_via_weak(::tpystd::tplib::rc::Weak<Cell>& w) {
 //     w2 = w.clone()
 //     print(read_via_weak(w2))  # 7
 void main() {
-    ::tpystd::tplib::rc::Rc<Cell> rc = Rc<Cell>::new_<Cell>(Cell(7));
+    ::tpystd::tplib::rc::Rc<Cell> rc = ::tpystd::tplib::rc::Rc<Cell>::new_<Cell>(Cell(7));
     ::tpystd::tplib::rc::Weak<Cell> w = rc.downgrade();
     std::cout << ::tpyapp::main::read_via_weak(w) << "\n" << ::tpy::check_signals;
     ::tpystd::tplib::rc::Weak<Cell> w2 = w.clone();

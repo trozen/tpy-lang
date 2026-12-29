@@ -25,7 +25,8 @@ from ..typesys import (
     AliasRef, RecursiveUnionInfo, RecordInfo, ModuleVarInfo,
     is_protocol_type, unwrap_readonly, ensure_qualified, unwrap_ref_type,
     param_takes_ownership,
-    local_class_cpp, is_bound_spelling, shadowed_local_cpp_name, unwrap_own, open_type_param,
+    exception_record_cpp, local_class_cpp, is_bound_spelling, shadowed_local_cpp_name,
+    unwrap_own, open_type_param,
 )
 from ..parse import (
     SourceLocation, TpyExpr,
@@ -460,59 +461,32 @@ def static_class_cpp(registry, implicit_stdlib_modules: 'set[str]',
                      module_name: str, class_name: str,
                      owner=None) -> 'tuple[str, RecordInfo | None]':
     """The CLASS half of a same-module static call (`Rec.m(...)`), with the
-    record it resolved to: an enum's companion is spelled from sema's owner
-    (never from the receiver, which names the enum); a native record spells
-    its C++ class; an implicit-stdlib peer qualifies explicitly (it emits no
-    `using` alias, to avoid include cycles)."""
-    if owner is not None and owner.enum_companion_of is not None:
-        return enum_companion_cpp(owner, module_name), owner
-    record_info = registry.get_record(class_name)
-    if owner is not None and record_info is not owner:
-        # The receiver's spelling names another class here, or none (a
-        # filled default's class, `class_callee`): sema's owner is spelled.
-        record_info = owner
-        class_name = owner.name
-        declaring = owner.defining_module or owner.module
-        if (not (owner.is_native and owner.native_name)
-                and declaring is not None and declaring != module_name):
-            return qualified_cpp_name(declaring, owner.name), owner
-    if record_info and record_info.is_native and record_info.native_name:
-        return record_info.native_name, record_info
-    if (record_info is not None
-            and record_info.module is not None
-            and record_info.module in implicit_stdlib_modules
-            and record_info.module != module_name):
-        return qualified_cpp_name(record_info.module, record_info.name), record_info
-    if record_info is not None:
-        return local_class_cpp(record_info.qualified_name(), class_name), record_info
-    return class_name, record_info
+    record it resolved to, as `exception_record_cpp` spells it."""
+    # Where the receiver's spelling names another class here, or none (a
+    # filled default's class, `class_callee`; an enum, whose methods its
+    # companion has), sema's owner is spelled.
+    record_info = owner or registry.get_record(class_name)
+    if record_info is None:
+        return class_name, None
+    return exception_record_cpp(record_info, module_name), record_info
 
 
 def enum_companion_cpp(owner, module_name: str | None) -> str:
-    """The C++ spelling of an enum's companion record: bare in its own
-    module, else qualified by the module that DECLARES it -- an importer
-    (or a re-exporter) has a `using` alias for the enum only, and two
-    modules' same-named enums share the companion's short name."""
-    if owner.module == module_name:
-        return local_class_cpp(owner.qualified_name(), owner.name)
-    return qualified_cpp_name(owner.module, owner.name)
+    """The C++ spelling of an enum's companion record, as any class's."""
+    return exception_record_cpp(owner, module_name)
 
 
 def module_static_class_cpp(registry, user_module: str,
                             class_short: str, owner=None) -> str:
     """The module-qualified static call's CLASS spelling (`m.Cls.m(...)`):
-    a native record spells its C++ class name, everything else qualifies
-    through the module namespace (`::tpyapp::m::Cls`). Only the CLASS
-    composition lives here; the caller appends the method half
+    `exception_record_cpp`, always qualified (`::tpyapp::m::Cls`). Only the
+    CLASS composition lives here; the caller appends the method half
     (`fi.native_name or escape_cpp_name(method)`) and any targs. `owner` is
-    sema's resolved record; an enum's companion (`m.Color.m(...)`) is spelled
-    from it, never from the receiver's spelling."""
-    if owner is not None and owner.enum_companion_of is not None:
-        return enum_companion_cpp(owner, None)
-    record_info = registry.find_record_by_qname(f"{user_module}.{class_short}")
-    if record_info and record_info.is_native and record_info.native_name:
-        return record_info.native_name
-    return qualified_cpp_name(user_module, class_short)
+    sema's resolved record (an enum's companion for `m.Color.m(...)`)."""
+    record_info = owner or registry.find_record_by_qname(f"{user_module}.{class_short}")
+    if record_info is None:
+        return qualified_cpp_name(user_module, class_short)
+    return exception_record_cpp(record_info, None)
 
 
 def qualify_native_name(name: str) -> str:

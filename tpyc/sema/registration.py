@@ -670,7 +670,7 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
         spelled = ".".join(name_path(expr) or (expr.field,))
         # A class-body head here is a nested type, never a module.
         module = (head.ctx.module_of_bound_path(head.module, path[0],
-                                                path[1:])
+                                                path[1:], head.at)
                   if head.holder is None else None)
         var = (ctx.registry.module_variable(module, expr.field)
                if module is not None else None)
@@ -786,7 +786,7 @@ def _resolve_method_callee(ctx: 'SemanticContext', expr: TpyMethodCall,
     if head.holder is None and head.module is None:
         expr.default_referent = DefaultReferent(callee=DefaultCallee.UNBOUND)
         return set()
-    module = (head.ctx.module_of_bound_path(head.module, path[0], path[1:])
+    module = (head.ctx.module_of_bound_path(head.module, path[0], path[1:], head.at)
               if head.holder is None else None)
     owner = _type_named(path, head) if module is None else None
     if module is not None or owner is not None:
@@ -920,7 +920,7 @@ def default_scope_name(ctx: 'SemanticContext', name: str,
         raise SemanticError(_type_param_default(
             name, level.type_params_of.name, call, of_call=level is where),
             here)
-    bound = ctx.global_ns.lookup(name)
+    bound = ctx.read_global(name, at)
     return DefaultScopeName(ctx, module=bound, at=at)
 
 
@@ -1052,7 +1052,7 @@ def _class_callee(name: str, head: DefaultScopeName) -> NameBinding | None:
                            record_info=nested.info)
     if head.module is None:
         return None
-    ref = head.ctx.type_ref_bound_path(head.module, [name])
+    ref = head.ctx.type_ref_bound_path(head.module, [name], head.at)
     if ref is None or ref.kind != SymbolKind.RECORD:
         return None
     return head.module
@@ -1243,7 +1243,7 @@ def _type_named(path: list[str],
     """The class or enum `path` names where the default is written, its
     head bound to `head` (from `default_scope_name`)."""
     if head.holder is None:
-        return (head.ctx.type_ref_bound_path(head.module, path)
+        return (head.ctx.type_ref_bound_path(head.module, path, head.at)
                 if head.module is not None else None)
     if head.nested is None or len(path) == 1:
         return head.nested

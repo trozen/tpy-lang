@@ -1,0 +1,25 @@
+load z
+load a
+from own dotted own as own in package ownown
+config 5
+config 6
+config 7
+loaded 1
+def base+own base+own base+own
+class 10 True
+base 40 except bad
+relayed 5 True
+generator [3, 2, 1]
+own class x!
+module other other third star
+constants 7 8 9 10
+param 2
+listed z a
+constructor 2 method other property <other>
+lambda other nested other default 7
+comprehension ['other', 'other']
+with other other
+match other async other
+decorator Decorated(n=3)
+field 7 parameter 42
+bare field 8

@@ -243,7 +243,7 @@ void main() {
     ::tpyapp::part_shapes::remedies(rl, ::tpy::as_mut_lvalue(std::vector<int32_t>{1}), ::tpy::as_mut_lvalue(::tpyapp::fixtures::A(4)), ro);
     ::tpyapp::part_shapes::owned_rebind(ro, rl, 3, false);
     ::tpyapp::part_shapes::owned_rebind(ro, rl, 3, true);
-    ::tpystd::tplib::rc::Rc<::tpyapp::fixtures::A> rc = Rc<::tpyapp::fixtures::A>::new_<::tpyapp::fixtures::A>(::tpyapp::fixtures::A(10));
+    ::tpystd::tplib::rc::Rc<::tpyapp::fixtures::A> rc = ::tpystd::tplib::rc::Rc<::tpyapp::fixtures::A>::new_<::tpyapp::fixtures::A>(::tpyapp::fixtures::A(10));
     ::tpyapp::part_shapes::owned_receivers(rc, [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Holder*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Holder, int32_t>{Holder(rc.clone()), 1}));
     ::tpyapp::part_shapes::own_param_receiver(rc.clone(), rc);
 }

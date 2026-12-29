@@ -40,7 +40,7 @@ from ..module_names import public_module_name
 from ..namespace import (BindingKind, Blocked, ConstantDecl, ConstantKind,
                          Namespace, NameBinding)
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, TpyBlock, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
-from ..parse.nodes import RecordLinkage, blocks_opened, defs_in, value_capture_lambdas
+from ..parse.nodes import RecordLinkage, blocks_opened, defs_in, note_globals, value_capture_lambdas
 from .registration import (
     receiver_self_type, _vararg_span_type, skipped_base_ctor_error,
     skipped_base_init_warning, skipped_base_inits, publish_written_type,
@@ -882,7 +882,9 @@ class SemanticAnalyzer:
             # "from X import Y" or "from X import Y as Z"
             # Stored as (original_name, local_name) tuples to support aliases
             for original_name, local_name in names:
-                if local_name in module_names:
+                stated = chain.read_stated(local_name)
+                if (local_name in module_names and stated is not None
+                        and stated.target is not None and stated.target.name is None):
                     continue
                 named = chain.imports.get(local_name)
                 is_star = named is None or named.gives_way
@@ -912,7 +914,11 @@ class SemanticAnalyzer:
                     self._bind_imported_alias(import_module_name, original_name, local_name)
 
         for local_name, mod_name in module_names.items():
-            self.ctx.global_ns.bind_module(mod_name, local_name)
+            if chain.run is not None and chain.run.submodule(local_name) is not None:
+                self.ctx.global_ns.submodules[local_name] = NameBinding(
+                    BindingKind.MODULE, local_name, import_source=(mod_name, local_name))
+            else:
+                self.ctx.global_ns.bind_module(mod_name, local_name)
 
         # Declaration TypeRefNodes were resolved before `analyze()` was
         # called (`Compiler._resolve_module_refs`); body references resolve
@@ -1413,6 +1419,9 @@ class SemanticAnalyzer:
         self._declared_globals, rebound = global_write_facts(
             func for _, func in module_defs(module, blocks=True))
         self.ctx.publish_rebound_globals(rebound)
+        if module.resolver is not None and module.resolver.chain.run is not None:
+            # A macro may have added one to what the import run read.
+            module.resolver.chain.run.written_later.update(rebound)
         self.ctx.check_constant_heads_not_rebound()
         self._advance_phase(PHASE_REGISTER_SIGNATURES, PHASE_EXPANDED)
 
@@ -4817,15 +4826,6 @@ class SemanticAnalyzer:
                 self.ctx.registry.get_builtin_decorator_key(original_name)):
             return True
 
-        # `from pkg import submod` where submod is itself a registered user
-        # module: bind it as a MODULE so consumer code can do
-        # `submod.X(...)` / `submod.Type` qualified access (mirrors CPython
-        # which treats the imported name as the submodule namespace object).
-        submodule_qname = f"{module_name}.{original_name}"
-        if self.ctx.registry.get_module(submodule_qname) is not None:
-            self.ctx.global_ns.bind_module(submodule_qname, alias=local_name)
-            return True
-
         # Macro re-export (Phase 6): the source module may itself be a
         # macro module that registers `original_name`, or it may be a
         # plain module that re-exports a macro. Walk the chain to find
@@ -4968,6 +4968,7 @@ class SemanticAnalyzer:
             # A summary of the replaced list would go stale.
             assert func.body not in self.ctx.write_summaries
             func.body = new_body
+            note_globals(func)
 
     def _expand_builder_trace_top_level(self, stmts: list[TpyStmt]) -> None:
         """Run BuilderTraceExpander on module top-level statements in place.

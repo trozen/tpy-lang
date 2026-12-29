@@ -153,8 +153,9 @@ CPython's load order, the order module discovery finishes them. Discovery
 walks the imports depth first as CPython runs them, from the implicit
 stdlib (or each `prepare` layer's roots, in the given order), then the
 entry module: a package's `__init__` first, then each import statement in
-source order -- its modules, then the submodules its from-list names, in
-from-list order; a macro module, a macro-only package initializer
+source order -- its modules, then the submodules its from-list (or the
+`__all__` a star import reads) names, in that order, a name the package
+binds at that point loading none; a macro module, a macro-only package initializer
 included, loads its `macro_deps` (transitively) at its statement -- a module
 already loading skipped. A frontend module's imports load in the order the
 frontend emitted them. The coroutine runtime an `async def` needs loads at
@@ -200,14 +201,6 @@ module at the first statement loading it. Limits:
   imports: with `import zzz` then `import tpy.extra`, where `tpy.extra`
   imports `aaa`, `aaa`'s class macros run before `zzz`'s (CPython: `zzz`
   first);
-- a from-list name a package binds beside a submodule file of that name is
-  taken as the submodule and loaded at the statement, as TPy binds it; the
-  program is then refused after its analysis, unless the package is
-  macro-only
-  (BUGS.md#from-list-name-bound-by-package-takes-submodule);
-- the submodules a star import's `__all__` lists load at their next
-  explicit import, and are never discovered when nothing else imports them
-  (BUGS.md#star-import-all-submodules-not-discovered);
 - a `macro_deps` module initializes at the macro import, so its import-time
   code runs before statements the importer wrote ahead of its own explicit
   import of it; under CPython `macro_deps(...)` imports the module there too,
@@ -1162,6 +1155,13 @@ def model(cls: ClassInfo) -> None:
         ...  # inspect field.name, field.type
     cls.add_method(...)
 ```
+
+A builtin that a class or builder macro writes by its bare name
+(`ast.quote_expr("repr(self.x)")`) is looked up in the module the macro is
+used in, so it is that module's own `repr` where it has one, and it is
+refused in a package's `__init__.py` that also loads a submodule `repr`,
+above that import and below it. The library's own macros are no exception
+(BUGS.md#library-macro-bare-builtin-beside-submodule).
 
 ### Call-site macros (expressions and statements) -- Phase 2, done
 

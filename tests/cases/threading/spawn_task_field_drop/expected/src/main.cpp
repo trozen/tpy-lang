@@ -16,7 +16,7 @@ namespace tpyapp::main {
 //     h.join()
 void main() {
     ::tpystd::tpy::sync::Condvar cv = ::tpystd::tpy::sync::Condvar();
-    ::tpystd::tplib::arc::Arc<Shared> shared = Arc<Shared>::new_<Shared>(Shared(::tpystd::tpy::sync::Mutex<State>::new_(State()), std::move(cv)));
+    ::tpystd::tplib::arc::Arc<Shared> shared = ::tpystd::tplib::arc::Arc<Shared>::new_<Shared>(Shared(::tpystd::tpy::sync::Mutex<State>::new_(State()), std::move(cv)));
     ::tpystd::tpy::thread::JoinHandle<std::monostate> h = ::tpystd::tpy::thread::spawn<std::monostate, Task>(Task(Notifier(shared.clone())));
     Shared& s = shared.get();
     auto __ctx_2 = s.m.lock();

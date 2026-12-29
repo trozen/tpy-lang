@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     a = Ctr.make(99)  # tpyc: ok
 //     print(a.value)
 void main() {
-    ::tpyapp::factory::Counter a = Ctr::make(99);
+    ::tpyapp::factory::Counter a = ::tpyapp::factory::Counter::make(99);
     std::cout << a.value << "\n" << ::tpy::check_signals;
 }
 

@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     ]
 //     return [x.clone() for x in src]
 std::vector<::tpystd::tplib::rc::Rc<Node>> build_clones() {
-    std::vector<::tpystd::tplib::rc::Rc<Node>> src = ::tpy::make_vector<::tpystd::tplib::rc::Rc<Node>>(Rc<Node>::new_<Node>(Node(7)), Rc<Node>::new_<Node>(Node(11)));
+    std::vector<::tpystd::tplib::rc::Rc<Node>> src = ::tpy::make_vector<::tpystd::tplib::rc::Rc<Node>>(::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(7)), ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(11)));
     return ({
         std::vector<::tpystd::tplib::rc::Rc<Node>> __result;
         auto& __obj_0 = src;

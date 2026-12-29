@@ -20,7 +20,7 @@ namespace tpyapp::main {
 //     if u is not None:
 //         print(u.get().x)     # 7 -- still live (a and b hold strong refs)
 void main() {
-    ::tpystd::tplib::arc::Arc<State> a = Arc<State>::new_<State>(State(42));
+    ::tpystd::tplib::arc::Arc<State> a = ::tpystd::tplib::arc::Arc<State>::new_<State>(State(42));
     std::cout << a.get().x << "\n" << ::tpy::check_signals;
     std::cout << a.get().doubled() << "\n" << ::tpy::check_signals;
     ::tpystd::tplib::arc::Arc<State> b = a.clone();

@@ -4,7 +4,6 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "tpystd/tplib.hpp"
 #include "tpystd/tplib/json/parser.hpp"
 #include "tpystd/tplib/json/writer.hpp"
 

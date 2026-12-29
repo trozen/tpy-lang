@@ -332,10 +332,10 @@ void main() {
     ::tpystd::tplib::box::Box<Pet> b = ::tpystd::tplib::box::Box<Dog>(Dog());
     ::tpystd::tplib::box::Box<Point> bp = ::tpystd::tplib::box::Box<Point>(Point(::tpy::BigInt(1)));
     ::tpyapp::main::box_handle(b, bp);
-    ::tpystd::tplib::rc::Rc<Pet> rc = Rc<Pet>::new_<Dog>(Dog());
+    ::tpystd::tplib::rc::Rc<Pet> rc = ::tpystd::tplib::rc::Rc<Pet>::new_<Dog>(Dog());
     ::tpyapp::main::rc_handle(rc);
-    ::tpystd::tplib::arc::Arc<Pet> ap = Arc<Pet>::new_<Dog>(Dog());
-    ::tpyapp::main::arc_handle(::tpy::as_mut_lvalue(Arc<Point>::new_<Point>(Point(::tpy::BigInt(2)))), ap);
+    ::tpystd::tplib::arc::Arc<Pet> ap = ::tpystd::tplib::arc::Arc<Pet>::new_<Dog>(Dog());
+    ::tpyapp::main::arc_handle(::tpy::as_mut_lvalue(::tpystd::tplib::arc::Arc<Point>::new_<Point>(Point(::tpy::BigInt(2)))), ap);
     ::tpystd::tplib::rc::Weak<Pet> w = rc.downgrade();
     ::tpyapp::main::weak_handle(w);
     ::tpyapp::main::weak_subclass(::tpy::as_mut_lvalue(::tpyapp::main::make_weak_sub(rc)));
@@ -346,7 +346,7 @@ void main() {
     }
     ::tpyapp::main::get_payload(rc);
     ::tpyapp::main::get_payload(rc);
-    ::tpyapp::main::get_payload(::tpy::as_mut_lvalue(Rc<Pet>::new_<Cat>(Cat())));
+    ::tpyapp::main::get_payload(::tpy::as_mut_lvalue(::tpystd::tplib::rc::Rc<Pet>::new_<Cat>(Cat())));
     ::tpyapp::main::deref_payload(rc);
     Kennel(::tpystd::tplib::box::Box<Dog>(Dog())).show();
     Pet* q = &rc.get();

@@ -13,6 +13,7 @@
 #include "part_held.hpp"
 #include "part_os_star.hpp"
 #include "pkgre.hpp"
+#include "pkgre/C.hpp"
 #include "q.hpp"
 #include "spkg.hpp"
 #include "spkg/D.hpp"

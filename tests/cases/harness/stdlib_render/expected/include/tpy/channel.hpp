@@ -600,7 +600,7 @@ std::tuple<Sender<__tpy_tp_T>, Receiver<__tpy_tp_T>> channel(int32_t capacity) {
     if ((capacity < 1)) {
         throw ::tpy::ValueError("channel capacity must be >= 1");
     }
-    ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> state = Rc<_ChanState<__tpy_tp_T>>::template new_<_ChanState<__tpy_tp_T>>(_ChanState<__tpy_tp_T>(static_cast<uint32_t>(capacity)));
+    ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> state = ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>::template new_<_ChanState<__tpy_tp_T>>(_ChanState<__tpy_tp_T>(static_cast<uint32_t>(capacity)));
     ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> state_for_sender = state.clone();
     return std::tuple<Sender<__tpy_tp_T>, Receiver<__tpy_tp_T>>{Sender<__tpy_tp_T>(std::move(state_for_sender)), Receiver<__tpy_tp_T>(std::move(state))};
 }

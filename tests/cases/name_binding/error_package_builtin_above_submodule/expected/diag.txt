@@ -1,0 +1,1 @@
+__init__.py:1: error: CPython may find the builtin 'print' here; TPy reads 'print' as module 'pkg.print', and telling a package's attribute from its submodule here is not supported yet

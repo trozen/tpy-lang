@@ -166,6 +166,9 @@ class Namespace:
                  type_params_of: object = None):
         self.parent = parent
         self._bindings: dict[str, NameBinding] = {}
+        # The names of the module that end up its submodules. Not written over
+        # `_bindings`: a definition of the name finds itself there by identity.
+        self.submodules: dict[str, NameBinding] = {}
         # A function root's local names (`Blocked`): a lookup of one that
         # this level does not bind stops here instead of reaching the parent.
         self.barrier: 'Mapping[str, SourceLocation | None] | None' = None
@@ -288,6 +291,8 @@ class Namespace:
                      ) -> 'tuple[NameBinding | Blocked | None, Namespace | None]':
         """`lookup`, with the namespace level that answered it: the one
         binding the name, or the root whose barrier stopped the walk."""
+        if name in self.submodules:
+            return self.submodules[name], self
         if name in self._bindings:
             return self._bindings[name], self
         if self.barrier is not None and name in self.barrier:

@@ -49,7 +49,7 @@ std::tuple<Animal, Animal*> make_mixed(int32_t n, Animal& b) {
 //         d.bump()
 //     print("free dyn", deref(pets).count())
 void free_function() {
-    ::tpystd::tplib::rc::Rc<Animal> rc = Rc<Animal>::new_<Hound>(Hound());
+    ::tpystd::tplib::rc::Rc<Animal> rc = ::tpystd::tplib::rc::Rc<Animal>::new_<Hound>(Hound());
     Animal* p = nullptr;
     if (((p = &(::tpy::assert_lent(::tpy::deref_check(rc))), *p).n > 0)) {
         p->n = ::tpy::add_check<int32_t>(p->n, 10);
@@ -74,7 +74,7 @@ void free_function() {
         f->n = ::tpy::add_check<int32_t>(f->n, 10);
     }
     std::cout << "free field" << " " << h.a.n << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<Pet> pets = Rc<Pet>::new_<Dog>(Dog());
+    ::tpystd::tplib::rc::Rc<Pet> pets = ::tpystd::tplib::rc::Rc<Pet>::new_<Dog>(Dog());
     Pet* d = nullptr;
     if (((d = &(::tpy::assert_lent(::tpy::deref_check(pets))), *d).count() >= 0)) {
         d->bump();
@@ -803,7 +803,7 @@ void match_arm(int32_t k) {
 //     k = (q := xs[1]).grow() if c else 0  # tpyc: ok
 //     print("lazy ternary", k, xs[1].n)
 void lazy(bool c) {
-    ::tpystd::tplib::rc::Rc<Animal> rc = Rc<Animal>::new_<Animal>(Animal());
+    ::tpystd::tplib::rc::Rc<Animal> rc = ::tpystd::tplib::rc::Rc<Animal>::new_<Animal>(Animal());
     Animal* p = nullptr;
     if ((c && ((p = &(::tpy::assert_lent(::tpy::deref_check(rc))), *p).n > 0))) {
         p->n = ::tpy::add_check<int32_t>(p->n, 40);

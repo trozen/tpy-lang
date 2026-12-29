@@ -1,0 +1,1 @@
+main.py:9: error: CPython may find module 'spare' here; TPy reads 'sub' as module 'pkg.sub', and telling a package's attribute from its submodule here is not supported yet

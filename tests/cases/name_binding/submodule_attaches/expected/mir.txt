@@ -1,0 +1,54 @@
+bare.leaf::__tpy_init: uncovered (module initialization)
+bare.leaf::who@1:0: covered (storage: no_proof_required), summary: known
+deep::__tpy_init: uncovered (module initialization)
+deep.mid::__tpy_init: uncovered (module initialization)
+deep.top::__tpy_init: uncovered (module initialization)
+deep.top.leaf::__tpy_init: uncovered (module initialization)
+deep.top.leaf::leaf@1:0: covered (storage: no_proof_required), summary: known
+late::__tpy_init: uncovered (module initialization)
+late.sub::__tpy_init: uncovered (module initialization)
+late.sub::who@1:0: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::show@10:0: covered (storage: no_proof_required), summary: known
+main::main@15:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+over::__tpy_init: uncovered (module initialization)
+over::sub@1:0: covered (storage: no_proof_required), summary: known
+over.sub::__tpy_init: uncovered (module initialization)
+over.sub::who@5:0: covered (storage: no_proof_required), summary: known
+pair::__tpy_init: uncovered (module initialization)
+pair::held@11:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+pair::bump@15:0: covered (storage: no_proof_required), summary: opaque (summary global access)
+pair::submodule_answer@20:0: covered (storage: no_proof_required), summary: known
+pair.count::__tpy_init: uncovered (module initialization)
+pair.count::answer@5:0: covered (storage: no_proof_required), summary: known
+pair.sub::__tpy_init: uncovered (module initialization)
+pair.sub::who@12:0: covered (storage: no_proof_required), summary: known
+pair.sub::Box.__init__@8:4: covered (storage: no_proof_required), summary: known
+pair.tag::__tpy_init: uncovered (module initialization)
+pair.tag::mark@1:0: covered (storage: no_proof_required), summary: known
+part_paths::__tpy_init: uncovered (module initialization)
+part_paths::main@16:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+part_rebinds::__tpy_init: uncovered (module initialization)
+part_rebinds::grow@11:0: covered (storage: no_proof_required), summary: known
+part_rebinds::main@15:0: uncovered (unsupported metadata: cpp), summary: opaque (unsupported metadata: cpp)
+quiet::__tpy_init: uncovered (module initialization)
+ring::__tpy_init: uncovered (module initialization)
+ring.box::__tpy_init: uncovered (module initialization)
+ring.box::box@11:0: covered (storage: no_proof_required), summary: known
+ring.box::twice@15:0: covered (storage: no_proof_required), summary: known
+ring.box::Box.__init__@7:4: covered (storage: no_proof_required), summary: known
+shop::__tpy_init: uncovered (module initialization)
+shop::rate@1:0: covered (storage: no_proof_required), summary: known
+shop.cart::__tpy_init: uncovered (module initialization)
+shop.cart::Cart.total@11:4: covered (storage: no_proof_required), summary: known
+shop.cart::Cart.__init__@7:4: covered (storage: no_proof_required), summary: known
+shop.price::__tpy_init: uncovered (module initialization)
+shop.price::base@1:0: covered (storage: no_proof_required), summary: known
+spare::__tpy_init: uncovered (module initialization)
+spare::who@1:0: covered (storage: no_proof_required), summary: known
+spare::Tag.__init__@8:4: covered (storage: no_proof_required), summary: known
+starred::__tpy_init: uncovered (module initialization)
+starred.helper::__tpy_init: uncovered (module initialization)
+starred.helper::helped@4:0: covered (storage: no_proof_required), summary: known
+starred.tools::__tpy_init: uncovered (module initialization)
+starred.tools::who@1:0: covered (storage: no_proof_required), summary: known

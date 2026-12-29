@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //     print("alive before drop:", rc.get().val)
 //     return (w1, w2, w3)
 std::tuple<::tpystd::tplib::rc::Weak<Cell>, ::tpystd::tplib::rc::Weak<Cell>, ::tpystd::tplib::rc::Weak<Cell>> make_weaks() {
-    ::tpystd::tplib::rc::Rc<Cell> rc = Rc<Cell>::new_<Cell>(Cell(42));
+    ::tpystd::tplib::rc::Rc<Cell> rc = ::tpystd::tplib::rc::Rc<Cell>::new_<Cell>(Cell(42));
     ::tpystd::tplib::rc::Weak<Cell> w1 = rc.downgrade();
     ::tpystd::tplib::rc::Weak<Cell> w2 = w1.clone();
     ::tpystd::tplib::rc::Weak<Cell> w3 = w2.clone();

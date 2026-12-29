@@ -24,7 +24,7 @@ std::vector<::tpy::BigInt> mk() {
 //     # A `bytes` parameter at a static `Own[bytes]` slot copies in.
 //     return Rc.new(b)  # tpyc: ok
 ::tpystd::tplib::rc::Rc<::tpy::Bytes> wrap_b(::tpy::BytesView b) {
-    return Rc<::tpy::Bytes>::new_<::tpy::Bytes>(::tpy::Bytes(b));
+    return ::tpystd::tplib::rc::Rc<::tpy::Bytes>::new_<::tpy::Bytes>(::tpy::Bytes(b));
 }
 
 
@@ -127,8 +127,8 @@ void main() {
     ::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::pets::bump(pet);
     std::cout << "module_mut" << " " << ::tpyapp::pets::code(pet) << "\n" << ::tpy::check_signals;
-    std::cout << "static" << " " << K::static_code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << "classmethod" << " " << K::cls_code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << "static" << " " << ::tpyapp::pets::K::static_code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << "classmethod" << " " << ::tpyapp::pets::K::cls_code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
     std::cout << "super" << " " << Sub().code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Cat(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
     std::cout << "list_repeat" << " " << ::tpyapp::pets::ls(::tpy::as_mut_lvalue(::tpy::from_range<std::vector<::tpy::BigInt>>(::tpy::repeat_range<::tpy::BigInt>(3, {::tpy::BigInt(0)})))) << "\n" << ::tpy::check_signals;
     std::cout << "literal_const" << " " << ::tpyapp::pets::ls(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2})) << " " << ::tpyapp::pets::dct(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::BigInt>({{"a", ::tpy::BigInt(1)}}))) << "\n" << ::tpy::check_signals;
@@ -140,7 +140,7 @@ void main() {
     std::cout << "call_rvalue" << " " << Holder::take_list(::tpy::as_mut_lvalue(::tpyapp::main::mk())) << "\n" << ::tpy::check_signals;
     std::cout << "tuple_literal" << " " << ::tpyapp::pets::request("http://x", std::tuple<std::string, std::string>{"user", "pw"}) << "\n" << ::tpy::check_signals;
     std::cout << "bytes_own" << " " << std::string(::tpy::__str__(::tpyapp::main::wrap_b(::tpy::bytes_literal("xy", 2)))) << "\n" << ::tpy::check_signals;
-    std::cout << "dispatch" << " " << ::tpyapp::pets::ov__str("abc") << " " << K::sov__str("abc") << "\n" << ::tpy::check_signals;
+    std::cout << "dispatch" << " " << ::tpyapp::pets::ov__str("abc") << " " << ::tpyapp::pets::K::sov__str("abc") << "\n" << ::tpy::check_signals;
     std::cout << "generic_dispatch" << " " << GBox<int32_t>(1).ov__str("abc") << "\n" << ::tpy::check_signals;
     ::tpy::BigInt n = ::tpyapp::pets::seq(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{::tpyapp::main::quiet(::tpy::BigInt(1))}), ::tpyapp::main::quiet(::tpy::BigInt(2)));
     std::cout << "order_free" << " " << n << "\n" << ::tpy::check_signals;

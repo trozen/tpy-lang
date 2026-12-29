@@ -27,8 +27,8 @@ int32_t both(const std::tuple<::tpystd::tplib::rc::Rc<Node>*, ::tpystd::tplib::r
 //     b.get().value = int32(200)
 //     print(pair[1].get().value)  # 200 -- shared
 void main() {
-    ::tpystd::tplib::rc::Rc<Node> a = Rc<Node>::new_<Node>(Node(10));
-    ::tpystd::tplib::rc::Rc<Node> b = Rc<Node>::new_<Node>(Node(20));
+    ::tpystd::tplib::rc::Rc<Node> a = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(10));
+    ::tpystd::tplib::rc::Rc<Node> b = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(20));
     auto pair = std::tuple<::tpystd::tplib::rc::Rc<Node>, ::tpystd::tplib::rc::Rc<Node>>{a.clone(), b.clone()};
     std::cout << ::tpyapp::main::both(std::tuple<::tpystd::tplib::rc::Rc<Node>*, ::tpystd::tplib::rc::Rc<Node>*>{&(std::get<0>(pair)), &(std::get<1>(pair))}) << "\n" << ::tpy::check_signals;
     std::get<0>(pair).get().value = 100;

@@ -225,7 +225,7 @@ void own_stub_elem() {
 //     rows[0].append(7)
 //     print("own_pending_elem", rows)
 void own_marker_and_pending() {
-    ::tpystd::tplib::rc::Rc<std::vector<int32_t>> r = Rc<std::vector<int32_t>>::new_<std::vector<int32_t>>(({
+    ::tpystd::tplib::rc::Rc<std::vector<int32_t>> r = ::tpystd::tplib::rc::Rc<std::vector<int32_t>>::new_<std::vector<int32_t>>(({
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t x = 0; x < 3; ++x) {

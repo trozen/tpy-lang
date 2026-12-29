@@ -12,21 +12,25 @@ from __future__ import annotations
 import contextlib
 import time
 import heapq
+import inspect
 import itertools
+import math
 import os
 import shutil
+from types import ModuleType
 from dataclasses import dataclass, field, replace
 from functools import cache, partial
 from pathlib import Path
-from typing import Any, Callable, Iterable, Iterator, NamedTuple, TYPE_CHECKING
+from typing import Any, Callable, Iterable, Iterator, NamedTuple, NoReturn, TYPE_CHECKING
 
 from .parse import Parser, ParseError, TpyModule, TpyImport, TpyVarDecl, RelativeImportKey, SourceLocation, is_module_declaration, runs_no_init_code
 from .parse.imports import _IMPLICIT_MODULES, get_implicit_module_exports
 from .parse.module_settings import NATIVE_MODULE as _NATIVE_MODULE, read_source_settings
-from .parse.nodes import ImportRecord
+from .parse.nodes import ImportRecord, RunStatement, TpyFunction
 from .parse.parser import _WRAPPERS
 from .identity_map import IdentityMap, IdentitySet
-from .import_order import ImportOrder, Origin, OriginKind
+from .import_order import ImportOrder, ImportRun, deep_imports
+from .module_run import ModuleRun, Origin, OriginKind
 from .scc import strongly_connected_components
 from .module_names import public_module_name as _public_module_name_of
 from .sema import SemanticAnalyzer, SemanticError, Diagnostic, DiagnosticLevel
@@ -108,7 +112,7 @@ from .symbol_binding import (
 )
 from .run_bindings import (
     RunBinding, RunBindingKind, defined_by, deletion_message, import_spelling,
-    reached_bindings, redefinition_message, written_bindings,
+    reached_bindings, redefinition_message, statement_events, written_bindings,
 )
 from .mir.collect import (call_definitions, enumerate_body_sources, enumerate_sourced_bodies,
                           failed_verdict)
@@ -121,7 +125,6 @@ if TYPE_CHECKING:
     from .codegen_cpp.context import CodeGenContext
     from .mir.collect import MIRAnalyses, MIRBodySource, MIRBodyVerdict
     from .mir.nodes import MIRFunction
-    from .parse.nodes import TpyFunction, TpyName
     from .parse.type_resolver import TypeResolver
 
 
@@ -952,6 +955,8 @@ class Compiler:
         # The program's import run order and the peers suspended while each
         # module runs: what a cycle member may read of a peer at import.
         self.import_order: ImportOrder | None = None
+        # The run of the program's imports that discovery is (`ImportRun`).
+        self.import_run = ImportRun(self.modules, self._written_events)
         # Generated CPython extension glue .cpp paths (one per ext_module),
         # collected here during codegen for the build driver to add to the
         # link set after the per-module generation loop.
@@ -1059,6 +1064,8 @@ class Compiler:
         # `_type_defs`; payload mutations to static entries are tracked
         # separately at module level in `_dynamic_attached_qnames`.
         self.namespace_map: dict[str, str] = {}
+        # Every C++ namespace a module's own is or lies in.
+        self.cpp_namespaces: set[str] = set()
         self.include_path_map: dict[str, str] = {}
         self.return_exception_names: set[str] = set(BUILTIN_RETURN_EXCEPTIONS)
         self.protocol_modules: dict[str, str] = {}
@@ -1216,6 +1223,7 @@ class Compiler:
             # Per-compilation maps and the module-level globals start empty:
             # a template's analysis must not see a previous compilation's.
             self.namespace_map = {}
+            self.cpp_namespaces = set()
             self.include_path_map = {}
             self.render_env = RenderEnv.EMPTY
             self.program_emission = None
@@ -1271,6 +1279,8 @@ class Compiler:
             if reuse:
                 self._check_layer_reuse(done, prepared_base)
             prepared_ns = {n: self.namespace_map.get(n) for n in done}
+            # The program's own modules run from its entry point.
+            self.import_run.leave(self._walkable)
             self._discover_program()
             self._discover_implicit_stdlib()
             if on_discovered is not None:
@@ -1285,6 +1295,7 @@ class Compiler:
             self._start_import_order()
             self._analyze_layer([n for n in self.compile_order if n not in done],
                                 last=True)
+            self._check_submodule_clashes()
             self._finalize_workspace()
             return [self.modules[name] for name in self.compile_order]
 
@@ -1310,21 +1321,29 @@ class Compiler:
         if entry is None:
             self.import_order = None
             return
-        stdlib_root = _stdlib_root()
-
-        def walkable(name: str) -> bool:
-            compiled = self.modules.get(name)
-            if compiled is None or not compiled.path.is_absolute():
-                return compiled is not None and compiled.is_entry_point
-            if self._plugin_owned(name):
-                return False
-            return not compiled.path.resolve().is_relative_to(stdlib_root)
-
         self.import_order = ImportOrder(
-            self.modules, entry, walkable, self._import_identity,
+            self.modules, entry, self._walkable, self._import_identity,
             self.resolver.base_dir if self.resolver else None,
             {member: frozenset(cycle)
              for member, cycle in self._import_cycles().items()})
+
+    @staticmethod
+    def _written_events(ast: TpyModule, index: int, stmt: RunStatement) -> list[RunBinding]:
+        """What statement `stmt` of `ast` does to its names, as written: sema
+        has rewritten a module of an earlier layer."""
+        if ast.bindings_written is not None:
+            return ast.bindings_written.statement_events(stmt)
+        return statement_events(index, stmt)
+
+    def _walkable(self, name: str) -> bool:
+        """Whether CPython runs module `name` from its TPy source: no library
+        nor plugin module."""
+        compiled = self.modules.get(name)
+        if compiled is None or not compiled.path.is_absolute():
+            return compiled is not None and compiled.is_entry_point
+        if self._plugin_owned(name):
+            return False
+        return not compiled.path.resolve().is_relative_to(_stdlib_root())
 
     def _retarget(self, entry: Path) -> None:
         """Point module and macro resolution at `entry`'s directory."""
@@ -1356,6 +1375,7 @@ class Compiler:
         if drift is not None:
             raise LayerReuseRefused(drift)
 
+    @deep_imports()
     def _discover_program(self) -> None:
         """Discover the entry module and every module it imports."""
         if self._source_input is None:
@@ -1376,6 +1396,10 @@ class Compiler:
         )
         if self.resolver:
             self._discover_imports(entry_name, ast, [entry_name])
+        else:
+            space = self.import_run.start(entry_name)
+            for stmt in space.statements:
+                self.import_run.step(space, stmt)
         self._finish_discovery(self.modules[entry_name], [entry_name])
 
     def _plan_layer(self, done: set[str]) -> None:
@@ -1388,6 +1412,7 @@ class Compiler:
         self._apply_native_namespace_prefix()
         ns_map = self._build_namespace_map()
         self.namespace_map = ns_map
+        self.cpp_namespaces = set().union(*map(self._opened_namespaces, ns_map))
         self.include_path_map = self._build_include_path_map(ns_map)
 
     def _analyze_layer(self, names: list[str], last: bool = False) -> None:
@@ -1476,12 +1501,9 @@ class Compiler:
                     reindexed = True
                 self._close_and_check(component)
                 self._analyze_closed(component)
-        except BaseException as error:
-            # The warnings before a failure stand. The failure may come of
-            # reading the wrong module, which is said instead.
+        except BaseException:
+            # The warnings before a failure stand.
             self._warn_import_order()
-            if isinstance(error, (CompileError, ParseError, SemanticError)):
-                self._check_submodules()
             raise
         # Every import-time read is a declaration's, so all are known here.
         self._warn_import_order()
@@ -1495,12 +1517,20 @@ class Compiler:
             # A prepared layer has no run of the imports yet: its modules
             # are judged again by the last layer, after the run if any.
             self._check_one_definition(self.modules[name], imports_judged=last)
-        self._check_submodules()
 
     def _close_and_check(self, component: list[str]) -> None:
         """Close one import component and run the checks that need what
         its expansion emitted."""
+        # (package, the names its functions write as the import run saw them)
+        taken = [(space, set(self.import_run.written_later(space))) for name in component
+                 if (space := self.import_run.space(name)).submodule_imports]
         self._close_component(component)
+        for space, written in taken:
+            asked, space.submodule_imports = space.submodule_imports, []
+            for reader, lineno, name, origin, listed in asked:
+                # A macro made a function write a name an import took before.
+                if name in space.written_later - written:
+                    self._settle_import(reader, lineno, space.name, name, origin, listed)
         # Phantom-name check after the close, so a cycle peer's
         # module_attributes holds what expansion emitted.
         for name in component:
@@ -1917,6 +1947,7 @@ class Compiler:
         """Discover implicit stdlib modules that builtins depend on."""
         self._discover_roots(self._IMPLICIT_STDLIB)
 
+    @deep_imports()
     def _discover_roots(self, names: Iterable[str]) -> None:
         """Discover each of `names` that resolves, with its imports."""
         if not self.resolver:
@@ -1966,6 +1997,9 @@ class Compiler:
             # no Python binding or runtime import statement is needed.
             compiled.ast.user_module_imports.setdefault(runtime_name, lineno)
         self._discovery_finish[compiled.name] = len(self._discovery_finish)
+        space = self.import_run.space(compiled.name)
+        assert space is not None
+        self.import_run.end(space)
 
     def _discover_modules(self, module_name: str, path: Path, import_chain: list[str],
                           import_lineno: int | None = None, is_entry_point: bool = False,
@@ -1991,7 +2025,10 @@ class Compiler:
         if module_name in import_chain:
             return
 
-        if module_name in self.modules or module_name in self._macro_only:
+        if module_name in self._macro_only:
+            self._enter_macro_module(module_name)
+            return
+        if module_name in self.modules:
             return
 
         # Frontend-plugin dispatch: if a registered plugin claims this
@@ -2040,6 +2077,7 @@ class Compiler:
                     self._process_user_import(dep, None, module_name, path,
                                               builtin_names,
                                               import_chain + [module_name])
+            self._enter_macro_module(module_name)
             return
 
         # Parse the module
@@ -2068,68 +2106,29 @@ class Compiler:
                                   is_package_init=is_package_init)
         self._finish_discovery(self.modules[module_name], new_chain)
 
-    def _resolve_relative_import(
-        self,
-        record: ImportRecord,
-        import_lineno: int,
-        module_name: str,
-        path: Path,
-        ast: TpyModule,
-        is_package_init: bool,
-    ) -> tuple[str | None, list[str] | None]:
-        """Resolve relative import statement `record`, rebinding its names
-        under the resolved module and its `TpyImport` (`record.anchor`).
+    def _enter_macro_module(self, name: str) -> None:
+        """Enter macro module `name` in the run of the imports: the compiler
+        has run it, so what it binds is what it holds."""
+        if self.import_run.space(name) is None:
+            loaded = self._macro_registry.loaded_module(name)
+            self.import_run.enter_foreign(name, {
+                attribute: value.__name__ if isinstance(value, ModuleType) else None
+                for attribute, value in inspect.getmembers(loaded)})
 
-        Returns the resolved module name -- None when every name of the
-        from-list is a submodule (the statement then loads only those, and
-        its `TpyImport` goes) -- and the submodules of the from-list, in
-        from-list order (`_promote_submodules`); None when the statement
-        names a module after the dots, whose from-list is promoted as an
-        absolute one's is, or the package is plugin-owned and has none.
-        """
-        assert self.resolver is not None
-        placeholder = record.from_module
-        assert placeholder is not None
-        rel_key = RelativeImportKey.decode(placeholder)
-        partial = rel_key.partial or None
+    def _resolve_relative_import(self, record: ImportRecord, module_name: str, path: Path,
+                                 lineno: int, is_package_init: bool) -> None:
+        """Resolve the module relative import statement `record` names."""
+        assert self.resolver is not None and record.from_module is not None
+        rel_key = RelativeImportKey.decode(record.from_module)
         resolved_name = self.resolver.resolve_relative(
-            module_name, rel_key.level, partial, is_package_init
-        )
+            module_name, rel_key.level, rel_key.partial or None, is_package_init)
         if resolved_name is None:
             raise CompileError(
                 "Relative import beyond top-level package",
-                module_name, path, lineno=import_lineno
+                module_name, path, lineno=lineno
             )
         record.from_module = resolved_name
-        record.written_from = "." * rel_key.level + (partial or "")
-
-        # `from . import submod`: each imported name might be a submodule
-        submodules: list[str] | None = None
-        if partial is None and not (resolved_name and self._plugin_owned(resolved_name)):
-            submodules = self._promote_submodules(
-                ast, record, resolved_name, placeholder, import_lineno)
-            if not resolved_name:
-                promoted = set(submodules)
-                for orig_name, _local in record.names:
-                    if orig_name not in promoted:
-                        raise CompileError(
-                            f"Cannot import '{orig_name}' from root level",
-                            module_name, path, lineno=import_lineno
-                        )
-            if not record.star and len(submodules) == len(dict.fromkeys(record.names)):
-                ast.imports.pop(placeholder, None)
-                ast.user_module_imports.pop(placeholder, None)
-                return None, submodules
-
-        anchor = record.anchor
-        assert isinstance(anchor, TpyImport) and anchor.module_name == placeholder
-        anchor.module_name = resolved_name
-        if placeholder in ast.imports:
-            ast.imports.setdefault(resolved_name, set()).update(
-                ast.imports.pop(placeholder))
-        ast.user_module_imports[resolved_name] = ast.user_module_imports.pop(placeholder)
-
-        return resolved_name, submodules
+        record.written_from = "." * rel_key.level + (rel_key.partial or "")
 
     def _discover_via_plugin(
         self,
@@ -2214,15 +2213,14 @@ class Compiler:
         path: Path,
         builtin_names: set[str],
         new_chain: list[str],
-    ) -> ResolvedModule | None:
+    ) -> None:
         """Resolve a user module import, checking for not-found and builtin
-        shadowing, and discover it. Returns its resolution (`_resolve`),
-        None for an unresolved builtin module."""
+        shadowing, and discover it."""
         assert self.resolver is not None
         resolved = self._resolve(imported_name)
         if resolved is None:
             if imported_name in builtin_names:
-                return None
+                return
             raise CompileError(
                 f"Module '{imported_name}' not found",
                 module_name, path, lineno=import_lineno
@@ -2232,7 +2230,6 @@ class Compiler:
                 self.shadowed_builtins[imported_name] = set()
             self.shadowed_builtins[imported_name].add((module_name, import_lineno))
         self._discover_resolved(resolved, new_chain, import_lineno)
-        return resolved
 
     def _discover_statements(self, module_name: str, path: Path, ast: TpyModule,
                              new_chain: list[str], *, is_package_init: bool,
@@ -2245,58 +2242,84 @@ class Compiler:
         no statement names, in the order they were recorded. `relative`
         False skips relative imports (source input has no package)."""
         builtin_names = get_builtin_module_names()
+        compiled = self.modules[module_name]
         pending = dict(ast.user_module_imports)
-        resolutions: dict[str, ResolvedModule | None] = {}
+        # The keys of `pending` a statement names.
+        named: set[str] = set()
         statements: list[tuple[ImportRecord | None, list[str]]] = []
-        # The relative imports' own `TpyImport`s that go
-        # (`_resolve_relative_import`).
+        # The relative imports' own `TpyImport`s that go.
         dropped: IdentitySet = IdentitySet()
+        run = self.import_run
+        space = run.start(module_name)
 
-        def load(name: str, out: list[str]) -> ResolvedModule | None:
-            if name not in resolutions:
-                resolutions[name] = self._process_user_import(
-                    name, ast.user_module_imports.get(name, pending.get(name)),
-                    module_name, path, builtin_names, new_chain)
-            out.append(name)
-            return resolutions[name]
+        def process(name: str, lineno: int | None) -> None:
+            self._process_user_import(name, lineno, module_name, path, builtin_names, new_chain)
 
-        for record in ast.import_records:
-            out: list[str] = []
-            statements.append((record, out))
+        records = IdentitySet(ast.import_records)
+        for stmt in space.statements:
+            record = stmt.node
+            written = record.from_module if isinstance(record, ImportRecord) else None
+            is_relative = written is not None and RelativeImportKey.is_placeholder(written)
+            if record not in records or is_relative and not relative:
+                run.step(space, stmt)
+                continue
+            # A frontend's import record may have no location.
+            lineno = (pending.get(written, record.loc.line if record.loc is not None else None)
+                      if written is not None else None)
+            # `from . import x` loads the package only for a name that is no
+            # submodule of it.
+            package: str | None = None
+            if is_relative:
+                named.add(written)
+                self._resolve_relative_import(record, module_name, path, lineno, is_package_init)
+                if (not RelativeImportKey.decode(written).partial
+                        and not self._plugin_owned(record.from_module)):
+                    package = record.from_module
+            loaded: list[str] = []
+
+            def load(name: str, target: str) -> None:
+                if name != target:
+                    if (not self._plugin_owned(target) and name not in self.modules
+                            and self._is_package_initializer(name)):
+                        self._discover_modules(name, self._resolve(name).path, new_chain,
+                                               lineno, is_package_init=True)
+                    return
+                if record.from_module and name != record.from_module:
+                    # A name the source does not hold: its submodule, if it
+                    # has one (a plugin's module has none).
+                    resolved = self._resolve(name)
+                    if resolved is not None and resolved.plugin is None:
+                        loaded.append(name)
+                        process(name, lineno)
+                    return
+                if name == package or not is_relative and name not in pending:
+                    return
+                if record.from_module == "" and self._resolve(name) is None:
+                    raise CompileError(f"Cannot import '{name}' from root level",
+                                       module_name, path, lineno=lineno)
+                loaded.append(name)
+                named.add(name)
+                process(name, pending.get(name, lineno))
+
+            space.load = load
+            run.step(space, stmt)
             if record.from_module is None:
-                for dotted, _alias in record.modules:
-                    if dotted in pending:
-                        load(dotted, out)
-                continue
-            key = record.from_module
-            if key not in pending:
-                continue
-            lineno = pending[key]
-            submodules: list[str] | None = None
-            if RelativeImportKey.is_placeholder(key):
-                if not relative:
-                    continue
-                package, submodules = self._resolve_relative_import(
-                    record, lineno, module_name, path, ast, is_package_init)
-                if package is None:
-                    dropped.add(record.anchor)
-                resolved = load(package, out) if package is not None else None
+                self._bind_module_aliases(compiled, space, stmt)
             else:
-                resolved = load(key, out)
-            # `from .sub import x` resolves to `pkg.sub`'s from-list here.
-            if (submodules is None and resolved is not None and record.names
-                    and resolved.is_package_init
-                    and resolved.canonical_name in ast.imports):
-                submodules = self._promote_submodules(
-                    ast, record, resolved.canonical_name,
-                    resolved.canonical_name, lineno)
-            for submodule in submodules or ():
-                load(submodule, out)
-        unstated: list[str] = []
+                submodules = self._bind_from_list(compiled, space, stmt, written, lineno)
+                loaded = list(dict.fromkeys([*loaded, *submodules]))
+                if is_relative and not self._name_source(ast, record, written, package, submodules):
+                    dropped.add(record.anchor)
+                elif package is not None:
+                    loaded.insert(0, package)
+                    process(package, lineno)
+            statements.append((record, loaded))
+        space.load = None
+        unstated = [name for name in pending
+                    if name not in named and not RelativeImportKey.is_placeholder(name)]
+        for name in unstated:
+            process(name, pending[name])
         statements.append((None, unstated))
-        for name in pending:
-            if name not in resolutions and not RelativeImportKey.is_placeholder(name):
-                load(name, unstated)
         self._pending_loads.append((module_name, ast, statements, dropped))
 
     def _expand_loads(self) -> None:
@@ -2361,34 +2384,222 @@ class Compiler:
                 loads[record.carrier] = record.loads
         return loads
 
-    def _promote_submodules(self, ast: TpyModule, record: ImportRecord, package: str,
-                            bucket: str, import_lineno: int | None) -> list[str]:
-        """Rebind each name of from-import `record` that is a submodule of
-        `package` ('' at the root level) as an import of that module, so
-        consumer code can do `X.SomeType` qualified access and `X.fn(...)`
-        qualified calls; `bucket` is the `TpyModule.imports` key the
-        statement's names are under. Returns the submodules, in from-list
-        order. A name is a submodule when it resolves to a module no plugin
-        owns (a plugin-owned name has no Python package structure); the
-        rest are presumably values / types of the package."""
-        names = ast.imports.get(bucket, set())
-        promoted: list[str] = []
-        for orig_name, local_name in dict.fromkeys(record.names):
-            submod_name = f"{package}.{orig_name}" if package else orig_name
-            submod_resolved = self._resolve(submod_name)
-            if submod_resolved is None or submod_resolved.plugin is not None:
+    def _bind_module_aliases(self, compiled: CompiledModule, space: ModuleRun,
+                             stmt: RunStatement) -> None:
+        """Rebind each alias of `import a.b.c as x`, statement `stmt` that
+        just ran, to what reading `a.b.c` gave."""
+        record, ast = stmt.node, compiled.ast
+        line = record.loc.line if record.loc is not None else None
+        for dotted, alias in record.modules:
+            taken = space.taken(stmt, alias) if alias else None
+            if taken is None:
                 continue
-            names.discard((orig_name, local_name))
-            ast.imports.setdefault(submod_name, set())
-            ast.user_module_imports.setdefault(submod_name, import_lineno or 0)
-            if ast.resolver is not None:
-                bound = ast.resolver.chain.imports
-                # A later import of the name keeps it.
-                if (held := bound.get(local_name)) is not None and (
-                        (held.holder, held.name) == (package, orig_name)):
-                    bound[local_name] = Target(submod_name, None)
-            promoted.append(submod_name)
-        return promoted
+            at, *rest = dotted.split(".")
+            for name in rest:
+                self._settle_import(compiled.name, line, at, name, taken)
+                held = self.import_run.space(at)
+                origin = held.bound(name, taken.step) if held is not None else None
+                at = origin.module if origin is not None else f"{at}.{name}"
+                if at is None:
+                    break
+            if taken.source is None or taken.module == dotted:
+                continue
+            package, leaf = taken.source
+            if "." in leaf:
+                at, missing = leaf.split(".")[:2]
+                raise CompileError(
+                    f"'{missing}' not found in module '{package}.{at}'",
+                    compiled.name, compiled.path, lineno=line)
+            bound = ast.resolver.chain.imports if ast.resolver is not None else {}
+            if bound.get(alias) == Target(dotted, None):
+                bound[alias] = Target(taken.module, None) if taken.module else Target(package, leaf)
+            ast.imports.setdefault(package, set()).add((leaf, alias))
+            ast.user_module_imports.setdefault(package, line)
+
+    def _bind_from_list(self, compiled: CompiledModule, space: ModuleRun, stmt: RunStatement,
+                        written: str, lineno: int | None) -> list[str]:
+        """Rebind each name from-import `stmt`, which just ran, took a
+        submodule of the source for as an import of that module, so consumer
+        code can do `X.SomeType` and `X.fn(...)`. `written` is the source as
+        the statement spells it, the key of its names in `ast.imports`.
+        Returns the submodules."""
+        record, ast = stmt.node, compiled.ast
+        source = record.from_module
+        line = record.loc.line if record.loc is not None else None
+        bound = ast.resolver.chain.imports if ast.resolver is not None else {}
+        pairs = record.names
+        # Whether the statement loads a submodule nothing binds.
+        loads = True
+        if record.star:
+            held = self.import_run.space(source)
+            pairs = ([] if source in _IMPLICIT_MODULES or held is None
+                     else [(n, n) for n in (held.names if held.all_value is None
+                                            else held.all_value)])
+            loads = held is not None and held.all_value is not None
+        submodules: list[str] = []
+        for original, local in dict.fromkeys(pairs):
+            taken = space.taken(stmt, local)
+            if taken is None:
+                continue
+            self._settle_import(compiled.name, line, source, original, taken, loads)
+            submodule = f"{source}.{original}" if source else original
+            if taken.module != submodule or self._plugin_owned(submodule):
+                continue
+            submodules.append(submodule)
+            ast.imports.setdefault(submodule, set())
+            ast.user_module_imports.setdefault(submodule, lineno or 0)
+            if record.star:
+                record.star_names[local] = Target(submodule, None)
+                continue
+            ast.imports.get(written, set()).discard((original, local))
+            held = bound.get(local)
+            # A later import of the name keeps it.
+            if held is not None and (held.holder, held.name) == (source, original):
+                bound[local] = Target(submodule, None)
+        return submodules
+
+    @staticmethod
+    def _name_source(ast: TpyModule, record: ImportRecord, written: str,
+                     package: str | None, submodules: list[str]) -> bool:
+        """Record what relative import `record`, spelled `written`, imports
+        under the resolved source. False when that is nothing, each name being
+        a submodule of `package`: the statement loads only those."""
+        source, anchor = record.from_module, record.anchor
+        names = ast.imports.pop(written, None)
+        line = ast.user_module_imports.pop(written, None)
+        if package is not None and not record.star and len(submodules) == len(set(record.names)):
+            return False
+        assert isinstance(anchor, TpyImport) and anchor.module_name == written
+        anchor.module_name = source
+        if names is not None:
+            ast.imports.setdefault(source, set()).update(names)
+        ast.user_module_imports[source] = line
+        return True
+
+    def module_attribute(self, module: str, name: str) -> str | None:
+        """The module attribute `name` of module `module` is, or None."""
+        space = self.import_run.space(module)
+        if space is not None and (submodule := space.submodule(name)) is not None:
+            return submodule
+        if module not in self.modules:
+            held = space.bound(name) if space is not None else None
+            return held.module if held is not None else None
+        found = self.definer_of(module, name)
+        return found.module if found is not None and found.name is None else None
+
+    def module_path(self, module: str | None, names: Iterable[str],
+                    read: 'tuple[str, SourceLocation | None, bool] | None' = None) -> str | None:
+        """The module `module.names...` is, each name read off the module
+        before it, or None. `read`: the module reading the path, where, and
+        whether in a body that runs later (`settle_read`)."""
+        for name in names:
+            if module is None:
+                return None
+            if read is not None:
+                self.settle_read(read[0], module, name, *read[1:])
+            module = self.module_attribute(module, name)
+        return module
+
+    def settle_read(self, reader: str, module: str, name: str,
+                    loc: SourceLocation | None, deferred: bool) -> None:
+        """Refuse the read of attribute `name` of `module` that module
+        `reader` makes at `loc` (`deferred`: in a body that runs later) where
+        it could run before the last binding of the name: TPy reads what that
+        leaves."""
+        space, at = self.import_run.space(module), self.import_run.space(reader)
+        if space is None or at is None or not space.was_submodule(name):
+            return
+        assert loc is not None, f"a read of '{module}.{name}' has no location"
+        builtin = reader == module and name in get_implicit_module_exports("builtins")
+        self._settle(reader, loc.line, module, name, at.runs_from(loc, deferred), math.inf,
+                     (False, f"the builtin '{name}'") if builtin else None)
+
+    def settle_name(self, module: str, name: str, loc: SourceLocation | None,
+                    deferred: bool) -> None:
+        """`settle_read` of the bare read of `name` in `module` itself. A
+        value of the module's own that its submodule replaced is refused too:
+        the lowering finds a value by its name. So is a bare declaration
+        (`x: T`) of a name an import binds to a module."""
+        self.settle_read(module, module, name, loc, deferred)
+        space = self.import_run.space(module)
+        origin = space.bound(name) if space is not None else None
+        if origin is None or origin.module is None:
+            return
+        submodule = space.submodule(name)
+        if submodule is None:
+            if space.declared.get(name, ("",))[0] == module:
+                self._refuse_unsettled(
+                    module, loc.line, name, f"module '{origin.module}'",
+                    f"the '{name}' that '{module}' declares")
+            return
+        own = next((o for o in reversed(space.names[name])
+                    if o.module != submodule and o.kind is not OriginKind.DELETED), None)
+        held = self.modules[module].ast.resolver.chain.read_stated(name)
+        if own is not None and held is not None and (
+                held.kind in (OwnKind.VARIABLE, OwnKind.DECLARED)
+                or held.target is not None and held.target.name is not None
+                and held.target.state in (TargetState.VARIABLE, TargetState.RAW)):
+            self._refuse_unsettled(module, loc.line, name, f"module '{submodule}'",
+                                   self._held_word(module, name, own))
+
+    def _settle_import(self, reader: str, lineno: int | None, module: str, name: str,
+                       taken: Origin, listed: bool = True) -> None:
+        """`settle_read` of the attribute import statement `taken` of `reader`
+        takes, or passes on its way (`import a.b as m`), as it runs. `listed`:
+        whether it loads a package's submodule where nothing binds the name,
+        which a star does for what `__all__` lists."""
+        space, submodule = self.import_run.space(module), f"{module}.{name}"
+        if space is None:
+            return
+        self._settle(reader, lineno, module, name, taken.step, taken.step,
+                     (True, f"module '{submodule}'")
+                     if listed and space.is_package and self._resolve(submodule) is not None
+                     else None)
+        if taken.module == submodule:
+            space.submodule_imports.append((reader, lineno, name, taken, listed))
+
+    def _settle(self, reader: str, lineno: int | None, module: str, name: str,
+                first: int, last: float, unbound: tuple[bool, str] | None) -> None:
+        """Refuse a read of `name` of `module` that runs at a step from
+        `first` to `last` where it may find something else than the binding
+        in force at `last`, which TPy reads: which of an object of the package
+        and its submodule. `unbound`: what it finds where nothing binds the
+        name, as (whether that is the submodule, its description)."""
+        space, submodule = self.import_run.space(module), f"{module}.{name}"
+
+        def found(origin: Origin | None) -> tuple[bool, Origin | str] | None:
+            return ((origin.module == submodule, origin) if origin is not None else unbound)
+
+        def word(held: Origin | str) -> str:
+            return held if isinstance(held, str) else self._held_word(module, name, held)
+
+        may = [found(o) for o in space.may_find(name, first, last)]
+        bound = [o for o in space.names.get(name, ())
+                 if o.kind is not OriginKind.DELETED and o.step < last]
+        read = found(bound[-1] if bound else None)
+        if read is None:
+            return
+        if read[0] and name in self.import_run.written_later(space):
+            may.insert(0, (False, f"the '{name}' that '{module}' binds"))
+        other = next((m for m in reversed(may) if m is not None and m[0] != read[0]), None)
+        if other is not None:
+            self._refuse_unsettled(reader, lineno, name, word(other[1]), word(read[1]))
+
+    def _refuse_unsettled(self, reader: str, lineno: int | None, name: str,
+                          held: str, read: str) -> NoReturn:
+        analyzer = self.modules[reader].analyzer
+        used = analyzer.ctx.macro_use_loc() if analyzer is not None else None
+        raise CompileError(
+            f"CPython may find {held} here; TPy reads '{name}' as {read}, and telling a "
+            f"package's attribute from its submodule here is not supported yet",
+            reader, self.modules[reader].path, lineno=used.line if used is not None else lineno)
+
+    def _held_word(self, module: str, name: str, origin: Origin) -> str:
+        at, original, first = self.import_run.first_binding(module, name, origin)
+        if first.module is not None:
+            return f"module '{first.module}'"
+        line = f" on line {first.stmt.line}" if first.stmt is not None else ""
+        return f"the '{original}' that '{at}' binds{line}"
 
     def _append_loads(self, name: str, loaded: set[str], out: list[str],
                       imports: dict[str, int] | None, *, via_macro: bool = False) -> None:
@@ -4199,6 +4410,8 @@ class Compiler:
         chains = {m.name: m.ast.resolver.chain for m in members
                   if m.ast is not None and m.ast.resolver is not None}
         for m in members:
+            if m.name in chains:
+                chains[m.name].run = self.import_run.space(m.name)
             if m.name in chains and m.ast.run_statements:
                 chains[m.name].bindings = written_bindings(m.ast)
 
@@ -4231,7 +4444,8 @@ class Compiler:
                          for name, target in chain.imports.items()
                          if target.name is not None or name in roots]
             supplied += [(chain, star.star_names, name, definer(star.from_module, name))
-                         for star in chain.stars for name in star.star_names]
+                         for star in chain.stars for name in star.star_names
+                         if star.star_names[name].name is not None]
         # A search reads the names as spelled, so none is replaced before all
         # are found.
         for chain, layer, name, found in supplied:
@@ -4246,7 +4460,7 @@ class Compiler:
             if m.name not in chains:
                 continue
             chain = chains[m.name]
-            means = {name: chain.read(name)
+            means = {name: chain.read_stated(name)
                      for name in {n for star in chain.stars for n in star.star_names}}
             for star in chain.stars:
                 for name in star.star_names:
@@ -4285,7 +4499,8 @@ class Compiler:
             return True
         return (source.ast.resolver.chain.attribute(name) is not None
                 or self._exports_unstated(module, name)
-                or f"{module}.{name}" in self.modules.keys() | self._macro_only
+                or (run := self.import_run.space(module)) is not None
+                and run.submodule(name) is not None
                 or (self._macro_registry is not None
                     and self._macro_registry.defines(module, name)))
 
@@ -4303,6 +4518,17 @@ class Compiler:
             if (isinstance(read, ParseRead) and read.within is not None
                     and not read.within()):
                 continue
+            for name in read.arms if isinstance(read, UnionRead) else (read,):
+                if name.answer is None and name.module is None and name is read:
+                    # The type resolver asks of a type position's names.
+                    continue
+                self.settle_read(compiled.name, compiled.name, name.name,
+                                 name.loc or chain.bindings.statements[name.index].loc, name.in_body)
+                if (name.module is not None
+                        and (held := self.import_run.space(compiled.name).submodule(name.name))
+                        not in (None, name.module)):
+                    self._refuse_unsettled(compiled.name, self._read_line(chain, name), name.name,
+                                           f"module '{held}'", f"module '{name.module}'")
             refused = (self._misparsed_union(compiled.ast.resolver, read)
                        if isinstance(read, UnionRead)
                        else self._taken_over_read(compiled.name, chain, read)
@@ -4447,98 +4673,15 @@ class Compiler:
             return f"the module makes it {self._outer_text(found)}"
         return f"the {found.row.kind.value} on line {found.row.line} binds it{to}"
 
-    def _check_submodules(self) -> None:
-        """Refuse a package that defines the name of its submodule, then each
-        module-level name that is a module to TPy or in CPython's run of the
-        imports, and not the same module to the other."""
-        order = self.import_order
-        if order is None:
-            return
-        self._check_submodule_clashes()
-        for module, name, origin in order.held_bindings():
-            compiled = self.modules[module]
-            read = (self._import_identity(module, name)
-                    # An error stopped the analysis short of its chain.
-                    if compiled.ast.resolver.chain.bindings is not None else None)
-            if read is None:
-                continue
-            bound, (at, original, first) = self._held_object(module, name, origin)
-            holder = bound[0] if bound is not None else None
-            # What a macro-only package binds, the run does not know.
-            if (read == bound or "<module>" not in (read[0], holder)
-                    or holder in self._macro_only):
-                continue
-            source = reached_bindings(self.modules[at].ast)
-            row = (source.binding_of(first.stmt, original)
-                   if bound == (at, original) else None)
-            gone = [d.certain for d in source.deletions if row is not None
-                    and d.name == original and d.position > row.position]
-            if any(gone):
-                # CPython takes the submodule there too.
-                continue
-            may = "may bind" if gone or first.kind is OriginKind.UNCERTAIN else "binds"
-            raise CompileError(
-                f"CPython {may} '{name}' here to {self._bound_word(bound or (at, original), row)}"
-                f"; TPy reads '{name}' as {self._bound_word(read)}, and telling a "
-                f"package's attribute from its submodule here is not supported yet",
-                compiled.name, compiled.path, lineno=origin.stmt.line)
-
-    def _held_object(self, module: str, name: str, origin: Origin
-                     ) -> 'tuple[tuple[str, str] | None, tuple[str, str, Origin]]':
-        """The object `origin` binds in the run, and the binding that made it."""
-        first = self.import_order.first_binding(module, name, origin)
-        return self._origin_identity(*first), first
-
-    @staticmethod
-    def _bound_word(ident: tuple[str, str], row: RunBinding | None = None) -> str:
-        """How a refusal names the module or module attribute `ident`, which
-        `row` binds."""
-        if ident[0] == "<module>":
-            return f"module '{ident[1]}'"
-        line = f" on line {row.line}" if row is not None else ""
-        return f"the '{ident[1]}' that '{ident[0]}' binds{line}"
-
-    def _check_submodule_clashes(self) -> None:
-        """Refuse a package that itself defines, in C++, the name one of its
-        submodules opens as a namespace. An imported name or a type alias is
-        left to the C++ compiler
-        (BUGS.md#package-class-and-submodule-same-name-gpp)."""
-        for module, compiled in self.modules.items():
-            parent, _, leaf = module.rpartition(".")
-            package = self.modules.get(parent)
-            cell = package.module_attributes.get(leaf) if package is not None else None
-            if (cell is None or cell.binding.defining_module not in (None, parent)
-                    or package.ast.directives.native_module
-                    or compiled.ast.directives.native_module or self._plugin_owned(module)
-                    or self.namespace_map[module]
-                    != f"{self.namespace_map[parent]}::{escape_cpp_name(leaf)}"):
-                continue
-            kind, info = cell.binding.kind, cell.binding.info
-            if (kind is SymbolKind.FUNCTION
-                    and not any(is_binding(fi) or fi.variant_cpp_name or fi.native_name
-                                for fi in info)
-                    or kind is SymbolKind.VARIABLE
-                    and leaf not in module_native_global_names(package.ast.top_level_stmts)
-                    or kind in (SymbolKind.RECORD, SymbolKind.ENUM)
-                    and not (enum_info_of(info) or info).is_native):
-                rows = written_bindings(package.ast)
-                raise CompileError(
-                    f"'{parent}' defines '{leaf}' and has a submodule '{module}'; "
-                    f"a program using both is not supported yet", package.name, package.path,
-                    lineno=next((b.line for stmt in rows.statements
-                                 for b in rows.statement_bindings(stmt) if b.name == leaf), None))
-
     def _check_import_rebinds(self, compiled: 'CompiledModule') -> None:
         """Refuse an import statement that rebinds a module-level name the
         module held, unless both bindings are known to be one declaration or
         object. Names resolve once per module, where CPython reads each
         statement's binding; until bindings follow statement order, the
         rebinding is refused. Read from the binding events of the run of the
-        imports (`ImportOrder.rebinds`): the binding the import replaces -- a
-        submodule CPython attached to a package included -- against the one
-        it brings in, each identified by `_origin_identity`. A submodule an
-        import item attaches itself (`from pkg.sub import sub`) is part of
-        that item's binding."""
+        imports (`ImportOrder.rebinds`): the binding the import replaces
+        against the one it brings in, each identified by `_origin_identity`.
+        A submodule of the package is none: Python's import binds it."""
         order = self.import_order
         if order is None:
             return
@@ -4550,11 +4693,11 @@ class Compiler:
             if new == prior and not (event.new.uncertain or prior_origin.uncertain):
                 # What TPy reads, by the final tables, is one object; what the
                 # run copied has to be one too.
-                new, prior = (self._held_object(module, event.name, o)[0]
+                new, prior = (self._origin_identity(*order.first_binding(module, event.name, o))
                               for o in (event.new, prior_origin))
             if new is not None and new == prior:
                 continue
-            stmt = prior_origin.stmt or prior_origin.at
+            stmt = prior_origin.stmt
             held = (reached_bindings(compiled.ast).binding_of(prior_origin.stmt, event.name)
                     if prior_origin.stmt is not None else None)
             line = (held.def_loc.line if held is not None and held.def_loc is not None
@@ -4621,10 +4764,8 @@ class Compiler:
                      held: RunBinding | None) -> str:
         """How a rebinding refusal names the binding an import replaces,
         `held` the binding its statement makes."""
-        if origin.kind is OriginKind.SUBMODULE and ident is not None:
-            return f"its submodule '{ident[1]}'"
         if ident is not None and ident[0] == "<module>":
-            return Compiler._bound_word(ident)
+            return f"module '{ident[1]}'"
         stmt = origin.stmt
         if stmt is not None and isinstance(stmt.node, ImportRecord):
             return (f"an import of '{ident[0]}.{ident[1]}'" if ident is not None
@@ -4638,10 +4779,9 @@ class Compiler:
                          _seen: 'frozenset[tuple[str, str]]' = frozenset()
                          ) -> tuple[str, str] | None:
         """What `from module import name` binds once `module` has run, read
-        from the final tables value reads use: a module (an attribute that
-        is one, `import q as name`, or the submodule `module.name`), the
-        declaration it re-exports, or, for a name only the module's parsed
-        imports bind, what that import binds. None when unresolved."""
+        from the final tables value reads use: a module, the declaration it
+        re-exports, or, for a name only the module's parsed imports bind,
+        what that import binds. None when unresolved."""
         compiled = self.modules.get(module)
         if compiled is None or (module, name) in _seen:
             return None
@@ -4660,9 +4800,7 @@ class Compiler:
             return self._import_identity(*found, _seen | {(module, name)}) or found
         definer = self.definer_of(module, name)
         if definer is None:
-            sub = f"{module}.{name}"
-            return (("<module>", sub) if sub in self.modules or sub in self._macro_only
-                    else None)
+            return None
         if definer.name is None:
             return ("<module>", definer.module)
         at = (definer.holder, definer.name)
@@ -4682,7 +4820,10 @@ class Compiler:
         src = self.modules.get(source)
         cell = src.module_attributes.get(name) if src is not None else None
         target = star.star_names[name]
-        if cell is None and target.name is not None and target.module in _IMPLICIT_MODULES:
+        if target.name is None:
+            # A module is bound through the chain (`OuterNames.modules`).
+            return
+        if cell is None and target.module in _IMPLICIT_MODULES:
             source, original = target.module, target.name
         compiled.ast.imports.setdefault(source, set()).add((original, name))
 
@@ -4734,6 +4875,8 @@ class Compiler:
         surface = set(compiled.module_attributes)
         if ast.resolver is not None:
             surface |= ast.resolver.chain.attribute_names()
+        if (run := self.import_run.space(compiled.name)) is not None:
+            surface |= run.submodules()
         phantoms = sorted(ast.module_all - surface)
         # Emit on the source module's analyzer so the diagnostic carries
         # the source filename in formatted output, matching where the
@@ -5666,6 +5809,56 @@ class Compiler:
                         f"setting (will use default '{ns_map[name]}')")
 
         return ns_map
+
+    def _opened_namespaces(self, module: str) -> set[str]:
+        """The C++ namespaces the header of `module` opens: its own and those
+        around it. A declaration-only module opens only the one it is told."""
+        directives = self.modules[module].ast.directives
+        if directives.native_module and directives.cpp_namespace is None:
+            return set()
+        return set(itertools.accumulate(self.namespace_map[module].split("::"), "{}::{}".format))
+
+    def _check_submodule_clashes(self) -> None:
+        """Refuse a package that itself defines a function, class, enum or
+        variable with the C++ name of a submodule's namespace, or a class
+        nested in its own class with the qualified name of a type the
+        submodule defines. Other clashes are left to the C++ compiler."""
+        def refuse(package: 'CompiledModule', module: str) -> NoReturn:
+            leaf = module.removeprefix(f"{package.name}.").split(".")[0]
+            rows = written_bindings(package.ast)
+            raise CompileError(
+                f"'{package.name}' defines '{leaf}' and has a submodule '{module}'; "
+                f"a program using both is not supported yet", package.name, package.path,
+                lineno=next((b.line for stmt in rows.statements
+                             for b in rows.statement_bindings(stmt) if b.name == leaf), None))
+
+        types = {name: [t.name for t in [*m.ast.all_records(), *m.ast.all_enums(), *m.ast.protocols]]
+                 for name, m in self.modules.items() if not self._plugin_owned(name)}
+        nested = {f"{name}.{t}": self.modules[name]
+                  for name, held in types.items() for t in held if "." in t}
+        for module, held in types.items():
+            for t in held:
+                if "." not in t and (package := nested.get(f"{module}.{t}")) is not None:
+                    refuse(package, module)
+            compiled = self.modules[module]
+            parent, _, leaf = module.rpartition(".")
+            package = self.modules.get(parent)
+            cell = package.module_attributes.get(leaf) if package is not None else None
+            if (cell is None or cell.binding.defining_module not in (None, parent)
+                    or package.ast.directives.native_module
+                    or compiled.ast.directives.native_module
+                    or self.namespace_map[module]
+                    != f"{self.namespace_map[parent]}::{escape_cpp_name(leaf)}"):
+                continue
+            kind, info = cell.binding.kind, cell.binding.info
+            if (kind is SymbolKind.FUNCTION
+                    and not any(is_binding(fi) or fi.variant_cpp_name or fi.native_name
+                                for fi in info)
+                    or kind is SymbolKind.VARIABLE
+                    and leaf not in module_native_global_names(package.ast.top_level_stmts)
+                    or kind in (SymbolKind.RECORD, SymbolKind.ENUM)
+                    and not (enum_info_of(info) or info).is_native):
+                refuse(package, module)
 
     def _map_warning(self, module: str, kind: str, message: str) -> None:
         # The maps are rebuilt for every analysis layer over every module

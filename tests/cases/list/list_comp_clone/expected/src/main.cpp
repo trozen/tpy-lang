@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //     for c in clones:
 //         print(c.get().value)
 void main() {
-    std::vector<::tpystd::tplib::rc::Rc<Node>> originals = ::tpy::make_vector<::tpystd::tplib::rc::Rc<Node>>(Rc<Node>::new_<Node>(Node(10)), Rc<Node>::new_<Node>(Node(20)), Rc<Node>::new_<Node>(Node(30)));
+    std::vector<::tpystd::tplib::rc::Rc<Node>> originals = ::tpy::make_vector<::tpystd::tplib::rc::Rc<Node>>(::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(10)), ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(20)), ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(30)));
     std::vector<::tpystd::tplib::rc::Rc<Node>> clones = ({
         std::vector<::tpystd::tplib::rc::Rc<Node>> __result;
         auto& __obj_0 = originals;

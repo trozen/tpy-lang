@@ -209,9 +209,9 @@ void main() {
             std::cout << "ValueError-timespec" << "\n" << ::tpy::check_signals;
         }
     }
-    std::cout << datetime::combine(::tpystd::datetime::date(::tpy::BigInt(2021), ::tpy::BigInt(3), ::tpy::BigInt(5)), ::tpystd::datetime::time(::tpy::BigInt(9), ::tpy::BigInt(15)), ::tpy::Union<std::monostate, ::tpystd::datetime::ZoneInfo, ::tpystd::datetime::timezone>(static_cast<const ::tpystd::datetime::timezone&>(::tpystd::datetime::UTC))) << "\n" << ::tpy::check_signals;
-    std::cout << datetime::fromtimestamp(1614937200.5, ::tpy::Union<std::monostate, ::tpystd::datetime::ZoneInfo, ::tpystd::datetime::timezone>(static_cast<const ::tpystd::datetime::timezone&>(::tpystd::datetime::UTC))) << "\n" << ::tpy::check_signals;
-    std::cout << datetime::fromtimestamp(1614937200.5, ::tpy::Union<std::monostate, ::tpystd::datetime::ZoneInfo, ::tpystd::datetime::timezone>(static_cast<const ::tpystd::datetime::timezone&>(ist))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::combine(::tpystd::datetime::date(::tpy::BigInt(2021), ::tpy::BigInt(3), ::tpy::BigInt(5)), ::tpystd::datetime::time(::tpy::BigInt(9), ::tpy::BigInt(15)), ::tpy::Union<std::monostate, ::tpystd::datetime::ZoneInfo, ::tpystd::datetime::timezone>(static_cast<const ::tpystd::datetime::timezone&>(::tpystd::datetime::UTC))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::fromtimestamp(1614937200.5, ::tpy::Union<std::monostate, ::tpystd::datetime::ZoneInfo, ::tpystd::datetime::timezone>(static_cast<const ::tpystd::datetime::timezone&>(::tpystd::datetime::UTC))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::fromtimestamp(1614937200.5, ::tpy::Union<std::monostate, ::tpystd::datetime::ZoneInfo, ::tpystd::datetime::timezone>(static_cast<const ::tpystd::datetime::timezone&>(ist))) << "\n" << ::tpy::check_signals;
     std::cout << std::string(::tpy::repr_of(ist.fromutc(::tpystd::datetime::datetime(::tpy::BigInt(2021), ::tpy::BigInt(3), ::tpy::BigInt(5), ::tpy::BigInt(9), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::Union<std::monostate, ::tpystd::datetime::ZoneInfo, ::tpystd::datetime::timezone>(static_cast<const ::tpystd::datetime::timezone&>(ist)))))) << "\n" << ::tpy::check_signals;
     {
         try {

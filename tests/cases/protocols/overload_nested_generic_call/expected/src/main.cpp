@@ -8,14 +8,14 @@ namespace tpyapp::main {
 // def double_wrap(inner: str) -> Own[Box[Rc[str]]]:
 //     return Box(Rc.new(inner))
 ::tpystd::tplib::box::Box<::tpystd::tplib::rc::Rc<std::string>> double_wrap__str(std::string_view inner) {
-    return ::tpystd::tplib::box::Box<::tpystd::tplib::rc::Rc<std::string>>(Rc<std::string>::new_<std::string>(std::string(inner)));
+    return ::tpystd::tplib::box::Box<::tpystd::tplib::rc::Rc<std::string>>(::tpystd::tplib::rc::Rc<std::string>::new_<std::string>(std::string(inner)));
 }
 
 // def main() -> None:
 //     b: Box[Rc[Pet]] = double_wrap(Rc.new(Dog("Spot")))  # tpyc: type(Box[Rc[Pet]])
 //     print(b.get().get().name())
 void main() {
-    ::tpystd::tplib::box::Box<::tpystd::tplib::rc::Rc<Pet>> b = ::tpyapp::main::double_wrap__Own_Rc_T<Pet>(Rc<Pet>::new_<::tpy::Adapter<Pet, Dog>>(Dog("Spot")));
+    ::tpystd::tplib::box::Box<::tpystd::tplib::rc::Rc<Pet>> b = ::tpyapp::main::double_wrap__Own_Rc_T<Pet>(::tpystd::tplib::rc::Rc<Pet>::new_<::tpy::Adapter<Pet, Dog>>(Dog("Spot")));
     std::cout << b.get().get().name() << "\n" << ::tpy::check_signals;
 }
 
