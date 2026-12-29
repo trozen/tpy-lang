@@ -21,9 +21,9 @@ namespace tpyapp::main {
 //             break
 //         cur = nxt.clone()
 void main() {
-    ::tpystd::tplib::rc::Rc<Node> a = Rc<Node>::new_<Node>(Node(1));
-    ::tpystd::tplib::rc::Rc<Node> b = Rc<Node>::new_<Node>(Node(2));
-    ::tpystd::tplib::rc::Rc<Node> c = Rc<Node>::new_<Node>(Node(3));
+    ::tpystd::tplib::rc::Rc<Node> a = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(1));
+    ::tpystd::tplib::rc::Rc<Node> b = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(2));
+    ::tpystd::tplib::rc::Rc<Node> c = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(3));
     a.get().next = b.clone();
     b.get().next = c.clone();
     ::tpystd::tplib::rc::Rc<Node> __slot_1 = a.clone();

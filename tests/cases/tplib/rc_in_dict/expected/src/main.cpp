@@ -35,8 +35,8 @@ namespace tpyapp::main {
 //     grown["x"] = b.clone()
 //     print(grown["x"].get().value)  # 42
 void main() {
-    ::tpystd::tplib::rc::Rc<Node> a = Rc<Node>::new_<Node>(Node(1));
-    ::tpystd::tplib::rc::Rc<Node> b = Rc<Node>::new_<Node>(Node(2));
+    ::tpystd::tplib::rc::Rc<Node> a = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(1));
+    ::tpystd::tplib::rc::Rc<Node> b = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(2));
     ::tpystd::tplib::rc::Rc<Node> a_alias = a.clone();
     ::tpy::ordered_map<std::string, ::tpystd::tplib::rc::Rc<Node>> items = ::tpy::make_ordered_map<std::string, ::tpystd::tplib::rc::Rc<Node>>("a", a.clone(), "b", b.clone());
     a_alias.get().value = 99;

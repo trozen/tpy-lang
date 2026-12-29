@@ -72,7 +72,7 @@ void missing_elem(std::vector<Counter>& cs) {
 //     print(len(t))
 void main() {
     Counter c = Counter("hits");
-    ::tpy::__setitem__(c, "a", 1);
+    ::tpy::__setitem__(c, std::string_view("a"), 1);
     ::tpyapp::main::bump(c, "a");
     ::tpyapp::main::bump(c, "b");
     std::cout << c.label << " " << ::tpy::__len__(c) << " " << ::tpy::__getitem__(c, std::string_view("a")) << " " << ::tpy::__getitem__(c, std::string_view("b")) << "\n" << ::tpy::check_signals;

@@ -15,6 +15,7 @@ from .frontend_ir import (
     Return)
 from .frontend_plugin import (
     FrontendOutput, FrontendPlugin, FrontendRegistry, WorkspaceContext)
+from .module_run import ModuleRun
 from .modules.resolver import ModuleResolver, resolution_drift
 from .testing import analysis_lines
 
@@ -575,13 +576,13 @@ _LOAD_ORDER_CASES = {
         "pkg/reader.py": _READER,
         "main.py": "import pkg.reader\nimport otherpkg.attr\n\nprint(pkg.reader.observed())\n",
     }, "pkg.reader", 1, "pkg"),
-    # A binding the package never runs does not hide its submodule.
-    "untaken_binding": ({
+    # A star import loads the submodules `__all__` lists.
+    "star_all_children": ({
         "state_mac.py": _ORDER_MAC,
-        "pkg/__init__.py": "if False:\n    sub = 1\n",
+        "pkg/__init__.py": "__all__ = ['sub']\n",
         "pkg/sub.py": _writer("first"),
         "mid.py": _writer("second"),
-        "main.py": "from pkg import sub\nimport mid\nimport pkg.sub\n" + _READER
+        "main.py": "from pkg import *\nimport mid\nimport pkg.sub\n" + _READER
                    + "\n\nprint(observed())\n",
     }, "main", 12, "pkg.sub"),
     # A front module importing a macro module an earlier module imported
@@ -897,16 +898,6 @@ _LOAD_ORDER_LIMITS = {
         "D.py": "import q.sub\n",
         "main.py": "import D\nimport q.sub\n\nprint(q.sub.observed())\n",
     }, "q.sub", 0, 1, "q.sub"),
-    # The submodules a star import's `__all__` lists load at their next
-    # explicit import (BUGS.md#star-import-all-submodules-not-discovered).
-    "star_all_children": ({
-        "state_mac.py": _ORDER_MAC,
-        "pkg/__init__.py": "__all__ = ['sub']\n",
-        "pkg/sub.py": _writer("first"),
-        "mid.py": _writer("second"),
-        "main.py": "from pkg import *\nimport mid\nimport pkg.sub\n" + _READER
-                   + "\n\nprint(observed())\n",
-    }, "main", 21, 12, "mid"),
 }
 
 
@@ -1083,12 +1074,11 @@ def test_source_entry_named_like_a_prepared_child_prefix_is_no_package(tmp_path)
 
 class _CountedList(list):
     """A list that counts the walks over it, the elements those walks
-    visit, the elements an insert shifts and the elements a membership
-    test compares."""
+    visit and the elements an insert shifts."""
 
     def __init__(self, items=()):
         super().__init__(items)
-        self.walks = self.visits = self.shifts = self.compares = 0
+        self.walks = self.visits = self.shifts = 0
 
     def __iter__(self):
         self.walks += 1
@@ -1100,12 +1090,16 @@ class _CountedList(list):
         self.shifts += len(self) - index
         super().insert(index, item)
 
-    def __contains__(self, item) -> bool:
-        for value in super().__iter__():
-            self.compares += 1
-            if value == item:
-                return True
-        return False
+
+class _CountedName(str):
+    """A name that counts the comparisons with it."""
+
+    compares = 0
+    __hash__ = str.__hash__
+
+    def __eq__(self, other) -> bool:
+        self.compares += 1
+        return str.__eq__(self, other)
 
 
 class _CountingCompiler(Compiler):
@@ -1114,7 +1108,7 @@ class _CountingCompiler(Compiler):
     and, while the imports of the module `counted` are discovered, the
     walks over its import statements and top-level statements until what
     they load is decided, the statements visited and shifted, and the
-    comparisons made against the submodules its from-lists promote."""
+    comparisons made with the submodules its from-lists take."""
 
     counted = "pkg"
 
@@ -1128,10 +1122,10 @@ class _CountingCompiler(Compiler):
         self.__dict__["load_steps"] = self.__dict__.get("load_steps", 0) + 1
         super()._append_loaded(*args, **kwargs)
 
-    def _promote_submodules(self, ast, *args, **kwargs) -> list[str]:
-        promoted = _CountedList(super()._promote_submodules(ast, *args, **kwargs))
-        self.__dict__.setdefault("promoted", []).append(promoted)
-        return promoted
+    def _bind_from_list(self, *args, **kwargs) -> list[str]:
+        taken = [_CountedName(name) for name in super()._bind_from_list(*args, **kwargs)]
+        self.__dict__.setdefault("taken", []).extend(taken)
+        return taken
 
     def _discover_statements(self, module_name, path, ast, *args, **kwargs) -> None:
         if module_name == self.counted:
@@ -1155,7 +1149,7 @@ class _CountingCompiler(Compiler):
 
 
 _LINEAR_FORMS = ["import", "from", "relative", "macro_chain", "macro_wide",
-                 "macro_package", "root_relative"]
+                 "macro_package", "root_relative", "star"]
 
 
 @pytest.mark.parametrize("form", _LINEAR_FORMS)
@@ -1166,13 +1160,14 @@ def test_discovery_and_dependency_checks_are_linear(form, tmp_path):
     # `n` macro modules, each naming its own module; in `macro_package` it
     # imports the `n` submodules of a macro-only package naming one module;
     # in `root_relative` the entry module's one relative from-list names
-    # `n` top-level modules.
+    # `n` top-level modules; in `star` one star import takes the `n`
+    # submodules the `__all__` of another package lists.
     n = 400
     files = {f"pkg/s{i}.py": "x = 1\n" for i in range(n)}
     line = {"import": "import pkg.s{}\n", "from": "from pkg import s{}\n",
             "relative": "from . import s{}\n", "macro_chain": "import pkg.s{}\n",
             "macro_wide": "import mac{}\n", "macro_package": "import macpkg.s{}\n",
-            "root_relative": ""}[form]
+            "root_relative": "", "star": ""}[form]
     files["pkg/__init__.py"] = "".join(line.format(i) for i in range(n))
     macros = {"macro_chain": 40, "macro_wide": n, "macro_package": 1}.get(form, 0)
     if form == "macro_chain":
@@ -1188,6 +1183,10 @@ def test_discovery_and_dependency_checks_are_linear(form, tmp_path):
         files["macpkg/__init__.py"] = _MACRO_DEPS + "macro_deps('dep')\n"
         files["dep.py"] = "x = 1\n"
         files.update({f"macpkg/s{i}.py": "x = 1\n" for i in range(n)})
+    if form == "star":
+        files = {f"all/s{i}.py": "x = 1\n" for i in range(n)}
+        files["all/__init__.py"] = f"__all__ = {[f's{i}' for i in range(n)]}\n"
+        files["pkg/__init__.py"] = "from all import *\n"
     files["main.py"] = "import pkg\n"
     if form == "root_relative":
         files = {f"s{i}.py": "x = 1\n" for i in range(n)}
@@ -1212,15 +1211,30 @@ def test_discovery_and_dependency_checks_are_linear(form, tmp_path):
     # What a statement loads is walked once per statement: no module's
     # `macro_deps` reach is materialized for each macro module.
     assert compiler.load_steps <= 4 * (n + macros) + len(compiler.modules)
-    # A from-list's promoted submodules are compared against once each.
-    assert all(p.compares <= len(p) for p in compiler.__dict__.get("promoted", []))
+    # No submodule a from-list takes is looked for among the others.
+    taken = compiler.__dict__.get("taken", [])
+    assert len(taken) >= (n if form in ("from", "relative", "root_relative", "star")
+                          else 0)
+    assert all(name.compares <= 8 for name in taken)
     edges = sum(len(compiler._import_succ[m]) for m in compiler.modules
-                if m == "main" or m.startswith(("pkg", "macpkg", "s", "dep")))
+                if m == "main" or m.startswith(("pkg", "macpkg", "s", "dep", "all")))
     # `from pkg import ...` in `pkg/__init__.py` is also an import of `pkg`;
     # a macro module's `macro_deps` modules are imports of its importer.
     assert edges == {"import": n + 1, "from": n + 2, "relative": n + 1,
                      "macro_chain": n + 1, "macro_wide": n + 1,
-                     "macro_package": n + 2, "root_relative": n}[form]
+                     "macro_package": n + 2, "root_relative": n, "star": n + 2}[form]
+
+
+def test_a_star_walks_what_all_lists(tmp_path, monkeypatch):
+    asked = []
+    taken = ModuleRun.taken
+    monkeypatch.setattr(ModuleRun, "taken",
+                        lambda self, stmt, name: asked.append(name) or taken(self, stmt, name))
+    n = 50
+    Compiler(_write(tmp_path, {
+        "q.py": "__all__ = ['x0']\n" + "".join(f"x{i} = 1\n" for i in range(n)),
+        "main.py": "from q import *\n" * n}), lib_dirs=list(_LIB_DIRS)).compile()
+    assert asked.count("x0") >= n and not {f"x{i}" for i in range(1, n)} & set(asked)
 
 
 class _DottedPlugin(FrontendPlugin):
@@ -1911,12 +1925,20 @@ _WHO = "def who() -> int:\n    return 1\n"
 
 
 @pytest.mark.parametrize("files, layers, refusal", [
-    ({"spare.py": _WHO, "pkg/__init__.py": "import spare as sub\n", "pkg/sub.py": _WHO,
+    # Bound only where the `if` runs; the statement never does here.
+    ({"pkg/__init__.py": "if False:\n    sub = 1\n", "pkg/sub.py": _WHO,
       "relay.py": "from pkg import sub\n", "main.py": "import relay\n"},
-     ("pkg", "relay", "pkg.sub"), "CPython binds 'sub' here to module 'spare'"),
-    ({"pkg/__init__.py": "sub = 3\n", "pkg/sub.py": _WHO, "main.py": "import pkg.sub\n"},
+     ("pkg", "relay", "pkg.sub"),
+     "CPython may find module 'pkg.sub' here; TPy reads 'sub' as the 'sub' that 'pkg' binds"),
+    ({"spare.py": _WHO, "pkg/__init__.py": "import spare as sub\n", "pkg/sub.py": _WHO,
+      "relay.py": "import pkg\ndef f() -> int:\n    return pkg.sub.who()\n",
+      "main.py": "import relay\nimport pkg.sub\n"},
+     ("pkg", "pkg.sub"),
+     "CPython may find module 'spare' here; TPy reads 'sub' as module 'pkg.sub'"),
+    ({"pkg/__init__.py": "class sub:\n    class T: pass\n",
+      "pkg/sub.py": "class T: pass\n", "main.py": "import pkg.sub\n"},
      ("pkg", "pkg.sub"), "'pkg' defines 'sub' and has a submodule 'pkg.sub'"),
-], ids=["attribute", "definition"])
+], ids=["untaken_binding", "attribute", "definition"])
 def test_a_submodule_mix_up_is_refused_in_every_split(files, layers, refusal, tmp_path):
     entry = _write(tmp_path, files)
     with pytest.raises(CompileError, match=refusal):

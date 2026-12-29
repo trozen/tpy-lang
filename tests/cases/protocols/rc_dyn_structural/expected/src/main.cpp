@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     r: Rc[Pet] = Rc.new(Cat("Whiskers"))
 //     print(r.get().name())
 void main() {
-    ::tpystd::tplib::rc::Rc<Pet> r = Rc<Pet>::new_<::tpy::Adapter<Pet, Cat>>(Cat("Whiskers"));
+    ::tpystd::tplib::rc::Rc<Pet> r = ::tpystd::tplib::rc::Rc<Pet>::new_<::tpy::Adapter<Pet, Cat>>(Cat("Whiskers"));
     std::cout << r.get().name() << "\n" << ::tpy::check_signals;
 }
 

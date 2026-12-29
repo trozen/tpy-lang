@@ -153,7 +153,7 @@ inline uint32_t Producer<__tpy_tp_T>::capacity() {
 //     return Producer[T](Arc.new(Chan[T]()))
 template<typename __tpy_tp_T>
 Producer<__tpy_tp_T> make_producer() {
-    return Producer<__tpy_tp_T>(Arc<Chan<__tpy_tp_T>>::template new_<Chan<__tpy_tp_T>>(Chan<__tpy_tp_T>()));
+    return Producer<__tpy_tp_T>(::tpystd::tplib::arc::Arc<Chan<__tpy_tp_T>>::template new_<Chan<__tpy_tp_T>>(Chan<__tpy_tp_T>()));
 }
 
 void __tpy_init();

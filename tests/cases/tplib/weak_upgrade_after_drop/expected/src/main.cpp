@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     # cell memory alive (strong=0, weak=1).
 //     return w
 ::tpystd::tplib::rc::Weak<Cell> make_weak_after_rc_dies() {
-    ::tpystd::tplib::rc::Rc<Cell> rc = Rc<Cell>::new_<Cell>(Cell(7));
+    ::tpystd::tplib::rc::Rc<Cell> rc = ::tpystd::tplib::rc::Rc<Cell>::new_<Cell>(Cell(7));
     ::tpystd::tplib::rc::Weak<Cell> w = rc.downgrade();
     return w;
 }

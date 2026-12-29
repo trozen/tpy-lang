@@ -1,0 +1,1 @@
+Fault.py:11: warning: 'Low.__init__' does not call 'super().__init__(...)'; TPy default-constructs the 'Exception' part instead

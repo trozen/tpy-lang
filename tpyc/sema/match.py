@@ -15,7 +15,8 @@ from ..typesys import (alias_declared_in_tpy, alternative_can_hold_none, union_o
     NONE, NoneType, OptionalType, UnionType, PendingStrType, TupleType,
     VoidType, none_identity_of,
     LiteralType, LiteralValue, LiteralTag, TypeParamRef, literal_values,
-    unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_qualifiers,
+    unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_optional_own,
+    unwrap_qualifiers, owned_payload,
     is_any_str_type, is_numeric_type, is_protocol_type,
     polymorphic_source_inner,
     same_class, record_owner, record_self_type,
@@ -110,10 +111,13 @@ def peel_match_qualifiers(typ: TpyType) -> tuple[TpyType, bool]:
     """
     readonly = False
     while True:
-        # A readonly object under `Own` (a fresh readonly subject) counts:
-        # `unwrap_qualifiers` peels both at once.
+        # A readonly object under `Own` counts, a nullable one included:
+        # `unwrap_qualifiers` peels both layers at once, and an owned
+        # Optional keeps them in the returned type.
+        own = unwrap_optional_own(typ)
         readonly = (readonly or isinstance(typ, ReadonlyType)
-                    or isinstance(unwrap_own(typ), ReadonlyType))
+                    or (own is not None
+                        and isinstance(own.wrapped, ReadonlyType)))
         stripped = unwrap_own(
             unwrap_ref_type(unwrap_readonly(unwrap_qualifiers(typ))))
         if stripped == typ:
@@ -141,6 +145,15 @@ def _matches_every_value(pat: TpyPattern) -> bool:
         return any(_matches_every_value(alt) for alt in pat.patterns)
     return isinstance(pat, (TpyWildcardPattern, TpyCapturePattern))
 
+
+def _may_match_none(pat: TpyPattern) -> bool:
+    """Whether `pat` can match a None subject."""
+    if isinstance(pat, TpyAsPattern):
+        return _may_match_none(pat.pattern)
+    if isinstance(pat, TpyOrPattern):
+        return any(_may_match_none(alt) for alt in pat.patterns)
+    return (_matches_every_value(pat)
+            or (isinstance(pat, TpyLiteralPattern) and pat.value is None))
 
 
 # An arm's key in the duplicate-case / exhaustiveness bookkeeping: the matched
@@ -455,18 +468,13 @@ class MatchAnalyzer:
                 self.ctx.func.narrowed_types.update(narrowing_facts)
 
             # Narrow Optional subject to inner type in arms that cannot
-            # match None. A wildcard/capture arm DOES match None unless an
-            # earlier arm already took the None path.
+            # match None. An arm with a wildcard, capture or None alternative
+            # DOES match None unless an earlier arm already took that path.
             if is_optional and subject_name is not None:
                 pat = case.pattern
-                if isinstance(pat, TpyAsPattern):
-                    pat = pat.pattern
                 is_none_arm = isinstance(pat, TpyLiteralPattern) and pat.value is None
-                may_match_none = (
-                    isinstance(pat, (TpyWildcardPattern, TpyCapturePattern))
-                    and not covers_none
-                )
-                if not is_none_arm and not may_match_none:
+                if not is_none_arm and (covers_none
+                                        or not _may_match_none(pat)):
                     self.ctx.func.narrowed_types[subject_name] = effective_type.inner
 
             # Narrow Literal subject to matched value(s)
@@ -593,26 +601,19 @@ class MatchAnalyzer:
                     covered_by_class = True
             if is_optional or is_none_subject:
                 if unguarded:
+                    covers_none = covers_none or _may_match_none(pat)
                     if isinstance(pat, (TpyWildcardPattern, TpyCapturePattern)):
-                        covers_none = True
                         covers_value = True
                     elif (isinstance(pat, TpyClassPattern)
                           and not any(self._is_constraining_sub_pattern(sub)
                                       for _, sub in pat.keywords)):
                         # Matches every non-None value but never None.
                         covers_value = True
-                    elif (isinstance(pat, TpyLiteralPattern)
-                          and pat.value is None):
-                        covers_none = True
                     elif isinstance(pat, TpyOrPattern):
                         for alt in pat.patterns:
                             if isinstance(alt, TpyAsPattern):
                                 alt = alt.pattern
-                            if (isinstance(alt, TpyLiteralPattern)
-                                    and alt.value is None):
-                                covers_none = True
-                            elif _matches_every_value(alt):
-                                covers_none = True
+                            if _matches_every_value(alt):
                                 covers_value = True
                             elif (isinstance(alt, TpyClassPattern)
                                   and not any(
@@ -1749,7 +1750,7 @@ class MatchAnalyzer:
             members = [m for m in subject.members
                        if not isinstance(m, NoneType)]
         elif isinstance(subject, OptionalType):
-            members = [subject.inner]
+            members = [owned_payload(subject) or subject.inner]
         elif isinstance(subject, NominalType) and subject.is_user_record:
             members = [subject]
         elif isinstance(subject, NoneType):
@@ -1908,7 +1909,7 @@ class MatchAnalyzer:
 
         elif isinstance(pattern, TpyClassPattern):
             # Class pattern on the inner type (e.g. case Point(): on Optional[Point])
-            inner = subject_type.inner
+            inner = owned_payload(subject_type) or subject_type.inner
             if isinstance(inner, NominalType) and inner.is_user_record:
                 record = self.ctx.registry.get_record_for_type(inner)
                 if record is not None:

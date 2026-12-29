@@ -10,8 +10,8 @@ namespace tpyapp::main {
 //     b = Rc.new(Node("B"))
 //     a.get().next = b.clone()
 void acyclic() {
-    ::tpystd::tplib::rc::Rc<Node> a = Rc<Node>::new_<Node>(Node("A"));
-    ::tpystd::tplib::rc::Rc<Node> b = Rc<Node>::new_<Node>(Node("B"));
+    ::tpystd::tplib::rc::Rc<Node> a = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node("A"));
+    ::tpystd::tplib::rc::Rc<Node> b = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node("B"));
     a.get().next = b.clone();
 }
 
@@ -23,8 +23,8 @@ void acyclic() {
 //     a.get().next = b.clone()
 //     b.get().next = a.clone()
 void cyclic() {
-    ::tpystd::tplib::rc::Rc<Node> a = Rc<Node>::new_<Node>(Node("X"));
-    ::tpystd::tplib::rc::Rc<Node> b = Rc<Node>::new_<Node>(Node("Y"));
+    ::tpystd::tplib::rc::Rc<Node> a = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node("X"));
+    ::tpystd::tplib::rc::Rc<Node> b = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node("Y"));
     a.get().next = b.clone();
     b.get().next = a.clone();
 }

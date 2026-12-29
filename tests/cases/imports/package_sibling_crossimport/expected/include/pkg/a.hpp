@@ -4,7 +4,6 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "pkg.hpp"
 #include "pkg/b.hpp"
 
 namespace tpyapp::pkg::a {

@@ -1899,6 +1899,32 @@ def walrus_names_of(stmt: TpyStmt) -> set[str]:
     return kills.names
 
 
+def global_names_in(func: TpyFunction) -> tuple[set[str], set[str]]:
+    """The names `func`, or a def nested in it, declares `global`, and those
+    of them it also binds there: each def's declarations go with its own
+    writes, not with the enclosing body's."""
+    declared: set[str] = set()
+    written: set[str] = set()
+
+    def walk(stmts: list[TpyStmt], names: set[str]) -> None:
+        for s in stmts:
+            if isinstance(s, TpyNestedDef):
+                written.update(names & {s.func.name})
+                enter(s.func)
+                continue
+            if names:
+                written.update(names & (written_names(s, walrus=False)
+                                        | walrus_names_of(s)))
+            for body in s.sub_bodies():
+                walk(body, names)
+
+    def enter(f: TpyFunction) -> None:
+        declared.update(f.names_global)
+        walk(f.body or [], set(f.names_global))
+    enter(func)
+    return declared, written
+
+
 @dataclass(frozen=True)
 class LoopBindings:
     """What one `for` / `while` binds and writes. `body`: every name a pass

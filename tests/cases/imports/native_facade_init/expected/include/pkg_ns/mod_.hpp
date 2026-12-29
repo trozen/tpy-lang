@@ -4,7 +4,6 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "pkg_ns.hpp"
 #include "pkg_ns/other.hpp"
 
 namespace tpyapp::pkg_ns::mod_ {

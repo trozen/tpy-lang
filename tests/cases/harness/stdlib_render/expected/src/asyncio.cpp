@@ -214,7 +214,7 @@ EventLoop get_running_loop() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<StreamReader, StreamWriter>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        cell.emplace(Rc<::tpystd::socket::socket>::new_<::tpystd::socket::socket>(std::move((*sock))));
+        cell.emplace(::tpystd::tplib::rc::Rc<::tpystd::socket::socket>::new_<::tpystd::socket::socket>(std::move((*sock))));
         __state = S_DONE;
         std::tuple<StreamReader, StreamWriter> __tpy_async_ret = std::tuple<StreamReader, StreamWriter>{StreamReader((*cell).clone()), StreamWriter((*cell).clone())};
         return ::tpystd::tpy::Poll<std::tuple<StreamReader, StreamWriter>>::ready(std::move(__tpy_async_ret));
@@ -261,7 +261,7 @@ __coro_open_connection open_connection(std::string_view host, int32_t port) {
         auto&& __tup_1 = (*__await_lift_0);
         conn.emplace(std::move(std::get<0>(__tup_1)));
         addr = std::move(std::get<1>(__tup_1));
-        cell.emplace(Rc<::tpystd::socket::socket>::new_<::tpystd::socket::socket>(std::move((*conn))));
+        cell.emplace(::tpystd::tplib::rc::Rc<::tpystd::socket::socket>::new_<::tpystd::socket::socket>(std::move((*conn))));
         ::tpystd::asyncio::create_task<std::monostate>(cb(StreamReader((*cell).clone()), StreamWriter((*cell).clone())));
         __state = S_JOIN_0;
         continue;
@@ -318,7 +318,7 @@ __coro__accept_loop _accept_loop(::tpystd::tplib::rc::Rc<::tpystd::socket::socke
         (*listener).bind(std::tuple<std::string, int32_t>{host, port});
         (*listener).listen(128);
         (*listener).setblocking(false);
-        cell.emplace(Rc<::tpystd::socket::socket>::new_<::tpystd::socket::socket>(std::move((*listener))));
+        cell.emplace(::tpystd::tplib::rc::Rc<::tpystd::socket::socket>::new_<::tpystd::socket::socket>(std::move((*listener))));
         task.emplace(::tpystd::asyncio::create_task<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpystd::asyncio::_accept_loop((*cell).clone(), cb))));
         __state = S_DONE;
         Server __tpy_async_ret = Server((*cell).clone(), std::move((*task)));

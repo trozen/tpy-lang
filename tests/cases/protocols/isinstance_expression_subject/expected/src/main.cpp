@@ -170,7 +170,7 @@ bool first_of(const std::vector<::tpy::Union<A, B>>& xs) {
 //     k = chosen(xs, 0)
 //     print("free: keyless", keyless(k))
 void free_function() {
-    ::tpystd::tplib::rc::Rc<Pet> rc = Rc<Pet>::new_<Dog>(Dog());
+    ::tpystd::tplib::rc::Rc<Pet> rc = ::tpystd::tplib::rc::Rc<Pet>::new_<Dog>(Dog());
     bool held = ::tpy::isinstance_any_of<const Dog>(::tpy::assert_lent(::tpy::deref_check(rc)));
     std::cout << "free: deref" << " " << ::tpy::print_bool(held) << "\n" << ::tpy::check_signals;
     Pet* p = nullptr;
@@ -181,7 +181,7 @@ void free_function() {
     if (Dog* __q_ptr = ({ (void)((q = &(rc.get()), *q)); dynamic_cast<Dog*>(q); }); (__q_ptr != nullptr)) {
         std::cout << "free: owner" << " " << (*__q_ptr).n << " " << (*__q_ptr).bark() << "\n" << ::tpy::check_signals;
     }
-    ::tpystd::tplib::rc::Rc<Animal> hound = Rc<Animal>::new_<Hound>(Hound());
+    ::tpystd::tplib::rc::Rc<Animal> hound = ::tpystd::tplib::rc::Rc<Animal>::new_<Hound>(Hound());
     Animal* h = nullptr;
     if (Hound* __h_ptr = ({ (void)((h = &(::tpy::assert_lent(::tpy::deref_check(hound))), *h)); dynamic_cast<Hound*>(h); }); (__h_ptr != nullptr)) {
         std::cout << "free: inherit" << " " << (*__h_ptr).howl() << "\n" << ::tpy::check_signals;
@@ -192,7 +192,7 @@ void free_function() {
     Pet* pn = &::tpy::assert_lent(::tpy::deref_check(rc));
     ::tpy::Any av = ::tpyapp::main::anything(::tpy::BigInt(4));
     std::cout << "free: name value" << " " << ::tpy::print_bool(::tpy::isinstance_any_of<Cat, Dog>(pn)) << " " << ::tpy::print_bool((av.value.type() == typeid(::tpy::BigInt))) << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<Pet> bird = Rc<Pet>::new_<::tpy::Adapter<Pet, Bird>>(Bird());
+    ::tpystd::tplib::rc::Rc<Pet> bird = ::tpystd::tplib::rc::Rc<Pet>::new_<::tpy::Adapter<Pet, Bird>>(Bird());
     std::cout << "free: structural" << " " << ::tpy::print_bool(::tpy::isinstance_any_of<::tpy::Adapted<Pet, Bird>>(::tpy::assert_lent(::tpy::deref_check(bird)))) << "\n" << ::tpy::check_signals;
     bool folded = ({ (void)(::tpyapp::main::make_a("free:")); true; });
     bool built = ({ (void)(A(::tpy::BigInt(1))); true; });
@@ -304,7 +304,7 @@ void temp_owner() {
 //           howls(animal, "awoo"),
 //           isinstance(a2 := deref(hound), Hound) and a2.howl() == "awoo")  # tpyc: ok
 void walrus_forms() {
-    ::tpystd::tplib::rc::Rc<Pet> rc = Rc<Pet>::new_<Dog>(Dog());
+    ::tpystd::tplib::rc::Rc<Pet> rc = ::tpystd::tplib::rc::Rc<Pet>::new_<Dog>(Dog());
     Pet* p = nullptr;
     std::string shown = std::string(::tpy::__str__(({ (void)((p = &(::tpy::assert_lent(::tpy::deref_check(rc))), *p)); ::tpy::isinstance_any_of<Dog>(p); })));
     std::cout << "walrus: value" << " " << shown << " " << p->name() << "\n" << ::tpy::check_signals;
@@ -334,8 +334,8 @@ void walrus_forms() {
     if (Dog* __d_ptr = ({ (void)((d = &(::tpy::assert_lent(::tpy::deref_check(rc))), *d)); dynamic_cast<Dog*>(d); }); (__d_ptr != nullptr)) {
         std::cout << "walrus: owner n" << " " << (*__d_ptr).n << "\n" << ::tpy::check_signals;
     }
-    ::tpystd::tplib::rc::Rc<Animal> hound = Rc<Animal>::new_<Hound>(Hound());
-    ::tpystd::tplib::rc::Rc<Animal> animal = Rc<Animal>::new_<Animal>(Animal());
+    ::tpystd::tplib::rc::Rc<Animal> hound = ::tpystd::tplib::rc::Rc<Animal>::new_<Hound>(Hound());
+    ::tpystd::tplib::rc::Rc<Animal> animal = ::tpystd::tplib::rc::Rc<Animal>::new_<Animal>(Animal());
     Animal* a2 = nullptr;
     std::cout << "walrus: and" << " " << ::tpy::print_bool(::tpyapp::main::howls(hound, "awoo")) << " " << ::tpy::print_bool(::tpyapp::main::howls(hound, "x")) << " " << ::tpy::print_bool(::tpyapp::main::howls(animal, "awoo")) << " " << ::tpy::print_bool((({ (void)((a2 = &(::tpy::assert_lent(::tpy::deref_check(hound))), *a2)); ::tpy::isinstance_any_of<Hound>(a2); }) && ((*static_cast<Hound*>(a2)).howl() == "awoo"))) << "\n" << ::tpy::check_signals;
 }
@@ -373,7 +373,7 @@ __gen_union_gen union_gen(::tpy::Union<A*, B*> u, ::tpy::Union<A*, B*> v) {
 //     print("ctor:", Probe(rc).dog)
 void method_and_ctor() {
     std::cout << "method:" << " " << ::tpy::print_bool(Shelf().first_is_a()) << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<Pet> rc = Rc<Pet>::new_<Cat>(Cat());
+    ::tpystd::tplib::rc::Rc<Pet> rc = ::tpystd::tplib::rc::Rc<Pet>::new_<Cat>(Cat());
     std::cout << "ctor:" << " " << ::tpy::print_bool(Probe(rc).dog) << "\n" << ::tpy::check_signals;
 }
 
@@ -485,7 +485,7 @@ void comprehension() {
 //
 //     print("closure:", inner())
 void closure() {
-    ::tpystd::tplib::rc::Rc<Pet> rc = Rc<Pet>::new_<Dog>(Dog());
+    ::tpystd::tplib::rc::Rc<Pet> rc = ::tpystd::tplib::rc::Rc<Pet>::new_<Dog>(Dog());
     auto inner = [&rc]() -> bool {
         return ::tpy::isinstance_any_of<const Dog>(::tpy::assert_lent(::tpy::deref_check(rc)));
     };
@@ -605,7 +605,7 @@ void main() {
     Shape __tmp_4 = Shape();
     std::cout << "gen: tparam" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::main::tparam_gen<Square>(__tmp_3))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::main::tparam_gen<Shape>(__tmp_4))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::method_and_ctor();
-    ::tpystd::tplib::rc::Rc<Pet> rc = Rc<Pet>::new_<Dog>(Dog());
+    ::tpystd::tplib::rc::Rc<Pet> rc = ::tpystd::tplib::rc::Rc<Pet>::new_<Dog>(Dog());
     {
         auto __src_0 = ::tpyapp::main::gen(rc);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);

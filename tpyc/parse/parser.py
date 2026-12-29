@@ -549,6 +549,8 @@ class Parser:
         self._warnings: list[ParseWarning] = []
         self._imports = ImportProcessor(self._warn)
         self._view = ParseView(self._imports.chain)
+        # The names the function body being parsed declares `global`.
+        self._global_names: list[str] = []
         # `genexpr_walrus_used_outside` of the tree being parsed, and the
         # walrus nodes built so far by their ast node.
         self._genexpr_walrus_outside: IdentityMap[ast.GeneratorExp, list[ast.NamedExpr]] = \
@@ -661,7 +663,10 @@ class Parser:
             return self._view.ask(node.id, forms, self._loc(node))
         if isinstance(node, ast.Attribute):
             qualified = self._resolve_qualified_type_name(node)
-            return qualified if qualified in forms else None
+            if qualified not in forms:
+                return None
+            self._view.note_module(node.value.id, qualified[0], self._loc(node.value))
+            return qualified
         return None
 
     def _resolve_qualified_type_name(self, node: ast.Attribute) -> tuple[str, str] | None:
@@ -1138,6 +1143,7 @@ class Parser:
         if isinstance(func_node, ast.Attribute) and isinstance(func_node.value, ast.Name):
             resolved = self._resolve_qualified_type_name(func_node)
             if resolved:
+                self._view.note_module(func_node.value.id, resolved[0], self._loc(func_node))
                 return (resolved[0], resolved[1], arg_value)
             return None
 
@@ -1534,6 +1540,13 @@ class Parser:
         validated_kwargs = raw_kwargs if schema.kwargs else {}
         return (pos_arg, validated_kwargs)
 
+    def _note_module_macro(self, dec: ast.expr, qname: str,
+                           reads: dict[str, SourceLocation]) -> None:
+        """Record in `reads` where the macro decorator `dec` is read, if it
+        is spelled through a module."""
+        if isinstance(dec.func if isinstance(dec, ast.Call) else dec, ast.Attribute):
+            reads[qname] = self._loc(dec)
+
     def _extract_decorator_kwargs(self, dec: ast.expr, arg: object, class_name: str) -> dict[str, Any]:
         """Extract keyword arguments from a macro decorator call.
 
@@ -1778,9 +1791,7 @@ class Parser:
                 # Treat as a macro decorator -- extract kwargs and store for later
                 macro_kwargs = self._extract_decorator_kwargs(dec, arg, node.name)
                 pending_macros.append((qname, macro_kwargs))
-                if isinstance(dec.func if isinstance(dec, ast.Call) else dec,
-                              ast.Attribute):
-                    module_macro_reads[qname] = self._loc(dec)
+                self._note_module_macro(dec, qname, module_macro_reads)
 
         # A conditional override (@unsafe_send with if_params_*) and an
         # unconditional one (bare @unsafe_send / @nosend) on the same trait
@@ -2632,6 +2643,7 @@ class Parser:
         send_override: bool | None = None
         sync_override: bool | None = None
         pending_macros: list[tuple[str, dict[str, Any]]] = []
+        module_macro_reads: dict[str, SourceLocation] = {}
         for dec in node.decorator_list:
             # Detect @prop_name.setter / @prop_name.deleter before general resolution
             func_node_check = dec.func if isinstance(dec, ast.Call) else dec
@@ -2730,6 +2742,7 @@ class Parser:
                 # if unregistered).
                 macro_kwargs = self._extract_decorator_kwargs(dec, arg, node.name)
                 pending_macros.append((qname, macro_kwargs))
+                self._note_module_macro(dec, qname, module_macro_reads)
         decorated_linkage = method_linkage
         if overload_form is not OverloadForm.OVERLOAD:
             # A `typing.overload` stub declares a signature of the trailing
@@ -2939,14 +2952,15 @@ class Parser:
         # The body sees the method's own type params too.
         class_scope, self._type_param_scope = (self._type_param_scope,
                                                type_param_scope)
+        global_names: list[str] = []
         try:
             if overload_form is not None:
                 body, is_stub = self._overload_variant_body(
-                    node, overload_form,
+                    node, overload_form, global_names,
                     has_native_impl=(method_linkage != FunctionLinkage.DEFAULT
                                      or cpp_template is not None))
             else:
-                body = [] if is_stub else self._parse_function_body(node.body)
+                body = [] if is_stub else self._parse_function_body(node.body, global_names)
         finally:
             self._type_param_scope = class_scope
 
@@ -3031,6 +3045,8 @@ class Parser:
             send_override=send_override,
             sync_override=sync_override,
             pending_macros=pending_macros,
+            module_macro_reads=module_macro_reads,
+            names_global=global_names,
             loc=self._loc(node)
         )
         return method
@@ -3077,6 +3093,7 @@ class Parser:
         send_override: bool | None = None
         sync_override: bool | None = None
         pending_macros: list[tuple[str, dict[str, Any]]] = []
+        module_macro_reads: dict[str, SourceLocation] = {}
         for dec in node.decorator_list:
             qname, arg = self._require_decorator(dec, f"function '{node.name}'")
             if qname == qnames.TYPE_PARAM_DEFAULT:
@@ -3191,6 +3208,7 @@ class Parser:
                 # registry and errors if unregistered). Mirrors the class path.
                 macro_kwargs = self._extract_decorator_kwargs(dec, arg, node.name)
                 pending_macros.append((qname, macro_kwargs))
+                self._note_module_macro(dec, qname, module_macro_reads)
 
         # Extract type parameters from Python 3.12+ syntax: def foo[T, U]():
         # Bounds: def foo[T: Comparable](): (protocol bound)
@@ -3298,9 +3316,10 @@ class Parser:
             if err is not None:
                 raise ParseError(err, node)
 
+        global_names: list[str] = []
         if overload_form is not None:
             body, is_stub = self._overload_variant_body(
-                node, overload_form,
+                node, overload_form, global_names,
                 has_native_impl=(linkage != FunctionLinkage.DEFAULT
                                  or cpp_template is not None))
         elif builtin_decorator_key is not None:
@@ -3328,9 +3347,9 @@ class Parser:
                 raise ParseError(
                     f"@export function '{node.name}' must have a body (it exports a TPy function)",
                     node)
-            body = self._parse_function_body(node.body)
+            body = self._parse_function_body(node.body, global_names)
         else:
-            body = self._parse_function_body(node.body)
+            body = self._parse_function_body(node.body, global_names)
 
         # Restore the scope
         self._type_param_scope = old_scope
@@ -3397,12 +3416,14 @@ class Parser:
             send_override=send_override,
             sync_override=sync_override,
             pending_macros=pending_macros,
+            module_macro_reads=module_macro_reads,
+            names_global=global_names,
             loc=self._loc(node)
         )
 
     def _overload_variant_body(
         self, node: ast.FunctionDef | ast.AsyncFunctionDef, form: OverloadForm,
-        has_native_impl: bool,
+        global_names: list[str], has_native_impl: bool,
     ) -> tuple[list[TpyStmt], bool]:
         """Body and is_stub of an @overload stub or @dispatch variant.
 
@@ -3432,7 +3453,7 @@ class Parser:
                 f"its own implementation (a body, @native or @cpp_template); "
                 f"use @overload stubs with a trailing implementation instead",
                 node)
-        return ([] if bodyless else self._parse_function_body(node.body)), bodyless
+        return ([] if bodyless else self._parse_function_body(node.body, global_names)), bodyless
 
     def _check_stub_only_kwarg(self, dec: ast.expr | None,
                                node: ast.FunctionDef | ast.AsyncFunctionDef,
@@ -3532,7 +3553,7 @@ class Parser:
         if isinstance(node, ast.Attribute):
             self._note_type_head(node, type_param_scope)
             bare = _bare_class_constant_ref(
-                self._resolve_qualified_type_name(node), loc)
+                self._names_form(node, *_BARE_WRAPPERS), loc)
             if bare is not None:
                 return bare
             dotted = self._dotted_type_ref_name(node)
@@ -3625,7 +3646,7 @@ class Parser:
                         if reads_outer else None)
             raw_name: str | None = node.value.id
         elif isinstance(node.value, ast.Attribute):
-            resolved = self._resolve_qualified_type_name(node.value)
+            resolved = self._names_form(node.value, *_WRAPPERS)
             raw_name = self._dotted_type_ref_name(node.value)
         else:
             raise _UnparsedAnnotation(node)
@@ -3922,12 +3943,16 @@ class Parser:
         except ParseError as e:
             return (), e.message
 
-    def _parse_function_body(self, nodes: list[ast.stmt]) -> list[TpyStmt]:
-        outer, self._view.in_body = self._view.in_body, True
+    def _parse_function_body(self, nodes: list[ast.stmt],
+                             global_names: list[str]) -> list[TpyStmt]:
+        """Parse a function body, adding to `global_names` what it declares
+        `global` (`TpyFunction.names_global`)."""
+        outer = self._view.in_body, self._global_names
+        self._view.in_body, self._global_names = True, global_names
         try:
             return self._parse_body(nodes)
         finally:
-            self._view.in_body = outer
+            self._view.in_body, self._global_names = outer
 
     def _parse_body(self, nodes: list[ast.stmt]) -> list[TpyStmt]:
         """Parse a list of statements, flattening any multi-statement expansions."""
@@ -4077,6 +4102,7 @@ class Parser:
             return TpyContinue(loc=loc)
 
         elif isinstance(node, ast.Global):
+            self._global_names.extend(node.names)
             return TpyGlobal(node.names, loc=loc)
 
         elif isinstance(node, ast.Raise):

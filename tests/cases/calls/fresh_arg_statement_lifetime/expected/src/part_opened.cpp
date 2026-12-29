@@ -76,7 +76,7 @@ std::string classify(const ::tpy::BigInt& n) {
 //     print("opened lambda", f())
 void main() {
     std::cout << "opened base-init" << " " << Child(3).n << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<DynP>> rc = Rc<::tpystd::tplib::box::Box<DynP>>::new_<::tpystd::tplib::box::Box<DynP>>(::tpystd::tplib::box::Box<DynP>(::tpy::make_adapter<DynP>(KMut(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})))));
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<DynP>> rc = ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<DynP>>::new_<::tpystd::tplib::box::Box<DynP>>(::tpystd::tplib::box::Box<DynP>(::tpy::make_adapter<DynP>(KMut(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})))));
     std::cout << "opened nested ctor" << " " << rc.get().get().ping() << "\n" << ::tpy::check_signals;
     int32_t n = 0;
     while ((::tpyapp::part_opened::anyslot<Cell>("w", ::tpy::as_mut_lvalue(::tpyapp::part_opened::mk_cell())) && (n < 1))) {

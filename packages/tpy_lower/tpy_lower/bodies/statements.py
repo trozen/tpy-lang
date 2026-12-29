@@ -158,9 +158,10 @@ class _Statements:
         hidden one counts, and each round stores it."""
         code, values = self.values.code, self.values
         start, stop, step = sema.counted(code, s)
-        t = sema.body_type(code, sema.variable_type(code, s), line)
-        sema.syntax.only(s, "var", "iterable", "body", "elem_type", "iter_text", "hoist_loop_var",
-                         "loop_body_rebinds", "var_live_after", "const_loop_var")
+        gives = sema.body_type(code, sema.variable_type(code, s), line)
+        t = sema.body_type(code, sema.step_type(s), line)
+        sema.syntax.only(s, "var", "iterable", "body", "elem_type", "step_conversion", "iter_text",
+                         "hoist_loop_var", "loop_body_rebinds", "var_live_after", "const_loop_var")
         place = values.place(s.var, line)
 
         def bound(e: sema.syntax.TpyExpr | None, default: int) -> Value:
@@ -174,9 +175,10 @@ class _Statements:
         if isinstance(place, Local) and due == t:
             return ForEach(place, source, self.body(s.body))
         counts = values.hidden_local(t)
-        # Besides defaults the only conversion that the analysis does not say.
-        each = values.at(line, Store(
-            place, values.into(values.at(line, Read(counts)), due, line)))
+        # Of a name that a `global` statement declares the analysis says no conversion.
+        number = values.into(values.at(line, Read(counts)),
+                             gives if isinstance(place, Local) else due, line)
+        each = values.at(line, Store(place, values.due(number, due, line)))
         return ForEach(counts, source, (each, *self.body(s.body)))
 
     def _store(self, name: str, value: Value, line: int | None) -> Stmt:

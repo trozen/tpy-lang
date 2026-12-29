@@ -62,6 +62,6 @@ inline Val::Val(int32_t x) : x(x) {}
 
 // def __init__(self) -> None:
 //     self.shared = Rc.new(Val(0))
-inline Holder::Holder() : shared(Rc<Val>::new_<Val>(Val(0))) {}
+inline Holder::Holder() : shared(::tpystd::tplib::rc::Rc<Val>::new_<Val>(Val(0))) {}
 void __tpy_init();
 } // namespace tpyapp::main

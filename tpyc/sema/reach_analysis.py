@@ -150,7 +150,8 @@ def compute_reached_symbols(
     # whether or not the type walk also lands on it. Preserves the
     # backward-compatible "import => include" behavior; the type walk below
     # only adds more, never subtracts.
-    for mod_name in module.user_module_imports:
+    # A module read off a package needs no import of the reader's own.
+    for mod_name in (*module.user_module_imports, *analyzer.ctx.read_modules):
         add_module(mod_name)
 
     # Function re-export reach: when this module imports a function from

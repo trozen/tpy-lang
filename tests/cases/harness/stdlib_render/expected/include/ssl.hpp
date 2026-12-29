@@ -7,6 +7,7 @@
 #include "tpystd/_bindings/mbedtls.hpp"
 #include "tpystd/io.hpp"
 #include "tpystd/os.hpp"
+#include "tpystd/os/path.hpp"
 #include "tpystd/socket.hpp"
 #include "tpystd/tplib.hpp"
 #include "tpystd/tplib/rc.hpp"

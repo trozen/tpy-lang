@@ -38,7 +38,7 @@ void main() {
     std::span<int32_t> view = std::span<int32_t>(xs);
     ::tpy::__setitem__(view, 0, 9);
     std::cout << "named Span:" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
-    std::cout << "named user generic:" << " " << ::tpy::ListPrinter(::tpyapp::prelude::Buf<int32_t, 4>(7).items) << " " << Maker<int32_t>::doubled(3) << "\n" << ::tpy::check_signals;
+    std::cout << "named user generic:" << " " << ::tpy::ListPrinter(::tpyapp::prelude::Buf<int32_t, 4>(7).items) << " " << ::tpyapp::prelude::Maker<int32_t>::doubled(3) << "\n" << ::tpy::check_signals;
     std::cout << "named values:" << " " << (::tpy::__getitem__((*::tpyapp::prelude::fns), 1))(5) << " " << ::tpy::__getitem__((*::tpyapp::prelude::cells), 0).bump() << " " << ::tpy::__getitem__((*::tpyapp::prelude::named), "int").bump() << "\n" << ::tpy::check_signals;
     std::cout << "named values changed:" << " " << ::tpy::__getitem__((*::tpyapp::prelude::cells), 0).n << " " << ::tpy::__getitem__((*::tpyapp::prelude::named), "int").n << "\n" << ::tpy::check_signals;
     ::tpyapp::part_star::main();

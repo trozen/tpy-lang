@@ -49,11 +49,11 @@ def readonly_source(h: readonly[H], v: Box) -> None:
 def nested_rebound(b: Own[Box] | None) -> None:
     def clear() -> None:
         nonlocal b
-        b = None
+        del b
 
     t = (Box(1), 1)
     if b is not None:
-        # nested-rebound-param: 'clear' may replace what 'b' holds.
+        # nested-rebound-param: 'clear' may end what 'b' holds.
         t = (b, 2)  # tpyc: error(/'t' keeps objects of its own in storage of 'nested_rebound', so a binding of it that owns nothing may point only into a parameter's or self's storage for now; here it points into 'b', a parameter a nested function rebinds; bind this value to a name of its own/)
     clear()
     print(t[0].n)

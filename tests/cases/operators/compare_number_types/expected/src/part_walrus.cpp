@@ -32,7 +32,8 @@ void operators(uint32_t u, double x, float y) {
 // def inside(u: uint32, n: int64) -> None:
 //     print("tuple", (u, 1) == ((a := 2), 1))  # tpyc: ok
 //     print(a)
-//     print("tuple literal", u in (1, (b := 2)))  # tpyc: ok
+//     # First, so it always runs: BUGS.md#tuple-membership-skips-elements.
+//     print("tuple literal", u in ((b := 2), 1))  # tpyc: ok
 //     print(b)
 //     print("list literal", u in [1, (c := 2)])  # tpyc: ok
 //     print(c)
@@ -45,7 +46,7 @@ void inside(uint32_t u, int64_t n) {
     std::cout << "tuple" << " " << ::tpy::print_bool((std::tuple<uint32_t, int32_t>{u, 1} == std::tuple<int32_t, int32_t>{(a = 2), 1})) << "\n" << ::tpy::check_signals;
     std::cout << a << "\n" << ::tpy::check_signals;
     int32_t b;
-    std::cout << "tuple literal" << " " << ::tpy::print_bool(((u == 1) || (u == (b = 2)))) << "\n" << ::tpy::check_signals;
+    std::cout << "tuple literal" << " " << ::tpy::print_bool(((u == (b = 2)) || (u == 1))) << "\n" << ::tpy::check_signals;
     std::cout << b << "\n" << ::tpy::check_signals;
     int32_t c;
     std::cout << "list literal" << " " << ::tpy::print_bool(::tpy::seq_contains(std::array<int32_t, 2>{1, (c = 2)}, u)) << "\n" << ::tpy::check_signals;

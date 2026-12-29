@@ -5,7 +5,6 @@
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
 #include "bb.hpp"
-#include "p.hpp"
 #include "p/auxpkg.hpp"
 #include "p/auxpkg/leaf.hpp"
 

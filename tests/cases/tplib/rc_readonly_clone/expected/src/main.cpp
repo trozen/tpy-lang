@@ -52,7 +52,7 @@ int32_t downgrade_readonly(const ::tpystd::tplib::rc::Rc<Counter>& r) {
 //     reg = Registry(a.clone())
 //     print(reg.handle().get().n)
 void main() {
-    ::tpystd::tplib::rc::Rc<Counter> a = Rc<Counter>::new_<Counter>(Counter(1));
+    ::tpystd::tplib::rc::Rc<Counter> a = ::tpystd::tplib::rc::Rc<Counter>::new_<Counter>(Counter(1));
     ::tpystd::tplib::rc::Rc<Counter> b = a.clone();
     b.get().n = 42;
     std::cout << ::tpyapp::main::observe(a) << "\n" << ::tpy::check_signals;

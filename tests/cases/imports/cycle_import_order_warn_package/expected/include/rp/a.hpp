@@ -5,9 +5,9 @@
 #include "rp/a_fwd.hpp"
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "rp.hpp"
 #include "rp/b_fwd.hpp"
 #include "rp/c.hpp"
+#include "rp.hpp"
 
 namespace tpyapp::rp::a {
 

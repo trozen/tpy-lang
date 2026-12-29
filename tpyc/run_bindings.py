@@ -245,6 +245,13 @@ def _statement_row(index: int, stmt: RunStatement
                  for d in dels for name in d.names]
 
 
+def statement_events(index: int, stmt: RunStatement) -> list[RunBinding]:
+    """What run statement `stmt` does to the module's names as written: the
+    bindings, then the `del`s."""
+    bound, dels = _statement_row(index, stmt)
+    return [*bound, *dels]
+
+
 def declaration_kind(stmt: RunStatement) -> str | None:
     """How a message names what run statement `stmt` declares: a def, class,
     protocol, enum (`RunBindingKind.DEFINITION`) or type alias, else None."""
@@ -341,6 +348,10 @@ class ModuleBindings:
         """The names run statement `stmt` of the module binds, in its
         order, a bare annotation's included."""
         return self._rows[stmt]
+
+    def statement_events(self, stmt: RunStatement) -> list[RunBinding]:
+        """`statement_events` of run statement `stmt` of the module."""
+        return [*self._rows[stmt], *(d for d in self.deletions if d.stmt is stmt)]
 
     def binding_of(self, stmt: RunStatement, name: str) -> RunBinding | None:
         """The binding of `name` run statement `stmt` makes, if it makes

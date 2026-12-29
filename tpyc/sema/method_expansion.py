@@ -582,6 +582,7 @@ def copy_overload_implementation(impl: TpyFunction,
             kwarg_type=stub.kwarg_type,
             **_stub_receiver_access(stub, impl),
             pending_macros=list(impl.pending_macros),
+            module_macro_reads=dict(impl.module_macro_reads),
             loc=stub.loc,
         ))
     return copies

@@ -9,6 +9,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Callable, Container, Iterable, Mapping, Protocol
 
 if TYPE_CHECKING:
+    from .module_run import ModuleRun
     from .parse.nodes import ImportRecord, SourceLocation
     from .run_bindings import ModuleBindings, RunBinding
 
@@ -112,7 +113,8 @@ class ParseRead:
     chose a node's form. None: a type position reads the name, which means
     what the complete chain says. `in_body`: a function body reads it, once
     the module's names are complete. `within`: whether the brackets of a call
-    that hold it, read as types, are types."""
+    that hold it, read as types, are types. `module`: the module the name was
+    taken for, to read one of `forms` off it."""
     name: str
     index: int
     loc: 'SourceLocation | None'
@@ -120,6 +122,7 @@ class ParseRead:
     answer: Pair | None = None
     in_body: bool = False
     within: Callable[[], bool] | None = None
+    module: str | None = None
 
     def answer_of(self, pair: Pair | None) -> Pair | None:
         return pair if self.forms is not None and pair in self.forms else None
@@ -155,6 +158,9 @@ class OuterNames:
         # emitted, and a frontend's functions and variables.
         self.emitted: dict[str, OwnKind] = {}
         self.imports: dict[str, Target] = {}
+        # The module's names over the run of the program's imports, once that
+        # entered it: a submodule of it is bound there.
+        self.run: 'ModuleRun | None' = None
         # The star import statements (`ImportRecord.star_names`), in order.
         self.stars: 'list[ImportRecord]' = []
         self._builtins = builtins
@@ -195,6 +201,17 @@ class OuterNames:
         """What a read of `name` in the module means; with `above`, what the
         run statements before that one give it. A name no statement spells
         (a frontend's import) is bound before them all."""
+        return self._submodule(name, above) or self.stated(name, above)
+
+    def _submodule(self, name: str, above: int | None = None) -> OuterName | None:
+        if self.run is None:
+            return None
+        module = self.run.submodule(name, self.run.steps[above] if above is not None else None)
+        return OuterName(Layer.IMPORT, Target(module, None)) if module is not None else None
+
+    def stated(self, name: str, above: int | None = None) -> OuterName | None:
+        """`lookup`, of what the module's statements bind: its submodules
+        aside."""
         own, imported, stars = self.hides_import(name), self.imports.get(name), self.stars
         rows = self.bindings.of(name) if self.bindings is not None else []
         last = next((b for b in reversed(rows) if b.name == name
@@ -252,7 +269,7 @@ class OuterNames:
 
     def muted(self, name: str) -> 'list[ImportRecord]':
         """The stars bringing `name` that another binding of it hides."""
-        found = self.lookup(name)
+        found = self.stated(name)
         return [s for s in self.stars if name in s.star_names
                 and (found is None or s is not found.star)]
 
@@ -260,7 +277,11 @@ class OuterNames:
         """`lookup`, for sema, which reads a variable of the module where it
         is bound (never, in `if False: name = 1`) and the import or star above
         that."""
-        found = self.lookup(name)
+        return self._submodule(name) or self.read_stated(name)
+
+    def read_stated(self, name: str) -> OuterName | None:
+        """`read`, of what the module's statements bind."""
+        found = self.stated(name)
         if (found is not None and found.layer is Layer.OWN
                 and self.bindings is not None and not self.bindings.defines(name)):
             above = self._imported(name, self.imports.get(name), self.stars)
@@ -278,9 +299,10 @@ class OuterNames:
         return found
 
     def modules(self) -> dict[str, str]:
-        """Each name an import or star of the module binds to a module, with
-        that module."""
+        """Each name of the module that is a module, with that module."""
         names = self.imports.keys() | {n for s in self.stars for n in s.star_names}
+        if self.run is not None:
+            names |= self.run.submodules()
         return {name: f.target.module for name in names
                 if (f := self.read(name)) is not None
                 and f.target is not None and f.target.name is None}
@@ -289,7 +311,8 @@ class OuterNames:
 
     def attribute(self, name: str) -> OuterName | None:
         """What `name` is for a module importing it from this one: this
-        module's own name (OWN), or what it imports."""
+        module's own name (OWN), or what it imports. An import that found the
+        submodule of that name takes the module itself."""
         own = self._outward_kind(name)
         if own is not None and own is not OwnKind.DECLARED:
             return OuterName(Layer.OWN, kind=own)
@@ -369,6 +392,12 @@ class ParseView:
         if self.at is not None:
             self.chain.parse_reads.append(
                 ParseRead(name, self.at, loc, (pair,), pair, self.in_body))
+
+    def note_module(self, name: str, module: str, loc: 'SourceLocation | None') -> None:
+        """Log that the parser read a form off `name`, taken for `module`."""
+        if self.at is not None:
+            self.chain.parse_reads.append(
+                ParseRead(name, self.at, loc, (), in_body=self.in_body, module=module))
 
     def ask_union(self, arms: 'list[tuple[str, SourceLocation | None]]',
                   forms: Container[Pair], is_alias: bool) -> None:

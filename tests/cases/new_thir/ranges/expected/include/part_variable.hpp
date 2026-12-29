@@ -29,6 +29,9 @@ int32_t nested(int32_t n);
 // def changed_in_a_branch(n: int32):
 void changed_in_a_branch(int32_t n);
 
+// def widened_by_its_body(n: int32, big: int64) -> int64:
+int64_t widened_by_its_body(int32_t n, int64_t big);
+
 // def variable():
 void variable();
 

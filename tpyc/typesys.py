@@ -257,28 +257,14 @@ def error_cpp(error: str | None, analyzer) -> str | None:
 
 def error_return_to_cpp(name: str, current_module: str | None,
                         registry: 'TypeRegistry') -> str:
-    """Map a qualified exception name to its C++ type name.
-
-    Uses the same resolution as any other type:
-    - @native types: record.native_name (works for builtins AND user native types)
-    - User types in current module: bare name
-    - User types in other modules: qualified_cpp_name(module, name)
-    Aliased imports (`from X import error as MyErr`) resolve to the
-    underlying record's canonical name before cross-module qualification.
-    """
+    """Map a qualified exception name to its C++ type name, as any use of
+    the class spells it (`exception_record_cpp`). An aliased import
+    (`from X import error as MyErr`) finds its record under the alias."""
     bare = bare_name(name)
     record = registry.find_record(bare)
-    if record and record.native_name:
-        return record.native_name
-    # Aliased import: registry holds the record under the alias, but its
-    # canonical record.name + defining_module are the original. Use the
-    # canonical pair to qualify when the source module differs.
-    if record is not None and record.name != bare and current_module is not None:
-        qual = registry.record_qualification(record, current_module)
-        if qual is not None:
-            source_module, original_name = qual
-            return qualified_cpp_name(source_module, original_name)
-        return record.name
+    if record is not None and (record.native_name or record.name != bare
+                               or record.qualified_name() == name):
+        return exception_record_cpp(record, current_module)
     if "." in name:
         module_path, short = name.rsplit(".", 1)
         if module_path == current_module:
@@ -288,15 +274,17 @@ def error_return_to_cpp(name: str, current_module: str | None,
 
 
 def exception_record_cpp(record: 'RecordInfo', current_module: str | None) -> str:
-    """The C++ type of the exception class `record` at a catch or raise in
-    `current_module`: its `@native` name, else its module-qualified name,
-    else (declared here) its own name, nested classes `::`-joined."""
+    """The C++ type of the class `record` where `current_module` names it (a
+    catch, a raise, a static call): its `@native` name, else its name in the
+    module that declares it -- a package may have no alias of an import --,
+    else (declared here) its own name, nested classes `::`-joined. None for
+    `current_module` always qualifies."""
     if record.native_name:
         return record.native_name
-    if (record.module is None or current_module is None
-            or current_module in (record.module, record.defining_module)):
+    declaring = record.defining_module or record.module
+    if declaring in (None, current_module):
         return local_class_cpp(record.qualified_name(), record.name)
-    return qualified_cpp_name(record.module, record.name)
+    return qualified_cpp_name(declaring, record.name)
 
 
 def handler_exception_record(handler: 'TpyExceptHandler', registry: 'TypeRegistry',

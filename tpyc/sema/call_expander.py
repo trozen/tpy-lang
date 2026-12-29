@@ -20,6 +20,7 @@ from collections import Counter
 from dataclasses import dataclass, fields
 from typing import TYPE_CHECKING, Any, Callable, Iterable
 
+from ..compilation_context import require_current_compiler
 from ..diagnostics import SemanticError
 from ..facts import FactError
 from ..identity_map import IdentityMap
@@ -41,12 +42,12 @@ from ..parse.nodes import (
     TpySetComprehension, TpyStarUnpack, TpyStmt, TpyStrLiteral, TpySubscript,
     TpyTupleLiteral, TpyUnaryOp, TpyVarDecl, TpyWhile, TpyWith, TpyYield,
     callee_fields, comp_scope, fresh_copy, is_bound_callee, is_editable_node,
-    is_parse_node, left_as_given, lexical_fields, mark_node, name_path, ref_at,
-    rewrite_elements, unshare, visible_type_params, walk_body_stmts,
+    is_parse_node, left_as_given, lexical_fields, mark_node, name_path,
+    note_globals, ref_at, rewrite_elements, unshare, visible_type_params, walk_body_stmts,
     written_name_list,
 )
 from ..parse.resolve_refs import _REF_TYPES, _walk_body, _walk_expr_calls
-from ..prescan import local_names_of
+from ..prescan import global_names_in, local_names_of
 from ..symbol_binding import SymbolKind, resolve_definer, walk_attribute_chain
 from ..typesys import FinalType, OwnType, RefType
 from .call_sites import FailedSite, HelperUse, ResolverSite
@@ -100,20 +101,17 @@ def _def_scope(func: TpyFunction, record: TpyRecord | None) -> MacroScope:
     if receiver_name is not None:
         params = [receiver_name, *params]
     names = frozenset(local_names_of(func.body or [], params))
-    globals_: set[str] = set()
     bound = Counter(params)
     defs: set[str] = set()
 
     def note(stmt: TpyStmt) -> None:
         bound.update(written_name_list(stmt))
-        if isinstance(stmt, TpyGlobal):
-            globals_.update(stmt.names)
-        elif isinstance(stmt, TpyNestedDef):
+        if isinstance(stmt, TpyNestedDef):
             defs.add(stmt.func.name)
 
     walk_body_stmts(func.body or [], lambda _e: None, note)
     return MacroScope("def", names, func, record if receiver else None,
-                      frozenset(globals_),
+                      frozenset(func.names_global),
                       frozenset(n for n in defs if bound[n] == 1),
                       visible_type_params(record, func), record is not None)
 
@@ -193,8 +191,9 @@ def _callee_target(ctx: Any, call: TpyExpr, scopes: list[MacroScope]
                  else root)
         if len(path) == 1:
             return _CalleeTarget(start, call.method)
-        return _CalleeTarget(".".join([start, *path[1:]]), call.method,
-                            package_path=".".join(path))
+        module = require_current_compiler().module_path(start, path[1:])
+        return (_CalleeTarget(module, call.method, package_path=".".join(path))
+                if module is not None else None)
     return None
 
 
@@ -350,11 +349,15 @@ class CallExpander:
         target = _callee_target(self.ctx, call, scopes)
         if target is None:
             return None
+        if isinstance(call, TpyMethodCall) and self.ctx.macro_is_module(
+                target.module, target.name):
+            return None
         found = self._macro_at(target.module, target.name)
+        if found is not None and getattr(call, "_tpyc_origin", None) is None:
+            # The expansion takes the callee's place before it is analyzed.
+            self.ctx.settle_callee(call, any(s.kind == "def" for s in scopes))
         if found is not None and target.package_path is not None:
-            # A package chain to a macro (`pkg.sub.m()`) would resolve each
-            # component the way CPython's attribute lookup does, which the
-            # dotted lookup of plain code does not either
+            # `_macro_at` does not follow what each package of the path holds
             # (BUGS.md#dotted-package-path-binding): refused.
             kind = ("resolver macro" if isinstance(found, ResolverSite)
                     else "call macro")
@@ -715,9 +718,9 @@ class CallExpander:
         if held is None:
             return False
         if members:
-            if self.ctx.module_of_bound_path(held, root, members) is not None:
+            if self.ctx.module_of_bound_path(held, root, members, e.loc) is not None:
                 return True
-            module = self.ctx.module_of_bound_path(held, root, members[:-1])
+            module = self.ctx.module_of_bound_path(held, root, members[:-1], e.loc)
             return (module is not None
                     and self._no_variable(module, members[-1]))
         if held.kind is BindingKind.IMPORTED_NAME:
@@ -825,17 +828,10 @@ class CallExpander:
         """Names some def of the module declares `global` (it may bind
         them at module scope)."""
         if self._globals_cache is None:
-            out: set[str] = set()
-
-            def note(stmt: TpyStmt) -> None:
-                if isinstance(stmt, TpyGlobal):
-                    out.update(stmt.names)
             module = self.an._module
-            for func in [*module.functions,
-                         *(m for r in module.all_records() for m in r.methods)]:
-                walk_body_stmts(func.body or [], lambda _e: None, note,
-                                nested_defs=True)
-            self._globals_cache = frozenset(out)
+            self._globals_cache = frozenset().union(*(
+                global_names_in(f)[0] for f in (
+                    *module.functions, *(m for r in module.all_records() for m in r.methods))))
         return self._globals_cache
 
     # -- helpers emitted by call macros ----------------------------------
@@ -879,6 +875,7 @@ class CallExpander:
             unshare(installed)
             func = TpyFunction(name=token, params=own,
                                return_type=return_type, body=installed)
+            note_globals(func)
             func.loc = loc
             defs.append((key, (token, toks)))
             self.emitted[token] = f"{mod}.{name}"

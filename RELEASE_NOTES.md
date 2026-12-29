@@ -1,5 +1,47 @@
 # Release Notes
 
+## Unreleased
+
+### Upgrading
+
+**List a C++ header in the module that needs it.** A submodule no longer
+sees the headers its package's `__init__.py` lists just because it
+imports a sibling. Add `"includes"` to the module that declares the
+`@native`:
+
+```python
+__tpy__ = {"includes": ["lib.hpp"]}   # in pkg/a.py, not only pkg/__init__.py
+```
+
+or move the declarations into a `"mod": "native"` module and import them
+from there.
+
+**A package and its submodule sharing a name.** A name `sub` that a package
+imports and its submodule `pkg/sub.py` now follow CPython: the one bound
+last wins. A `sub` the package defines itself is still refused, unless
+`pkg/sub.py` sets its own `cpp_namespace`.
+A read that could come before the last binding is refused, so some
+programs that ran before need a change, mostly these:
+
+- a function that reads `pkg.sub` above the `import pkg.sub` that
+  replaces the package's `sub`: write the import above the function;
+- a builtin used in a package's `__init__.py` above the import of its
+  submodule of that name (`print("loading")`, then
+  `from .print import who`): rename the submodule;
+- a package's `__init__.py` that sets a name in an `if`, `try` or `with`
+  block, reads it, and has a submodule of that name the program loads
+  (`if DEBUG: config = "debug"; print(config)` beside `pkg/config.py`):
+  rename the variable;
+- hand-written C++ that reaches a class through the package
+  (`struct ::tpyapp::shop::Cart` for `from .Cart import Cart` in
+  `shop/__init__.py`): name the class where it is defined,
+  `::tpyapp::shop::Cart::Cart`;
+- `@dataclass`, `argparse` or the JSON `@model` used in a package's
+  `__init__.py` that also loads a submodule named like a builtin they
+  use (`repr`, `hash`, `len`, `print`, `open`): move that code to a
+  module of the package, such as `pkg/point.py`, and import it from
+  there.
+
 ## 0.8.0 (2026-12-23)
 
 148 commits since 0.7.0, mostly about correctness: fewer silent wrong

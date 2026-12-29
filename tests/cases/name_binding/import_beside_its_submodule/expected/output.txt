@@ -1,0 +1,7 @@
+class 14 4 10
+exception main shop 5 -1
+function 14 21 EUR
+rebound 2 10 4 rate mark step
+enum BIG 1
+private enum 2 2
+c cycle 14 41

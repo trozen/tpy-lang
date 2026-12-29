@@ -1,0 +1,11 @@
+none 3 a string too long for the inline buffer 2
+none True
+new 3 a string too long for the inline buffer 2
+new 7 a string too long for the inline buffer 7
+param 4 a string too long for the inline buffer 3
+param True
+readonly 4 a string too long for the inline buffer 4
+generator 5
+generator 6
+generator True
+delete 6 a string too long for the inline buffer 6

@@ -106,13 +106,13 @@ void main() {
     std::cout << std::string(::tpy::repr_of(::tpystd::datetime::datetime(::tpy::BigInt(2026), ::tpy::BigInt(7), ::tpy::BigInt(3), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(9)))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpystd::datetime::datetime(::tpy::BigInt(2026), ::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3), ::tpy::BigInt(4), ::tpy::BigInt(5), ::tpy::BigInt(678901)).isoformat() << "\n" << ::tpy::check_signals;
     std::cout << dt.weekday() << " " << dt.isoweekday() << " " << dt.toordinal() << "\n" << ::tpy::check_signals;
-    std::cout << datetime::combine(::tpystd::datetime::date(::tpy::BigInt(2021), ::tpy::BigInt(3), ::tpy::BigInt(5)), ::tpystd::datetime::time(::tpy::BigInt(9), ::tpy::BigInt(8), ::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
-    std::cout << datetime::combine(::tpystd::datetime::date(::tpy::BigInt(2020), ::tpy::BigInt(2), ::tpy::BigInt(29)), ::tpystd::datetime::time(::tpy::BigInt(23), ::tpy::BigInt(59), ::tpy::BigInt(59), ::tpy::BigInt(999999))) << "\n" << ::tpy::check_signals;
-    std::cout << datetime::utcfromtimestamp(static_cast<double>(0)) << "\n" << ::tpy::check_signals;
-    std::cout << datetime::utcfromtimestamp(1751551805.5) << "\n" << ::tpy::check_signals;
-    std::cout << datetime::utcfromtimestamp(-(1.25)) << "\n" << ::tpy::check_signals;
-    std::cout << datetime::utcfromtimestamp(static_cast<double>(86399)) << "\n" << ::tpy::check_signals;
-    std::cout << datetime::utcfromtimestamp(253402300799.5) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::combine(::tpystd::datetime::date(::tpy::BigInt(2021), ::tpy::BigInt(3), ::tpy::BigInt(5)), ::tpystd::datetime::time(::tpy::BigInt(9), ::tpy::BigInt(8), ::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::combine(::tpystd::datetime::date(::tpy::BigInt(2020), ::tpy::BigInt(2), ::tpy::BigInt(29)), ::tpystd::datetime::time(::tpy::BigInt(23), ::tpy::BigInt(59), ::tpy::BigInt(59), ::tpy::BigInt(999999))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::utcfromtimestamp(static_cast<double>(0)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::utcfromtimestamp(1751551805.5) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::utcfromtimestamp(-(1.25)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::utcfromtimestamp(static_cast<double>(86399)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::datetime::datetime::utcfromtimestamp(253402300799.5) << "\n" << ::tpy::check_signals;
     std::cout << ((dt) + (::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(10)))) << "\n" << ::tpy::check_signals;
     std::cout << ((dt) + (::tpystd::datetime::timedelta(::tpy::BigInt(-1), ::tpy::BigInt(0), ::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
     std::cout << ((dt).__sub____timedelta(::tpystd::datetime::timedelta(::tpy::BigInt(2), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(15)))) << "\n" << ::tpy::check_signals;
@@ -161,7 +161,7 @@ void main() {
     }
     {
         try {
-            ::tpystd::datetime::datetime bad5 = datetime::utcfromtimestamp(static_cast<double>(static_cast<int64_t>(300000000000)));
+            ::tpystd::datetime::datetime bad5 = ::tpystd::datetime::datetime::utcfromtimestamp(static_cast<double>(static_cast<int64_t>(300000000000)));
             std::cout << "no error" << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::ValueError&) {
             std::cout << "caught timestamp range" << "\n" << ::tpy::check_signals;
@@ -169,7 +169,7 @@ void main() {
     }
     {
         try {
-            ::tpystd::datetime::datetime bad6 = datetime::utcfromtimestamp(static_cast<double>(static_cast<int64_t>(-62135596801)));
+            ::tpystd::datetime::datetime bad6 = ::tpystd::datetime::datetime::utcfromtimestamp(static_cast<double>(static_cast<int64_t>(-62135596801)));
             std::cout << "no error" << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::ValueError&) {
             std::cout << "caught pre-year-1" << "\n" << ::tpy::check_signals;
@@ -177,7 +177,7 @@ void main() {
     }
     {
         try {
-            ::tpystd::datetime::datetime bad7 = datetime::utcfromtimestamp(1e+20);
+            ::tpystd::datetime::datetime bad7 = ::tpystd::datetime::datetime::utcfromtimestamp(1e+20);
             std::cout << "no error" << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::OverflowError&) {
             std::cout << "caught utc time_t overflow" << "\n" << ::tpy::check_signals;
@@ -185,7 +185,7 @@ void main() {
     }
     {
         try {
-            ::tpystd::datetime::datetime bad8 = datetime::fromtimestamp(1e+20);
+            ::tpystd::datetime::datetime bad8 = ::tpystd::datetime::datetime::fromtimestamp(1e+20);
             std::cout << "no error" << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::OverflowError&) {
             std::cout << "caught local time_t overflow" << "\n" << ::tpy::check_signals;
@@ -193,7 +193,7 @@ void main() {
     }
     {
         try {
-            ::tpystd::datetime::datetime bad9 = datetime::fromtimestamp(-(62200000000.0));
+            ::tpystd::datetime::datetime bad9 = ::tpystd::datetime::datetime::fromtimestamp(-(62200000000.0));
             std::cout << "no error" << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::ValueError&) {
             std::cout << "caught local pre-year-1" << "\n" << ::tpy::check_signals;

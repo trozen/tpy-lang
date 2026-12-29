@@ -17,7 +17,7 @@ namespace tpyapp::main {
 //     print(h2.name, h2.shared.get().value)
 //     print("orig", counter.get().value)
 void main() {
-    ::tpystd::tplib::rc::Rc<Counter> counter = Rc<Counter>::new_<Counter>(Counter());
+    ::tpystd::tplib::rc::Rc<Counter> counter = ::tpystd::tplib::rc::Rc<Counter>::new_<Counter>(Counter());
     Holder h1 = Holder("first", counter.clone());
     Holder h2 = Holder("second", counter.clone());
     h1.shared.get().bump();

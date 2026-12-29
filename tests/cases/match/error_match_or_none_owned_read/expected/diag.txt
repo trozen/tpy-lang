@@ -1,0 +1,1 @@
+main.py:23: error: Cannot access field 'n' on type Own[A] | None

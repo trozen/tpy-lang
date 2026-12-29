@@ -21,13 +21,13 @@ namespace tpyapp::main {
 // def lo() -> Own[NK]:
 //     return NK("a", 1)
 ::ls::NK lo() {
-    return ::ls::NK("a", 1);
+    return ::ls::NK(std::string_view("a"), 1);
 }
 
 // def hi() -> Own[NK]:
 //     return NK("p", 5)
 ::ls::NK hi() {
-    return ::ls::NK("p", 5);
+    return ::ls::NK(std::string_view("p"), 5);
 }
 
 // def view_lit() -> int32:  # tpyc: mir(covered)

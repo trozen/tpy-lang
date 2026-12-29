@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     r: Rc[Box[Pet]] = Rc.new(Box(Dog("Rex")))  # tpyc: type(Rc[Box[Pet]])
 //     print(r.get().get().name())
 void main() {
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>> r = Rc<::tpystd::tplib::box::Box<Pet>>::new_<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Rex"))));
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>> r = ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>>::new_<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Rex"))));
     std::cout << r.get().get().name() << "\n" << ::tpy::check_signals;
 }
 

@@ -180,11 +180,11 @@ void hatch_copy_section() {
 //     shared.bump()
 //     print("hatch_rc:", shared.x, r.x)
 void hatch_rc_section() {
-    ::tpystd::tplib::rc::Rc<Point> __slot_1 = Rc<Point>::new_<Point>(Point(12));
+    ::tpystd::tplib::rc::Rc<Point> __slot_1 = ::tpystd::tplib::rc::Rc<Point>::new_<Point>(Point(12));
     ::tpystd::tplib::rc::Rc<Point>* r = &__slot_1;
     ::tpystd::tplib::rc::Rc<Point> shared = r->clone();
     std::optional<::tpystd::tplib::rc::Rc<Point>> __slot_2;
-    r = &*::tpy::slot_write(__slot_2, Rc<Point>::new_<Point>(Point(50)));
+    r = &*::tpy::slot_write(__slot_2, ::tpystd::tplib::rc::Rc<Point>::new_<Point>(Point(50)));
     shared.__deref__().bump();
     std::cout << "hatch_rc:" << " " << shared.__deref__().x << " " << r->__deref__().x << "\n" << ::tpy::check_signals;
 }

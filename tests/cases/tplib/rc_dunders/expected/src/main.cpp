@@ -28,9 +28,9 @@ namespace tpyapp::main {
 //     print(str(a))             # Rc(10)
 //     print(repr(c))            # Rc(20)
 void main() {
-    ::tpystd::tplib::rc::Rc<int32_t> a = Rc<int32_t>::new_<int32_t>(10);
-    ::tpystd::tplib::rc::Rc<int32_t> b = Rc<int32_t>::new_<int32_t>(10);
-    ::tpystd::tplib::rc::Rc<int32_t> c = Rc<int32_t>::new_<int32_t>(20);
+    ::tpystd::tplib::rc::Rc<int32_t> a = ::tpystd::tplib::rc::Rc<int32_t>::new_<int32_t>(10);
+    ::tpystd::tplib::rc::Rc<int32_t> b = ::tpystd::tplib::rc::Rc<int32_t>::new_<int32_t>(10);
+    ::tpystd::tplib::rc::Rc<int32_t> c = ::tpystd::tplib::rc::Rc<int32_t>::new_<int32_t>(20);
     std::cout << ::tpy::print_bool(((a) == (b))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(((a) == (c))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((!((a) == (c)))) << "\n" << ::tpy::check_signals;

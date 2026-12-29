@@ -17,14 +17,14 @@ std::string take(::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpystd::tpl
 // def make() -> Own[Rc[Box[Box[Pet]]]]:
 //     return Rc.new(Box(Box(Dog("Returned"))))
 ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>> make() {
-    return Rc<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>::new_<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>(::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Returned")))));
+    return ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>::new_<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>(::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Returned")))));
 }
 
 // # Context 4: list-literal element under an annotated container type.
 // def collect() -> Own[list[Rc[Box[Pet]]]]:
 //     return [Rc.new(Box(Dog("Listed1"))), Rc.new(Box(Dog("Listed2")))]
 std::vector<::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>>> collect() {
-    return ::tpy::make_vector<::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>>>(Rc<::tpystd::tplib::box::Box<Pet>>::new_<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Listed1")))), Rc<::tpystd::tplib::box::Box<Pet>>::new_<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Listed2")))));
+    return ::tpy::make_vector<::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>>>(::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>>::new_<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Listed1")))), ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>>::new_<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Listed2")))));
 }
 
 // def main() -> None:
@@ -44,10 +44,10 @@ std::vector<::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>>> collect() {
 //     for x in xs:
 //         print(x.get().get().name())
 void main() {
-    std::cout << ::tpyapp::main::take(Rc<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>::new_<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>(::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Arg")))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::take(::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>::new_<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>(::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Arg")))))) << "\n" << ::tpy::check_signals;
     ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>> r2 = ::tpyapp::main::make();
     std::cout << r2.get().get().get().name() << "\n" << ::tpy::check_signals;
-    Holder h = Holder(Rc<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>::new_<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>(::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Field"))))));
+    Holder h = Holder(::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>::new_<::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>>(::tpystd::tplib::box::Box<::tpystd::tplib::box::Box<Pet>>(::tpystd::tplib::box::Box<Pet>(::tpy::make_adapter<Pet>(Dog("Field"))))));
     std::cout << h.r.get().get().get().name() << "\n" << ::tpy::check_signals;
     std::vector<::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<Pet>>> xs = ::tpyapp::main::collect();
     auto& __obj_0 = xs;

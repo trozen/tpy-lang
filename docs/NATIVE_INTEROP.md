@@ -83,7 +83,19 @@ def global_func(x: int32) -> int32: ...
 
 Functions must have a `...` (stub) body. The optional string argument specifies the C/C++ symbol name. See [Rename resolution](#rename-resolution) below for how the string interacts with `cpp_namespace`.
 
-A `str` / `bytes` literal passed to a binding's structural protocol parameter (`def size(s: Sized)`) arrives as its view, as it would at the TPy function with the same signature: `std::string_view("xx")` / `::tpy::bytes_literal(...)`, at every spelling (call, method, operator, `in`, subscript, `del`), a `function=True` member's included. A C++ target that takes `const char*` or `std::string&` for that parameter does not build; declare it taking a view.
+### The calling contract
+
+The compiler calls a binding exactly as it would call a TPy function with the same signature, and assumes it behaves as one. The C++ receives the form each parameter's declared type maps to ([Supported types](#supported-types)): a text literal at a `StrView` parameter arrives as a `std::string_view`. Meeting the contract is the binding author's responsibility. The C++ may take another type as long as no program can tell: a `const std::string_view&`, a template, a type a `std::string_view` converts to. C++ that takes `const char*` or `std::string&` does not fit a `StrView` or `str` parameter: take a `std::string_view` and build the string in C++.
+
+Known exceptions:
+
+- Outside a concrete overload set, a text literal at a binding's `str` parameter arrives as a character array, which a template or an overload set in the C++ can tell from a view (BUGS.md#generic-binding-set-no-literal-pin).
+- A few arguments that are no literal arrive at a `StrView` or `StrView | None` parameter, owned or not, in another C++ type than the declared one; only C++ that deduces or overloads on the type can tell (BUGS.md#binding-strview-param-owned-str-local, BUGS.md#contains-union-needle-not-built).
+- A number literal at a binding's fixed-width parameter (`int64`, `uint8`, `int64 | None`) arrives as a C++ `int`; only C++ that deduces or overloads on the type can tell (BUGS.md#binding-fixed-width-literal-arrives-int).
+- In a plain function, a conditional of two `StrView("...")` literals at a `StrView` parameter arrives as a `const char*`, which picks a C++ `bool` overload over the view (BUGS.md#strview-literal-select-binding-bool-overload).
+- **Freed memory:** in a generator or coroutine, a binding that keeps the view it receives can be left reading freed memory, with no diagnostic, when that view comes from a literal passed at another binding's `str` parameter (BUGS.md#generic-binding-set-no-literal-pin) or from a local or loop variable that holds a literal (BUGS.md#frame-literal-local-owned-string-dangles). In any function, so can a literal passed at a TPy function's `str | int32` parameter that returns a view of it (BUGS.md#union-str-literal-view-dangles), a literal bound by a walrus in the argument, `b.add((w := "text"))` (BUGS.md#str-walrus-copies-or-rejects), and `"text" if flag else None` passed at a `StrView | None` parameter, or at the `str | None` parameter of a TPy function that returns a view of it (BUGS.md#literal-or-none-select-owned-string-dangles). A literal passed directly at a `StrView` parameter is safe to keep.
+
+The contract covers a structural protocol parameter (`def size(s: Sized)`) too: a `str` / `bytes` literal arrives there as its view, `std::string_view("xx")` / `::tpy::bytes_literal(...)`, at every spelling (call, method, operator, `in`, subscript, `del`), a `function=True` member's included.
 
 ### Classes
 
@@ -1103,11 +1115,9 @@ def put(self, item: StrView, label: StrView) -> str: ...
 
 `b.put(name, fresh().text)` compiles, since `label` is only read;
 `b.put(fresh().text, name)` is refused, since the view would outlive the
-temporary. In a generator or coroutine, do not hand a text literal to a
-"stored" view argument of an object that outlives the frame: the view then
-points into the frame (BUGS.md#frame-literal-stored-view-dangles). A free
-function that retains a reference independently of its result has no way to say so (`args=` is for methods) and stays undeclared;
-a constructor declares "stored" as any method does.
+temporary. A free function that retains a reference independently of its
+result has no way to say so (`args=` is for methods) and stays undeclared; a
+constructor declares "stored" as any method does.
 
 The promise says nothing about signal handlers, other threads, or input and
 output; `checks_signals=True` is declared on its own.
@@ -1648,6 +1658,7 @@ Native functions can use any type with a direct C++ mapping:
 | `float32` | `float` |
 | `bool` | `bool` |
 | `str` | `std::string` (param: `std::string_view`) |
+| `StrView` | `std::string_view` |
 | `None` (return) | `void` |
 | `Ptr[T]` | `T*` |
 | `Ptr[readonly[T]]` | `const T*` |

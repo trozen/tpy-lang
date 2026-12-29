@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     r.get().x = int32(7)
 //     print(r.get().x)
 void main() {
-    ::tpystd::tplib::rc::Rc<State> r = Rc<State>::new_<State>(State(42));
+    ::tpystd::tplib::rc::Rc<State> r = ::tpystd::tplib::rc::Rc<State>::new_<State>(State(42));
     std::cout << r.get().x << "\n" << ::tpy::check_signals;
     std::cout << r.get().doubled() << "\n" << ::tpy::check_signals;
     r.get().x = 7;

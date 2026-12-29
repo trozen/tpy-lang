@@ -143,7 +143,7 @@ void empty_literal_arm(std::vector<std::string>& xs, bool flag) {
 //     print("sources sorted:", s, vs)
 void sorted_keeps(std::vector<std::string_view>& vs) {
     std::vector<std::string_view> s = ::tpy::builtin_sorted<::tpy::storage_t<std::string_view>>(vs);
-    s.push_back("z");
+    s.push_back(std::string_view("z"));
     std::cout << "sources sorted:" << " " << ::tpy::ListPrinter(s) << " " << ::tpy::ListPrinter(vs) << "\n" << ::tpy::check_signals;
 }
 
@@ -215,8 +215,8 @@ void main() {
     ::tpyapp::part_view_sources::empty_literal_arm(::tpy::as_mut_lvalue(std::vector<std::string>{"  old  "}), true);
     ::tpyapp::part_view_sources::empty_literal_arm(::tpy::as_mut_lvalue(std::vector<std::string>{"  old  "}), false);
     std::vector<std::string_view> lv = std::vector<std::string_view>{};
-    lv.push_back("b");
-    lv.push_back("a");
+    lv.push_back(std::string_view("b"));
+    lv.push_back(std::string_view("a"));
     ::tpyapp::part_view_sources::sorted_keeps(lv);
     ::tpyapp::part_view_sources::comprehension_keys(::tpy::as_mut_lvalue(std::vector<std::string>{" a ", " b "}));
 }

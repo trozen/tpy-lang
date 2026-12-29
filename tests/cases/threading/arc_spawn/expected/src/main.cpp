@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     h3 = spawn(Hammer(a.clone(), 1000))
 //     print(h1.join() + h2.join() + h3.join())  # 3 * 1000 * 7 = 21000
 void main() {
-    ::tpystd::tplib::arc::Arc<Counter> a = Arc<Counter>::new_<Counter>(Counter(7));
+    ::tpystd::tplib::arc::Arc<Counter> a = ::tpystd::tplib::arc::Arc<Counter>::new_<Counter>(Counter(7));
     ::tpystd::tpy::thread::JoinHandle<int32_t> h1 = ::tpystd::tpy::thread::spawn<int32_t, Hammer>(Hammer(a.clone(), 1000));
     ::tpystd::tpy::thread::JoinHandle<int32_t> h2 = ::tpystd::tpy::thread::spawn<int32_t, Hammer>(Hammer(a.clone(), 1000));
     ::tpystd::tpy::thread::JoinHandle<int32_t> h3 = ::tpystd::tpy::thread::spawn<int32_t, Hammer>(Hammer(a.clone(), 1000));

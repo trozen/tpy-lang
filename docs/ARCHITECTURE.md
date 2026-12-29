@@ -121,7 +121,10 @@ import-ordered layers; `_finalize_workspace` runs once, after the last layer
 macro-module state follows holds within one layer only, so state a module in a
 later layer writes -- even one inside the reader's import closure -- may be
 unordered across layers, and a split may change what a macro reads
-(docs/MACRO_DESIGN.md "Macro-module state"). The test harness relies on it to analyze the
+(docs/MACRO_DESIGN.md "Macro-module state"). Another: a package attribute an
+earlier layer's module reads is what that layer's own imports left it, so a
+submodule only a later layer loads over it is not seen (no caller prepares a
+layer of program modules; the stdlib has no such package). The test harness relies on it to analyze the
 stdlib once per worker and fork a prepared compiler per case (`tests/README.md`
 "Forked compiles"): `finish(entry, reuse=True)` re-points a prepared compiler at
 another program and raises `LayerReuseRefused` when the entry point is named
@@ -191,7 +194,9 @@ TPy pre-registers every name of every cycle member, so a cycle member
 can read a peer that CPython would still have partially initialized.
 `tpyc/import_order.py` is one interpreter of CPython's import run,
 set up by `Compiler._start_import_order` before the program layer is
-analyzed and run at its first `drain`, once every read is known. It
+analyzed and run at its first `drain`, once every read is known. (Module
+discovery is an earlier run of the same interpreter, `ImportRun`, over the
+statements as written: "Package attributes and submodules" below.) It
 runs each program module's top-level statements as CPython does
 (`TpyModule.run_statements`, recorded by the parser's one walk over
 `tree.body`: a span per statement and the node the parser built for
@@ -224,6 +229,26 @@ imports is offered only where it provably helps). A star import binds
 the same names whatever the import order (`Compiler._complete_chains`);
 one whose names CPython's copy lacks, where TPy's final binding of a
 name in the reader is the one that star brings, is warned.
+
+**Package attributes and submodules.** What a package's name means beside a
+submodule of that name is read off one record, `module_run.ModuleRun`: per
+module and name, the ordered binding events of the program's imports -- a
+statement's binding, one that may not run, a submodule bound on its package
+when it finishes, a `del`. `ImportRun` (`Compiler.import_run`) writes it while
+modules are discovered: each import loads its modules through
+`ModuleRun.load`, so what a from-list item takes, and whether it loads a
+submodule at all, follows from the events so far. Every reader asks through
+`Compiler.module_attribute` (a dotted path: `module_path`) or, for the
+module's own bare names, `OuterNames.lookup`, which puts a submodule bound last
+over the statements. `Compiler.settle_read` / `settle_name` / `_settle_import`
+refuse a read that may run before the last binding (`_settle`, one text); a form
+the parser chose from a name is logged (`ParseRead.module`) and checked once the
+run is complete. A function that writes the name through `global`
+(`prescan.global_names_in`) may do so at any time from its `def` on. A module's C++
+namespace is its Python path or its own setting, never renamed. Where C++ has a
+namespace of a name the package only imports, the package's header declares no
+alias of it (`Compiler.cpp_namespaces`); a function, class, enum or variable the
+package itself defines is refused (`_check_submodule_clashes`).
 
 A native module (`"mod": "native"`) generates no header (at most a .cpp
 holding its init), so it is never a C++ cycle peer: the C++ cycle is an import SCC's regular members, and

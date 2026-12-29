@@ -1338,7 +1338,7 @@ class MethodAnalyzer:
             path = name_path(expr.obj)
             if path is not None and not self.ctx.class_has_member(owner, expr.method):
                 raise self.ctx.error(
-                    self.ctx.type_path_miss([*path, expr.method], "a class")
+                    self.ctx.type_path_miss([*path, expr.method], "a class", expr.loc)
                     # A filled default's class, which no path spells.
                     or f"class '{callee_display(path[0])}' has no attribute "
                        f"'{expr.method}'", expr)
@@ -1697,6 +1697,10 @@ class MethodAnalyzer:
             if module_name is None:
                 return None
 
+        if (held := self.ctx.module_path(module_name, [expr.method], expr.loc)) is not None:
+            raise self.ctx.error(
+                f"Cannot call module '{held}' directly; "
+                f"use module.function()", expr)
         self.ctx.record_builtin_callee(
             expr, self.ctx.module_member_builtin(module_name, expr.method))
         module_info = self.ctx.registry.get_module(module_name)

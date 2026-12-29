@@ -50,7 +50,7 @@ void main() {
     std::cout << "star Span:" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     int32_t* p = static_cast<int32_t*>(nullptr);
     std::cout << "star Ptr:" << " " << ::tpy::print_bool((!(::tpy::truthy(p)))) << "\n" << ::tpy::check_signals;
-    std::cout << "star user generic:" << " " << ::tpy::ListPrinter(::tpyapp::prelude::Buf<int32_t, 4>(7).items) << " " << Maker<int32_t>::doubled(3) << "\n" << ::tpy::check_signals;
+    std::cout << "star user generic:" << " " << ::tpy::ListPrinter(::tpyapp::prelude::Buf<int32_t, 4>(7).items) << " " << ::tpyapp::prelude::Maker<int32_t>::doubled(3) << "\n" << ::tpy::check_signals;
     std::cout << "star values:" << " " << (::tpy::__getitem__((*::tpyapp::prelude::fns), 0))(5) << " " << ::tpy::__getitem__((*::tpyapp::prelude::cells), 0).bump() << " " << ::tpy::__getitem__((*::tpyapp::prelude::named), "int").bump() << "\n" << ::tpy::check_signals;
     std::cout << "star values changed:" << " " << ::tpy::__getitem__((*::tpyapp::prelude::cells), 0).n << " " << ::tpy::__getitem__((*::tpyapp::prelude::named), "int").n << "\n" << ::tpy::check_signals;
     auto __obj_0 = {true, false};

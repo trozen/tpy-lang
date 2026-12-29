@@ -92,7 +92,7 @@ from ..liveness import (analyze_last_uses, closure_pinned_names,
                         stmts_terminate, tuple_literal_leaves,
                         while_head_always_true)
 from ..parse.nodes import (
-    NarrowFacts, as_name_read, is_property_getter_read,
+    NarrowFacts, StepConversion, as_name_read, is_property_getter_read,
     SourceLocation, VarLinkage, op_spelling, name_path, DeferredCapture,
     method_call_through, walrus_bindings, written_names,
 )
@@ -246,11 +246,11 @@ from ..type_def_registry import (
 _Rewrite = Callable[[Callable[[TpyType], TpyType]], None]
 
 
-def _nonlocal_rebinds(stmt: TpyStmt, name: str) -> bool:
-    """Whether `stmt` binds `name` to anything but the `None` literal: any
-    binder of it (`written_names`) but an augmented assignment's own target
-    update, which updates the object, and `del`, which unbinds -- a walrus
-    in either still binds."""
+def _nonlocal_rebinds(stmt: TpyStmt, name: str, *, none_counts: bool) -> bool:
+    """Whether `stmt` binds `name` -- to anything but the `None` literal,
+    unless `none_counts`: any binder of it (`written_names`) but an
+    augmented assignment's own target update, which updates the object, and
+    `del`, which unbinds -- a walrus in either still binds."""
     walruses = [w for w in walrus_bindings(stmt) if w.target == name]
     binders: list[TpyExpr | TpyStmt] = list(walruses)
     if (not isinstance(stmt, (TpyAugAssign, TpyDelVar, TpyNestedDef))
@@ -258,8 +258,8 @@ def _nonlocal_rebinds(stmt: TpyStmt, name: str) -> bool:
         if not isinstance(stmt, TpyVarDecl):
             return True
         binders.append(stmt)
-    return any(not isinstance(peel_coerce(v), TpyNoneLiteral)
-               if (v := binding_value(b)) is not None else True
+    return any(none_counts or (v := binding_value(b)) is None
+               or not isinstance(peel_coerce(v), TpyNoneLiteral)
                for b in binders)
 
 
@@ -3648,7 +3648,7 @@ class StatementAnalyzer:
                 raise self.ctx.error(
                     f"'raise {stmt.exception_type}' can only be used inside a function", stmt)
             operand, stmt.operand = stmt.operand, None
-            record = self._raised_class(stmt.exception_type)
+            record = self._raised_class(stmt.exception_type, stmt.loc)
             if record is not None:
                 self._raise_class(stmt, record, stmt.exception_type, None)
                 return
@@ -3670,7 +3670,7 @@ class StatementAnalyzer:
         it; any other class is the value it names."""
         record = None
         if isinstance(stmt.cause, TpyName):
-            record = self._raised_class(stmt.cause.name)
+            record = self._raised_class(stmt.cause.name, stmt.cause.loc)
         elif isinstance(stmt.cause, TpyFieldAccess):
             found = self._raised_operand_class(stmt.cause)
             record = found[0] if found is not None else None
@@ -3742,10 +3742,11 @@ class StatementAnalyzer:
         # construction must route through it, not the throw peephole.
         stmt.raise_via_virtual = record.virtual_raise and not is_cf
 
-    def _raised_class(self, name: str) -> 'RecordInfo | None':
+    def _raised_class(self, name: str,
+                      loc: 'SourceLocation | None') -> 'RecordInfo | None':
         """The class a raise names by `name` (`raise E`), resolved like any
         type path; None when the name is not a class."""
-        ref = self.ctx.type_ref_path([name])
+        ref = self.ctx.type_ref_path([name], loc)
         return ref.info if ref is not None and ref.kind == SymbolKind.RECORD else None
 
     def _raised_operand_class(self, raised: TpyExpr
@@ -3792,7 +3793,7 @@ class StatementAnalyzer:
             _, ref = self.ctx.type_ref_of_head(path, h)
             if ref is not None:
                 return ref.info if ref.kind == SymbolKind.RECORD else None
-            miss = self.ctx.type_path_miss(path, "an exception class")
+            miss = self.ctx.type_path_miss(path, "an exception class", h.loc)
             if miss is not None:
                 raise self.ctx.error(miss, h)
             return None
@@ -4988,29 +4989,42 @@ class StatementAnalyzer:
         body cannot re-point the enclosing variable, so the write would
         replace the object it refers to (or copy into it) rather than rebind
         the name (BUGS.md#nonlocal-reference-rebind-copies,
-        BUGS.md#nonlocal-rebind-overwrites-in-place). Binding `None` replaces
-        no object -- the null pointer is written, an alias keeps the old one
-        -- so it compiles. An augmented assignment updates the object (its
-        fallback rebind is `_check_fallback_rebinds_owner`'s) and `del`
-        unbinds (`_nonlocal_rebinds`). Recorded, not raised, so the body's
-        other refusals report too."""
+        BUGS.md#nonlocal-rebind-overwrites-in-place). Binding `None` to a name
+        that points at its object leaves the object to its aliases, so it
+        compiles; a name that owns an Optional object (`Own[P] | None`)
+        would destroy it, so there `None` is refused too. An augmented
+        assignment updates the object (its fallback rebind is
+        `_check_fallback_rebinds_owner`'s) and `del` unbinds
+        (`_nonlocal_rebinds`). Recorded, not raised, so the body's other
+        refusals report too."""
         fs = self.ctx.func
         t = fs.current_scope.bound_type(name)
-        if t is None or not _local_points_into_source(
-                unwrap_own(unwrap_readonly(t))):
+        if t is None:
+            return
+        bare = unwrap_readonly(t)
+        owned = owned_payload(bare) if isinstance(bare, OptionalType) else None
+        if not _local_points_into_source(
+                owned if owned is not None else unwrap_own(bare)):
             return
         fn = fs.current_function
         if fn is None:
             return
 
+        if owned is not None:
+            why = (f"the write would destroy or replace the object other "
+                   f"names may still refer to; to set it to None here, hold "
+                   f"it in a local annotated `{drop_own_marker(bare)}`; for "
+                   f"a new object, return it and assign it to that local in "
+                   f"the function that binds it")
+        else:
+            why = ("the write would replace the existing object rather than "
+                   "rebind the name; rebind it in the function that binds it")
+
         def on_stmt(s: TpyStmt) -> None:
-            if not _nonlocal_rebinds(s, name):
-                return
-            self.ctx.emit_error(
-                f"rebinding nonlocal '{name}' is not supported yet: the "
-                f"write would replace the existing object rather than "
-                f"rebind the name; rebind it in the function that binds it",
-                s)
+            if _nonlocal_rebinds(s, name, none_counts=owned is not None):
+                self.ctx.emit_error(
+                    f"rebinding nonlocal '{name}' is not supported yet: "
+                    f"{why}", s)
 
         walk_body_stmts(fn.body, lambda e: None, on_stmt)
 
@@ -5607,12 +5621,32 @@ class StatementAnalyzer:
         bindings decide (`derived_binding`); a pending one is decided
         with its function. A head assigning an existing local declares
         nothing."""
+        self._note_step_conversion(stmt, declared)
         if not self.ctx.func.placement.assigns(stmt):
             stmt.elem_type = make_ref(declared)
         self._record_for_loop_var_type(
             stmt, unwrap_ref_type(stmt.elem_type))
         if contains_pending_leaf(stmt.elem_type):
             self.ctx.func.pending_elem_type_fields.append((stmt, "elem_type"))
+
+    def _note_step_conversion(self, stmt: TpyForEach, slot: TpyType) -> None:
+        """Record the conversion of each number loop `stmt` iterates into its
+        variable of type `slot` (`TpyForEach.step_conversion`), once both
+        types are decided. Read off `elem_type` before the variable's type
+        replaces it there."""
+        stmt.step_conversion = None
+        elem = unwrap_readonly(unwrap_ref_type(unwrap_own(stmt.elem_type)))
+        slot = unwrap_readonly(unwrap_ref_type(unwrap_own(slot)))
+
+        def note(types: tuple[TpyType, ...]) -> None:
+            actual, expected = map(self._resolve_literal_type, types)
+            if (actual != expected and is_numeric_type(actual)
+                    and is_numeric_type(expected)):
+                stmt.step_conversion = StepConversion(actual, expected)
+        if value_leaves(elem) or value_leaves(slot):
+            self.pend.defer(stmt, (elem, slot), note)
+        else:
+            note((elem, slot))
 
     def _loop_var_cell_type(self, stmt: TpyForEach,
                             elem_type: TpyType) -> tuple[TpyType, TpyType]:

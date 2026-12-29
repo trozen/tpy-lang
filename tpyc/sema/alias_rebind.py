@@ -46,7 +46,7 @@ from ..identity_map import IdentityMap, IdentitySet
 from ..parse import (
     TpyAssign, TpyAwait, TpyBreak, TpyCall, TpyCoerce, TpyContinue, TpyDelVar,
     TpyExpr, TpyFieldAccess, TpyForEach, TpyFunction,
-    TpyGlobal, TpyIf, TpyIfExpr, TpyLambda, TpyMatch,
+    TpyIf, TpyIfExpr, TpyLambda, TpyMatch,
     TpyMethodCall, TpyName, TpyNamedExpr, TpyNestedDef, TpyNoneLiteral,
     TpyRaise, TpyReturn, TpySlice, TpyStmt, TpySubscript,
     TpyTry,
@@ -55,10 +55,10 @@ from ..parse import (
     TupleElemCapture, iter_capture_bindings,
 )
 from ..parse.nodes import (RebindStorage, read_names,
-                           value_capture_lambdas, written_names, walk_body_stmts,
+                           value_capture_lambdas, walk_body_stmts,
                            walk_expr_tree, walrus_bindings)
 from ..storage_trace import StepKind, is_unbound_field, trace
-from ..prescan import (bound_names_of, loop_bindings_of, scope_bound_names,
+from ..prescan import (bound_names_of, global_names_in, loop_bindings_of, scope_bound_names,
                        walrus_names_of)
 from ..typesys import (
     NominalType, OptionalType, OwnType, ReadonlyType, TpyType, TupleType,
@@ -1328,37 +1328,14 @@ def global_write_facts(
     accumulated as the `global` statements are analyzed -- over the
     expanded bodies, so a `global X` write a macro introduces counts.
     """
-    declared_any: set[str] = set()
+    declared: set[str] = set()
     rebound: dict[str, str] = {}
-
-    def scope(stmts: list[TpyStmt], owner: str) -> None:
-        declared: set[str] = set()
-        bound: set[str] = set()
-        walk(stmts, declared, bound, owner)
-        declared_any.update(declared)
-        for name in declared & bound:
-            rebound.setdefault(name, owner)
-
-    def walk(stmts: list[TpyStmt], declared: set[str], bound: set[str],
-             owner: str) -> None:
-        for s in stmts:
-            if isinstance(s, TpyGlobal):
-                # Before any body is analyzed: no dead arm is emptied yet,
-                # so this scan is the whole-body declaration set.
-                declared.update(s.names)
-            elif isinstance(s, TpyNestedDef):
-                bound.add(s.func.name)
-                scope(s.func.body, owner)
-                continue
-            else:
-                bound.update(written_names(s, walrus=False))
-                bound.update(walrus_names_of(s))
-            for body in s.sub_bodies():
-                walk(body, declared, bound, owner)
-
-    for f in funcs:
-        scope(f.body, f.name)
-    return declared_any, rebound
+    for func in funcs:
+        names, written = global_names_in(func)
+        declared |= names
+        for name in written:
+            rebound.setdefault(name, func.name)
+    return declared, rebound
 
 
 # -- the replay ---------------------------------------------------------------

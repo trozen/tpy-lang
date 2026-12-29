@@ -41,7 +41,7 @@ void array_list() {
 //     g.n = 9
 //     print("rc", r.get().n, s.get().n, g.n)
 void rc() {
-    ::tpystd::tplib::rc::Rc<::tpy::own_arg<::tpyapp::fixtures::P>> r = Rc<::tpy::own_arg<::tpyapp::fixtures::P>>::new_<::tpyapp::fixtures::P>(::tpyapp::fixtures::P(3));
+    ::tpystd::tplib::rc::Rc<::tpy::own_arg<::tpyapp::fixtures::P>> r = ::tpystd::tplib::rc::Rc<::tpy::own_arg<::tpyapp::fixtures::P>>::new_<::tpyapp::fixtures::P>(::tpyapp::fixtures::P(3));
     ::tpystd::tplib::rc::Rc<::tpy::own_arg<::tpyapp::fixtures::P>> s = r.clone();
     ::tpyapp::fixtures::P g = r.get();
     g.n = 9;

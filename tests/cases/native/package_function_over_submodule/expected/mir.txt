@@ -1,0 +1,8 @@
+binding::__tpy_init: uncovered (THIR not attempted: an earlier reject ended emission)
+binding::widen@7:0: uncovered (no body to lower)
+main::__tpy_init: uncovered (module initialization)
+main::main@7:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
+pkg::__tpy_init: uncovered (module initialization)
+pkg.area::__tpy_init: uncovered (module initialization)
+pkg.area::area@11:0: covered (storage: no_proof_required), summary: known
+pkg.area::Shape.__init__@7:4: covered (storage: no_proof_required), summary: known

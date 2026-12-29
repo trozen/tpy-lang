@@ -25,7 +25,7 @@ from ..parse.nodes import (
     TpyName, TpyStmt, TpyExpr, TpyFunction, TpyRecord, TpyLambda,
     TpyNestedDef, TpyTupleUnpack,
     TpyStrLiteral, TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
-    TpyNoneLiteral, TpyUnaryOp, unshare,
+    TpyNoneLiteral, TpyUnaryOp, note_globals, unshare,
 )
 from ..typesys import (
     FieldInfo, NominalType, OwnType, TpyType, VOID, STR, STRVIEW, BOOL, BIGINT,
@@ -386,18 +386,22 @@ class BuilderTraceExpander:
         if macro_reg is None or call.resolved_import is None:
             return None
         mod_name, obj_name = call.resolved_import
+        if isinstance(call, TpyMethodCall) and self.ctx.macro_is_module(mod_name, obj_name):
+            return None
         qname = f"{mod_name}.{obj_name}"
         macro_cls = macro_reg.get_builder_macro(mod_name, obj_name)
-        if macro_cls is not None:
-            return macro_cls, qname
-        result = walk_attribute_chain(
-            self.ctx.registry, mod_name, obj_name,
-            is_kind(SymbolKind.BUILDER_MACRO))
-        if result is None:
+        if macro_cls is None:
+            result = walk_attribute_chain(
+                self.ctx.registry, mod_name, obj_name,
+                is_kind(SymbolKind.BUILDER_MACRO))
+            if result is None:
+                return None
+            ult_mod, ult_name, _bd = result
+            macro_cls = macro_reg.get_builder_macro(ult_mod, ult_name)
+        if macro_cls is None:
             return None
-        ult_mod, ult_name, _bd = result
-        macro_cls = macro_reg.get_builder_macro(ult_mod, ult_name)
-        return (macro_cls, qname) if macro_cls is not None else None
+        self.ctx.settle_callee(call, self.function_being_traced != "<module>")
+        return macro_cls, qname
 
     def _handle_ctor(
         self, var_name: str, call: TpyCall, macro_cls: type, qname: str,
@@ -623,6 +627,7 @@ class BuilderTraceExpander:
             body=hand_over(loc, list(body)),
         )
         unshare(func.body)
+        note_globals(func)
         install_handles(self.ctx.name_allocator, func, loc)
         # Stmts coming from ast.quote() carry locs anchored to the
         # fragment source, not the user module. Clear them so codegen

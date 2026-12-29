@@ -16,7 +16,7 @@ namespace tpyapp::main {
 //     rc2.get().val = int32(99)
 //     print(rc.get().val)  # 99 -- shared
 void main() {
-    ::tpystd::tplib::rc::Rc<Cell> rc = Rc<Cell>::new_<Cell>(Cell(10));
+    ::tpystd::tplib::rc::Rc<Cell> rc = ::tpystd::tplib::rc::Rc<Cell>::new_<Cell>(Cell(10));
     ::tpystd::tplib::rc::Weak<Cell> w = rc.downgrade();
     std::cout << rc.get().val << "\n" << ::tpy::check_signals;
     std::optional<::tpystd::tplib::rc::Rc<Cell>> rc2 = w.upgrade();

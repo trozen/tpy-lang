@@ -160,6 +160,25 @@ void changed_in_a_branch(int32_t n) {
     }
 }
 
+// def widened_by_its_body(n: int32, big: int64) -> int64:
+//     total: int64 = 0
+//     for i in range(n):  # counts in int32, and `i = big` makes the variable an int64
+//         total += i
+//         i = big
+//         total += i
+//     return total
+int64_t widened_by_its_body(int32_t n, int64_t big) {
+    int64_t total = 0;
+    int32_t __stop0 = n;
+    for (int32_t _h0 = 0; _h0 < __stop0; ++_h0) {
+        int64_t i = static_cast<int64_t>(_h0);
+        total = ::tpy::add_check<int64_t>(total, i);
+        i = big;
+        total = ::tpy::add_check<int64_t>(total, i);
+    }
+    return total;
+}
+
 // def variable():
 //     changed(3)
 //     print(read_after(4))
@@ -170,6 +189,7 @@ void changed_in_a_branch(int32_t n) {
 //     one_inside_the_other(3)
 //     print(nested(4))
 //     changed_in_a_branch(3)
+//     print(widened_by_its_body(3, 5000000000))
 void variable() {
     ::tpyapp::part_variable::changed(3);
     std::cout << ::tpyapp::part_variable::read_after(4) << "\n";
@@ -180,6 +200,7 @@ void variable() {
     ::tpyapp::part_variable::one_inside_the_other(3);
     std::cout << ::tpyapp::part_variable::nested(4) << "\n";
     ::tpyapp::part_variable::changed_in_a_branch(3);
+    std::cout << ::tpyapp::part_variable::widened_by_its_body(3, 5000000000) << "\n";
 }
 
 } // namespace tpyapp::part_variable

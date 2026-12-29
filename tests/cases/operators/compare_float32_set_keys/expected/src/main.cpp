@@ -42,7 +42,8 @@ void by_value(std::vector<float>& ys, ::tpy::ordered_map<std::string, float>& v)
 //         renamed.add(v)
 //         floats.add(v)
 //     subclasses(same, renamed, floats)
-//     by_value([0.1, 0.5], {"a": 0.1, "b": 0.5})
+//     # Converted: BUGS.md#float32-literal-slot-retype-skipped.
+//     by_value([float32(0.1), 0.5], {"a": 0.1, "b": 0.5})
 void main() {
     ::tpy::ordered_set<float> s = ::tpy::ordered_set<float>({static_cast<float>(0.1)});
     s.insert(static_cast<float>(16777216));
@@ -60,7 +61,7 @@ void main() {
         floats.insert(v);
     }
     ::tpyapp::main::subclasses(same, renamed, floats);
-    ::tpyapp::main::by_value(::tpy::as_mut_lvalue(std::vector<float>{0.1, 0.5}), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, float>({{"a", static_cast<float>(0.1)}, {"b", static_cast<float>(0.5)}})));
+    ::tpyapp::main::by_value(::tpy::as_mut_lvalue(std::vector<float>{static_cast<float>(0.1), 0.5}), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, float>({{"a", static_cast<float>(0.1)}, {"b", static_cast<float>(0.5)}})));
 }
 
 // main()

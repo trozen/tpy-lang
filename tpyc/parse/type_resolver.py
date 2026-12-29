@@ -365,6 +365,8 @@ class TypeResolver(Shared):
         # TpyTypeRef
         assert isinstance(ref, TpyTypeRef), f"Unknown ref kind: {type(ref).__name__}"
         name = ref.name
+        if name.partition(".")[0] not in (type_param_scope or ()):
+            self._settle_read(name, ref)
         if "." in name and self._import_view is not None:
             self._note_import_time_read(name, ref)
 
@@ -1014,8 +1016,7 @@ class TypeResolver(Shared):
     def module_head(self, local: str) -> str | None:
         """The module a dotted head names (`m`, an alias `mm`, `pkg.sub.mod`,
         a promoted `from pkg import submod`), or None when its first name is
-        no module. A submodule an `import` statement of this module names,
-        or a from-import takes, is an attribute of its package."""
+        no module."""
         head, _, rest = local.partition(".")
         found = self.chain.read(head)
         target = found.target if found is not None else None
@@ -1023,18 +1024,27 @@ class TypeResolver(Shared):
             return None
         if not rest:
             return target.module
-        module = f"{target.module}.{rest}"
-        named = [dotted for record in self._parser._imports.records
-                 for dotted, _alias in record.modules]
-        named += [t.module for t in self.chain.imports.values() if t.name is None]
-        return module if any(f"{d}.".startswith(f"{module}.") for d in named) else None
+        return (self._module_tables.module_path(target.module, rest.split("."))
+                if self._module_tables is not None else None)
+
+    def _settle_read(self, dotted: str, ref: TpyTypeRef) -> None:
+        """Ask of each module attribute the annotation name `dotted` reads
+        whether it is settled (`ModuleTables.settle_read`)."""
+        tables, reader = self._module_tables, self._current_module
+        if tables is None or reader is None:
+            return
+        deferred = ref.quoted or self._eval_kind is EvalKind.LAZY
+        head, *rest = dotted.split(".")
+        tables.settle_read(reader, reader, head, ref.loc, deferred)
+        tables.module_path(self.module_head(head), rest, (reader, ref.loc, deferred))
 
     def _module_member(self, dotted: str) -> tuple[str, str] | None:
         """`(module, attr)` when `dotted` is a module head plus ONE member
         (`m.X`, `pkg.sub.mod.X`), else None."""
-        head, _, attr = dotted.rpartition(".")
-        module = self.module_head(head) if head else None
-        return (module, attr) if module is not None else None
+        parts = dotted.split(".")
+        split = self._module_prefix(parts)
+        return ((split[1], parts[-1])
+                if split is not None and split[0] == len(parts) - 1 else None)
 
     def _held_member(self, dotted: str, ref: TpyTypeRef) -> Target | None:
         """What the annotation name `dotted`, a member of a module, names, as
@@ -1072,7 +1082,10 @@ class TypeResolver(Shared):
 
     def _module_prefix(self, parts: list[str]) -> tuple[int, str] | None:
         """`(k, module)` for the longest prefix `parts[:k]` naming a module
-        (`module_head`), else None."""
+        (`module_head`), else None: also when all of `parts` names one, a
+        submodule that took the name of a class of its package, say."""
+        if len(parts) > 1 and self.module_head(".".join(parts)) is not None:
+            return None
         for k in range(len(parts) - 1, 0, -1):
             module = self.module_head(".".join(parts[:k]))
             if module is not None:

@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..parse.nodes import (RecordLinkage, TpyCall, TpyMethodCall,
+from ..parse.nodes import (RecordLinkage, TpyCall, TpyMethodCall, note_globals,
                            visible_type_params)
 from dataclasses import replace as dc_replace
 
@@ -94,6 +94,7 @@ def admit_macro_methods(record: 'TpyRecord',
     for method in methods:
         method.is_method = True
         method.is_nested_def = False
+        note_globals(method)
         if record.linkage == RecordLinkage.DEFAULT:
             check_regular_class_method(record, method)
 
@@ -156,6 +157,8 @@ def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext',
         if len(parts) != 2:
             raise SemanticError(f"Invalid macro name '{qname}'", record.loc)
         mod_name, func_name = parts
+        if ctx.macro_decorator_is_module(mod_name, func_name, record.module_macro_reads):
+            raise SemanticError(f"Unknown macro '{qname}'", record.loc)
         macro_fn = registry.get_macro(mod_name, func_name) if registry else None
         if macro_fn is None:
             # Phase 6: re-export chain. The parser may have resolved
@@ -187,6 +190,7 @@ def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext',
                     result = call_macro_field_function(
                         registry, fld.default_expr, fld.loc)
                     if result is not None:
+                        ctx.settle_callee(fld.default_expr, False)
                         fld.default_obj = result
             validate_and_call_macro(macro_fn, cls_info, kwargs, qname,
                                     record.loc)

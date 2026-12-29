@@ -1287,7 +1287,7 @@ Task<__tpy_tp_T> _build_task(std::unique_ptr<::tpystd::coro::Cancellable<__tpy_t
     ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<__tpy_tp_T>> frame = ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<__tpy_tp_T>>(std::move(coro));
     TaskState<__tpy_tp_T> state = TaskState<__tpy_tp_T>(std::move(frame));
     state.executor_owned = executor_owned;
-    return Task<__tpy_tp_T>(Rc<TaskState<__tpy_tp_T>>::template new_<TaskState<__tpy_tp_T>>(std::move(state)));
+    return Task<__tpy_tp_T>(::tpystd::tplib::rc::Rc<TaskState<__tpy_tp_T>>::template new_<TaskState<__tpy_tp_T>>(std::move(state)));
 }
 // def task_to_any_box[T](task: Task[T]) -> Own[Box[AnyTask]]:
 //     """Mirror a `Task[T]`'s shared state into a `Box[AnyTask]` for the

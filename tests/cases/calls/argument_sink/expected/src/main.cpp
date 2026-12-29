@@ -657,7 +657,7 @@ void wkeep_l(std::vector<int32_t>& xs) {
 //     r = wkeep_own(o := A(1))  # tpyc: warning(/copies A into owned storage/)
 //     print("walrus_own", r, o.v > 0)
 void walrus_args() {
-    ::tpystd::tplib::rc::Rc<A> rc = Rc<A>::new_<A>(A(1));
+    ::tpystd::tplib::rc::Rc<A> rc = ::tpystd::tplib::rc::Rc<A>::new_<A>(A(1));
     A* p = nullptr;
     ::tpyapp::main::wkeep((p = &(::tpy::assert_lent(::tpy::deref_check(rc))), *p));
     p->v = ::tpy::add_check<int32_t>(p->v, 1);

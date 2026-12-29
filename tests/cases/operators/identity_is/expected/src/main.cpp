@@ -553,12 +553,12 @@ bool same_rc(::tpystd::tplib::rc::Rc<A>& x, ::tpystd::tplib::rc::Rc<A>& y) {
 //     i2 = i1.clone()
 //     print("rc int", i1 is i2)  # tpyc: ok
 void rc_fn() {
-    ::tpystd::tplib::rc::Rc<A> r1 = Rc<A>::new_<A>(A(::tpy::BigInt(1)));
+    ::tpystd::tplib::rc::Rc<A> r1 = ::tpystd::tplib::rc::Rc<A>::new_<A>(A(::tpy::BigInt(1)));
     ::tpystd::tplib::rc::Rc<A> r2 = r1.clone();
-    ::tpystd::tplib::rc::Rc<A> r3 = Rc<A>::new_<A>(A(::tpy::BigInt(1)));
+    ::tpystd::tplib::rc::Rc<A> r3 = ::tpystd::tplib::rc::Rc<A>::new_<A>(A(::tpy::BigInt(1)));
     std::cout << "rc" << " " << ::tpy::print_bool(::tpyapp::main::same_rc(r1, r1)) << " " << ::tpy::print_bool(::tpy::same_object(&(r1), &(r2))) << "\n" << ::tpy::check_signals;
     std::cout << "rc get" << " " << ::tpy::print_bool(::tpy::same_object(&(r1.get()), &(r2.get()))) << " " << ::tpy::print_bool(::tpy::same_object(&(r1.get()), &(r3.get()))) << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<int32_t> i1 = Rc<int32_t>::new_<int32_t>(10);
+    ::tpystd::tplib::rc::Rc<int32_t> i1 = ::tpystd::tplib::rc::Rc<int32_t>::new_<int32_t>(10);
     ::tpystd::tplib::rc::Rc<int32_t> i2 = i1.clone();
     std::cout << "rc int" << " " << ::tpy::print_bool(::tpy::same_object(&(i1), &(i2))) << "\n" << ::tpy::check_signals;
 }

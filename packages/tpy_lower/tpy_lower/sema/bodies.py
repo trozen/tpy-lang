@@ -118,7 +118,7 @@ def body(f: Func, outside: Code) -> Code:
     if found.pending_macros:
         raise NotSupported(line(f), "a function changed by a macro")
     only(found, "name", "params", "return_type", "body", "defaults", "keyword_only_start",
-         "num_posonly_params", "is_pure", "is_noalloc", "decorated_linkage")
+         "num_posonly_params", "is_pure", "is_noalloc", "decorated_linkage", "names_global")
     return Code(outside.file, found, outside)
 
 
@@ -253,7 +253,7 @@ def variable_type(c: Code, s: TpyVarDecl | TpyForEach) -> TpyType | None:
     """The type that a declaration or a loop gives its variable."""
     if isinstance(s, TpyForEach):
         counted(c, s)  # Of no other loop anything is known.
-        return s.elem_type
+        return s.step_conversion.expected if s.step_conversion else s.elem_type
     init = expression_type(c, s.init) if s.init is not None else None
     if init is not None:
         init = _text_of(init) or init
@@ -264,6 +264,11 @@ def variable_type(c: Code, s: TpyVarDecl | TpyForEach) -> TpyType | None:
         # it comes from.
         return _text_of(found) or found
     return found
+
+
+def step_type(s: TpyForEach) -> TpyType | None:
+    """The type of the numbers that a loop goes over. Its variable can have a wider one."""
+    return s.step_conversion.actual if s.step_conversion else s.elem_type
 
 
 def says_type(c: Code, s: TpyVarDecl | TpyForEach) -> bool:

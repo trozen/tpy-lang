@@ -34,8 +34,8 @@ void main() {
     ::tpystd::tplib::box::Box<double> bf = ::tpystd::tplib::box::Box<double>(2.71);
     std::cout << bi.get() << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(bf.get()) << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<int32_t> ri = Rc<int32_t>::new_<int32_t>(7);
-    ::tpystd::tplib::rc::Rc<double> rf = Rc<double>::new_<double>(3.14);
+    ::tpystd::tplib::rc::Rc<int32_t> ri = ::tpystd::tplib::rc::Rc<int32_t>::new_<int32_t>(7);
+    ::tpystd::tplib::rc::Rc<double> rf = ::tpystd::tplib::rc::Rc<double>::new_<double>(3.14);
     std::cout << ri.get() << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(rf.get()) << "\n" << ::tpy::check_signals;
     Converter c = Converter();

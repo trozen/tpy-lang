@@ -48,7 +48,8 @@ from .bodies import (
     Code, File, Picked, arguments, body, callee, compared, constant, converted, counted, default,
     entry, expression_type, functions_of, imported_names, is_variable, module_code, module_name,
     never_zero, body_type, operands, picked, picked_unary, refuse_declarations,
-    refuse_signature, result_type, runs_modules, says_type, stored_as, type_name, variable_type,
+    refuse_signature, result_type, runs_modules, says_type, step_type, stored_as, type_name,
+    variable_type,
 )
 from .registered import (
     Cls, Func, Modules, all_classes, all_enums, all_functions, class_id, is_protocol, methods,
@@ -78,6 +79,6 @@ __all__ = [
     "operands", "params", "picked", "picked_unary", "promises", "receiver",
     "refuse_declarations", "refuse_form", "refuse_kind", "refuse_signature",
     "result", "result_from", "result_from_elements", "result_type", "runs_modules",
-    "says_type", "self_type", "stored_as", "stores_its_arguments", "syntax", "type_name",
-    "type_params", "unchecked", "variable_type",
+    "says_type", "self_type", "step_type", "stored_as", "stores_its_arguments", "syntax",
+    "type_name", "type_params", "unchecked", "variable_type",
 ]

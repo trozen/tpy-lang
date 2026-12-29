@@ -14,12 +14,12 @@ namespace tpyapp::main {
 //     print("missing" in s)
 void test_set() {
     ::tpy::ordered_set<std::string_view> s = ::tpy::ordered_set<std::string_view>();
-    s.insert("hello");
-    s.insert("world");
-    s.insert("hello");
+    s.insert(std::string_view("hello"));
+    s.insert(std::string_view("world"));
+    s.insert(std::string_view("hello"));
     std::cout << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool((s.contains("hello"))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool((s.contains("missing"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((s.contains(std::string_view("hello")))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((s.contains(std::string_view("missing")))) << "\n" << ::tpy::check_signals;
 }
 
 // def test_dict() -> None:
@@ -40,8 +40,8 @@ void test_dict() {
     std::cout << ::tpy::__getitem__(d, "alice") << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__getitem__(d, "bob") << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__len__(d) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool((d.contains("alice"))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool((d.contains("missing"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((d.contains(std::string_view("alice")))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((d.contains(std::string_view("missing")))) << "\n" << ::tpy::check_signals;
 }
 
 // test_set()

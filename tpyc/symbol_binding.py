@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Collection, Protocol
+from typing import Any, Collection, Iterable, Protocol
 
 
 class ModuleLookup(Protocol):
@@ -34,6 +34,10 @@ class ModuleTables(ModuleLookup, Protocol):
     """What the type resolver asks about other modules: the compiler."""
     def holds_name(self, module: str, name: str) -> bool: ...
     def imported_target(self, target: Any) -> Any: ...
+    def module_path(self, module: str | None, names: Iterable[str],
+                    read: 'tuple[str, Any, bool] | None' = None) -> str | None: ...
+    def settle_read(self, reader: str, module: str, name: str, loc: Any,
+                    deferred: bool) -> None: ...
 
 
 class SymbolKind(Enum):

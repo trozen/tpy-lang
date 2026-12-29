@@ -44,7 +44,7 @@ int32_t via_global(::tpyapp::keeper::Rec& r) {
 //     Factory.stouch(r)
 //     return r.v
 int32_t via_static(::tpyapp::keeper::Rec& r) {
-    Factory::stouch(r);
+    ::tpyapp::keeper::Factory::stouch(r);
     return r.v;
 }
 
@@ -53,7 +53,7 @@ int32_t via_static(::tpyapp::keeper::Rec& r) {
 //     Factory.ctouch(r)
 //     return r.v
 int32_t via_class(::tpyapp::keeper::Rec& r) {
-    Factory::ctouch(r);
+    ::tpyapp::keeper::Factory::ctouch(r);
     return r.v;
 }
 

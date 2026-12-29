@@ -47,9 +47,9 @@ std::vector<int32_t> observed_values(std::vector<::tpystd::tplib::rc::Weak<Node>
 //     assert upgraded is not None
 //     print(upgraded.get().value)  # 99 -- shared
 void main() {
-    ::tpystd::tplib::rc::Rc<Node> a = Rc<Node>::new_<Node>(Node(10));
-    ::tpystd::tplib::rc::Rc<Node> b = Rc<Node>::new_<Node>(Node(20));
-    ::tpystd::tplib::rc::Rc<Node> c = Rc<Node>::new_<Node>(Node(30));
+    ::tpystd::tplib::rc::Rc<Node> a = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(10));
+    ::tpystd::tplib::rc::Rc<Node> b = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(20));
+    ::tpystd::tplib::rc::Rc<Node> c = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node(30));
     std::vector<::tpystd::tplib::rc::Weak<Node>> observers = ::tpy::make_vector<::tpystd::tplib::rc::Weak<Node>>(a.downgrade(), b.downgrade(), c.downgrade());
     auto __obj_0 = ::tpyapp::main::observed_values(observers);
     auto __beg_0 = __obj_0.begin();

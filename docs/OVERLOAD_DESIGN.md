@@ -266,7 +266,10 @@ and two constrained templates over unrelated protocols are unordered).
   method or operator variant, which no longer needs it to pick, because a
   method call's literal argument otherwise renders target-less
   (BUGS.md#method-literal-arg-renders-target-less) -- a free call threads
-  the parameter type into the literal itself; and at any call where the union member differs
+  the parameter type into the literal itself; for a str literal at any
+  binding's `StrView` (or `StrView | None`) parameter, a set or not, so its
+  C++ never sees the character array (`docs/NATIVE_INTEROP.md` "The calling
+  contract"); and at any call where the union member differs
   from the type the argument renders as, since the bare literal may convert
   to no alternative (`pick(3)` at `pick(x: uint8 | str)` renders
   `pick(::tpy::Union<std::string, uint8_t>(static_cast<uint8_t>(3)))`). A
@@ -279,8 +282,9 @@ and two constrained templates over unrelated protocols are unordered).
   DEFAULT takes the member sema recorded for it in its own width. A
   binding set takes the pin as a TPy set does (`d.get("k", 0)` renders
   `::tpy::dict_get_default(d, std::string_view("k"), 0)`, `float32("2.5")`
-  and `d.pop("k")` likewise). A generic binding set takes no pin today
-  (BUGS.md#generic-binding-set-no-literal-pin), nor a `String` slot
+  and `d.pop("k")` likewise). A generic binding set takes no pin
+  (BUGS.md#generic-binding-set-no-literal-pin) except a str literal at a
+  `StrView` parameter, nor does a `String` slot
   (BUGS.md#string-slot-literal-pin-missing). At an operator the literal operand at the
   dunder's parameter is pinned wherever sema resolves the dunder: `v * 3` at
   `__mul__(float)` / `__mul__(int)` renders `((v).__mul____int(::tpy::BigInt(3)))`,

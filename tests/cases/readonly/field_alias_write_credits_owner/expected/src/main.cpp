@@ -1026,7 +1026,7 @@ P::P()
       cells(std::vector<Cell>{Cell(1)}),
       box(::tpystd::tplib::box::Box<Cell>(Cell(1))),
       link(Mid()),
-      rc(Rc<Cell>::new_<Cell>(Cell(1))) {}
+      rc(::tpystd::tplib::rc::Rc<Cell>::new_<Cell>(Cell(1))) {}
 // # A write through a local alias of an owner's field -- passing it to a
 // # writer, calling a mutating method on it, storing through it -- writes the
 // # owner, so the owner stays mutable in every position; an alias that only

@@ -17,7 +17,7 @@ Acc* SHARED{};
 // def mk_rc(n: int32) -> Own[Rc[Acc]]:
 //     return Rc.new(Acc(n))
 ::tpystd::tplib::rc::Rc<Acc> mk_rc(int32_t n) {
-    return Rc<Acc>::new_<Acc>(Acc(n));
+    return ::tpystd::tplib::rc::Rc<Acc>::new_<Acc>(Acc(n));
 }
 
 // def mk_list(n: int32) -> Own[list[Acc]]:

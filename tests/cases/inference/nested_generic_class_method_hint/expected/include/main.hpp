@@ -126,7 +126,7 @@ inline Container<__tpy_tp_T>::Container(::tpy::own_param_t<__tpy_tp_T> val) : pa
 template<typename __tpy_tp_T>
 template<typename __tpy_tp_U>
 inline ::tpystd::tplib::rc::Rc<__tpy_tp_U> Container<__tpy_tp_T>::wrap(::tpy::own_param_t<__tpy_tp_U> value) {
-    return Rc<__tpy_tp_U>::template new_<::tpy::unowned_t<__tpy_tp_U>>(std::move(value));
+    return ::tpystd::tplib::rc::Rc<__tpy_tp_U>::template new_<::tpy::unowned_t<__tpy_tp_U>>(std::move(value));
 }
 
 void __tpy_init();

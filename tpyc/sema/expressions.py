@@ -4917,6 +4917,9 @@ class ExpressionAnalyzer:
         if reads is not None:
             self.ctx.refuse_constant_read(reads, None, expr)
         if not self.receiver_is_value(expr.obj):
+            if self.ctx.module_named_by(expr) is not None:
+                raise self.ctx.error(
+                    f"'{'.'.join(name_path(expr) or ())}' is not a variable", expr)
             # A module variable: `sys.argv`, `pkg.sub.X`.
             module_name = self.ctx.module_named_by(expr.obj)
             if module_name is not None:
@@ -4944,7 +4947,7 @@ class ExpressionAnalyzer:
                     return member
                 path = name_path(expr)
                 if path is not None and not self.ctx.class_has_member(owner, expr.field):
-                    raise self.ctx.error(self.ctx.type_path_miss(path, "a class"), expr)
+                    raise self.ctx.error(self.ctx.type_path_miss(path, "a class", expr.loc), expr)
 
         obj_type = self.analyze_expr(expr.obj)
 

@@ -5,7 +5,6 @@
 #include "apk/b_fwd.hpp"
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "apk.hpp"
 #include "apk/a_fwd.hpp"
 
 namespace tpyapp::apk::b {

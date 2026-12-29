@@ -207,7 +207,7 @@ SSLSocket SSLContext::wrap_socket(::tpystd::socket::socket&& sock, std::string_v
             ::tpystd::ssl::_fail(s, "could not set TLS hostname");
         }
     }
-    SSLSocket wrapped = SSLSocket(Rc<_SslSession>::new_<_SslSession>(_SslSession(s, std::move(sock))));
+    SSLSocket wrapped = SSLSocket(::tpystd::tplib::rc::Rc<_SslSession>::new_<_SslSession>(_SslSession(s, std::move(sock))));
     if (do_handshake_on_connect) {
         wrapped.do_handshake_blocking();
     }

@@ -386,7 +386,7 @@ void readonly_elem(std::vector<std::tuple<P, int32_t>>& xs) {
 //     r.get().data.append(2)
 //     print("box_rc", size(t[0].get()), size(t[1].get()))
 void box_rc_elem() {
-    auto t = std::tuple<::tpystd::tplib::box::Box<P>, ::tpystd::tplib::rc::Rc<P>>{::tpystd::tplib::box::Box<P>(P(5)), Rc<P>::new_<P>(P(6))};
+    auto t = std::tuple<::tpystd::tplib::box::Box<P>, ::tpystd::tplib::rc::Rc<P>>{::tpystd::tplib::box::Box<P>(P(5)), ::tpystd::tplib::rc::Rc<P>::new_<P>(P(6))};
     ::tpystd::tplib::box::Box<P>& b = std::get<0>(t);
     ::tpystd::tplib::rc::Rc<P>& r = std::get<1>(t);
     b.get().data.push_back(1);

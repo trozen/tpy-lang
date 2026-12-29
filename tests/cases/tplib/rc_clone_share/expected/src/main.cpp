@@ -20,7 +20,7 @@ namespace tpyapp::main {
 //     r3.get().x = int32(30)
 //     print(r1.get().x, r2.get().x, r3.get().x)  # 30 30 30
 void main() {
-    ::tpystd::tplib::rc::Rc<State> r1 = Rc<State>::new_<State>(State(1));
+    ::tpystd::tplib::rc::Rc<State> r1 = ::tpystd::tplib::rc::Rc<State>::new_<State>(State(1));
     ::tpystd::tplib::rc::Rc<State> r2 = r1.clone();
     std::cout << r1.get().x << " " << r2.get().x << "\n" << ::tpy::check_signals;
     r1.get().x = 10;

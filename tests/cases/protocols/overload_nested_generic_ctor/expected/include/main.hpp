@@ -99,7 +99,7 @@ inline std::string_view Dog::name() {
 //     return Rc.new(x)
 template<typename __tpy_tp_T>
 ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<__tpy_tp_T>&& x) {
-    return Rc<::tpystd::tplib::box::Box<__tpy_tp_T>>::template new_<::tpystd::tplib::box::Box<__tpy_tp_T>>(std::move(x));
+    return ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>>::template new_<::tpystd::tplib::box::Box<__tpy_tp_T>>(std::move(x));
 }
 
 void __tpy_init();

@@ -79,7 +79,7 @@ from ..typesys import (
 )
 from .literal_utils import NO_VALUE
 from ..modules.type_resolution import traversed_once
-from ..compilation_context import get_current_compiler
+from ..compilation_context import get_current_compiler, require_current_compiler
 from ..namespace import (BindingKind, Blocked, BodyBinding, ConstantDecl,
                          ConstantKind, NameBinding, Namespace,
                          body_binding_note)
@@ -3524,6 +3524,8 @@ class SemanticContext:
     # sema.reach_analysis after analysis completes; consumed by codegen
     # to drive transitive include emission.
     reached: set[str] = field(default_factory=set)
+    # The modules its reads of module attributes find.
+    read_modules: set[str] = field(default_factory=set)
 
     # --- Owning-slot copy verdicts (sema/own_copy.py) ---
     # Every obligation this module's bodies recorded, so the ones no
@@ -4034,7 +4036,7 @@ class SemanticContext:
         definition: an import is followed through re-exports
         (`from helpers import list` names `builtins.list`), so two bindings
         of one class compare equal by identity."""
-        ref = self.type_ref_bound_path(binding, [binding.name])
+        ref = self.type_ref_bound_path(binding, [binding.name], None)
         return (ref.info if ref is not None and ref.kind == SymbolKind.RECORD
                 else None)
 
@@ -4075,29 +4077,107 @@ class SemanticContext:
         the module (declarations resolve where they are defined)."""
         return self.func.current_ns or self.global_ns
 
-    def _scope_binding(self, name: str) -> 'NameBinding | Blocked | None':
+    def _read_site(self, loc: 'SourceLocation | None'
+                   ) -> 'tuple[str, SourceLocation | None, bool]':
+        """The module being analyzed, where it reads something at `loc` (a
+        node a macro made: in the statement, def or class it stands in), and
+        whether in a body that runs later (`Compiler.settle_read`)."""
+        within = self.current_module_stmt if self.is_top_level else None
+        return self.cpp_module_name, loc or self._resolve_loc(within), self.in_function_body()
+
+    def macro_use_loc(self) -> 'SourceLocation | None':
+        """Where the module uses the macro that made the def being analyzed,
+        whose text has the lines of its quote: the class or the expanded call."""
+        func, record = self.func.current_function, self.record_ctx.record
+        if not isinstance(func, TpyFunction):
+            return None
+        if func.is_macro_generated and record is not None:
+            return record.loc
+        emitted = self.parser_resolver.chain.emitted
+        return func.loc if record is None and func.name in emitted else None
+
+    def _settle_name(self, name: str, found: 'NameBinding | Blocked | None',
+                     owner: 'Namespace | None', loc: 'SourceLocation | None') -> None:
+        """`Compiler.settle_name` of the read of `name` at `loc`, looked up as
+        `found` in `owner`, where it is no local's."""
+        compiler = get_current_compiler()
+        if compiler is not None and self.global_ns is not None and (
+                not isinstance(found, Blocked)
+                and owner in (None, self.global_ns, self.global_ns.parent)):
+            module, at, deferred = self._read_site(loc)
+            compiler.settle_name(module, name, at, deferred)
+
+    def settle_callee(self, call: 'TpyCall | TpyMethodCall', deferred: bool) -> None:
+        """Settle the reads of the callee of `call` that `resolved_import`, or
+        a macro's own lookup, took before the call is analyzed; `deferred`: in
+        a body that runs later."""
+        compiler = get_current_compiler()
+        path = name_path(call.obj if isinstance(call, TpyMethodCall) else call.func)
+        if compiler is None or not path:
+            return
+        if isinstance(call, TpyMethodCall):
+            path = [*path, call.method]
+        module, at = self.cpp_module_name, call.loc or self._read_site(None)[1]
+        compiler.settle_name(module, path[0], at, deferred)
+        compiler.module_path(compiler.module_attribute(module, path[0]), path[1:],
+                             (module, at, deferred))
+
+    def macro_is_module(self, module: str, name: str) -> bool:
+        """Whether `module.name`, which the parser read as a macro, is a module
+        by now: its submodule of that name took it. The read is settled with
+        the call's callee (`settle_callee`)."""
+        return require_current_compiler().module_attribute(module, name) is not None
+
+    def macro_decorator_is_module(self, module: str, name: str,
+                                  reads: 'dict[str, SourceLocation]') -> bool:
+        """Whether the decorator `module.name`, read as a macro through a
+        module path at one of `reads`, is a module there: its submodule of
+        that name took it."""
+        read_at = reads.get(f"{module}.{name}")
+        return read_at is not None and self.module_path(module, [name], read_at) is not None
+
+    def read_global(self, name: str, loc: 'SourceLocation | None'
+                    ) -> 'NameBinding | Blocked | None':
+        """What a module-scope read of `name` at `loc` finds."""
+        found = self.global_ns.lookup(name)
+        self._settle_name(name, found, self.global_ns, loc)
+        return found
+
+    def _scope_binding(self, name: str, loc: 'SourceLocation | None'
+                       ) -> 'NameBinding | Blocked | None':
         """What the head `name` of a module or type path binds; a read a
         constant initializer makes (`check_constant_read`)."""
         ns = self._scope_ns()
         if ns is None:
             return None
         found, owner = ns.lookup_owned(name)
+        self._settle_name(name, found, owner, loc)
         reads = self.func.constant_reads
         if reads is not None and not isinstance(found, Blocked):
             self.check_constant_read(reads, name, found, owner, None)
         return found
 
-    def _module_of_path(self, root: str, segments: 'list[str]') -> str | None:
+    def _module_of_path(self, root: str, segments: 'list[str]',
+                        loc: 'SourceLocation | None') -> str | None:
         """The module `root.segments...` names: a name bound to an imported
         module (`m`, an alias `mm`), or a dotted chain whose root is unbound
         or a module (`pkg.sub.mod`). None when the root is bound to
         anything but a module -- a local, parameter or class of that name
         shadows the module."""
-        return self.module_of_bound_path(self._scope_binding(root), root,
-                                         segments)
+        return self.module_of_bound_path(self._scope_binding(root, loc), root,
+                                         segments, loc)
+
+    def module_path(self, module: str | None, names: 'list[str]',
+                    loc: 'SourceLocation | None') -> str | None:
+        """The module the read of `module.names...` at `loc` finds, or None."""
+        found = require_current_compiler().module_path(module, names, self._read_site(loc))
+        if found is not None:
+            self.read_modules.add(found)
+        return found
 
     def module_of_bound_path(self, binding: 'NameBinding | Blocked | None',
-                             root: str, segments: 'list[str]') -> str | None:
+                             root: str, segments: 'list[str]',
+                             loc: 'SourceLocation | None') -> str | None:
         """`_module_of_path` with `binding`, what `root` binds in the scope
         the caller resolves it in, already looked up. A local of the
         function (`Blocked`) names no module."""
@@ -4108,11 +4188,14 @@ class SemanticContext:
         if not segments:
             if binding is None:
                 return None
-            return binding.import_source[0] if binding.import_source else root
-        # A dotted chain spells the module from its root name: `import
-        # pkg.sub` binds `pkg` to the submodule it imported.
-        dotted = ".".join((root, *segments))
-        return dotted if self.registry.get_module(dotted) is not None else None
+            module = binding.import_source[0] if binding.import_source else root
+            self.read_modules.add(module)
+            return module
+        module: str | None = (binding.import_source[0]
+                              if binding is not None and binding.import_source else root)
+        module = self.module_path(module, segments, loc)
+        return (module if module is not None and self.registry.get_module(module) is not None
+                else None)
 
     def warn_import_time_read(self, binding: 'NameBinding | Blocked | None',
                               path: 'list[str]',
@@ -4219,17 +4302,20 @@ class SemanticContext:
             return True, NO_VALUE
         return True, _published(holder, value_fact)
 
-    def module_named_by(self, expr: TpyExpr) -> str | None:
+    def module_named_by(self, expr: TpyExpr,
+                        at: 'SourceLocation | None' = None) -> str | None:
         """The module an expression names (`m`, `mm`, `pkg.sub.mod`), or
-        None. The head step of every module-qualified call and type path."""
+        None; `at`: read there instead of where it is written. The head step
+        of every module-qualified call and type path."""
         path = name_path(expr)
-        return self._module_of_path(path[0], path[1:]) if path else None
+        return self._module_of_path(path[0], path[1:], at or expr.loc) if path else None
 
-    def type_ref(self, expr: TpyExpr, member: str | None = None) -> SymbolBinding | None:
+    def type_ref(self, expr: TpyExpr, member: str | None = None,
+                 at: 'SourceLocation | None' = None) -> SymbolBinding | None:
         """The class or enum `expr` names -- `expr.member` when `member` is
-        given -- or None. The head is a class / enum binding (local,
-        from-imported, `cls`) or the longest prefix naming a module (`m`,
-        `mm`, `pkg.sub.mod`); every further segment is a type nested in what
+        given -- or None; `at` as in `module_named_by`. The head is a class /
+        enum binding (local, from-imported, `cls`) or the longest prefix
+        naming a module (`m`, `mm`, `pkg.sub.mod`); every further segment is a type nested in what
         the previous one reached (`resolve_type_path`). A local or
         parameter named like the head shadows it."""
         path = name_path(expr)
@@ -4243,8 +4329,8 @@ class SemanticContext:
         if is_bound_callee(head):
             # A filled default's class, named by its binding wherever it
             # stands (`class_callee`).
-            return self.type_ref_bound_path(head.default_referent.ctor, path)
-        return self.type_ref_path(path)
+            return self.type_ref_bound_path(head.default_referent.ctor, path, at or expr.loc)
+        return self.type_ref_path(path, at or expr.loc)
 
     def class_ref(self, expr: TpyExpr) -> SymbolBinding | None:
         """The class or enum `expr` names as one a call constructs (`C`,
@@ -4277,7 +4363,7 @@ class SemanticContext:
         same before the body is analyzed as while it is."""
         if call.method != "__init__":
             return None
-        lookup = head or self._scope_binding
+        lookup = head or (lambda name: self._scope_binding(name, call.loc))
         obj = call.obj
         while isinstance(obj, TpyNamedExpr):
             obj = obj.value
@@ -4291,20 +4377,22 @@ class SemanticContext:
         path = name_path(obj)
         if path is None:
             return None
-        ref = self.type_ref_bound_path(lookup(path[0]), path)
+        ref = self.type_ref_bound_path(lookup(path[0]), path, call.loc)
         if ref is None or ref.kind != SymbolKind.RECORD:
             return None
         return ParentInitCall(
             self.registry.init_direct_base(child, ref.info), call.args[1:])
 
-    def type_ref_path(self, path: 'list[str]') -> SymbolBinding | None:
+    def type_ref_path(self, path: 'list[str]',
+                      loc: 'SourceLocation | None') -> SymbolBinding | None:
         """`type_ref` over the names of a dotted path (`["m", "Outer",
         "Err"]`), for a position that holds the names rather than an
         expression (an `except` clause)."""
-        return self.type_ref_bound_path(self._scope_binding(path[0]), path)
+        return self.type_ref_bound_path(self._scope_binding(path[0], loc), path, loc)
 
     def type_ref_bound_path(self, binding: 'NameBinding | Blocked | None',
-                            path: 'list[str]') -> SymbolBinding | None:
+                            path: 'list[str]',
+                            loc: 'SourceLocation | None') -> SymbolBinding | None:
         """`type_ref_path` with `binding`, what the head `path[0]` binds in
         the scope the caller resolves it in, already looked up. A local of
         the function (`Blocked`) names no type."""
@@ -4312,8 +4400,10 @@ class SemanticContext:
             return None
         root, members = path[0], list(path[1:])
         if binding is None or binding.kind == BindingKind.MODULE:
+            if members and self.module_of_bound_path(binding, root, members, loc) is not None:
+                return None
             for k in range(len(members) - 1, -1, -1):
-                module = self.module_of_bound_path(binding, root, members[:k])
+                module = self.module_of_bound_path(binding, root, members[:k], loc)
                 if module is not None:
                     return resolve_type_path(self, module, members[k], members[k + 1:])
             return None
@@ -4336,7 +4426,8 @@ class SemanticContext:
         return resolve_type_path(
             self, record.defining_module or self.module_name, record.name, members)
 
-    def type_path_miss(self, path: 'list[str]', not_a_type: str) -> str | None:
+    def type_path_miss(self, path: 'list[str]', not_a_type: str,
+                       loc: 'SourceLocation | None') -> str | None:
         """Why a dotted path `type_ref_path` did not resolve: the longest
         prefix naming a module or class and the member it lacks, in
         CPython's AttributeError words -- or, when that member exists but
@@ -4345,12 +4436,12 @@ class SemanticContext:
         for k in range(len(path) - 1, 0, -1):
             prefix, missing = path[:k], path[k]
             spelled = ".".join(prefix)
-            owner = self.type_ref_path(prefix)
+            owner = self.type_ref_path(prefix, loc)
             if owner is not None:
                 if not self.class_has_member(owner, missing):
                     return f"class '{spelled}' has no attribute '{missing}'"
                 return f"'{'.'.join(path)}' is not {not_a_type}"
-            module = self._module_of_path(prefix[0], prefix[1:])
+            module = self._module_of_path(prefix[0], prefix[1:], loc)
             if module is not None:
                 if walk_attribute_chain(self, module, missing, lambda _b: True) is None:
                     return f"module '{spelled}' has no attribute '{missing}'"
@@ -6277,6 +6368,7 @@ class SemanticContext:
         """`resolve_name`, with the namespace level holding the binding."""
         fs = self.func
         found, owner = self._lookup_binding(name)
+        self._settle_name(name, found, owner, node.loc if node is not None else None)
         if self.comp_binding(name) is not None:
             return (found if isinstance(found, NameBinding) else None), owner
         kind = type_param_kind(found)
@@ -6951,7 +7043,7 @@ class SemanticContext:
         return ""
 
     def resolve_type_head(self, path: 'list[str]',
-                          node: 'TpyExpr | TpyStmt | TpyExceptHandler | None',
+                          node: 'TpyExpr | TpyStmt | TpyExceptHandler',
                           *, type_param: bool = False
                           ) -> 'NameBinding | None':
         """The active read of `path`'s head name in a type position (a class
@@ -6983,20 +7075,20 @@ class SemanticContext:
         if (self.parser_resolver is not None
                 and (refusal := self.parser_resolver.non_type_refusal(
                          name, head=len(path) > 1)
-                     or self._module_of_path(name, path[1:-1]) == "builtins"
+                     or self._module_of_path(name, path[1:-1], node.loc) == "builtins"
                      and self.parser_resolver.non_type_refusal(".".join(path)))):
             raise self.error(refusal, node)
         return binding
 
     def type_ref_of_head(self, path: 'list[str]',
-                         node: 'TpyExpr | TpyStmt | TpyExceptHandler | None',
+                         node: 'TpyExpr | TpyStmt | TpyExceptHandler',
                          *, type_param: bool = False
                          ) -> 'tuple[NameBinding | None, SymbolBinding | None]':
         """A type position's dotted `path`: the binding its head resolved
         to (`resolve_type_head`) and the class or enum the path names
         from it."""
         head = self.resolve_type_head(path, node, type_param=type_param)
-        return head, self.type_ref_bound_path(head, path)
+        return head, self.type_ref_bound_path(head, path, node.loc)
 
     def bound_alias(self, name: str) -> 'TypeAliasInfo | None':
         """The alias declaration the module-level name `name` binds: its

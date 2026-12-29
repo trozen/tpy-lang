@@ -2171,6 +2171,13 @@ class TpyWhile(TpyStmt):
         return [self.body, self.orelse]
 
 
+class StepConversion(NamedTuple):
+    """A `for` head's variable is wider than the numbers it iterates: each
+    is converted from `actual` to `expected`, a widening that cannot fail."""
+    actual: TpyType
+    expected: TpyType
+
+
 @dataclass
 class TpyForEach(TpyStmt):
     """For-each loop over a collection."""
@@ -2180,6 +2187,13 @@ class TpyForEach(TpyStmt):
     orelse: list[TpyStmt] = field(default_factory=list)
     enum_iterable: 'NominalType | None' = None  # set by sema when iterating over enum type
     elem_type: 'TpyType | None' = None  # set by sema: resolved element type for codegen
+    # Set by sema on a scalar head; None: each number is stored as it is, or
+    # the name is one a `global` statement declares, which sema does not
+    # compare with the element (BUGS.md#except-target-declared-global-local).
+    # `elem_type` cannot say it: for a variable the head declares it is the
+    # variable's type, not the element's. By keyword: macros build loops by
+    # position.
+    step_conversion: StepConversion | None = field(default=None, kw_only=True)
     is_tuple_unpack: bool = False  # set by parser: synthetic loop var for tuple destructuring
     const_loop_var: bool = False  # set by sema: an expensive value loop var nothing writes binds const T&
     # Set by sema: the variable takes its own copy of the element -- the
@@ -2749,6 +2763,14 @@ class AllUpdate:
     names: tuple[str, ...] | None
     augment: bool
 
+    def after(self, listed: 'list[str] | None') -> 'list[str] | None':
+        """`__all__` once this ran over `listed`; None: unset or no literal."""
+        if self.names is None or not self.augment:
+            return list(self.names) if self.names is not None else None
+        if listed is None:
+            return None
+        return [*listed, *(n for n in self.names if n not in listed)]
+
 
 @dataclass(frozen=True, eq=False)
 class RunStatement:
@@ -2770,6 +2792,17 @@ class RunStatement:
                 and node.loc is not None):
             return node.loc.line
         return self.loc.line
+
+    def functions(self) -> 'list[TpyFunction]':
+        """The defs the statement holds, but for one nested in a def."""
+        node = self.node
+        if isinstance(node, TpyFunction):
+            return [node]
+        if isinstance(node, list):
+            return defs_in(node)
+        record = node.companion if isinstance(node, TpyEnum) else node
+        return ([m for r in record.with_nested() for m in r.methods]
+                if isinstance(record, TpyRecord) else [])
 
     def contains(self, loc: SourceLocation) -> bool:
         return ((self.loc.line, self.loc.column) <= (loc.line, loc.column)
@@ -3424,6 +3457,10 @@ class TpyFunction(_Node):
     # False from @nosend/@nosync, None = structural classification
     send_override: bool | None = None
     sync_override: bool | None = None
+    # The names the body declares `global`, a nested def's aside: recorded by
+    # the parser, and again where a macro gives the function a body
+    # (`note_globals`).
+    names_global: list[str] = field(default_factory=list)
     # Set by `ClassInfo.add_method` for any function added through the macro
     # API. Lets sema diagnostics distinguish synthesized methods (e.g.
     # @dataclass __init__) from user-written ones, so messages can point the
@@ -3451,6 +3488,8 @@ class TpyFunction(_Node):
     # Unrecognized decorators on a free function, resolved as @function_macro
     # at sema time (mirrors TpyRecord.pending_macros). (qname, kwargs) pairs.
     pending_macros: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+    # As `TpyRecord.module_macro_reads`.
+    module_macro_reads: dict[str, SourceLocation] = field(default_factory=dict)
     loc: SourceLocation | None = None
 
     def __post_init__(self) -> None:
@@ -3712,6 +3751,12 @@ class TpyRecord:
     docstring: str | None = None
     loc: SourceLocation | None = None
 
+    def with_nested(self) -> 'Iterator[TpyRecord]':
+        """The class, then the classes nested in it, depth first."""
+        yield self
+        for nested in self.nested_records:
+            yield from nested.with_nested()
+
     @property
     def init_method(self) -> Optional[TpyFunction]:
         """Get __init__ method if present."""
@@ -3926,13 +3971,7 @@ class TpyModule:
 
     def all_records(self) -> list[TpyRecord]:
         """All records including nested, in definition order (depth-first)."""
-        result: list[TpyRecord] = []
-        def collect(records: list[TpyRecord]) -> None:
-            for r in records:
-                result.append(r)
-                collect(r.nested_records)
-        collect(self.records)
-        return result
+        return [r for record in self.records for r in record.with_nested()]
 
     def all_enums(self) -> list[TpyEnum]:
         """All enums including those nested inside records, in definition order."""
@@ -4494,6 +4533,19 @@ def walk_body_stmts(
                             nested_defs=nested_defs)
 
 
+def note_globals(func: TpyFunction) -> None:
+    """Set `TpyFunction.names_global` of a function a macro gave its body, and
+    of the defs in it."""
+    func.names_global = names = []
+
+    def note(stmt: TpyStmt) -> None:
+        if isinstance(stmt, TpyGlobal):
+            names.extend(stmt.names)
+    walk_body_stmts(func.body or [], lambda _e: None, note)
+    for nested in defs_in(func.body or []):
+        note_globals(nested)
+
+
 def defs_in(stmts: list[TpyStmt]) -> list[TpyFunction]:
     """The functions defined inside `stmts` and their blocks (`if c: def
     f(): ...`), not those nested in such a function: bodies of their own,
@@ -4748,6 +4800,7 @@ TpyRaise.LEXICAL = {"exception_type": LEX_READ}
 TpyGlobal.LEXICAL = {"names": LEX_READ}
 TpyNonlocal.LEXICAL = {"names": LEX_READ}
 TpyFunction.LEXICAL = {"name": LEX_BIND, "params": LEX_PARAMS,
+                       "names_global": LEX_READ,
                        "vararg_name": LEX_BIND, "kwarg_name": LEX_BIND}
 TpyCall.LEXICAL = {"kwargs": LEX_LABELS}
 TpyImport.LEXICAL = {"alias": LEX_BIND}

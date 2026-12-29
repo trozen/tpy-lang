@@ -24,7 +24,7 @@ namespace tpyapp::main {
 //         print(gp.get().log)
 void main() {
     ::tpystd::tpy::sync::Condvar cv = ::tpystd::tpy::sync::Condvar();
-    ::tpystd::tplib::arc::Arc<Shared> shared = Arc<Shared>::new_<Shared>(Shared(::tpystd::tpy::sync::Mutex<PingState>::new_(PingState()), std::move(cv)));
+    ::tpystd::tplib::arc::Arc<Shared> shared = ::tpystd::tplib::arc::Arc<Shared>::new_<Shared>(Shared(::tpystd::tpy::sync::Mutex<PingState>::new_(PingState()), std::move(cv)));
     ::tpystd::tpy::thread::JoinHandle<std::monostate> h = ::tpystd::tpy::thread::spawn<std::monostate, Worker>(Worker(shared.clone()));
     int32_t i = 0;
     while ((i < 5)) {

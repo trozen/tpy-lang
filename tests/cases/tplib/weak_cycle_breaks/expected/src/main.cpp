@@ -19,8 +19,8 @@ namespace tpyapp::main {
 //         if upgraded is not None:
 //             print("found parent:", upgraded.get().name)
 void main() {
-    ::tpystd::tplib::rc::Rc<Node> root = Rc<Node>::new_<Node>(Node("root"));
-    ::tpystd::tplib::rc::Rc<Node> child = Rc<Node>::new_<Node>(Node("child"));
+    ::tpystd::tplib::rc::Rc<Node> root = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node("root"));
+    ::tpystd::tplib::rc::Rc<Node> child = ::tpystd::tplib::rc::Rc<Node>::new_<Node>(Node("child"));
     root.get().children.push_back(child.clone());
     child.get().parent = root.downgrade();
     ::tpystd::tplib::rc::Weak<Node>* parent_ref = ::tpy::optional_to_ptr(child.get().parent);

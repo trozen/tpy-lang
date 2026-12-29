@@ -5,7 +5,6 @@
 #include "abp/api_fwd.hpp"
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "abp.hpp"
 #include "abp/utils_fwd.hpp"
 
 namespace tpyapp::abp::api {

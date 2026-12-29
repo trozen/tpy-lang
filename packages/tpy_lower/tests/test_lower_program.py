@@ -990,6 +990,14 @@ def test_a_loop_over_a_variable_of_the_module_counts_in_a_hidden_one(lowered: Lo
 """
 
 
+@pytest.mark.parametrize("before, after", [("", "m"), ("i: int64 = 0\n    ", "7")])
+def test_a_loop_counts_in_the_type_of_its_numbers(lowered: Lower, before: str, after: str) -> None:
+    """Not in that of its variable, which can be wider."""
+    text = loops(lowered, f"m: int64 = 5\n    {before}for i in range(n):\n        i = {after}\n")
+    assert "locals m: i64, i: i64, _h0: i32\n" in text
+    assert "foreach _h0 count 0:i32 .. read n step 1:i32\n    i = convert i64(read _h0)\n" in text
+
+
 def test_a_loop_over_a_variable_of_another_type_is_refused(lowered: Lower) -> None:
     assert told(lowered, "x = True\ndef f() -> None:\n    global x\n    for x in range(3):\n"
                 "        pass\n") == ["__main__:6: a conversion from one type to another"]

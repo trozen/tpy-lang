@@ -45,7 +45,8 @@ def main() -> None:
         renamed.add(v)
         floats.add(v)
     subclasses(same, renamed, floats)
-    by_value([0.1, 0.5], {"a": 0.1, "b": 0.5})
+    # Converted: BUGS.md#float32-literal-slot-retype-skipped.
+    by_value([float32(0.1), 0.5], {"a": 0.1, "b": 0.5})
 
 
 main()

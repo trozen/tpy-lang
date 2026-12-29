@@ -8,7 +8,7 @@ namespace tpyapp::main {
 // def wrap(x: str) -> Own[Rc[Box[str]]]:
 //     return Rc.new(Box(x))
 ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> wrap__str(std::string_view x) {
-    return Rc<::tpystd::tplib::box::Box<std::string>>::new_<::tpystd::tplib::box::Box<std::string>>(::tpystd::tplib::box::Box<std::string>(std::string(x)));
+    return ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>>::new_<::tpystd::tplib::box::Box<std::string>>(::tpystd::tplib::box::Box<std::string>(std::string(x)));
 }
 
 // def main() -> None:

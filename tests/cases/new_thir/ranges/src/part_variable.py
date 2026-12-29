@@ -72,6 +72,15 @@ def changed_in_a_branch(n: int32):
         print(i)
 
 
+def widened_by_its_body(n: int32, big: int64) -> int64:
+    total: int64 = 0
+    for i in range(n):  # counts in int32, and `i = big` makes the variable an int64
+        total += i
+        i = big
+        total += i
+    return total
+
+
 def variable():
     changed(3)
     print(read_after(4))
@@ -82,3 +91,4 @@ def variable():
     one_inside_the_other(3)
     print(nested(4))
     changed_in_a_branch(3)
+    print(widened_by_its_body(3, 5000000000))

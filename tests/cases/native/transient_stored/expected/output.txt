@@ -1,3 +1,4 @@
+module 1 1
 function labellabellabellabel
 function labellabellabellabel
 function namenamenamenamenamenamenamenamenamename namenamenamenamenamenamenamenamenamename
@@ -6,3 +7,44 @@ generator second
 generator namenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamename
 literal read
 literal stored text long enough for the heap
+literal stored text long enough for the heap 80
+kept positional literal long enough for the heap
+kept keyword literal long enough for the heap
+kept explicit literal long enough for the heap
+kept default literal long enough for the heap
+kept optional literal long enough for the heap
+kept explicit optional literal long enough for the heap
+kept union literal long enough for the heap
+kept explicit union literal long enough for the heap
+kept free function literal long enough for the heap
+kept returned literal long enough for the heap
+kept explicit returned literal long enough for the heap
+kept str literal long enough for the heap
+kept explicit str literal long enough for the heap
+kept through an optional long enough for the heap
+kept explicit through an optional long enough for the heap
+kept chosen literal long enough for the heap
+kept explicit chosen literal long enough for the heap
+kept constructor literal long enough for the heap
+kept coroutine literal long enough for the heap
+kept coroutine literal long enough for the heap
+kept explicit coroutine literal long enough for the heap
+kept coroutine constructor literal long enough for the heap
+kept 240
+function kind 1 1 1
+function pick 1 1 1
+function optional 2 2
+function own 1 1 1 1 2 2
+function extent 3 3 98
+function nul 3 3
+function choose 1 1
+function owned 3 3
+function operators 1 1 True 1 1 True
+function del 1
+constructor 1 1
+generator [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 3, 3, 98, 1, 1, 3, 3, 1, 1, 1]
+str operators 3 True
+str select 3 3
+str own 1
+str either 1 2
+str generator [3, 1, 3, 3, 1, 1]
