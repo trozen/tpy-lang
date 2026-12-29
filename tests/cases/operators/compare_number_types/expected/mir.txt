@@ -71,5 +71,5 @@ part_positions::Holder.__init__@49:4: uncovered (unsupported metadata: template_
 part_walrus::__tpy_init: uncovered (module initialization)
 part_walrus::operators@6:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
 part_walrus::inside@17:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
-part_walrus::over_a_variable@31:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
-part_walrus::main@36:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_walrus::over_a_variable@32:0: uncovered (unsupported metadata: template_override), summary: opaque (unsupported metadata: template_override)
+part_walrus::main@37:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

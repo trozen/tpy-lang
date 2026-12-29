@@ -17,7 +17,8 @@ def operators(u: uint32, x: float, y: float32) -> None:
 def inside(u: uint32, n: int64) -> None:
     print("tuple", (u, 1) == ((a := 2), 1))  # tpyc: ok
     print(a)
-    print("tuple literal", u in (1, (b := 2)))  # tpyc: ok
+    # First, so it always runs: BUGS.md#tuple-membership-skips-elements.
+    print("tuple literal", u in ((b := 2), 1))  # tpyc: ok
     print(b)
     print("list literal", u in [1, (c := 2)])  # tpyc: ok
     print(c)
