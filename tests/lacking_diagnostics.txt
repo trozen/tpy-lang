@@ -1362,6 +1362,8 @@ cases/optional/error_return_owned_at_view_opt
     main.py:10: error: in function 'b': this construct is not yet supported by C++ code generation (stmt.return:return.borrow_source)
 cases/optional/error_still_live_opt_container_ctor_arg
     main.py:20: error: in function 'build_live': this construct is not yet supported by C++ code generation (expr.call:call.ctor_arg.own_optional)
+cases/optional/error_union_into_other_union
+    main.py:26: error: in function 'f': this construct is not yet supported by C++ code generation (expr.coerce)
 cases/optional/error_unnarrowed_opt_elem_chain
     main.py:36: error: in function 'bump': this construct is not yet supported by C++ code generation (stmt.aug_assign)
 cases/optional/error_unnarrowed_opt_elem_foreach

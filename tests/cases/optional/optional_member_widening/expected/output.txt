@@ -1,0 +1,155 @@
+module 7 none
+arg int32 -128
+arg int32 255
+arg int64 4294967295
+arg int64 -2147483648
+arg int 19223372036854775807
+arg float 0.75
+arg int32 none
+arg int32 none
+arg int64 none
+arg int64 none
+arg int none
+arg float none
+own 10000000002147483647
+keyword 10000000002147483647
+ctor 10000000002147483647
+method 10000000002147483647
+field 10000000002147483647
+generator 10000000002147483647
+generator 10000000002147483647
+coroutine arg 10000000002147483647
+coroutine 10000000002147483647
+return 10000000002147483647
+return call 10000000002147483647
+declared 10000000002147483647
+reassigned 10000000002147483647
+tuple 10000000002147483647
+list 10000000002147483647
+dict 10000000002147483647
+methods 2 0 2
+methods 10000000002147483647
+pack 10000000002147483647
+pack 10000000000000000005
+own none
+keyword none
+ctor none
+method none
+field none
+generator none
+generator none
+coroutine arg none
+coroutine none
+return none
+return call none
+declared none
+reassigned none
+tuple none
+list none
+dict none
+methods 2 0 2
+methods none
+pack none
+pack 10000000000000000005
+arg int64 2147483647
+arg int64 none
+fresh 2147483647
+function 2
+function -1
+identity True
+identity False
+field 11 -1
+match 13
+members 4 7
+members -1 -1
+callback 8
+callback -1
+generator 9
+generator 10
+coroutine 12
+caller 12
+fresh 20 -1
+fresh generator 21
+fresh generator 22
+owned local 21
+second base 6
+second base none
+grown ['5000000000', '7', '7', '7', '7', '7']
+grown ['none', 'none', 'none', 'none', 'none', 'none']
+extend ['5000000000', '7', 'none', '7', 'none']
+extend plain [5000000000, 7, 8, 7, 8]
+floats ['0.5', '0.25', '0.25']
+floats ['0.5', 'none', 'none']
+written 7 7
+written 1 7
+written none none
+written 1 none
+held 2
+bare True True 2 T str
+bare generator False
+bare False True 0 T str
+bare generator True
+bare protocol 2
+bare protocol -1
+nested A
+nested A
+generic 2 2
+generic -1 -1
+protocol 1
+protocol -1
+protocol 2 2
+protocol -1 -1
+picked A A
+picked A A
+written int32 int64 int16
+written int32 int32 int32
+written 2
+written int32 int64 int16
+written int32 int32 int32
+written 2
+held iterable int8 iterable int8
+held iterable int8 iterable int8
+held int8 rows
+held int8 tuples
+fresh list int16
+exact int32 int32
+nearer int64 int64
+other decides int64, int64
+exact int32 int32
+nearer int64 int64
+other decides int64, int64
+both int16, uint8 int16, uint8
+two B B
+three C
+beside A, C A, C
+owned B B C
+two B B
+three C
+beside A, C A, C
+owned B B C
+tuple int8, B
+tuple tuple A, B
+protocol int32, int32 int32, int16
+closure 7
+closure none
+try 1
+finally 2
+try none
+except 2
+finally 2
+plain 1
+optional 2
+plain 1
+optional -1
+reordered int
+reordered str
+literal int
+literal str
+argument int 3
+returned str x
+returned int 0
+appended 1
+appended 0
+closure str c
+loop int 1
+loop str z

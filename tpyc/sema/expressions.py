@@ -173,7 +173,8 @@ from .iter_loans import (keep_head_arguments, iteration_yields_copies, _record_i
                          register_iteration_loans)
 from .loop_frames import comp_live_region, decide_copies_var, worth_const_ref
 from .protocols import (REPRESENTABLE_PROTOCOL, STRINGABLE_PROTOCOL,
-                        readonly_fill_note, text_leaves)
+                        readonly_fill_note, text_leaves,
+                        undeclared_requirement_params)
 
 if TYPE_CHECKING:
     from ..parse.nodes import SourceLocation
@@ -8004,7 +8005,9 @@ class ExpressionAnalyzer:
             params=protocol_param_infos([(name, index)], None),
             return_type=None, is_method=True,
             declared_readonly=readonly,
-            originating_module=info.module or None)
+            originating_module=info.module or None,
+            _undeclared_params=undeclared_requirement_params(
+                protocol, "__getitem__"))
         if is_any_int_type(index):
             self._check_subscript_bounds_safe(expr)
         expr.written_index = expr.index

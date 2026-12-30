@@ -1,0 +1,1 @@
+main.py:16: error: 'text' cannot be passed as Callable[[int64 | None], str]: its parameter 'v' is int | None and would receive int64 | None

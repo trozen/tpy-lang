@@ -22,7 +22,7 @@ from ..typesys import (copied_value_type, is_float_type, is_integer_type, is_cop
     judged_of, judged_now, record_self_type, signature_only,
     written_default,
     contains_reference_type, lands_in_indirection, make_readonly, hole_needs_value_message,
-    pointer_param_form,
+    pointer_param_form, is_lent_optional,
     substitute_type_params_structural,
     substitute_cpp_ret, expand_type_placeholders, ArgPos, bound_as_spelled,
     CallArgWrites, declares_no_writes, param_may_be_written,
@@ -147,7 +147,7 @@ from .type_ops import (ConstraintOrigin, InferenceBindings, ReturnSeed, _fills_n
 from .expressions import star_source_element_type
 from .capture_copies import nested_def_param_written
 from .slot_hint import ClassMember, SlotHint
-from .pending_num import (bare_slot, literal_entries, number_forms, pairs_as,
+from .pending_num import (as_ranked_list, bare_slot, literal_entries, number_forms, pairs_as,
                           pending_leaves, strip_int, value_family)
 from .takings import note_asked, take_spread
 from .type_join import user_type_name
@@ -191,8 +191,10 @@ def enriched_source(ctx: 'SemanticContext', typed: CallSource,
                     src: CallSource,
                     candidates: list[FunctionInfo]) -> CallSource:
     """The operands of a call written with `src` whose types are `typed`,
-    as overload ranking sees them (`enriched_literal`). An operand already
-    typed `Literal` (a forwarded `Literal` parameter) passes through."""
+    as overload ranking sees them (`as_ranked_list`, `enriched_literal`). An
+    operand already typed `Literal` (a forwarded `Literal` parameter) passes
+    through."""
+    typed = typed.mapped(lambda at, t: as_ranked_list(t, src.at(at)))
     if not ranks_literals(candidates):
         return typed
     return typed.mapped(lambda at, t: enriched_literal(ctx, t, src.at(at)))
@@ -1488,6 +1490,8 @@ class CallAnalyzer:
         # node of the call's own, laid out whatever the step.
         ctor = FunctionInfo(name=record.name, params=params,
                             return_type=td_type, _emits_cpp_defaults=False,
+                            _undeclared_params=frozenset(
+                                p.name for p in params),
                             originating_module=(record.defining_module
                                                 or record.module))
         layout = self.lay_out_args(
@@ -7148,14 +7152,17 @@ class CallAnalyzer:
         parameter), the parameter is readonly by declaration as its slot
         type `slot` spells it."""
         if declared is None:
-            return ArgParam(f"'{pname}'", unwritten=(
-                slot is not None and declared_param(slot, False).readonly))
+            return ArgParam(
+                f"'{pname}'", lends=is_lent_optional(slot),
+                unwritten=(slot is not None
+                           and declared_param(slot, False).readonly))
         owner = self._callee_owner(declared)
         return ArgParam(
             self._param_label_at(owner, declared, pname),
             callee=(f"{owner.name}.{declared.name}" if owner is not None
                     else declared.name),
             library=defined_in_library(self.ctx, declared),
+            lends=declared.lends_optional(pname),
             unwritten=(declared.param_unwritten_by_declaration(pname)
                        or (slot is not None
                            and declared_param(slot, False).readonly)))

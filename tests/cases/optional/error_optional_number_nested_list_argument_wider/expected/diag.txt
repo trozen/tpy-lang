@@ -1,0 +1,1 @@
+main.py:13: error: Type mismatch in argument 'v': expected list[int64 | None], got list[int32 | None]

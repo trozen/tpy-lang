@@ -1,0 +1,1 @@
+main.py:14: error: Cannot take mutable pointer to read-only or temporary value in argument 'object' (tuple element 1); use a read-only pointer for read-only access, or assign to a variable first

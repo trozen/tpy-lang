@@ -11,7 +11,7 @@ from collections.abc import Hashable
 from typing import TYPE_CHECKING, Callable, Mapping, NamedTuple, Sequence
 
 from ..typesys import (
-    same_class,
+    same_class, optional_payloads, pointer_repr_optional, drop_own_marker,
     TpyType, IntLiteralType, FloatLiteralType, FLOAT,
     TypeParamRef, FunctionInfo, ParamInfo, is_protocol_type,
     unwrap_readonly,
@@ -31,7 +31,7 @@ from ..type_def_registry import (
 )
 from .arg_binding import ArgBinding, BindReject, CallSource, bind
 from ..coercions import (resolve_coercion, CoercionContext, int_literal_fits_fixed_int,
-                         literal_values_fit,
+                         literal_values_fit, OPTIONAL_WIDEN,
                          coercion_refuses_value, callable_fits,
                          callable_value_fits, Inherits)
 from ..identity_map import IdentityMap
@@ -285,8 +285,9 @@ def _scalar_widening_cost(
     ``list[int32]`` does -- and ``float`` for a ``FloatLiteralType``); an
     unknown container element from ``default_int_type``. When that is
     None, IntLiteral comparisons fall back to the generic cross-type
-    distance.
+    distance. Two Optionals rank by their payloads (`optional_payloads`).
     """
+    actual, expected = optional_payloads(actual, expected)
     if actual == expected:
         return 0
     # IntLiteralType and UnknownElementType (empty-list literal): compute cost
@@ -945,6 +946,9 @@ def _converted_cell(
                                       inherits=inherits):
         return None
     row = resolve_coercion(arg_inner, target, CoercionContext.ARG)
+    if row is OPTIONAL_WIDEN:
+        # Priced by its payload, as the plain number (`_receive_price`).
+        return None
     narrowing = int(row is not None and row.narrows_checked)
     widening = 0
     if _numeric_scalar(arg_inner) and _numeric_scalar(target):
@@ -1130,7 +1134,9 @@ def _classify_overload(
                 ptype, arg_t, inferred, type_ops, classifier, default_int_type,
             )
         else:
-            found = ranking.cell(arg_t, ptype, convert=convert)
+            found = ranking.cell(
+                arg_t, ptype, convert=convert,
+                lends=overload.lends_optional(overload.params[i].name))
             if found is None:
                 return None
             cell = (found.tier, found.cost)
@@ -1490,20 +1496,32 @@ class CallRanking(NamedTuple):
         if (contains_type_param(param_type) or contains_pending_leaf(param_type)
                 or is_open_container(arg_type)):
             return True
-        return self.cell(arg_type, param_type) is not None
+        return self.cell(arg_type, param_type, lends=True) is not None
 
     def cell(self, arg_type: TpyType, param_type: TpyType, *,
              convert: bool = True, open_leaf: bool | None = None,
-             ) -> _Cell | None:
+             lends: bool = False) -> _Cell | None:
         """The one cell computation of the ranking: an argument's strict
         match at its parameter (`_classify_strict_match`), else -- with
         `convert` -- a conversion, the ranked ones (`_converted_cell`)
         first, then the argument receive's (`received`); None when nothing
         takes it. `open_leaf` is whether the parameter holds a container
-        literal's open leaf, when the caller has decided it."""
+        literal's open leaf, when the caller has decided it; `lends`
+        whether it takes an Optional class as a borrow
+        (`FunctionInfo.lends_optional`)."""
         strict = _classify_strict_match(
             arg_type, param_type, self.classifier, self.default_int_type,
             self.type_ops, self.subclass_checker, self.homes)
+        if strict is None and lends:
+            # A borrow of an Optional subclass is one of the subclass; an
+            # Optional payload (`T | None` at `T = A | None`) is a stored one.
+            arg, target = (pointer_repr_optional(t)
+                           for t in (drop_own_marker(arg_type), param_type))
+            if (arg is not None and target is not None
+                    and pointer_repr_optional(target.inner) is None):
+                strict = _classify_strict_match(
+                    arg.inner, target.inner,
+                    subclass_checker=self.subclass_checker)
         if strict is not None:
             return _Cell(strict[0], strict[1], _NO_CONVERSION)
         if not convert:
@@ -1554,8 +1572,7 @@ class CallRanking(NamedTuple):
                                max(c.cost for c in prices))
         if isinstance(target, OptionalType):
             if isinstance(arg, OptionalType):
-                inner = self._element_price(arg.inner, target.inner)
-                return inner._replace(widening=inner.widening + 1)
+                return self._element_price(arg.inner, target.inner)
             return _Conversion(0, 1, 0)
         if (isinstance(arg, TupleType) and isinstance(target, TupleType)
                 and len(arg.element_types) == len(target.element_types)):

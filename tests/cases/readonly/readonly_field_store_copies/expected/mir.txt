@@ -1,0 +1,73 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::Box.__init__@8:4: covered (storage: no_proof_required), summary: known
+fixtures::Holder.__init__@15:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::store@13:0: covered (storage: no_proof_required), summary: known
+main::store_member@18:0: covered (storage: no_proof_required), summary: known
+main::chain@42:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: alias_obligation, summary: known
+main::through_ptr@46:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::steps@50:0: covered (storage: no_facts: storage facts have not been published)
+main::later@57:0: uncovered (async body)
+main::last_use@62:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+main::main@80:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Built.keep@31:4: covered (storage: no_proof_required), summary: known
+main::Built.__init__@27:4: covered (storage: no_proof_required), summary: known
+main::Cell.__init__@38:4: uncovered (generic constructor)
+main::Wrap.__init__@76:4: covered (storage: no_proof_required), summary: known
+part_items::__tpy_init: uncovered (module initialization)
+part_items::in_list@19:0: covered (storage: no_proof_required), summary: known
+part_items::in_dict@24:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_items::in_array@29:0: covered (storage: no_proof_required), summary: known
+part_items::in_array_list@34:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_items::in_own_setitem@39:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
+part_items::generic@45:0: uncovered (generic body)
+part_items::get_result@49:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_items::whole_tuple@55:0: uncovered (unsupported container element), summary: opaque (unsupported container element)
+part_items::tuple_in_list@61:0: covered (storage: no_proof_required), summary: known
+part_items::tuple_in_dict@66:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_items::tuple_append@71:0: uncovered (stub parameter is not a readonly leaf), summary: opaque (stub parameter is not a readonly leaf)
+part_items::nested_append@76:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_items::bump@82:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_items::tuple_argument@87:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_items::beside_pointer@91:0: uncovered (container holds a borrow), summary: opaque (container holds a borrow)
+part_items::tuple_yield@99:0: uncovered (reference yield)
+part_items::last_use_item@103:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: alias_obligation, summary: known
+part_items::last_use_tuple@112:0: uncovered (stub parameter is not a readonly leaf), summary: opaque (stub parameter is not a readonly leaf)
+part_items::inferred_list@120:0: uncovered (stub parameter is not a readonly leaf), summary: opaque (stub parameter is not a readonly leaf)
+part_items::empty_list@128:0: uncovered (stub parameter is not a readonly leaf), summary: opaque (stub parameter is not a readonly leaf)
+part_items::main@136:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_items::Keeper.__setitem__@15:4: covered (storage: no_proof_required), summary: known
+part_items::Keeper.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_optional::__tpy_init: uncovered (module initialization)
+part_optional::value@33:0: uncovered (unsupported metadata: materialize), summary: opaque (unsupported metadata: materialize)
+part_optional::optional@39:0: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_optional::readonly_whole@43:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_optional::readonly_payload@47:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_optional::show_readonly@51:0: covered (storage: no_proof_required), summary: known
+part_optional::show@57:0: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: unsupported record fields)
+part_optional::main@64:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_optional::Other.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_optional::Slots.__init__@19:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_optional::Same.__init__@28:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::closure@15:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::in_finally@23:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::in_with@31:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::in_match@37:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::owned_readonly@64:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::callable_field@70:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_positions::main@75:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Guard.__enter__@8:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_positions::Guard.__exit__@11:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::Counter.__call__@52:4: covered (storage: no_proof_required), summary: known
+part_positions::Counter.__init__@49:4: covered (storage: no_proof_required), summary: known
+part_positions::Caller.__init__@60:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_tuples::__tpy_init: uncovered (module initialization)
+part_tuples::whole@16:0: uncovered (unsupported container element), summary: opaque (unsupported container element)
+part_tuples::element@21:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_tuples::one_readonly@26:0: uncovered (unsupported container element), summary: opaque (unsupported container element)
+part_tuples::optional@31:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_tuples::beside_pointer@42:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_tuples::main@49:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_tuples::Pair.__init__@11:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_tuples::Linked.__init__@38:4: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)

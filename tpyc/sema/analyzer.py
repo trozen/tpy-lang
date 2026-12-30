@@ -608,6 +608,7 @@ class SemanticAnalyzer:
 
         # Narrowing tracker (depends on type_ops, protocols)
         self.narrowing = NarrowingTracker(self.ctx, self.type_ops, self.protocols)
+        self.compat.narrowing = self.narrowing
         self.narrowing.pend = self.pend
 
         # Layer 3: Analyzers ordered by dependencies

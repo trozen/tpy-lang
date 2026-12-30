@@ -1,0 +1,51 @@
+function 9 1
+member 10 2
+constructor 11 1 12 3
+method 13 1
+generic 16 3
+chain 17 1 1
+pointer 18 1
+generator 1 1
+generator 14 1
+async 15 1
+last use 2 2
+optional field 21 1
+readonly optional field 1 2
+union field 30 2
+optional source 22 2
+none True
+same type 2 3
+readonly of optional 3 4
+optional of readonly 4 5
+tuple literal 39 1
+whole tuple 40 1
+tuple element 41 1
+one readonly element 42 1
+optional element 1 2
+beside pointer 2 44
+closure 50 1
+finally 51 1
+with 52 1
+match 53 1
+owned readonly 54
+callable 1 2 0
+list 70 1
+dict 71 1
+array 72 1
+array list 87 1
+own setitem 73 1
+generic 74 1
+get result 75 1
+whole tuple 76 2
+tuple in list 77 1
+tuple in dict 78 1
+tuple append 79 1
+nested append 80 1
+tuple argument 81 1
+beside pointer 82 1 83
+tuple yield 86 1
+last use item 1 84
+last use tuple 1 85
+inferred list 88 1
+empty list 89 1
+module 60 1

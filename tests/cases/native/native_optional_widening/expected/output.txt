@@ -1,0 +1,10 @@
+half 1073741823 50
+declared overload 64 64
+owned 64 64
+dispatch 32 32 64
+half -1 -1
+declared overload 64 64
+owned 64 64
+dispatch 32 32 64
+class 2
+class none

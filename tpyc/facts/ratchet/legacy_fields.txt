@@ -37,6 +37,7 @@ FunctionInfo._receiver_unwritten
 FunctionInfo._return_borrows_from
 FunctionInfo._structural_mutated_params
 FunctionInfo._twin_frame_cpp_name
+FunctionInfo._undeclared_params
 FunctionInfo._variant_cpp_name
 FunctionInfo.addr_escapes_params
 FunctionInfo.adopted_params

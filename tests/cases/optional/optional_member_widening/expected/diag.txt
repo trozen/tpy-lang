@@ -1,0 +1,3 @@
+part_positions.py:50: warning: Method 'B.who' hides 'A.who' -- any 'A' reference will call 'A.who', not 'B.who' (differs from Python's dynamic dispatch); make 'A' a @dynamic protocol for runtime dispatch
+part_positions.py:65: warning: 'B' passed as 'A': calls through 'v' run 'A.who', not 'B.who' (static dispatch)
+part_positions.py:66: warning: 'B' passed as 'A': calls through 'v' run 'A.who', not 'B.who' (static dispatch)

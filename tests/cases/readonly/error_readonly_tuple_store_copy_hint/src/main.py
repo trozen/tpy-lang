@@ -1,5 +1,7 @@
-# A field (or subscript) store refuses a readonly tuple at its reference
-# element, as `self.g = b` refuses a readonly[Box] scalar, and names copy(t).
+# A `__setitem__` that borrows a tuple refuses a readonly one at its reference
+# element and names copy(t); storage that keeps its own object copies it
+# (readonly_field_store_copies).
+# Rule: docs/LANGUAGE_FEATURES.md "Storing a readonly object into a field".
 from tpy import int32, readonly
 
 
@@ -10,19 +12,17 @@ class Box:
         self.n = n
 
 
-class O:
-    f: tuple[Box, int32]
-
-    def __init__(self) -> None:
-        self.f = (Box(0), 0)
+class Bumper:
+    def __setitem__(self, i: int32, v: tuple[Box, int32]) -> None:
+        v[0].n = 9
 
 
-def store(o: O, t: readonly[tuple[Box, int32]]) -> None:
-    o.f = t  # tpyc: error(/Cannot pass readonly\[Box\] as mutable Box in assignment \(tuple element 0\) -- use copy\(t\) to store a mutable copy/)
+def store(b: Bumper, t: readonly[tuple[Box, int32]]) -> None:
+    b[0] = t  # tpyc: error(/Cannot pass readonly\[Box\] as mutable Box in assignment \(tuple element 0\) -- use copy\(t\) to store a mutable copy/)
 
 
 def main() -> None:
-    store(O(), (Box(1), 2))
+    store(Bumper(), (Box(1), 2))
 
 
 main()

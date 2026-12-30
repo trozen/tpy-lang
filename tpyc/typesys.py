@@ -3172,6 +3172,12 @@ def store_slot_type(setter: 'FunctionInfo',
     return unwrap_own(value)
 
 
+def store_takes_ownership(setter: 'FunctionInfo') -> bool:
+    """Whether a `__setitem__` variant keeps the value as its own object
+    (`value: Own[T]`) rather than borrowing it for the call."""
+    return isinstance(setter.params[-1].type, OwnType)
+
+
 def store_takes_elements(setter: 'FunctionInfo') -> bool:
     """Whether a `__setitem__` variant's value slot takes the value's
     elements rather than the value: a protocol slot (a slice store's
@@ -3592,6 +3598,13 @@ def pointer_repr_optional(typ: 'TpyType | None') -> 'OptionalType | None':
             else None)
 
 
+def is_lent_optional(declared: 'TpyType | None') -> bool:
+    """Whether a parameter declared `declared` holds an Optional class by
+    pointer wherever its payload is a class; a parameter `T` at `T = A |
+    None` holds the stored form."""
+    return pointer_repr_optional(declared) is not None
+
+
 def by_value_optional_payload(typ: 'TpyType | None') -> 'TpyType | None':
     """The payload a by-value Optional (`std::optional<T>`) holds, or None
     for any other type."""
@@ -3601,6 +3614,15 @@ def by_value_optional_payload(typ: 'TpyType | None') -> 'TpyType | None':
     if isinstance(u, OptionalType) and not u.uses_pointer_repr():
         return unwrap_readonly(u.inner)
     return None
+
+
+def optional_payloads(held: TpyType, wanted: TpyType
+                      ) -> tuple[TpyType, TpyType]:
+    """The types a conversion of a value held as `held` to `wanted` is
+    ranked by: the payloads of two by-value Optionals, whose None converts
+    free; any other pair as it is."""
+    a, b = by_value_optional_payload(held), by_value_optional_payload(wanted)
+    return (held, wanted) if a is None or b is None else (a, b)
 
 
 def union_borrow_form(typ: 'TpyType | None') -> 'UnionType | None':
@@ -8421,7 +8443,8 @@ class PendingListType(PendingContainerType):
     """
     element_type: TpyType
     size: int
-    literal_id: int
+    # None: a list ranked as built (`as_ranked_list`).
+    literal_id: int | None
     KIND = "list"
     STEPS = (ELEM,)
     PART_FIELDS = ("element_type",)
@@ -9302,24 +9325,31 @@ from .type_def_registry import protocol_ancestor_at as _protocol_ancestor_at
 from .type_def_registry import record_info_of as _record_info_of, type_def_of as _type_def_of
 
 
-def holds_borrowing_view(t: 'TpyType | None') -> bool:
-    """Whether a slot of type `t` keeps pointing into its source's buffer
-    past the statement: a borrowing view (the TypeDef fact -- `StrView`,
-    `BytesView`, `Span`, ...), or an Optional, tuple or union holding one."""
+def _holds_leaf(t: 'TpyType | None',
+                leaf: 'Callable[[TpyType], bool]') -> bool:
+    """Whether `leaf` holds of `t` or of a part of it, through Optionals,
+    tuples and unions."""
     if t is None:
         return False
     t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
     if isinstance(t, OwnType):
         t = unwrap_readonly(t.wrapped)
-    if _is_borrowing_view_type(t):
-        return True
-    if isinstance(t, OptionalType):
-        return holds_borrowing_view(t.inner)
-    if isinstance(t, TupleType):
-        return any(holds_borrowing_view(e) for e in t.element_types)
-    if isinstance(t, UnionType):
-        return any(holds_borrowing_view(m) for m in t.members)
-    return False
+    if isinstance(t, (OptionalType, TupleType, UnionType)):
+        return any(_holds_leaf(p, leaf) for p in t.inner_types())
+    return leaf(t)
+
+
+def holds_borrowing_view(t: 'TpyType | None') -> bool:
+    """Whether a slot of type `t` keeps pointing into its source's buffer
+    past the statement: a borrowing view (the TypeDef fact -- `StrView`,
+    `BytesView`, `Span`, ...), or an Optional, tuple or union holding one."""
+    return _holds_leaf(t, _is_borrowing_view_type)
+
+
+def holds_indirection(t: 'TpyType | None') -> bool:
+    """Whether a value stored in a slot of type `t` keeps pointing at another
+    object: a pointer or a view, itself or as a part."""
+    return _holds_leaf(t, is_indirection_type)
 
 
 def contains_reference_type(typ: TpyType, *,
@@ -12149,6 +12179,12 @@ class FunctionInfo:
     # its omitted arguments (`materializes_defaults`). Stored on the RAW fi,
     # read through `root`.
     _emits_cpp_defaults: bool = field(default=True, compare=False)
+    # Parameters of a synthesized root whose type here is not what a
+    # declaration writes: a field constructor's, which are the fields, and a
+    # protocol requirement's, known here only at the protocol's type
+    # arguments. Read through `root` (`lends_optional`).
+    _undeclared_params: frozenset[str] = field(default=frozenset(),
+                                               compare=False)
     # The C++ name of this variant of an overload set with several emitted
     # variants -- a free set's, or a record's method / operator dunder set's
     # (`name_overload_variants`); None = emitted under its source name.
@@ -12500,6 +12536,13 @@ class FunctionInfo:
         t = root.params[i].type
         return (declared_param(t, self.declares_whole_readonly).readonly
                 or varargs_is_readonly(unwrap_ref_type(t)))
+
+    def lends_optional(self, pname: str) -> bool:
+        """Whether parameter `pname` is declared as an Optional that holds a
+        class by pointer (`is_lent_optional`)."""
+        root = self.root
+        return pname not in root._undeclared_params and any(
+            p.name == pname and is_lent_optional(p.type) for p in root.params)
 
     @property
     def declares_readonly_receiver(self) -> bool:

@@ -829,6 +829,12 @@ class LocalTypeDeduction:
         container learned from its uses joins the entry's -- what reaches
         that join is a module-level container, one stored into from a
         nested body, or one of non-numbers. True when the cells took it."""
+        # The container holds its own copy of what a holder lends, a new
+        # readonly value as it is.
+        entry = Entry(tuple(
+            (self.compat.stored_elem_type(value, t, None)
+             if is_parse_node(value) else t, value)
+            for t, value in entry.parts))
         cells, last = self.pend.store_value(info.pending_type(), entry,
                                             store_site)
         root = info.pending_type()
@@ -847,10 +853,6 @@ class LocalTypeDeduction:
         parts = list(root.parts())
         for i, (step, (new_type, value)) in enumerate(zip(root.STEPS,
                                                          entry.parts)):
-            if is_parse_node(value):
-                # The container holds its own copy of what a holder lends,
-                # a new readonly value as it is.
-                new_type = self.compat.stored_elem_type(value, new_type, None)
             def annotation(f: str, i: int = i) -> str:
                 shown = [f if j == i else
                          ("..." if isinstance(p, UnknownElementType)

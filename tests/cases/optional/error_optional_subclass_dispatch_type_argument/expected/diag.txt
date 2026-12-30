@@ -1,0 +1,1 @@
+main.py:32: error: No matching overload for 'count' with argument types (B | None)

@@ -1,0 +1,2 @@
+main.py:17: warning: Own[A | None] param 'v' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:22: error: Type mismatch in argument 'v': expected A | None, got B | None

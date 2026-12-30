@@ -15,7 +15,7 @@ from typing import (TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple,
 
 from ..type_def_registry import has_view_param_form, type_def_of
 from ..frame_capture import frame_owns_param_copy
-from ..typesys import (owned_readonly_form, owned_leaf_parts, type_component, UnownedParam, holds_readonly, readonly_at, readonly_object, readonly_transfer, copied_value_type, holds_span, local_readonly_form, nested_reference_tuple, readonly_protects, readonly_spelling, slot_wrapper, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
+from ..typesys import (owned_readonly_form, owned_leaf_parts, type_component, UnownedParam, holds_readonly, readonly_at, readonly_object, readonly_transfer, copied_value_type, holds_span, local_readonly_form, nested_reference_tuple, readonly_protects, readonly_spelling, slot_wrapper, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, holds_indirection, is_copyable, is_indirection_type, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
                       BIGINT, is_primitive_type, protocol_param_alternatives,
                       substitute_type_params_structural, ask_owning_slot,
                       concrete_owning_slot_fits)
@@ -79,7 +79,7 @@ from .landings import (Boundary, UnionLanding, binding_boundary,
                        builds_member_wrapper, holds_slot_wrapper,
                        landing_exempt,
                        publish as publish_landings,
-                       register as register_landing_entry)
+                       register as register_landing_entry, renders_as)
 from .source_records import (Leaf as TupleLeaf, LeafPermission,
                              SinkRead, SourceRecord, read_record, verdict,
                              publish_source_record)
@@ -104,9 +104,9 @@ from .literal_utils import is_char_literal_init, literal_admits
 from ..parse.nodes import (TpyExceptHandler, as_name_read, name_path,
                            program_names, walk_body_stmts, walk_expr_tree,
                            walrus_binding_read)
-from .dyn_erasure import dyn_erasure_coercion
+from .dyn_erasure import dyn_erasure_coercion, inherits_in_cpp
 from ..holders import Holder
-from ..coercions import resolve_coercion, borrow_only_veto, Coercion, CoercionContext, DEREF_COERCION, UPCAST_TO_PTR, UPCAST_TO_CONST_PTR, SPAN_METHOD_TO_SPAN_ARG, SPAN_METHOD_TO_SPAN, INTO_ANY, FROM_ANY, literal_range_error, coercion_refuses_value, int_payload, callable_fit, callable_value_fit, CallableFit, CallableUpcast
+from ..coercions import OPTIONAL_WIDEN, UNION_WIDEN, resolve_coercion, borrow_only_veto, Coercion, CoercionContext, DEREF_COERCION, UPCAST_TO_PTR, UPCAST_TO_CONST_PTR, SPAN_METHOD_TO_SPAN_ARG, SPAN_METHOD_TO_SPAN, INTO_ANY, FROM_ANY, literal_range_error, coercion_refuses_value, int_payload, callable_fit, callable_value_fit, CallableFit, CallableUpcast
 from ..modules import get_span_return_type
 from .call_lends import (
     CalleeFact, EveryTempLend, Lent, MayLend, ReturnLend, callee_lend_fact,
@@ -149,10 +149,10 @@ from .receiver_calls import (current_method_info, readonly_receiver_may_run,
                              readonly_receiver_reason, readonly_span_refusal)
 from .int_narrowing import narrowing_proven_safe, site_value_range
 from .pending_num import (ContainerCells, at_path, container_parts,
-                          is_numeric_slot, is_pending_num, literal_entries,
-                          map_leaves,
+                          is_numeric_slot, is_pending_num, lists_written,
+                          literal_entries, map_leaves,
                           pending_leaves, pending_list_of, root_of, strip_int,
-                          value_family, value_leaves, with_container)
+                          value_family, value_leaves, with_container, zip_parts)
 from .iter_loans import (handle_owns_elements, iteration_copied_leaves,
                          iteration_lend_pending)
 
@@ -800,11 +800,14 @@ class ArgParam:
     names it, and whether that callee is library code the user does not
     edit (`defined_in_library`), and whether a readonly argument may land
     there as at `readonly[...]` (`param_unwritten_by_declaration`; every
-    argument check must receive it)."""
+    argument check must receive it). `lends`: the parameter as declared is
+    an Optional class it holds by pointer; at any other (`T` at `A | None`,
+    a TypedDict's field, a `*args` element) a subclass would be sliced."""
     label: str
     callee: str = ""
     library: bool = False
     unwritten: bool = False
+    lends: bool = False
 
     def __str__(self) -> str:
         return self.label
@@ -848,6 +851,7 @@ if TYPE_CHECKING:
     from .init_tracker import InitTracker
     from .truth import TruthBuilder
     from ..typesys import FunctionInfo
+    from .narrowing import NarrowingTracker
     from .value_range import ValueRange
 
 
@@ -1048,6 +1052,7 @@ class TypeCompatibility:
         # Set after construction (compat is created before these exist)
         self.type_ops: TypeOperations
         self.protocols: ProtocolChecker
+        self.narrowing: 'NarrowingTracker'
         self.methods: MethodAnalyzer
         self.deduction: 'LocalTypeDeduction'
         # The truth-test builder (`sema/truth.py`): a value boxed into an
@@ -2115,6 +2120,50 @@ class TypeCompatibility:
             f"value that is never thrown. Build a regular exception from it, "
             f"e.g. RuntimeError(str(e))", loc)
 
+    def _members_converted_whole(
+        self, actual: TpyType, expected: TpyType,
+        coercion_ctx: CoercionContext | None, sink_owns: bool,
+        param: ArgParam | None,
+    ) -> tuple[TpyType, ...] | None:
+        """The members of a union `actual`, an Optional's None and payload
+        among them, where its value goes to `expected` whole once each of
+        them does; None where it does not. An Optional of a number converts
+        whole at every slot; one of a class is a pointer only where the slot
+        borrows it, and a slot that stores it would slice the subclass."""
+        if isinstance(actual, UnionType) and isinstance(expected, UnionType):
+            return actual.members
+        held = drop_own_marker(actual)
+        if not (isinstance(held, OptionalType)
+                and isinstance(expected, OptionalType)):
+            return None
+        borrows = (coercion_ctx is CoercionContext.ARG and not sink_owns
+                   and param is not None and param.lends)
+        if (resolve_coercion(held, expected, coercion_ctx) is OPTIONAL_WIDEN
+                or borrows and held.uses_pointer_repr()
+                and expected.uses_pointer_repr()
+                and inherits_in_cpp(held.inner, expected.inner,
+                                    self.ctx.registry)):
+            return (NoneType(), held.inner)
+        return None
+
+    def _union_conversion(self, actual: UnionType, expected: UnionType,
+                          source_expr: TpyExpr | None) -> Coercion | None:
+        """The conversion of a value of union `actual`, whose members
+        `expected` takes. None where the two are one C++ type (`Literal[1,
+        2] | str` at `int32 | str`), and for a narrowed read of a variable
+        declared as `expected`, whose value already is one."""
+        if (len(actual.members) == len(expected.members)
+                and actual.wrapper_key == expected.wrapper_key
+                and all(renders_as(a, e, self.ctx.registry) for a, e
+                        in zip(actual.members, expected.members))):
+            return None
+        declared = (self.narrowing.declared_type_for_expr(peel_coerce(source_expr))
+                    if source_expr is not None else None)
+        if (declared is not None
+                and unwrap_qualifiers(unwrap_own(declared)) == expected):
+            return None
+        return UNION_WIDEN
+
     def _check_compat(
         self, actual: TpyType, expected: TpyType, context: str,
         loc: SourceLocation | None = None,
@@ -2574,13 +2623,18 @@ class TypeCompatibility:
             if not is_protocol_type(expected_inner):
                 return FROM_ANY
 
-        # Union[A, B] -> Union[A, B, C]: each actual member must match some expected member
-        if isinstance(actual, UnionType) and isinstance(expected, UnionType):
-            for member in actual.members:
+        # Union[A, B] -> Union[A, B, C], X | None -> Y | None: each actual
+        # member must match some expected member
+        members = self._members_converted_whole(actual, expected, coercion_ctx,
+                                                sink_owns, param)
+        if members is not None:
+            for member in members:
                 result = self._check_compat(member, expected, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, sink_owns, param=param)
                 if isinstance(result, CompatError):
                     return result
-            return None
+            if isinstance(actual, UnionType) and isinstance(expected, UnionType):
+                return self._union_conversion(actual, expected, source_expr)
+            return resolve_coercion(drop_own_marker(actual), expected, coercion_ctx, sink_owns)
 
         # T -> Union[T, ...] (and T -> a generic recursive alias wrapper, whose
         # alternatives stand in for the union members): actual must match at
@@ -2688,6 +2742,9 @@ class TypeCompatibility:
                     and not actual_inner.is_value_type()
                     and not isinstance(actual_inner, (OptionalType, PtrType, NoneType))
                     and not target_is_storage_form
+                    # An Optional already is the pointer; none is taken.
+                    and not isinstance(drop_own_marker(self.ctx.get_expr_type(
+                        peel_coerce(source_expr))), OptionalType)
                     and self.ctx.slot_step_commits()):
                 self._mark_addr_taken(source_expr)
             # Ptr[T] -> T | None (pointer-repr): byte-identical T* at C++ level.
@@ -2722,6 +2779,10 @@ class TypeCompatibility:
                     landing=landing, param=param)
                 if inner_result is None:
                     return None
+            if param is not None and param.lends:
+                # The pointer is the parameter's own; an Optional payload
+                # (`T | None` at `T = A | None`) is a stored one.
+                param = dc_replace(param, lends=False)
             result = self._check_compat(actual_inner, expected.inner, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, sink_owns, slot_readonly=slot_readonly, landing=landing, param=param)
             # Rewrap inner-mismatch errors with the declared Optional types so
             # the diagnostic reads `expected str | None, got StrView | None`
@@ -3163,6 +3224,9 @@ class TypeCompatibility:
                             lambda n: f"copies {unwrap_readonly(value_type)} into "
                             f"owned storage; {remedy()}{n}", source_expr,
                             source_expr, note=note)
+            # What the slot keeps as its own object is a copy, itself or as a
+            # part (a fresh readonly value is refused before this).
+            actual = stored_type(actual, ew)
             if warned_ptr_repr_tuple:
                 return self._check_compat(actual, ew, context, loc,
                                           source_expr, is_return,
@@ -3174,13 +3238,6 @@ class TypeCompatibility:
             if self.ctx.registry.is_subclass_of(actual, expected.wrapped):
                 return CompatError(
                     f"Type mismatch in {context}: expected {expected.wrapped}, got {actual}", loc)
-            if (isinstance(actual, OwnType)
-                    and isinstance(actual.wrapped, ReadonlyType)
-                    and not isinstance(expected.wrapped, ReadonlyType)):
-                # An owned readonly object reaches a mutable owning slot only
-                # as a copy (a fresh one is refused before this), as a
-                # borrowed readonly one does: the copy is mutable.
-                actual = actual.wrapped.wrapped
             return self._check_compat(actual, expected.wrapped, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, sink_owns, landing=landing, param=param)
 
         # Allow Own[T] -> T coercion (receiving an owned value)
@@ -3363,7 +3420,17 @@ class TypeCompatibility:
                         actual_elem, e_elem,
                         context, loc, source_expr, is_return, coercion_ctx,
                         target_is_storage_form=True, sink_owns=True, param=param)
-                    if not isinstance(result, CompatError):
+                    info = self.ctx.list_literal(actual.literal_id)
+                    # Only a list written here converts the Optionals it
+                    # holds; one something else holds is built already. A
+                    # query without the source knows a held one by its name,
+                    # or by naming no literal (`as_ranked_list`).
+                    if not isinstance(result, CompatError) and (
+                            not self.widens_optional(actual_elem, e_elem)
+                            or info is not None
+                            and info.variable_name is None
+                            and (source_expr is None
+                                 or lists_written(source_expr, actual))):
                         return None  # element coercion is a probe, not propagated
                     # Definite mismatch: report it cleanly (see both_records above).
                     return self._plain_mismatch(context, e_elem, actual_elem, loc)
@@ -3778,6 +3845,18 @@ class TypeCompatibility:
         if pending is not None:
             if not (pending and commits):
                 return expr if commits else source
+            slot = unwrap_ref_type(expected)
+            if (isinstance(slot, OwnType) and not is_return
+                    and isinstance(peel_value_wrappers(expr),
+                                   TpyTupleLiteral)):
+                # The check made at the settle no longer sees the `Own`. Only
+                # a literal's copies are warned there
+                # (BUGS.md#inferred-list-tuple-name-append-unwarned).
+                refused = self.fresh_readonly_refusal(
+                    expr, actual, slot, context, getattr(expr, "loc", None))
+                if refused is not None:
+                    raise self.ctx.error(refused.message, expr)
+                actual = stored_type(actual, slot.wrapped)
             return self.pend.coerce(expr, strip_int(actual),
                                     strip_int(expected), context,
                                     coercion_ctx, inferred_slot=inferred_slot,
@@ -4215,16 +4294,31 @@ class TypeCompatibility:
             fwd = self._check_compat(new_elem, existing_elem, context, loc,
                                      None, False, CoercionContext.ASSIGN,
                                      target_is_storage_form=True)
-            if not isinstance(fwd, CompatError):
+            if self._shares_element(fwd):
                 return None
             bwd = self._check_compat(existing_elem, new_elem, context, loc,
                                      None, False, CoercionContext.ASSIGN,
                                      target_is_storage_form=True)
-        if not isinstance(bwd, CompatError):
+        if self._shares_element(bwd):
             return None
         return CompatError(
             f"Type mismatch in {context}: expected list[{existing_elem}], "
             f"got list[{new_elem}]", loc)
+
+    @staticmethod
+    def widens_optional(held: TpyType, slot: TpyType) -> bool:
+        """Whether an Optional number `held` holds, at any depth, converts
+        into the one `slot` has there."""
+        return any(resolve_coercion(h, s, None) is OPTIONAL_WIDEN
+                   for _path, h, s in zip_parts(held, slot) if s is not None)
+
+    @staticmethod
+    def _shares_element(verdict: CompatResult) -> bool:
+        """Whether two lists of one local agree on an element type, by the
+        `verdict` on their elements. An Optional converts at the slot that
+        takes it, not in a list already built of it."""
+        return (not isinstance(verdict, CompatError)
+                and verdict is not OPTIONAL_WIDEN)
 
     def _list_like_element(self, t: TpyType) -> 'TpyType | None':
         if isinstance(t, PendingListType):
@@ -5146,7 +5240,7 @@ class TypeCompatibility:
                 getattr(elem, "loc", None))
             if err is not None:
                 raise SemanticError(err.message, err.loc)
-            return _mutable_copy(t)
+            return mutable_copy(t)
         keep = frozenset(
             p for p in leaf_paths(t) if readonly_at(t, p) and any(
                 self.new_value(sup, rel)
@@ -6633,8 +6727,11 @@ class TypeCompatibility:
         source, target = ((misfit.expected, misfit.actual)
                           if misfit.index is not None
                           else (misfit.actual, misfit.expected))
-        lambda_converts = (misfit.index is not None
-                           or unwrap_own(source) != unwrap_own(target))
+        # A lambda taking an Optional number has no C++ yet: not suggested.
+        lambda_converts = ((misfit.index is not None
+                            or unwrap_own(source) != unwrap_own(target))
+                           and not self.widens_optional(unwrap_own(source),
+                                                        target))
         if lambda_converts:
             try:
                 with self.ctx.probe_slot_scope(ProbeSlot.QUERY):
@@ -9747,10 +9844,56 @@ def _storage_arg_flow(actual: TpyType, expected: TpyType,
     return found
 
 
-def _mutable_copy(t: TpyType) -> TpyType:
+def mutable_copy(t: TpyType) -> TpyType:
     """The type of a copy of a value of type `t`: its own, mutable
     throughout."""
     return _held_elem(t, frozenset(), ())
+
+
+def stored_type(t: TpyType, slot: TpyType) -> TpyType:
+    """The type storage declared `slot` (a field, a container element, an
+    `Own` parameter) holds a value of type `t` at: each part the storage
+    keeps as its own object is a copy, mutable as declared; a part that
+    shares its referent (a pointer, a view) keeps the access the value has,
+    and so does the whole value where one of its parts would share a readonly
+    object."""
+    slot = unwrap_ref_type(slot)
+    value = unwrap_own(unwrap_ref_type(t))
+    held = holds_readonly(value)
+    core = unwrap_readonly(unwrap_ref_type(value))
+    if isinstance(slot, ReadonlyType) or is_indirection_type(slot):
+        return t
+
+    def part(e: TpyType, s: TpyType) -> TpyType:
+        return stored_type(make_readonly(e) if held else e, s)
+
+    if isinstance(slot, OptionalType):
+        if isinstance(core, OptionalType):
+            if isinstance(core.inner, OwnType):
+                # The store of an owned Optional gives no copy warning yet
+                # (BUGS.md#owned-optional-field-store-copies-unwarned).
+                return t
+            return core.with_inner(part(core.inner, slot.inner))
+        if not isinstance(slot.inner, ReadonlyType):
+            return stored_type(t, slot.inner)
+        # A readonly payload takes the copy too: the access check refuses the
+        # borrowed form there.
+    elif isinstance(slot, TupleType):
+        if (not isinstance(core, TupleType)
+                or len(core.element_types) != len(slot.element_types)):
+            return t
+        parts = tuple(part(e, s) for e, s in zip(core.element_types,
+                                                 slot.element_types))
+        shared = any(holds_readonly(p) and holds_indirection(s)
+                     for p, s in zip(parts, slot.element_types))
+        return t if shared else TupleType(parts)
+    elif isinstance(slot, UnionType) and holds_indirection(slot):
+        return t
+    if held and is_copyable(slot) and not is_copyable(core):
+        # A `@nocopy` subclass at its copyable base, which would copy the base
+        # part only.
+        return t
+    return mutable_copy(t) if held else t
 
 
 def _held_elem(t: TpyType, keep: frozenset[ElemPath],
@@ -9769,7 +9912,7 @@ def _held_elem(t: TpyType, keep: frozenset[ElemPath],
             _held_elem(make_readonly(e) if ro else e, keep, path + (i,))
             for i, e in enumerate(core.element_types)))
     if isinstance(core, TupleType):
-        return TupleType(tuple(_mutable_copy(e) for e in core.element_types))
+        return TupleType(tuple(mutable_copy(e) for e in core.element_types))
     if isinstance(core, OptionalType):
         # Either spelling of an owned readonly Optional holds its payload
         # as the payload's own part.

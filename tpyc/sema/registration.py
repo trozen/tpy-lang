@@ -2666,7 +2666,8 @@ class TypeRegistrar:
             return_type=VOID, is_method=True,
             # A native record's C++ declares its own member initializers,
             # not the TPy defaults: every call passes them.
-            _emits_cpp_defaults=not is_native)
+            _emits_cpp_defaults=not is_native,
+            _undeclared_params=frozenset(name for name, _, _ in init_params))
             if record.init_method is None and init_params else None)
 
         # Build the Self type for this record (used to substitute SelfType in methods)

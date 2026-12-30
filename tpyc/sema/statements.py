@@ -21,7 +21,8 @@ from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, c
                        holds_result_member, holds_readonly, canonical_readonly,
                        local_readonly_form,
                        readonly_spelling,
-                       ResolvedBinop, store_slot_type, store_takes_elements, answers_as_call,
+                       ResolvedBinop, store_slot_type, store_takes_elements,
+                       store_takes_ownership, answers_as_call,
                        BASIC_SLICE, SLICE, per_call_default)
 from ..typesys import (
     TpyType, IntLiteralType, FloatLiteralType, OwnType, ReadonlyType, make_readonly,
@@ -187,7 +188,7 @@ from .takings import note_asked, take, under_walruses
 from .type_join import (expression_spelling, operand_spelling,
                         python_type_name, user_type_name,
                         wider_store_message)
-from .compatibility import (TupleSink, inferred_field_slot,
+from .compatibility import (TupleSink, inferred_field_slot, stored_type,
                             owned_tuple_slots, result_owns_storage)
 from .context import (
     BorrowKind, INVALIDATING_BORROW_KINDS,
@@ -9168,6 +9169,7 @@ class StatementAnalyzer:
                                params=isinstance(stmt.target, (TpyFieldAccess,
                                                                TpySubscript))))
         takes_elements = False
+        setter = None
         boundary = boundary_of(stmt, "value")
         if isinstance(stmt.target, (TpyFieldAccess, TpySubscript)):
             declared_target_type = self.narrowing.declared_type_for_expr(stmt.target)
@@ -9387,6 +9389,13 @@ class StatementAnalyzer:
                                                                  slot)
             self.expr.calls.mark_pending_slot_context(stmt.value, value_type,
                                                       slot)
+        if (stmt.target.property_setter_call is None
+                if isinstance(stmt.target, TpyFieldAccess)
+                else setter is not None
+                and store_takes_ownership(setter)):
+            # A property setter refuses a readonly value; a borrowing
+            # `__setitem__` may write to the object it is given.
+            value_type = stored_type(value_type, target_type)
         if not takes_elements:
             stmt.value = self.compat.coerce_expr(
                 stmt.value, value_type, target_type, "assignment",

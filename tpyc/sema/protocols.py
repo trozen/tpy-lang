@@ -24,7 +24,7 @@ from ..typesys import (
     unwrap_send_sync, unwrap_ref_type, unwrap_readonly, returns_cpp_reference_shape,
     readonly_receiver_may_run, requirement_whole_readonly,
     DeclaredParam, declared_param, declared_params, declared_param_takes,
-    protocol_param_infos,
+    protocol_param_infos, is_lent_optional,
     is_dynamic_dispatch_inner, ptr_text_pointee, peel_slot,
 )
 from ..identity_map import IdentityMap
@@ -615,18 +615,31 @@ RequirementBinding = tuple[list[tuple[str, TpyType]], TpyType, "str | None",
                            list, int, "int | None"]
 
 
-def _protocol_method_module(protocol: NominalType,
-                            method_name: str) -> str | None:
-    """The module of the protocol along `protocol`'s method resolution
-    order that declares `method_name`."""
+def _requirement_as_written(protocol: NominalType, method_name: str,
+                            ) -> 'tuple[ProtocolInfo, MethodSignature] | None':
+    """The protocol along `protocol`'s method resolution order that
+    declares `method_name`, and its declaration there, nothing
+    substituted."""
     info = protocol_info_of(protocol)
     if info is None:
         return None
     for owner in (info, *map(protocol_info_of, protocol_mro(info))):
-        if owner is not None and any(m.name == method_name
-                                     for m in owner.methods):
-            return owner.module or "__main__"
+        if owner is None:
+            continue
+        for m in owner.methods:
+            if m.name == method_name:
+                return owner, m
     return None
+
+
+def undeclared_requirement_params(protocol: NominalType,
+                                  method_name: str) -> frozenset[str]:
+    """The parameters of `protocol`'s requirement `method_name` that hold
+    an Optional class by pointer at the protocol's type arguments only, not
+    as declared (`FunctionInfo._undeclared_params`)."""
+    written = _requirement_as_written(protocol, method_name)
+    return frozenset() if written is None else frozenset(
+        n for n, t in written[1].params if not is_lent_optional(t))
 
 
 def requirement_view(root: FunctionInfo,
@@ -645,7 +658,8 @@ def _requirement_info(name: str, bound: RequirementBinding, *,
                       declared_readonly: bool,
                       error_return_type: str | None,
                       declaring_module: str | None,
-                      canonical_fi: FunctionInfo | None = None
+                      canonical_fi: FunctionInfo | None = None,
+                      undeclared_params: 'frozenset[str]' = frozenset()
                       ) -> FunctionInfo:
     """A protocol requirement's FunctionInfo at its bound signature, with
     fresh parameters: the root, or (`canonical_fi`) a call's view of it."""
@@ -659,6 +673,7 @@ def _requirement_info(name: str, bound: RequirementBinding, *,
         error_return_type=error_return_type,
         declaring_module=declaring_module,
         canonical_fi=canonical_fi,
+        _undeclared_params=undeclared_params,
     )
 
 
@@ -2342,6 +2357,7 @@ class ProtocolChecker:
         if found is None:
             return None
         method_sig, _ = found
+        written = _requirement_as_written(protocol, method_name)
         bound = self.bound_requirement(*found)
         root = _requirement_info(
             method_name, bound,
@@ -2351,7 +2367,10 @@ class ProtocolChecker:
             error_return_type=(f"builtins.{implicit}"
                                if (implicit := implicit_error_return(method_name))
                                else None),
-            declaring_module=_protocol_method_module(protocol, method_name),
+            declaring_module=(written[0].module or "__main__"
+                              if written is not None else None),
+            undeclared_params=undeclared_requirement_params(protocol,
+                                                            method_name),
         )
         return root, bound
 
