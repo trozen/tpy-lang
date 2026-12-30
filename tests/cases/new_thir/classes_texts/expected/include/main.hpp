@@ -126,7 +126,7 @@ inline R& R::cleared() {
 inline void R::swap(R& other) {
     std::string t = this->name;
     this->name = other.name;
-    other.name = t;
+    other.name = std::move(t);
 }
 
 // def merge(self, other: "R") -> None:

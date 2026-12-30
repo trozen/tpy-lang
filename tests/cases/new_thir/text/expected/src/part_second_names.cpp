@@ -78,7 +78,7 @@ std::string out_of_an_arm(std::string_view s, bool c) {
     std::string found = "nothing that was found";
     if (c) {
         std::string inside = ::tpy::str_concat(s, " from the arm"sv);
-        found = inside;
+        found = std::move(inside);
     }
     return found;
 }
@@ -96,7 +96,7 @@ std::string out_of_a_loop(std::string_view __param_s) {
     for (int32_t i = 0; i < 3; ++i) {
         std::string one = ::tpy::str_concat(std::move(s), "."sv);
         last = one;
-        s = one;
+        s = std::move(one);
     }
     return last;
 }
@@ -110,9 +110,9 @@ std::string out_of_a_loop(std::string_view __param_s) {
 std::string swapped(std::string_view __param_a, std::string_view __param_b) {
     std::string a{__param_a};
     std::string b{__param_b};
-    std::string c = a;
-    a = b;
-    b = c;
+    std::string c = std::move(a);
+    a = std::move(b);
+    b = std::move(c);
     return ::tpy::str_concat(::tpy::str_concat(std::move(a), "|"sv), b);
 }
 

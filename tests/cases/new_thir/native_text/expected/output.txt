@@ -217,6 +217,18 @@ in_statements
 an if
 a text longer than fifteen!!!!!
 a text longer than fifteen!!!!!0!1!2!
+counters
+2
+3
+4
+100000000000000000000
+100000000000000000001
+100000000000000000002
+100000000000000000000
+100000000000000000001
+100000000000000000002
+100000000000000000001
+300000000000000000002
 b'a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??'
 a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??!
 'a text of the module, longer ta text of the module, longer t?a text of the module, longer ta text of the module, longer t??'

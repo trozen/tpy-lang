@@ -13,7 +13,7 @@ from tpy_thir import (
     FunctionDecl, FunctionKind, If, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Module,
     NativeClass, NativeFunction, Op, Operation, ParamDecl, Move, ParamKind, Path, Pointee, Program,
     ProtocolDecl, Read, Ref, Return, Stmt, Store, Str, Type, TypeParam, TypeVar, Unit, Use, Value,
-    Walk, substitute,
+    Walk, substitute, walk,
 )
 
 I32 = FixedInt(32)
@@ -113,6 +113,19 @@ def call(func: FuncId, *args: Value, types: tuple[Type | int, ...] = (), gives: 
         gives = in_call(target_of(f.params[0].type) if flags.get("new") else f.result, f, types)
     return Call(Fixed(func, **flags), types, args, gives,
                 ((0, elements),) if elements is not None else ())
+
+
+def stores_of_variables(fn: FunctionDecl) -> list[tuple[Store, int]]:
+    """The stores that give what a local or parameter has, each with the number of that read."""
+    found = []
+    for s in walk(fn.statements):
+        if isinstance(s, Store):
+            v = s.value
+            while isinstance(v, Block):
+                v = v.value
+            if isinstance(v, Read) and isinstance(v.place, Local) and v.number is not None:
+                found.append((s, v.number))
+    return found
 
 
 def target_of(t: Type) -> Type:

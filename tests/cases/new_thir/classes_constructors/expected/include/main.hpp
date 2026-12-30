@@ -146,7 +146,7 @@ inline Tagged::Tagged(std::string_view __param_name) {
     std::string name{__param_name};
     this->name = name;
     name = ::tpy::str_concat(std::move(name), ", long enough for the heap"sv);
-    this->tag = name;
+    this->tag = std::move(name);
 }
 
 // def __init__(self) -> None:

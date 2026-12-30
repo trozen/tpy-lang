@@ -207,7 +207,7 @@ void append() {
     std::cout << ::tpyapp::part_append::of_a_parameter("the numbers behind ") << "\n";
     {
         std::string __s0 = ::tpy::str_concat("one, "sv, "two, "sv);
-        std::cout << ::tpy::str_concat(::tpy::str_concat(__s0, ::tpy::str_concat("three, "sv, "four"sv)), "."sv) << "\n";
+        std::cout << ::tpy::str_concat(::tpy::str_concat(std::move(__s0), ::tpy::str_concat("three, "sv, "four"sv)), "."sv) << "\n";
     }
 }
 

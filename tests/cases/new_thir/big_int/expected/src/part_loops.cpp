@@ -285,7 +285,7 @@ void variable_after_the_loop(const ::tpy::BigInt& n) {
         ::tpy::BigInt c = j;
         j = j + ::tpy::BigInt(1);
         all = all * ::tpy::BigInt(3) + c + j;
-        last = c;
+        last = std::move(c);
     }
     return all - last;
 }

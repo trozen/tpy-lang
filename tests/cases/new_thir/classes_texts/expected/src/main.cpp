@@ -191,13 +191,13 @@ void inside_a_place() {
     std::cout << "inside_a_place"sv << " " << ::tpy::BytesPrinter(r.raw) << "\n";
     {
         std::string __s3 = r.name;
-        r.name = ::tpy::str_concat(__s3, ::tpyapp::main::suffix(r));
+        r.name = ::tpy::str_concat(std::move(__s3), ::tpyapp::main::suffix(r));
     }
     std::cout << "inside_a_place"sv << " " << r.name << "\n";
     R& q = r;
     {
         std::string __s4 = ::tpy::str_concat(r.name, q.name);
-        r.name = ::tpy::str_concat(__s4, ::tpyapp::main::suffix(q));
+        r.name = ::tpy::str_concat(std::move(__s4), ::tpyapp::main::suffix(q));
     }
     std::cout << "inside_a_place"sv << " " << r.name << "\n";
     std::string t = R(::tpy::str_concat("gone"sv, LONG), ::tpy::BigInt(1)).name;

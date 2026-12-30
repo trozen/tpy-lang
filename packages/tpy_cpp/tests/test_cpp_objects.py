@@ -12,7 +12,7 @@ import pytest
 
 from thir_samples import (
     BOOL, BUILTINS, I32, P, P_INIT, R, R_INIT, STR, UNIT, VIEWS, borrow, call, func, is_kept,
-    num, op, read, text, through,
+    num, op, read, stores_of_variables, text, through,
 )
 from tpy_cpp import Home, Source, Sources, print_program
 from tpy_mir import BodyId, Gaps, Keep, MirResult, Saves, Slot, Storage, Table
@@ -78,8 +78,10 @@ HELPERS = (P_INIT, R_INIT, BUMP, GET, SAME, SEES, ON, RENAME)
 
 def result(fn: FunctionDecl, saved: Mapping[int | None, Saves] | None = None,
            slots: Mapping[str, Slot] | None = None) -> MirResult:
-    """Nothing is saved but `saved`. The stores of a constructor lead, all of them."""
-    r = MirResult(Table("slots", slots or {}))
+    """Nothing is saved but `saved`, and no store takes a variable over. The stores of a constructor
+    lead, all of them."""
+    r = MirResult(Table("slots", slots or {}), moves=Table("moves", {
+        n: False for _, n in stores_of_variables(fn)}))
     for n in walk(fn.statements):
         units = ([n] if isinstance(n, Stmt) else []) + (
             [n.cond] if isinstance(n, (If, While)) else [n.value] if isinstance(n, Block) else [])
@@ -289,7 +291,7 @@ def test_what_is_saved_goes_on_to_where_it_is_stored(t: Type, cpp: str) -> None:
     assert "return std::move(__s1);" in text
 
 
-def test_what_is_saved_for_a_call_stays_where_it_is() -> None:
+def test_what_is_saved_for_a_call_of_the_program_stays_where_it_is() -> None:
     fn = f(ExprStmt(call(R_INIT.id, read("p"), new=True)), params=(("p", STR),))
     [arg] = [n for n in walk(fn.statements) if isinstance(n, Read)]
     assert body(fn, {fn.statements[0].number: Saves(((arg.number or 0, Keep.OWN),))}) == [

@@ -3,6 +3,7 @@
 #include "part_adopts.hpp"
 #include "part_adopts_bytes.hpp"
 #include "part_calls.hpp"
+#include "part_counters.hpp"
 
 namespace tpyapp::main {
 
@@ -248,6 +249,7 @@ void of_the_module() {
 // from part_calls import (
 //     abs_float, abs_int, abs_int32, bytes_of, calls, half, hashed, hex_of, louder, power,
 //     reversed_bytes, shown, twice)
+// from part_counters import counters
 //
 // G = 4
 // DATA = b"bytes of the module, longer than fifteen"
@@ -263,6 +265,7 @@ void of_the_module() {
 // adopts_bytes()
 // adopted_from_the_module("a text that is given")
 // calls()
+// counters()
 // of_the_module()
 // # The same at module level.
 // print(louder(TEXT))
@@ -296,6 +299,7 @@ void __tpy_init() {
     ::tpyapp::part_adopts_bytes::adopts_bytes();
     ::tpyapp::main::adopted_from_the_module("a text that is given");
     ::tpyapp::part_calls::calls();
+    ::tpyapp::part_counters::counters();
     ::tpyapp::main::of_the_module();
     {
         std::string __s0 = TEXT;
@@ -314,7 +318,7 @@ void __tpy_init() {
         i = _h0;
         {
             std::string __s6 = LOUD;
-            LOUD = (std::string(::tpy::str_concat(__s6, (std::string(::tpy::repr_of(i))))).append(1, char(33)));
+            LOUD = (std::string(::tpy::str_concat(std::move(__s6), (std::string(::tpy::repr_of(i))))).append(1, char(33)));
         }
     }
     std::cout << LOUD << "\n";

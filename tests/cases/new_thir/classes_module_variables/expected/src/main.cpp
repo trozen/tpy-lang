@@ -89,7 +89,7 @@ void kept_text() {
     std::cout << "kept_text"sv << " " << p->name << "\n";
     {
         std::string __s0 = src->name;
-        src->name = ::tpy::str_concat(__s0, ::tpyapp::main::other_name(*src));
+        src->name = ::tpy::str_concat(std::move(__s0), ::tpyapp::main::other_name(*src));
     }
     std::cout << "kept_text"sv << " " << src->name << "\n";
 }

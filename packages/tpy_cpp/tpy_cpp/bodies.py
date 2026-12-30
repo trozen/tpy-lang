@@ -73,6 +73,13 @@ def _ends(statements: Sequence[Stmt]) -> bool:
     return isinstance(last, Return)
 
 
+def _last(v: Value) -> Value:
+    """What stands after the steps where `v` is a block."""
+    while isinstance(v, Block):
+        v = v.value
+    return v
+
+
 class Body:
     """Prints the statements of one function.
 
@@ -109,6 +116,9 @@ class Body:
         self.has_sv = False
         # The operands that run before the rest, by their number.
         self.saved: dict[int, str] = {}
+        # What the stores give. It is kept so that a variable without an answer among them is an
+        # error, not a copy that nobody notices.
+        self.stored = {_last(n.value).number for n in walk(fn.statements) if isinstance(n, Store)}
         # The variables that are declared at a statement or value, by its number.
         self.new: dict[int | None, list[str]] = {}
         # The lists of statements that variables are declared in.
@@ -463,9 +473,14 @@ class Body:
     def used_up(self, v: Value) -> Text:
         """`v` where its value goes into something new. What is saved is needed for that alone."""
         text, t = self.value(v), self.typing.value(v)
-        if v.number in self.saved and t is not None and self.expensive(t):
+        if t is not None and self.expensive(t) and (v.number in self.saved or self.given_up(v)):
             return f"std::move({text[0]})", Level.PRIMARY
         return text
+
+    def given_up(self, v: Value) -> bool:
+        """Whether a store takes over what the variable has that it gives."""
+        return (v.number in self.stored and isinstance(v, Read) and isinstance(v.place, Local)
+                and v.number is not None and self.result.moves[v.number])
 
     def new_of(self, t: Type, given: str) -> Text:
         """A new object of the type."""
@@ -754,7 +769,9 @@ class Body:
             return text
         if self.result.moves[a.number]:
             return f"std::move({text})" if isinstance(a, Read) else text
-        if isinstance(a, Read) or a.number in self.saved:
+        if a.number in self.saved:
+            return within(self.used_up(a), level)
+        if isinstance(a, Read):
             return text
         # C++ takes over what has no name, whoever still needs it.
         t = self.typing.value(a)

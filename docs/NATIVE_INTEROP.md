@@ -829,7 +829,10 @@ temporary for it and nothing warns that it dies; the loans the argument
 carries stay (`walk(reversed(xs))` still borrows `xs`, and `xs.append(1)`
 while the result is alive warns). A named argument (`walk(xs)`) is lent as
 the signature says, but for a variable of the type `str`, `bytes` or `int`
-that nothing reads again: that is taken over, too. A class instance whose `__iter__` builds a separate
+that has a value of its own and that nothing reads again: that is taken over,
+too, unless a loop over numbers counts in that variable itself, as it still adds
+to it. One that only looks at the value of another is lent: `v` in
+`v = a; return v + "!"` with a parameter `a: str`. A class instance whose `__iter__` builds a separate
 iterator is still bound to a local first, since the iterator may point into
 it and the result could not move. The builtin `iter`, `enumerate`, `zip`,
 `map`, `filter` and `reversed` declare it on their iterable parameters
@@ -858,10 +861,12 @@ the variable that is handed over is worked out before the call.
 gives a value of its type. C++
 picks an rvalue overload for a field of a temporary object too (`H().text`),
 and the object's `__del__` would then see the field emptied. So the compiler
-passes an rvalue only where nobody needs the value any more, and only of a
-type that cannot be modified (`str`, `bytes`, `int`): what a function with a
-body, or a native one that adopts, has just made; or a variable that is not
-read again, as `std::move(t)`. What a native function gives that adopts nothing
+passes an rvalue only where nobody needs the value any more. Of a type that
+cannot be modified (`str`, `bytes`, `int`) that is what a function with a body,
+or a native one that adopts, has just made, or a variable with a value of its
+own that is not read again, as `std::move(t)`. Besides, it is a value that is
+worked out before the rest of the statement and kept until the call, as the left
+sum in `(a + b) + (c + d)`: nothing else reads what it is kept in. What a native function gives that adopts nothing
 may be a view of what it was given, so it is passed as a view, as is anything
 else that has no name in C++.
 

@@ -65,7 +65,7 @@ int32_t note(::tpy::BytesView s) {
 ::tpy::Bytes noted_inside() {
     {
         ::tpy::Bytes __s0 = LOG;
-        LOG = ::tpy::bytes_concat(__s0, ::tpyapp::main::changes_log());
+        LOG = ::tpy::bytes_concat(std::move(__s0), ::tpyapp::main::changes_log());
     }
     return LOG;
 }
@@ -179,7 +179,7 @@ void module_variables() {
     {
         ::tpy::Bytes __s2 = G;
         ::tpy::Bytes __s3 = G;
-        std::cout << ::tpy::BytesPrinter(::tpy::bytes_concat(__s2, ::tpyapp::main::replaced(__s3))) << "\n";
+        std::cout << ::tpy::BytesPrinter(::tpy::bytes_concat(std::move(__s2), ::tpyapp::main::replaced(__s3))) << "\n";
     }
     G = ::tpy::bytes_literal("the last text of the module", 27);
     std::cout << ::tpy::BytesPrinter(::tpyapp::main::kept()) << "\n";

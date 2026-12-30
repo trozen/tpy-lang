@@ -9,6 +9,7 @@ from part_adopts_bytes import adopts_bytes, behind as behind_bytes, by_value as 
 from part_calls import (
     abs_float, abs_int, abs_int32, bytes_of, calls, half, hashed, hex_of, louder, power,
     reversed_bytes, shown, twice)
+from part_counters import counters
 
 
 @native(cpp_template='{0} * 10 - {1}')
@@ -153,6 +154,7 @@ adopts()
 adopts_bytes()
 adopted_from_the_module("a text that is given")
 calls()
+counters()
 of_the_module()
 # The same at module level.
 print(louder(TEXT))

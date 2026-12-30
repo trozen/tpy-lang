@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import replace
+from itertools import zip_longest
 from typing import Any
 
 import pytest
 
 from thir_samples import (
     BUILTINS, I32, UNIT, VIEWS, call, func, is_kept, named, named_views, num, read,
+    stores_of_variables,
 )
 from tpy_cpp import Home, print_program
 from tpy_mir import (
@@ -72,9 +74,10 @@ def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = 
             result: Type = UNIT, params: tuple[tuple[str, Type], ...] = (),
             storage: Mapping[str, Storage] | None = None, whole: bool = False,
             builtins: tuple[BuiltinDecl, ...] = BUILTINS, views: tuple[ClassDecl, ...] = VIEWS,
-            **locals: Type) -> str:
+            gives: tuple[bool, ...] = (), **locals: Type) -> str:
     """The lines of a function. `moves`: the answers for the operands that may be taken over,
-    in the order they stand in. `saved`: what runs before the first statement."""
+    in the order they stand in, `gives` for the variables that stores give, no where it says
+    nothing. `saved`: what runs before the first statement."""
     fn = number(replace(func("f", *params, result=result, body=body),
                         locals=tuple(LocalDecl(n, t) for n, t in locals.items())))
     answers = MirResult(storage=Table("storage", dict(storage or {})))
@@ -91,6 +94,8 @@ def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = 
     taken = [_at(n.args[0]) for n in walk(fn.statements)
              if isinstance(n, Call) and n.target.func in (ADD.id, BOTH.id)]
     for number_, yes in zip(taken, moves):
+        answers.moves.put(number_, yes)
+    for (_, number_), yes in zip_longest(stores_of_variables(fn), gives, fillvalue=False):
         answers.moves.put(number_, yes)
     start = number(func("__init__"))
     natives = (ADD, BOTH, GIVEN, JOIN, SAY, SIZE)
@@ -239,6 +244,43 @@ def test_what_the_result_may_take_over_is_said_by_the_analysis() -> None:
     assert last(add(same, b)) == 'o = ::tpy::str_concat(::app::prog::same("b"), "b"sv);'
 
 
+def test_what_a_store_may_take_over_is_said_by_the_analysis() -> None:
+    a, b = Local("a"), Local("b")
+    held, params = {"a": OWN, "b": OWN, "p": VIEW}, (("p", STR),)
+
+    def lines(*body: Stmt, gives: tuple[bool, ...], **locals: Type) -> list[str]:
+        return printed(Store(a, add(read("p"), text("x"))), *body, moves=(False,), params=params,
+                       gives=gives, storage=held, a=STR, **locals).splitlines()[1:]
+
+    for yes, given in ((True, "std::move(a)"), (False, "a")):
+        assert lines(Store(G, read("a")), gives=(yes,)) == [f"G = {given};"]
+        assert lines(Store(b, read("a")), gives=(yes,), b=STR) == [f"std::string b = {given};"]
+        assert lines(Store(b, text("y")), Store(b, read("a")), gives=(yes,), b=STR) == [
+            'std::string b = "y";', f"b = {given};"]
+        # After steps of a macro, and in one of them.
+        say = ExprStmt(call(SAY.id, text("s"), gives=UNIT))
+        assert lines(Store(G, Block((say,), read("a"))), gives=(yes,)) == [
+            f'G = ({{ cout << "s"sv; {given}; }});']
+        assert lines(ExprStmt(call(SAY.id, Block((Store(G, read("a")),), text("s")), gives=UNIT)),
+                     gives=(yes,)) == [f'cout << ({{ G = {given}; "s"; }});']
+    # A view is not asked about, and `return` moves by itself.
+    held["b"] = VIEW
+    assert lines(Store(b, read("a")), gives=(True,), b=STR) == ["std::string_view b = a;"]
+    assert printed(Store(a, text("x")), Return(read("a")), storage=held, result=STR,
+                   a=STR).splitlines()[1:] == ["return a;"]
+
+
+def test_a_store_without_an_answer_is_an_error() -> None:
+    fn = number(func("f", ("p", STR), result=UNIT, body=(Store(G, read("p")),)))
+    answers = MirResult(storage=Table("storage", {"p": VIEW}))
+    answers.saves.put(_at(fn.statements[0]), Saves())
+    start = number(func("__init__"))
+    program = Program((Module("builtins"), Module("tpy"), Module("main", start.id)), (start, fn),
+                      VIEWS, (), (GlobalDecl(G, STR),), "main", BUILTINS)
+    with pytest.raises(MissingAnswer, match="no answer in moves"):
+        print_program(program, {start.id: MirResult(), fn.id: answers}, HOMES, lambda n: n, is_kept)
+
+
 def test_a_new_object_of_what_a_native_function_gives() -> None:
     """It may be a view, or a text of another class."""
     b = data(b"b")
@@ -280,7 +322,7 @@ def test_what_runs_before_the_rest_keeps_a_text_of_its_own() -> None:
                    result=STR, storage={"p": VIEW}) == """\
 {
     std::string __s0 = std::string(p);
-    return ::tpy::str_concat(__s0, "b"sv);
+    return ::tpy::str_concat(std::move(__s0), "b"sv);
 }"""
     # A view of what the steps of a block hold may not leave them.
     block = Block((Store(Local("x"), read("p")),), read("x"))

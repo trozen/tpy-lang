@@ -2287,6 +2287,7 @@ cases/new_thir/classes_names
 cases/new_thir/classes_owned
 cases/new_thir/classes_texts
 cases/new_thir/functions
+cases/new_thir/last_use
 cases/new_thir/macro_blocks
 cases/new_thir/names
 cases/new_thir/native_text

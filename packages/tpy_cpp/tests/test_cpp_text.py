@@ -10,7 +10,7 @@ import pytest
 
 from thir_samples import (
     BOOL, BUILTINS, I32, STR, UNIT, VIEWS, call, cpp_type, func, is_kept, named, named_views, num,
-    op, read,
+    op, read, stores_of_variables,
 )
 from tpy_cpp import Home, NotPrinted, Source, Sources, print_program
 from tpy_mir import (
@@ -71,8 +71,9 @@ NEW = call(OTHER.id, num(1), gives=I32)
 def result(fn: Any, saved: tuple[int, ...] = (), unit: int | None = None,
            slots: Mapping[str, Slot] | None = None) -> MirResult:
     """Every unit has its answer: `saved` belongs to the one of `unit`, else to the
-    first statement."""
-    r = MirResult(Table("slots", slots or {}))
+    first statement. No store takes a variable over."""
+    r = MirResult(Table("slots", slots or {}), moves=Table("moves", {
+        n: False for _, n in stores_of_variables(fn)}))
     units = [n.number for n in walk(fn.statements) if isinstance(n, Stmt)]
     units += [n.cond.number for n in walk(fn.statements) if isinstance(n, (If, While))]
     units += [n.b.number for n in walk(fn.statements) if isinstance(n, Logic)]

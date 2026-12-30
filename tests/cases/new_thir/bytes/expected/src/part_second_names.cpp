@@ -76,7 +76,7 @@ namespace tpyapp::part_second_names {
     ::tpy::Bytes found = ::tpy::Bytes(::tpy::bytes_literal("nothing that was found", 22));
     if (c) {
         ::tpy::Bytes inside = ::tpy::bytes_concat(s, ::tpy::bytes_literal(" from the arm", 13));
-        found = inside;
+        found = std::move(inside);
     }
     return found;
 }
@@ -94,7 +94,7 @@ namespace tpyapp::part_second_names {
     for (int32_t i = 0; i < 3; ++i) {
         ::tpy::Bytes one = ::tpy::bytes_concat(std::move(s), ::tpy::bytes_literal(".", 1));
         last = one;
-        s = one;
+        s = std::move(one);
     }
     return last;
 }
@@ -108,9 +108,9 @@ namespace tpyapp::part_second_names {
 ::tpy::Bytes swapped(::tpy::BytesView __param_a, ::tpy::BytesView __param_b) {
     ::tpy::Bytes a{__param_a};
     ::tpy::Bytes b{__param_b};
-    ::tpy::Bytes c = a;
-    a = b;
-    b = c;
+    ::tpy::Bytes c = std::move(a);
+    a = std::move(b);
+    b = std::move(c);
     return ::tpy::bytes_concat(::tpy::bytes_concat(std::move(a), ::tpy::bytes_literal("|", 1)), b);
 }
 

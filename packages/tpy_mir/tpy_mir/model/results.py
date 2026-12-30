@@ -172,7 +172,9 @@ class Slot:
 class Saves:
     """The operands of one statement or value that are worked out before the rest, each
     into a variable of its own: `r.name` in `f(r.name, rename(r))`, since `rename`
-    changes it.
+    changes it. Nothing reads that variable but the operand, once, also in the text of a
+    native function. So whatever takes a saved operand over takes the variable, in every
+    output.
 
       `operands`: pairs (number of the operand, how it is kept), in the order they
           run.
@@ -251,10 +253,14 @@ class MirResult:
       `storage`: a parameter or local of a text, bytes or big int type -> a view, or a copy of
           its own.
       `counter`: a loop over numbers -> what it counts in.
-      `moves`: an operand that the result of a native function may take over: the function
-          declares it (`adopts`), and the value has something to take over -> whether it may:
-          what has just been made, or a read that hands over what the variable has. No other
-          one of these may look to an output like one that can be taken.
+      `moves`: a value that something may take over -> whether it may. These are the operands
+          that the result of a native function may take over: the function declares it
+          (`adopts`), and the value has something to take over; and what a store gives where
+          that is a read of a local or parameter of such a type, unless the store is to a
+          variable that only looks at it. Yes: it has just been made, or the read hands over what
+          the variable has. It is about the read or value itself, so for one that is saved it is
+          no: whatever takes it takes the variable that it is saved in (`Saves`). No other one of
+          these may look to an output like one that can be taken.
       `fails`: a value -> how it can fail.
       `leading`: in a constructor, the stores that initialize its fields; None in
           any other function.

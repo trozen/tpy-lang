@@ -73,7 +73,8 @@ Five packages of one uv workspace, each with its declared dependencies and one p
   switch itself needs the whole suite, and these closed (user, 2026-12-24):
   BUGS.md#moved-into-local-moved-under-alias, BUGS.md#yielded-local-moved-under-consumer,
   BUGS.md#bool-select-local-moved-under-name, BUGS.md#with-target-manager-moved-after-block.
-  And the two texts that entry 116 says are copied are moved, as on master (user, 2026-12-30).
+  And a field of an object that ends, or of an `Own` parameter, is moved where it is given to a store, as on master; entry
+  116 says that it is copied. The same unit covers `return s.text` and `s.text + "!"` (user, 2026-12-30).
   `scripts/new_thir/run_frozen.py` runs them and gives each a verdict; the tests are
   listed in `tests/new_thir_checkpoint.json`.
 - **Tests** [66]: each package alone (seconds); language tests on a small test library (about a minute); the tests that
@@ -367,8 +368,8 @@ Rules
 Every statement and value has a number unique in its function, not part of equality, kept by rebuilding steps and concrete
 copies; MIR nodes name the THIR number they came from. Nodes are never modified. Answers = one table per kind, one owner,
 filled once; a missing answer is an error. Built: slots, fills, means, holds, drops, saves, storage, counter (what a counting
-loop counts in), moves (whether the result of a native function may take over the text it is given [114]), fails, and `leading`, the stores that
-initialize the fields in a constructor.
+loop counts in), moves (whether the result of a native function may take over what it is given, and a store what a variable
+has [114]), fails, and `leading`, the stores that initialize the fields in a constructor.
 
 ### MIR [26-29, 34, 36]
 Shares THIR's types, places, Store, Clear and values (operands only a read, a move or a literal). Own: blocks; goto, branch, switch (also on
@@ -652,7 +653,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     more. Nothing reads that before the next store to it, on any way; of its own statement only the right side reads
     it, and gives a new text; and no view that is there when the call runs looks at it. A view is there until the end of the
     list of statements that it lives in, used or not, one that is a parameter in the whole function (2026-12-29); a macro's
-    `x` in `show(t)` ends with its Block. Views are not asked about where the result goes back into the variable with no step before: a
+    `x` in `show(t)` ends with its Block. And it is not the variable that a loop counts in itself, as C++ still adds to that
+    one (2026-12-30). Views are not asked about where the result goes back into the variable with no step before: a
     view of it is there only where nothing does, so none is in use then. `out += x` in a loop and `result = out` behind it
     make `out` longer in place. A variable of the module is handed over only in `G = G + x`, a field only in
     `p.name = p.name + x`, where the object is found by a name (2026-12-30). Every other
@@ -663,18 +665,31 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     text makes a new text of it. C++ says nothing of the order, and nothing asks a function which kind it is. So every
     other operand of that call that reads `t`, itself or in a function that it calls, is saved, on either side of `t`:
     `t = t + (t + "!")` is `std::string __s0 = ::tpy::str_concat(t, "!"sv); t = ::tpy::str_concat(std::move(t), __s0);`.
-    What conflicts with it and runs before it is saved already, by the rule for all operands. A saved operand has a name,
-    so it is not handed over itself. The answers come in this order: what is saved for Python's order, which variables are
-    handed over, what is saved for that, and which operands without a name are new.
+    What conflicts with it and runs before it is saved already, by the rule for all operands. The answers come in this order:
+    what is saved for Python's order, which variables are handed over, what is saved for that, and which operands without a
+    name are new.
+  - A saved operand is needed for that operand alone (105), so a function that adopts takes it over: `(a + b) + (c + d)` is
+    `::tpy::str_concat(std::move(__s0), ::tpy::str_concat(c, d))` (user, 2026-12-30). `moves` says no for it, as its answer is
+    about the value itself, and whatever takes that takes the variable it is saved in. `never_modified` is not asked here,
+    whatever the type: a variable is saved by a copy, anything else is worked out into `__s0`, and nobody else has that.
+  - A store takes over what a variable of the function has, if nobody needs that afterwards: `d.text = out`, `G = out`, and
+    `b = out` where `b` has its own, are `= std::move(out)` (user, 2026-12-30). This holds for every type that is expensive
+    to copy (`expensive_to_copy`), so for an `int` as well, and `moves` answers it, by the same conditions as for `+`. Two
+    are different. `x = x` stays, as a text that is moved into itself is empty. And `never_modified` is not asked: a function
+    that is only lent a list may keep its elements alive, but here the value lives on in its new place. Bytes in a loop that
+    fills the target again are moved, too, though a copy would use the memory that is there. `return out` says nothing, as C++
+    moves it by itself.
   - When `try` arrives: a variable of the module that is handed over is empty for a handler, if the native function raises,
-    or an operand that is worked out after it. Then handing one over must ask `fails`, too.
+    or an operand that is worked out after it. Then handing one over must ask `fails`, too. So for a variable of the
+    function that a handler reads: `read_later` looks only at the way on which the call worked, not at `thrown`.
   - What a function that adopts gives is a value of its own, never a view, if it is a `str`, `bytes` or `int`: the declaration
     promises it. An iterator may point into the list that was only lent (`zip(xs)`).
   - `Operands` alone says which operands may be taken over: what the library declares, but for a type that is cheap to copy,
-    as an `int32` where a parameter asks for a protocol. Only these have an entry in `moves`; the C++ of any other is that
-    for a function that adopts nothing.
-  - Only a value that cannot be modified is handed over, which its type says (`never_modified`). A list at such a
-    parameter is lent, as otherwise its elements would end earlier.
+    as an `int32` where a parameter asks for a protocol. Of the operands only these have an entry in `moves`; the C++ of any
+    other is that for a function that adopts nothing.
+  - An operand that is a variable or has no name is handed over only if its value cannot be modified, which its type says
+    (`never_modified`). A list at such a parameter is lent, as otherwise its elements would end earlier. Stores and saved
+    operands do not ask, see above.
   - `t += x` is `t = ::tpy::str_concat(std::move(t), x);`, there is no second form for it. An error in `x` leaves `t` as it was.
   - A constant for a native function is `"x"sv`, as C++ compares two plain ones by their addresses. Anywhere else it is
     `"x"`, but for one with a zero byte. Constant bytes are `::tpy::bytes_literal("x", 1)`.
@@ -725,10 +740,10 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     what is saved stands in front of the statement, never in `({ .. })`: C++ would copy the object or the text, and `s` would
     look at a copy that is gone.
   - A saved text, `int` or bytes that is itself what a store or `return` gives is moved there (`= std::move(__s0)`), as nothing
-    else reads it. As an argument it stays.
-  - A text is copied, too, where a variable of the function gives it to a store at its last use (`d.text = out`), and where a
-    field of an object of the function does when the object ends (`d.text = s.text`). Master moves both. That stays until a
-    unit of its own (user, 2026-12-30), before the switch [62].
+    else reads it. So it is as an argument that a function adopts [114]; as any other argument it stays.
+  - A text is copied where a field gives it to a store (`d.text = s.text`) and `s` is an object of the function that ends, or
+    a parameter `Own[..]`. Master moves it. That stays until a unit of its own (user, 2026-12-30), before the switch [62],
+    which is to cover `return s.text` and `s.text + "!"`, too. A variable of the function is moved at its last use [114].
   - A constructor gives the fields in `leading` their values before its body, the rest in it. A field that is not in `leading`
     has a zero until then (`int32_t m{};`), and keeps it if `__init__` does not store it, which sema warns about.
   - In a class its fields and methods hide what the module has, in a function its parameters and locals do. A variable or class

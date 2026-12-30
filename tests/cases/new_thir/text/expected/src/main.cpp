@@ -67,7 +67,7 @@ std::string twice_noted(std::string_view s) {
 std::string noted_inside() {
     {
         std::string __s0 = LOG;
-        LOG = ::tpy::str_concat(__s0, ::tpyapp::main::changes_log());
+        LOG = ::tpy::str_concat(std::move(__s0), ::tpyapp::main::changes_log());
     }
     return LOG;
 }
@@ -181,7 +181,7 @@ void module_variables() {
     {
         std::string __s2 = G;
         std::string __s3 = G;
-        std::cout << ::tpy::str_concat(__s2, ::tpyapp::main::replaced(__s3)) << "\n";
+        std::cout << ::tpy::str_concat(std::move(__s2), ::tpyapp::main::replaced(__s3)) << "\n";
     }
     G = "the last text of the module";
     std::cout << ::tpyapp::main::kept() << "\n";

@@ -188,7 +188,7 @@ void append() {
     std::cout << ::tpy::BytesPrinter(::tpyapp::part_append::of_a_parameter(::tpy::bytes_literal("the numbers behind ", 19))) << "\n";
     {
         ::tpy::Bytes __s0 = ::tpy::bytes_concat(::tpy::bytes_literal("one, ", 5), ::tpy::bytes_literal("two, ", 5));
-        std::cout << ::tpy::BytesPrinter(::tpy::bytes_concat(::tpy::bytes_concat(__s0, ::tpy::bytes_concat(::tpy::bytes_literal("three, ", 7), ::tpy::bytes_literal("four", 4))), ::tpy::bytes_literal(".", 1))) << "\n";
+        std::cout << ::tpy::BytesPrinter(::tpy::bytes_concat(::tpy::bytes_concat(std::move(__s0), ::tpy::bytes_concat(::tpy::bytes_literal("three, ", 7), ::tpy::bytes_literal("four", 4))), ::tpy::bytes_literal(".", 1))) << "\n";
     }
 }
 

@@ -53,7 +53,7 @@ namespace tpyapp::part_locals {
 //     return b
 ::tpy::BigInt of_a_changed_local(int32_t k) {
     ::tpy::BigInt a = ::tpyapp::fixtures::large(k);
-    ::tpy::BigInt b = a;
+    ::tpy::BigInt b = std::move(a);
     a = ::tpyapp::fixtures::large(::tpy::add_check<int32_t>(k, 1));
     a = a * ::tpy::BigInt(2);
     return b;
@@ -85,7 +85,7 @@ namespace tpyapp::part_locals {
     ::tpy::BigInt a = ::tpyapp::fixtures::large(k);
     ::tpy::BigInt b;
     if (k > 1) {
-        b = a;
+        b = std::move(a);
     } else {
         b = n;
     }
@@ -126,7 +126,7 @@ namespace tpyapp::part_locals {
     for (int32_t i = 0; i < __stop0; ++i) {
         ::tpy::BigInt a = ::tpyapp::fixtures::large(i);
         all = all * ::tpy::BigInt(2) + last;
-        last = a;
+        last = std::move(a);
     }
     return all;
 }
@@ -273,9 +273,9 @@ namespace tpyapp::part_locals {
     ::tpy::BigInt a = __param_a;
     ::tpy::BigInt b = __param_b;
     for (int32_t i = 0; i < 3; ++i) {
-        ::tpy::BigInt c = a;
-        a = b;
-        b = c;
+        ::tpy::BigInt c = std::move(a);
+        a = std::move(b);
+        b = std::move(c);
     }
     return a * ::tpy::BigInt(7) + b;
 }
@@ -294,8 +294,8 @@ namespace tpyapp::part_locals {
     int32_t __stop0 = k;
     for (int32_t i = 0; i < __stop0; ++i) {
         ::tpy::BigInt c = a + b;
-        a = b;
-        b = c;
+        a = std::move(b);
+        b = std::move(c);
     }
     return a;
 }

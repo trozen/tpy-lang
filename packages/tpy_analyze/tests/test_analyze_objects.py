@@ -14,7 +14,9 @@ from object_samples import (
     C, C_INIT, D, GC, LOOKS, MIX, REF, RENAME, RESET, SAME, at, copy, get, in_module, lend,
     make, method, move, new, new_d, program, put, run, to,
 )
-from thir_samples import BOOL, I32, STR, UNIT, borrow, call, func, library, num, params, read, text
+from thir_samples import (
+    BOOL, I32, STR, UNIT, borrow, call, func, library, num, params, read, stores_of_variables, text,
+)
 from tpy_analyze import analyze, summarize
 from tpy_analyze.slots import _Lives, _Slots
 from tpy_mir import (
@@ -434,6 +436,27 @@ def test_a_field_that_gets_the_result_hands_its_text_over() -> None:
         [True], [("name", Keep.OWN)])
     # The same text twice: it would be copied in any case.
     assert handed(code(longer("*x.name", get("*x.name")), params=params)) == ([False], [])
+
+
+def test_a_store_to_a_field_takes_a_variable_over() -> None:
+    a, new = Local("a"), Store(Local("a"), join(read("x"), text("!")))
+    p, params = ("p", REF), (("p", REF), ("x", STR))
+
+    def last(*body: Stmt, **more: Type) -> bool:
+        return handed(code(new, *body, params=params, a=STR, **more))[0][-1]
+
+    assert last(put("*p.name", read("a")))
+    # Whoever finds the place reads it, too.
+    pick = func("pick", p, ("s", STR), result=REF, body=(Return(read("p")),))
+    to_it = Store(Field(Pointee(to(pick, read("p"), read("a"))), "name"), read("a"))
+    assert handed(code(new, to_it, params=params, a=STR), pick)[0][-1] is False
+    # What finds the place stores to the variable: the text is saved, by a copy.
+    fn = code(new, Store(Field(Pointee(Block((Store(a, join(read("x"), text("?"))),),
+                                             read("p"))), "name"), read("a")), params=params, a=STR)
+    fn, r = answers(fn)
+    [(_, number_)] = stores_of_variables(fn)
+    assert [n for s in r.saves.values() for n, _ in s.operands] == [number_]
+    assert r.moves[number_] is False
 
 
 def test_a_field_whose_text_goes_elsewhere_keeps_it() -> None:

@@ -1,0 +1,83 @@
+a text, in a field
+b'some bytes, in a field'
+10000000000000000000000000000000000000000
+a text, renamed
+a text, in the module
+b'some bytes, in the module'
+10000000000000000000000000000000000000000
+a text, in the modulechanged
+a text, in the module+changedchanged
+a text, in the module+++changed
+b'some bytes, in the modulechanged'
+b'some bytes, in the module+'
+3
+a text, in the module+++changed++++
+a text, in the module+++changed++++
+a parameter, longer
+stored
+a text, on one way
+a text, on one way
+a text, the second
+a text, the first
+a text, until it stops
+locals
+a text, in a local!?
+280571172992510140037611932413038677189525
+the second of the two. the first of the two.
+a line of some length----
+b'some bytes, in each round'
+saved
+the first, the second, the third, the fourth
+b'some bytes, other bytes, other bytes, some bytes, some bytes, some bytes, '
+a text of some length.a text of some length.!
+macros
+a text, for a macro?
+a text, for a macro
+a text, for a macro?
+a text, for a macro?
+a text, for a macro?
+a text, for a macro!
+a text, for a macro
+a, for a macro?
+a, for a macro!
+a, for a macro
+counters
+100000000000000000000
+100000000000000000001
+100000000000000000002
+3
+300000000000000000000
+300000000000000000000
+300000000000000000001
+300000000000000000002
+100000000000000000002
+kept
+a text, read later
+a text, read later
+a text, on one way
+another text of that length
+a text, on one way
+a text, in the next round
+a text, in the next round
+a text, in the next round
+a text, the first
+a text, the first
+a text, a later one
+b'some bytes, in the next round'
+b'some bytes, in the next round'
+b'some bytes, in the next round!'
+a text, looked at
+x
+a text, looked at
+a, looked at
+a, looked at
+a text, looked at before
+a text, looked at before
+a text that is only looked at
+a text that is only looked at
+a text, itself
+a text, in one statement
+a text, in one statement
+a text, built
+a text, built
+1

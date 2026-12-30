@@ -1,6 +1,7 @@
-"""Which operands a native function may take over. `t + x` may use the memory of the text `t`,
-made longer, for its result: the library declares that `+` adopts its left operand. This says
-where nobody can notice it. Where that is not sure, the answer is no, and the text is copied.
+"""Which values may be taken over. `t + x` may use the memory of the text `t`, made longer, for its
+result: the library declares that `+` adopts its left operand. And a store may take over what the
+variable has that it gives, `d.text = t`, of a type that is expensive to copy. This says where
+nobody can notice it. Where that is not sure, the answer is no, and the value is copied.
 
 What another call has just made belongs to nobody else, so it may be taken over: the result of a
 function with a body, or of one that adopts itself. A variable is handed over where nobody needs
@@ -17,12 +18,21 @@ its old value any more:
     theirs may be in use.
   - It is a variable of the function; or one that gets the result at once, a variable of a module
     or a field that is found by a name: `G = G + x`, `p.name = p.name + x`.
+  - It is not the variable that a loop counts in itself: the output still adds to that one, which
+    the blocks do not show, as the counter there is always a variable of its own.
 
-What is saved before the rest of a statement is a variable of the output, and not handed over. So
-nothing here runs before the call and changes the variable. Whatever other operand reads a variable
-that is handed over is saved, too: the function may empty it before that operand is worked out.
-Whether `q.name` is `p.name` is not always known. Then it is saved as well, one copy where it would
-take two not to hand `p.name` over.
+The same is asked where a store gives a variable of the function to a place with a value of its own,
+but for two things. Whether the value can be modified does not matter: it lives on in the new place.
+And the place is not the variable itself: `s = std::move(s)` would leave it empty.
+
+The answer is about the read or value itself. For one that is saved before the rest of a statement
+it is no: whatever takes it takes the variable that the output saves it in, without a question, as
+that one is needed for this operand alone (`Saves`). A variable that something changes before the
+call runs is saved, by a copy, so none that is handed over here changes meanwhile. Whatever other
+operand reads a variable that is handed over is saved, too: the function may empty it before that
+operand is worked out.
+Whether `q.name` is `p.name` is not always known. Then it is saved as well, one copy where it
+would take two not to hand `p.name` over.
 
 Where the value of such an operand may be the text of the variable itself, as in `t + t`, saving it
 copies that text. So nothing is won, and the variable is lent."""
@@ -30,10 +40,12 @@ copies that text. So nothing is won, and the variable is lent."""
 from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence, Set
 from dataclasses import dataclass
 
-from tpy_mir import BodyId, Branch, Invoke, MirBody, MirResult, Storage
+from tpy_mir import (
+    BodyId, Branch, Counter, End, Fail, Goto, Invoke, MirBody, MirResult, Statement, Storage,
+)
 from tpy_mir import Return as Leave
 from tpy_thir import (
     Block, Borrow, Call, Convert, Copy, FunctionDecl, Index, Literal, Local, Logic, Move, Op, Place,
@@ -56,30 +68,41 @@ def moves(index: Index, fn: FunctionDecl, body: MirBody, seen: Mapping[Place, Se
 
 
 @dataclass(frozen=True)
-class _Operand:
-    """One that may be taken over, if nobody else needs it.
+class _Taker:
+    """A call or a store that may take a value over, if nobody else needs it.
 
-      `spans`: where the reads of each operand of the call are.
-      `stored`: the variable that gets the result at once, if there is one.
+      `at`: the number of what has a step of its own in the blocks: the call, or the read that a
+          store gives.
+      `stored`: the place that gets the result of the call at once, if there is one; that of the
+          store.
+      `call`: None: it is a store.
+      `others`: the other operands of the call, each with where its reads are.
     """
     value: Value
-    call: Call
-    spans: tuple[_Span, ...]
+    at: int
     stored: Place | None
+    call: Call | None = None
+    others: tuple[tuple[Value, _Span], ...] = ()
 
 
 class _Statement:
-    """The reads in the values of one statement and the operands that its calls may take over.
-    `adopted`: which these are (`Operands`). `stored`: the variable that it stores to."""
+    """The reads in the `values` of the statement `s`, and who may take over what in it.
+    `adopted`: which operands a call may (`Operands`). `stored`: the variable that it stores to."""
 
-    def __init__(self, adopted: Mapping[int, tuple[Value, ...]], values: Iterable[Value],
-                 stored: Place | None) -> None:
-        self.adopted, self.stored = adopted, stored
+    def __init__(self, adopted: Mapping[int, tuple[Value, ...]], s: Stmt,
+                 values: Sequence[Value]) -> None:
+        self.adopted, self.stored = adopted, _stored(s)
         self.count = 0
         self.reads: dict[Place, list[int]] = {}
-        self.operands: list[_Operand] = []
+        self.takers: list[_Taker] = []
+        self.step(s, values)
+
+    def step(self, s: Stmt, values: Sequence[Value]) -> None:
         for v in values:
-            self.value(v, stored)
+            self.value(v, _stored(s))
+        if isinstance(s, Store) and isinstance(values[0], Read):
+            assert values[0].number is not None
+            self.takers.append(_Taker(values[0], values[0].number, s.place))
 
     def value(self, v: Value, stored: Place | None = None) -> _Span:
         first = self.count
@@ -90,16 +113,16 @@ class _Statement:
             spans = {a.number: self.value(a) for a in operands(v)}
             if isinstance(v, Call):
                 assert v.number is not None
-                self.operands += [_Operand(a, v, tuple(spans[b.number] for b in v.args), stored)
-                                  for a in self.adopted.get(v.number, ())]
+                self.takers += [_Taker(a, v.number, stored, v, tuple(
+                    (b, spans[b.number]) for b in v.args if b is not a))
+                                for a in self.adopted.get(v.number, ())]
         elif isinstance(v, Logic):
             self.value(v.a)
             self.value(v.b)
         elif isinstance(v, Block):
             # How often a round of a loop reads something `read_later` sees.
             for s, values in _statements(v.body):
-                for part in values:
-                    self.value(part, _stored(s))
+                self.step(s, values)
             self.value(v.value)
         elif not isinstance(v, Literal):
             raise TypeError(f"no rule for what this reads: {v!r}")
@@ -125,12 +148,13 @@ class _Moves:
 
     def run(self) -> None:
         # Those that are handed over if nothing reads them later, and those without a name.
-        open_yet: list[tuple[_Operand, str]] = []
+        open_yet: list[tuple[_Taker, str]] = []
         nameless: list[Value] = []
         for s, values in _statements(self.fn.statements):
-            found = _Statement(self.ran.adopted, values, _stored(s))
-            for o in found.operands:
-                assert o.value.number is not None
+            found = _Statement(self.ran.adopted, s, values)
+            for o in found.takers:
+                if o.call is None and not self.gives(o):
+                    continue
                 if isinstance(o.value, Read) and self.nobody_looks(o, o.value, found):
                     if isinstance(o.value.place, Local):
                         open_yet.append((o, o.value.place.name))
@@ -143,11 +167,11 @@ class _Moves:
         bits: dict[str, int] = {}
         for _, name in open_yet:
             bits.setdefault(name, 1 << len(bits))
-        later = self.read_later(bits) if bits else {}
+        later = self.read_later(bits, {o.at for o, _ in open_yet}) if bits else {}
         for o, name in open_yet:
-            assert isinstance(o.value, Read) and o.call.number is not None
-            # A call that no way leads to is not in the blocks.
-            read = later.get(o.call.number)
+            assert isinstance(o.value, Read)
+            # What no way leads to is not in the blocks.
+            read = later.get(o.at)
             self.answer(o, o.value, read is not None and not read & bits[name])
         # Some of these are saved only now.
         self.saved = self.ran.saved
@@ -155,10 +179,18 @@ class _Moves:
             assert v.number is not None
             self.result.moves.put(v.number, self.is_new(v))
 
-    def answer(self, o: _Operand, v: Read, yes: bool) -> None:
+    def gives(self, o: _Taker) -> bool:
+        """Whether a store gives what a variable of the function has to a place with a value of its
+        own, and a copy of it would be expensive."""
+        p = o.stored
+        return (isinstance(o.value, Read) and isinstance(o.value.place, Local)
+                and costly(self.index, self.typing.value(o.value))
+                and not (isinstance(p, Local) and self.result.storage[p.name] is Storage.VIEW))
+
+    def answer(self, o: _Taker, v: Read, yes: bool) -> None:
         assert v.number is not None
         self.result.moves.put(v.number, yes)
-        if yes:
+        if yes and o.call is not None:
             self.ran.before_hand_over(o.call, v)
 
     def is_new(self, v: Value) -> bool:
@@ -168,25 +200,31 @@ class _Moves:
         return (v.number not in self.saved and never_modified(t)
                 and not isinstance(v, Literal) and not may_be_shared(self.index, v))
 
-    def nobody_looks(self, o: _Operand, v: Read, here: _Statement) -> bool:
-        """Whether nothing needs the old value at the moment the call runs."""
-        p, others = v.place, [(a, span) for a, span in zip(o.call.args, o.spans) if a is not v]
+    def nobody_looks(self, o: _Taker, v: Read, here: _Statement) -> bool:
+        """Whether nothing needs the old value at the moment the call or store runs."""
+        p, store = v.place, o.call is None
         t = self.typing.place(p)
         assert t is not None
-        if (v.number in self.saved or not _by_name(p)
-                or here.stored != p and self.looked_at(p, o.call)
-                or not never_modified(t)
-                or isinstance(p, Local) and self.result.storage[p.name] is not Storage.OWN):
+        if (v.number in self.saved or not _by_name(p) or store and o.stored == p
+                or here.stored != p and self.looked_at(p, o.at)
+                or not store and not never_modified(t)
+                or isinstance(p, Local) and (self.result.storage[p.name] is not Storage.OWN
+                                             or self.counts(p.name))):
             return False
-        return (len(here.reads[p]) - here.within(p, (span for _, span in others)) == 1
-                and not any(self.may_be(a, p, here.within(p, (span,))) for a, span in others))
+        return (len(here.reads[p]) - here.within(p, (span for _, span in o.others)) == 1
+                and not any(self.may_be(a, p, here.within(p, (span,))) for a, span in o.others))
 
-    def looked_at(self, p: Place, call: Call) -> bool:
-        """Whether a variable that looks at `p` is there when the call runs."""
-        assert call.number is not None
+    def counts(self, name: str) -> bool:
+        """Whether a loop counts in this variable itself."""
+        slot = self.result.slots[name] if name in self.result.slots else None
+        return (slot is not None and slot.in_loop_head
+                and self.result.counter[slot.at] is Counter.SAME)
+
+    def looked_at(self, p: Place, at: int) -> bool:
+        """Whether a variable that looks at `p` is there when what has the number `at` runs."""
         ranges = self.looked.get(p, [])
-        k = bisect_right(ranges, call.number, key=lambda r: r.start)
-        return k > 0 and call.number in ranges[k - 1]
+        k = bisect_right(ranges, at, key=lambda r: r.start)
+        return k > 0 and at in ranges[k - 1]
 
     def may_be(self, a: Value, p: Place, reads: int) -> bool:
         """Whether the value of an operand that reads `p` so many times may be the text of `p`.
@@ -194,25 +232,20 @@ class _Moves:
         return (bool(reads) and a.number not in self.saved
                 and costly(self.index, self.typing.value(a)) and may_be_shared(self.index, a))
 
-    def read_later(self, bits: dict[str, int]) -> dict[int, int]:
-        """For each call, by its number, which of these variables may be read once it is done,
-        before anything stores to them. A set of them is the bits of one number."""
+    def read_later(self, bits: dict[str, int], asked: Set[int]) -> dict[int, int]:
+        """For each call and read that is asked about, by its number, which of these variables may
+        be read once it is done, before anything stores to them. A set of them is the bits of one
+        number."""
         # Of each block what it reads first, and what it stores to.
         reads, stores = [0] * len(self.blocks), [0] * len(self.blocks)
         before: list[list[int]] = [[] for _ in self.blocks]
         for k, b in enumerate(self.blocks):
             for end in leads_to(b.end):
                 before[end].append(k)
-            stores[k] = _bit(b.end.into, bits) if isinstance(b.end, Invoke) else 0
-            reads[k] = _read(b.end.what if isinstance(b.end, Invoke) else
-                             b.end.cond if isinstance(b.end, Branch) else
-                             b.end.value if isinstance(b.end, Leave) else None, bits)
-            for s in reversed(b.statements):
-                if not isinstance(s, Store):
-                    raise TypeError(f"no rule for what this reads: {s!r}")
-                written = _bit(s.place, bits)
+            for s in (b.end, *reversed(b.statements)):
+                read, written = _step(s, bits)
                 stores[k] |= written
-                reads[k] = reads[k] & ~written | _read(s.value, bits)
+                reads[k] = reads[k] & ~written | read
         live = list(reads)
         todo = [k for k, found in enumerate(live) if found]
         while todo:
@@ -222,9 +255,20 @@ class _Moves:
                 if more:
                     live[j] |= more
                     todo.append(j)
-        return {b.end.what.number: live[b.end.ok] for b in self.blocks
-                if isinstance(b.end, Invoke) and isinstance(b.end.what, Call)
-                and b.end.what.number is not None}
+        found: dict[int, int] = {}
+        for b in self.blocks:
+            if isinstance(b.end, Invoke) and b.end.what.number is not None:
+                found[b.end.what.number] = live[b.end.ok]
+            if any(s.number in asked for s in b.statements):
+                now = 0
+                for end in leads_to(b.end):
+                    now |= live[end]
+                for s in (b.end, *reversed(b.statements)):
+                    if s.number is not None and s.number in asked:
+                        found[s.number] = now
+                    read, written = _step(s, bits)
+                    now = now & ~written | read
+        return found
 
 
 def _statements(body: Iterable[Stmt]) -> Iterable[tuple[Stmt, list[Value]]]:
@@ -265,6 +309,21 @@ def _joined(ranges: Iterable[range]) -> list[range]:
 def _stored(s: Stmt) -> Place | None:
     """The variable that takes what the statement works out, with nothing done before."""
     return s.place if isinstance(s, Store) and not isinstance(s.value, Block) else None
+
+
+def _step(s: Statement | End, bits: dict[str, int]) -> tuple[int, int]:
+    """Which of these variables a step of a block reads, and which it stores to after that."""
+    if isinstance(s, Store):
+        return _read(s.value, bits), _bit(s.place, bits)
+    if isinstance(s, Invoke):
+        return _read(s.what, bits), _bit(s.into, bits)
+    if isinstance(s, Branch):
+        return _read(s.cond, bits), 0
+    if isinstance(s, Leave):
+        return _read(s.value, bits), 0
+    if isinstance(s, (Goto, Fail)):
+        return 0, 0
+    raise TypeError(f"no rule for what this reads: {s!r}")
 
 
 def _bit(p: Place | None, bits: dict[str, int]) -> int:

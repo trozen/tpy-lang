@@ -1,5 +1,6 @@
 """What the analysis answers about texts: which variable looks at a text that another one has,
-and where the result of `+` may take over the text on its left."""
+where the result of `+` may take over the text on its left, and where a store may take over what a
+variable has."""
 
 from __future__ import annotations
 
@@ -8,13 +9,13 @@ from dataclasses import replace
 import pytest
 
 from analyze_samples import effects
-from thir_samples import BOOL, I32, UNIT, call, func, num, op, read
+from thir_samples import BOOL, I32, UNIT, call, func, num, op, read, stores_of_variables
 from tpy_analyze import analyze
 from tpy_analyze.does import Doing
 from tpy_analyze.moves import moves
 from tpy_analyze.saves import Operands
 from tpy_analyze.slots import Variables, slots
-from tpy_mir import BodyId, BodyPart, Gathered, MirBody, MirResult, Storage
+from tpy_mir import BodyId, BodyPart, Counter, Gathered, MirBody, MirResult, Storage
 from tpy_thir import (
     BigInt, Binding, BindingKind, Block, Break, Bytes, Call, Convert, Count, ExprStmt, ForEach,
     FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module,
@@ -316,13 +317,147 @@ def test_what_the_result_may_take_over(yes: bool, body: tuple[Stmt, ...]) -> Non
 def taken(fn: FunctionDecl, t: Type = STR) -> list[bool]:
     r = analyzed(fn, t)
     calls = [n for n in walk(fn.statements) if isinstance(n, Call)]
-    # Each operand that may be, whatever it is, has an answer, and no other.
+    # Each operand that may be, whatever it is, has an answer, each variable that a store gives to a
+    # place with a value of its own, and no other.
     assert set(r.moves) == {n.args[k].number for n in calls for g in FUNCTIONS
                             if g.id == n.target.func and g.native is not None
-                            for k in g.native.adopts}
+                            for k in g.native.adopts} | set(_given(fn, r))
     seen = (ASKED.id, ASKED3.id, CUT.id, BYTES_ADD.id, INT_ADD.id)
     return [r.moves[k] for n in calls if n.target.func in seen
             for k in [n.args[0].number] if k is not None]
+
+
+# ------------------------------------------- what a store may take over of a variable
+
+def _given(fn: FunctionDecl, r: MirResult) -> list[int]:
+    return [n for s, n in stores_of_variables(fn)
+            if not (isinstance(s.place, Local) and r.storage[s.place.name] is VIEW)]
+
+
+def given(fn: FunctionDecl, t: Type = STR) -> list[bool]:
+    """The answers for the stores that give a variable, in the order they stand in."""
+    r = analyzed(fn, t)
+    return [r.moves[n] for n in sorted(_given(fn, r))]
+
+
+GIVES = Store(H, read("a"))
+
+
+@pytest.mark.parametrize("yes, body", [
+    (True, (A_NEW, GIVES)),
+    # A local with a text of its own, and one that is a parameter.
+    (True, (A_NEW, B_A, Store(B, add(read("b"), text())))),
+    (True, (A_NEW, Store(P, read("a")), Store(P, add(read("p"), text())))),
+    (True, (Store(P, of(NEW, read("q"))), Store(H, read("p")))),
+    # The variable itself.
+    (False, (A_NEW, Store(A, read("a")))),
+    (False, (A_NEW, Store(A, Block((SAYS_A,), read("a"))), LAST)),
+    # One that only looks at a text has none to give.
+    (False, (Store(H, read("p")),)),
+    (False, (Store(A, read("p")), GIVES)),
+    # Another one looks at it: there, not yet there, gone.
+    (False, (A_NEW, B_A, GIVES, SAYS_B)),
+    (False, (A_NEW, B_A, If(SOME, (GIVES,)), SAYS_B)),
+    (False, (A_NEW, If(SOME, (B_A, GIVES, SAYS_B)))),
+    (False, (A_NEW, B_A, Store(H, Block((SAYS_B,), read("a"))), SAYS_B)),
+    (True, (A_NEW, If(SOME, (GIVES,), LOOKS))),
+    (True, (A_NEW, If(SOME, LOOKS), GIVES)),
+    (True, (A_NEW, loop(*LOOKS), GIVES)),
+    (True, (A_NEW, ExprStmt(Block(LOOKS, NONE)), GIVES)),
+    (True, (A_NEW, Store(H, Block((ExprStmt(Block(LOOKS, NONE)),), read("a"))))),
+    # In the steps of a block, whose result goes back into the variable.
+    (False, (A_NEW, Store(A, add(text(), Block((B_A, GIVES, SAYS_B), text()))))),
+    # The statement around it still looks at the variable.
+    (False, (A_NEW, ExprStmt(of(SAME_TEXT, read("a"), Block((GIVES,), text()))))),
+    (True, (A_NEW, ExprStmt(of(SAME_TEXT, text(), Block((GIVES,), text()))))),
+    # Read later, on any way.
+    (False, (A_NEW, GIVES, LAST)),
+    (True, (A_NEW, GIVES, A_NEW, LAST)),
+    (True, (A_NEW, GIVES, A_CONST, LAST)),
+    (False, (A_NEW, GIVES, If(SOME, (A_NEW,)), LAST)),
+    (True, (A_NEW, GIVES, If(SOME, (A_NEW,), (A_CONST,)), LAST)),
+    (False, (A_NEW, If(SOME, (GIVES,)), LAST)),
+    (False, (A_NEW, If(SOME, (GIVES,), (SAYS_A,)), If(SOME, (SAYS_A,)))),
+    (True, (A_NEW, If(SOME, (GIVES,), (SAYS_A,)))),
+    (False, (A_NEW, GIVES, APPENDED)),
+    (False, (A_NEW, Store(H, Block((SAYS_A,), read("a"))), LAST)),
+    (True, (A_NEW, Store(H, Block((SAYS_A,), read("a"))))),
+    (True, (A_NEW, Store(H, Block((SAYS_A,), Block((SAYS_A,), read("a")))))),
+    # The next rounds of a loop count, unless it is filled again before.
+    (False, (A_NEW, While(SOME, (GIVES,)))),
+    (False, (A_NEW, loop(GIVES))),
+    (False, (A_NEW, loop(SAYS_A, GIVES))),
+    (True, (A_NEW, While(SOME, (GIVES, Break())))),
+    (True, (A_NEW, While(SOME, (GIVES, A_NEW)))),
+    (False, (A_NEW, While(SOME, (GIVES, If(SOME, (A_NEW,)))))),
+    (True, (While(SOME, (A_NEW, GIVES)),)),
+    # Also in the steps of a block inside a value.
+    (True, (A_NEW, Store(C, add(text(), Block((If(SOME, (GIVES,)),), text()))))),
+    (False, (A_NEW, Store(C, add(text(), Block((loop(GIVES),), text()))))),
+    (False, (A_NEW, Store(C, add(text(), Block((GIVES,), read("a")))))),
+    # What no way leads to.
+    (False, (A_NEW, LAST, GIVES)),
+])
+def test_what_a_store_may_take_over(yes: bool, body: tuple[Stmt, ...]) -> None:
+    assert given(f(*body)) == [yes]
+
+
+def test_of_two_stores_only_the_last_one_may() -> None:
+    assert given(f(A_NEW, GIVES, Store(G, read("a")))) == [False, True]
+    # One value goes round.
+    new = Store(B, add(read("q"), text()))
+    turn = (C_A, Store(A, read("b")), Store(B, read("c")))
+    assert given(f(A_NEW, new, loop(*turn), SAYS_A, SAYS_B)) == [True] * 3
+
+
+def test_a_store_to_what_only_looks_is_not_asked_about() -> None:
+    r = analyzed(f(Store(B, read("p")), SAYS_B))
+    assert r.storage["b"] is VIEW and not r.moves
+
+
+def test_a_variable_of_the_module_is_not_given_away() -> None:
+    fn = f(Store(H, Read(G)))
+    assert not analyzed(fn).moves
+
+
+def test_the_type_says_whether_there_is_something_to_take_over(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    for t in (STR, Bytes(), BigInt()):
+        fn = f(Store(A, read("p")), Store(P, read("q")), GIVES, Return(read("q")), t=t)
+        assert given(fn, t)[-1]
+        with monkeypatch.context() as m:
+            m.setattr(type(t), "expensive_to_copy", False)
+            assert not analyzed(fn, t).moves
+
+
+def test_a_store_does_not_ask_whether_the_value_can_be_modified(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """It lives on in its new place."""
+    fn = f(Store(A, of(NEW, text())), GIVES)
+    monkeypatch.setattr(Str, "never_modified", False)
+    assert given(fn) == [True]
+
+
+@pytest.mark.parametrize("own, body", [
+    (True, ()),
+    # Stored to, so that the loop counts apart.
+    (False, (Store(A, num(1, BigInt())),)),
+])
+def test_the_variable_that_a_loop_counts_in_is_not_handed_over(own: bool,
+                                                               body: tuple[Stmt, ...]) -> None:
+    big = BigInt()
+    show = _native("show", big, result=UNIT, adopts=FIRST)
+    counted = Count(num(0, big), read("p"), num(1, big))
+    for last in (GIVES, ExprStmt(call(show.id, read("a"), gives=UNIT))):
+        fn = number(replace(
+            func("f", ("p", big), result=UNIT, body=(ForEach(A, counted, (last, *body)),)),
+            locals=(LocalDecl("a", big),)))
+        program = Program((Module("lib"), Module("main")), (show, fn), (), (),
+                          (GlobalDecl(H, big),), "main")
+        assert check(program) == ()
+        r = analyze(program).results[fn.id]
+        assert list(r.counter.values()) == [Counter.SAME if own else Counter.SEPARATE]
+        assert list(r.moves.values()) == [not own]
 
 
 def test_each_variable_has_its_own_answer() -> None:
@@ -458,7 +593,8 @@ def test_what_reads_a_variable_that_is_handed_over_runs_first(body: tuple[Stmt, 
 
 
 def test_what_is_saved_for_a_hand_over_has_a_name() -> None:
-    """So it is not handed over itself, though it is new."""
+    """The answer is about the value, which goes into that one; what takes the operand takes that
+    one over."""
     fn = f(A_NEW, Store(A, of(BOTH, read("a"), READER)), Store(A, of(BOTH, READER, text())))
     r = analyzed(fn)
     both = [n for n in walk(fn.statements) if isinstance(n, Call) and n.target.func == BOTH.id]
