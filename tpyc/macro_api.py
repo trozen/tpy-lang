@@ -62,6 +62,7 @@ from .module_names import declared_qname as _declared_qname
 from .macro_state import (BUILDER_TMP as _BUILDER_TMP,
                           CURRENT as _ALLOC_CURRENT, MACRO_NAME as _MACRO_NAME,
                           MacroError, MacroMisuseError as _MacroMisuseError,
+                          MacroNotSupportedYet,
                           NOW as _ALLOC_NOW)
 from .parse.nodes import MacroBlock as _MacroBlock, lexical_fields as _lexical_fields, SynthName as _SynthName, LinkedDefHandedOver as _LinkedDefHandedOver, copy_referring as _copy_referring, fresh_copy as _fresh_copy, mark_given as _mark_given, locate_default as _locate_default, same_default as _same_default, set_homes as _set_homes, take_over as _take_over
 
@@ -83,6 +84,7 @@ TupleUnpack = TpyTupleUnpack
 TupleLiteral = TpyTupleLiteral
 Name = TpyName
 StrLiteral = TpyStrLiteral
+NoneLiteral = TpyNoneLiteral
 BoolLiteral = TpyBoolLiteral
 
 # Re-exports from the tpyc package so macro modules only need to import
@@ -893,8 +895,11 @@ class CallMacroContext(_MacroContextBase):
         # and the macro's parameter each goes to.
         self._args: list[MacroArg] = []
         self._arg_names: list[str] = []
-        # What `bind` gave, by the argument's position in `_args`.
-        self._bound: dict[int, Binder] = {}
+        # What `bind` gave, by the argument's position in `_args`, with the
+        # type it was asked at.
+        self._bound: dict[int, tuple[Binder, TpyType | None]] = {}
+        # Those of them `in_place` was asked for.
+        self._in_place: set[int] = set()
 
     def emit_function(self, name: str, params: list[tuple[Any, TpyType]],
                       return_type: TpyType, body: list[TpyStmt]) -> Helper:
@@ -915,23 +920,43 @@ class CallMacroContext(_MacroContextBase):
         declares: a root for `ast.method_call` / `ast.field_access`."""
         return self._forms.module_form(name, self._loc)
 
-    def bind(self, arg: MacroArg) -> TpyExpr:
+    def bind(self, arg: MacroArg, type: TpyType | None = None) -> TpyExpr:
         """The value of an argument of this call, as a function's parameter
         has it. The argument runs once, before the statements of the
         `ast.block` the macro returns, and the bound arguments run in the
         order the caller wrote them, whatever the order of the `bind` calls;
         one bound and not used runs too. The expression this gives may be put
         in any number of places. It cannot be assigned to: copy it to a
-        generated name (`ast.fresh_tmp`) first. `arg.expr` is the argument as
-        written instead, which runs where, and as often as, the macro puts
+        generated name (`ast.fresh_tmp`) first. With `type` the argument has
+        to fit it, as at a parameter of that type, and gets a variable even
+        where it is a constant, but for a string literal at `str`. `arg.expr` is the argument
+        as written instead, which runs where, and as often as, the macro puts
         it."""
         at = next((i for i, a in enumerate(self._args) if a is arg), None)
         if at is None:
             raise MacroError(f"macro '{_MACRO_NAME.get()}': ctx.bind takes an "
                              f"argument of the call")
         if at not in self._bound:
-            self._bound[at] = Binder(self._arg_names[at])
-        return TpyName(self._bound[at])
+            self._bound[at] = Binder(self._arg_names[at]), type
+        binder, asked = self._bound[at]
+        if asked != type:
+            raise MacroError(f"macro '{_MACRO_NAME.get()}': ctx.bind takes an "
+                             f"argument at two types")
+        return TpyName(binder)
+
+    def in_place(self, arg: MacroArg, type: TpyType | None = None) -> TpyExpr:
+        """`bind`, for an argument the block reads exactly once on every path
+        through it: written there, with no variable, where that reading gives
+        the same value (a local that nothing assigns in between; any argument
+        where the block starts with the read, as the first operand of a call
+        of a function that is no macro, and the others only hold a value, none
+        bound with a type). A read that is an argument of another macro has a
+        variable.
+        With `type` only a string literal at `str` is; anything else is
+        converted, or checked, in a variable."""
+        value = self.bind(arg, type)
+        self._in_place.add(next(i for i, a in enumerate(self._args) if a is arg))
+        return value
 
     def builtin(self, name: str) -> TpyExpr:
         """The builtin `name`, whatever the caller binds."""

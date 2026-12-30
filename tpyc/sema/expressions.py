@@ -2104,8 +2104,11 @@ class ExpressionAnalyzer:
             # The holder's direct slots first: searching its whole subtree
             # per placement is quadratic in a wide holder
             # (BUGS.md#decided-expr-placement-quadratic).
+            # A call built from the holder's arguments (`temp_call_args`)
+            # meets the node again after the holder took its live part.
             if (not replace_direct_child(holder, node, live)
-                    and not replace_child(holder, node, live)):
+                    and not replace_child(holder, node, live)
+                    and not replace_child(holder, live, live)):
                 raise AssertionError(
                     f"Internal error: decided {type(node).__name__} at "
                     f"line {node.loc.line if node.loc else '?'} has no "

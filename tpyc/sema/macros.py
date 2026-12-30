@@ -110,7 +110,7 @@ def _run_class_macro(record: 'TpyRecord', cls_info: ClassInfo, macro: str,
             install_handles(cls_info._ctx.name_allocator, record, record.loc)
             admit_macro_methods(record, cls_info._added_methods)
     except MacroError as e:
-        raise SemanticError(str(e), e.loc or record.loc) from e
+        raise e.compile_error(record.loc) from e
 
 
 def _inherited_member_names(record: 'TpyRecord',

@@ -8512,7 +8512,8 @@ class TypeCompatibility:
                 expr = expr.expr
             if index is None:
                 return ""
-        if not isinstance(expr, TpyName) or expr in self.ctx.comp_var_reads:
+        if (not isinstance(expr, TpyName) or expr in self.ctx.comp_var_reads
+                or self.ctx.name_allocator.source_name(expr.name) is None):
             return ""
         fs = self.ctx.func
         site_line = self._site_line(expr, path if path is not None

@@ -1,0 +1,7 @@
+change::__tpy_init: uncovered (module initialization)
+change::replace_first@6:0: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+change::wipe@11:0: uncovered (no body to lower)
+change::fire@15:0: uncovered (no body to lower)
+main::__tpy_init: uncovered (module initialization)
+main::cleared@6:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
+main::replaced@15:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

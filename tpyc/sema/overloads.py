@@ -1273,9 +1273,10 @@ def _rank_stages(
     the conversion stage ranks every candidate a conversion makes
     applicable, a generic refused for a joined fixed-int binding at its
     instantiation. A candidate the call's arguments do not bind to
-    (`bound_evidence`) is not applicable; a non-generic one is classified
-    once for both stages. Without ``type_ops`` a generic candidate takes
-    part in the conversion stage only, at its declared parameters.
+    (`bound_evidence`) is not applicable. Most calls have a strict match, so
+    conversions are looked for only when there is none. Without ``type_ops``
+    a generic candidate takes part in the conversion stage only, at its
+    declared parameters.
     """
     joined: IdentityMap[FunctionInfo, dict[str, TpyType]] = IdentityMap()
     inferred: IdentityMap[FunctionInfo, dict[str, TpyType]] = IdentityMap()
@@ -1308,10 +1309,9 @@ def _rank_stages(
             continue
         fits.append(_classify_overload(
             overload, evidence, ranking, joined_out=joined,
-            convert=not generic, inferred_out=inferred,
+            inferred_out=inferred,
         ))
-    strict = [i for i, fit in enumerate(fits)
-              if fit is not None and fit.converted == 0]
+    strict = [i for i, fit in enumerate(fits) if fit is not None]
     if strict:
         best = _pick_best(candidates,
                           [(_receiver_ranked(fits[i].rank(), candidates[i],
@@ -1325,13 +1325,13 @@ def _rank_stages(
     ranked: list[tuple[tuple, int]] = []
     ranked_fits: dict[int, OverloadFit] = {}
     for index, cand in enumerate(candidates):
-        fit = fits[index]
         evidence = evidences[index]
-        if evidence is not None and _has_type_param_params(cand.overload):
-            fit = _classify_overload(
-                cand.overload, evidence, ranking, convert=True,
-                binding=joined.get(cand.overload),
-            )
+        if evidence is None:
+            continue
+        fit = _classify_overload(
+            cand.overload, evidence, ranking, convert=True,
+            binding=joined.get(cand.overload),
+        )
         if fit is not None:
             ranked_fits[index] = fit
             ranked.append((_receiver_ranked(fit.rank(), cand, readonly_tiebreak),

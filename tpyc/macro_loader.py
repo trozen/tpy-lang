@@ -140,7 +140,7 @@ def call_macro_field_function(
     except TypeError as e:
         raise SemanticError(f"{func_name}(): {e}", loc) from e
     except _macro_api.MacroError as e:
-        raise SemanticError(str(e), e.loc or loc) from e
+        raise e.compile_error(loc) from e
     finally:
         _macro_api._MACRO_NAME.reset(named)
 
@@ -231,7 +231,7 @@ def validate_and_call_macro(
         with macro_running():
             macro_fn(cls_info, **kwargs)
     except MacroError as e:
-        raise SemanticError(str(e), e.loc or loc) from e
+        raise e.compile_error(loc) from e
     except (SemanticError, FactError):
         raise
     except Exception as e:
@@ -306,7 +306,7 @@ def expand_call_macro(
                 # Checked again: the macro may have changed its parts.
                 result = _macro_api.ast.block(result.stmts, result.result)
     except MacroError as e:
-        raise SemanticError(str(e), e.loc or loc) from e
+        raise e.compile_error(loc) from e
     except SemanticError as e:
         # An error about built syntax (no location of its own) is the
         # call's.
@@ -346,7 +346,7 @@ def _wrap_macro_call(
         with macro_running(), builder_running():
             return fn(*args, **kwargs)
     except MacroError as e:
-        raise SemanticError(str(e), e.loc or loc) from e
+        raise e.compile_error(loc) from e
     except (SemanticError, FactError):
         raise
     except Exception as e:

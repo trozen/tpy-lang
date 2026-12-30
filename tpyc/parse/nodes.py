@@ -55,6 +55,9 @@ class SourceLocation:
     # Of a node a macro's block built: the call macros it came through, the
     # one the source calls last.
     macros: tuple[str, ...] = ()
+    # The builtin whose expansion built the node: a diagnostic about it speaks
+    # of the call of that builtin, which is what the program has.
+    builtin: str = ""
 
     def note(self) -> str:
         """What a diagnostic here adds to its text: the macros whose code it
@@ -3383,7 +3386,8 @@ class TpyFunction(_Node):
     # stays DEFAULT linkage (an ordinary TPy function) but the extension glue
     # generator emits a CPython wrapper + PyMethodDef entry for it.
     exposed_to_host: bool = False
-    # @native(cpp_return_type=T) -- see FunctionInfo.native_cpp_return_type.
+    # @native(cpp_return_type=T), as written -- see
+    # FunctionInfo.native_cpp_return_type.
     native_cpp_return_type: str | None = None
     cpp_template: str | None = None
     is_stub: bool = False

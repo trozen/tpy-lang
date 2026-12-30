@@ -1,4 +1,4 @@
-# The expansions of a module are bounded in size.
+# The expansion of one written call is bounded in size.
 from em import huge
 
 

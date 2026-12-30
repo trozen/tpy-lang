@@ -454,6 +454,8 @@ def test_a_decorator_applies_the_import_above(tmp_path: Path, name: str) -> None
     ("def f(x: super) -> None: pass\n", "'super' is a builtin function here, not a type"),
     ("import builtins\ndef f(x: builtins.len) -> None: pass\n",
      "'builtins.len' is a builtin function here, not a type"),
+    ("def f(x: Exception) -> bool:\n    return isinstance(x, len)\n",
+     "'len' is a builtin function here, not a type"),
     ("def f(x: Exception) -> bool:\n    return isinstance(x, print)\n",
      "'print' is a builtin function here, not a type"),
     ("from q import foo\ndef f(x: Exception) -> bool:\n    return isinstance(x, foo)\n",
@@ -469,6 +471,8 @@ def test_a_decorator_applies_the_import_above(tmp_path: Path, name: str) -> None
     ("from typing import cast\nprint(cast(int32, 1))\n",
      "'int32' requires: from tpy import int32"),
     ("from typing import cast\nprint(cast(len, 1))\n",
+     "'len' is a builtin function here, not a type"),
+    ("try:\n    print(1)\nexcept len:\n    pass\n",
      "'len' is a builtin function here, not a type"),
     ("try:\n    print(1)\nexcept print:\n    pass\n",
      "'print' is a builtin function here, not a type"),
@@ -496,8 +500,8 @@ def test_a_decorator_applies_the_import_above(tmp_path: Path, name: str) -> None
     ("from asyncio import CancelledError\ntype T = CancelledError\nT()\n",
      "Type alias 'T' is not callable. Use CancelledError directly, or import it under that name: "
      "from tpy import CancelledError as T"),
-], ids=["bare", "subscript", "super", "dotted", "isinstance", "imported", "raise", "import",
-        "moved", "moved_generic", "moved_function", "moved_cast", "cast", "except", "case", "dotted_cast", "dotted_isinstance", "dotted_except",
+], ids=["bare", "subscript", "super", "dotted", "isinstance", "isinstance_print", "imported", "raise", "import",
+        "moved", "moved_generic", "moved_function", "moved_cast", "cast", "except", "except_print", "case", "dotted_cast", "dotted_isinstance", "dotted_except",
         "mixin_variable", "mixin_class", "alias_call", "alias_exception",
         "alias_builtin", "alias_key_elsewhere"])
 def test_a_name_that_is_no_type_has_one_text(tmp_path: Path, main: str, message: str) -> None:

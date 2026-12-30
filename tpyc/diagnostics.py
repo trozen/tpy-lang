@@ -256,6 +256,13 @@ class SemanticError(Exception):
         return f"{name}: error: {self.message}"
 
 
+class NotSupportedYet(SemanticError):
+    """`what`, a noun phrase, is valid Python that the compiler has no code
+    for yet, not something wrong in a program."""
+    def __init__(self, what: str, loc: SourceLocation | None = None):
+        super().__init__(f"compiling {what} is not supported yet", loc)
+
+
 class TypeMismatchError(SemanticError):
     """A value of another type than its slot's: `pair` is the two types as
     the message spells them, for a caller that words the refusal its own

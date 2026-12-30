@@ -71,7 +71,7 @@ def run_function_macros(
             note_globals(func)
             install_handles(ctx.name_allocator, func, at)
         except MacroError as e:
-            raise SemanticError(str(e), e.loc or at) from e
+            raise e.compile_error(at) from e
         except (SemanticError, FactError):
             raise
         except Exception as e:
