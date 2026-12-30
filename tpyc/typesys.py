@@ -12003,9 +12003,8 @@ class FunctionInfo:
     # @native(cpp_return_type=T): C++ side returns a wider/different type
     # than the declared TPy return. Codegen wraps the call in
     # static_cast<DECLARED_TPY_RETURN>(...) so -Wsign-conversion /
-    # -Wconversion don't fire at the use site. Carries the user-supplied
-    # type-name string; today consumed only as a marker.
-    native_cpp_return_type: Optional[str] = None
+    # -Wconversion don't fire at the use site.
+    native_cpp_return_type: 'Optional[TpyType]' = None
     type_params: list[str] = field(default_factory=list)
     # Protocol bound (capability) OR a class / type-param subtype bound (`U: Animal`, `U: T`).
     type_param_bounds: dict[str, 'TpyType'] = field(default_factory=dict)

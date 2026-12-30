@@ -1918,6 +1918,7 @@ cases/macros/error_call_macro_module_not_dep
 cases/macros/error_call_macro_module_value
 cases/macros/error_call_macro_moved_name
 cases/macros/error_call_macro_node_cap
+cases/macros/error_call_macro_not_supported_yet
 cases/macros/error_call_macro_package_path
 cases/macros/error_call_macro_param_captured
 cases/macros/error_call_macro_print_shadowed
@@ -2145,6 +2146,7 @@ cases/native/error_contract_bad_value
 cases/native/error_contract_repeated_key
 cases/native/error_contract_unlisted_arg
 cases/native/error_copy_native_del
+cases/native/error_cpp_return_type_unknown_name
 cases/native/error_cpp_template_blank
 cases/native/error_cpp_template_empty
 cases/native/error_cpp_template_value_repeat

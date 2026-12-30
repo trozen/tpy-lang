@@ -3793,10 +3793,11 @@ class TypeOperations:
             cpp_template=method.cpp_template,
             native_mutates=method.native_mutates,
             native_element_effect=method.native_element_effect,
-            # The C++ return type is the binding's, not T's: without it a
-            # generic `@native(cpp_return_type=...)` member loses the cast
-            # its call needs.
-            native_cpp_return_type=method.native_cpp_return_type,
+            # Without it a generic `@native(cpp_return_type=...)` member loses
+            # the cast its call needs.
+            native_cpp_return_type=(
+                None if method.native_cpp_return_type is None
+                else self.substitute_types(method.native_cpp_return_type, effective_subst)),
             element_access=method.element_access,
             value_ptr_coercion=method.value_ptr_coercion,
             error_return_type=method.error_return_type,

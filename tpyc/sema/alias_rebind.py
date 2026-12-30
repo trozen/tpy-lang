@@ -1031,16 +1031,17 @@ def _holds(name: str, owner: PointerTupleOwner, *,
     return f"which {_keeps(name, owner, itself=itself)}"
 
 
-def _root_refusal_message(r: _RootRefusal,
+def _root_refusal_message(ctx: 'SemanticContext', r: _RootRefusal,
                           names: 'Mapping[str, PointerTupleOwner]') -> str:
     if r.member is None:
         head = (f"'{r.holder}' "
                 f"{_keeps(r.holder, names[r.holder], itself=False)}, "
                 f"so a binding of it")
     else:
-        head = (f"'{r.holder}' is bound to '{r.member}', "
+        holder = ctx.variable_text(r.holder, "", "an argument")
+        head = (f"{holder} is bound to '{r.member}', "
                 f"{_holds(r.member, names[r.member], itself=False)}, "
-                f"so a binding of '{r.holder}'")
+                f"so a binding of {holder}")
     return (f"{head} that owns nothing may point only into a parameter's "
             f"or self's storage for now; here it points into {r.root}; "
             f"bind this value to a name of its own")
@@ -1058,7 +1059,7 @@ def _refuse_mixed_bindings(ctx: 'SemanticContext',
     binding that reads the pointer tuple."""
     names = closure.names
     errors: list[tuple[str, TpyVarDecl]] = [
-        (_root_refusal_message(r, names), r.binding)
+        (_root_refusal_message(ctx, r, names), r.binding)
         for r in closure.refused]
     errors += [(f"'{n}' is bound here to '{src}', {_holds(src, names[src])}, "
                 f"and to other storage at another of its bindings; one name "
@@ -1873,7 +1874,9 @@ class _Replay:
                 continue
             if place is None:
                 reached: list[tuple[str, int | None]] = [
-                    (r, None) for r in sorted(read_names(e))]
+                    (r, None) for r in sorted(read_names(e))
+                    # The path of a class (`Outer.Inner`) is no storage.
+                    if "." not in r]
             else:
                 root, elem = place.name, place.elem
                 # An unpack target holds one element of a tuple it names.

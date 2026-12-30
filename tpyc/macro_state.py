@@ -8,7 +8,10 @@ the allocator of the module it is analyzing."""
 from __future__ import annotations
 
 from contextvars import ContextVar
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .diagnostics import SemanticError
 
 # The allocator `ast.fresh_tmp` mints from, set by the analyzer around the
 # passes that run macros; NOW while class macros run, whose generated names
@@ -39,6 +42,22 @@ class MacroError(Exception):
     def __init__(self, msg: str, loc: Any = None) -> None:
         super().__init__(msg)
         self.loc = loc
+
+    def compile_error(self, loc: Any) -> 'SemanticError':
+        """The error of the program, at `loc` where the macro gave no place."""
+        # In here: `diagnostics` imports the parse nodes, which import this module.
+        from .diagnostics import SemanticError
+        return SemanticError(str(self), self.loc or loc)
+
+
+class MacroNotSupportedYet(MacroError):
+    """Raised by macro code for valid Python that the macro has no code for
+    yet. The message is a noun phrase, `log() with 'level='`: the program
+    gets "compiling log() with 'level=' is not supported yet"."""
+
+    def compile_error(self, loc: Any) -> 'SemanticError':
+        from .diagnostics import NotSupportedYet
+        return NotSupportedYet(str(self), self.loc or loc)
 
 
 class MacroMisuseError(MacroError):

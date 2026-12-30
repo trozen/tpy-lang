@@ -227,7 +227,8 @@ the call's body is analyzed (`tpyc/sema/call_expander.py`, a step of
    comprehensions push their scopes; a def's local set is taken once, from
    the written tree) and looks every call's callee up once: the caller's
    scopes (a local of that name shadows the macro, `global` names the
-   module's), then the module's bindings, then dotted paths through bound
+   module's), then the module's bindings and the builtins under them, then dotted
+   paths through bound
    modules and re-exports. Arms whose test is a `True` / `False` literal
    (and its `not` / `and` / `or`) and decides them dead are not walked.
    Module `Final`s and class constants expand where the constant step types
@@ -244,8 +245,8 @@ the call's body is analyzed (`tpyc/sema/call_expander.py`, a step of
    literals. `*args` / `**kw` at the call site are refused.
 3. The expansion replaces the call in its slot (after hygiene, below) and is
    walked again, outermost first, so a pasted inner macro call expands at
-   its real slot; depth 16 per site and a node cap over the module bound
-   the recursion. A call macro cannot see types its analysis decides:
+   its real slot; depth 16 per site and a node cap per call the program
+   writes, the helpers it emits included, bound the recursion. A call macro cannot see types its analysis decides:
    reading `ctx.expected_type` or `ctx.expected_slot` is a located error
    (choose by type in a `@resolver_macro`).
 4. Sema then analyzes the expansion as written code: it behaves and renders
@@ -364,11 +365,26 @@ An argument goes into a block in one of two ways:
 | `arg.expr` | the argument as written | where the macro puts it, as often as it puts it there |
 
 What `bind` gives may be put in any number of places. It is a variable named
-after the macro's parameter. What can never change is written in place instead:
-a literal, number literals combined by `+`, `-`, `*`, `<<` and `~`, a lambda,
-and the name of a function, class or module that nothing else binds, bare or
-through a module (`m.f`). A
-`Final`'s name and `1 / 2` get a variable. A macro that returns an expression
+after the macro's parameter; `ctx.bind(arg, types.str)` declares it with a type
+the argument has to fit, and only a string literal at `str` is then written in
+place. Without a type a constant needs no variable and is written where it is
+read: a literal, number literals combined by `+`, `-`, `*`, `<<` and `~`, a
+lambda, and the name of a function, class or module that nothing else binds, bare
+or through a module (`m.f`). A `Final`'s name and `1 / 2` get a variable.
+
+`ctx.in_place(arg)` is `bind` for an argument that the block reads exactly once on
+every path. It is written at that read, without a variable, where the read gives
+the same value: a local or parameter of the caller that no other code assigns
+while the block runs, or any argument where the read is the first thing the block
+does -- the first operand of a call of a function -- and the others only hold a
+value: none is converted to a type, which could raise before this one runs. A read
+that is an argument of another macro may land anywhere, so it is no such read.
+Elsewhere it is the variable of `bind`. With a type, `ctx.in_place(arg, types.str)`, only a string
+literal is written in place; anything else gets its variable, which has that type.
+
+A diagnostic never names the variable, as the program has none: a type that does
+not fit is said of the argument, and a copy into it goes "into a temporary".
+A macro that returns an expression
 cannot bind: the variable needs a statement.
 
 Refused in a block, at the call and naming the macro:
@@ -400,6 +416,14 @@ Limits:
 - A `raise` in a block at module level is refused, as a written one there is.
 - The name of a nested `def`, bound before that `def` runs, is refused only if
   the block reads it.
+
+**Not supported yet.** Valid Python that a macro has no code for yet is
+`raise MacroNotSupportedYet("log() with 'level='")`: *compiling log() with
+'level=' is not supported yet*. `MacroError` is for what is wrong with the call.
+
+**A builtin that is a macro** (the library has none yet) is a function to whoever
+calls it. No message calls it a macro or names a function its expansion calls:
+*No matching overload for 'round' with argument types (str)*.
 
 An error sema finds in what a block's macro built ends in *(in the expansion of
 call macro 'a', used by 'b')*; one in an argument is the caller's own and names
@@ -920,7 +944,7 @@ so codegen sees them as ordinary declarations.
 ```python
 __tpy__ = {"mod": "macro"}
 from tpyc.macro_api import (
-    ClassInfo, FieldInfo, TypeInfo, MacroError,
+    ClassInfo, FieldInfo, TypeInfo, MacroError, MacroNotSupportedYet,
     class_macro, ast, types, Expr, Stmt, Function,
 )
 from _macro_helpers import build_init, build_eq, build_repr, build_hash, build_order
@@ -1212,7 +1236,7 @@ def calcsize(ctx: CallMacroContext, fmt: MacroArg) -> Expr:
 ```
 
 Kwargs annotated with simple types (`str`, `int`, `bool`) are auto-extracted
-from literals. Macros raise `MacroError` for compile errors.
+from literals. Macros raise `MacroError` for compile errors, `MacroNotSupportedYet` for valid code they do not handle yet.
 
 A call macro composes another one either by calling its Python function
 (`return log_macro.log_debug(ctx, logger, fs)`) or by expanding to a call of it

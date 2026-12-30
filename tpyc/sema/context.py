@@ -290,7 +290,8 @@ def record_frame_binding_roots(
     roots, plain = fact
     if not plain and None in roots:
         raise ctx.error(
-            f"cannot bind generator '{name}' from this expression inside a "
+            f"cannot bind {ctx.variable_text(name, 'generator', 'an argument')} "
+            f"from this expression inside a "
             f"generator or async function: it borrows a temporary, which "
             f"lives only until the next yield or await; bind the temporary "
             f"to a name first, or bind each generator with an assignment of "
@@ -4118,6 +4119,21 @@ class SemanticContext:
         compiler.settle_name(module, path[0], at, deferred)
         compiler.module_path(compiler.module_attribute(module, path[0]), path[1:],
                              (module, at, deferred))
+
+    def is_program_text(self, e: 'TpyExpr | None') -> bool:
+        """Whether the program has `e`, or the argument it is the variable
+        of, rather than a builtin's expansion. An argument asked at a type was
+        checked before the call it is in, so it is none of that call's."""
+        return (e is None or e.loc is None or not e.loc.builtin
+                or isinstance(e, TpyName) and self.name_allocator.holds_unchecked(e.name))
+
+    def variable_text(self, name: str, kind: str, unnamed: str) -> str:
+        """How a diagnostic names variable `name`, a `kind` ("local"; "": by
+        the name alone); one that holds an argument of a builtin, which the
+        program has no name for, as that argument, or else as `unnamed`."""
+        alloc = self.name_allocator
+        shown = alloc.source_name(name)
+        return f"{kind} '{shown}'".lstrip() if shown else alloc.parameter_text(name) or unnamed
 
     def macro_is_module(self, module: str, name: str) -> bool:
         """Whether `module.name`, which the parser read as a macro, is a module

@@ -154,7 +154,7 @@ from .type_join import user_type_name
 from .send_chain import why_not_send, why_not_sync, render_chain
 from .bound_check import (first_bound_miss, type_param_bound_error,
                           validate_type_param_bounds)
-from ..macro_state import MacroMisuseError
+from ..macro_state import MacroMisuseError, MacroNotSupportedYet
 from ..macro_api import (TypeInfo, ResolverArg, ResolverContext, MethodTarget,
                          FunctionTarget, handed)
 from .call_expander import module_scope
@@ -4515,7 +4515,7 @@ class CallAnalyzer:
             hint = self.readonly_fill_note(subs, typed)
             if hint:
                 raise self.ctx.error(
-                    self.no_match_head(expr.func_name, typed, source_view(expr))
+                    self.no_match_head(expr.func_name, typed, source_view(expr), call=expr)
                     + hint, expr)
             raise self._ambiguous_overload_error(
                 expr, expr.func_name,
@@ -6710,7 +6710,7 @@ class CallAnalyzer:
                 f"{name} literal", loc)
         if refused and len(reasons) == 1:
             raise self.ctx.error(reasons.pop(), loc)
-        head = self.no_match_head(name, typed, src, arg_texts)
+        head = self.no_match_head(name, typed, src, arg_texts, call=loc)
         if refused:
             # Each variant names itself by its parameter types, so the
             # reason it gives is told apart from its siblings'.
@@ -6739,22 +6739,28 @@ class CallAnalyzer:
     def no_match_head(self, name: str,
                       arg_types: 'CallSource | list[TpyType]',
                       args: 'CallSource | list[TpyExpr | None]',
-                      arg_texts: 'list[str] | None' = None) -> str:
+                      arg_texts: 'list[str] | None' = None, *,
+                      call: 'TpyExpr | TpyStmt') -> str:
         """"No matching overload for `name`" with the call's argument
         types, each keyword by its name (`arg_texts` where a positional is
-        named by its spelling instead)."""
+        named by its spelling instead). For a `call` that a builtin's
+        expansion made, the name and the arguments the program has."""
+        builtin = call.loc.builtin if call.loc is not None else ""
         typed = typed_source(arg_types)
         src = (args if isinstance(args, CallSource) else CallSource(
             tuple(args) + (None,) * (len(typed.positional) - len(args)),
             tuple((k, None) for k, _ in typed.keywords)))
-        texts = (list(arg_texts) if arg_texts is not None
-                 else [self._arg_type_text(t, src.positional[i]
-                                           if i < len(src.positional)
-                                           else None)
-                       for i, t in enumerate(typed.positional)])
-        texts += [f"{k}={self.compat.call_type_text(t)}"
-                  for k, t in typed.keywords]
-        return (f"No matching overload for '{callee_display(name)}' with argument types "
+        nodes = [src.positional[i] if i < len(src.positional) else None
+                 for i in range(len(typed.positional))]
+        texts = (arg_texts if arg_texts is not None
+                 else [self._arg_type_text(t, node)
+                       for t, node in zip(typed.positional, nodes)])
+        if builtin:
+            texts = [t for t, node in zip(texts, nodes)
+                     if self.ctx.is_program_text(node)]
+        texts = [*texts, *(f"{k}={self.compat.call_type_text(t)}"
+                           for k, t in typed.keywords)]
+        return (f"No matching overload for '{builtin or callee_display(name)}' with argument types "
                 f"({', '.join(texts)})")
 
     def _handover_no_match_hint(self, views: list[FunctionInfo],
@@ -9240,7 +9246,7 @@ class CallAnalyzer:
             expr.macro_expansion = expansion
             return self.expr.analyze_expr(expansion)
         raise self.ctx.error(
-            f"call macro '{name}' cannot be used in this position", expr)
+            f"{ex.called(*found[1:])} cannot be used in this position", expr)
 
     def _resolver_evidence(self, operand: TpyExpr) -> TpyType | None:
         """The target-independent type of one resolver operand: analyzed
@@ -9309,6 +9315,8 @@ class CallAnalyzer:
                     **dict(zip(kwargs, shown[len(args):])))
         except (SemanticError, FactError):
             raise
+        except MacroNotSupportedYet as e:
+            raise e.compile_error(expr.loc) from e
         except Exception as e:
             raise self.ctx.error(
                 f"resolver macro '{site.module}.{site.name}' failed: {e}",

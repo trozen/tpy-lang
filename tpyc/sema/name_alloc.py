@@ -13,10 +13,9 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import fields, replace
+from dataclasses import dataclass, fields, replace
 from typing import Any, Callable, Iterable, Iterator, NoReturn
 
-from ..diagnostics import SemanticError
 from ..identity_map import Shared
 from ..macro_api import Binder, Helper, MacroError
 from ..macro_state import MACRO_RUNNING
@@ -85,17 +84,25 @@ def sanitize(hint: str) -> str:
     return s or "v"
 
 
+@dataclass(frozen=True)
+class _Held:
+    """Of a variable that holds an argument: whether at the type the macro
+    asks of the parameter."""
+    checked: bool
+
+
 class NameAllocator:
     def __init__(self) -> None:
         self._reserved: set[str] = set()
+        self._tried: dict[str, int] = {}
         # A handle's name in this module: one per handle, so a macro that
         # keeps a handle across runs (a class macro's deferred callback)
         # names the same binding.
         self._handles: dict[Binder, Tok] = {}
         # Per token made, what a diagnostic says of it: its hint, the call
-        # macros whose expansion it is a name of, and whether it holds an
-        # argument the program wrote without a name (`source_name`).
-        self._made: dict[str, tuple[str, tuple[str, ...], bool]] = {}
+        # macros whose expansion it is a name of, and what is known of the
+        # argument it holds, which the program wrote without a name.
+        self._made: dict[str, tuple[str, tuple[str, ...], _Held | None]] = {}
         # Whether a macro output reached this module (a token minted or a
         # handle installed): else nothing of it is left to check.
         self.touched = False
@@ -126,11 +133,10 @@ class NameAllocator:
 
     def _default(self, hint: str) -> Iterator[str]:
         stem = PREFIX + sanitize(hint)
-        yield stem
-        k = 2
+        # No name is given back, so the search goes on where it ended.
         while True:
-            yield f"{stem}_{k}"
-            k += 1
+            k = self._tried[stem] = self._tried.get(stem, 0) + 1
+            yield stem if k == 1 else f"{stem}_{k}"
 
     def token(self, kind: str, hint: str,
               macros: tuple[str, ...] = ()) -> Tok:
@@ -138,19 +144,35 @@ class NameAllocator:
         macros `macros`."""
         self.touched = True
         text = self.take(hint)
-        self._made[text] = (hint, macros, False)
+        self._made[text] = (hint, macros, None)
         return Tok(text, kind, hint, self)
 
-    def mark_argument(self, text: str) -> None:
-        """Token `text` is the variable a call macro's argument is held in."""
+    def mark_argument(self, text: str, checked: bool) -> None:
+        """Token `text` is the variable a call macro's argument is held in;
+        `checked`: at the type the macro asks of its parameter."""
         hint, macros, _ = self._made[text]
-        self._made[text] = (hint, macros, True)
+        self._made[text] = (hint, macros, _Held(checked))
+
+    def _held(self, name: str | None) -> '_Held | None':
+        made = self._made.get(name) if name is not None else None
+        return made[2] if made is not None else None
+
+    def holds_unchecked(self, name: str) -> bool:
+        held = self._held(name)
+        return held is not None and not held.checked
+
+    def parameter_text(self, name: str) -> str | None:
+        """The argument variable `name` holds, by the name its parameter has
+        in the program's call; None where it has none there (one
+        of a `*args`)."""
+        held = self._held(name)
+        return (f"argument '{self._made[name][0]}'"
+                if held is not None and held.checked else None)
 
     def source_name(self, name: str | None) -> str | None:
         """The name a diagnostic may give the variable `name`: None where it
         holds a macro's argument, which the program wrote without one."""
-        made = self._made.get(name) if name is not None else None
-        return None if made is not None and made[2] else name
+        return None if self._held(name) is not None else name
 
     def shown(self, message: str, loc: SourceLocation | None
               ) -> tuple[str, SourceLocation | None]:
@@ -158,7 +180,7 @@ class NameAllocator:
         the macro calls it, at a location that says which macro that is."""
         def hint(m: re.Match[str]) -> str:
             nonlocal loc
-            text, macros, _ = self._made.get(m[0], (m[0], (), False))
+            text, macros, _ = self._made.get(m[0], (m[0], (), None))
             if macros and loc is not None and not loc.macros:
                 loc = replace(loc, macros=macros)
             return text
@@ -200,7 +222,7 @@ def install_handles(alloc: NameAllocator, root: Any, loc: Any) -> None:
     try:
         alloc.install(root, lexical_fields)
     except MacroError as e:
-        raise SemanticError(str(e), e.loc or loc) from e
+        raise e.compile_error(loc) from e
 
 
 def rewrite_lexical(root: Any, lexical: Callable[[Any], dict[str, str]],

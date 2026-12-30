@@ -82,7 +82,7 @@ from ..parse import (
     TpyRecord, TpyProtocol, TpyEnum, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, RecordLinkage,
     TpyFieldAccess, TpyName, TpyBinOp, TpyReturn, TpyMethodCall, TpyCall, TpyExprStmt,
     TpyNoneLiteral, TpyStrLiteral, TpyRaise, TpyTry, collect_name_refs,
-    TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp,
+    TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp, ParseError,
 )
 from .elem_paths import bare_tuple, leaves_at, owned_leaf_paths
 from .call_lends import NO_CALLS, lends_by_signature, stub_result_lenders
@@ -131,7 +131,9 @@ from ..symbol_binding import (
     SymbolBinding, SymbolKind, install_binding, lookup_imported,
     protocol_kind_for, resolve_type_path,
 )
-from ..parse.nodes import body_contains_yield, fresh_def, name_path
+from ..parse.nodes import (
+    TpyTypeRef, body_contains_yield, fresh_def, name_path, visible_type_params,
+)
 
 from .context import ConstantReads, type_param_here, type_param_kind
 
@@ -2982,7 +2984,7 @@ class TypeRegistrar:
                 native_mutates=native_mutates,
                 native_element_effect=element_effect,
                 element_access=method.element_access,
-                native_cpp_return_type=method.native_cpp_return_type,
+                native_cpp_return_type=self._native_cpp_return(method, record),
                 cpp_template=method.cpp_template or shared_spelling,
                 _compiler_spelling=shared_spelling is not None,
                 _emits_cpp_defaults=emits_cpp_defaults(method),
@@ -6519,7 +6521,7 @@ class TypeRegistrar:
             _linkage=fi_linkage,
             decorated_linkage=func.decorated_linkage,
             _native_name=func.native_name,
-            native_cpp_return_type=func.native_cpp_return_type,
+            native_cpp_return_type=self._native_cpp_return(func),
             cpp_template=func.cpp_template,
             value_ptr_coercion=func.value_ptr_coercion,
             type_params=func.type_params,
@@ -6547,6 +6549,20 @@ class TypeRegistrar:
 
         self._qualify_error_return(func, info)
         return info, resolved_params, resolved_return
+
+    def _native_cpp_return(self, func: TpyFunction,
+                           record: TpyRecord | None = None) -> TpyType | None:
+        """The type `@native(cpp_return_type=T)` names. A decorator of a method
+        sees the type parameters of the class, and none of its own def's."""
+        name = func.native_cpp_return_type
+        if name is None:
+            return None
+        try:
+            written = self.ctx.parser_resolver.resolve(
+                TpyTypeRef(name, loc=func.loc), visible_type_params(record))
+        except ParseError as e:
+            raise SemanticError(e.message, e.loc or func.loc) from None
+        return self.type_ops.resolve_type(written)
 
     def register_function(self, func: TpyFunction, *, unique_declaration: bool = False) -> None:
         """Register a function."""

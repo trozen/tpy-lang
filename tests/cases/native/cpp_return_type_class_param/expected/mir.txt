@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@23:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Vec.add@12:4: uncovered (no body to lower)
+main::Vec.first@16:4: uncovered (no body to lower)
+main::Vec.count@20:4: uncovered (no body to lower)

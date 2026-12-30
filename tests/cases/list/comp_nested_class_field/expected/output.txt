@@ -1,0 +1,5 @@
+local [0, 1, 2]
+method [0, 1]
+dict {0: 0, 1: 1}
+set 2
+module [0, 1]

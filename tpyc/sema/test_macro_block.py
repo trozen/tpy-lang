@@ -32,6 +32,17 @@ def show(ctx, x):
 
 
 @call_macro
+def never(ctx, x):
+    # Reads its argument in dead code only.
+    return ast.block(ast.quote("if False:\\n    A", names={"A": ctx.bind(x)}))
+
+
+@call_macro
+def two_types(ctx, x):
+    return ast.block([ast.expr_stmt(ctx.bind(x, INT32)), ast.expr_stmt(ctx.bind(x))])
+
+
+@call_macro
 def again(ctx, x):
     # A macro whose block calls another block macro.
     return ast.block([ast.expr_stmt(
@@ -1063,12 +1074,30 @@ def test_a_bound_object_stored_is_a_copy(tmp_path):
                 self.n = n
 
 
-        def f(xs: list[P], p: P) -> None:
+        def f(xs: list[P], ys: list[P], p: P) -> None:
             give(xs.append, p)
+            give(xs.append, ys[0])
             p.n = 2
         ''')
-    [line] = said
-    assert "copies P into owned storage" in line and "'x' is bound to" in line
+    # No name of the program leads to the element: the variable that holds it
+    # is not named.
+    assert [line.split("copies", 1)[1] for line in said] == [
+        " P into owned storage; use copy() to make this explicit "
+        "(in the expansion of call macro 'give')"] * 2
+
+
+def test_a_bound_argument_read_in_dead_code_is_evaluated(tmp_path):
+    assert "variable 'x' may not be assigned at this point" in _refusal(tmp_path, '''
+        def f(flag: bool) -> None:
+            if flag:
+                x = 1
+            never(x)
+        ''')
+
+
+def test_an_argument_is_asked_at_one_type(tmp_path):
+    assert "ctx.bind takes an argument at two types" in _refusal(
+        tmp_path, "two_types(1)")
 
 
 def test_a_bound_generator_expression_lives_as_long_as_the_block(tmp_path):

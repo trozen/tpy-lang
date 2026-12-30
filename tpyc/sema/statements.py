@@ -347,13 +347,13 @@ def note_binding_loans(ctx: SemanticContext, name: str,
         # An open `T` local of a generic body: whether binding a fresh
         # result copies a reference is the instantiation's question, so
         # the binding states the hedged copy contract.
-        warn_value_call_binding(ctx, bare_init, f"local '{name}'")
+        warn_value_call_binding(ctx, bare_init, ctx.variable_text(name, "local", "a temporary"))
     if var_type is not None:
         register_binding_loans(ctx, name, source, var_type)
     if (borrow_storage is not None
             and (not borrow_storage.is_value_type()
                  or is_borrowing_view_type(unwrap_readonly(borrow_storage)))):
-        warn_value_call_binding(ctx, bare_init, f"local '{name}'")
+        warn_value_call_binding(ctx, bare_init, ctx.variable_text(name, "local", "a temporary"))
 
 
 def note_with_target_rebound(ctx: SemanticContext, name: str,
@@ -1711,7 +1711,8 @@ class StatementAnalyzer:
 
     def _analyze_macro_block(self, block: TpyBlock) -> None:
         """The statements of a call macro, then the end of the names it
-        generated: what they borrowed is free again."""
+        generated: no later statement's join carries them, and what they
+        borrowed is free again."""
         if self.ctx.first_block is None:
             self.ctx.first_block = block
         self._check_returns_nothing(block)
@@ -1720,6 +1721,9 @@ class StatementAnalyzer:
             self.ctx.func.borrow_tracker.remove_borrower(name)
             self.ctx.func.pinned_view_aliases.pop(name, None)
             _drop_pinned_view(self.ctx, name)
+            self.ctx.func.current_scope.bindings.pop(name, None)
+            if self.ctx.func.current_ns is not None:
+                self.ctx.func.current_ns.unbind(name)
 
     def _check_returns_nothing(self, block: TpyBlock) -> None:
         """`return m()` of a macro without a result is judged as one of a
@@ -1732,7 +1736,8 @@ class StatementAnalyzer:
         if fn is not None and (fn.is_generator or not isinstance(
                 unwrap_ref_type(fn.return_type), VoidType)):
             raise self.ctx.error(
-                f"call macro '{block.macro}' gives no value to return",
+                (f"'{block.macro}'" if block.loc is not None and block.loc.builtin
+                 else f"call macro '{block.macro}'") + " gives no value to return",
                 block)
 
     def _analyze_return_value(self, stmt: TpyReturn) -> None:
@@ -7870,7 +7875,7 @@ class StatementAnalyzer:
                     try:
                         stmt.init = self.compat.coerce_expr(
                             stmt.init, inner_init, ann,
-                            f"variable '{stmt.name}'",
+                            self.ctx.variable_text(stmt.name, "variable", "an argument"),
                             coercion_ctx=CoercionContext.INIT,
                             boundary=boundary_of(stmt, "init"), local=ann)
                         self.check_declared_member_copy(
@@ -8082,7 +8087,8 @@ class StatementAnalyzer:
                     and isinstance(bare_bind, NominalType)
                     and bare_bind.qualified_name() == qnames.CANCELLABLE):
                 raise self.ctx.error(
-                    f"cannot bind '{stmt.name}' as a borrowed coroutine "
+                    f"cannot bind {self.ctx.variable_text(stmt.name, '', 'an argument')} "
+                    f"as a borrowed coroutine "
                     f"reference: coroutine handles are single-use; bind the "
                     f"async call directly (the binding owns the handle) and "
                     f"consume it via await / asyncio.create_task/run",
@@ -8145,12 +8151,13 @@ class StatementAnalyzer:
                 # moves -- declared divergence). Reject when the source is
                 # used again; otherwise mark it consumed.
                 if isinstance(stmt.init, TpyName):
+                    target = self.ctx.variable_text(stmt.name, "", "an argument")
                     self.ctx.check_coro_move_unstarted(
-                        stmt.init, f"into '{stmt.name}'")
+                        stmt.init, f"into {target}")
                     if not self.compat.claim_name_move(
-                            stmt.init, var_type, f"'{stmt.name}'"):
+                            stmt.init, var_type, target):
                         raise self.ctx.error(
-                            f"binding '{stmt.name}' moves the coroutine out of "
+                            f"binding {target} moves the coroutine out of "
                             f"'{stmt.init.name}' (coroutine handles are "
                             f"single-use); '{stmt.init.name}' is used again "
                             f"later",

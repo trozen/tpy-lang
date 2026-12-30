@@ -44,12 +44,12 @@ from ..parse.nodes import (
     callee_fields, comp_scope, fresh_copy, is_bound_callee, is_editable_node,
     is_parse_node, left_as_given, lexical_fields, mark_node, name_path,
     note_globals, ref_at, rewrite_elements, unshare, visible_type_params, walk_body_stmts,
-    written_name_list,
+    walk_expr_tree, written_name_list,
 )
 from ..parse.resolve_refs import _REF_TYPES, _walk_body, _walk_expr_calls
-from ..prescan import global_names_in, local_names_of
+from ..prescan import collect_nonlocals, global_names_in, local_names_of
 from ..symbol_binding import SymbolKind, resolve_definer, walk_attribute_chain
-from ..typesys import FinalType, OwnType, RefType
+from ..typesys import STR, FinalType, OwnType, RefType
 from .call_sites import FailedSite, HelperUse, ResolverSite
 from .dead_arms import unanalyzed_truth
 from .name_alloc import Tok, find_left
@@ -81,6 +81,9 @@ class MacroScope:
     globals: frozenset[str] = frozenset()
     # Names only a def nested in it binds, once.
     defs: frozenset[str] = frozenset()
+    # Its names that code running later may assign: a nested def's
+    # `nonlocal`, a `:=` in a generator expression.
+    shared: frozenset[str] = frozenset()
     # The type parameters the def declares, a method's merged with its
     # class's (any receiver); `owned`: a method, which sees no enclosing
     # def's.
@@ -89,6 +92,7 @@ class MacroScope:
 
 
 def module_scope() -> MacroScope:
+    """The module's names."""
     return MacroScope("module", frozenset())
 
 
@@ -110,9 +114,23 @@ def _def_scope(func: TpyFunction, record: TpyRecord | None) -> MacroScope:
             defs.add(stmt.func.name)
 
     walk_body_stmts(func.body or [], lambda _e: None, note)
+    shared: set[str] = set()
+
+    def assigned(e: TpyExpr) -> bool:
+        if isinstance(e, TpyNamedExpr):
+            shared.add(e.target)
+        return True
+
+    def later(e: TpyExpr) -> bool:
+        if isinstance(e, TpyGeneratorExpression):
+            walk_expr_tree(e, assigned)
+        return True
+    collect_nonlocals(func.body or [], shared)
+    walk_body_stmts(func.body or [], lambda e: walk_expr_tree(e, later), lambda _s: None)
     return MacroScope("def", names, func, record if receiver else None,
                       frozenset(func.names_global),
                       frozenset(n for n in defs if bound[n] == 1),
+                      frozenset(shared),
                       visible_type_params(record, func), record is not None)
 
 
@@ -165,9 +183,12 @@ def _callee_target(ctx: Any, call: TpyExpr, scopes: list[MacroScope]
     callee."""
     if isinstance(call, TpyCall) and isinstance(call.func, TpyName):
         name = call.func.name
-        if _is_local(name, scopes):
+        if is_bound_callee(call.func):
+            binding = call.func.default_referent.ctor
+        elif _is_local(name, scopes):
             return None
-        binding = ctx.global_ns.lookup(name)
+        else:
+            binding = ctx.global_ns.lookup(name)
         if binding is None or binding.kind != BindingKind.IMPORTED_NAME:
             return None
         mod, orig = binding.import_source
@@ -197,6 +218,12 @@ def _callee_target(ctx: Any, call: TpyExpr, scopes: list[MacroScope]
     return None
 
 
+@dataclass
+class _Spent:
+    """The nodes one call of the program expanded to."""
+    nodes: int = 0
+
+
 class CallExpander:
     """The expansion walk of one module."""
 
@@ -209,7 +236,11 @@ class CallExpander:
         # macro it reaches is resolved in the constant context.
         self._constant = 0
         self._globals_cache: frozenset[str] | None = None
-        self._nodes = 0
+        # What the program's call being expanded came to so far. A helper it
+        # emitted goes on from there: its body is walked after the call's.
+        self._spent = _Spent()
+        self._helper_spent: IdentityMap[TpyFunction, _Spent] = IdentityMap()
+        self._walking: TpyFunction | None = None
         # The invocation whose block's statements are being walked.
         self._placing: object = None
         self._unregistered: list[TpyFunction] = []
@@ -283,13 +314,28 @@ class CallExpander:
                                    lambda b: b.kind in _MACRO_KINDS)
         return (hit[0], hit[1]) if hit is not None else None
 
+    def called(self, mod: str, name: str, kind: str = "call macro") -> str:
+        """How a message names macro `name` of `mod`: a builtin is a function
+        to whoever calls it."""
+        return f"'{name}'" if self.is_builtin(mod, name) else f"{kind} '{name}'"
+
+    def is_macro(self, mod: str, name: str) -> bool:
+        return self.registry is not None and self._macro_at(mod, name) is not None
+
+    def is_builtin(self, mod: str, name: str) -> bool:
+        return self._chain_hit("builtins", name) == (mod, name)
+
     # -- entries -------------------------------------------------------
 
     def expand_def(self, func: TpyFunction, record: TpyRecord | None) -> None:
         if not func.body:
             return
-        self._stmts(func.body, [module_scope(),
-                                self._scope_of(func, record)])
+        self._walking = func
+        try:
+            self._stmts(func.body, [module_scope(),
+                                    self._scope_of(func, record)])
+        finally:
+            self._walking = None
 
     def expand_top_level(self, stmts: list[TpyStmt]) -> None:
         self._stmts(stmts, [module_scope()], top=True)
@@ -333,13 +379,11 @@ class CallExpander:
                 or call.type_args_parse_error):
             # `m[T](x)` / `m[i](x)`: CPython subscripts the decorated
             # function; the expansion has nothing to take the subscript.
-            name = (found.name if isinstance(found, ResolverSite)
-                    else found[2])
-            kind = ("resolver macro" if isinstance(found, ResolverSite)
-                    else "call macro")
+            mod, name, kind = _identity(found)
+            it = "it" if self.is_builtin(mod, name) else f"a {kind}"
             return _ChainRefusal(
-                f"{kind} '{name}' is called with a subscript; a {kind} "
-                f"takes no type arguments or index")
+                f"{self.called(mod, name, kind)} is called with a subscript; "
+                f"{it} takes no type arguments or index")
         return found
 
     def _lookup(self, call: TpyExpr, scopes: list[MacroScope]
@@ -353,16 +397,17 @@ class CallExpander:
                 target.module, target.name):
             return None
         found = self._macro_at(target.module, target.name)
-        if found is not None and getattr(call, "_tpyc_origin", None) is None:
-            # The expansion takes the callee's place before it is analyzed.
+        o = getattr(call, "_tpyc_origin", None)
+        if found is not None and (o is None or not o.form):
+            # The expansion takes the callee's place before it is analyzed; an
+            # argument of another macro's call is the caller's own text.
             self.ctx.settle_callee(call, any(s.kind == "def" for s in scopes))
         if found is not None and target.package_path is not None:
             # `_macro_at` does not follow what each package of the path holds
             # (BUGS.md#dotted-package-path-binding): refused.
-            kind = ("resolver macro" if isinstance(found, ResolverSite)
-                    else "call macro")
+            mod, name, kind = _identity(found)
             return _ChainRefusal(
-                f"{kind} '{target.name}' is reached through the "
+                f"{self.called(mod, name, kind)} is reached through the "
                 f"package path '{target.package_path}'; import its module "
                 f"and call it as 'module.{target.name}(...)'")
         return found
@@ -504,7 +549,7 @@ class CallExpander:
             if found is not None:
                 if self._depth >= _DEPTH:
                     self._fail(e, SemanticError(
-                        f"call macro '{found[2]}': expansion nested deeper "
+                        f"{self.called(*found[1:])}: expansion nested deeper "
                         f"than {_DEPTH}", e.loc), len(self.ctx.diagnostics))
                     return e
                 mark = len(self.ctx.diagnostics)
@@ -632,6 +677,11 @@ class CallExpander:
         mctx._composed = composed
         mctx._forms = _Forms(self, mod, name, inv)
         self._cur = (inv, scopes, name)
+        if self._depth == 0:
+            # The program's own call: what it expands to counts from here.
+            around = self._walking
+            self._spent = (self._helper_spent.get(around) if around is not None
+                           else None) or _Spent()
         mctx._emitter = self.emit_function
         self._emit_mod = mod
         args, kwargs = fresh_copy([call.args, call.kwargs])
@@ -644,17 +694,13 @@ class CallExpander:
             m.position = i
             _stamp(m.expr, inv)
         # What `ctx.bind` stands for: the macro may edit what it is handed.
-        written = fresh_copy([m.expr for m in mctx._args])
+        written = [*call.args, *call.kwargs.values()]
         with self.an.allocating(), handed(mctx, name, "call", name):
             result = expand_call_macro(macro_fn, mctx, args, kwargs, qname,
                                        call.loc)
             block = isinstance(result, MacroBlock)
             inst = _Install(self, inv, name, call.loc, scopes, block=block)
-            if block:
-                inst.arguments = {
-                    b: (written[i], self._never_changes(written[i], scopes))
-                    for i, b in sorted(mctx._bound.items())}
-            elif mctx._bound:
+            if mctx._bound and not block:
                 raise inst.err("binds an argument (ctx.bind), which needs "
                                "statements: return ast.block(...)")
             try:
@@ -662,7 +708,9 @@ class CallExpander:
                 result = hand_over(call.loc, result)
             except MacroError as e:
                 # The macro has returned: its refusal is the compile error.
-                raise SemanticError(str(e), e.loc or call.loc) from None
+                raise e.compile_error(call.loc) from None
+            if block:
+                self._place(inst, mctx, written, result, scopes)
         if block and not whole:
             raise inst.err(
                 "expands to statements, which is supported only where the "
@@ -684,14 +732,51 @@ class CallExpander:
         if value is not None:
             _walk_expr_calls(value, type_params, self.ctx.parser_resolver,
                              strict=constant)
-        self._nodes += _count(result)
-        if self._nodes > _NODE_CAP:
+        self._spent.nodes += _count(result)
+        if self._spent.nodes > _NODE_CAP:
             raise SemanticError(
-                f"call macro '{name}': expansions exceed {_NODE_CAP} nodes",
+                f"{self.called(mod, name)}: expansions exceed {_NODE_CAP} nodes",
                 call.loc)
         if block:
-            return _Placed(result, name, inv, call.loc)
+            loc = call.loc and dataclasses.replace(
+                call.loc, builtin=name if self.is_builtin(mod, name) else "")
+            return _Placed(result, name, inv, loc)
         return result
+
+    def _place(self, inst: '_Install', mctx: CallMacroContext,
+               written: list[TpyExpr], block: MacroBlock,
+               scopes: list[MacroScope]) -> None:
+        """Decide for each argument the macro bound whether the block reads
+        it as written or through a variable set before the block."""
+        def fixed(e: TpyExpr, asked: Any = None) -> bool:
+            return (self._never_changes(e, scopes) if asked is None
+                    else asked == STR and isinstance(e, TpyStrLiteral))
+        reads = _single_reads(self, block) if mctx._in_place else {}
+        still = [fixed(e) or self._held_local(e, scopes) for e in written]
+        # A type asked for is a conversion, which can raise, or copy what a
+        # later argument changes.
+        typed = {i for i, (_, t) in mctx._bound.items() if t is not None}
+        quiet = [s and (i not in typed or fixed(e))
+                 for i, (e, s) in enumerate(zip(written, still))]
+        for i, (b, asked) in sorted(mctx._bound.items()):
+            arg = fresh_copy(written[i])
+            _stamp(arg, inst.inv)
+            once = None
+            if i in mctx._in_place and asked is None and (
+                    # Nothing runs between an argument and the first thing the
+                    # block does, where the others only hold a value.
+                    still[i] or all(quiet[:i] + quiet[i + 1:])
+                    and _runs_first(self, block, b)):
+                once = reads.get(b)
+            inst.arguments[b] = _Argument(arg, asked, fixed(written[i], asked), once)
+
+    @staticmethod
+    def _held_local(e: TpyExpr, scopes: list[MacroScope]) -> bool:
+        """Whether `e` is a local that keeps its value while a block of the
+        call runs: no code that runs later assigns it, and no other argument,
+        as the parser refuses a `:=` beside a use of its name."""
+        scope = _binding_scope(e.name, scopes) if isinstance(e, TpyName) else None
+        return scope is not None and e.name not in scope.shared
 
     def _never_changes(self, e: TpyExpr, scopes: list[MacroScope]) -> bool:
         """Whether an argument has the same value wherever it is read: a
@@ -848,12 +933,12 @@ class CallExpander:
         inv, scopes, macro = self._cur
         if not self.emitting:
             raise SemanticError(
-                f"call macro '{macro}' emits a function in a constant "
+                f"{self.called(mod, macro)} emits a function in a constant "
                 f"initializer, which no later pass registers", loc)
         for p, _t in params:
             if not isinstance(p, Binder):
                 raise SemanticError(
-                    f"call macro '{macro}' emits '{name}' with parameter "
+                    f"{self.called(mod, macro)} emits '{name}' with parameter "
                     f"{_show(p)}; a helper parameter is a generated name "
                     f"from ast.fresh_tmp()", loc)
         body = hand_over(loc, list(body))
@@ -880,6 +965,8 @@ class CallExpander:
             defs.append((key, (token, toks)))
             self.emitted[token] = f"{mod}.{name}"
             self.an._module.functions.append(func)
+            self._spent.nodes += _count(installed)
+            self._helper_spent[func] = self._spent
             self.staged[token] = func
             self._unregistered.append(func)
         helper = Helper(name, token)
@@ -1188,6 +1275,71 @@ class _Placed:
     depth: int = 0
 
 
+@dataclass
+class _Argument:
+    """An argument the macro bound: as written, and the type it was asked at.
+    `fixed`: written wherever the block reads it. `once`: written in place of
+    this one read. Else a variable, which runs before the block."""
+    expr: TpyExpr
+    type: Any
+    fixed: bool
+    once: TpyName | None
+
+
+def _identity(found: tuple[Callable, str, str] | ResolverSite
+              ) -> tuple[str, str, str]:
+    """The module, name and kind of the macro a lookup found."""
+    if isinstance(found, ResolverSite):
+        return found.module, found.name, "resolver macro"
+    return found[1], found[2], "call macro"
+
+
+def _built_callee(ex: CallExpander, call: TpyCall | TpyMethodCall) -> str:
+    """What a call a macro built calls through `ctx.module` or `ctx.builtin`:
+    "function" or "macro"; "" for a call of anything else."""
+    method = isinstance(call, TpyMethodCall)
+    form = getattr(call.obj if method else call.func, "_tpyc_origin", None)
+    if form is None or form.form != ("module" if method else "builtin"):
+        return ""
+    mod, name = (form.target, call.method) if method else ("builtins", form.target)
+    return "macro" if ex.is_macro(mod, name) else "function"
+
+
+def _single_reads(ex: CallExpander, block: MacroBlock) -> dict[Binder, TpyName]:
+    """Each handle that `block` reads in one place, with that read, where it
+    runs with the statement holding it (a lambda or generator expression may
+    run later, and a macro may read its argument anywhere)."""
+    reads: dict[Binder, list[TpyName | None]] = {}
+    stack: list[tuple[Any, bool]] = [([*block.stmts, block.result], False)]
+    while stack:
+        v, later = stack.pop()
+        if isinstance(v, (list, tuple)):
+            stack.extend((x, later) for x in v)
+        elif isinstance(v, dict):
+            stack.extend((x, later) for x in v.values())
+        elif isinstance(v, TpyName) and isinstance(v.name, Binder):
+            reads.setdefault(v.name, []).append(None if later else v)
+        elif is_parse_node(v):
+            later = (later or isinstance(v, (TpyLambda, TpyGeneratorExpression))
+                     or isinstance(v, (TpyCall, TpyMethodCall))
+                     and _built_callee(ex, v) == "macro")
+            stack.extend((x, later) for a, x in _slots(v) if a not in _SKIP_FIELDS)
+    return {b: found[0] for b, found in reads.items()
+            if len(found) == 1 and found[0] is not None}
+
+
+def _runs_first(ex: CallExpander, block: MacroBlock, b: Binder) -> bool:
+    """Whether the first thing `block` runs is the read of `b`: the first
+    operand of a call of a function. A macro may run other code first."""
+    call = block.stmts[0].expr if block.stmts and isinstance(
+        block.stmts[0], TpyExprStmt) else None
+    if not isinstance(call, (TpyCall, TpyMethodCall)) or not call.args:
+        return False
+    first = call.args[0]
+    return (isinstance(first, TpyName) and first.name is b
+            and _built_callee(ex, call) == "function")
+
+
 class _Install:
     """One traversal installing a macro's result: built nodes are copied
     and take the call's location, pasted nodes of this invocation are kept;
@@ -1201,28 +1353,31 @@ class _Install:
         self.ex = ex
         self.inv = inv
         self.macro = macro
+        self.mod = ex._emit_mod
         self.loc = loc
+        builtin = ex.is_builtin(self.mod, macro)
         self.block = block
         # Whether the output is a block's or, called from one, goes into it;
         # its built nodes then say which macros built them.
         self.in_block = block or loc is not None and bool(loc.macros)
-        self.macros = (macro, *(loc.macros if loc is not None else ()))
+        self.macros = loc.macros if loc is not None else ()
+        if not builtin:
+            self.macros = (macro, *self.macros)
         self.node_loc = (loc if loc is None or not self.in_block else
-                         dataclasses.replace(loc, macros=self.macros))
+                         dataclasses.replace(loc, macros=self.macros,
+                                             builtin=macro if builtin else ""))
         self.scopes = scopes
         self.helper = helper
-        self.mod = ex._emit_mod
         self.tokens: dict[Binder, Tok | str] = {}
         self.bound: set[int] = set()
         self._root_pos = False
         self.iter_depth = 0
         self.read: dict[int, Binder] = {}
-        # What `ctx.bind` gave, in the order the caller wrote the arguments:
-        # each argument, and whether it is written in place of the name.
-        self.arguments: dict[Binder, tuple[TpyExpr, bool]] = {}
+        # What `ctx.bind` gave, in the order the caller wrote the arguments.
+        self.arguments: dict[Binder, _Argument] = {}
 
     def err(self, msg: str) -> SemanticError:
-        return SemanticError(f"call macro '{self.macro}' {msg}", self.loc)
+        return SemanticError(f"{self.ex.called(self.mod, self.macro)} {msg}", self.loc)
 
     def binder(self, b: Binder, bind: bool) -> Tok | str:
         if bind:
@@ -1312,13 +1467,14 @@ class _Install:
         place, set in the order the caller wrote the arguments."""
         given, self.arguments = self.arguments, {}
         out = []
-        for b, (arg, in_place) in given.items():
-            if in_place:
+        for b, arg in given.items():
+            if arg.fixed or arg.once is not None:
                 continue
-            decl = self.node(build.var_decl(b, None, arg), [], None, False)
+            decl = self.node(build.var_decl(b, arg.type, arg.expr), [], None, False)
             # An error in the argument is the caller's, not the macro's.
-            decl.loc = arg.loc
-            self.ex.an.name_allocator.mark_argument(str(self.tokens[b]))
+            decl.loc = arg.expr.loc
+            self.ex.an.name_allocator.mark_argument(
+                str(self.tokens[b]), checked=arg.type is not None)
             out.append(decl)
         return out
 
@@ -1355,10 +1511,14 @@ class _Install:
         if not is_editable_node(v) or is_bound_callee(v):
             return v
         if isinstance(v, TpyName) and isinstance(v.name, Binder):
-            arg, in_place = self.arguments.get(v.name, (None, False))
-            if in_place:
+            arg = self.arguments.get(v.name)
+            if arg is not None and (arg.fixed or arg.once is v):
                 self.bound.add(id(v.name))
-                v = fresh_copy(arg)
+                v = fresh_copy(arg.expr)
+                if arg.type is not None:
+                    # Checked here, so nothing said of the call around is
+                    # about it.
+                    v.loc = self.node_loc
         elif self.block and isinstance(v, (TpyAssign, TpyAugAssign)):
             self.check_target(v.target)
         # Only the node directly at a member access's root is in root

@@ -1,0 +1,4 @@
+cleared a text that is too long for the small buffer 0
+replaced the first text, too long for the small buffer
+replaced the second text, as long as that one
+now another text that is too long for the small buffer
