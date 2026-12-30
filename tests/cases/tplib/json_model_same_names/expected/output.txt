@@ -1,0 +1,5 @@
+no alias {"x": 3} 4
+own alias {"plugin_key": 5}
+inherited alias {"plugin_key": 6, "yy": 7} 8
+model base {"kk": 1}
+ordinary base {"c": 2}

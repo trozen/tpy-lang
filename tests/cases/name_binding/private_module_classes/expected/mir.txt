@@ -1,0 +1,141 @@
+main::__tpy_init: uncovered (module initialization)
+main::grow_a@26:0: covered (storage: no_proof_required), summary: known
+main::grow_b@30:0: covered (storage: no_proof_required), summary: known
+main::which@34:0: covered (storage: no_proof_required), summary: known
+main::arm@42:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::returned@51:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@58:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+main::X.twice@17:4: covered (storage: no_proof_required), summary: known
+main::Y.twice@22:4: covered (storage: no_proof_required), summary: known
+part_members::__tpy_init: uncovered (module initialization)
+part_members::thrown@10:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_members::returned@22:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_members::sides@41:0: uncovered (unsupported parameter type)
+part_members::totals@45:0: uncovered (async body)
+part_members::main@51:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_members::Corner.sides@35:4: covered (storage: no_proof_required)
+part_members::Corner.__init__@32:4: covered (storage: no_proof_required), summary: known
+part_protocols::__tpy_init: uncovered (module initialization)
+part_protocols::named_alike@41:0: uncovered (unsupported parameter type)
+part_protocols::renamed@47:0: uncovered (unsupported parameter type)
+part_protocols::second_member@54:0: uncovered (unsupported parameter type)
+part_protocols::first_member@60:0: uncovered (unsupported parameter type)
+part_protocols::flipped@66:0: uncovered (unsupported parameter type)
+part_protocols::alias@73:0: uncovered (unsupported parameter type)
+part_protocols::alias_back@79:0: uncovered (unsupported parameter type)
+part_protocols::optional@85:0: uncovered (unsupported parameter type)
+part_protocols::child@92:0: uncovered (unsupported parameter type)
+part_protocols::main@98:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_protocols::OnlyA.kind_a@10:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_protocols::OnlyB.kind_b@15:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_protocols::Both.kind_a@20:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_protocols::Both.kind_b@23:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_protocols::Shallow.held@28:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_protocols::Deep.held@33:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_protocols::Deep.deep@36:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_records::__tpy_init: uncovered (module initialization)
+part_records::main@61:0: uncovered (incomplete constructor arguments), summary: opaque (incomplete constructor arguments)
+part_records::Plain.__eq__: covered (storage: no_proof_required)
+part_records::Plain.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_records::OverRenamed.__eq__: covered (storage: no_proof_required)
+part_records::OverRenamed.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_records::OverPlain.__eq__: covered (storage: no_proof_required)
+part_records::OverPlain.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_records::Last.__eq__: covered (storage: no_proof_required)
+part_records::Last.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_records::Second.name_a@40:4: covered (storage: no_proof_required), summary: known
+part_records::Second.__eq__: covered (storage: no_proof_required)
+part_records::Second.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_records::PartA.__eq__: covered (storage: no_proof_required)
+part_records::PartA.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_records::PartB.__eq__: covered (storage: no_proof_required)
+part_records::PartB.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_records::Rank.__le__: uncovered (uncertified binary operation)
+part_records::Rank.__gt__: uncovered (uncertified binary operation)
+part_records::Rank.__ge__: uncovered (uncertified binary operation)
+part_records::Plain.__init__: covered (storage: no_proof_required), summary: known
+part_records::OverRenamed.__init__: covered (storage: no_proof_required), summary: known
+part_records::OverPlain.__init__: covered (storage: no_proof_required), summary: known
+part_records::Last.__init__: covered (storage: no_proof_required), summary: known
+part_records::Second.__init__: covered (storage: no_proof_required), summary: known
+part_records::PartA.__init__: covered (storage: no_proof_required), summary: known
+part_records::PartB.__init__: covered (storage: no_proof_required), summary: known
+part_shapes::__tpy_init: uncovered (module initialization)
+part_shapes::call_a@26:0: uncovered (unsupported parameter type)
+part_shapes::call_b@30:0: uncovered (unsupported parameter type)
+part_shapes::bound_a@34:0: uncovered (generic body)
+part_shapes::bound_b@38:0: uncovered (generic body)
+part_shapes::item_a@42:0: uncovered (unsupported parameter type)
+part_shapes::item_b@46:0: uncovered (generic body)
+part_shapes::area@71:0: uncovered (unsupported parameter type)
+part_shapes::color_a@75:0: uncovered (unsupported form conversion), summary: opaque (unsupported form conversion)
+part_shapes::color_b@79:0: uncovered (unsupported form conversion), summary: opaque (unsupported form conversion)
+part_shapes::main@83:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_shapes::NamesA.name_a@10:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_shapes::NamesA.item_a@13:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_shapes::NamesB.name_b@18:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_shapes::NamesB.item_b@21:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_shapes::HeldB.name@56:4: uncovered (generic body)
+part_shapes::Square.area@66:4: covered (storage: no_proof_required)
+part_shapes::HeldB.__init__@53:4: uncovered (generic constructor)
+part_shapes::Square.__init__@63:4: covered (storage: no_proof_required), summary: known
+pkg::__tpy_init: uncovered (module initialization)
+pkg::X.tag@12:4: covered (storage: no_proof_required), summary: known
+pkg::X.__init__@9:4: covered (storage: no_proof_required), summary: known
+pkg._a::__tpy_init: uncovered (module initialization)
+pkg._a::checked@100:0: uncovered (error-return body)
+pkg._a::X.tag@15:4: covered (storage: no_proof_required), summary: known
+pkg._a::X.only_a@18:4: covered (storage: no_proof_required), summary: known
+pkg._a::X.__eq__@21:4: covered (storage: no_proof_required)
+pkg._a::X.last@25:4: covered (storage: no_proof_required), summary: known
+pkg._a::X.items@28:4: uncovered (unsupported hoisted value)
+pkg._a::X.total@33:4: uncovered (async body)
+pkg._a::X.grow@36:4: uncovered (async body)
+pkg._a::Bag.tag@47:4: uncovered (generic body)
+pkg._a::Outer.Part.__eq__: covered (storage: no_proof_required)
+pkg._a::Outer.Part.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+pkg._a::Rec.__eq__: covered (storage: no_proof_required)
+pkg._a::Rec.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+pkg._a::Plain.__eq__: covered (storage: no_proof_required)
+pkg._a::Plain.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+pkg._a::Fixed.__eq__: covered (storage: no_proof_required)
+pkg._a::Fixed.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+pkg._a::Fixed.__hash__: covered (storage: no_proof_required), summary: known
+pkg._a::Rank.__eq__@127:4: covered (storage: no_proof_required)
+pkg._a::Rank.__lt__@130:4: covered (storage: no_proof_required)
+pkg._a::Marked.mark@1:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+pkg._a::X.__init__@12:4: covered (storage: no_proof_required), summary: known
+pkg._a::Bag.__init__@44:4: uncovered (generic constructor)
+pkg._a::Outer.Inner.__init__@60:8: covered (storage: no_proof_required), summary: known
+pkg._a::Outer.Part.__init__: covered (storage: no_proof_required), summary: known
+pkg._a::Rec.__init__: covered (storage: no_proof_required), summary: known
+pkg._a::Plain.__init__: covered (storage: no_proof_required), summary: known
+pkg._a::Fixed.__init__: covered (storage: no_proof_required), summary: known
+pkg._a::Rank.__init__@124:4: covered (storage: no_proof_required), summary: known
+pkg._b::__tpy_init: uncovered (module initialization)
+pkg._b::checked@95:0: uncovered (error-return body)
+pkg._b::X.tag@14:4: covered (storage: no_proof_required), summary: known
+pkg._b::X.only_b@17:4: covered (storage: no_proof_required), summary: known
+pkg._b::X.__eq__@21:4: covered (storage: no_proof_required)
+pkg._b::X.last@25:4: covered (storage: no_proof_required), summary: known
+pkg._b::X.items@28:4: uncovered (unsupported hoisted value)
+pkg._b::X.total@33:4: uncovered (async body)
+pkg._b::X.grow@36:4: uncovered (async body)
+pkg._b::Bag.tag@47:4: uncovered (generic body)
+pkg._b::Outer.Part.__eq__: covered (storage: no_proof_required)
+pkg._b::Outer.Part.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+pkg._b::Rec.__eq__: covered (storage: no_proof_required)
+pkg._b::Rec.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+pkg._b::Fixed.__eq__: covered (storage: no_proof_required)
+pkg._b::Fixed.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+pkg._b::Fixed.__hash__: covered (storage: no_proof_required), summary: known
+pkg._b::X.__init__@11:4: covered (storage: no_proof_required), summary: known
+pkg._b::Bag.__init__@44:4: uncovered (generic constructor)
+pkg._b::Outer.Inner.__init__@60:8: covered (storage: no_proof_required), summary: known
+pkg._b::Outer.Part.__init__: covered (storage: no_proof_required), summary: known
+pkg._b::Rec.__init__: covered (storage: no_proof_required), summary: known
+pkg._b::Fixed.__init__: covered (storage: no_proof_required), summary: known
+pkg._b::Plain.__init__@116:4: covered (storage: no_proof_required), summary: known
+pkg._sub::X.__init__@4:4: covered (storage: no_proof_required), summary: known
+pkg._sub._deep::__tpy_init: uncovered (module initialization)
+pkg._sub._deep::X.__init__@8:4: covered (storage: no_proof_required), summary: known

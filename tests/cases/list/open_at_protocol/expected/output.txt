@@ -1,0 +1,159 @@
+module [1]
+module [1, 5000000000]
+module 1 None 1
+module 5000000000
+module 1
+module 1 1
+module 5000000000
+position 1
+keyword 1
+representable 1
+hashable True
+user protocol <1>
+defaulted 1 2
+position 5000000000
+keyword 5000000000
+user protocol <5000000000>
+defaulted 5000000000 2
+static 1
+methods 1 1 5000000000
+builtins 1 1 True 1 1
+builtins 5000000000 5000000000 5000000000 5000000000
+float 1.5
+float 1.5 1.5 1.5
+float 2.5
+pick any 1
+pick any 5000000000
+pick str a
+constructor 1
+constructor 5000000000
+5000000000
+nested 1
+nested 5000000000
+generator 1
+yielded 1
+generator 5000000000
+yielded 5000000000
+async 1
+async 5000000000
+comprehension ['1', '1']
+comprehension ['5000000000', '5000000000']
+loop 1
+loop 100000
+loop 10000000000
+loop 1000005000000000
+try 1
+finally 1
+with 1
+match 1
+blocks 5000000000
+tagged a 1
+tagged 2 [1]
+pinned 1
+b
+slot c 1
+tagged a 5000000000
+slot d [1, 5000000000]
+error_return 1
+error_return 5000000000
+5000000000
+list [1, 2]
+list [1, 2]
+list 2
+list [1, 2] [1, 2] [1, 2] [1, 2] <[1, 2]>
+list [1, 2, 5000000000]
+list [1, 2, 5000000000] [1, 2, 5000000000] <[1, 2, 5000000000]>
+empty [1]
+empty [1, 5000000000]
+alias [1]
+alias [1, 5000000000]
+dict {'a': 1}
+dict {'a': 1} {'a': 1}
+dict {'a': 1, 'b': 5000000000}
+set {1}
+set {1}
+set {5000000000}
+rows [[1]]
+row [1]
+rows [[1, 5000000000]]
+pairs [(1, 'a')]
+pair (1, 'a')
+pairs [(1, 'a'), (5000000000, 'b')]
+floats [1.5]
+floats [1.5, 2.5]
+method {'a': 1}
+method {'a': 1, 'b': 5000000000}
+generator [1]
+yielded 1
+generator [1, 5000000000]
+async [1]
+async [1, 5000000000]
+write any 1
+arity one 1
+arity two 1 2
+write any 5000000000
+arity one 5000000000
+write any [1]
+arity one [1]
+arity two [1] 2
+table any [1]
+pointed general [1]
+write any [1, 5000000000]
+arity one [1, 5000000000]
+table any [1, 5000000000]
+pointed general [1, 5000000000]
+apart sized 1
+apart text [1]
+apart sized 2
+apart text [1, 5000000000]
+wide list 1
+wide list 2
+write any 1
+arity one 1
+arity two 1 2
+write any 5000000000
+arity one 5000000000
+write any [1]
+arity one [1]
+arity two [1] 2
+table any [1]
+pointed general [1]
+write any [1, 5000000000]
+arity one [1, 5000000000]
+table any [1, 5000000000]
+pointed general [1, 5000000000]
+apart sized 1
+apart text [1]
+apart sized 2
+apart text [1, 5000000000]
+wide list 1
+wide list 2
+methods ['<1>', '<1>', '<[1]>', '<5000000000>', '<[1, 5000000000]>', 'text']
+write str a
+write bool True
+write bytes b'b'
+number 1
+number 5000000000
+texts
+cursor next
+cursor next
+operator 32
+operator 5000000000
+operator 64
+operator 5000000000
+generic 1 1
+generic 5000000000 5000000000
+field 1.5 None
+yielded 2
+yielded 5000000000
+get 1
+get <1> 1 None
+get 1 1
+get 5000000000
+float 1.5
+float 1.5 None
+lists [1]
+lists [1, 5000000000]
+narrowed 1
+narrowed 2
+narrowed {'a': 5000000000}

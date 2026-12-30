@@ -43,7 +43,7 @@ from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_o
     ReadonlyCause, readonly_protects, RESULT_ROOT,
     mark_overload_group, name_overload_variants,
     unique_cpp_name,
-    TpyType, NominalType, TypeParamRef, SelfType, RecordInfo, InitInheritBlock, InitInheritBlocker, FieldInfo, FunctionInfo, FunctionLinkage, PropertyInfo, is_fn_type, contains_fn_type,
+    TpyType, NominalType, TypeParamRef, contains_self_type, RecordInfo, InitInheritBlock, InitInheritBlocker, FieldInfo, FunctionInfo, FunctionLinkage, PropertyInfo, is_fn_type, contains_fn_type,
     TypeParamKind, OwnType, VoidType, admits_generator_return, iterator_return_needs_no_yield, ParamInfo, MethodSignature, ProtocolInfo, is_protocol_type, AnyType, PtrType, RefType,
     InteriorMutableType, IntLiteralType,
     BaseInitDuty, CppDefaultInit, cpp_default_init, cpp_default_init_blocker,
@@ -77,7 +77,7 @@ from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_o
     twin_takes_variant_args, without_readonly,
 )
 from ..compilation_context import get_current_compiler, require_current_compiler
-from ..module_names import public_module_name
+from ..module_names import declared_qname, public_module_name
 from ..parse import (
     TpyRecord, TpyProtocol, TpyEnum, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, RecordLinkage,
     TpyFieldAccess, TpyName, TpyBinOp, TpyReturn, TpyMethodCall, TpyCall, TpyExprStmt,
@@ -161,14 +161,6 @@ def ref_normalize(fi: FunctionInfo) -> None:
     fi.return_type = make_ref(fi.return_type)
     fi.params = [dc_replace(p, type=make_ref(p.type)) if isinstance(p, ParamInfo)
                  else (p[0], make_ref(p[1])) for p in fi.params]
-
-
-def enum_qname(module_name: str | None, cpp_namespace: str | None, name: str) -> str:
-    """The TypeDef qname of an enum. `module_name` None is the entry module
-    (EnumInfo.module_name stays None there, so codegen emits no namespace
-    prefix), whose qname prefix is `__main__`."""
-    raw = module_name if module_name is not None else "__main__"
-    return f"{public_module_name(raw, cpp_namespace)}.{name}"
 
 
 def enum_info_of_ast(enum: TpyEnum, module_name: str | None) -> EnumInfo:
@@ -388,13 +380,6 @@ def _consumes_argument(param: ParamInfo) -> bool:
     the caller could observe."""
     return param_takes_ownership(without_value_own(
         operand_param_type(param, keep_readonly=True)))
-
-
-def _contains_self_type(typ: TpyType) -> bool:
-    """Check if a type contains SelfType anywhere in its structure."""
-    if isinstance(typ, SelfType):
-        return True
-    return any(_contains_self_type(inner) for inner in typ.inner_types())
 
 
 def _first_escaping_raise(stmts: list[TpyStmt]) -> TpyRaise | None:
@@ -1832,7 +1817,7 @@ class TypeRegistrar:
                             loc=loc or enum.loc,
                         )
 
-        qname = enum_qname(module_name, self.ctx.module_cpp_namespace, enum.name)
+        qname = declared_qname(module_name, enum.name, self.ctx.module_cpp_namespace)
         enum_type = NominalType(name=enum.name, type_args=(), _module_qname=qname)
         self.ctx.registry.register_enum(enum_type)
         self.ctx.global_ns.bind_enum(enum_type)
@@ -2337,7 +2322,7 @@ class TypeRegistrar:
                 loc=fld.loc
             )
         # Self cannot be used as a field type (infinite size or broken codegen)
-        if _contains_self_type(fld.type):
+        if contains_self_type(fld.type):
             raise SemanticError(
                 f"Self cannot be used as a field type in '{record.name}'",
                 loc=fld.loc
@@ -2702,11 +2687,8 @@ class TypeRegistrar:
         method_nodes: dict[str, list] = {}
         # Compute the record's qname once so method FunctionInfos can carry it
         # (enables qname-based identification at codegen, e.g. peephole folds).
-        if record.builtin_type_key:
-            owning_type_qname = record.builtin_type_key
-        else:
-            _mod = public_module_name(self.ctx.module_name, self.ctx.module_cpp_namespace) or self.ctx.module_name
-            owning_type_qname = f"{_mod}.{record.name}"
+        owning_type_qname = record.builtin_type_key or declared_qname(
+            self.ctx.module_name, record.name, self.ctx.module_cpp_namespace)
         for method in record.methods:
             method_has_type_params = bool(method.type_params)
             allow_tpref = is_generic or method_has_type_params
@@ -2726,13 +2708,13 @@ class TypeRegistrar:
             # substitution below resolves.
             if method.is_staticmethod and not method.is_classmethod:
                 for pname, ptype in method.params:
-                    if _contains_self_type(ptype):
+                    if contains_self_type(ptype):
                         raise SemanticError(
                             f"Self type cannot be used in @staticmethod '{record.display_name}.{method.name}' "
                             f"parameter '{pname}'",
                             method.loc or record.loc,
                         )
-                if _contains_self_type(method.return_type):
+                if contains_self_type(method.return_type):
                     raise SemanticError(
                         f"Self type cannot be used as return type of "
                         f"@staticmethod '{record.display_name}.{method.name}'",
@@ -3571,11 +3553,9 @@ class TypeRegistrar:
                 # qualified_name() returns the correct module (not just the
                 # _protocol_modules fallback which is first-write-wins)
                 if not protocol_type._module_qname and base_proto.module:
-                    # Use public module name for qualified_name() comparisons
-                    pub_module = public_module_name(base_proto.module)
                     protocol_type = NominalType(
                         protocol_type.name, protocol_type.type_args, True,
-                        f"{pub_module}.{protocol_type.name}",
+                        f"{base_proto.module}.{protocol_type.name}",
                         protocol_type.is_dynamic_protocol)
                 implemented_protocols.append(protocol_type)
             elif isinstance(base_type, NominalType) and base_type.is_record:
@@ -5234,14 +5214,14 @@ class TypeRegistrar:
         # vtable in the marker case -- it's purely a sema-level tag.
 
         for msig in all_methods:
-            if _contains_self_type(msig.return_type):
+            if contains_self_type(msig.return_type):
                 raise SemanticError(
                     f"@dynamic protocol '{protocol.name}' cannot use Self type "
                     f"in method '{msig.name}' return type",
                     protocol.loc
                 )
             for pname, ptype in msig.params:
-                if _contains_self_type(ptype):
+                if contains_self_type(ptype):
                     raise SemanticError(
                         f"@dynamic protocol '{protocol.name}' cannot use Self type "
                         f"in method '{msig.name}' parameter '{pname}'",
@@ -5249,7 +5229,7 @@ class TypeRegistrar:
                     )
 
         for field_name, field_type in all_fields:
-            if _contains_self_type(field_type):
+            if contains_self_type(field_type):
                 raise SemanticError(
                     f"@dynamic protocol '{protocol.name}' cannot use Self type "
                     f"in field '{field_name}'",
@@ -5824,7 +5804,7 @@ class TypeRegistrar:
         for msig in methods:
             self._queue_default_site(_DefaultSite(
                 [(name, t if isinstance(t, TpyType)
-                  and not _contains_self_type(t) else None, default)
+                  and not contains_self_type(t) else None, default)
                  for (name, t), default
                  in zip(msig.params, msig.param_defaults or ())],
                 None, members_typed=True, protocol=True, scope=scope))
@@ -6362,7 +6342,7 @@ class TypeRegistrar:
                     allow_pointer_repr_dynamic=True, bound_scope=bound_scope)
             except SemanticError as e:
                 raise self.ctx.error(str(e), func)
-            if _contains_self_type(resolved_ptype):
+            if contains_self_type(resolved_ptype):
                 raise SemanticError(
                     f"Self type cannot be used in function parameter '{pname}'. "
                     f"Self is only valid in class or protocol method signatures",
@@ -6391,7 +6371,7 @@ class TypeRegistrar:
         except SemanticError as e:
             raise self.ctx.error(str(e), func)
 
-        if _contains_self_type(resolved_return):
+        if contains_self_type(resolved_return):
             raise SemanticError(
                 f"Self type cannot be used as a return type. "
                 f"Self is only valid in class or protocol method signatures",
@@ -6734,7 +6714,7 @@ class TypeRegistrar:
                 resolved: 'TpyType | None' = self.type_ops.resolve_type(ptype)
             except SemanticError:
                 resolved = None  # a bad annotation is reported by its own pass
-            if resolved is not None and _contains_self_type(resolved):
+            if resolved is not None and contains_self_type(resolved):
                 resolved = None
             return (pname, resolved, default)
 

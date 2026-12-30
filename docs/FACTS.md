@@ -53,7 +53,7 @@ attribute on the owner class; a read before publication raises
 - **`function.frame_close_runs_user_code`** (a view reads its root's): Destroying a started frame of this generator / coroutine may run user code: the least fixed point over the import component's resumable bodies; true for a function whose body is never analyzed.
 - **`modulevar.final_value`**: A compile-time Final's folded value (int, float, bool, str, bytes or None), which a default in an importing module narrowing it or constructing a number from it reads. Published with the module's exports for a Final that folds to one.
 - **`typealias.type_statement`**: A `type X = ...` statement (a runtime TypeAliasType), not an assignment alias (`X = ...`, which binds the aliased object itself); published with the declaration.
-- **`typealias.decl_module`**: The declaring module as sema names it (`__main__` for the entry point, else the compiled module's name, never the public name a private submodule folds into), published with the declaration before any body resolves.
+- **`typealias.decl_module`**: The declaring module as sema names it (`__main__` for the entry point, else the compiled module's name, never the public name a private `tpy` stub declares), published with the declaration before any body resolves.
 - **`typealias.decl_name`**: The alias's name in its declaring module; with `decl_module`, the declaration's identity.
 - **`module.has_runtime_init`**: Running the module's init does something: one of its own top-level statements runs code, or an import it runs does.
 - **`module.init_calls`**: Each top-level import with the module inits it runs, in order; decided with has_runtime_init.

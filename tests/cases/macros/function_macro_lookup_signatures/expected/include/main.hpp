@@ -5,6 +5,7 @@
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
 #include "helpermod.hpp"
+#include "part_params.hpp"
 
 namespace tpyapp::main {
 

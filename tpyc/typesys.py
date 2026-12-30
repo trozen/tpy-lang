@@ -21,9 +21,9 @@ from typing import Any, Callable, ClassVar, Collection, Iterable, Iterator, Mapp
 from . import qnames
 from .codegen_error import CodeGenError
 from .cpp_names import escape_cpp_name, qualified_cpp_name, type_param_cpp_name
-from .module_names import public_module_name
 from .compilation_context import compiled_module, get_current_compiler, require_current_compiler
 from .identity_map import IdentityMap, IdentitySet, Shared
+from .module_names import declared_qname
 from .symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 from .facts import (FACT_CHECKS, Kind, Seal, check_trait_query, current_state,
                     fact, is_published, note_fallback_read, records_unsolved)
@@ -522,20 +522,15 @@ def is_exception_record(child: 'RecordInfo', registry: 'TypeRegistry') -> bool:
     return False
 
 
-# `public_module_name` lives in `tpyc/module_names.py` so parser can
-# import it without dragging in typesys.
-
-
 def register_protocol_module(protocol_name: str, module_name: str) -> None:
-    """Register the module that defines a protocol, for qualified_name() lookups.
+    """Register the module that identifies a protocol (`ProtocolInfo.module`),
+    for qualified_name() lookups.
 
     Builtins are registered first and never overwritten by user protocols.
-    Private submodule paths are mapped to their public parent
-    (e.g. "tpy._core._types" -> "tpy", "tpy._builtins._list" -> "tpy").
     """
     proto_modules = require_current_compiler().protocol_modules
     if protocol_name not in proto_modules:
-        proto_modules[protocol_name] = public_module_name(module_name)
+        proto_modules[protocol_name] = module_name
 
 
 def get_protocol_qname(protocol_name: str) -> str | None:
@@ -2469,6 +2464,13 @@ class SelfType(TpyType):
 
 
 SELF = SelfType()
+
+
+def contains_self_type(typ: TpyType) -> bool:
+    """Check if a type contains SelfType anywhere in its structure."""
+    if isinstance(typ, SelfType):
+        return True
+    return any(contains_self_type(inner) for inner in typ.inner_types())
 
 
 @dataclass(frozen=True)
@@ -11394,8 +11396,8 @@ class RecordInfo:
     # synthesized `__eq__` on a subclass): never a lost override.
     hides_parent_methods: frozenset[str] = frozenset()
     virtual_raise: bool = False  # @virtual_raise: `raise X(args)` routes through the dispatching C++ __raise__, not a fresh throw
-    module: str | None = None  # Public module name (collapses private submodules via public_module_name); used for qualified_name() and codegen C++ namespace
-    defining_module: str | None = None  # Raw (uncollapsed) module where the class was declared; used by re-export logic to look up the record through ModuleInfo.records
+    module: str | None = None  # The module that identifies the class (`public_module_name`); used for qualified_name()
+    defining_module: str | None = None  # The module of the file the class is written in; used by re-export logic to look up the record through ModuleInfo.records
     exposed_to_host: bool = False  # True for a bare `@export` class in an ext_module: exposed as a CPython type (PyType_FromSpec). Mirrors TpyFunction.exposed_to_host.
     enum_companion_of: str | None = None  # The enum whose body's methods this record carries (`__enum_<Name>`); never bound by name, reached through EnumInfo.companion
     # Where the class body first binds each name -- a nested class / enum, a
@@ -11529,9 +11531,7 @@ class RecordInfo:
 
     def qualified_name(self) -> str:
         """Stable qname for this record, usable as the key for type_def_of / TypeDef lookup."""
-        if self.builtin_type_key:
-            return self.builtin_type_key
-        return f"{self.module or '__main__'}.{self.name}"
+        return self.builtin_type_key or declared_qname(self.module, self.name)
 
 
 def accessor_role(fn: "FunctionInfo | TpyFunction") -> str | None:
@@ -13554,7 +13554,7 @@ class ProtocolInfo:
 
     def qualified_name(self) -> str:
         """Stable qname, the protocol's TypeDef key."""
-        return f"{self.module or '__main__'}.{self.name}"
+        return declared_qname(self.module, self.name)
 
 
 @dataclass
@@ -13616,7 +13616,7 @@ class TypeAliasInfo:
     def decl_module(self) -> str:  # type: ignore[empty-body]
         """The declaring module as sema names it (`__main__` for the entry
         point, else the compiled module's name, never the public name a
-        private submodule folds into), published with the declaration
+        private `tpy` stub declares), published with the declaration
         before any body resolves."""
 
     @fact(Seal.TYPES, Kind.DERIVED)
@@ -13886,7 +13886,7 @@ class TypeRegistry:
         payload.  Keeping typesys value construction out of the parser
         preserves parser purity.
 
-        `module` is the public module for the declaring file
+        `module` is the module that identifies the declaring file's types
         (`"__main__"` for the entry-point module, matching sema's
         `ctx.module_name` convention).  The placeholder is minted with
         `_module_qname = f"{module}.{name}"` so parser-side and sema-
@@ -13948,13 +13948,13 @@ class TypeRegistry:
         type of `import mod; p = mod.f()`), use
         `imported_record_qualification_for_type`.
 
-        Reads `RecordInfo.defining_module` -- the actual (uncollapsed) submodule
-        where the class was declared. Both codegen (which qualifies C++ namespace
+        Reads `RecordInfo.defining_module` -- the module of the file the class
+        is written in. Both codegen (which qualifies C++ namespace
         via `_namespace_map` / `cpp_namespace` directives) and compiler.py's
         re-export logic (which looks up `ModuleInfo.records[original_name]`)
-        want this form. For regular user code `defining_module == module` (the
-        public name); they differ only for private submodules like
-        `tpy._builtins._bytes` where `module` collapses to `tpy` / `builtins`.
+        want this form. It differs from `module` only for a private stub of the
+        compiler's own package, like `tpy._builtins._bytes`, whose `module` is
+        the public `builtins`.
         """
         return self._record_qualification(self.records.get(name), current_module)
 
@@ -14293,8 +14293,8 @@ class TypeRegistry:
         if rec is not None and (rec.defining_module or rec.module) == decl_module:
             return True
         enum = enums.get(dotted)
-        # An enum's qname carries the collapsed (public) module name, which a
-        # sibling private submodule shares; its EnumInfo keeps the defining one.
+        # An enum's qname names the public module of a private `tpy` stub, which
+        # several stubs share; its EnumInfo keeps the defining one.
         einfo = _enum_info_of(enum) if enum is not None else None
         return einfo is not None and (einfo.module_name or "__main__") == decl_module
 

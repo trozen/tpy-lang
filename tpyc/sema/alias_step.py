@@ -362,8 +362,7 @@ def publish_aliases(compiler: Any, members: 'list[Any]') -> None:
         resolver.attach_module_tables(compiler, compiled.name)
         resolver.local_alias_names = frozenset(module.type_aliases)
         # The defining module as sema names it: unique per module, where
-        # the public name folds private submodules together (`pkg._a`,
-        # `pkg._b` -> `pkg`).
+        # several private `tpy` stubs share one public name.
         defining = "__main__" if compiled.is_entry_point else compiled.name
         for name, entry in module.type_aliases.items():
             _ref, loc, tps, kinds = entry

@@ -1834,6 +1834,8 @@ cases/list/error_literal_list_store_after_decided
 cases/list/error_loop_var_decides_list
 cases/list/error_move_requires_del
 cases/list/error_nested_list_store_elem_type
+cases/list/error_open_at_versions
+cases/list/error_open_decided_by_protocol
 cases/list/error_pending_list_span_return
 cases/list/error_remove_non_equatable
 cases/list/error_repeat_const_span
@@ -2088,6 +2090,7 @@ cases/name_binding/error_import_name_deleted
 cases/name_binding/error_import_over_block_defs
 cases/name_binding/error_import_over_def
 cases/name_binding/error_isinstance_not_imported
+cases/name_binding/error_library_class_module_in_message
 cases/name_binding/error_moved_name_not_imported
 cases/name_binding/error_nested_class_redefined
 cases/name_binding/error_nested_class_twice
@@ -2098,6 +2101,13 @@ cases/name_binding/error_package_class_qname_clash
 cases/name_binding/error_package_defines_submodule_name
 cases/name_binding/error_package_name_read_before_submodule
 cases/name_binding/error_plain_union_imported_classes
+cases/name_binding/error_private_module_alias_call
+cases/name_binding/error_private_module_alias_call_own_module
+cases/name_binding/error_private_module_class_argument
+cases/name_binding/error_private_module_class_cycle
+cases/name_binding/error_private_module_class_not_send
+cases/name_binding/error_private_module_isinstance_generic_base
+cases/name_binding/error_private_module_wrong_handler
 cases/name_binding/error_property_imported_function
 cases/name_binding/error_property_is_own_function
 cases/name_binding/error_quoted_annotation_above_class
@@ -2832,6 +2842,7 @@ cases/records/error_dataclass_frozen_aug
 cases/records/error_dataclass_frozen_method
 cases/records/error_dataclass_frozen_post_init
 cases/records/error_dataclass_inherit_frozen
+cases/records/error_dataclass_inherit_frozen_module_base
 cases/records/error_dataclass_inherit_frozen_rev
 cases/records/error_dataclass_inherit_order
 cases/records/error_dataclass_multi_base_no_default_ctor
@@ -3066,6 +3077,7 @@ cases/str/error_log_no_params
 cases/str/error_optional_strview_message
 cases/str/error_str_assignment
 cases/str/error_str_augassign_type
+cases/str/error_str_of_protocol_value
 cases/str/error_str_reassign_annotated_int
 cases/str/error_str_reassign_int
 cases/str/error_strview_augassign

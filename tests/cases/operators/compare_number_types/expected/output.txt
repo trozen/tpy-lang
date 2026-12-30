@@ -136,6 +136,20 @@ list[bool] or bool True
 bool False False True True True
 list[bool] False True True
 list[bool] or bool False
+readonly list[bool] True False True
+ordered False True False True
+int first False True False True
+each True False
+each False True
+in range True True True
+in range False True False
+readonly list[bool] False True False
+ordered False False True True
+int first True True False False
+each False False
+each True False
+in range False False False
+in range True True True
 dict False False
 keys False False
 values False False

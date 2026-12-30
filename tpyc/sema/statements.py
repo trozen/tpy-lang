@@ -2972,7 +2972,7 @@ class StatementAnalyzer:
         # A method's result the statement drops needs no type: what it
         # hands out of a container whose leaves are open stays open.
         call = expr if isinstance(expr, TpyMethodCall) else None
-        with self.pend.sink(call), self.pend.list_sink(call):
+        with self.pend.sink(call, call):
             self.expr.analyze_expr(expr)
 
     def _analyze_stmt_dispatch(self, stmt: TpyStmt) -> None:
@@ -7776,8 +7776,8 @@ class StatementAnalyzer:
                                                      TpySlice))
                                  or isinstance(stmt.init, TpyMethodCall))
                             else None)
-                with self.pend.sink(stmt.init if takes_pending else None), \
-                        self.pend.list_sink(alias or row_read), \
+                with self.pend.sink(stmt.init if takes_pending else None,
+                                    alias or row_read), \
                         self._block_final_reads(
                             stmt, settled_constant) as final_reads:
                     if type_hint is None and not is_global_declared:
@@ -9046,8 +9046,7 @@ class StatementAnalyzer:
         # The target of a store is no use of a list literal's element.
         subscript_target = (stmt.target if isinstance(stmt.target, TpySubscript)
                             else None)
-        with self.pend.sink(subscript_target), \
-                self.pend.list_sink(subscript_target):
+        with self.pend.sink(subscript_target, subscript_target):
             target_type = self.expr.analyze_expr(stmt.target)
         # A subscript store is its `__setitem__` call; one into a container
         # literal takes the literal's preparation, which analyzes the value.
@@ -9100,15 +9099,12 @@ class StatementAnalyzer:
             self._enforce_readonly_assignment_target(stmt.target)
             return
         # A store into a numeric field is a consumer a pending number
-        # reaches; a subscript store's value is its dunder's argument, open
+        # reaches; a number a subscript stores is its dunder's argument, open
         # where the explicit call's would be.
         setter = (self.expr.subscript_views(sub_recv[0], SubscriptDunder.SET)
                   if sub_recv is not None and not literal_store else None)
-        numeric_store = ((isinstance(stmt.target, TpyFieldAccess)
-                          and is_numeric_slot(target_type))
-                         or (setter is not None
-                             and self.expr.calls.number_arg_stays_open(
-                                 setter.views, setter.shape, 1)))
+        numeric_field = (isinstance(stmt.target, TpyFieldAccess)
+                         and is_numeric_slot(target_type))
         if isinstance(unwrap_ref_type(target_type), UnknownElementType):
             # A store whose `__setitem__` variants taking the key disagree
             # on the value: they are ranked on the value as analyzed, as the
@@ -9126,7 +9122,11 @@ class StatementAnalyzer:
                 self._literal_subscript_store(stmt, sub_recv[0], key_type,
                                               value_hint))
         else:
-            with self.pend.sink(stmt.value if numeric_store else None):
+            with self.pend.open_sink(stmt.value, lambda t: (
+                    is_pending_num(t) and (
+                        numeric_field or setter is not None
+                        and self.expr.calls.versions_take_open(
+                            setter.views, setter.shape, 1, t)))):
                 value_type = self.expr.analyze_at_slot(
                     stmt.value, value_hint, CoercionContext.ASSIGN)
             if sub_recv is not None:
@@ -10056,10 +10056,9 @@ class StatementAnalyzer:
         # element of a list literal; a list's own `+=` may be a store into it.
         with self.pend.sink(stmt.target
                             if isinstance(stmt.target, (TpyName, TpySubscript))
-                            else None), \
-                self.pend.list_sink(stmt.target
-                                    if isinstance(stmt.target, TpyName)
-                                    else None):
+                            else None,
+                            stmt.target if isinstance(stmt.target, TpyName)
+                            else None):
             target_type = unwrap_own(unwrap_ref_type(
                 self.expr.analyze_expr(stmt.target)))
         list_target = (isinstance(stmt.target, TpyName)
@@ -10094,8 +10093,8 @@ class StatementAnalyzer:
         # (`PendingNums.store_elements`).
         open_source = (list_target and not isinstance(
             root_of(self.pend.cell_container(target_type)), PendingListType))
-        with self.pend.sink(stmt.value if numeric_store else None), \
-                self.pend.list_sink(stmt.value if open_source else None):
+        with self.pend.sink(stmt.value if numeric_store else None,
+                            stmt.value if open_source else None):
             value_type = (self.expr.analyze_expr(stmt.value)
                           if seeded_target or list_target
                           else self.expr.analyze_expr_with_hint(stmt.value, target_type))

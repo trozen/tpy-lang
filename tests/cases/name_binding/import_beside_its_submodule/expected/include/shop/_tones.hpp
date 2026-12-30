@@ -2,7 +2,6 @@
 #pragma once
 
 #include <tpy/tpy.hpp>
-#include "shop.hpp"
 
 namespace tpyapp::shop::_tones {
 

@@ -4,9 +4,10 @@
 # and an overloaded name (a 2-element list -- overloads are visible, not
 # collapsed). It then retypes a bool-string local to the bool param it
 # flows into, so the program only compiles if the looked-up types are
-# correct and usable.
+# correct and usable. part_params.py covers what each parameter carries.
 from tpy import dispatch
 
+import part_params
 from helpermod import paint, Color, paint as painter
 from paramsmod import deduce_from_slot
 
@@ -37,6 +38,7 @@ def main() -> None:
     print(1 if amb(True) else 0)
     s = "ok"
     print(amb(s))
+    part_params.main()
 
 
 main()

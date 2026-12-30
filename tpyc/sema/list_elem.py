@@ -24,9 +24,9 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Callable
 
-from ..typesys import (ElementEffect, FunctionInfo, MethodSignature, NominalType,
+from ..typesys import (ElementEffect, FunctionInfo, NominalType,
                        OptionalType, ParamInfo, PendingContainerType,
-                       PendingListType, RecordInfo, TpyType, TypeParamRef,
+                       RecordInfo, TpyType, TypeParamRef,
                        UnionType, NoneType, contains_type_param,
                        is_protocol_type, strip_auto_readonly, without_readonly)
 
@@ -66,8 +66,6 @@ class ContainerCall:
     builds: bool
     effect: ElementEffect | None
     result_follows: bool
-    # The result mentions no part at all.
-    result_blind: bool
     # A SOURCE parameter is a protocol of the parts (`Iterable[Own[T]]`),
     # not a container of the receiver's kind: what it takes keeps its own
     # type, which the protocol admits.
@@ -99,12 +97,6 @@ class ContainerCall:
         (`extend`, `update`, `|=`): each is a store into it."""
         return (self.effect is ElementEffect.INSERT and not self.builds
                 and self.roles == ((Role.SOURCE, ""),))
-
-    @property
-    def blind(self) -> bool:
-        """The method never touches the parts."""
-        return (not self.builds and not self.names_parts
-                and self.result_blind)
 
 
 def _qname(container: PendingContainerType | type) -> str:
@@ -227,7 +219,7 @@ def _classify(fn: FunctionInfo, at: 'list[int | None]',
         fn, tuple(fn.params[i] for i in at), tuple(roles[i] for i in at),
         tuple(returned[i] for i in at), builds, effect,
         _follows(fn.return_type, params) and not fresh,
-        not contains_type_param(fn.return_type, params), protocol,
+        protocol,
         any(contains_type_param(p.type, params) for p in fn.params),
         len(fresh) < len(fn.type_params or ()))
 
@@ -266,20 +258,6 @@ def _follows(t: TpyType | None, params: set[str]) -> bool:
     if isinstance(bare, NominalType) and bare.qualified_name() in _VIEW_QNAMES:
         return all(isinstance(bare_slot(a), TypeParamRef) for a in bare.type_args)
     return False
-
-
-def protocol_is_elem_blind(ctx: 'SemanticContext',
-                           methods: list[MethodSignature]) -> bool:
-    """Whether a list conforms to a protocol with `methods` through
-    overloads that never touch its element (`Sized`)."""
-    if not methods:
-        return False
-    for sig in methods:
-        calls = container_calls(ctx, PendingListType, sig.name,
-                                len(sig.params))
-        if not calls or not all(c.blind for c in calls):
-            return False
-    return True
 
 
 def iterated_step(ctx: 'SemanticContext',

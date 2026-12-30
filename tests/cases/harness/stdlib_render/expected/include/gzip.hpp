@@ -7,6 +7,7 @@
 #include "tpystd/errno_mod.hpp"
 #include "tpystd/io.hpp"
 #include "tpystd/os.hpp"
+#include "tpystd/os/_types.hpp"
 #include <tpy/system.hpp>
 #include <tpy/stdlib/time.hpp>
 #include "tpystd/zlib.hpp"

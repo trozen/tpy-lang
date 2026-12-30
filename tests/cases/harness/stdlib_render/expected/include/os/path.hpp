@@ -6,7 +6,6 @@
 
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "tpystd/os.hpp"
 #include "tpystd/os/_environ.hpp"
 #include "tpystd/os/_types.hpp"
 

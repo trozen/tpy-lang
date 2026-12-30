@@ -895,11 +895,16 @@ writing one.
    silently matched `list[int32]` against `set[int32]` overloads via
    element recursion after the subclass collapse.
 
-4. **`RecordInfo` carries two module fields.** `RecordInfo.module` is
-   the public collapsed name (used for `qualified_name()` and TypeDef
-   key); `RecordInfo.defining_module` is the raw uncollapsed
-   submodule (used by re-export lookup and codegen C++ namespace
-   qualification). Mixing them breaks re-export lookups.
+4. **A class, enum or protocol is identified by the module it is
+   written in**, private or not (`public_module_name` in
+   `module_names.py`): two private modules of a package may each
+   declare an `X`. The one exception is a private stub of the
+   compiler's own package, which declares the names of a public module
+   (`tpy._builtins._list` -> `builtins`), so `RecordInfo` carries two
+   module fields: `RecordInfo.module` is the identity (used for
+   `qualified_name()` and TypeDef key); `RecordInfo.defining_module` is
+   the module of the file (used by re-export lookup and codegen C++
+   namespace qualification). Mixing them breaks re-export lookups.
 
 5. **Sema `ctx.module_name` vs. codegen `module_name` differ for
    `__main__`.** Sema uses `"__main__"` for the entry point; codegen
@@ -1806,6 +1811,24 @@ binding of the cell the value created (`PendingNums.value_binds_first`).
 A walrus inside a comprehension records into the enclosing body's cell.
 One binding does not join yet: a `with` target
 (BUGS.md#with-target-declared-type-ignores-join).
+
+Which consumer takes a type that is still open is one record on the context,
+`SemanticContext.open_at`: per node now being analyzed, a predicate over the
+type found there. `PendingNums.open_sink` is its one writer (`sink`,
+`list_sink` and `param_sink` are uses of it) and `PendingNums.stays_open` its
+one reader, asked by the three gates (`ExpressionAnalyzer._pending_gate_at`,
+`_pending_composite_gate`, `_cell_container_gate`); the innermost entry of a
+node answers. A parameter's predicate is `PendingNums.param_takes_open`: it
+converts the number itself once that settles (`receives_pending`), or it is a
+protocol that says nothing about the number's type
+(`ProtocolChecker.leaves_open`, which asks the ordinary conformance check at
+every number type, `number_forms`). Of several versions it is asked of the one
+parameter that every version which may take the value declares
+(`CallAnalyzer.versions_agree`, `_may_take`), or of each of them
+(`_left_open`); a container that some would leave open and some would not is
+decided before they are ranked (`_decides_first`). A type constructor (`str(x)`) converts nothing later, so
+it asks `leaves_open` alone. An operator's operand asks `receives_pending`
+alone, of the version it resolves to (`_pending_dunder_operand`).
 
 The module's statements are the body of one function, the `__tpy_init`
 carrier (`SemanticContext.module_init_function`), analyzed on the

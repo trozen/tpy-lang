@@ -1,0 +1,65 @@
+main::__tpy_init: uncovered (module initialization)
+main::pairs@49:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::builtins@57:0: covered (storage: no_proof_required), summary: known
+main::declared_by_param@63:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::declared_by_result@70:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::asked_by_call@76:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::main@80:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Table.at@27:4: uncovered (generic body)
+main::Table.at@27:4#2: uncovered (generic body)
+main::Table.hand@32:4: uncovered (no body to lower)
+main::Table.hand@37:4: uncovered (no body to lower)
+main::Table.inside@42:4: uncovered (generic body)
+main::Item.__init__@16:4: covered (storage: no_proof_required), summary: known
+main::Table.__init__@23:4: uncovered (generic constructor)
+part_hiding::__tpy_init: uncovered (module initialization)
+part_hiding::hidden@81:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_hiding::redefined@86:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_hiding::generated_marks@91:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_hiding::unanswered@97:0: covered (storage: no_proof_required), summary: known
+part_hiding::main@101:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_hiding::Redefined.echo@35:4: uncovered (no body to lower)
+part_hiding::Redefined.echo@39:4: uncovered (no body to lower)
+part_hiding::Dial.level@50:4: covered (storage: no_proof_required), summary: known
+part_hiding::Dial.turn@55:4: covered (storage: no_proof_required)
+part_hiding::Holder.give@65:4: uncovered (missing receiver fact)
+part_hiding::Holder.give@65:4#2: uncovered (reference needs local name)
+part_hiding::Frozen.reads@73:4: covered (storage: no_proof_required), summary: known
+part_hiding::Frozen.__len__@76:4: covered (storage: no_proof_required), summary: known
+part_hiding::Frozen.__eq__: covered (storage: no_proof_required)
+part_hiding::Frozen.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_hiding::Frozen.__hash__: covered (storage: no_proof_required), summary: known
+part_hiding::Hider.__init__@20:4: uncovered (missing record layout)
+part_hiding::Nest.echo.__init__@29:8: covered (storage: no_proof_required), summary: known
+part_hiding::Dial.__init__@46:4: covered (storage: no_proof_required), summary: known
+part_hiding::Holder.__init__@62:4: covered (storage: no_proof_required), summary: known
+part_hiding::Frozen.__init__: covered (storage: no_proof_required), summary: known
+part_shapes::__tpy_init: uncovered (module initialization)
+part_shapes::variants@107:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_shapes::receivers@112:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_shapes::parameters@117:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_shapes::readonly_spellings@122:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_shapes::inherited@127:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_shapes::main@131:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_shapes::Shapes.pick@27:4: uncovered (no body to lower)
+part_shapes::Shapes.pick@31:4: uncovered (no body to lower)
+part_shapes::Shapes.stubbed@36:4: uncovered (no body to lower)
+part_shapes::Shapes.stubbed@38:4: uncovered (no body to lower)
+part_shapes::Shapes.take@44:4: uncovered (no body to lower)
+part_shapes::Shapes.take@48:4: uncovered (no body to lower)
+part_shapes::Shapes.stat@52:4: covered (storage: no_proof_required)
+part_shapes::Shapes.made@56:4: covered (storage: no_proof_required)
+part_shapes::Shapes.kinds@59:4: covered (storage: no_proof_required), summary: known
+part_shapes::Shapes.star@62:4: covered (storage: no_proof_required)
+part_shapes::Shapes.options@65:4: uncovered (unmodeled record)
+part_shapes::Shapes.whole@69:4: covered (storage: no_proof_required), summary: known
+part_shapes::Shapes.only_self@72:4: covered (storage: no_proof_required), summary: known
+part_shapes::Base.echo@83:4: uncovered (generic body)
+part_shapes::Base.keyed@86:4: uncovered (generic body)
+part_shapes::Base.data@89:4: uncovered (generic body)
+part_shapes::Base.size@93:4: uncovered (generic body)
+part_shapes::Sub.data@99:4: covered (storage: no_proof_required)
+part_shapes::Sub.size@102:4: covered (storage: no_proof_required)
+part_shapes::Item.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_shapes::Shapes.__init__@23:4: covered (storage: no_proof_required), summary: known
+part_shapes::Base.__init__@80:4: uncovered (generic constructor)

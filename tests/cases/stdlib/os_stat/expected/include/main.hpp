@@ -6,6 +6,7 @@
 #include "tpystd/typing/_typing.hpp"
 #include "tpystd/os.hpp"
 #include <tpy/stdlib/os.hpp>
+#include "tpystd/os/_types.hpp"
 #include "tpystd/os/path.hpp"
 
 namespace tpyapp::main {

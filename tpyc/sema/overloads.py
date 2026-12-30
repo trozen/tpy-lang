@@ -35,6 +35,7 @@ from ..coercions import (resolve_coercion, CoercionContext, int_literal_fits_fix
                          coercion_refuses_value, callable_fits,
                          callable_value_fits, Inherits)
 from ..identity_map import IdentityMap
+from .pending_num import is_open_container
 from .protocols import ProtocolConformanceKind
 
 if TYPE_CHECKING:
@@ -408,21 +409,12 @@ class ContainerMeet(NamedTuple):
     leaves: tuple[ContainerLeaf, ...] = ()
 
 
-def _undecided_container(arg_type: TpyType) -> bool:
-    """Whether `arg_type` is an undecided container argument's (a container
-    literal or an unannotated container local)."""
-    arg_inner = unwrap_ref_type(unwrap_readonly(arg_type))
-    if isinstance(arg_inner, OwnType):
-        arg_inner = arg_inner.wrapped
-    return isinstance(arg_inner, PendingContainerType)
-
-
 def _undecided_container_arm(
     arg_type: TpyType, param_type: TpyType,
     type_ops: 'TypeOperations | None',
     decides_view: bool = False,
 ) -> ContainerMeet | None:
-    """How an undecided container argument (`_undecided_container`) meets a
+    """How an undecided container argument (`is_open_container`) meets a
     parameter that decides it: one that is no protocol and holds no type
     parameter, or -- `decides_view`, a parameter the call resolved
     (`call_resolves_param`) -- a view of it (`Iterable[int64]`). None when
@@ -433,7 +425,7 @@ def _undecided_container_arm(
     if isinstance(param_inner, OwnType):
         param_inner = param_inner.wrapped
     if (type_ops is None or type_ops.pending_arg_leaves is None
-            or not _undecided_container(arg_type)
+            or not is_open_container(arg_type)
             or (is_protocol_type(param_inner) and not decides_view)
             or contains_type_param(param_inner)):
         return None
@@ -1113,12 +1105,12 @@ def _classify_overload(
     for i, arg_t in evidence:
         ptype = operand_param_type(params[i])
         resolved = ptype
-        if (has_tpr and _undecided_container(arg_t)
+        if (has_tpr and is_open_container(arg_t)
                 and contains_type_param(ptype)):
             resolved = type_ops.substitute_types(ptype, inferred)
         meet = (_undecided_container_arm(arg_t, resolved, type_ops,
                                          call_resolves_param(overload, i))
-                if _undecided_container(arg_t) else None)
+                if is_open_container(arg_t) else None)
         meets.append(meet)
         # An instantiation a call site substituted before ranking: the
         # declared parameter, not the instantiated one, gives the tier.
@@ -1496,7 +1488,7 @@ class CallRanking(NamedTuple):
         parameter naming a type parameter or a container literal's open
         leaf, or an undecided container argument, is taken as admitting."""
         if (contains_type_param(param_type) or contains_pending_leaf(param_type)
-                or _undecided_container(arg_type)):
+                or is_open_container(arg_type)):
             return True
         return self.cell(arg_type, param_type) is not None
 

@@ -39,14 +39,17 @@ bool run() {
 //     print(1 if amb(True) else 0)
 //     s = "ok"
 //     print(amb(s))
+//     part_params.main()
 void main() {
     std::cout << ((::tpyapp::main::run()) ? (1) : (0)) << "\n" << ::tpy::check_signals;
     std::cout << ((::tpyapp::helpermod::paint(::tpyapp::helpermod::Color::RED)) ? (1) : (0)) << "\n" << ::tpy::check_signals;
     std::cout << ((::tpyapp::main::amb__bool(true)) ? (1) : (0)) << "\n" << ::tpy::check_signals;
     std::string_view s = "ok";
     std::cout << ::tpyapp::main::amb__str(s) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_params::main();
 }
 
+// import part_params
 // from helpermod import paint, Color, paint as painter
 // from paramsmod import deduce_from_slot
 //

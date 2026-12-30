@@ -1,0 +1,1 @@
+main.py:27: warning: the '__init__' synthesized by '@model' for 'OverPlain' does not call 'Base.__init__'; TPy default-constructs the 'Base' part instead, which runs 'Base.__init__()'; write an explicit '__init__' that calls it

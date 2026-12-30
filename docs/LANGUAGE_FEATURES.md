@@ -1245,7 +1245,7 @@ Bool and float use Python-compatible wrappers for default format (no spec):
 - `!r` conversion: applies `repr()` / `__repr__()`
 - User types with `__str__()`: `f"{obj}"` dispatches to `__str__()`
 - User types with only `__repr__()`: `f"{obj}"`, `str(obj)`, `print(obj)` fall back to `__repr__()` (matches Python)
-- One text for every type: `str(x)`, `repr(x)`, `f"{x}"` / `{x!s}` / `{x!r}`, `print(x)` and a parameter typed `Stringable` / `Representable` (or a type parameter bounded by one) accept every type TPy emits -- scalars, the str family, `char`, enums, records, containers (`Span` included), tuples, and an Optional, a union, a recursive alias or a `Ptr` part-wise (each renders what it holds, `None` when empty or null), `None` itself. A TPy record with neither `__str__` nor `__repr__` renders CPython's default `<module.Class object at 0x...>` everywhere. `str(x)` has one conversion variant, `str(object: Stringable)`, so a generic body and its concrete twin render the same call for every argument -- `str(n)` with `n: int32` renders `std::string(::tpy::__str__(n))`, as `str(x)` does inside `def f[T: Stringable](x: T)`; a temporary `str` / `String` argument moves its buffer into the result and a `list[bool]` element renders `True` / `False`. A subclass of `str`, `String`, `StrView` or `int` renders its base's text unless it defines its own `__str__` (an `int` subclass's own `__repr__` is its text too, a `str` one's is not, as in CPython); a `__str__` (or a `__repr__` standing in for it) returning a `char` or an `Any` renders that result's text. `str(x)` with `x: int32 | None` renders `std::string(::tpy::__str__(x))`; `repr(o)` with `o: A | None` held as a pointer renders `std::string(::tpy::repr_of(o))`, passing the Optional / union / pointer as it is held (a narrowed operand passes its payload, `(*x)`). A `Ptr[char]` is a pointer to one char like any other pointer: it renders the char it points at (`'x'` under `repr`), in a container, a generic body, an `Any` and a `Stringable` parameter alike. Refused, with a diagnostic naming the Python type: a `Ptr[None]` (an opaque pointer has no pointee), and an `@native` or builtin record without `__str__` / `__repr__` (`slice`, file objects, dict views, callables), which has no runtime text. A generator / async `Stringable` / `Representable` parameter takes every argument, held as its concrete twin's frame holds it (below).
+- One text for every type: `str(x)`, `repr(x)`, `f"{x}"` / `{x!s}` / `{x!r}`, `print(x)` and a parameter typed `Stringable` / `Representable` (or a type parameter bounded by one) accept every type TPy emits -- scalars, the str family, `char`, enums, records, containers (`Span` included), tuples, and an Optional, a union, a recursive alias or a `Ptr` part-wise (each renders what it holds, `None` when empty or null), `None` itself. A TPy record with neither `__str__` nor `__repr__` renders CPython's default `<module.Class object at 0x...>` everywhere. `str(x)` has one conversion variant, `str(object: Stringable)`, so a generic body and its concrete twin render the same call for every argument -- `str(n)` with `n: int32` renders `std::string(::tpy::__str__(n))`, as `str(x)` does inside `def f[T: Stringable](x: T)`; a temporary `str` / `String` argument moves its buffer into the result and a `list[bool]` element renders `True` / `False`. A subclass of `str`, `String`, `StrView` or `int` renders its base's text unless it defines its own `__str__` (an `int` subclass's own `__repr__` is its text too, a `str` one's is not, as in CPython); a `__str__` (or a `__repr__` standing in for it) returning a `char` or an `Any` renders that result's text. `str(x)` with `x: int32 | None` renders `std::string(::tpy::__str__(x))`; `repr(o)` with `o: A | None` held as a pointer renders `std::string(::tpy::repr_of(o))`, passing the Optional / union / pointer as it is held (a narrowed operand passes its payload, `(*x)`). A `Ptr[char]` is a pointer to one char like any other pointer: it renders the char it points at (`'x'` under `repr`), in a container, a generic body, an `Any` and a `Stringable` parameter alike. Refused, with a diagnostic naming the Python type: a `Ptr[None]` (an opaque pointer has no pointee), and an `@native` or builtin record without `__str__` / `__repr__` (`slice`, file objects, dict views, callables), which has no runtime text, and a value whose type is a protocol without text -- `x: Sized`, a user's protocol, an `Iterator[T]` -- although `print(x)` takes most of these (TODO.md "`str(x)` accepts what `print(x)` accepts"). A generator / async `Stringable` / `Representable` parameter takes every argument, held as its concrete twin's frame holds it (below).
 - Overload ranking: a protocol match ranks strict, so now that a scalar is `Stringable`, a user set pairing `f(v: int64)` with `f(v: Stringable)` called with an `int32` picks the `Stringable` variant (an exact match still wins).
 - Containers (tuple, list, dict, Array, Span): `f"{container}"`, `f"{container!s}"`, `f"{container!r}"` all stringify using runtime to_str helpers (matches `print()` output)
 - Unions (`A | B`): `print(u)`, `str(u)`, `repr(u)`, `f"{u}"`, `f"{u!s}"`, `f"{u!r}"` all visit the active variant alternative and dispatch to that member's `__str__` / `__repr__`. Each member must individually be string-renderable. (Exception: a recursive-union alias holding a top-level `str` member renders it repr-quoted under `print`/`str` -- see BUGS.md.)
@@ -1660,7 +1660,9 @@ leaf:
 One rule holds for a list, a dict and a set: a stored value widens, a
 looked-up value the container holds leaves it open (any other decides it),
 a width-blind use decides nothing. A dict's or
-set's width-blind uses: `len`, `print`, a truth test (`if d:`), `k in d`
+set's width-blind uses: `len`, `print`, `str`, `repr`, an f-string without a
+format spec, an argument at a protocol that leaves the type open (*Parameters
+that leave the type open*, below), a truth test (`if d:`), `k in d`
 and `del d[k]` (they look the key up only), a method that hands back a
 part or a view (`d.get(k)` is a `V | None` that follows the cells,
 `d.pop(k)`, `d.items()`), a subscript or method receiver, a second
@@ -1692,8 +1694,9 @@ print(sum(ys), n)      # sums int64 elements
 ```
 
 Uses that defer decide nothing: `n = ys[0]`, arithmetic, a comparison,
-`print`, an f-string without a format spec, an argument at a numeric
-parameter, `len(ys)`, a truth test (`if ys:`, and a list that is an `and` /
+`print`, `str(ys)` / `repr(ys)`, an f-string without a format spec, an
+argument at a numeric parameter or at a protocol that leaves the type open
+(below), `len(ys)`, a truth test (`if ys:`, and a list that is an `and` /
 `or` operand of one: `if ys and n > 0:`; `zs = ys or other` decides), a
 second name (`zs = ys`), `append` / `insert` / `pop` (its result used or
 dropped) / `clear` / `reverse`, `extend` / `+=` (their values are
@@ -1714,6 +1717,51 @@ leaf, `t = xs[0]` binds the tuple of leaves), a tuple unpack
 comparison of a tuple read (`xs[0] == (1, 2)`), and a name for a row
 (`row = g[0]`, `row = g.pop()`: the row itself, one more list of the
 rows' element).
+
+**Parameters that leave the type open.** Passing a number, or a container or
+tuple of numbers, does not decide its number types when the parameter is a
+protocol without type arguments that every number type meets and that does not
+name the argument's own type (`Self`): `Stringable`, `Representable`,
+`Hashable`, `Sized` for a container, a user's protocol of the same kind. The
+same goes for `str(x)`, `repr(x)` and `hash(x)`, and for a value that may be
+missing (`str(d.get("a"))`):
+
+```python
+def show(x: readonly[Stringable]) -> None: print(str(x))
+
+i = 1
+show(i)                # decides nothing
+i = 5000000000         # i is an int throughout
+xs = [1]
+show(xs); print(f"{xs}")
+xs.append(5000000000)  # xs is a list[int]
+```
+
+A protocol only some number types meet (`def __add__(self, o: int32) ->
+int32`), one with type arguments (`Iterable[int32]`), an Optional of a protocol
+and a type parameter (`[T: Stringable]`, BUGS.md#bounded-type-param-decides-open-number)
+decide the type at the call, as before.
+
+Of several versions, those count whose parameter may take the value: for a
+number, a number type of its family or a protocol some number type meets; for a
+container literal, a container type of that kind, whatever its elements, or any
+protocol; a type parameter or `Any` for both. If all of them declare one
+parameter, the rule above holds for it. If each leaves the type open (`{Sized,
+Stringable}`), it stays open. If not, a number is decided first; a container is
+decided first when one of them would leave it open, else by the winner. So
+`{str, bytes, Stringable}` leaves both open, and `{Sized, list[int]}` decides a
+list: a later wider store is refused naming the call, where otherwise a second
+call could run the other version. The rule goes by the kind of the parameter, so
+it also refuses `{Sized, list[str]}`, `{Sized, [T: Sized]}` and, for a number,
+`{int32, AnyFixedUnsigned}`, `{int32, AnyFixedSigned}` and `{int32,
+AnyFixedInt}`, where the pick could not change; annotate the first binding
+(`xs: list[int] = [1]`, `x: int = 1`). This rule is provisional
+(BUGS.md#versions-decide-open-argument-first).
+
+An operator (`c + i` with `C.__add__`) does not ask its versions: it picks one
+at the type the number has so far, and a numeric parameter leaves the number
+open, whatever the other versions take, where `c.__add__(i)` follows the rule
+above. At a protocol parameter the operator decides the number.
 
 **Iteration.** A `for` statement does not itself decide a container's
 numeric element width; evaluating its iterable or using its elements can.
@@ -1870,7 +1918,9 @@ Current limitations:
   widens `xs`, and the key narrows into the `int32` parameter with a
   check (the lookup-key warning where the callee is a lookup). Over
   `f(int32)` / `f(int64)` (or a type parameter competing for the number)
-  the use fixes `xs` at `int32` and the wider store is refused. The
+  the use fixes `xs` at `int32` and the wider store is refused. Versions
+  that take the number at one protocol every number type meets leave it
+  open too (*Parameters that leave the type open*, above). The
   verdict is the set's at that position for the call's arity and keyword
   names, never the other arguments' (`f("a", x)`, `f(tag="a", k=x)`
   and `f(x, "a")` alike), and a subscript store's value (`t["a"] = x`)
@@ -6002,7 +6052,7 @@ tuple element `(cast(Item, it), 2)` holds `it` by reference, `return cast(Item, 
   - Bool mixed with numeric is an error: `x = True; x = a32` and `x = True; x = int32(1)` (requires annotation)
   - Module-level code is one body: a module variable joins its bindings as a function local does (`x = int32(1); x = int64(2)` at module level is `int64`), and the same uses refuse a later wider store (a tuple element read before it: *'w8' was used as uint8 at line 8 (a tuple element), and this value is int32; annotate its first binding*); an annotation stands on its first binding there too (*'x' is already bound at line 2; an annotation goes on the first binding*).
   - **Current limitations.** Annotating the first binding with the wider type avoids each of them:
-    - a use that needs the type on the spot decides a literal-seeded local from the stores seen so far, and a later wider store is refused naming that use: a method-call receiver, a `match` subject, a truth test, an argument to an overloaded or generic callee (`range`, `max`, `min`, `abs`, `int32(...)`, `str(...)`), a container-literal or tuple-literal element, a `dict` key, a list repetition count, a conditional-expression arm, a walrus, a comprehension element or condition, a read by a lambda, nested def or generator expression (also when that reader has already run), a macro argument, `isinstance`, `in` / `not in`, and every other use that is not one of those compiled at the final type: an operator operand, a store into a local or a field, a return, a yield, a `print` argument, an f-string value, an index or slice bound into a builtin sequence, an argument to a declared numeric parameter of a callee that is neither generic nor overloaded (a record's one operator method included), an annotated initializer, and `+=` on a declared slot. `n = 0; xs = [n]; n = big()` is refused with *'n' was used as int32 at line 2 (a list element), and this value is int; annotate its first binding: n: int = 0*. Typed sibling arms share the same pending type, so a use inside the first arm that needs the type on the spot fixes it at that arm's type and a wider later arm is refused naming the use
+    - a use that needs the type on the spot decides a literal-seeded local from the stores seen so far, and a later wider store is refused naming that use: a method-call receiver, a `match` subject, a truth test, an argument to an overloaded or generic callee whose parameter depends on the type (`range`, `max`, `min`, `abs`, `int32(...)`; "Parameters that leave the type open" names those that do not), a container-literal or tuple-literal element, a `dict` key, a list repetition count, a conditional-expression arm, a walrus, a comprehension element or condition, a read by a lambda, nested def or generator expression (also when that reader has already run), a macro argument, `isinstance`, `in` / `not in`, and every other use that is not one of those compiled at the final type: an operator operand, a store into a local or a field, a return, a yield, a `print` argument, an f-string value, an index or slice bound into a builtin sequence, an argument to a declared numeric parameter of a callee that is not overloaded (a record's one operator method included), an argument at a protocol that says nothing about the type (`str(x)` included), an annotated initializer, and `+=` on a declared slot. `n = 0; xs = [n]; n = big()` is refused with *'n' was used as int32 at line 2 (a list element), and this value is int; annotate its first binding: n: int = 0*. Typed sibling arms share the same pending type, so a use inside the first arm that needs the type on the spot fixes it at that arm's type and a wider later arm is refused naming the use
     - a local also bound through a loop target, a tuple unpack, a walrus, `with` / `except` ... `as`, a `match` capture, a nested `def` name or a `nonlocal` / `global` statement is not literal-seeded and its sibling arms do not join: it has the type of its first binding (one first bound to a fixed-width integer still joins its integer bindings, above)
     - the first binding is lexical: inside a loop body it is the first store in the body's source order, and inside a `try` body it is the body's, though a handler may run when the body's store did not
     - sibling `if` / `match` / `except` arms that are not numeric join in source order: a None-seeded local refined that way, or a tuple whose narrower arm comes first, is refused (`BUGS.md#optional-int-widening-refused`, `BUGS.md#tuple-element-int-widening-refused`)
@@ -8737,6 +8787,8 @@ from mypackage.inner.core import helper
 ```
 
 **Namespace packages:** TurboPython supports namespace packages (no `__init__` required for simple submodule imports). If `mypackage/utils.py` exists, `from mypackage.utils import X` works without requiring `mypackage/__init__.py`.
+
+**Private modules:** A class, enum or protocol is the one its own file defines, whatever the module is called: `class X` in `mypackage/_a.py` and `class X` in `mypackage/_b.py` (or in `mypackage/__init__.py`) are different classes, as in CPython. A message that shows a class's path names the module it is written in (`expected mypackage._a.X, got mypackage._b.X`), also when the package re-exports it.
 
 **Package initialization:** Parent package `__init__` files are discovered and initialized before submodules, matching Python import semantics. When importing `from mypackage.submod import X`, the `mypackage/__init__` is executed first (side effects like `print()` run), then the submodule is initialized.
 
@@ -11751,7 +11803,7 @@ Send/Sync rules for built-in types:
   - A function forwarding an f-string to a macro is written as a `@call_macro` itself, declaring in `macro_deps` every module its expansion names. The `@inline` decorator and the bare `FStr` parameter type that served this were removed
   - `MacroArg.as_fstring()` for call macro decomposition, `MacroFStringPart.is_static_str` for detecting static-storage expressions (literals, ternaries of literals, `Final[str]` name references)
   - Tuple-based dispatch to native generic functions via `std::apply`
-  - `CallMacroContext` introspection: `first_param` (a caller reference to the innermost definition's first parameter, self for methods, and its declared type), `get_field_type`, `get_method_return_type`, `qualified_name` -- macros discover fields/methods by name on first param with qualified type checking
+  - `CallMacroContext` introspection: `first_param` (a caller reference to the innermost definition's first parameter, self for methods, and its declared type), `get_field_type`, `get_method_return_type`, `lookup_method_signatures`, `qualified_name` -- macros discover fields/methods by name on first param with qualified type checking
 - **Phase 7 done**: Builder-trace macros (`@builder_macro` on a class describes a state machine the compiler walks at compile time)
   - `@builder_macro` / `@builder_method` / `@builder_returns(child)` / `@builder_terminal` decorators -- the terminal closes the trace and synthesizes module-level declarations
   - `BuilderContext` API surface: diagnostics, macro-time literal evaluators, typed positional / kwarg extractors, and code emission (`fresh_module_name`, `emit_record`, `emit_function`, `replace_call`)
@@ -11759,7 +11811,7 @@ Send/Sync rules for built-in types:
   - Full v1 trace rules: tracked symbols may only appear as the receiver of registered builder method calls, may not be reassigned, escape, or be referenced inside control-flow blocks / lambdas / nested defs; exactly one terminal must be reached
   - First user: `lib/tpy/argparse.py` (see stdlib table above for the slice). v2 work tracked in `docs/MACRO_DESIGN.md`
 - **Phase 8 spike (mechanism + mutation work; motivating use case not yet built)**: Function macros (`@function_macro` on a free function or record method -- a macro that rewrites the whole function body at compile time)
-  - `FunctionMacroContext` -- read-only introspection (`function_name`, `module_qname`, `params` as resolved `(name, TypeInfo | None)`, `return_type`, `body`); `resolve_type(name)` to mint a primitive/builtin type (`bool`, `int32`, `float64`, ...) by name; registry-backed type introspection shared with call macros via `_MacroContextBase` (`get_field_type` / `get_method_return_type` on a class or built-in `TypeInfo` -- inherited members included, each answer the type the compiler gives the member at that receiver, so `T` reads `int32` on `Box[int32]` and on its subclasses -- `get_iterable_element_type`, `lookup_imported_name(name)` resolving any module-visible record/enum to a `TypeInfo` by its local name, `lookup_function_signatures(name)` returning a module-visible free function's overloads as a list of `Signature` (each with the overload's `(name, TypeInfo | None)` param list and `return_type`; `None` if the name is not a known function) so a value flowing into a typed call slot -- or returned from a typed function -- can be typed by it, the caller choosing the overload policy, and `qualified_name`; enum `TypeInfo`s expose `enum_members`); plus in-place mutation: `annotate_local(name, type)` (set a local's declared type at its introducing statement) and `replace_expr(old, new)` (identity-based replacement anywhere in the body, descending into list/dict/tuple fields)
+  - `FunctionMacroContext` -- read-only introspection (`function_name`, `module_qname`, `params` as resolved `(name, TypeInfo | None)`, `return_type`, `body`); `resolve_type(name)` to mint a primitive/builtin type (`bool`, `int32`, `float64`, ...) by name; registry-backed type introspection shared with call macros via `_MacroContextBase` (`get_field_type` / `get_method_return_type` on a class or built-in `TypeInfo` -- inherited members included, each answer the type the compiler gives the member at that receiver, so `T` reads `int32` on `Box[int32]` and on its subclasses -- `lookup_method_signatures(type, name)` listing every version of a method as `Signature`s, `get_iterable_element_type`, `lookup_imported_name(name)` resolving any module-visible record/enum to a `TypeInfo` by its local name, `lookup_function_signatures(name)` returning a module-visible free function's overloads as a list of `Signature` (each with the overload's `return_type`, its marks (readonly, static, class, consuming) and its params, which read as `(name, TypeInfo)` pairs and tell defaults, keyword-only, positional-only, `*args` and `**kwargs` apart; `None` if the name is not a known function) so a value flowing into a typed call slot -- or returned from a typed function -- can be typed by it, the caller choosing the overload policy, and `qualified_name`; enum `TypeInfo`s expose `enum_members`); plus in-place mutation: `annotate_local(name, type)` (set a local's declared type at its introducing statement) and `replace_expr(old, new)` (identity-based replacement anywhere in the body, descending into list/dict/tuple fields)
   - Runs when the module's import component closes (`SemanticAnalyzer.expand_bodies`): each definition, written or emitted, gets its function macros, then its builder traces; every body is type-checked after every macro of its component ran, so mutations are seen by sema -- a constructor's C++ member order, the `global` writes, the cleanup-method checks and the `await` desugar follow the macro's output. The decorator has no runtime/codegen existence
   - A macro may add or remove a `yield`: whether a def is a generator is decided on its body as the last macro left it (function, builder and class macros alike, `ast.function` and `emit_function` defs included), and every rule that follows from it -- the `Iterator[T]` return and its yield type, the refusals of a generator `__init__` / `__del__` / staticmethod / classmethod / nested def / `async def`, a frame's retention of its arguments, a generator's C++ default arguments -- is judged there, so the macro's def compiles exactly as the same body written by hand (`tests/cases/macros/macro_generator_kind`, `error_macro_yields_to_returns`, `error_macro_generator_init`). A call macro still cannot build a `yield`
   - A def a class or builder macro installs on a class is a method, whatever it was built as (a quoted nested def, `ast.function` without `is_method`), with a written method's rules and defaults; each class gets its own copy, so one def object a macro installs on several classes is analyzed once per class

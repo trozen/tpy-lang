@@ -61,7 +61,7 @@ from .nodes import (
     visible_type_params,
 )
 from .imports import (
-    ImportProcessor, _PRIVATE_MODULE_PUBLIC_NAMES, _IMPLICIT_MODULES,
+    ImportProcessor, imported_module_name, _IMPLICIT_MODULES,
     fragment_layer, get_tpy_exports, module_all_run, outer_name_miss,
     NonLiteralAllError, EvalKind,
 )
@@ -631,10 +631,10 @@ class Parser:
         return f"{resolved[0]}.{resolved[1]}"
 
     def _public_module(self) -> str:
-        """Return the public module name for records/protocols/enums
-        registered from this module, collapsing private submodules via
-        `public_module_name`.  Used to populate `RecordInfo.module`,
-        `ProtocolInfo.module`, and enum placeholder qnames.
+        """The module that identifies the records/protocols/enums
+        registered from this module (`public_module_name`).  Used to
+        populate `RecordInfo.module`, `ProtocolInfo.module`, and enum
+        placeholder qnames.
 
         Entry-point modules use `"__main__"` regardless of their on-disk
         file name, matching sema's convention (`analyzer.analyze` sets
@@ -701,8 +701,7 @@ class Parser:
         self._is_entry_point = is_entry_point
         self._imports = ImportProcessor(self._warn, module_name=module_name,
                                         is_package_init=is_package_init)
-        if module_name and (_PRIVATE_MODULE_PUBLIC_NAMES.get(module_name)
-                            or public_module_name(module_name)) == "tpy.extern":
+        if module_name and imported_module_name(module_name) == "tpy.extern":
             # The decorator that declares decorators, read before its own stub.
             self._imports.chain.stub("builtin_decorator", qnames.BUILTIN_DECORATOR)
         self._view = ParseView(self._imports.chain)

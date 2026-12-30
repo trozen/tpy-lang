@@ -905,9 +905,9 @@ def _lower_record(
         native_name=rec_native_name,
         pending_macros=pending_macros,
     )
-    # RecordInfo's `module` is the public module qname; entry-point
-    # modules use `__main__` (matches sema's `ctx.module_name` rename
-    # for the entry point), other modules use their dotted name.
+    # RecordInfo's `module` is the module the class is written in;
+    # entry-point modules use `__main__` (matches sema's `ctx.module_name`
+    # rename for the entry point), other modules use their dotted name.
     # Builtin-type-key stays unset because plugin records aren't
     # `@builtin_type` decorated.
     record_info = RecordInfo(

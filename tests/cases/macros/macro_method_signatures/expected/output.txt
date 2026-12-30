@@ -1,0 +1,15 @@
+pairs 3
+inside 3
+builtins 3
+declared_by_param 0
+declared_by_result 3
+asked_by_call 2
+variants 1 a 8 7
+receivers 1 2
+parameters 7 2 4
+readonly_spellings 1 2
+inherited a 0 property 3
+hidden property 5 17 1 9 n
+redefined a! 2
+generated_marks 6 4 4
+unanswered 1 True

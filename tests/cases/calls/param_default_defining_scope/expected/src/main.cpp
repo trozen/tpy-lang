@@ -309,7 +309,7 @@ void main(bool flag) {
     ::tpyapp::defs::C c = ::tpyapp::defs::C(::tpyapp::defs::C::K, 9);
     std::cout << "ctor" << " " << c.n << "\n" << ::tpy::check_signals;
     std::cout << "inherited ctor" << " " << D(::tpyapp::defs::C::K, 9).n << "\n" << ::tpy::check_signals;
-    std::cout << "dataclass child" << " " << SubRec(1).n << "\n" << ::tpy::check_signals;
+    std::cout << "dataclass child" << " " << SubRec(::tpyapp::defs::C::X, 1).n << "\n" << ::tpy::check_signals;
     std::cout << "method" << " " << c.m(::tpyapp::defs::C::K, 9) << "\n" << ::tpy::check_signals;
     std::cout << "classmethod" << " " << ::tpyapp::defs::C::cm(::tpyapp::defs::C::X, 9) << "\n" << ::tpy::check_signals;
     std::cout << "staticmethod" << " " << ::tpyapp::defs::C::sm(::tpyapp::defs::C::X, 9) << "\n" << ::tpy::check_signals;

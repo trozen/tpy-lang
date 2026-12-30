@@ -36,7 +36,7 @@ from ..typesys import (
 from ..type_def_registry import ParamPassing, is_span, is_varargs, protocol_mro
 from ..identity_map import IdentityMap, IdentitySet
 from ..compilation_context import get_current_compiler
-from ..module_names import public_module_name
+from ..module_names import declared_qname
 from ..namespace import (BindingKind, Blocked, ConstantDecl, ConstantKind,
                          Namespace, NameBinding)
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, TpyBlock, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
@@ -1021,10 +1021,9 @@ class SemanticAnalyzer:
             self.registrar.register_enum(enum)
         compiler = get_current_compiler()
         if compiler is not None:
-            owner = public_module_name(self.ctx.module_name,
-                                       self.ctx.module_cpp_namespace) or "__main__"
             compiler.declared_generic_classes.update(
-                f"{owner}.{r.name}" for r in module.all_records()
+                declared_qname(self.ctx.module_name, r.name, self.ctx.module_cpp_namespace)
+                for r in module.all_records()
                 if r.type_params and r.linkage == RecordLinkage.DEFAULT
                 and not r.builtin_type_key)
         for record in module.all_records():
@@ -4178,7 +4177,11 @@ class SemanticAnalyzer:
         first_error: SemanticError | None = None
 
         if own_fields:
-            split_node = body[split_idx] if split_idx < len(body) else None
+            # A macro's block is one statement of the program, so the field is
+            # reported there and not at a statement the macro wrote.
+            split_node = None if split_idx == len(body) else next(
+                s for s in method.body
+                if any(b is body[split_idx] for b in blocks_opened([s])))
             for field_name, field_info in own_fields.items():
                 if field_name in init_section_fields:
                     continue

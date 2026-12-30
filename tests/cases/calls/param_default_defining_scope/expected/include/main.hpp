@@ -150,12 +150,12 @@ inline std::ostream& operator<<(std::ostream& os, const D& obj) {
 }
 
 // @dataclass
-// class SubRec(defs.Rec):  # tpyc: warning(/hides 'Rec.__eq__'/) warning(/hides 'Rec.__repr__'/) warning(/does not call 'Rec.__init__'/)
+// class SubRec(defs.Rec):
 struct SubRec : ::tpyapp::defs::Rec {
     // m: int32 = 0
     int32_t m{0};
 
-    explicit SubRec(int32_t m = 0);
+    explicit SubRec(int32_t n = ::tpyapp::defs::C::X, int32_t m = 0);
 
     bool __eq__(const SubRec& other) const;
 
@@ -338,16 +338,16 @@ struct __gen_source : public ::tpy::next_iter_mixin<__gen_source, ::tpy::val_or_
 };
 
 
-inline SubRec::SubRec(int32_t m)
-    : ::tpyapp::defs::Rec(),
+inline SubRec::SubRec(int32_t n, int32_t m)
+    : ::tpyapp::defs::Rec(n),
       m(m) {}
 
 inline bool SubRec::__eq__(const SubRec& other) const {
-    return (this->m == other.m);
+    return ((this->n == other.n) && (this->m == other.m));
 }
 
 inline std::string SubRec::__repr__() const {
-    return std::format("SubRec(m={})", std::string(::tpy::repr_of(this->m)));
+    return std::format("SubRec(n={}, m={})", std::string(::tpy::repr_of(this->n)), std::string(::tpy::repr_of(this->m)));
 }
 
 // def __enter__(self) -> int32:

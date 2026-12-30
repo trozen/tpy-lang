@@ -26,6 +26,8 @@ void optional_tuples(const std::tuple<int32_t, int64_t>& t, std::vector<std::opt
 // def bools(b: bool, z: int, i: int32, bs: list[bool], fixed: readonly[list[bool]],
 //           arr: Array[bool, 2]) -> None:
 void bools(bool b, const ::tpy::BigInt& z, int32_t i, std::vector<bool>& bs, const std::vector<bool>& fixed, std::array<bool, 2>& arr);
+// def readonly_bools(z: int, fixed: readonly[list[bool]]) -> None:
+void readonly_bools(const ::tpy::BigInt& z, const std::vector<bool>& fixed);
 // def sets(n: int64, i: int32, u: uint32, s: set[uint32], fs: set[float32]) -> None:
 void sets(int64_t n, int32_t i, uint32_t u, ::tpy::ordered_set<uint32_t>& s, ::tpy::ordered_set<float>& fs);
 // def subclasses(n: int64, ids: Ids[uint32], halves: Halves) -> None:

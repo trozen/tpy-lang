@@ -491,13 +491,31 @@ def test_a_decorator_applies_the_import_above(tmp_path: Path, name: str) -> None
     ("type T = ValueError\nT('a')\n",
      "Type alias 'T' is not callable. Use ValueError directly, or import it under that name: "
      "from builtins import ValueError as T"),
+    ("type T = bytearray\nT()\n",
+     "Type alias 'T' is not callable. Use bytearray directly, or import it under that name: "
+     "from builtins import bytearray as T"),
+    ("from asyncio import CancelledError\ntype T = CancelledError\nT()\n",
+     "Type alias 'T' is not callable. Use CancelledError directly, or import it under that name: "
+     "from tpy import CancelledError as T"),
 ], ids=["bare", "subscript", "super", "dotted", "isinstance", "imported", "raise", "import",
         "moved", "moved_generic", "moved_function", "moved_cast", "cast", "except", "case", "dotted_cast", "dotted_isinstance", "dotted_except",
-        "mixin_variable", "mixin_class", "alias_call", "alias_exception"])
+        "mixin_variable", "mixin_class", "alias_call", "alias_exception",
+        "alias_builtin", "alias_key_elsewhere"])
 def test_a_name_that_is_no_type_has_one_text(tmp_path: Path, main: str, message: str) -> None:
     with pytest.raises((CompileError, ParseError, SemanticError)) as refused:
         _compiled(tmp_path, q="def foo() -> int:\n    return 1\n", main=main)
     assert refused.value.message == message
+
+
+def test_a_called_alias_hints_at_the_module_the_class_is_written_in(tmp_path: Path) -> None:
+    # `logical`, which the key names, does not offer the class.
+    with pytest.raises(SemanticError) as refused:
+        _compiled(tmp_path, logical="",
+                  defs="from tpy.extern import builtin_type\n"
+                       "@builtin_type('logical.Widget')\nclass Widget: pass\n",
+                  main="import logical\nfrom defs import Widget as Local\n"
+                       "type Alias = Local\nAlias()\n")
+    assert refused.value.message.endswith("from defs import Widget as Alias")
 
 
 _CALLED = """\

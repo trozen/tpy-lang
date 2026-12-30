@@ -1,0 +1,1 @@
+main.py:21: error: 'xs' holds int32 elements since line 20 (an argument to 'f()'), and the literal 5000000000 counts as int; annotate its first binding: xs: list[int] = [...]

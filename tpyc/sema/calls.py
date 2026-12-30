@@ -16,8 +16,7 @@ from ..parse.imports import outer_name_miss
 from ..compilation_context import get_current_compiler, rendering, require_current_compiler
 
 import math
-from ..module_names import public_module_name
-from ..typesys import (copied_value_type, is_copyable_bound, owned_leaf_parts, active_render_env, alias_declared_in_tpy, contains_pending_leaf,
+from ..typesys import (copied_value_type, is_float_type, is_integer_type, is_copyable_bound, owned_leaf_parts, active_render_env, alias_declared_in_tpy, contains_pending_leaf,
                        nested_recursive_alias_member,
     RecursiveAliasInstanceType, TypeAliasInfo,
     judged_of, judged_now, record_self_type, signature_only,
@@ -36,7 +35,7 @@ from ..typesys import (copied_value_type, is_copyable_bound, owned_leaf_parts, a
     PtrType, is_readonly_ptr, VoidType, is_void_like_type, ParamInfo, ReadonlyType,
     strip_auto_readonly, apply_auto_readonly,
     UNKNOWN_ELEMENT, UnknownElementType, PendingDictType, DictLiteralInfo, PendingSetType, SetLiteralInfo,
-    UnionType, FunctionLinkage, VOID, BIGINT, BOOL, AnyType, ANY, is_protocol_type, bare_protocol_param, unwrap_readonly, unwrap_own, unwrap_optional_own, make_union, narrow_union, ensure_qualified,
+    UnionType, FunctionLinkage, VOID, BIGINT, BOOL, AnyType, ANY, is_protocol_type, bare_protocol_param, unwrap_readonly, unwrap_own, unwrap_optional_own, same_class, make_union, narrow_union, ensure_qualified,
     ConcreteCoroType,
     is_any_str_type, error_return_matches,
     is_protocol_union, protocol_union_protocols,
@@ -74,7 +73,7 @@ from ..symbol_binding import MACRO_KINDS, SymbolKind, lookup_imported
 from . import own_copy
 from .arg_binding import (
     ArgBinding, BindReject, CallSource, Candidate, bind, candidate_of,
-    committed, adopt_temp_call, positional_param_index, relaid_copy,
+    committed, adopt_temp_call, relaid_copy,
     relayout, source_view, temp_call_args, typed_dict_params,
     written_operands,
 )
@@ -148,8 +147,8 @@ from .type_ops import (ConstraintOrigin, InferenceBindings, ReturnSeed, _fills_n
 from .expressions import star_source_element_type
 from .capture_copies import nested_def_param_written
 from .slot_hint import ClassMember, SlotHint
-from .pending_num import (bare_slot, literal_entries, pending_leaves, receives_pending,
-                          strip_int, value_family)
+from .pending_num import (bare_slot, literal_entries, number_forms, pairs_as,
+                          pending_leaves, strip_int, value_family)
 from .takings import note_asked, take_spread
 from .type_join import user_type_name
 from .send_chain import why_not_send, why_not_sync, render_chain
@@ -178,6 +177,7 @@ from tpyc import modules as builtin_modules
 from ..modules import _resolve_concrete_type_name
 from .. import qnames
 from ..type_def_registry import (
+    type_def_of,
     get_type_def, is_array, is_span, is_varargs, is_list, is_borrowing_view_type,
     is_fixed_int_type,
     is_big_int_type, float_traits_of,
@@ -2645,7 +2645,7 @@ class CallAnalyzer:
                 continue
             # Any int prints the same; its width is decided when the
             # function settles.
-            with self.pend.sink(arg), self.pend.list_sink(arg):
+            with self.pend.sink(arg, arg):
                 self.expr.analyze_expr(arg)
             record_value(self.ctx, boundary_of(expr, "args", i), arg,
                          self.ctx.expr_types.get(peel_source(arg)),
@@ -3817,21 +3817,25 @@ class CallAnalyzer:
             var_type = var_type.inner
             unwrapped_optional = True
 
+        # Compared by identity: an import may rename it, and two modules may
+        # each have a protocol of one name.
+        target = NominalType(protocol_info.name, is_protocol=True,
+                             _module_qname=protocol_info.qualified_name())
+
         # Accept both plain protocol params and protocol union params
         if is_protocol_type(var_type):
-            # For Optional[P], isinstance can only narrow away None -- checking
-            # a different protocol is nonsensical (codegen emits a null guard,
-            # not a concept check).
-            if unwrapped_optional and var_type.name != protocol_name:
-                raise self.ctx.error(
-                    f"isinstance() checks protocol '{protocol_name}', "
-                    f"but variable is typed as '{var_type} | None'",
-                    expr
-                )
-            if var_type.name == protocol_name:
-                type_args = var_type.type_args
-                qname = var_type._module_qname
+            if same_class(var_type, target):
+                protocol_type = var_type
             else:
+                # For Optional[P], isinstance can only narrow away None --
+                # checking a different protocol is nonsensical (codegen emits
+                # a null guard, not a concept check).
+                if unwrapped_optional:
+                    raise self.ctx.error(
+                        f"isinstance() checks protocol '{protocol_name}', "
+                        f"but variable is typed as '{var_type} | None'",
+                        expr
+                    )
                 # Cross-protocol narrowing (e.g. Iterable[T] -> NativeIterable):
                 # derive the target's type_args from the source via the
                 # target's parent_protocols inheritance chain. Without this,
@@ -3847,33 +3851,18 @@ class CallAnalyzer:
                         f"emitted with the wrong template-arg count",
                         expr,
                     )
-                qname = (f"{protocol_info.module}.{protocol_name}"
-                        if protocol_info and protocol_info.module else None)
-            protocol_type = NominalType(
-                protocol_name, is_protocol=True, type_args=type_args,
-                _module_qname=qname,
-            )
+                protocol_type = dc_replace(target, type_args=type_args or ())
         elif is_protocol_union(var_type):
-            # Find the matching member in the union, preserving type_args
+            # The union's own member, so that narrowing it away compares equal.
             members = protocol_union_protocols(var_type)
-            matched = None
-            for m in members:
-                if isinstance(m, NominalType) and m.name == protocol_name:
-                    matched = m
-                    break
-            if matched is None:
+            protocol_type = next((m for m in members if same_class(m, target)), None)
+            if protocol_type is None:
                 member_names = ", ".join(m.name for m in members if isinstance(m, NominalType))
                 raise self.ctx.error(
                     f"Protocol '{protocol_name}' is not a member of the protocol union "
                     f"({member_names})",
                     expr
                 )
-            # Preserve the matched member's qname so isinstance-based
-            # union-member narrowing equality-compares correctly.
-            protocol_type = NominalType(
-                protocol_name, is_protocol=True, type_args=matched.type_args,
-                _module_qname=matched._module_qname,
-            )
         else:
             raise self.ctx.error(
                 f"isinstance() with a protocol requires a protocol-typed parameter, "
@@ -3908,7 +3897,7 @@ class CallAnalyzer:
         if not source_type.type_args or not target_info.type_params:
             return None
         matching_parent = next(
-            (p for p in target_info.parent_protocols if p.name == source_type.name),
+            (p for p in target_info.parent_protocols if same_class(p, source_type)),
             None,
         )
         if matching_parent is None or len(matching_parent.type_args) != len(source_type.type_args):
@@ -5182,10 +5171,19 @@ class CallAnalyzer:
                         tested, selected_by=expr)
             for arg in operands:
                 self.expr.mark_truth_test(arg)
+        shape = shape_of(written)
+
+        def operand(at: int | str, arg: TpyExpr) -> TpyType:
+            if arg is tested and tested_type is not None:
+                return tested_type
+            # Its number is never converted here once it settles, so a
+            # numeric parameter decides it now, unlike a call's.
+            with self.pend.open_sink(arg, lambda t: self.protocols.leaves_open(
+                    self.versions_agree(init_overloads, shape, at, t), t)):
+                return self.expr.analyze_expr(arg)
         with self.receive_scope(expr):
-            typed = written.mapped(lambda _, arg: unwrap_own(unwrap_ref_type(
-                tested_type if arg is tested and tested_type is not None
-                else self.expr.analyze_expr(arg))))
+            typed = written.mapped(lambda at, arg: unwrap_own(
+                unwrap_ref_type(operand(at, arg))))
         # The operand types in written order; once a variant is picked, in
         # the order of the parameters they bind.
         arg_types = [*typed.positional, *(t for _, t in typed.keywords)]
@@ -5395,9 +5393,10 @@ class CallAnalyzer:
                     return _consumed(arg, None)
                 # A single callee: its per-argument operation, the one a
                 # holed declaration's value goes through.
-                return self.open_arg_type(
-                    arg, operand_param_type(func.params[slot]), open_params,
-                    seed=seed, analyze=_consumed)
+                declared = operand_param_type(func.params[slot])
+                with self.pend.param_sink(arg, declared):
+                    return self.open_arg_type(arg, declared, open_params,
+                                              seed=seed, analyze=_consumed)
             # An overload trial ranks candidates by their closed hints.
             return self.probe_arg(arg, overloads, shape,
                                   ats[k] if ats is not None else k,
@@ -5799,20 +5798,11 @@ class CallAnalyzer:
         # A fill aimed at this call (it is an outer overload's argument) is its
         # LHS too, so its own untyped arguments are filled the same way.
         lhs_hint = self.expr.slot_hint_for(call)
-        sole = func_infos[0] if len(func_infos) == 1 else None
         shape = call_shape(call, args)
 
         def probe(i: int, arg: TpyExpr,
                   hint: 'SlotHint | TpyType | None' = None) -> TpyType:
-            # The one candidate's parameter may be a protocol that says
-            # nothing about a list's elements (`len`): a list literal
-            # passes there with its element still open.
-            slot = (positional_param_index(sole.params, i)
-                    if sole is not None else None)
-            blind = (slot is not None and not sole.params[slot].is_variadic
-                     and self.expr._element_blind(sole.params[slot].type))
-            with self.pend.list_sink(arg if blind else None):
-                return self.probe_arg(arg, func_infos, shape, i, hint)
+            return self.probe_arg(arg, func_infos, shape, i, hint)
 
         if lhs_hint is None:
             return [probe(i, arg) for i, arg in enumerate(args)]
@@ -6450,37 +6440,111 @@ class CallAnalyzer:
         """Argument `arg` of a call of `shape` to the overload set
         `overloads` -- the call's whole set -- written at `at` (a position,
         or a keyword's name), analyzed for the ranking. Where its width
-        cannot pick the variant (`number_arg_stays_open`) a pending number
+        cannot pick the variant (`versions_take_open`) a pending number
         passes the probe open (`ranked_arg_types` ranks it at the type its
         cells have so far) and the winner's parameter receives it; elsewhere
-        the use fixes it."""
-        stays_open = self.number_arg_stays_open(overloads, shape, at)
+        the use fixes it. A container that is still open is fixed here
+        (`_decides_first`) or by the winner."""
+        def takes(t: TpyType) -> bool:
+            return self.versions_take_open(overloads, shape, at, t)
         # The parameter the argument meets is known once the winner is: a
         # handle the argument lends waits for it (`settle_operand`).
-        with self.pend.sink(arg if stays_open else None), \
+        with self.pend.open_sink(arg, takes), \
                 self.ctx.consuming(arg, awaits=True):
-            return self.expr.analyze_call_arg(arg, hint)
+            typ = self.expr.analyze_call_arg(arg, hint)
+            if (len(overloads) > 1
+                    and self._decides_first(arg, overloads, shape, at)):
+                raw = self.ctx.get_expr_type(arg)
+                self.pend.force_list(arg, raw, self.pend.container_cells(raw),
+                                     self.expr.describe_pending_use(arg))
+                typ = self.expr.analyze_call_arg(arg, hint)
+            return typ
 
-    def number_arg_stays_open(self, overloads: list[FunctionInfo],
-                              shape: CallShape, at: int | str) -> bool:
-        """Whether a pending number written at `at` (a position, or a
-        keyword's name) of a call of `shape` to `overloads` stays open: its
-        width cannot change which variant wins. That holds when every
-        variant taking that shape (`admitted_overloads` with nothing known)
-        that an integer can be passed to at the parameter the argument binds
-        there (`CallRanking.admits`) declares one parameter type
-        (`shared_param_type`) a pending number converts into
-        (`receives_pending`) -- the rule an argument to one callee follows
-        (`ExpressionAnalyzer.analyze_arg_at_param`). The other arguments'
-        types filter nothing, so the verdict is a fact about the set and
-        the call's shape: never about argument order, spelling, or how far
-        a local's cells have been analyzed."""
-        ranking = self.ranking()
-        takers = [f for f in self.admitted_overloads(overloads, shape, {})
-                  if f.has_variadic or (
-                      (p := shape.param_type(f, at)) is not None
-                      and ranking.admits(IntLiteralType(), p))]
-        return receives_pending(self.shared_param_type(takers, at, shape))
+    def _decides_first(self, arg: TpyExpr, overloads: list[FunctionInfo],
+                       shape: CallShape, at: int | str) -> bool:
+        """Whether open container `arg` is decided before the versions are
+        ranked: some of those that may take it leave it open and some do
+        not -- a later call could then pick another. A winner that decides
+        the container itself settles that."""
+        t = self.ctx.get_expr_type(arg)
+        lc = self.pend.container_cells(t)
+        if lc is None or lc.settled:
+            return False
+        left_open = self._left_open(overloads, shape, at, t)
+        return any(left_open) and not all(left_open)
+
+    def _left_open(self, overloads: list[FunctionInfo], shape: CallShape,
+                   at: int | str, t: TpyType) -> list[bool]:
+        """Of each version that may take an argument of type `t` at `at`,
+        whether its parameter says nothing about the open numbers of `t`
+        (`ProtocolChecker.leaves_open`)."""
+        return [not f.has_variadic and self.protocols.leaves_open(
+                    shape.param_type(f, at), t)
+                for f in self._takers(overloads, shape, at, t)]
+
+    def versions_take_open(self, overloads: list[FunctionInfo],
+                           shape: CallShape, at: int | str,
+                           t: TpyType) -> bool:
+        """Whether an argument of type `t`, which holds numbers whose type
+        is not decided yet, written at `at` (a position, or a keyword's
+        name) of a call of `shape` to `overloads` stays open: that type
+        cannot change which version wins. Either the versions declare one
+        parameter (`versions_agree`) and it takes it open
+        (`PendingNums.param_takes_open`), or each says nothing about it."""
+        if self.pend.param_takes_open(
+                self.versions_agree(overloads, shape, at, t), t):
+            return True
+        left_open = self._left_open(overloads, shape, at, t)
+        return bool(left_open) and all(left_open)
+
+    def versions_agree(self, overloads: list[FunctionInfo], shape: CallShape,
+                       at: int | str, t: TpyType) -> TpyType | None:
+        """The one parameter type every version that may take an argument of
+        type `t` declares at `at` (`shared_param_type`), or None. The other
+        arguments' types filter nothing, so the verdict is a fact about the
+        set and the call's shape: never about argument order, spelling, or
+        how far a local's cells have been analyzed."""
+        return self.shared_param_type(
+            self._takers(overloads, shape, at, t), at, shape)
+
+    def _takers(self, overloads: list[FunctionInfo], shape: CallShape,
+                at: int | str, t: TpyType) -> list[FunctionInfo]:
+        """The versions whose parameter at `at` may take an argument of type
+        `t` (`_may_take`); the only version of that shape takes it or the
+        call is an error."""
+        bound = self.admitted_overloads(overloads, shape, {})
+        if len(bound) == 1:
+            return bound
+        return [f for f in bound if f.has_variadic
+                or self._may_take(shape.param_type(f, at), t)]
+
+    def _may_take(self, declared: TpyType | None, t: TpyType) -> bool:
+        """Whether a parameter declared `declared` may take a value of type
+        `t`, which holds numbers whose type is not decided yet: a number at
+        a number type of its family or at a protocol some number type meets,
+        a container literal by the kind of the parameter (`pairs_as`),
+        whatever its elements."""
+        slot, value = bare_slot(declared), bare_slot(t)
+        if isinstance(slot, (AnyType, TypeParamRef)):
+            return True
+        if isinstance(slot, RecursiveAliasInstanceType):
+            return self._may_take(slot.substituted_body(), t)
+        if isinstance(slot, (OptionalType, UnionType)):
+            return any(self._may_take(m, t) for m in slot.inner_types())
+        if isinstance(value, (OptionalType, UnionType)):
+            return any(self._may_take(declared, m)
+                       for m in value.inner_types() if pending_leaves(m))
+        if isinstance(value, PendingNumType):
+            if is_protocol_type(slot):
+                admits = self.ranking().admits
+                return any(admits(form, declared)
+                           for form in number_forms(value))
+            return is_float_type(slot) or (is_integer_type(slot)
+                                           and not value.is_float)
+        return slot is not None and (
+            is_protocol_type(slot) or pairs_as(value, slot)
+            or (type(value) is type(slot)
+                and type_def_of(value) is type_def_of(slot)))
 
     def ranking(self) -> CallRanking:
         """The checkers every overloaded call ranks its set with."""
@@ -8326,16 +8390,32 @@ class CallAnalyzer:
                   if isinstance(alias_type, NominalType) and not alias_type.type_args
                   else None)
         if record is not None and "." not in record.name:
-            raw = record.defining_module or getattr(record, "module", None)
-            # The module a stub declares its class for, or else the one that
-            # holds it.
-            for module in (record.qualified_name().rpartition(".")[0],
-                           public_module_name(raw) if raw else ""):
-                if (module not in ("", "__main__")
-                        and require_current_compiler().holds_name(module, record.name)):
-                    return (f"Use {record.name} directly, or import it under that name: "
-                            f"from {module} import {record.name} as {spelled}")
+            module = self._offering_module(record)
+            if module is not None:
+                return (f"Use {record.name} directly, or import it under that name: "
+                        f"from {module} import {record.name} as {spelled}")
         return f"Use {shown} directly, or let the type be inferred from an annotation"
+
+    def _offering_module(self, record: RecordInfo) -> str | None:
+        """The module a program imports the class `record` from: the one that
+        identifies it, or where that does not hold the name (a `@builtin_type`
+        key may name any module) the one it is written in. For a private one,
+        the nearest public package around it that offers the class under its
+        name is preferred."""
+        compiler = require_current_compiler()
+        for home in (record.qualified_name().rpartition(".")[0], record.defining_module):
+            if home in (None, "", "__main__"):
+                continue
+            parts = home.split(".")
+            private = next((i for i, part in enumerate(parts) if part.startswith("_")), 0)
+            for end in range(private, 0, -1):
+                package = ".".join(parts[:end])
+                cell = compiler.lookup_attribute(package, record.name)
+                if cell is not None and cell.binding.info is record:
+                    return package
+            if compiler.holds_name(home, record.name):
+                return home
+        return None
 
     def _ctor_group_candidate(
             self, expr: TpyCall, record: RecordInfo,
@@ -9173,8 +9253,7 @@ class CallAnalyzer:
             return None
         with self.ctx.slot_hint_scope(None), self.ctx.probe_slot_scope(True):
             with self.ctx.consuming(operand, awaits=True), \
-                    self.expr.pend.sink(operand), \
-                    self.expr.pend.list_sink(operand):
+                    self.expr.pend.sink(operand, operand):
                 try:
                     t = self.expr.analyze_call_arg(operand, None)
                 except SemanticError:

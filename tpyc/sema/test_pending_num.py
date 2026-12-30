@@ -20,7 +20,7 @@ from ..prescan import (fold_int_constant, int_constant_too_wide,
 from ..typesys import (BIGINT, ELEM, FLOAT, FLOAT32, INT8, INT16, INT32, INT64, STR,
                        UNKNOWN_ELEMENT, FloatLiteralType, IntLiteralType,
                        ListLiteralInfo, PendingListType, PendingNumType,
-                       TupleType, TypeRegistry, UINT8, UINT32, UINT64,
+                       TpyType, TupleType, TypeRegistry, UINT8, UINT32, UINT64,
                        make_list)
 from dataclasses import replace as dc_replace
 
@@ -1411,7 +1411,7 @@ def test_number_arg_gate_is_the_sets(monkeypatch: pytest.MonkeyPatch,
     never on how far the local's cells have been analyzed: the use before
     the widening store and after it get one verdict."""
     verdicts: set[bool] = set()
-    gate = CallAnalyzer.number_arg_stays_open
+    gate = CallAnalyzer.versions_take_open
 
     def recording(self: CallAnalyzer, overloads: list, *args: object,
                   **kwargs: object) -> bool:
@@ -1419,7 +1419,7 @@ def test_number_arg_gate_is_the_sets(monkeypatch: pytest.MonkeyPatch,
         if overloads and overloads[0].name == name and args[1] == at:
             verdicts.add(verdict)
         return verdict
-    monkeypatch.setattr(CallAnalyzer, "number_arg_stays_open", recording)
+    monkeypatch.setattr(CallAnalyzer, "versions_take_open", recording)
     loop = f"    for x in xs:\n        {use}\n"
     store = "    xs.append(wide())\n"
     body = ("def main() -> None:\n"
@@ -1464,11 +1464,11 @@ def test_container_prep_gate_takes_the_whole_set(
         monkeypatch: pytest.MonkeyPatch, use: str, shape: CallShape,
         stays_open: bool) -> None:
     seen: list[tuple[CallShape, bool]] = []
-    gate = CallAnalyzer.number_arg_stays_open
+    gate = CallAnalyzer.versions_take_open
 
     def recording(self: CallAnalyzer, overloads: list, at_shape: CallShape,
-                  at: int | str) -> bool:
-        verdict = gate(self, overloads, at_shape, at)
+                  at: int | str, t: TpyType) -> bool:
+        verdict = gate(self, overloads, at_shape, at, t)
         if at == 0 and any(len(f.params) == 2 for f in overloads):
             seen.append((at_shape, verdict))
         return verdict
@@ -1476,7 +1476,7 @@ def test_container_prep_gate_takes_the_whole_set(
     def whole(ctx: object, container: object, name: str) -> list:
         fns = container_overloads(ctx, container, name)
         return _defaulted_getitem(fns) if name == "__getitem__" else fns
-    monkeypatch.setattr(CallAnalyzer, "number_arg_stays_open", recording)
+    monkeypatch.setattr(CallAnalyzer, "versions_take_open", recording)
     monkeypatch.setattr(methods_module, "container_overloads", whole)
     body = ("def main() -> None:\n    xs = [1, 2]\n    for x in xs:\n"
             f"        {use}\n    xs.append(wide())\n")
@@ -1485,6 +1485,211 @@ def test_container_prep_gate_takes_the_whole_set(
     with pytest.raises(SemanticError):
         comp.compile()
     assert seen == [(shape, stays_open)]
+
+
+_OPEN_PRELUDE = """from typing import Any, Iterable, Protocol, Self, Sized
+from tpy import (AnyFixedInt, AnyFixedSigned, AnyFixedUnsigned, Array, Own, Ptr, Representable, Span,
+                 Stringable, dispatch, float32, int8, int32, int64, readonly)
+class Txt(Stringable, Protocol): pass
+type Tree[T] = T | list[Tree[T]]
+class Adds(Protocol):
+    def __add__(self, o: int32) -> int32: ...
+class Alike(Protocol):
+    def __eq__(self, o: Self) -> bool: ...
+class Keyed:
+    def __init__(self) -> None:
+        pass
+    def __getitem__(self, k: readonly[Stringable]) -> str: return str(k)
+    def __setitem__(self, k: str, v: readonly[Stringable]) -> None: pass
+"""
+
+# Every kind of parameter beside what may be passed there, by the columns
+# below. A container counts by its kind, whatever its elements; a number by
+# its family, and at a protocol by whether some number type meets it.
+_MAY_TAKE_VALUES = {
+    "int": "xs = [1]\n    probe(xs[0])",
+    "float": "xs = [1.5]\n    probe(xs[0])",
+    "list": "xs = [1]\n    probe(xs)", "dict": "d = {'a': 1}\n    probe(d)",
+    "set": "s = {1}\n    probe(s)", "tuple": "t = [(1, 'a')]\n    probe(t[0])",
+    "int?": "d = {'a': 1}\n    probe(d.get('a'))",
+}
+_MAY_TAKE = {
+    "int8": {"int", "int?"},
+    "int": {"int", "int?"},
+    "float32": {"int", "float", "int?"},
+    "int64 | None": {"int", "int?"},
+    "str": set(),
+    "bool": set(),
+    "readonly[Stringable]": set(_MAY_TAKE_VALUES),
+    "Sized": {"list", "dict", "set", "tuple"},
+    "Adds": {"int", "list", "dict", "set", "tuple", "int?"},
+    "AnyFixedUnsigned": {"int", "list", "dict", "set", "tuple", "int?"},
+    "Iterable[str]": {"list", "dict", "set", "tuple"},
+    "list[str]": {"list"},
+    "Own[list[str]]": {"list"},
+    "readonly[list[str]] | None": {"list"},
+    "str | list[str]": {"list"},
+    "Tree[int]": {"int", "list", "int?"},
+    "Tree[str]": {"list"},
+    "Array[str, 2]": {"list"},
+    "Span[str]": {"list"},
+    "Ptr[list[int]]": set(),
+    "dict[str, str]": {"dict"},
+    "set[str]": {"set"},
+    "tuple[str, str]": {"tuple"},
+    "T": set(_MAY_TAKE_VALUES),
+    "Any": set(_MAY_TAKE_VALUES),
+}
+
+
+@pytest.mark.parametrize("value", _MAY_TAKE_VALUES)
+def test_may_take(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    kinds = ", ".join(f"p{i}: {k}" for i, k in enumerate(_MAY_TAKE))
+    got: dict[str, bool] = {}
+    agree = CallAnalyzer.versions_agree
+
+    def recording(self: CallAnalyzer, overloads: list, shape: CallShape,
+                  at: int | str, t: TpyType) -> TpyType | None:
+        if overloads[0].name == "probe":
+            got.update((k, self._may_take(p.type, t)) for k, p in
+                       zip(_MAY_TAKE, overloads[1].params[1:], strict=True))
+        return agree(self, overloads, shape, at, t)
+    monkeypatch.setattr(CallAnalyzer, "versions_agree", recording)
+    Compiler.from_source(
+        _OPEN_PRELUDE + "@dispatch\ndef probe(x: readonly[Stringable]) -> None:"
+        f" print(1)\n@dispatch\ndef probe[T](x: str, {kinds}) -> None:"
+        " print(2)\n"
+        f"def main() -> None:\n    {_MAY_TAKE_VALUES[value]}\n",
+        lib_dirs=[get_lib_dir() / "tpy"]).compile()
+    assert got == {k: value in takers for k, takers in _MAY_TAKE.items()}
+
+
+_INT = ("x = 1", "x = 5000000000")
+_LIST = ("x = [1]", "x.append(5000000000)")
+_DICT = ("x = {'a': 1}", "x['b'] = 5000000000")
+_SET = ("x = {1}", "x.add(5000000000)")
+_TUPLES = ("x = [(1, 'a')]", "x.append((5000000000, 'b'))")
+_TEXT = "readonly[Stringable]"
+
+
+# Whether a call of versions declaring `params` leaves what it is passed open:
+# where it does not, the wider store after it is refused naming the call.
+@pytest.mark.parametrize("params, value, stays_open", [
+    # One function.
+    pytest.param([_TEXT], _INT, True, id="text-int"),
+    pytest.param([_TEXT], _LIST, True, id="text-list"),
+    pytest.param([_TEXT], _DICT, True, id="text-dict"),
+    pytest.param([_TEXT], _TUPLES, True, id="text-tuples"),
+    pytest.param(["readonly[Representable]"], _LIST, True, id="repr-list"),
+    pytest.param(["Txt"], _INT, True, id="users-int"),
+    pytest.param(["Adds"], _INT, False, id="some-int-types"),
+    pytest.param(["Alike"], _INT, False, id="self"),
+    pytest.param(["Iterable[int32]"], _LIST, False, id="type-arguments"),
+    pytest.param([_TEXT + " | None"], _INT, False, id="optional"),
+    # Versions that agree.
+    pytest.param(["str", "bytes", "bool", _TEXT], _INT, True, id="writers-int"),
+    pytest.param(["str", "bytes", "bool", _TEXT], _LIST, True,
+                 id="writers-list"),
+    pytest.param(["int32", "Iterable[str]"], _INT, True, id="no-number-meets"),
+    pytest.param(["dict[str, str]", _TEXT], _LIST, True, id="other-container"),
+    pytest.param(["int32", _TEXT], _LIST, True, id="number-version-list"),
+    # Versions that do not: a number is decided, and a container where one
+    # version would leave it open.
+    pytest.param(["int32", _TEXT], _INT, False, id="number-version-int"),
+    pytest.param(["int32", "AnyFixedUnsigned"], _INT, False, id="unsigned"),
+    pytest.param(["readonly[list[int]]", "readonly[Sized]"], _LIST, False,
+                 id="list-or-sized"),
+    pytest.param(["Array[int64, 2]", _TEXT], _LIST, False, id="array-or-text"),
+    pytest.param(["Iterable[int64]", "readonly[Sized]"], _LIST, False,
+                 id="view-or-sized"),
+    pytest.param(["readonly[list[int]] | None", "readonly[Sized]"], _LIST,
+                 False, id="optional-list-or-sized"),
+    pytest.param(["str | list[int]", "readonly[Sized]"], _LIST, False,
+                 id="union-list-or-sized"),
+    pytest.param(["readonly[dict[str, int]]", "readonly[Sized]"], _DICT,
+                 False, id="dict-or-sized"),
+    pytest.param(["readonly[set[int]]", "readonly[Sized]"], _SET, False,
+                 id="set-or-sized"),
+    pytest.param(["readonly[T]", "readonly[Sized]"], _LIST, False,
+                 id="bounded-or-sized"),
+    pytest.param(["int32", "AnyFixedInt"], _INT, False, id="any-fixed"),
+    pytest.param(["int32", "AnyFixedSigned"], _INT, False, id="signed"),
+    pytest.param(["Tree[int]", _TEXT], _INT, False, id="alias-or-text"),
+])
+def test_versions_leave_open(params: list[str], value: tuple[str, str],
+                             stays_open: bool) -> None:
+    dispatch = "@dispatch\n" if len(params) > 1 else ""
+    first, wider = value
+    comp = Compiler.from_source(
+        _OPEN_PRELUDE + "".join(
+            f"{dispatch}def f{'[T: Sized]' if '[T]' in p else ''}(x: {p})"
+            " -> None: print(1)\n" for p in params)
+        + f"def main() -> None:\n    {first}\n    f(x)\n    {wider}\n",
+        lib_dirs=[get_lib_dir() / "tpy"])
+    if stays_open:
+        comp.compile()
+    else:
+        with pytest.raises(SemanticError, match=r"an argument to 'f\(\)'"):
+            comp.compile()
+
+
+@pytest.mark.parametrize("use, stays_open", [
+    ("str(i)", True), ("repr(i)", True), ("hash(i)", True),
+    ("f'{i}'", True), ("f'{i!r}'", True), ("f'{i:5}'", False),
+    # Fails in the C++ build (BUGS.md#subscript-dunder-protocol-param).
+    ("Keyed()[i]", True), ("i in [i64()]", False),
+    # A number type's constructor converts at once, whatever comes later.
+    ("slice(i, None, None)", False), ("float(i)", False),
+])
+def test_builtin_readers_leave_open(use: str, stays_open: bool) -> None:
+    comp = Compiler.from_source(
+        _OPEN_PRELUDE + "def i64() -> int64: return 1\n"
+        f"def main() -> None:\n    i = 1\n    print({use})\n"
+        "    i = 5000000000\n", lib_dirs=[get_lib_dir() / "tpy"])
+    if stays_open:
+        comp.compile()
+    else:
+        with pytest.raises(SemanticError, match="'i' was used as int32"):
+            comp.compile()
+
+
+# The store does not lower yet (BUGS.md#subscript-dunder-protocol-param).
+def test_stored_value_at_a_protocol_stays_open() -> None:
+    Compiler.from_source(
+        _OPEN_PRELUDE + "def main() -> None:\n    k = Keyed()\n    i = 1\n"
+        "    k['a'] = i\n    i = 5000000000\n",
+        lib_dirs=[get_lib_dir() / "tpy"]).compile()
+
+
+# An operator picks its version at the type the number has so far, and a
+# numeric parameter converts the number once it settles, whatever the other
+# versions take; the call spelled out asks the versions (`versions_agree`). At a
+# protocol the operator decides the number.
+@pytest.mark.parametrize("params, operator_open, call_open", [
+    (["int32"], True, True),
+    (["int32", "float"], True, False),
+    (["int64", "int"], True, False),
+    (["int64", "T"], True, True),
+    ([_TEXT], False, True),
+])
+@pytest.mark.parametrize("call", [False, True])
+def test_operator_operand(params: list[str], operator_open: bool,
+                          call_open: bool, call: bool) -> None:
+    dispatch = "    @dispatch\n" if len(params) > 1 else ""
+    versions = "".join(
+        f"{dispatch}    def __add__(self, o: {p}) -> int32: return 1\n"
+        for p in params)
+    comp = Compiler.from_source(
+        _OPEN_PRELUDE + "class Op[T]:\n    x: T\n"
+        "    def __init__(self, x: T) -> None: self.x = x\n" + versions
+        + "def main() -> None:\n    op = Op('a')\n    i = 1\n    print("
+        + ("op.__add__(i)" if call else "op + i")
+        + ")\n    i = 5000000000\n", lib_dirs=[get_lib_dir() / "tpy"])
+    if call_open if call else operator_open:
+        comp.compile()
+    else:
+        with pytest.raises(SemanticError, match="'i' was used as int32"):
+            comp.compile()
 
 
 def test_global_rebind_message_names_the_python_container() -> None:

@@ -15,9 +15,10 @@ import dataclasses
 from ..typesys import (
     call_result_form,
     same_class, record_owner, unwrap_value_own,
+    bare_protocol_param, contains_self_type,
     TpyType, NominalType, TypeParamRef, SelfType, OwnType, ReadonlyType, RefType,
     MethodSignature, FunctionInfo, FieldInfo, RecordInfo, PropertyInfo, is_protocol_type,
-    ListRepeatType, GenExprType, make_list, TupleType, OptionalType, UnionType, RecursiveAliasInstanceType, PtrType, IntLiteralType, FloatLiteralType, AnyType, AliasRef, NoneType, PendingListType, PendingContainerType, UnknownElementType, BIGINT, FLOAT,
+    ListRepeatType, GenExprType, make_list, TupleType, OptionalType, UnionType, RecursiveAliasInstanceType, PtrType, IntLiteralType, FloatLiteralType, AnyType, AliasRef, NoneType, PendingListType, PendingContainerType, PendingNumType, UnknownElementType, BIGINT, FLOAT,
     impl_proto_matches_name, get_protocol_qname, unwrap_qualifiers,
     del_suppresses_default_ctor, is_void_like_type,
     unwrap_send_sync, unwrap_ref_type, unwrap_readonly, returns_cpp_reference_shape,
@@ -63,7 +64,7 @@ from .bound_check import find_method_class_param_bound_violation
 # Re-exported until the THIR freeze lifts: a frozen module still imports
 # it from here.
 from .defining_module import defined_in_library  # noqa: F401
-from .pending_num import leaves_as_numbers
+from .pending_num import leaves_as_numbers, number_forms
 from .type_join import user_type_name
 from .dyn_erasure import declares_dynamic_base, record_inherits_dynamic
 from ..value_category import consuming_only
@@ -924,6 +925,12 @@ class ProtocolChecker:
         if isinstance(actual, FloatLiteralType):
             return self.classify_protocol_conformance(FLOAT, protocol)
 
+        # A number whose type is not decided yet: a parameter it reaches open
+        # says nothing about that type (`leaves_open`), so any one answers.
+        if isinstance(actual, PendingNumType):
+            return self.classify_protocol_conformance(
+                leaves_as_numbers(actual), protocol)
+
         # PendingListType: delegate to list[T] (resolves to list or Array, both conform).
         # Empty literal (UNKNOWN_ELEMENT) with a single-type-arg protocol trivially
         # conforms -- no elements to check. The pending-list coercion slot needed
@@ -1093,6 +1100,21 @@ class ProtocolChecker:
                 return ProtocolConformanceKind.EXPLICIT
 
         return self._conformance_by_members(actual, protocol)
+
+    def leaves_open(self, declared: TpyType | None, t: TpyType) -> bool:
+        """Whether a parameter declared `declared` takes a value of type
+        `t`, which holds numbers whose type is not decided yet, and says
+        nothing about that type: a protocol without type arguments that
+        does not name the argument's own type (`Self`) and that the value
+        meets whichever types its numbers get."""
+        protocol = bare_protocol_param(declared)
+        info = protocol_info_of(protocol) if protocol is not None else None
+        if info is None or info.is_marker or any(
+                contains_self_type(p) for m in self.protocol_method_list(info)
+                for p in (*(t for _, t in m.params), m.return_type)):
+            return False
+        return all(self.type_conforms_to_protocol(form, protocol)
+                   for form in number_forms(t))
 
     def _conformance_by_members(self, actual: TpyType, protocol: NominalType,
                                 ) -> ProtocolConformanceKind | None:

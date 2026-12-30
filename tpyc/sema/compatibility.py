@@ -2007,8 +2007,9 @@ class TypeCompatibility:
         """How a check or conversion with a pending number at one end goes:
         None when neither end is pending (the ordinary way); True when it
         waits for the function to settle (a numeric slot); False when there
-        is nothing to convert (a literal stored into a pending local). A
-        pending value at any other slot is settled here, and the check goes
+        is nothing to convert (a literal stored into a pending local, a value
+        at a protocol its open numbers say nothing to). A pending value at
+        any other slot is settled here, and the check goes
         the ordinary way."""
         # A leaf whose cells have all settled converts as its type does: a
         # body that is not the cells' own (a nested function writing a
@@ -2025,12 +2026,16 @@ class TypeCompatibility:
                         is_numeric_slot(m) or not value_leaves(n)
                         for m, n in zip(e.element_types, a.element_types)):
                     return True
+                if self.protocols.leaves_open(e, a):
+                    return False
                 self.pend.force_value(source_expr, a, what=context)
             return None
         if isinstance(e, PendingNumType):
             return not isinstance(a, (IntLiteralType, FloatLiteralType))
         if is_numeric_slot(e):
             return True
+        if self.protocols.leaves_open(e, a):
+            return False
         self.pend.force(source_expr, a, what=context)
         return None
 

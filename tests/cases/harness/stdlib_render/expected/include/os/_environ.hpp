@@ -4,7 +4,6 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
-#include "tpystd/os.hpp"
 #include <tpy/stdlib/os.hpp>
 
 namespace tpystd::os::_environ {

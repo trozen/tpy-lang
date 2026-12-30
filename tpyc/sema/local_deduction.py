@@ -841,7 +841,8 @@ class LocalTypeDeduction:
         # The value as the store left it (a pending number it settled).
         entry = Entry((*entry.parts[:-1], (last, entry.parts[-1][1])))
         kind = root.KIND
-        name = info.variable_name or root.HINT_NAME
+        named = self.ctx.name_allocator.source_name(info.variable_name)
+        name = named or root.HINT_NAME
         init = self._initializer_spelling(info.expr, *root.INITS)
         parts = list(root.parts())
         for i, (step, (new_type, value)) in enumerate(zip(root.STEPS,
@@ -858,7 +859,7 @@ class LocalTypeDeduction:
                 return f"{name}: {kind}[{', '.join(shown)}] = {init}"
             result = self._join_observed_type(
                 parts[i], new_type, site,
-                (f"{kind} '{name}'" if info.variable_name else f"this {kind}")
+                (f"{kind} '{name}'" if named else f"this {kind}")
                 + (" keys" if step == KEY else ""),
                 annotation, value if is_parse_node(value) else None)
             if result is not None:
@@ -1382,10 +1383,11 @@ class LocalTypeDeduction:
                         # to write `__all__: list[str] = []`.
                         elem_type = STR
                     else:
-                        var_desc = f"list '{info.variable_name}'" if info.variable_name else "empty list literal"
+                        named = self.ctx.name_allocator.source_name(info.variable_name)
+                        var_desc = f"list '{named}'" if named else "empty list literal"
                         raise self.ctx.error(
                             f"Cannot infer element type for {var_desc}; "
-                            f"add a type annotation (e.g., {info.variable_name or 'x'}: list[T] = []) "
+                            f"add a type annotation (e.g., {named or 'x'}: list[T] = []) "
                             f"or use the list so the type can be inferred",
                             info.expr,
                         )
@@ -1467,12 +1469,14 @@ class LocalTypeDeduction:
                     or not _numeric_leaf_differs(mine, theirs)):
                 continue
             decided = mine if info.coerced_element_type is not None else theirs
+            shown = self.ctx.name_allocator.source_name
+            one, other = (f"'{n}'" if (n := shown(i.variable_name))
+                          else "the argument" for i in (info, source))
             raise self.ctx.error(
-                f"'{info.variable_name}' and '{source.variable_name}' name one "
-                f"list, but it holds {theirs} elements through "
-                f"'{source.variable_name}' and {mine} through "
-                f"'{info.variable_name}'; annotate its first binding: "
-                f"{source.variable_name}: list[{decided}] = ...",
+                f"{one} and {other} name one list, but it holds {theirs} "
+                f"elements through {other} and {mine} through {one}; "
+                f"annotate its first binding: "
+                f"{shown(source.variable_name) or 'x'}: list[{decided}] = ...",
                 info.expr)
 
     def _rows_first(self) -> list[int]:
@@ -1622,10 +1626,11 @@ class LocalTypeDeduction:
             value_type = info.value_type
 
             if isinstance(key_type, UnknownElementType) or isinstance(value_type, UnknownElementType):
-                var_desc = f"dict '{info.variable_name}'" if info.variable_name else "empty dict literal"
+                named = self.ctx.name_allocator.source_name(info.variable_name)
+                var_desc = f"dict '{named}'" if named else "empty dict literal"
                 raise self.ctx.error(
                     f"Cannot infer types for {var_desc}; "
-                    f"add a type annotation (e.g., {info.variable_name or 'd'}: dict[K, V] = {{}}) "
+                    f"add a type annotation (e.g., {named or 'd'}: dict[K, V] = {{}}) "
                     f"or use the dict so the types can be inferred",
                     info.expr,
                 )
@@ -1655,10 +1660,11 @@ class LocalTypeDeduction:
             elem_type = info.element_type
 
             if isinstance(elem_type, UnknownElementType):
-                var_desc = f"set '{info.variable_name}'" if info.variable_name else "empty set"
+                named = self.ctx.name_allocator.source_name(info.variable_name)
+                var_desc = f"set '{named}'" if named else "empty set"
                 raise self.ctx.error(
                     f"Cannot infer element type for {var_desc}; "
-                    f"add a type annotation (e.g., {info.variable_name or 's'}: set[T] = set()) "
+                    f"add a type annotation (e.g., {named or 's'}: set[T] = set()) "
                     f"or use the set so the type can be inferred",
                     info.expr,
                 )
@@ -2405,18 +2411,15 @@ class LocalTypeDeduction:
         if not self.ctx.func.unresolved_none_vars:
             return
         name = sorted(self.ctx.func.unresolved_none_vars)[0]
+        named = self.ctx.name_allocator.source_name(name)
         # Emit at the first None write location.
-        for typ, expr, _stmt in self.ctx.func.write_history.get(name, []):
-            if isinstance(typ, NoneType):
-                raise self.ctx.error(
-                    f"Cannot infer type for '{name}': assigned None but never assigned a concrete value; "
-                    f"add a type annotation (e.g., {name}: T | None = None)",
-                    expr
-                )
+        at = next((e for t, e, _ in self.ctx.func.write_history.get(name, [])
+                   if isinstance(t, NoneType)), None)
         raise self.ctx.error(
-            f"Cannot infer type for '{name}': assigned None but never assigned a concrete value; "
-            f"add a type annotation (e.g., {name}: T | None = None)"
-        )
+            f"Cannot infer type for {f"'{named}'" if named else 'the argument'}: "
+            f"assigned None but never assigned a concrete value; "
+            f"add a type annotation (e.g., {named or 'x'}: T | None = None)",
+            at)
 
     def _writable_class_name(self, info: PendingGenericInstanceInfo) -> str:
         """A name the user can write at the construction for the class
@@ -2439,10 +2442,12 @@ class LocalTypeDeduction:
         # Report the first unresolved instance.
         info = next(iter(self.ctx.func.pending_generic_instances.values()))
         unresolved = [tp for tp in info.type_params if tp not in info.inferred]
+        named = self.ctx.name_allocator.source_name(info.variable_name)
+        cls = self._writable_class_name(info)
         raise self.ctx.error(
             f"Cannot infer type argument{'s' if len(unresolved) != 1 else ''} "
-            f"{', '.join(unresolved)} for '{info.variable_name}'; "
-            f"add explicit type args (e.g., {self._writable_class_name(info)}"
+            f"{', '.join(unresolved)} for '{named or cls}'; "
+            f"add explicit type args (e.g., {cls}"
             f"[{', '.join(info.type_params)}]()) "
             f"or call a method that constrains the type parameters",
             info.expr,

@@ -1,0 +1,41 @@
+methods a b pkg 1 ab ['a', 'from b']
+parameters ['a', 'from b', 'grown'] ['grown', 'b']
+union A B A B is a is b
+subclass a aa ['a', 'grown'] True
+subclass b bb ['grown', 'b'] True
+containers ['a', 'from b', 'grown', 'is a', 'held a'] ['grown', 'b', 'is b', 'held b']
+private package ['sub', 'one'] ['deep', 'two']
+error return b 2 refused b
+generic bag a bag b ['x', 'more'] ['y']
+nested ['inner a', 'more'] ['inner b']
+enum 1 7 BLUE GREEN
+enum parameter red green not green
+protocol name a name b name a name b
+protocol bound name b
+protocol type argument 12 34
+dynamic a 9 1
+macro marked
+except Fault a a Fault b b
+error return a 1 refused a
+dynamic b 4 1
+generator ['a', 'more'] ['first', 'b', 'other']
+property a:more b:other
+equal True False
+async 3 102 ['a', 'grown'] ['b', 'grown']
+same-named base Rec(a=5, b=2) True False
+dotted base Plain(p=7, q=3) 8
+renamed base OverRenamed(a=1, d=5) 5
+ordinary base OverPlain(r=9)
+chain Last(a=1, b=1, c=3) 1
+second base Second(p=8, s=6) Second(p=1, s=5) second
+frozen base Fixed(f=3, g=2) True
+nested base PartA(a=5, x=7) PartB(b=6, x=7)
+ordering True False
+isinstance named alike not b is b
+isinstance renamed not a is a
+isinstance second member a b both b
+isinstance first member a b both a
+isinstance flipped a b both a
+isinstance alias b b
+isinstance optional a none
+isinstance child 1 3

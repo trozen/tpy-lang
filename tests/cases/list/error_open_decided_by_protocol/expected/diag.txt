@@ -1,0 +1,2 @@
+main.py:18: warning: Integer literal 5000000000 is outside default int32 range; promoting variable to int (BigInt).
+main.py:18: error: 'i' was used as int32 at line 17 (an argument to 'add()'), and this value is int; annotate its first binding: i: int = 1

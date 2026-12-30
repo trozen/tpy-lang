@@ -211,9 +211,10 @@ literal's default. Nothing is analyzed twice (`tpyc/sema/pending_num.py`):
   and a concrete floor), and only a consumer that asked for one -- keyed
   on the node it analyzes at the two expression entry points -- receives
   it: an operator operand, a store, a return, a yield, `print`, an
-  f-string value, a builtin-sequence index or slice bound, an argument to a
-  declared numeric parameter of a non-generic, non-overloaded callee, a
-  field write, an annotated initializer, `+=` on a declared slot;
+  f-string value, a builtin-sequence index or slice bound, an argument at a
+  parameter that takes it open (`PendingNums.param_takes_open`: a declared
+  numeric one, or a protocol that says nothing about the number's type;
+  several versions as `docs/ARCHITECTURE.md` says), `str(x)`, a field write, an annotated initializer, `+=` on a declared slot;
 - any other consumer SETTLES the local from the stores seen so far and
   freezes it; a later wider store is refused naming that use (the
   documented order dependence);
