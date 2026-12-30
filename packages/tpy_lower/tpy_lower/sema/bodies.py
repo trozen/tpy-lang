@@ -20,23 +20,25 @@ from tpyc.sema.decl_types import declared_bound_type, settled_decl_type
 from tpyc.sema.settled import (
     SettledDisagree, SettledMissing, expr_type, operand_types, peel_source,
 )
+from tpyc.sema.takings import Answer
 from tpyc.typesys import (
-    CompareHow, FunctionInfo, NominalType, NoneType, PendingViewType, ResolvedBinop, TpyType,
-    VoidType, unwrap_qualifiers, unwrap_ref_type, view_family_of,
+    CompareHow, FunctionInfo, NominalType, NoneType, PendingViewType, ReadonlyType, RecordInfo,
+    ResolvedBinop, TpyType, VoidType, readonly_access, unwrap_qualifiers, unwrap_ref_type,
+    view_family_of,
 )
 
-from tpy_thir import NUMBERS, Bool, Bytes, Str, Type, Unit
+from tpy_thir import Bytes, ClassId, ClassType, Ref, Str, Type, Unit
 
 from ..errors import Invalid, MissingFact, NotSupported
+from .classes import refused
 from .functions import is_native, params
-from .registered import Func, Modules, line
+from .registered import Cls, Func, Modules, line, methods
 from .syntax import (
     TpyAugAssign, TpyBinOp, TpyBlock, TpyBoolLiteral, TpyBytesLiteral, TpyCall, TpyCoerce, TpyExpr,
     TpyFloatLiteral, TpyForEach, TpyFunction, TpyImport, TpyIntLiteral, TpyMethodCall, TpyStmt,
-    TpyStrLiteral, TpyUnaryOp,
-    TpyVarDecl, line_of, only,
+    TpyStrLiteral, TpyUnaryOp, TpyVarDecl, line_of, only,
 )
-from .types import type_of
+from .types import BUILT, own_type, type_of
 
 if TYPE_CHECKING:
     # It imports the backend, which imports this package.
@@ -44,9 +46,6 @@ if TYPE_CHECKING:
 
 # A compiled file.
 File: TypeAlias = "CompiledModule"
-
-# The types a body may use so far.
-_BUILT = (*NUMBERS, Bool, Str, Bytes)
 
 # What arithmetic on constants that has a float in it or gives one comes to: Python's own, on
 # the same 64 bits as at run time.
@@ -64,11 +63,14 @@ class Code:
       `outside`: of a function, the code of its module.
       `constants`: what `constant` has found out about each expression, so that a long sum
           is not gone through again from every sum inside it.
+      `classes`: in the code of a module, why it can have no objects of a class, None where it
+          can, so that a large class is not gone through again wherever it is named.
     """
     file: CompiledModule
     function: TpyFunction | None
     outside: Code | None = None
     constants: IdentityMap[TpyExpr, int | float | None] = field(default_factory=IdentityMap)
+    classes: dict[ClassId, str | None] = field(default_factory=dict)
 
     @property
     def at(self) -> SemanticAnalyzer:
@@ -89,8 +91,11 @@ class Code:
 
     @cached_property
     def names(self) -> frozenset[str]:
-        """The variables it binds itself, its parameters included."""
-        params = [n for n, _ in self.function.params] if self.function is not None else []
+        """The variables it binds itself, its parameters and `self` included."""
+        f = self.function
+        params = [n for n, _ in f.params] if f is not None else []
+        if f is not None and f.is_method and not f.is_staticmethod:
+            params.append("self")
         return frozenset(bound_names_in(self.statements, params))
 
     @cached_property
@@ -139,7 +144,8 @@ def body(f: Func, outside: Code) -> Code:
     if found.pending_macros:
         raise NotSupported(line(f), "a function changed by a macro")
     only(found, "name", "params", "return_type", "body", "defaults", "keyword_only_start",
-         "num_posonly_params", "is_pure", "is_noalloc", "decorated_linkage", "names_global")
+         "num_posonly_params", "is_pure", "is_noalloc", "decorated_linkage", "names_global",
+         "is_method", "declared_readonly", "emits_const")
     return Code(outside.file, found, outside)
 
 
@@ -160,13 +166,34 @@ def imported_names(m: CompiledModule) -> Iterator[tuple[str, int]]:
 
 
 def refuse_declarations(m: CompiledModule) -> Iterator[NotSupported]:
-    """What a file declares beside functions and variables."""
-    for things, what in ((m.ast.all_records(), "a class"), (m.ast.protocols, "a protocol"),
-                         (m.ast.enums, "an enum")):
+    """What a file declares beside functions, variables and plain classes."""
+    for c, at in classes_of(m):
+        for e in refused(c):
+            yield NotSupported(e.line or at, e.what)
+    for things, what in ((m.ast.protocols, "a protocol"), (m.ast.all_enums(), "an enum")):
         for thing in things:
             yield NotSupported(thing.loc.line if thing.loc is not None else None, what)
     for _, loc, *_ in m.ast.type_aliases.values():
         yield NotSupported(loc.line if loc is not None else None, "a type alias")
+
+
+def classes_of(m: CompiledModule) -> Iterator[tuple[Cls, int | None]]:
+    """The classes that a file defines, each with its line."""
+    assert m.analyzer is not None
+    for d in m.ast.all_records():
+        if d.enum_companion_of is not None:
+            continue  # It holds the methods of an enum, which is no class.
+        info, at = m.exports.records.get(d.name), d.loc.line if d.loc is not None else None
+        if info is None:
+            raise MissingFact(at, f"declaration of {d.name}", "registration")
+        yield Cls(info, m.analyzer), at
+
+
+def methods_of(m: CompiledModule) -> Iterator[Func]:
+    """Those of the classes that a file defines and a body can have objects of."""
+    for c, _ in classes_of(m):
+        if next(refused(c), None) is None:
+            yield from methods(c)
 
 
 def functions_of(m: CompiledModule, functions: Iterable[Func]
@@ -189,7 +216,8 @@ def runs_modules(m: CompiledModule, s: TpyImport) -> tuple[str, ...]:
 # ---------------------------------------------------------------------- types
 
 def body_type(c: Code, t: TpyType | None, at: int | None) -> Type:
-    """The type of a value in a body."""
+    """The type of a value in a body. An object is a reference here: what holds one itself is
+    for the lowering to say."""
     if t is None:
         raise MissingFact(at, "type of a value", "the analysis")
     if isinstance(t, (VoidType, NoneType)):
@@ -198,18 +226,36 @@ def body_type(c: Code, t: TpyType | None, at: int | None) -> Type:
         # A text or bytes that the compiler wants to hold as a view where it can. That is
         # decided after the lowering here, and is no part of the type.
         t = t.family.owned_type
+    bare = unwrap_qualifiers(t)
+    is_object = (isinstance(bare, NominalType) and not bare.is_protocol
+                 and not bare.is_value_type())
     try:
-        found = type_of(t, None)
+        found = type_of(bare if is_object else t, None)
     except NotSupported as e:
-        bare = unwrap_ref_type(t)
-        raise NotSupported(at, e.what if bare is t else f"the type {bare}") from e
+        plain = unwrap_ref_type(t)
+        raise NotSupported(at, e.what if plain is t else f"the type {plain}") from e
     # Sema knows the numbers even where the library does not declare them.
     if isinstance(t, NominalType) and not t.is_protocol \
             and c.at.ctx.registry.get_record_for_type(t) is None:
         raise MissingFact(at, f"declaration of {t.qualified_name()}", "the library")
-    if not isinstance(found, _BUILT):
-        raise NotSupported(at, f"the type {unwrap_ref_type(t)}")
-    return found
+    if isinstance(found, BUILT):
+        return found
+    why = _refused_class(c, found.id, bare) if isinstance(found, ClassType) else ""
+    if why is not None:
+        raise NotSupported(at, f"the type {bare}{f' ({why})' if why else ''}")
+    return Ref(found, readonly_access(t))
+
+
+def _refused_class(c: Code, id: ClassId, t: TpyType) -> str | None:
+    """Why a body can have no objects of a class; nothing to say of one that the output
+    provides. None: it can."""
+    known = (c.outside or c).classes
+    if id not in known:
+        info = c.at.ctx.registry.get_record_for_type(t)
+        why = next(refused(Cls(info, c.at)), None) if isinstance(info, RecordInfo) else None
+        known[id] = ("" if not isinstance(info, RecordInfo) or info.is_native else
+                     why.what if why is not None else None)
+    return known[id]
 
 
 def refuse_signature(c: Code, f: Func, at: int | None) -> None:
@@ -217,11 +263,20 @@ def refuse_signature(c: Code, f: Func, at: int | None) -> None:
     assert isinstance(f.info, FunctionInfo)
     if f.info.type_params:
         raise NotSupported(at, "a generic function")
-    for p, (_, slot) in zip(f.info.params, params(f), strict=True):
+    types = [p.type for p in f.info.params]
+    if is_native(f):
         # What asks for a protocol, as `len` does, takes any type that has it.
-        if not (is_native(f) and slot.protocol is not None and slot.readonly):
-            body_type(c, p.type, at)
-    body_type(c, f.info.return_type or VoidType(), at)
+        types = [t for t, (_, slot) in zip(types, params(f), strict=True)
+                 if slot.protocol is None or not slot.readonly]
+    found = [body_type(c, t, at) for t in (*types, f.info.return_type or VoidType())]
+    if is_native(f) and any(isinstance(t, Ref) for t in found):
+        raise NotSupported(at, "a function with @native that takes or gives an object")
+
+
+def refuse_owner(c: Code, f: Func, at: int | None) -> None:
+    """A method of a class that a body can have no objects of."""
+    assert f.owner is not None and isinstance(f.owner.info, RecordInfo)
+    body_type(c, own_type(f.owner), at)
 
 
 def expression_type(c: Code, e: TpyExpr) -> TpyType:
@@ -280,6 +335,11 @@ def variable_type(c: Code, s: TpyVarDecl | TpyForEach) -> TpyType | None:
         init = _text_of(init) or init
     # An IdentityMap has what is asked of it, but is no Mapping.
     found = declared_bound_type(s, c.at.ctx.var_types, init)  # type: ignore[arg-type]
+    said = settled_decl_type(s, c.at.ctx.var_types)  # type: ignore[arg-type]
+    if found is not None and not found.is_value_type() \
+            and any(isinstance(t, TpyType) and readonly_access(t) for t in (said, init)):
+        # What a name refers to is told without it.
+        return ReadonlyType(found)
     if s.type is None and found is not None:
         # The view is the analysis' own choice. One that the program asks for is refused where
         # it comes from.
@@ -445,6 +505,19 @@ def _text_beside_view(c: Code, e: TpyBinOp) -> Picked | None:
     raise MissingFact(line_of(e), f"method of the comparison {e.op}", "the library")
 
 
+# -------------------------------------------------------------------- objects
+
+def taken(c: Code, holder: TpyStmt | TpyCall | TpyMethodCall, *role: str | int | None) -> Answer:
+    """How the place at `holder` that is to have an object of its own, or that names one, gets
+    what it is given: as a new object, one that is moved there, a copy, or only shared."""
+    found = c.file.ast.takings.get(holder, {}).get(role)
+    answers = found.answers if found is not None else None
+    if answers is None or [path for path, _ in answers] != [()]:
+        raise MissingFact(line_of(holder), "answer whether an object is new, moved, copied or "
+                                           "shared", "the analysis")
+    return answers[0][1].answer
+
+
 # ---------------------------------------------------------------------- loops
 
 def counted(c: Code, s: TpyForEach) -> tuple[TpyExpr | None, TpyExpr, TpyExpr | None]:
@@ -473,14 +546,20 @@ class Argument:
     turn: int | None
 
 
-def callee(e: TpyCall) -> FunctionInfo:
-    only(e, "func", "args", "binding", "resolved_function_info", "resolved_import")
+def callee(e: TpyCall | TpyMethodCall) -> FunctionInfo:
+    """The function or method that is called, of `P(1)` the `__init__`."""
+    if isinstance(e, TpyMethodCall):
+        only(e, "obj", "method", "args", "binding", "resolved_function_info", "const_receiver")
+    else:
+        only(e, "func", "args", "binding", "resolved_function_info", "resolved_import")
     found = e.resolved_function_info
     if found is None:
         raise MissingFact(line_of(e), "function that is called", "the analysis")
-    if found.root is not found:
-        raise NotSupported(line_of(e), "a call of a generic function or a class")
-    return found
+    if found.is_constructor and found.root.name != "__init__":
+        raise NotSupported(line_of(e), "a call of a class without __init__")
+    if found.root is not found and not found.is_constructor:
+        raise NotSupported(line_of(e), "a call of a generic function")
+    return found.root
 
 
 def converted(e: TpyCall) -> TpyExpr | None:
@@ -496,8 +575,8 @@ def converted(e: TpyCall) -> TpyExpr | None:
     return e.args[0]
 
 
-def arguments(e: TpyCall) -> list[Argument]:
-    """One for every parameter, in their order. `turn`: when Python runs it:
+def arguments(e: TpyCall | TpyMethodCall) -> list[Argument]:
+    """One for every parameter but `self`, in their order. `turn`: when Python runs it:
     first those by position, then those by name as they are written."""
     fi, binding = callee(e), e.binding
     if binding is None or binding.at is None:

@@ -28,7 +28,7 @@ def read(name: str, number: int | None = None) -> Read:
 
 
 def test_numbers() -> None:
-    program, _ = NUMBERS
+    program = NUMBERS[0]
     area = program.functions[0].id
     overflow = frozenset({Check.OVERFLOW})
     body = MirBody(area, tuple(LocalDecl(n, t, LocalKind.HIDDEN) for n, t in (
@@ -147,7 +147,7 @@ def test_work_grows_with_the_size() -> None:
 
 
 def straight(n: int) -> tuple[Program, MirBody]:
-    program, _ = NUMBERS
+    program = NUMBERS[0]
     names = [f"x{k}" for k in range(n)]
     return program, MirBody(program.functions[0].id, tuple(LocalDecl(x, I32) for x in names), (
         BasicBlock(tuple(Store(Local(x), Literal(1, I32)) for x in names), Return()),))

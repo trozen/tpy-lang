@@ -77,6 +77,11 @@ class Index:
         c = self.classes.get(t.id) if isinstance(t, ClassType) else None
         return isinstance(t, ClassType) and not (c is not None and c.value)
 
+    def is_plain(self, c: ClassId) -> bool:
+        """Whether it is a class of the program with one kind of objects, which variables share."""
+        d = self.classes.get(c)
+        return d is not None and d.native is None and not d.value and not d.type_params
+
     @cached_property
     def own_copy(self) -> frozenset[ClassId]:
         """The classes with a `__copy__`."""

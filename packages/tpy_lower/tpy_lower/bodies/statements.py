@@ -6,8 +6,9 @@ from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from tpy_thir import (
-    Block, Bool, Break, Continue, Count, ExprStmt, ForEach, FunctionDecl, If, Literal, Local,
-    LocalDecl, Read, Return, Stmt, Store, Type, Unit, Value, While, number,
+    Block, Bool, Break, ClassType, Continue, Count, ExprStmt, Field, ForEach, FunctionDecl, If,
+    Literal, Local, LocalDecl, Place, Pointee, Read, Ref, Return, Stmt, Store, Type, Unit, Value,
+    While, number, target_of,
 )
 
 from .. import sema
@@ -28,6 +29,11 @@ def lower_body(code: sema.Code, decl: FunctionDecl, names: Names) -> Lowered:
     problems: list[Unlowered] = []
     found, wrong = variables(code, code.locals - {p.name for p in decl.params})
     problems += wrong.values()
+    try:
+        for n in _objects(code, found):
+            found[n] = target_of(found[n])
+    except Unlowered as e:
+        problems.append(e)
     untyped = names.untyped | {Local(n) for n in wrong}
     decl = replace(decl, locals=tuple(LocalDecl(n, t) for n, t in found.items()))
     values = Values(code, names, decl, untyped)
@@ -49,11 +55,28 @@ def variables(code: sema.Code, names: Collection[str]
             t = sema.body_type(code, sema.variable_type(code, s), line)
             if isinstance(t, Unit):
                 raise NotSupported(line, "a variable without a value (None)")
-            if out.setdefault(name, t) != t and sema.says_type(code, s):
+            known = out.get(name)
+            if isinstance(t, Ref) and isinstance(known, Ref) and t.target == known.target:
+                # Nothing may be changed by a name that something readonly is stored in.
+                out[name] = Ref(t.target, t.readonly or known.readonly)
+            elif out.setdefault(name, t) != t and sema.says_type(code, s):
                 raise NotSupported(line, f"a variable of two types, {name},")
         except Unlowered as e:
             problems.setdefault(name, e)
     return out, problems
+
+
+def _objects(code: sema.Code, types: dict[str, Type]) -> list[str]:
+    """Of the variables of a function that name objects those that are the object: the name is
+    stored once, and what is stored is a new object or a copy. Any other name refers to an
+    object that has a place of its own."""
+    stores: dict[str, list[sema.syntax.TpyVarDecl]] = {}
+    for s, _ in declared(code.statements):
+        if isinstance(s, sema.syntax.TpyVarDecl) and s.init is not None \
+                and isinstance(types.get(s.name), Ref):
+            stores.setdefault(s.name, []).append(s)
+    return [name for name, [first, *more] in stores.items() if not more
+            and sema.taken(code, first, "init", None) in (sema.Answer.NEW, sema.Answer.COPIED)]
 
 
 def declared(body: Sequence[sema.syntax.TpyStmt]
@@ -83,6 +106,11 @@ class _Statements:
     values: Values
     problems: list[Unlowered]
 
+    def __post_init__(self) -> None:
+        # The parameters that are an object, not a reference to one.
+        self.owned = {Local(p.name) for p in self.values.decl.params
+                      if isinstance(p.type, ClassType)}
+
     def body(self, statements: Iterable[sema.syntax.TpyStmt]) -> tuple[Stmt, ...]:
         out: list[Stmt] = []
         for s in statements:
@@ -103,21 +131,42 @@ class _Statements:
             if not syntax.is_constant(s.expr):
                 yield ExprStmt(values.value(s.expr))
         elif isinstance(s, syntax.TpyVarDecl):
-            syntax.only(s, "name", "type", "init")
+            # Where an object is kept that the name is given is decided after the lowering here.
+            syntax.only(s, "name", "type", "init", "rebind_storage")
             if s.init is None:
                 return
             init = values.value(s.init)
             if values.meant(s.name) not in values.untyped:
-                yield self._store(s.name, init, line)
+                yield self._store(s.name, init, line,
+                                  lambda: sema.taken(values.code, s, "init", None))
+        elif isinstance(s, syntax.TpyAssign):
+            syntax.only(s, "target", "value")
+            if not isinstance(s.target, syntax.TpyFieldAccess):
+                raise NotSupported(line, "an assignment to an element")
+            value = values.value(s.value)
+            place = values.field(s.target)
+            yield self._store_at(place, value, line)
         elif isinstance(s, syntax.TpyAugAssign):
-            syntax.only(s, "target", "op", "value", "resolved_binop", "stored_value")
-            if not isinstance(s.target, syntax.TpyName):
-                raise NotSupported(line, f"{s.op}= on anything but a variable")
-            result = values.at(line, values.arithmetic(s, s.target, s.value, line))
+            syntax.only(s, "target", "op", "value", "resolved_binop", "stored_value", "hold_parts")
+            target: Place | None = None
+            if isinstance(s.target, syntax.TpyFieldAccess):
+                target = values.field(s.target)
+                if not isinstance(s.target.obj, syntax.TpyName):
+                    # The object is found once.
+                    held = values.held(target, line)
+                    yield held
+                    target = Field(values.at(line, Pointee(values.at(line, Read(held.place)))),
+                                   target.name)
+            elif not isinstance(s.target, syntax.TpyName):
+                raise NotSupported(line, f"{s.op}= on an element")
+            result = values.at(line, values.arithmetic(s, s.target, s.value, line, target))
             stored = sema.stored_as(s)
             if stored is not None:
                 result = values.into(result, sema.body_type(values.code, stored, line), line)
-            yield self._store(s.target.name, result, line)
+            if target is None:
+                assert isinstance(s.target, syntax.TpyName)
+                target = values.place(s.target.name, line)
+            yield self._store_at(target, result, line)
         elif isinstance(s, syntax.TpyReturn):
             yield from self._return(s, line)
         elif isinstance(s, syntax.TpyIf):
@@ -200,9 +249,20 @@ class _Statements:
         each = values.at(line, Store(place, values.due(number, due, line)))
         return ForEach(counts, source, (each, *self.body(s.body)))
 
-    def _store(self, name: str, value: Value, line: int | None) -> Stmt:
+    def _store(self, name: str, value: Value, line: int | None,
+               taken: Callable[[], sema.Answer]) -> Stmt:
         place = self.values.place(name, line)
-        return Store(place, self.values.due(value, self.values.place_type(place, line), line))
+        if self.values.decl.id.owner is not None and place == Local("self"):
+            raise NotSupported(line, "an assignment to self")
+        if place in self.owned:
+            raise NotSupported(line, f"an assignment to the parameter {name}, which owns its "
+                                     "object,")
+        return self._store_at(place, value, line, taken)
+
+    def _store_at(self, place: Place, value: Value, line: int | None,
+                  taken: Callable[[], sema.Answer] | None = None) -> Stmt:
+        want = self.values.place_type(place, line)
+        return Store(place, self.values.due(value, want, line, taken))
 
     def _return(self, s: sema.syntax.TpyReturn, line: int | None) -> Iterator[Stmt]:
         sema.syntax.only(s, "value", "value_type")
@@ -210,7 +270,8 @@ class _Statements:
         if s.value is None or sema.syntax.is_none(s.value):
             yield Return()
             return
-        value = self.values.due(self.values.value(s.value), result, line)
+        value = self.values.due(self.values.value(s.value), result, line,
+                                lambda: sema.taken(self.values.code, s, "value", None))
         if isinstance(result, Unit):
             yield ExprStmt(value)
             yield Return()

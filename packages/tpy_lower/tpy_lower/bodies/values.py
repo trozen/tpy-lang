@@ -10,10 +10,10 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from tpy_thir import (
-    INTEGERS, NUMBERS, BigInt, Block, Bool, Call, Check, Convert, Fixed, FixedInt, Float, FuncId,
-    FunctionDecl, Global, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Node, Op,
-    Operation, Place, Read, Store, Type, TypeVar, Typing, Value, always_fits, checks_of,
-    target_of,
+    INTEGERS, NUMBERS, BigInt, Block, Bool, Borrow, Call, Check, ClassType, Convert, Copy, Field,
+    Fixed, FixedInt, Float, FuncId, FunctionDecl, FunctionKind, Global, Index, Literal, Local,
+    LocalDecl, LocalKind, Logic, LogicOp, Move, Node, Op, Operation, Place, Pointee, Read, Ref,
+    Store, Type, TypeVar, Typing, Value, always_fits, checks_of, takes, target_of,
 )
 
 from .. import sema
@@ -107,14 +107,66 @@ class Values:
         """Puts a value into a variable of its own."""
         return self.at(line, Store(self.hidden_local(self._type(value, line)), value))
 
+    def field(self, e: sema.syntax.TpyFieldAccess) -> Field:
+        """The place `obj.name`. A new object has none before it is lent."""
+        line = sema.syntax.line_of(e)
+        sema.syntax.only(e, "obj", "field", "is_write_target")
+        obj = self._object(e.obj)
+        if obj is None:
+            raise NotSupported(line, sema.syntax.shown(e))
+        # A name that is the object itself is lent only to be looked into at once.
+        of = obj.place if isinstance(obj, Borrow) else self.at(line, Pointee(obj))
+        return self.at(line, Field(of, e.field))
+
+    def _object(self, e: sema.syntax.TpyExpr) -> Value | None:
+        """A reference to the object that `e` gives; None: that is no object."""
+        value, line = self.value(e), sema.syntax.line_of(e)
+        t = self._type(value, line)
+        if not isinstance(t, (Ref, ClassType)):
+            return None
+        return self.due(value, t if isinstance(t, Ref) else Ref(t), line)
+
+    def held(self, place: Field, line: int | None) -> Store:
+        """Puts the reference by which a field is reached into a variable of its own."""
+        of = place.place
+        return self._hidden(of.value if isinstance(of, Pointee) else
+                            self.at(line, Borrow(of)), line)
+
     # ---------------------------------------------------------------- values
 
-    def due(self, value: Value, want: Type, line: int | None) -> Value:
+    def due(self, value: Value, want: Type, line: int | None,
+            taken: Callable[[], sema.Answer] | None = None) -> Value:
         """A value where something of the type `want` is due. Where the program converts one,
-        the analysis has said so, and it is converted already."""
-        if self._type(value, line) != want:
+        the analysis has said so, and it is converted already. `taken`: how the place gets an
+        object of its own, where it is to have one."""
+        t = self._type(value, line)
+        if isinstance(want, (Ref, ClassType)) and target_of(t) == target_of(want):
+            return self._given(value, t, want, line, taken)
+        if t != want:
             raise MissingFact(line, "conversion to the type that is due", "the analysis")
         return value
+
+    def _given(self, value: Value, t: Type, want: Ref | ClassType, line: int | None,
+               taken: Callable[[], sema.Answer] | None) -> Value:
+        """An object, or a reference to one, as what is due: the one place that moves, copies
+        or lends an object."""
+        if isinstance(want, Ref):
+            if isinstance(t, ClassType):
+                # Until when the object lives is decided after the lowering.
+                new = self._hidden(value, line)
+                return self.at(line, Block((new,), self.at(line, Borrow(new.place))))
+            if takes(want, t):
+                return value
+            raise MissingFact(line, "copy of a readonly object", "the analysis")
+        if t == want:
+            return value
+        how = taken() if taken is not None else None
+        if how is sema.Answer.MOVED:
+            return self.at(line, Move(value.place if isinstance(value, Borrow) else
+                                      self.at(line, Pointee(value))))
+        if how is sema.Answer.COPIED:
+            return self.at(line, Copy(value))
+        raise MissingFact(line, "object to hand over", "the analysis")
 
     def into(self, value: Value, want: Type, line: int | None) -> Value:
         """A value as the type `want`, which the analysis has said that it is taken as."""
@@ -158,8 +210,8 @@ class Values:
     def test(self, e: sema.syntax.TpyExpr) -> Value:
         """What decides an `if`, a `while`, an `and`."""
         line = sema.syntax.line_of(e)
-        value = self.value(e)
-        if e.truth_test is not None or self._type(value, line) != Bool():
+        value = self.value(e) if e.truth_test is None else None
+        if value is None or self._type(value, line) != Bool():
             raise NotSupported(line, "the truth of anything but a bool")
         return value
 
@@ -172,8 +224,9 @@ class Values:
         if isinstance(e, sema.syntax.TpyCoerce):
             sema.syntax.only(e, "expr", "actual_type", "expected_type", "coercion", "context_kind",
                              "context_msg", "by_step")
-            return self.into(self.value(e.expr, literal),
-                             sema.body_type(self.code, e.expected_type, line), line)
+            value = self.value(e.expr, literal)
+            want = sema.body_type(self.code, e.expected_type, line)
+            return (self.due if isinstance(want, Ref) else self.into)(value, want, line)
         if isinstance(e, sema.syntax.TpyBoolLiteral):
             return Literal(e.value, Bool())
         if isinstance(e, (sema.syntax.TpyStrLiteral, sema.syntax.TpyBytesLiteral)):
@@ -182,7 +235,11 @@ class Values:
                 self.code, sema.expression_type(self.code, e), line))
         if isinstance(e, sema.syntax.TpyName):
             sema.syntax.only(e, "name")
-            return Read(self.place(e.name, line))
+            place = self.place(e.name, line)
+            is_object = isinstance(self.place_type(place, line), ClassType)
+            return Borrow(place) if is_object else Read(place)
+        if isinstance(e, sema.syntax.TpyFieldAccess):
+            return Read(self.field(e))
         if isinstance(e, sema.syntax.TpyUnaryOp):
             return self._unary(e, line)
         if isinstance(e, sema.syntax.TpyBinOp):
@@ -191,6 +248,8 @@ class Values:
             return self._chain(e, line)
         if isinstance(e, sema.syntax.TpyCall):
             return self._call(e, line)
+        if isinstance(e, sema.syntax.TpyMethodCall):
+            return self._method_call(e, line)
         raise NotSupported(line, sema.syntax.shown(e))
 
     # ------------------------------------------------------------- operators
@@ -218,26 +277,29 @@ class Values:
 
     def arithmetic(self, e: sema.syntax.TpyBinOp | sema.syntax.TpyAugAssign,
                    left: sema.syntax.TpyExpr, right: sema.syntax.TpyExpr,
-                   line: int | None) -> Value:
+                   line: int | None, at: Place | None = None) -> Value:
         """`left op right`, also where it is written `left op= right`. Python has whole
         numbers of any size: the operation is one on numbers of its result's type, and the
         operands are converted to that. Only `/` of two whole numbers is not: it gives the
         float next to the exact quotient, which the quotient of two floats is not always.
-        An operator of any other type is a call of the method that the analysis picked."""
+        An operator of any other type is a call of the method that the analysis picked.
+        `at`: the place of `left`, where that has been looked up."""
         if e.op not in _ARITHMETIC:
             raise NotSupported(line, f"the operator {_WRITTEN.get(e.op, e.op)}")
+        def first() -> Value:
+            return self.value(left) if at is None else self.at(line, Read(at))
+
         picked = sema.picked(self.code, e)
         result = sema.body_type(self.code, sema.result_type(self.code, e), line)
         if not isinstance(result, NUMBERS):
             if e.op != "+":
                 raise NotSupported(line, f"the operator {_WRITTEN.get(e.op, e.op)} on anything "
                                          "but numbers")
-            return self._method(picked, self.value(left), self.value(right), line)
-        takes = picked.left, picked.right
-        values = [self.value(x) for x in (left, right)]
+            return self._method(picked, first(), self.value(right), line)
+        values = [first(), self.value(right)]
         wants = [result, result]
         if e.op == "div" and all(isinstance(self._type(v, line), INTEGERS) for v in values):
-            wants = [self._number(t, e.op, line) for t in takes]
+            wants = [self._number(t, e.op, line) for t in (picked.left, picked.right)]
         return self._arithmetic(_ARITHMETIC[e.op], tuple(
             self.into(v, t, line) for v, t in zip(values, wants)), result, line,
             sema.never_zero(e))
@@ -268,11 +330,11 @@ class Values:
         line = sema.syntax.line_of(e)
         picked = sema.compared(self.code, e)
         own = self._operand_types(e)
-        takes = [sema.body_type(self.code, t, line) for t in (picked.left, picked.right)]
+        wants = [sema.body_type(self.code, t, line) for t in (picked.left, picked.right)]
         args = tuple(
             self.into(v if v is not None else self.value(x, literal), t, line)
-            for v, x, literal, t in zip((left, right), (e.left, e.right), own, takes))
-        if not all(isinstance(t, (*NUMBERS, Bool)) for t in takes):
+            for v, x, literal, t in zip((left, right), (e.left, e.right), own, wants))
+        if not all(isinstance(t, (*NUMBERS, Bool)) for t in wants):
             return self.at(line, self._method(picked, *args, line))
         return self.at(line, Op(_COMPARISONS[e.op], args, frozenset(), Bool()))
 
@@ -342,28 +404,51 @@ class Values:
                 of, to = (sema.type_name(self.code, x) for x in (given, e))
                 raise NotSupported(line, f"a conversion of {of} to {to}")
             return self.convert(value, want, line)
+        return self._called(e, (), line)
+
+    def _method_call(self, e: sema.syntax.TpyMethodCall, line: int | None) -> Value:
+        sema.callee(e)
+        receiver = self._object(e.obj)
+        if receiver is None:
+            raise NotSupported(line, sema.syntax.shown(e))
+        return self._called(e, (receiver,), line)
+
+    def _called(self, e: sema.syntax.TpyCall | sema.syntax.TpyMethodCall,
+                receiver: tuple[Value, ...], line: int | None) -> Value:
+        """A call of a function, of a class, or with a `receiver` of a method."""
         fid = self.names.use(sema.callee(e), line)
         fn = self.names.index.functions[fid]
-        args: list[Value] = []
+        new = fn.kind is FunctionKind.INIT
+        if new and receiver:
+            raise NotSupported(line, "a call of __init__")
+        first = int(new or bool(receiver))
+        args = [self.due(r, p.type, line) for r, p in zip(receiver, fn.params)]
         # What a parameter asks for by a protocol alone has the type of what it is given.
         given_types: dict[str, Type] = {}
-        turns: list[tuple[int, int]] = []
-        for k, (p, a) in enumerate(zip(fn.params, sema.arguments(e), strict=True)):
+        # What a method is called on runs before all that it is given.
+        turns = [(-1, k) for k in range(len(receiver))]
+        given = zip(fn.params[first:], sema.arguments(e), strict=True)
+        for k, (p, a) in enumerate(given):
             if a.turn is None:
                 args.append(self._default(self.names.codes[fid.module], a.value, p.type, line))
                 continue
-            turns.append((a.turn, k))
+            turns.append((a.turn, len(args)))
             value, want = self.value(a.value), target_of(p.type)
             if isinstance(want, TypeVar):
                 name, want = want.name, self._type(value, line)
+                if isinstance(want, (Ref, ClassType)):
+                    raise NotSupported(line, f"a call of {fid.name} for an object")
                 given_types[name] = want
-            args.append(self.due(value, want, line))
+            else:
+                want = p.type if isinstance(want, ClassType) else want
+            args.append(self.due(value, want, line, lambda: sema.taken(self.code, e, "param", k)))
         written = [k for _, k in sorted(turns)]
         order = None
         if written != sorted(written):
             order = *written, *sorted(set(range(len(args))) - set(written))
         types = tuple(given_types[p.name] for p in fn.type_params)
-        return Call(Fixed(fid), types, tuple(args), fn.result, order=order)
+        result = target_of(fn.params[0].type) if new else fn.result
+        return Call(Fixed(fid, new), types, tuple(args), result, order=order)
 
     def _default(self, code: sema.Code, e: sema.syntax.TpyExpr, want: Type, line: int | None
                  ) -> Value:

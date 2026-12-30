@@ -1190,6 +1190,7 @@ cases/globals/error_module_join_pin
 cases/globals/error_name_assign
 cases/globals/error_narrowed_global_boolop_call
 cases/globals/error_narrowed_global_stale_call
+cases/globals/error_reference_global_rebind_parameter
 cases/globals/error_reference_global_rebind_value_tuple
 cases/globals/error_scalar_read_before_shadow
 cases/globals/error_tuple_member_off_rebound_global
@@ -2277,6 +2278,14 @@ cases/nested_def/error_try_def_read_in_handler
 cases/nested_def/error_two_block_defs_read_after
 cases/new_thir/big_int
 cases/new_thir/bytes
+cases/new_thir/classes_constructors
+cases/new_thir/classes_differences
+cases/new_thir/classes_hidden
+cases/new_thir/classes_module_variables
+cases/new_thir/classes_modules
+cases/new_thir/classes_names
+cases/new_thir/classes_owned
+cases/new_thir/classes_texts
 cases/new_thir/functions
 cases/new_thir/macro_blocks
 cases/new_thir/names
@@ -2289,6 +2298,8 @@ cases/new_thir/panic_big_int_step_zero
 cases/new_thir/panic_big_int_zero_division
 cases/new_thir/panic_float_too_large
 cases/new_thir/panic_narrowing
+cases/new_thir/panic_object_constructor
+cases/new_thir/panic_object_statement
 cases/new_thir/panic_overflow
 cases/new_thir/panic_overflow_inside
 cases/new_thir/panic_range_step_zero

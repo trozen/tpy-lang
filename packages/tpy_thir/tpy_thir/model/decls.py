@@ -327,8 +327,8 @@ class NativeClass:
 class ClassDecl:
     """A class of the program or the library: `class P: x: int32`.
 
-      `fields`: in the order they are declared; or a `NativeClass`, where only the
-          outputs know what an object holds.
+      `fields`: in the order in which `__init__` stores them first; or a `NativeClass`,
+          where only the outputs know what an object holds.
       `value`: a value type: a variable has a value of its own, as with a number,
           and never shares one object with another variable.
       `copyable`: the type parameters whose types have to be copyable for an object

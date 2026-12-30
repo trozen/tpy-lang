@@ -164,7 +164,8 @@ some locals as views and compares them by the methods of these. Any other C++ te
 `@native(cpp_template=...)`. Any other declaration
 enters with the program that needs it, and each program has to be right on the real
 library too. `testlib.py` holds what only tests use, `print` with one value
-per call, which `builtins` passes on until the real `print` compiles. It prints `bytes` as the
+per call and, if wanted, a word before it that names the section of the case, which `builtins`
+passes on until the real `print` compiles. It prints `bytes` as the
 real one does, by the runtime's `BytesPrinter`, so without a copy.
 `tests/test_new_thir_lib.py` holds the declarations to the real ones, and
 `tests/test_new_thir_run.py` runs the same cases on the real library.

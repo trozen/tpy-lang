@@ -22,20 +22,19 @@ from tpyc.parse.nodes import (
 from ..errors import NotSupported
 
 __all__ = [
-    "TpyAugAssign", "TpyBinOp", "TpyBlock", "TpyBoolLiteral", "TpyBreak", "TpyBytesLiteral",
-    "TpyCall", "TpyChainedCompare", "TpyCoerce", "TpyContinue", "TpyExpr", "TpyExprStmt",
-    "TpyFloatLiteral", "TpyForEach", "TpyFunction", "TpyGlobal", "TpyIf", "TpyImport",
-    "TpyIntLiteral", "TpyMethodCall", "TpyName", "TpyPassStmt", "TpyReturn", "TpyStmt",
-    "TpyStrLiteral",
-    "TpyUnaryOp", "TpyVarDecl", "TpyWhile", "bound_name", "is_constant", "is_none",
-    "line_of", "only", "shown",
+    "TpyAssign", "TpyAugAssign", "TpyBinOp", "TpyBlock", "TpyBoolLiteral", "TpyBreak",
+    "TpyBytesLiteral", "TpyCall", "TpyChainedCompare", "TpyCoerce", "TpyContinue", "TpyExpr",
+    "TpyExprStmt", "TpyFieldAccess", "TpyFloatLiteral", "TpyForEach", "TpyFunction", "TpyGlobal",
+    "TpyIf", "TpyImport", "TpyIntLiteral", "TpyMethodCall", "TpyName", "TpyPassStmt", "TpyReturn",
+    "TpyStmt", "TpyStrLiteral", "TpyUnaryOp", "TpyVarDecl", "TpyWhile", "bound_name", "is_constant",
+    "is_none", "line_of", "only", "shown",
 ]
 
 # What a node says about where it stands, how it was written or what comes after
 # it, never about what it does.
 _BESIDE = frozenset({
     "loc", "live_names_after", "cond_right", "default_decl", "written_annotation", "target_loc",
-    "rebinds_existing", "chain", "select_use", "bool_group_cont",
+    "rebinds_existing", "chain", "stands_for", "select_use", "bool_group_cont",
 })
 # What each is for the user.
 WORDS: dict[type, str] = {
@@ -80,6 +79,8 @@ FORMS: dict[tuple[type, str], str] = {
     (TpyReturn, "finally_deferred_capture"): "a `return` out of a `try` with `finally`",
     (TpyAugAssign, "resolved_inplace"): "an operator that changes an object",
     (TpyName, "is_function_ref"): "a function as a value",
+    (TpyBinOp, "truth_test"): "the truth of anything but a bool",
+    (TpyUnaryOp, "truth_test"): "the truth of anything but a bool",
     (TpyBinOp, "optional_safe_eq"): "a comparison with None",
     (TpyCall, "kwargs"): "a call with arguments by name",
     (TpyCall, "double_star_unpack"): "a call with `**`",
@@ -92,6 +93,21 @@ FORMS: dict[tuple[type, str], str] = {
     (TpyCall, "isinstance_type"): "isinstance",
     (TpyCall, "cast_target_type"): "a cast",
     (TpyCall, "macro_expansion"): "a call that a macro replaces",
+    (TpyMethodCall, "kwargs"): "a call with arguments by name",
+    (TpyMethodCall, "double_star_unpack"): "a call with `**`",
+    (TpyMethodCall, "type_args"): "a call with type arguments",
+    (TpyMethodCall, "inferred_type_args"): "a call of a generic function",
+    (TpyMethodCall, "resolved_import"): "a call by the name of a module",
+    (TpyMethodCall, "user_module_call"): "a call by the name of a module",
+    (TpyMethodCall, "builtin_module_call"): "a call by the name of a module",
+    (TpyMethodCall, "macro_expansion"): "a call by the name of a module",
+    (TpyMethodCall, "is_static_call"): "a call of a method without an object",
+    (TpyMethodCall, "unbound_self_parent_type"): "a call of a method without an object",
+    (TpyMethodCall, "super_parent_type"): "`super()`",
+    (TpyFieldAccess, "module_var_access"): "a variable of an imported module",
+    (TpyFieldAccess, "class_constant_owner"): "a variable of a class",
+    (TpyFieldAccess, "enum_member_of"): "an enum",
+    (TpyFieldAccess, "resolved_property"): "a property",
     (TpyFunction, "overload_form"): "an overloaded function",
     (TpyFunction, "linkage"): "an exported function",
 }

@@ -13,8 +13,8 @@ from tpy_analyze import analyze
 from tpy_analyze.does import Doing
 from tpy_analyze.moves import moves
 from tpy_analyze.saves import Operands
-from tpy_analyze.slots import slots
-from tpy_mir import BodyId, BodyPart, MirBody, MirResult, Storage, Summary
+from tpy_analyze.slots import Variables, slots
+from tpy_mir import BodyId, BodyPart, Gathered, MirBody, MirResult, Storage
 from tpy_thir import (
     BigInt, Binding, BindingKind, Block, Break, Bytes, Call, Convert, Count, ExprStmt, ForEach,
     FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module,
@@ -375,10 +375,17 @@ def test_a_type_that_does_not_say_whether_it_can_be_modified_is_an_error(
     assert taken(f(A_NEW, Store(A, of(CUT, read("a"), of(SIZE, read("a")))))) == [True]
 
 
+def variables(fn: FunctionDecl) -> Variables:
+    program = Program((Module("main"),), (*FUNCTIONS, fn), (), (), (GlobalDecl(G, STR),), "main")
+    doing = Doing(program, index_of(program))
+    doing.looks |= dict.fromkeys((g.id for g in FUNCTIONS), 0)
+    return slots(doing, fn, Gathered(), MirResult())
+
+
 def test_a_loop_that_stores_to_a_variable_is_told() -> None:
     """Its value is not among the stores, so nobody may take these for all."""
     fn = f(Store(K, num(1)), Store(P, text()), loop(Store(Q, text())))
-    found = slots(fn, MirResult(Summary()))
+    found = variables(fn)
     assert found.stores["k"] == 2 and len(found.given["k"]) == 1
     assert found.all_given("k") is None
     assert found.all_given("p") == [fn.statements[1]] and found.all_given("a") == []
@@ -400,7 +407,7 @@ def test_the_numbers_in_each_list() -> None:
             lists[BodyId(n.number)] = (*n.body, n.value)
         elif isinstance(n, ForEach):
             lists[BodyId(n.number)] = n.body
-    found = slots(fn, MirResult(Summary())).within
+    found = variables(fn).within
     assert {k: list(v) for k, v in found.items()} == {
         k: [n.number for n in walk(v) if isinstance(n, (Stmt, Value))] for k, v in lists.items()}
 
@@ -411,7 +418,7 @@ def test_what_is_not_known_is_an_error() -> None:
     index = index_of(program)
     for s, what in ((Stmt(), "the values of"), (ExprStmt(Value()), "what this reads")):
         with pytest.raises(TypeError, match=f"no rule for {what}"):
-            result = MirResult(Summary())
+            result = MirResult()
             ran = Operands(Doing(program, index), replace(fn, body=()), result)
             moves(index, replace(fn, body=(s,)), MirBody(fn.id, (), ()), {},
                   {BodyId(): range(0)}, ran, result)

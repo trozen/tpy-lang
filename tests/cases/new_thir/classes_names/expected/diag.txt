@@ -1,0 +1,6 @@
+fixtures.py:22: warning: returns a copy of str field 'self.name'; use -> StrView for zero-copy access or -> String to silence this warning
+part_jumps.py:15: warning: Result borrows from temporary argument 'p'; the temporary is destroyed at end-of-statement
+part_loops.py:35: warning: Result borrows from temporary argument 'p'; the temporary is destroyed at end-of-statement
+part_rebind.py:83: warning: Result borrows from temporary argument 'p'; the temporary is destroyed at end-of-statement
+part_rebind.py:86: warning: Result borrows from temporary argument 'p'; the temporary is destroyed at end-of-statement
+main.py:95: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement

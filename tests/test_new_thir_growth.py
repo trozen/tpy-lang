@@ -73,6 +73,20 @@ def _refused_lowering(n: int) -> str:
     return "def f(n: int32) -> None:\n" + _each(n, "    if n:\n        pass\n")
 
 
+def _refused_classes(n: int) -> str:
+    """Each has a field and a method that C++ cannot have, told of no statement."""
+    return _each(n, """\
+class C$:
+    n: int32
+    C$: int32
+    def __init__(self, n: int32) -> None:
+        self.n = n
+        self.C$ = n
+    def n(self) -> int32:
+        return 1
+""")
+
+
 def _calls_x_globals(n: int) -> str:
     return (_each(n, "G$ = $\n") + "def w() -> int32:\n    global " + _each(n, "G$", ", ")
             + "\n" + _each(n, "    G$ = $\n") + "    return 1\ndef r() -> int32:\n    return 1\n"
@@ -181,6 +195,90 @@ def _circle(n: int) -> str:
         f"    return f{(k + 1) % n}(n) + 1\n" for k in range(n))
 
 
+def _classes(n: int) -> str:
+    """Each function changes objects of a class of its own, and calls the one before."""
+    return "def f0(n: int32) -> None:\n    pass\n" + _each(n, """\
+class P$:
+    a: int32
+    b: str
+    def __init__(self, a: int32, b: str) -> None:
+        self.a = a
+        self.b = b
+    def m(self, other: 'P$') -> None:
+        self.a = other.a
+        self.b = self.b + other.b
+""") + "".join(f"""\
+def g{k}(p: P{k}) -> None:
+    p.a = 1
+def f{k + 1}(n: int32) -> None:
+    p = P{k}(n, 'a')
+    q = p
+    q.m(P{k}(n, 'b'))
+    g{k}(q)
+    f{k}(n)
+""" for k in range(n))
+
+
+def _classes_of_module(n: int) -> str:
+    """Each function changes all fields of all objects of the module that those before it do."""
+    return (_each(n, """\
+class C$:
+    a: int32
+    b: int32
+    def __init__(self, v: int32) -> None:
+        self.a = v
+        self.b = v
+""") + _each(n, "G$ = C$(1)\n") + "def h0(v: int32) -> None:\n    pass\n"
+            + "".join(f"def h{k + 1}(v: int32) -> None:\n    G{k}.a = v\n    G{k}.b = v\n"
+                      f"    h{k}(v)\n" for k in range(n)))
+
+
+def _fields(n: int) -> str:
+    return ("class P:\n" + _each(n, "    x$: int32\n")
+            + "    def __init__(self, n: int32) -> None:\n" + _each(n, "        self.x$ = n\n")
+            + "    def m(self) -> None:\n" + _each(n, "        self.x$ += self.x0\n")
+            + "def f(p: P) -> None:\n" + _each(n, "    p.m()\n    p.x$ = 1\n"))
+
+
+_ONE = ("class P:\n    n: int32\n    s: str\n    def __init__(self, n: int32) -> None:\n"
+        "        self.n = n\n        self.s = 'a'\n    def m(self) -> int32:\n"
+        "        self.s = self.s + 'b'\n        return self.n\n"
+        "def same(p: P) -> P:\n    p.m()\n    return p\n"
+        "def two(a: P, b: P) -> int32:\n    return a.m() + b.m()\n")
+
+
+def _objects(n: int) -> str:
+    return _ONE + "def f(b: bool) -> None:\n" + _each(n, """\
+    p$ = P($)
+    q$ = p$
+    if b:
+        q$ = P($)
+    s$ = q$.s
+    q$.m()
+    two(same(P($)), same(q$))
+""")
+
+
+def _objects_in_arms(n: int) -> str:
+    """Each arm is one deeper than the last, and gives a name of its own and one of all objects."""
+    return (_ONE + "def f(n: int32) -> None:\n    q = P(0)\n    if n < 0:\n        q.m()\n"
+            + _each(n, "    elif n < $:\n        q = P($)\n        p$ = P($)\n        r$ = q\n"
+                       "        r$.m()\n        p$.m()\n")
+            + "    q.m()\n")
+
+
+def _one_name(n: int) -> str:
+    """One name for all objects, and names that get it from each other."""
+    return (_ONE + "def f(b: bool) -> None:\n    q = P(0)\n    r0 = q\n"
+            + _each(n, "    q = P($)\n    q.m()\n")
+            + "".join(f"    r{k + 1} = r{k}\n" for k in range(n)))
+
+
+def _circle_of_objects(n: int) -> str:
+    return _ONE + "".join(f"def f{k}(p: P) -> None:\n    q = P({k})\n    p.n = q.n\n"
+                          f"    f{(k + 1) % n}(q)\n" for k in range(n))
+
+
 def _module_code(n: int) -> str:
     return _SAY + _each(n, "X$ = say($)\n")
 
@@ -211,7 +309,7 @@ def _work(source: str, folder: Path) -> tuple[int, int]:
         try:
             backend.emit(modules, backend.CodeGenOptions(), glue=False)
         except backend.NotSupportedError:
-            assert "g(1)" in source or "if n:" in source
+            assert any(x in source for x in ("g(1)", "if n:", "def n(self)"))
 
     before = sys.getprofile(), sys.gettrace()
     with activate_compiler(compiler):
@@ -229,18 +327,20 @@ def _work(source: str, folder: Path) -> tuple[int, int]:
     return calls, lines
 
 
-# Here the answer itself grows faster: the lines of each level are set further in, and
-# what a function does is said in full for each one.
-_LIMITS = {_depth: 2.04, _first_set: 2.04, _functions_x_globals: 2.12}
+# Here the answer itself grows faster: the lines of each level are set further in. And of a list
+# that is twice as deep one more step is needed to find what is around it.
+_LIMITS = {_depth: 2.04, _first_set: 2.04, _objects_in_arms: 2.04}
 
 
 @pytest.mark.parametrize("shape, size", [
     (_statements, 40), (_bodies, 25), (_loops, 20), (_depth, 20), (_refused, 40),
-    (_refused_lowering, 40), (_calls_x_globals, 40), (_keywords, 25), (_nested, 12),
-    (_chain, 30), (_sum, 40), (_constants, 40), (_elif, 40), (_first_set, 40),
-    (_functions, 40), (_functions_x_globals, 40), (_circle, 40),
+    (_refused_lowering, 40), (_refused_classes, 20), (_calls_x_globals, 40),
+    (_keywords, 25), (_nested, 12), (_chain, 30), (_sum, 40), (_constants, 40), (_elif, 40),
+    (_first_set, 40), (_functions, 40), (_functions_x_globals, 40), (_circle, 40),
     (_int_views, 40), (_int_calls, 6), (_int_loops, 20),
     (_text_views, 40), (_macros, 15),
+    (_classes, 20), (_classes_of_module, 20), (_fields, 30), (_objects, 20), (_one_name, 40),
+    (_objects_in_arms, 20), (_circle_of_objects, 30),
     (_module_code, 40), (_modules, 25),
 ], ids=lambda x: x.__name__.strip("_") if callable(x) else "")
 def test_twice_the_program_more_is_twice_the_work_more(

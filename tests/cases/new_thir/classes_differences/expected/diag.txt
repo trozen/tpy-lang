@@ -1,0 +1,22 @@
+main.py:22: warning: Own[P] param 'other' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:33: warning: copies P into owned storage; use copy() to make this explicit
+main.py:43: warning: field 'm' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+main.py:43: warning: field 'big' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+main.py:57: warning: instance method called in __init__ before all fields are initialized; the method may access uninitialized fields
+main.py:69: warning: copies P into owned storage; use copy() to make this explicit
+main.py:79: warning: Own[P] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:84: warning: Own[P] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:95: warning: copies P into owned storage; use copy() to make this explicit ('q' is bound to existing storage at line 92)
+main.py:98: warning: Own[P] param 'b' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:112: warning: copies P into owned storage; use copy() to make this explicit
+main.py:118: warning: copies P into owned storage; use copy() to make this explicit
+main.py:120: warning: copies P into owned storage; use copy() to make this explicit ('q' is bound to existing storage at line 119)
+main.py:135: warning: copies P into owned storage; use copy() to make this explicit
+main.py:140: warning: copies P into owned storage; use copy() to make this explicit
+main.py:144: warning: copies P into owned storage; use copy() to make this explicit
+main.py:145: warning: copies P into owned storage; use copy() to make this explicit
+main.py:146: warning: copies P into owned storage; use copy() to make this explicit
+main.py:147: warning: copies P into owned storage; use copy() to make this explicit
+main.py:155: warning: copies P into owned storage; use copy() to make this explicit ('look' is bound to existing storage at line 154)
+main.py:162: warning: copies P into owned storage; use copy() to make this explicit
+main.py:162: warning: copies P into owned storage; use copy() to make this explicit ('z' is bound to existing storage at line 161)

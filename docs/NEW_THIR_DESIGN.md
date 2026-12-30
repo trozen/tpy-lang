@@ -1,10 +1,11 @@
 # New THIR, MIR and C++ printer -- Design
 
-**Status (2026-12-28): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
+**Status (2026-12-30): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
 deleted. Built: the two data packages, `tpy_thir` and `tpy_mir`; of `tpy_lower` the declarations of functions and classes,
-and bodies over `int`, fixed-size integers, floats, `bool`, `str` and `bytes`, with `while` and loops over `range(..)`;
-`tpy_analyze` and `tpy_cpp` for the same bodies. `tpyc/backend.py` runs them one after the other. Everything else in a
-program is an error at its line that names it ("compiling a class is not supported yet").** The checker accepts what
+and bodies over `int`, fixed-size integers, floats, `bool`, `str` and `bytes`, with `while` and loops over `range(..)`,
+and with objects of plain classes [116]; `tpy_analyze` and `tpy_cpp` for the same bodies.
+`tpyc/backend.py` runs them one after the other. Everything else in a
+program is an error at its line that names it ("compiling a class with a base class is not supported yet").** The checker accepts what
 small programs need and refuses the forms that have no rules yet. The pipeline is to replace the old lowering
 (`tpyc/thir/lower/`), THIR, MIR and C++ printer, on trial: the checkpoint in "The route" decides whether it goes on. Sema
 stays and gains the facts it lacks.
@@ -72,6 +73,7 @@ Five packages of one uv workspace, each with its declared dependencies and one p
   switch itself needs the whole suite, and these closed (user, 2026-12-24):
   BUGS.md#moved-into-local-moved-under-alias, BUGS.md#yielded-local-moved-under-consumer,
   BUGS.md#bool-select-local-moved-under-name, BUGS.md#with-target-manager-moved-after-block.
+  And the two texts that entry 116 says are copied are moved, as on master (user, 2026-12-30).
   `scripts/new_thir/run_frozen.py` runs them and gives each a verdict; the tests are
   listed in `tests/new_thir_checkpoint.json`.
 - **Tests** [66]: each package alone (seconds); language tests on a small test library (about a minute); the tests that
@@ -317,7 +319,10 @@ Rules
   right side; then the store. A user get / set pair: two Calls, receiver and key once. [47]
 - The callee is the first operand (`d.f(d.replace())` calls the old f). Unpacking secures every right side before the first
   store. `__init__` takes the not yet built self (so does `super().__init__`); its stores run in source order. [13, 21, 38]
-- A fresh value where a reference is taken: a hidden local, `block { _h = ...; => f(&_h) }`, at that place. [20]
+- A fresh value where a reference is taken: a hidden local, `block { _h = ...; => f(&_h) }`, at that place. [20] How long such
+  an object lives is MIR's answer: as long as anything may refer to it, which can be past the end of the block.
+- A local whose type is a class is the object itself if the function stores it at exactly one place and what is stored there
+  is a new object or a copy. Any other local that names an object is a reference, and so is every variable of a module.
 - One Raise / Try for thrown and returned errors; the class decides. A returned error is caught only by its own name, else
   declared by the function, else refused; `except Exception` / bare `except` catch thrown ones only; both kinds of handler may
   stand in one Try; finally runs for both. Bare raise only inside a handler. Loop else = a flag. A ForEach ends when its
@@ -515,6 +520,7 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
 - **95** (2026-12-25) How something can fail is a `Failure`; `Fail` is the end of a MIR block that leaves with an error.
 - **96** (2026-12-25) What a call does has one form, `Effects`: declared for a library function, worked out by MIR for one with
   a body, whose `Summary` adds the lines of the changes, the methods it runs, and what it changes while it walks something.
+  The summary is for people: it is worked out only when asked for, beside the results, and no output reads it.
 - **97** (2026-12-25) A list of statements of THIR is named by a `BodyId`; a block is always one of MIR.
 - **98** (2026-12-25) The checker runs in every compile. What it finds is a mistake of the compiler: the build stops and says
   so, with the line of the user's source.
@@ -648,7 +654,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     list of statements that it lives in, used or not, one that is a parameter in the whole function (2026-12-29); a macro's
     `x` in `show(t)` ends with its Block. Views are not asked about where the result goes back into the variable with no step before: a
     view of it is there only where nothing does, so none is in use then. `out += x` in a loop and `result = out` behind it
-    make `out` longer in place. A variable of the module is handed over only in `G = G + x`. Every other
+    make `out` longer in place. A variable of the module is handed over only in `G = G + x`, a field only in
+    `p.name = p.name + x`, where the object is found by a name (2026-12-30). Every other
     operand is given as a variable or, by the printer, as a view: `std::string_view{..}`.
   - An operand that may be a view of `t`, as in `t + t`, would have to be saved, which copies the same text: `t` is lent then.
     One that is saved for Python's order has a text of its own, and `t` is handed over.
@@ -704,6 +711,56 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     the name begins with a word of C++ (`long int`, `double`) or with `int32_t` and the like, which no name of a program is.
   - A constant of `int` is made with the declared name: `::tpy::BigInt(5)`, `::tpy::BigInt::from_str(..)`. Those of texts stay
     the printer's (`"x"`, `"x"sv`, `::tpy::bytes_literal("x", 1)`): the library has no way to declare them.
+- **116** (2026-12-30) Objects of plain classes compile: classes of the program with an `__init__`, fields that hold numbers,
+  texts, bytes or `int`, methods, and objects as parameters, results, locals and variables of a module.
+  - An object lives in the innermost list of statements around all that may refer to it. `slots` says which of these it is:
+    made in place (`P(1).bump(4)`), a variable before its statement (`P __q0 = P(1); P& q = same(__q0);`), an empty place
+    further out (`std::optional<P> __q0; if (c) { q = &*::tpy::slot_write(__q0, P(2)); }`), or, where a function or another
+    module names the variable of the module that refers to it, there for good (`static P __p0 = P(1); p = &__p0;`).
+    A variable that only the code of its module names is like a local, also in a loop.
+  - A new object in a loop for a name that lives longer than the loop is refused until a place can be filled again [39].
+  - A name for an object is `P& q` in C++ if it gets one object, where it is declared; else `P* q`. A variable of a module is
+    always `P*`. A parameter `Own[P]` is `P&&`: the object stays where it is until the function takes it from there.
+  - Where a statement gives a reference, or stores to a variable that only looks at the value (`s = second(f(p), g(q)).name`),
+    what is saved stands in front of the statement, never in `({ .. })`: C++ would copy the object or the text, and `s` would
+    look at a copy that is gone.
+  - A saved text, `int` or bytes that is itself what a store or `return` gives is moved there (`= std::move(__s0)`), as nothing
+    else reads it. As an argument it stays.
+  - A text is copied, too, where a variable of the function gives it to a store at its last use (`d.text = out`), and where a
+    field of an object of the function does when the object ends (`d.text = s.text`). Master moves both. That stays until a
+    unit of its own (user, 2026-12-30), before the switch [62].
+  - A constructor gives the fields in `leading` their values before its body, the rest in it. A field that is not in `leading`
+    has a zero until then (`int32_t m{};`), and keeps it if `__init__` does not store it, which sema warns about.
+  - In a class its fields and methods hide what the module has, in a function its parameters and locals do. A variable or class
+    that is hidden is written in full (`::app::main::P`), in the heads, too.
+  - Structs and signatures are in the header, and so are the bodies of methods, as `inline`. A header includes those of the
+    modules whose classes, functions and variables these name or work with. Where headers would include each other, a class
+    of the other module is only declared (`struct P;`), and the bodies of these modules go to the `.cpp`.
+  - `P(n);` declares a variable `n` in C++. Where the new object is a statement of its own, also the last one in `({ .. })`,
+    it is `(void)(P(n));`. The same holds for a text, bytes or an `int` that is made there.
+  - Refused in `tpy_cpp`, because only C++ is in the way: an `__init__` that takes only an object of its own class, which is
+    how C++ copies; a field or method with the name of its class; a method with the name of a field; a class `std` or `tpy`,
+    as the output writes these names without `::`; a macro call that runs statements and then gives an
+    object, which `({ .. })` copies.
+  - Two parameters of one class are always taken as maybe one object, so `show(y.name, update(x, y))` copies `y.name`. A text
+    that could stay a view is copied then; the result is never wrong.
+  - `s = p.name` is a view if nothing may write `name` of any object that `p` may be, from there to the end of the list of
+    statements that `s` lives in, and these objects are there as long as `s`. Else it is a copy.
+  - An operand that may be the field that is handed over is saved first: `p.name = p.name + (q.name + "!")` works out the
+    right one before `p.name` may be empty, as `q` may be `p`.
+  - The analysis relies on sema, which copies the object of a variable of the module that is given to an `Own` (`take(g)`,
+    `return g`, also by way of a local), with a warning: the function changes its own one, and a view of `g.name` stays right.
+  - The analysis relies on sema, which refuses `G = p` in a function for a variable `G` of the module: nothing asks whether
+    an object that a function was lent is still there after it.
+  - A function that reads a variable of the module before it holds an object is undefined behavior, as on master.
+  - No warnings are given yet but those of sema: none for a copy or a reference that only the analysis knows of.
+  - Refused still. Classes: one in another class, with a base or type parameters, without `__init__`, `@nocopy`, `ValueType`,
+    and those of C++. In a class: constants of its own, defaults of fields, and fields that hold anything but
+    numbers, texts, bytes, `int` and `bool`, so no objects. Methods: properties, static, special and `@native` ones, several
+    of one name, with type parameters, and those that take `self: Own[Self]`. With objects: `is`, `==`, `print`,
+    `if p:` and all else that asks for the truth of one (`not p`, `p or q`), `shapes.P(1)` through the name of a module,
+    `copy()`, `del`, a call of `__init__` by its name, functions of C++ that take or give one, and another object for a
+    parameter `Own[P]`.
 
 ## Without a reader
 
@@ -758,8 +815,10 @@ Master keeps the old pipeline and its tests, so a merge brings back parts of it:
   so what they declare is believed already.
 - Slices with a bound left out (`xs[:2]`) need Optional, which has no type yet.
 - The import-cycle check judges by where the old printer placed a record's members, in the header or in the `.cpp`
-  (`tpyc/header_members.py`). Who owns that rule must be settled before `tpy_cpp` places members.
+  (`body_in_cycle_member_header` in `tpyc/header_members.py`). `tpy_cpp` decides it again when it prints
+  (`_Printer.each_other` in `program.py`). Who owns the rule is open until step 2.
 - `return` inside `async with`: the prototype stopped with a missing answer; slice 3 tests whether 36 holds.
 - Later sema changes: 52's refusal; a slice of numbers that aliases its list (`ys = xs[1:]; ys[0] = 5`), CPython copies; a
-  class instance turned into a `Callable` is copied without a warning.
+  class instance turned into a `Callable` is copied without a warning; "the temporary is destroyed at end-of-statement" for
+  `q = same(P(1))` is wrong here, as the object lives as long as `q`.
 - Text given to an `Own[T]` parameter should be moved in; the prototype copies it.

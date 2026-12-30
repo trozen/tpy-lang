@@ -11,6 +11,10 @@ list or one around it. What is written before does not matter, nor what a later 
 around that list writes: it has a new local. The variable of a loop over numbers counts, or gets
 a copy of what does, so it always has its own.
 
+A local can look at a field of an object as well, `s = p.name`, where nothing may write that
+field of any object that `p` may be. One that does not live as long as the local is made after the
+declaration, which is a write as well.
+
 The view of a text or bytes can look at something else later, and a constant of these types is
 there as long as the program. So a local or parameter that is stored to in several places needs
 no value of its own either, if each store gives it a constant or the value of a variable that
@@ -22,11 +26,11 @@ from __future__ import annotations
 
 from tpy_mir import MirResult, Storage
 from tpy_thir import (
-    FunctionDecl, Literal, Place, Read, Type, expensive_to_copy, view_can_change,
+    FunctionDecl, Literal, Place, Read, Type, view_can_change,
 )
 
 from .does import Does, Doing
-from .saves import Operands
+from .saves import Operands, costly
 from .slots import Variables
 
 
@@ -47,12 +51,12 @@ class _Storage:
     def run(self) -> dict[Place, list[str]]:
         index = self.doing.index
         for p in self.fn.params:
-            if expensive_to_copy(index, p.type):
+            if costly(index, p.type):
                 views = not self.variables.stores[p.name] or (
                     view_can_change(p.type) and self.only_looks(p.name, p.type, self.ran.whole))
                 self.put(p.name, views)
         for v in self.fn.locals:
-            if expensive_to_copy(index, v.type):
+            if costly(index, v.type):
                 self.put(v.name, self.local(v.name, v.type))
         return self.seen
 
@@ -80,4 +84,4 @@ class _Storage:
             return False
         return all(view_can_change(t) if isinstance(s.value, Literal) else isinstance(s.value, Read)
                    and not self.doing.may_change(onward, self.doing.of_node(
-                       s.value, self.ran.locals, self.ran.typing)) for s in given)
+                       s.value, self.ran.here), self.ran.here) for s in given)

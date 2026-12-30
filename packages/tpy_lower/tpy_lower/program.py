@@ -7,14 +7,14 @@ from dataclasses import dataclass, field
 
 from tpy_thir import (
     ClassDecl, ClassId, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl, Index, Module,
-    Program, ProtocolDecl, Unit,
+    NativeClass, Program, ProtocolDecl, Unit,
 )
 
 from . import sema
 from .bodies import Names, lower_body
 from .bodies.statements import declared, variables
 from .declarations import declarations, func_ids, uses
-from .errors import MissingFact, NotSupported, Unlowered
+from .errors import MissingFact, NotSupported, Unlowered, UsesNotSupported
 
 # What the code of a module is called. A function of the source with this name has
 # another number.
@@ -89,6 +89,11 @@ class _Program:
                 self._reach(self.ids[id(f.info)], sema.line(f), "")
             except Unlowered as e:
                 self._note(main, e)
+        for f in sema.methods_of(entry):
+            try:
+                self._reach(self.ids[id(f.info)], sema.line(f), "")
+            except Unlowered as e:
+                self._note(main, e)
         while self.todo:
             fid = self.todo.pop()
             try:
@@ -114,19 +119,28 @@ class _Program:
         `used` says what is asked for there, nothing where the function itself stands."""
         if fid in self.functions:
             return
+        source, code = self.source[fid], self.codes[fid.module]
         decl = self.known.get(fid)
         if decl is None:
             why = self.declared.left_out[fid]
+            if isinstance(why, (MissingFact, UsesNotSupported)):
+                # A type that no body can use yet is told as everywhere else, and no answer about
+                # it has to be there.
+                if source.owner is not None:
+                    sema.refuse_owner(code, source, line)
+                sema.refuse_signature(code, source, line)
             if isinstance(why, MissingFact):
                 raise MissingFact(line, why.fact, why.provider)
             assert isinstance(why, NotSupported)
             raise NotSupported(line, f"{used} ({why.what})" if used else why.what)
-        if fid.owner is not None and not (
-                decl.kind is FunctionKind.METHOD
-                and ClassId(fid.module, fid.owner) in self.index.builtins):
-            raise NotSupported(line, f"a call of {fid.owner}.{fid.name}")
-        source = self.source[fid]
-        sema.refuse_signature(self.codes[fid.module], source, line)
+        if fid.owner is not None:
+            owner = ClassId(fid.module, fid.owner)
+            of = self.known_classes.get(owner)
+            if isinstance(of, ClassDecl) and not isinstance(of.fields, NativeClass):
+                sema.refuse_owner(code, source, line)
+            elif decl.kind is not FunctionKind.METHOD or owner not in self.index.builtins:
+                raise NotSupported(line, f"a call of {fid.owner}.{fid.name}")
+        sema.refuse_signature(code, source, line)
         if decl.native is None:
             self.todo.append(fid)
         self.functions[fid] = decl
@@ -165,6 +179,8 @@ def _bound_twice(code: sema.Code, file: sema.File) -> Iterator[NotSupported]:
     others = {name: ("an imported name", line) for name, line in sema.imported_names(file)}
     for d, _ in sema.functions_of(file, ()):
         others[d.name] = "a function", sema.syntax.line_of(d) or 0
+    for c, at in sema.classes_of(file):
+        others[sema.class_id(c).name] = "a class", at or 0
     for s, line in declared(code.statements):
         name = sema.syntax.bound_name(s)
         if name in others:

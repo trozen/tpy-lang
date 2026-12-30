@@ -1,11 +1,13 @@
 """The body of a function as blocks: every operand that does something has a step of
 its own, in Python's order, and what may fail ends its block. It is made from THIR
 alone, before anything is found out about the function, so it is also where a program
-stops that has something no pass knows: what gets through here has a rule everywhere."""
+stops that has something no pass knows: what gets through here has a rule everywhere. But for
+one thing that is known only later: `slots` refuses a new object that a loop would need a second
+place for."""
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass, field, replace
 
 from tpy_mir import (
@@ -13,19 +15,20 @@ from tpy_mir import (
 )
 from tpy_mir import Return as Leave
 from tpy_thir import (
-    NUMBERS, BigInt, Block, Bool, Break, Bytes, Call, Check, Continue, Convert, Count, ExprStmt,
-    ForEach, FuncId, FunctionDecl, Global, If, Index, Literal, Local, LocalDecl, LocalKind, Logic,
-    LogicOp, Op, Operation, Place, Read, Return, Stmt, Store, Str, Type, Typing, Unit, Value,
-    While, known_step, operands,
+    NUMBERS, BigInt, Block, Bool, Borrow, Break, Bytes, Call, Check, ClassId, ClassType, Continue,
+    Convert, Copy, Count, ExprStmt, Field, ForEach, FuncId, FunctionDecl, Global, If, Index,
+    Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Move, Op, Operation, Place, Pointee,
+    Read, Ref, Return, Stmt, Store, Str, Type, Typing, Unit, Value, While, known_step,
+    operands, target_of,
 )
 
 from .errors import NotAnalyzed
+from .refers import variable
 
-Operand = Read | Literal
-# The types whose values every pass has rules for: such a value refers to nothing. An `int`, a
-# text or bytes may be looked at where another variable holds it, which is what `storage` and
-# `saves` tell.
-_KNOWN = (*NUMBERS, Bool, Str, Bytes)
+Operand = Read | Move | Literal
+# The types of values that refer to nothing. An `int`, a text or bytes may be looked at where
+# another variable holds it, which is what `storage` and `saves` tell.
+VALUES = (*NUMBERS, Bool, Str, Bytes)
 
 
 @dataclass
@@ -36,11 +39,18 @@ class _Open:
     end: End | None = None
 
 
-def blocks(index: Index, fn: FunctionDecl, refused: Mapping[FuncId, str],
+def plain_classes(index: Index) -> Set[ClassId]:
+    """The classes whose objects every pass has rules for: their fields refer to nothing."""
+    return {c.id for c in index.classes.values()
+            if index.is_plain(c.id) and all(isinstance(f.type, VALUES) for f in c.known_fields)}
+
+
+def blocks(index: Index, fn: FunctionDecl, plain: Set[ClassId], refused: Mapping[FuncId, str],
            gaps: Gathered) -> MirBody | None:
     """The body of `fn` as blocks. None: it has something that no pass knows, all of which
-    `gaps` has then. `refused`: the functions that cannot be called yet, and why."""
-    return _Blocks(index, fn, refused, gaps).run()
+    `gaps` has then. `plain`: `plain_classes`. `refused`: the functions that cannot be called
+    yet, and why."""
+    return _Blocks(index, fn, plain, refused, gaps).run()
 
 
 class _Blocks:
@@ -50,14 +60,16 @@ class _Blocks:
       `failed`: that of the one an error leads to, once there is any.
       `loops`: for each loop around it where a `continue` and where a `break` goes on.
       `temps`: the variables for what an operand gives, and those that loops count in.
+      `made`: the variables that have been given an object.
     """
 
-    def __init__(self, index: Index, fn: FunctionDecl, refused: Mapping[FuncId, str],
-                 gaps: Gathered) -> None:
-        self.fn, self.refused, self.gaps = fn, refused, gaps
+    def __init__(self, index: Index, fn: FunctionDecl, plain: Set[ClassId],
+                 refused: Mapping[FuncId, str], gaps: Gathered) -> None:
+        self.fn, self.plain, self.refused, self.gaps = fn, plain, refused, gaps
         self.typing = Typing(index, fn)
         self.loops: list[tuple[int, int]] = []
         self.temps: dict[str, LocalDecl] = {}
+        self.made: set[str] = set()
         self.open = [_Open()]
         self.here = 0
         self.error = Local(self.unused("_e"))
@@ -68,10 +80,8 @@ class _Blocks:
         with self.gaps.within(self.fn):
             if self.fn.body is None:
                 raise NotAnalyzed(f"{name}, which has no body,")
-            if self.fn.id.owner is not None:
-                raise NotAnalyzed(f"{name}, a method,")
             for t in (*(p.type for p in self.fn.params), *(v.type for v in self.fn.locals)):
-                if not isinstance(t, _KNOWN):
+                if not self.has_rules(t):
                     raise NotAnalyzed(f"the type {type_name(t)}")
         self.body(self.fn.statements)
         if self.fn.id in self.gaps.functions:
@@ -157,9 +167,10 @@ class _Blocks:
 
     def statement(self, s: Stmt) -> None:
         if isinstance(s, Store):
+            self.stored(s)
             v = self.operand(s.value)
-            self.known(s.place, s)
-            self.open[self.here].statements.append(Store(s.place, v, number=s.number))
+            place = self.place(s.place, s)
+            self.open[self.here].statements.append(Store(place, v, number=s.number))
         elif isinstance(s, ExprStmt):
             self.operand(s.value, unit=True)
         elif isinstance(s, Return):
@@ -189,6 +200,17 @@ class _Blocks:
             self.end(Goto(after if isinstance(s, Break) else again, number=s.number))
         else:
             raise NotAnalyzed(s)
+
+    def stored(self, s: Store) -> None:
+        """An object stays the one it is as long as its variable is there: nothing ends one and
+        puts another in its place yet."""
+        name, t = variable(s.place), self.typing.place(s.place)
+        if isinstance(t, (Ref, ClassType)) and name in {p.name for p in self.fn.params}:
+            raise NotAnalyzed(f"an assignment to the parameter {name}")
+        if isinstance(t, ClassType):
+            if not isinstance(name, str) or name in self.made:
+                raise NotAnalyzed("an object in the place of another one")
+            self.made.add(name)
 
     def round(self, body: Iterable[Stmt], again: int, after: int) -> None:
         self.loops.append((again, after))
@@ -280,25 +302,35 @@ class _Blocks:
 
     # ---------------------------------------------------------------- values
 
-    def known(self, p: Place, at: Read | Store) -> None:
-        if not isinstance(p, (Local, Global)):
-            raise NotAnalyzed(p, at)
+    def has_rules(self, t: Type) -> bool:
+        """Whether every pass knows what to do with a value of the type."""
+        of = target_of(t)
+        return isinstance(t, VALUES) or isinstance(of, ClassType) and of.id in self.plain
+
+    def place(self, p: Place, at: Value | Store) -> Place:
+        """The place once the value it is found by has run."""
+        if isinstance(p, (Local, Global)):
+            return p
+        if isinstance(p, Field):
+            return replace(p, place=self.place(p.place, at))
+        if isinstance(p, Pointee):
+            return replace(p, value=self.operand(p.value))
+        raise NotAnalyzed(p, at)
 
     def operand(self, v: Value, unit: bool = False) -> Operand:
         """What is left of `v` once it has run: a constant, or a variable that nothing
         else changes. `unit`: `None` has a rule here."""
         t = self.typing.value(v)
         assert t is not None
-        if not (isinstance(t, _KNOWN) or unit and isinstance(t, Unit)):
+        if not (self.has_rules(t) or unit and isinstance(t, Unit)):
             raise NotAnalyzed(f"a value of the type {type_name(t)}", v)
         if isinstance(v, Literal):
             return v
-        if isinstance(v, Read):
-            self.known(v.place, v)
+        if isinstance(v, (Read, Borrow, Move)):
             # What runs later may change the variable: this is its value now.
-            kept = self.temp(v)
-            self.open[self.here].statements.append(Store(kept, v, number=v.number))
-            return Read(kept)
+            return self.keep(v, replace(v, place=self.place(v.place, v)))
+        if isinstance(v, Copy):
+            return self.keep(v, replace(v, value=self.operand(v.value)))
         if isinstance(v, Block):
             self.body(v.body)
             return self.operand(v.value, unit)
@@ -317,6 +349,17 @@ class _Blocks:
             return self.run_one(v)
         raise NotAnalyzed(v)
 
+    def keep(self, v: Value, what: Value) -> Operand:
+        """`what`: `v` with operands that have run."""
+        into = self.temp(v)
+        self.open[self.here].statements.append(Store(into, what, number=v.number))
+        return self.kept(into)
+
+    def kept(self, into: Local) -> Operand:
+        """An object goes on to whoever takes it, anything else is read."""
+        t = self.typing.locals.get(into.name) or self.temps[into.name].type
+        return Move(into) if isinstance(t, ClassType) else Read(into)
+
     def run_one(self, v: Op | Convert | Call) -> Operand:
         if isinstance(v, Op) and Check.RANGE in v.checks:
             raise NotAnalyzed(f"the operator {SIGNS[v.op]}", v)
@@ -333,7 +376,7 @@ class _Blocks:
             what = replace(what, order=None)
         into = self.temp(v) if not isinstance(v.type, Unit) else None
         self.simple(into, what)
-        return Read(into) if into is not None else Literal(None, Unit())
+        return self.kept(into) if into is not None else Literal(None, Unit())
 
     def simple(self, into: Place | None, what: Op | Convert | Call) -> None:
         """One operation, conversion or call whose operands have run."""

@@ -17,6 +17,10 @@ class NotSupported(Unlowered):
         self.line, self.what = line, what
 
 
+class UsesNotSupported(NotSupported):
+    """Nothing is wrong with a declaration itself, but with one that it names."""
+
+
 class Invalid(Unlowered):
     """Python has no meaning for this either, but the analysis let it pass."""
 

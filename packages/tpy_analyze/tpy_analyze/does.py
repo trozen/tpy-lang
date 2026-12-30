@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 
 from tpy_thir import (
-    AnyPath, Block, Break, Call, Change, Check, Continue, Convert, Count, Effects, ExprStmt,
-    Failure, Float, ForEach, FuncId, FunctionDecl, Global, If, Index, Literal, Local, Logic, Node,
-    Op, Path, Place, Program, Read, Return, Store, Typing, While, known_step,
+    AnyPath, Block, Borrow, Break, Call, Change, Check, ClassType, Continue, Convert, Copy, Count,
+    Effects, ExprStmt, Failure, Field, Float, ForEach, FuncId, FunctionDecl, Global, If, Index,
+    Literal, Local, Logic, Move, Node, Op, Path, Pointee, Program, Read, Ref, Return, Store, While,
+    known_step,
 )
+
+from .refers import Refers, Shared
 
 
 @dataclass(frozen=True, slots=True)
@@ -17,13 +20,15 @@ class Does:
     """What a piece of a body does. For `G = n + 1` that is: it reads `n`, writes `G` and
     can fail with an overflow.
 
-      `reads`, `writes`: a set of variables as the bits of one number, `Doing` says which
-          bit is whose. So two large sets are joined or compared in one step.
+      `reads`, `writes`: a set of variables and fields as the bits of one number, `Shared`
+          and `Refers` say which bit is whose. So two large sets are joined or compared in one
+          step.
       `output`: it writes something out.
       `fails`: how it can fail. A check of the compiler's own is there by its kind: each
           kind raises another class of error.
       `known`: it does nothing else. False: it calls a function that does not say what it
-          does, which may read and write every variable of a module, print and fail.
+          does, which may read and write whatever a variable of a module holds, print and
+          fail.
     """
     reads: int = 0
     writes: int = 0
@@ -44,34 +49,36 @@ _STEP_IS_0 = Does(fails=frozenset({"range() arg 3 must not be zero"}))
 
 
 class Doing:
-    """Answers what any piece of one program does, and whether two may change places.
+    """Answers what any piece of one program does, and whether two may change places. It is
+    the one place where what a declaration or an answer says (`Effects`) and what is worked out
+    with (`Does`) are made from each other.
 
-      `paths`: the variables of all modules; the one at `k` has the bit `1 << k`.
-      `bits`: the same from the variable to its bit. Those of a function come after
-          them, see `locals`.
-      `globals`: all of these bits together.
+      `shared`: the bits that mean the same in every function.
       `calls`: what a call of each function does. Those of the library are here from the
           start, `summaries` adds the others.
+      `looks`: which variables of modules a call of each function reads, known before `calls`.
+      `named`: for each variable of a module the functions that name it.
       `refused`: the functions of the library for which that cannot be said yet, and why.
     """
 
     def __init__(self, program: Program, index: Index) -> None:
-        self.index = index
-        self.paths = [Path(g.place) for g in program.globals]
-        self.bits: dict[Place, int] = {
-            g.place: 1 << k for k, g in enumerate(program.globals)}
-        self.globals = (1 << len(self.paths)) - 1
+        self.index, self.shared = index, Shared(program)
         self.calls: dict[FuncId, Does] = {}
+        self.looks: dict[FuncId, int] = {}
+        self.named: dict[Global, set[FuncId]] = {}
         self.refused: dict[FuncId, str] = {}
         for f in program.functions:
             if f.native is not None:
                 e = f.native.effects
-                why = _refused(e)
+                why = _refused(f, e)
                 if why is not None:
                     self.refused[f.id] = why
                 else:
-                    self.calls[f.id] = Does(self._set(e.reads), self._set(p for p, _ in e.writes),
-                                            e.output, e.fails, e.known)
+                    does = Does(self._set(e.reads), self._set(p for p, _ in e.writes),
+                                e.output, e.fails, e.known)
+                    self.calls[f.id] = does
+                    self.looks[f.id] = does.reads if e.known else self.shared.all
+        self._refers: dict[FuncId, Refers] = {}
         self._effects: dict[Does, Effects] = {}
 
     def _set(self, paths: Iterable[Path | AnyPath]) -> int:
@@ -79,72 +86,97 @@ class Doing:
         for p in paths:
             # What it reads of a parameter is the value that the call has given it.
             if isinstance(p, Path) and isinstance(p.root, Global):
-                found |= self.bits[p.root]
+                found |= self.shared.bits[p.root]
         return found
 
-    def locals(self, fn: FunctionDecl) -> dict[str, int]:
-        """The bits of the variables of a function."""
-        names = (*(p.name for p in fn.params), *(v.name for v in fn.locals))
-        return {name: 1 << k for k, name in enumerate(names, len(self.paths))}
+    def refers(self, fn: FunctionDecl) -> Refers:
+        """The bits of a function. `looks` has to be there for all that it calls."""
+        if fn.id not in self._refers:
+            self._refers[fn.id] = Refers(self.shared, self.index, fn, self.looks)
+        return self._refers[fn.id]
 
-    def of_node(self, n: Node, locals: Mapping[str, int], typing: Typing) -> Does:
-        """What a node itself does, without the parts it is made of. A variable of the
-        function that is not among `locals` does not count."""
-        if isinstance(n, (Read, Store)):
-            p = n.place
-            bit = locals.get(p.name, 0) if isinstance(p, Local) else self.bits[p]
-            return Does(reads=bit) if isinstance(n, Read) else Does(writes=bit)
+    def of_node(self, n: Node, here: Refers) -> Does:
+        """What a node of a function itself does, without the parts it is made of."""
+        if isinstance(n, Read):
+            return Does(reads=here.held(n.place))
+        if isinstance(n, Store):
+            return Does(writes=here.held(n.place))
+        if isinstance(n, Move):
+            # Nothing of the object is left there.
+            held = here.held(n.place)
+            return Does(reads=held, writes=held)
+        if isinstance(n, Copy):
+            return Does(reads=here.copied(n))
         if isinstance(n, ForEach) and isinstance(n.source, Count):
-            return (Does(writes=locals.get(n.local.name, 0))
+            return (Does(writes=here.held(n.local))
                     | (_STEP_IS_0 if known_step(n.source) is None else NOTHING))
         if isinstance(n, Op):
             return Does(fails=n.checks) if n.checks else NOTHING
         if isinstance(n, Convert):
             if not n.checked:
                 return NOTHING
-            of_float = isinstance(typing.value(n.value), Float)
+            of_float = isinstance(here.typing.value(n.value), Float)
             return _OVERFLOW | _NOT_A_NUMBER if of_float else _OVERFLOW
         if isinstance(n, Call):
-            return self.calls[n.target.func]
-        if isinstance(n, (Literal, Local, Global, Logic, Block, ExprStmt, If, While, Return, Break,
-                          Continue)):
+            return self.of_call(self.calls[n.target.func], n, here)
+        if isinstance(n, (Literal, Local, Global, Field, Pointee, Borrow, Logic, Block, ExprStmt,
+                          If, While, Return, Break, Continue)):
             return NOTHING
         raise TypeError(f"nothing says what this does: {n!r}")
 
-    def conflict(self, a: Does, b: Does) -> bool:
+    def of_call(self, does: Does, call: Call, here: Refers) -> Does:
+        """What a function that does this does when it is called here."""
+        if not (does.reads | does.writes) & self.shared.given:
+            return does
+        return replace(does, reads=here.by_caller(does.reads, call),
+                       writes=here.by_caller(does.writes, call))
+
+    def of_one(self, does: Does, fn: FunctionDecl) -> Does:
+        """What `fn` does of what the functions do that it calls and that call it: it is never
+        given an object of a class that only the others take."""
+        others = self.shared.given & ~self.shared.given_to(fn)
+        if not (does.reads | does.writes) & others:
+            return does
+        return replace(does, reads=does.reads & ~others, writes=does.writes & ~others)
+
+    def seen_outside(self, does: Does) -> Does:
+        """The same without what only the function itself has."""
+        return replace(does, reads=does.reads & self.shared.all,
+                       writes=does.writes & self.shared.all)
+
+    def conflict(self, a: Does, b: Does, here: Refers) -> bool:
         """Whether it can be noticed which of the two ran first. Of two overflows it can be,
         by the line of the error, and is no conflict: the language leaves that open."""
-        writes, others = self._may_write(a), self._may_write(b)
+        outside = self.shared.all
+        writes, others = here.may_be(self._may_write(a)), here.may_be(self._may_write(b))
         either = a.fails | b.fails
         return bool(writes & (b.reads | b.writes) or others & (a.reads | a.writes)
                     or (a.output or not a.known) and (b.output or not b.known)
                     # What is left behind is still there after an error.
-                    or a.fails and (b.output or not b.known or others & self.globals)
-                    or b.fails and (a.output or not a.known or writes & self.globals)
+                    or a.fails and (b.output or not b.known or b.writes & outside)
+                    or b.fails and (a.output or not a.known or a.writes & outside)
                     or a.fails and b.fails and (
                         len(either) > 1 or any(isinstance(f, Failure) for f in either)))
 
-    def may_change(self, a: Does, b: Does) -> bool:
+    def may_change(self, a: Does, b: Does, here: Refers) -> bool:
         """Whether `a` may write something that `b` reads. Of two calls that do not say what
         they do it may be something that is no variable of the program."""
         return (not a.known and not b.known
-                or bool(self._may_write(a) & (b.reads if b.known else b.reads | self.globals)))
+                or bool(here.may_be(self._may_write(a))
+                        & (b.reads if b.known else b.reads | self.shared.all)))
 
     def _may_write(self, d: Does) -> int:
-        return d.writes if d.known else d.writes | self.globals
+        return d.writes if d.known else d.writes | self.shared.all
 
     def effects(self, d: Does) -> Effects:
-        """The same as a caller sees it, who does not see the variables of the function."""
+        """The same as a caller sees it, who does not see what is the function's own."""
         found = self._effects.get(d)
         if found is None:
             found = self._effects[d] = Effects(
-                d.known, frozenset(self._paths(d.reads)),
-                frozenset((p, Change.REPLACES) for p in self._paths(d.writes)),
+                d.known, frozenset(self.shared.told(d.reads)),
+                frozenset([(p, Change.REPLACES) for p in self.shared.told(d.writes)]),
                 output=d.output, fails=told(d.fails))
         return found
-
-    def _paths(self, bits: int) -> list[Path]:
-        return [p for p, bit in zip(self.paths, reversed(f"{bits:b}")) if bit == "1"]
 
 
 def told(fails: frozenset[str | Failure | Check]) -> frozenset[str | Failure]:
@@ -152,7 +184,7 @@ def told(fails: frozenset[str | Failure | Check]) -> frozenset[str | Failure]:
     return frozenset(Failure.CHECK if isinstance(f, Check) else f for f in fails)
 
 
-def _refused(e: Effects) -> str | None:
+def _refused(f: FunctionDecl, e: Effects) -> str | None:
     """What is declared here and has no place in a `Does`: nothing of it may be lost."""
     writes = [p for p, _ in e.writes]
     if any(not isinstance(p, Path) or p.steps for p in (*e.reads, *writes)):
@@ -163,4 +195,6 @@ def _refused(e: Effects) -> str | None:
         return "which keeps or lends an object"
     if any(how is not Change.REPLACES for _, how in e.writes):
         return "which adds or removes elements"
+    if any(isinstance(t, (Ref, ClassType)) for t in (f.result, *(p.type for p in f.params))):
+        return "which takes or gives an object"
     return None

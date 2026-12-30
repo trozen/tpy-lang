@@ -7,8 +7,8 @@ from contextlib import contextmanager
 from dataclasses import fields
 
 from tpy_thir import (
-    BigInt, Block, Bool, Borrow, Borrowed, Break, Bytes, Call, Char, Choose, ClassType, Clear,
-    Construct, Continue, Convert, Copy, ExprStmt, Field, FixedInt, Float, ForEach, FuncId,
+    BigInt, Block, Bool, Borrow, Borrowed, Break, Bytes, Call, Char, Choose, ClassId, ClassType,
+    Clear, Construct, Continue, Convert, Copy, ExprStmt, Field, FixedInt, Float, ForEach, FuncId,
     FunctionDecl, Global, If, Literal, Local, Logic, Move, Node, Op, Operation, Pointee, Read, Ref,
     Return, Stmt, Store, Str, Type, TypeVar, Unit, Value, While, is_part,
 )
@@ -60,16 +60,21 @@ class Gap(Exception):
 
       `what`: what it is, for the user.
       `node`: the number of the statement or value it is about, if there is one.
-      `function`, `line`: the same place in the source; `Gathered` fills them in.
+      `of`: the class it is about, and the field of it, or None for the class itself.
+      `function`, `line`: the same place in the source; `Gathered` fills them in. There is no
+          line for what is about a class, or about a function as a whole: a program does not say
+          where these stand.
     """
 
-    def __init__(self, what: str | Node, node: Stmt | Value | None = None) -> None:
+    def __init__(self, what: str | Node, node: Stmt | Value | None = None,
+                 of: tuple[ClassId, str | None] | None = None) -> None:
         if isinstance(what, Node):
             node = what if isinstance(what, (Stmt, Value)) else node
             what = WORDS[type(what)]
         super().__init__(f"{what} is not supported yet")
         self.what = what
         self.node = node.number if node is not None else None
+        self.of = of
         self.function: FuncId | None = None
         self.line: int | None = None
 
@@ -92,7 +97,7 @@ class Gathered:
     """
 
     def __init__(self) -> None:
-        self._found: dict[tuple[FuncId | None, int | None, str], Gap] = {}
+        self._found: dict[tuple[object, ...], Gap] = {}
         self.functions: dict[FuncId, FunctionDecl] = {}
 
     @contextmanager
@@ -107,16 +112,16 @@ class Gathered:
                 e.function = fn.id
                 self.functions[fn.id] = fn
             # A value that stands in two places of a pass is one gap.
-            self._found.setdefault((e.function, e.node, e.what), e)
+            self._found.setdefault((e.function, e.of, e.node, e.what), e)
 
     def tell(self) -> None:
         """Raises `Gaps` if there are any."""
         if not self._found:
             return
         lines = {id: _lines(fn) for id, fn in self.functions.items()}
-        for (function, node, _), e in self._found.items():
-            if function is not None and node is not None:
-                e.line = lines[function].get(node)
+        for e in self._found.values():
+            if e.function is not None and e.node is not None:
+                e.line = lines[e.function].get(e.node)
         raise Gaps(tuple(self._found.values()))
 
 

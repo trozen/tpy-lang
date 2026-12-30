@@ -156,7 +156,7 @@ def test_the_source_stands_there_without_numbers_too(tmp_path) -> None:
 
 def _printed(source: str, tmp_path: Path) -> str:
     """The C++ of a program, without the names of its module."""
-    (tmp_path / "prog.py").write_text("from tpy import int32\n" + source)
+    (tmp_path / "prog.py").write_text("from tpy import int32, readonly\n" + source)
     compiler = Compiler(tmp_path / "prog.py", default_int="int32",
                         lib_dirs=[_SMALL_LIBRARY])
     modules = compiler.compile()
@@ -287,6 +287,31 @@ def test_what_no_function_holds_is_refused_too(source, line, what, run, tmp_path
     assert rc == 1
     assert [x for x in err.splitlines() if "error" in x] == [
         f"prog.py:{line}: error: compiling {what} is not supported yet"]
+
+
+_LATE = "a new object for q, which lives longer than the loop,"
+
+
+@pytest.mark.parametrize("source, errors", [
+    ("class std:\n    def __init__(self) -> None:\n        pass\nstd()\n",
+     ["2: a class with the name std"]),
+    ("class P:\n    n: int32\n    P: int32\n    def __init__(self) -> None:\n        self.n = 1\n"
+     "        self.P = 1\n    def n(self) -> None:\n        pass\n",
+     ["4: a field with the name of its class", "8: a method with the name of a field"]),
+    ("class P:\n    def __init__(self, o: 'P') -> None:\n        pass\n"
+     "    @readonly\n    def P(self) -> None:\n        pass\n",
+     ["3: a constructor that takes only an object of its own class",
+      "6: a method with the name of its class"]),
+    ("class P:\n    def __init__(self) -> None:\n        pass\n    def m(self) -> None:\n"
+     "        pass\ndef f() -> None:\n    for i in range(2):\n        q = P()\n        q.m()\n"
+     # It is one variable, although nothing needs it after the first loop.
+     "    for i in range(2):\n        q = P()\n        q.m()\n", [f"9: {_LATE}", f"12: {_LATE}"]),
+], ids=["class", "members", "constructor", "two loops"])
+def test_what_of_a_class_is_not_supported_is_told_at_its_line(source, errors, tmp_path) -> None:
+    with pytest.raises(backend.NotSupportedError) as e:
+        _printed(source, tmp_path)
+    assert e.value.format("prog.py").splitlines() == [
+        "prog.py:{}: error: compiling {} is not supported yet".format(*x.split(": ")) for x in errors]
 
 
 def test_an_error_of_another_module_names_its_file(run, tmp_path) -> None:

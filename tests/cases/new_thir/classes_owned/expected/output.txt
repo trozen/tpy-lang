@@ -1,0 +1,33 @@
+show 3
+show given, long enough for the heap
+show 5
+show changed
+show 6
+show new
+seven seven
+seven seven
+show 15
+show d
+show 16
+show d
+show 3
+show a, long enough for the heap
+show 1
+show a
+show 11
+show first
+show 2
+show none
+show 2
+show a round
+show 3
+show a
+show 12
+show second
+show 9
+show made in the branch, long enough for the heap
+show 3
+show a round
+eat 7
+eat 62
+take 36

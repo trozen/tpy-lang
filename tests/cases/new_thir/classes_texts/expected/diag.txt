@@ -1,0 +1,5 @@
+part_owned.py:28: warning: Own[T] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:33: warning: Own[T] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:38: warning: Own[T] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:47: warning: copies T into owned storage; use copy() to make this explicit
+part_owned.py:49: warning: copies T into owned storage; use copy() to make this explicit

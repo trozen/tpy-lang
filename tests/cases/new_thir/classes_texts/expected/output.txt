@@ -1,0 +1,59 @@
+plain first, long enough for the heap
+plain second, long enough for the heap
+pick second, long enough for the heap
+pick 1
+renamed was
+renamed third, long enough for the heap!
+plain 500000000000000000000
+plain 500000000000000000001
+plain b'r'
+plain b'raw'
+pick y, long enough for the heap
+pick 27
+pick y, long enough for the heap
+pick 33
+two_objects updated, long enough for the heap
+use updated, long enough for the heap
+use updated, long enough for the heap
+two_objects changed, long enough for the heap
+two_objects changed, long enough for the heap
+quiet another
+two_objects 7
+inside_a_place old, long enough for the heap
+inside_a_place 1
+inside_a_place b'raw, long enough for the heap'
+inside_a_place old, long enough for the heap?
+inside_a_place old, long enough for the heap?old, long enough for the heap??
+inside_a_place gone, long enough for the heap
+inside_a_place also gone, long enough for the heap
+appended 3000
+appended abababab
+show a, long enough for the heap
+behind b, long enough for the heap
+behind c, long enough for the heap
+second e, long enough for the heap
+owned f, long enough for the heap
+owned taken, long enough for the heap
+owned taken, long enough for the heap!?.
+noisy 2
+noisy 3
+two_calls two, long enough for the heap
+a_number one, long enough for the heap
+int_and_bytes 100000000000000000000000000000000000000000
+int_and_bytes b'some bytes, long enough for the heap'
+later one, long enough for the heap
+later one, long enough for the heap
+later none
+later nothing
+in_a_loop two, long enough for the heap
+in_a_loop two, long enough for the heap
+tag one, long enough for the heap
+tag 29
+Shown two, long enough for the heap
+Shown two, long enough for the heap
+compared True
+compared 5
+compared 7
+n 11
+n 12
+module of the module, long enough for the heap

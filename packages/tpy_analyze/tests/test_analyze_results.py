@@ -13,9 +13,9 @@ from analyze_samples import (
     both, effects, f, less, of, two,
 )
 from thir_samples import BOOL, I32, UNIT, call, func, num, op, read
-from tpy_analyze import NotAnalyzed, analyze
+from tpy_analyze import NotAnalyzed, analyze, summarize
 from tpy_mir import (
-    SIGNS, BodyId, BodyPart, Counter, Gaps, Gathered, Keep, MirResult, Slot, type_name,
+    SIGNS, BodyId, BodyPart, Counter, Gaps, Gathered, Keep, MirResult, Slot, Summary, type_name,
 )
 from tpy_mir.model.gaps import WORDS
 from tpy_thir import (
@@ -40,6 +40,10 @@ def result(fn: FunctionDecl, *more: FunctionDecl) -> tuple[Program, Any, MirResu
     return program, numbered, found.results[fn.id]
 
 
+def summary(fn: FunctionDecl, *more: FunctionDecl) -> Summary:
+    return summarize(analyzed(*more, fn)[0])[fn.id]
+
+
 def first(v: Value, gives: Type = I32) -> list[str]:
     """The operands of `return v` that run before the rest."""
     program, fn, r = result(f(Return(v), result=gives))
@@ -53,7 +57,7 @@ def first(v: Value, gives: Type = I32) -> list[str]:
 # --------------------------------------------------------- what a call does
 
 def does(fn: FunctionDecl, *more: FunctionDecl) -> Effects:
-    return result(fn, *more)[2].summary.effects
+    return summary(fn, *more).effects
 
 
 def test_a_function_does_what_it_calls() -> None:
@@ -77,14 +81,14 @@ def test_functions_that_call_each_other_do_what_all_do() -> None:
                 body=(ExprStmt(of(SET)), Return(of(pong))))
     all_of = effects(writes=frozenset({(Path(G), Change.REPLACES)}), output=True)
     for order in ((ping, pong), (pong, ping)):
-        found = analyzed(*order)[1].results
-        assert [found[x.id].summary.effects for x in order] == [all_of, all_of]
+        found = summarize(analyzed(*order)[0])
+        assert [found[x.id].effects for x in order] == [all_of, all_of]
 
 
 def test_the_lines_of_writes_are_its_own_stores() -> None:
-    assert result(f(Store(G, num(1)), Return(of(SET))))[2].summary.lines == {
+    assert summary(f(Store(G, num(1)), Return(of(SET)))).lines == {
         (Path(G), Change.REPLACES, STORE_LINE)}
-    assert result(f(Return(of(SET))))[2].summary.lines == frozenset()
+    assert summary(f(Return(of(SET)))).lines == frozenset()
 
 
 # --------------------------------------------------- what runs before the rest
@@ -502,7 +506,7 @@ def test_an_error_stands_at_the_line_of_what_is_around_it() -> None:
         (fn.id, None, "all of it is not supported yet")]
 
 
-def test_a_place_that_no_pass_knows_stands_where_it_is_used() -> None:
+def test_a_variable_that_is_an_object_itself_is_an_error() -> None:
     c = ClassDecl(ClassId("main", "C"), (), (FieldDecl("x", I32),))
     o = Global("main", None, "O")
     fn = number(f(Store(Field(o, "x"), num(1)), ExprStmt(Read(Field(o, "x"))), result=UNIT),
@@ -510,9 +514,9 @@ def test_a_place_that_no_pass_knows_stands_where_it_is_used() -> None:
     program = Program((Module("main"),), (fn,), (c,), (), (GlobalDecl(o, ClassType(c.id)),),
                       "main")
     assert check(program) == ()
-    with pytest.raises(Gaps) as e:
+    # The lowering gives each object a variable of its own, so no program has it.
+    with pytest.raises(TypeError, match="an object that no variable holds"):
         analyze(program)
-    assert [(g.line, g.what) for g in e.value.found] == [(3, "an attribute"), (4, "an attribute")]
 
 
 def test_a_check_that_no_pass_knows_is_told_each_time() -> None:
@@ -591,14 +595,6 @@ def test_a_variable_of_another_kind_is_an_error(decl: GlobalDecl, what: str) -> 
     assert [(g.function, g.line, g.what) for g in e.value.found] == [(None, None, what)]
 
 
-def test_a_method_is_an_error() -> None:
-    fn = f(Return(num(1)))
-    program = Program((Module("main"),), (number(replace(fn, id=FuncId("main", "C", "f"))),),
-                      (ClassDecl(ClassId("main", "C"), (), ()),), (), (), "main")
-    with pytest.raises(Gaps, match="f, a method, is not supported yet"):
-        analyze(program)
-
-
 def test_an_operation_may_be_on_two_types() -> None:
     long = Literal(1, FixedInt(64))
     program = Program((Module("main"),), (number(f(ExprStmt(less(num(1), long)), result=UNIT)),),
@@ -641,8 +637,8 @@ def test_a_long_way_of_calls_does_what_its_end_does(backwards: bool) -> None:
     functions = [func(name, result=UNIT, body=(ExprStmt(
         call(FuncId("main", None, names[k - 1]), gives=UNIT) if k else of(SAY)),))
         for k, name in enumerate(names)]
-    found = analyzed(*(reversed(functions) if backwards else functions))[1].results
-    assert all(found[fn.id].summary.effects == effects(output=True) for fn in functions)
+    found = summarize(analyzed(*(reversed(functions) if backwards else functions))[0])
+    assert all(found[fn.id].effects == effects(output=True) for fn in functions)
 
 
 def test_only_those_in_a_circle_do_what_all_of_it_does() -> None:
@@ -660,6 +656,6 @@ def test_only_those_in_a_circle_do_what_all_of_it_does() -> None:
     reaches = {"a": "abcdefgh", "b": "abcdefgh", "c": "cdefgh", "d": "cdefgh", "e": "efgh",
                "f": "efgh", "g": "gh", "h": "h", **dict.fromkeys("ijk", "hijk")}
     for functions in (program.functions, program.functions[::-1]):
-        found = analyze(replace(program, functions=functions)).results
-        assert {f.name: "".join(sorted(p.root.name[1:] for p, _ in r.summary.effects.writes))
-                for f, r in found.items()} == reaches
+        found = summarize(replace(program, functions=functions))
+        assert {f.name: "".join(sorted(p.root.name[1:] for p, _ in s.effects.writes))
+                for f, s in found.items()} == reaches

@@ -1,0 +1,2 @@
+part_ways.py:26: warning: field 'n' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+part_ways.py:26: warning: field 'big' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)

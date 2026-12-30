@@ -6,7 +6,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from ..model.nodes import (
-    Call, Check, Construct, Convert, Count, Literal, Op, Operation as O, Value,
+    Block, Borrow, Call, Check, Construct, Convert, Copy, Count, Field, Literal, Local, Move, Op,
+    Operation as O, Place, Pointee, Read, Store, Value,
 )
 from ..model.types import INTEGERS, NUMBERS, BigInt, Bool, Char, FixedInt, Float, Type
 
@@ -15,10 +16,32 @@ _COMPARISONS = (O.EQ, O.NE, O.LT, O.LE, O.GT, O.GE)
 _ON_BITS = (O.BITAND, O.BITOR, O.BITXOR, O.SHL, O.SHR, O.INVERT)
 
 
-def operands(v: Op | Convert | Call | Construct) -> tuple[Value, ...]:
+def values_in(p: Place) -> tuple[Value, ...]:
+    """The value by which a place is found, if there is one: the call in `p.next().n`. It runs
+    before the place is read, and in a store after the value that is stored."""
+    while isinstance(p, Field):
+        p = p.place
+    return (p.value,) if isinstance(p, Pointee) else ()
+
+
+def new_object(v: Value) -> Store | None:
+    """Where `v` is a new object that is lent, `block { h = P(1); => borrow h }`, the store
+    that makes it. Such an object has no name in the source."""
+    if (isinstance(v, Block) and len(v.body) == 1 and isinstance(v.value, Borrow)
+            and isinstance(v.value.place, Local)):
+        s = v.body[0]
+        if isinstance(s, Store) and s.place == v.value.place:
+            return s
+    return None
+
+
+def operands(v: Op | Convert | Call | Construct | Copy | Read | Borrow | Move
+             ) -> tuple[Value, ...]:
     """The operands of `v` in the order they run. All of them do, before `v` itself."""
-    if isinstance(v, Convert):
+    if isinstance(v, (Convert, Copy)):
         return (v.value,)
+    if isinstance(v, (Read, Borrow, Move)):
+        return values_in(v.place)
     if isinstance(v, Call) and v.order is not None:
         return tuple(v.args[k] for k in v.order)
     return v.args

@@ -1,0 +1,1 @@
+A copy that the compiler warns about, and a field without a value, which CPython refuses.

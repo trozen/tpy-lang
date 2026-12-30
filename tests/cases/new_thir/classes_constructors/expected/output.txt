@@ -1,0 +1,74 @@
+Plain 10
+Plain 6
+Plain 23
+Plain other!
+Plain plain
+Tagged abc
+Tagged abc, long enough for the heap
+one one
+one one
+Taken 7
+Taken 7
+__init__ made
+__init__ 4
+__init__ made
+__init__ 5
+say 1
+say 2
+Ordered 1
+Empty 2
+one text a text, long enough for the heap
+one text changed in the constructor, long enough for the heap
+one bytes b'some bytes'
+one int 100000000000000000000
+fields False
+fields 0.375
+fields 0.5
+fields 255
+fields 9000000000
+fields b'bytes, and some bytes more'
+fields b'bytes'
+default 4
+default no name
+say 10
+say 1
+by name 11
+by name 21
+by name 22
+one field 33
+one field ?
+one object 13
+each other a tree, long enough for the heap
+each other 0
+each other a tree, long enough for the heap
+each other 11
+each other a tree, long enough for the heap
+each other 12
+each other 123
+each other a tree, long enough for the heap
+each other 0
+each other a tree, long enough for the heap
+each other 11
+each other grown, long enough for the heap
+each other 12
+each other a tree, long enough for the heap
+each other 0
+each other grown, long enough for the heap
+each other 254
+each other 353
+each other grown, long enough for the heap
+Clamped 1
+Clamped 17
+Late 8
+Late 100000000000000000000
+Late 8
+Late 9
+Late late
+Late b'raw'
+return -2
+return first
+return 2
+return second, long enough for the heap
+loop 101
+loop 3
+loop abab

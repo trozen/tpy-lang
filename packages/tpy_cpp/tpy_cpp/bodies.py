@@ -6,20 +6,21 @@ import re
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import replace
+from enum import Enum
 
 from tpy_mir import SIGNS, BodyId, Gathered, Keep, MirResult, Storage
 from tpy_mir import Counter as Counts
 from tpy_thir import (
-    BigInt, BindingKind, Block, Break, Call, Check, Continue, Convert, Count, ExprStmt,
-    FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global, If, Index, Literal, Local,
-    Logic, LogicOp, Op,
-    ParamDecl, Place, Read, Return, Stmt, Store, Type, Typing, Unit, Value, While,
-    expensive_to_copy, gives_new, known_step, view_can_change, walk,
+    BigInt, BindingKind, Block, Borrow, Break, Call, Check, ClassType, Continue, Convert, Copy,
+    Count, ExprStmt, Field, FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global,
+    If, Index, Literal, Local, LocalKind, Logic, LogicOp, Move, Op, ParamDecl, Place, Pointee, Read,
+    Ref, Return, Stmt, Store, Type, Typing, Unit, Value, While, expensive_to_copy, gives_new,
+    known_step, new_object, view_can_change, walk,
 )
 from tpy_thir import Operation as O
 
 from .errors import NotPrinted
-from .types import Level, Text, Types, has_suffix
+from .types import Level, Text, Types, has_suffix, on_its_own, within
 
 
 _CHECKED = {O.ADD: "add_check", O.SUB: "sub_check", O.MUL: "mul_check", O.NEG: "neg_check"}
@@ -38,6 +39,20 @@ _COMPARED = {O.EQ: "==", O.NE: "!=", O.LT: "<", O.LE: "<=", O.GT: ">", O.GE: ">=
 # In the C++ text of a native function: the place of an argument, or a brace, which is doubled
 # where it stands for itself.
 _PART = re.compile(r"\{\{|\}\}|\{([0-9]+|self)\}|[{}]")
+
+
+class _By(Enum):
+    """What the C++ text for an object is.
+
+      `NAME`: the object.
+      `POINTER`: a pointer to it.
+      `OPTIONAL`: the `std::optional` that holds it.
+      `NEW`: what makes it, so it is gone when the statement ends.
+    """
+    NAME = "name"
+    POINTER = "pointer"
+    OPTIONAL = "optional"
+    NEW = "new"
 
 
 def indented(lines: Iterable[str]) -> list[str]:
@@ -62,11 +77,11 @@ class Body:
     """Prints the statements of one function.
 
       `result`: the answers of the analysis for it.
-      `function_name`, `global_name`: how a function or variable of a module is written in
-          full. A function always is: C++ looks for the name of one that is called where
-          the types of the arguments come from, too.
-      `cpp_name`: how a name of the function itself is.
-      `types`: how a type is, and a constant.
+      `function_name`: how a function of a module is written, always in full: C++ looks for
+          the name of one that is called where the types of the arguments come from, too.
+      `global_name`: how a variable of a module is written here.
+      `cpp_name`: how a name of the function itself is, or one that belongs to a class.
+      `types`: how a type is written here, and a constant.
       `with_headers`: the modules that name C++ headers of their own.
       `gaps`: takes the statements that have no C++, the next ones are printed.
     """
@@ -80,10 +95,15 @@ class Body:
         self.cpp_name, self.types = cpp_name, types
         self.with_headers, self.gaps = with_headers, gaps
         self.typing = Typing(self.index, fn)
-        self.made: Counter[str] = Counter()
+        self.counted: Counter[str] = Counter()
         self.locals = {v.name: v.type for v in fn.locals}
-        # What the names of the function itself are in C++: they hide those of the module.
-        self.own = {cpp_name(n) for n in (*(p.name for p in fn.params), *self.locals)}
+        # The names of the output's own that are given: a number at the end of a name of the
+        # program could make one of them again.
+        self.taken = {self.given(p.name) for p in fn.params}
+        # In C++ `self` has no name of its own.
+        method = fn.kind in (FunctionKind.INIT, FunctionKind.METHOD)
+        self.me = fn.params[0].name if method else None
+        self.given_here = fn.params[1:] if method else fn.params
         self.numbered = {n.number: n for n in walk(fn.statements) if isinstance(n, Value)}
         # Whether a text is written as `"x"sv`, which C++ has to be told the meaning of.
         self.has_sv = False
@@ -93,15 +113,46 @@ class Body:
         self.new: dict[int | None, list[str]] = {}
         # The lists of statements that variables are declared in.
         self.declaring = {slot.body for slot in result.slots.values()}
+        # The objects without a name in the source, each with what its name is made of.
+        self.nameless = self._nameless()
+        self.names: dict[str, str] = {}
         for name, slot in sorted(result.slots.items(), key=lambda x: x[1].position):
-            if slot.static or slot.optional:
+            if (slot.static or slot.optional) and not isinstance(self.locals[name], ClassType):
                 raise NotPrinted(f"the variable {name}, which is static or starts empty,")
             if slot.in_loop_head:
                 continue  # `count` declares it.
+            if name in self.nameless and not slot.optional:
+                continue  # Declared where it is made, or it has no variable at all.
             self.new.setdefault(slot.at, []).append(name)
+        # The references that have one object as long as they are there.
+        self.stores = Counter(n.place.name for n in walk(fn.statements)
+                              if isinstance(n, Store) and isinstance(n.place, Local))
+
+    def _nameless(self) -> dict[str, str]:
+        hidden = {v.name for v in self.fn.locals
+                  if v.kind is LocalKind.HIDDEN and isinstance(v.type, ClassType)}
+        found: dict[str, str] = {}
+        waiting: list[str] = []
+        for n in walk(self.fn.statements) if hidden else ():
+            if isinstance(n, Store) and isinstance(n.place, Local) and n.place.name in hidden:
+                waiting.append(n.place.name)
+            elif isinstance(n, Stmt):
+                # What a statement is made of comes before it.
+                named = isinstance(n, Store) and isinstance(n.place, (Local, Global))
+                found |= dict.fromkeys(waiting, self.cpp_name(n.place.name) if named else "s")
+                waiting.clear()
+        return found
+
+    def name(self, local: str) -> str:
+        """A variable or parameter of the function."""
+        if local not in self.nameless:
+            return self.cpp_name(local)
+        if local not in self.names:
+            self.names[local] = self.fresh(self.nameless[local])
+        return self.names[local]
 
     def expensive(self, t: Type) -> bool:
-        return expensive_to_copy(self.index, t)
+        return not isinstance(t, (Ref, ClassType)) and expensive_to_copy(self.index, t)
 
     def viewed(self, t: Type | None) -> bool:
         """Whether a view of such a value is a C++ type of its own, not a reference."""
@@ -109,10 +160,16 @@ class Body:
 
     def params(self) -> str:
         """The type says all of how one is passed, whatever the body does with it."""
+        def given_as(t: Type) -> str:
+            if self.expensive(t):
+                return self.types.shared(t)
+            # One that is handed over stays in its place until the function takes it from there.
+            return f"{self.types.text(t)}{'&&' if isinstance(t, ClassType) else ''}"
+
         return ", ".join(
-            f"{self.types.shared(p.type) if self.expensive(p.type) else self.types.text(p.type)} "
+            f"{given_as(p.type)} "
             f"{self.given(p.name) if self.copied(p) else self.cpp_name(p.name)}"
-            for p in self.fn.params)
+            for p in self.given_here)
 
     def copied(self, p: ParamDecl) -> bool:
         """Whether the body has a variable of its own for a parameter."""
@@ -120,6 +177,17 @@ class Body:
 
     def given(self, param: str) -> str:
         return f"__param_{self.cpp_name(param)}"
+
+    def first_values(self) -> dict[str, str]:
+        """The fields that a constructor gives their values before its body runs."""
+        by_number = {s.number: s for s in self.fn.statements}
+        out = {}
+        for number in self.result.leading or ():
+            s = by_number[number]
+            assert isinstance(s, Store) and isinstance(s.place, Field)
+            with self.gaps.within(self.fn, s):
+                out[self.cpp_name(s.place.name)] = self.unit(s.value, number)
+        return out
 
     def lines(self) -> list[str]:
         lines = []
@@ -129,7 +197,8 @@ class Body:
                 start = (f"{{{self.given(p.name)}}}" if self.viewed(p.type)
                          else f" = {self.given(p.name)}")
                 lines.append(f"{self.types.text(p.type)} {self.cpp_name(p.name)}{start};")
-        lines += self.body(self.fn.statements)
+        done = self.result.leading or ()
+        lines += self.body(s for s in self.fn.statements if s.number not in done)
         # The analysis has made sure that no way leads to the end without a result.
         if not isinstance(self.fn.result, Unit) and not _ends(self.fn.statements):
             lines.append("__builtin_unreachable();")
@@ -137,8 +206,12 @@ class Body:
 
     def fresh(self, name: str) -> str:
         """A name of the output's own: none of the program starts so."""
-        self.made[name] += 1
-        return f"__{name}{self.made[name] - 1}"
+        while True:
+            found = f"__{name}{self.counted[name]}"
+            self.counted[name] += 1
+            if found not in self.taken:
+                self.taken.add(found)
+                return found
 
     # ------------------------------------------------------------ statements
 
@@ -158,9 +231,18 @@ class Body:
         return [f"{self.declared(n)};" for n in self.new.get(number, ())]
 
     def declared(self, name: str) -> str:
-        t = self.locals[name]
-        return (f"{self.types.shared(t) if self.looks(name, t) else self.types.text(t)} "
-                f"{self.cpp_name(name)}")
+        t, slot = self.locals[name], self.result.slots[name]
+        if isinstance(t, Ref):
+            how = self.types.text(t) if self.is_bound(name) else self.types.pointer(t)
+        else:
+            how = self.types.shared(t) if self.looks(name, t) else self.types.text(t)
+        if slot.optional:
+            how = f"std::optional<{how}>"
+        return f"{'static ' if slot.static else ''}{how} {self.name(name)}"
+
+    def is_bound(self, name: str) -> bool:
+        """Whether a reference is one in C++, too, which cannot be pointed elsewhere."""
+        return self.stores[name] == 1 and self.result.slots[name].starts
 
     def looks(self, name: str, t: Type) -> bool:
         """Whether a variable of the function looks at what another one holds."""
@@ -168,23 +250,57 @@ class Body:
 
     def store(self, s: Store) -> list[str]:
         assert s.number is not None
-        new, before = self.new.get(s.number), self.declarations(s.number)
-        if new and self.result.slots[new[-1]].starts:
-            # The one that is stored to is named last.
-            own = not self.looks(new[-1], self.locals[new[-1]])
-            return [*before[:-1],
-                    f"{self.declared(new[-1])} = {self.unit(s.value, s.number, own=own)};"]
-        return [*before, *self.simple(s.value, s.number, f"{self.place(s.place, s)} = ")]
+        new = self.new.get(s.number, [])
+        name = s.place.name if isinstance(s.place, Local) else None
+        if name in new and self.result.slots[name].starts:
+            turn = new.index(name)
+            before, after = ([f"{self.declared(n)};" for n in names]
+                             for names in (new[:turn], new[turn + 1:]))
+            before += self.ahead(s.number)
+            t = self.locals[name]
+            text = (self.reference(s.value, not self.is_bound(name)) if isinstance(t, Ref) else
+                    self.unit(s.value, s.number, own=not self.looks(name, t)))
+            return [*before, f"{self.declared(name)} = {text};", *after]
+        before = [*self.declarations(s.number), *self.ahead(s.number)]
+        looks = isinstance(s.place, Local) and self.looks(s.place.name, self.typing.place(s.place))
+        if isinstance(self.typing.place(s.place), Ref):
+            return [*before, f"{self.place(s.place, s)} = {self.reference(s.value, True)};"]
+        if name in self.locals and self.result.slots[name].optional:
+            return [*before, f"{self.filled(s)};"]
+        return [*before, *self.simple(
+            s.number, lambda: f"{self.place(s.place, s)} = "
+            f"{within(self.value(s.value) if looks else self.used_up(s.value), Level.ANY)}")]
+
+    def ahead(self, key: int) -> list[str]:
+        """What stands in the list of statements before the one that has the number `key`. Steps
+        inside a value are no place for it: C++ would copy an object that they give a reference
+        to, and what a view looks at would end with them."""
+        return self.saves(key) if self.result.saves[key].in_body else []
+
+    def made(self, v: Value, s: Store) -> str:
+        """The variable of an object without a name that is lent as `v`."""
+        assert isinstance(s.place, Local) and v.number is not None and s.number is not None
+        line = f"{self.declared(s.place.name)} = {self.unit(s.value, s.number, own=True)};"
+        self.saved[v.number] = self.name(s.place.name)
+        return line
+
+    def filled(self, s: Store) -> str:
+        """Makes an object in the place that is there for it. That gives the place."""
+        assert isinstance(s.place, Local) and s.number is not None
+        value = self.unit(s.value, s.number, own=True)
+        return f"::tpy::slot_write({self.name(s.place.name)}, {value})"
 
     def statement(self, s: Stmt) -> list[str]:
         assert s.number is not None
         if isinstance(s, (ExprStmt, Return)) and isinstance(s.value, Block):
             return self.steps(s, s.value)
-        if isinstance(s, ExprStmt):
-            return self.simple(s.value, s.number, "", self.alone)
+        if isinstance(s, (ExprStmt, Return)) and s.value is not None:
+            v = s.value
+            return [*self.ahead(s.number), *self.simple(
+                s.number, lambda: (self.alone(v) if isinstance(s, ExprStmt) else
+                                   f"return {self.returned(v)}"))]
         if isinstance(s, Return):
-            return (["return;"] if s.value is None else
-                    self.simple(s.value, s.number, "return ", self.owned))
+            return ["return;"]
         if isinstance(s, If):
             return self.choice(s)
         if isinstance(s, While):
@@ -243,7 +359,7 @@ class Body:
             first, i = [f"{f'{t} ' if own else ''}{i} = {counter};"], counter
         moved = expensive and not isinstance(c.start, Literal)
         begin = f"std::move({start[0]})" if moved else start[0]
-        less, more = (f"{i} {sign} {self.within(stop, Level.UNARY)}" for sign in "<>")
+        less, more = (f"{i} {sign} {within(stop, Level.UNARY)}" for sign in "<>")
         goes_on = (f"{by} > 0 ? {less} : {more}" if step is None else more if step < 0 else less)
         # An `int` has no last number that the next one could pass.
         further = (f"{i} += {by}" if isinstance(number, BigInt)
@@ -258,9 +374,19 @@ class Body:
         if isinstance(v, Call) and self.index.functions[v.target.func].native is not None:
             text = self.native(v)[0]
             return text if isinstance(v.type, Unit) else f"(void)({text})"
+        if isinstance(v, Call) and v.target.new:
+            return f"(void){on_its_own(self.value(v))}"
         if isinstance(v, Call) or isinstance(self.typing.value(v), Unit):
             return self.at(v, Level.ANY)
         return f"(void){self.at(v, Level.PRIMARY)}"
+
+    def returned(self, v: Value) -> str:
+        """C++ itself moves an object of the function out that is returned by its name."""
+        if isinstance(v, Move) and isinstance(v.place, Local):
+            text, by = self.object(v.place)
+            if by is _By.NAME:
+                return text
+        return self.owned(v)
 
     def choice(self, s: If) -> list[str]:
         """An `else` with nothing in it but another `if` goes on with that one."""
@@ -279,11 +405,10 @@ class Body:
     def inside(self, statements: Iterable[Stmt]) -> list[str]:
         return indented(self.body(statements))
 
-    def simple(self, v: Value, key: int, before: str,
-               write: Callable[[Value], str] | None = None) -> list[str]:
-        """A statement around one value: what runs first stands before it."""
+    def simple(self, key: int, write: Callable[[], str]) -> list[str]:
+        """A statement: what runs first stands before it. `write`: the rest, which names that."""
         first = self.saves(key)
-        line = f"{before}{write(v) if write is not None else self.at(v, Level.ANY)};"
+        line = f"{write()};"
         return ["{", *indented((*first, line)), "}"] if first else [line]
 
     def condition(self, s: If | While) -> str:
@@ -298,16 +423,19 @@ class Body:
 
     def saves(self, key: int) -> list[str]:
         """The operands of a unit that run before the rest of it, each in a variable."""
-        out = []
-        saves = self.result.saves[key]
-        if saves.in_body:
-            raise NotPrinted("a value that is kept until the end of the statements around it")
-        for number, keep in saves.operands:
+        out: list[str] = []
+        for number, keep in self.result.saves[key].operands:
+            if number in self.saved:
+                continue  # They stand before the statement.
             v = self.numbered[number]
-            if keep not in (Keep.VALUE, Keep.OWN):
-                raise NotPrinted("a value that runs early and is no copy", v)
+            made = new_object(v)
+            if made is not None and keep is Keep.OBJECT:
+                out.append(self.made(v, made))
+                continue
             t = self.typing.value(v)
             assert t is not None
+            if keep is Keep.VIEW or isinstance(t, Ref) is not (keep is Keep.REF):
+                raise NotPrinted("a value that runs early and is no copy", v)
             text = self.owned(v)
             self.saved[number] = self.fresh("s")
             out.append(f"{self.types.text(t)} {self.saved[number]} = {text};")
@@ -318,16 +446,30 @@ class Body:
         # The operands that run first have their names before the rest is written.
         first = self.saves(key)
         # A view of one of these may not leave the steps that they are part of.
-        text = (self.owned(v), Level.ANY) if own or first else self.value(v)
+        text = self.owned_text(v) if own or first else self.value(v)
         return self.grouped(first, text)
 
     def unit(self, v: Value, key: int, level: Level = Level.ANY, own: bool = False) -> str:
-        return self.within(self.unit_text(v, key, own), level)
+        return within(self.unit_text(v, key, own), level)
 
     def owned(self, v: Value) -> str:
         """`v` where a new object is made of it."""
-        text, t = self.at(v, Level.ANY), self.typing.value(v)
-        return text if self.holds(v) or t is None else f"{self.types.text(t)}({text})"
+        return within(self.owned_text(v), Level.ANY)
+
+    def owned_text(self, v: Value) -> Text:
+        text, t = self.used_up(v), self.typing.value(v)
+        return text if self.holds(v) or t is None else self.new_of(t, within(text, Level.ANY))
+
+    def used_up(self, v: Value) -> Text:
+        """`v` where its value goes into something new. What is saved is needed for that alone."""
+        text, t = self.value(v), self.typing.value(v)
+        if v.number in self.saved and t is not None and self.expensive(t):
+            return f"std::move({text[0]})", Level.PRIMARY
+        return text
+
+    def new_of(self, t: Type, given: str) -> Text:
+        """A new object of the type."""
+        return f"{self.types.text(t)}({given})", Level.MADE
 
     def holds(self, v: Value) -> bool:
         """Whether C++ makes a new object of what is written for `v` without a word. It does
@@ -347,18 +489,22 @@ class Body:
     @staticmethod
     def grouped(first: Sequence[str], last: Text) -> Text:
         """Steps and then a value, as one value."""
-        return (f"({{ {' '.join(first)} {last[0]}; }})", Level.PRIMARY) if first else last
-
-    @staticmethod
-    def within(text: Text, level: Level) -> str:
-        return text[0] if text[1] >= level else f"({text[0]})"
+        return (f"({{ {' '.join(first)} {on_its_own(last)}; }})", Level.PRIMARY) if first else last
 
     def at(self, v: Value, level: Level) -> str:
-        return self.within(self.value(v), level)
+        return within(self.value(v), level)
 
     def value(self, v: Value) -> Text:
+        t = self.typing.value(v)
+        if isinstance(t, Ref):
+            return self.lent(v, t.readonly)
         if v.number in self.saved:
-            return self.saved[v.number], Level.PRIMARY
+            saved = self.saved[v.number]
+            return f"std::move({saved})" if isinstance(t, ClassType) else saved, Level.PRIMARY
+        if isinstance(v, Move) and isinstance(t, ClassType):
+            return f"std::move({self.whole(self.object(v.place))[0]})", Level.PRIMARY
+        if isinstance(v, Copy) and t is not None:
+            return self.new_of(t, self.lent(v.value, True)[0])
         if isinstance(v, Literal):
             return self.constant(v, typed=False)
         if isinstance(v, Read):
@@ -375,10 +521,77 @@ class Body:
             assert v.value.number is not None
             steps = self.body(v.body)
             first = self.saves(v.value.number)
-            last = (self.value(v.value) if self.holds(v.value) else
-                    (self.owned(v.value), Level.PRIMARY))
-            return self.grouped([*steps, *self.declarations(v.value.number), *first], last)
+            return self.grouped([*steps, *self.declarations(v.value.number), *first],
+                                self.owned_text(v.value))
         raise NotPrinted(v)
+
+    # --------------------------------------------------------------- objects
+
+    def object(self, p: Place) -> tuple[str, _By]:
+        """The C++ of the object that is in a place."""
+        if isinstance(p, Pointee):
+            return self.referred(p.value)
+        if not isinstance(p, Local):
+            raise NotPrinted(p)
+        kept = p.name in self.locals and self.result.slots[p.name].optional
+        return self.name(p.name), _By.OPTIONAL if kept else _By.NAME
+
+    def referred(self, v: Value) -> tuple[str, _By]:
+        """The C++ of the object that the reference `v` refers to."""
+        if v.number in self.saved:
+            return self.saved[v.number], _By.NAME
+        if isinstance(v, Borrow):
+            return self.object(v.place)
+        if isinstance(v, Read) and isinstance(v.place, Global):
+            return self.place(v.place, v), _By.POINTER
+        if isinstance(v, Read) and isinstance(v.place, Local):
+            name = v.place.name
+            if name == self.me:
+                return "this", _By.POINTER
+            pointer = name in self.locals and not self.is_bound(name)
+            return self.place(v.place, v), _By.POINTER if pointer else _By.NAME
+        made = new_object(v)
+        if made is not None and isinstance(made.place, Local):
+            assert made.number is not None
+            if self.result.slots[made.place.name].optional:
+                return self.filled(made), _By.OPTIONAL
+            return self.unit(made.value, made.number, Level.PRIMARY), _By.NEW
+        if isinstance(v, Call):
+            return self.call(v)[0], _By.NAME
+        if isinstance(v, Block):
+            # C++ copies the object that such steps give a reference to. Only a macro has steps
+            # before an object: those of a chained comparison stand before a `bool`.
+            raise NotPrinted("a macro call that runs statements and then gives an object", v)
+        raise TypeError(f"nothing says how this refers to an object: {v!r}")
+
+    @staticmethod
+    def whole(of: tuple[str, _By]) -> Text:
+        """The object itself."""
+        text, by = of
+        return ((f"*{text}", Level.UNARY) if by in (_By.POINTER, _By.OPTIONAL)
+                else (text, Level.PRIMARY))
+
+    def lent(self, v: Value, readonly: bool) -> Text:
+        """The object that `v` refers to, where C++ takes a reference to it. A new one is
+        something that C++ lends for reading only. `readonly`: that is all it is lent for."""
+        found = self.referred(v)
+        if found[1] is _By.NEW and not readonly:
+            return f"::tpy::as_mut_lvalue({found[0]})", Level.PRIMARY
+        return self.whole(found)
+
+    def reference(self, v: Value, pointer: bool) -> str:
+        """What a variable that refers to an object is given."""
+        text, by = found = self.referred(v)
+        if by is _By.NEW:
+            raise ValueError(f"the object ends with the statement that gives it a name: {v!r}")
+        if not pointer:
+            return self.whole(found)[0]
+        return text if by is _By.POINTER else f"&{self.whole(found)[0]}"
+
+    def member(self, of: tuple[str, _By], name: str) -> str:
+        text, by = of
+        dot = "->" if by in (_By.POINTER, _By.OPTIONAL) else "."
+        return f"{text}{dot}{self.cpp_name(name)}"
 
     def constant(self, v: Literal, typed: bool) -> Text:
         self.has_sv |= has_suffix(v, typed)
@@ -389,11 +602,15 @@ class Body:
             if p.name in self.locals:
                 # One that is not declared is an error here, not in the C++.
                 self.result.slots[p.name]
-            return self.cpp_name(p.name)
+            return self.name(p.name)
         if isinstance(p, Global):
-            name = self.cpp_name(p.name)
-            hidden = p.module != self.fn.id.module or name in self.own
-            return self.global_name(p) if hidden else name
+            return self.global_name(p)
+        if isinstance(p, Field):
+            text, by = self.object(p.place)
+            if by is _By.NEW and isinstance(at, Store):
+                # C++ stores nothing to a part of what has no name.
+                text, by = f"::tpy::as_mut_lvalue({text})", _By.NAME
+            return self.member((text, by), p.name)
         raise NotPrinted(p, at)
 
     def operation(self, v: Op) -> Text:
@@ -458,7 +675,7 @@ class Body:
         """One of two numbers. A float loses its fraction, as in Python."""
         t = self.typing.value(v.value)
         if isinstance(v.type, BigInt) and isinstance(t, FixedInt):
-            return f"{self.types.text(v.type)}({self.at(v.value, Level.ANY)})", Level.PRIMARY
+            return self.new_of(v.type, self.at(v.value, Level.ANY))
         if isinstance(t, BigInt) and isinstance(v.type, FixedInt) and v.checked:
             number = self.at(v.value, Level.PRIMARY)
             return f"{number}.to_fixed_check<{self.types.text(v.type)}>()", Level.PRIMARY
@@ -473,7 +690,7 @@ class Body:
         """`&&` inside `||` stands in parentheses, too, or C++ compilers warn."""
         own, sign = (Level.AND, "&&") if v.op is LogicOp.AND else (Level.OR, "||")
         a, level = self.value(v.a)
-        a = a if level in (own, *range(Level.COMPARISON, Level.PRIMARY + 1)) else f"({a})"
+        a = a if level is own or level >= Level.COMPARISON else f"({a})"
         assert v.b.number is not None
         return f"{a} {sign} {self.unit(v.b, v.b.number, Level.COMPARISON)}", own
 
@@ -482,8 +699,20 @@ class Body:
         if fn.native is not None:
             text = self.native(v)
             return (f"(void)({text[0]})", Level.UNARY) if isinstance(v.type, Unit) else text
-        args = ", ".join(self.at(a, Level.ANY) for a in v.args)
-        return f"{self.function_name(fn.id)}({args})", Level.PRIMARY
+        first, level = int(fn.kind in (FunctionKind.INIT, FunctionKind.METHOD)), Level.PRIMARY
+        if fn.kind is FunctionKind.INIT:
+            if not v.target.new:
+                raise NotPrinted("a call of __init__", v)
+            called, level = self.types.text(v.type), Level.MADE
+        elif first:
+            called = self.member(self.referred(v.args[0]), fn.id.name)
+        else:
+            called = self.function_name(fn.id)
+        given = v.args if v.target.new else v.args[first:]
+        args = ", ".join(within(
+            self.lent(a, p.type.readonly) if isinstance(p.type, Ref) else self.value(a), Level.ANY)
+            for a, p in zip(given, fn.params[first:], strict=True))
+        return f"{called}({args})", level
 
     def native(self, v: Call) -> Text:
         """The C++ of a native function with the arguments in their places. Nothing else in a
@@ -519,7 +748,7 @@ class Body:
         """What a native function is given for the parameter `k`."""
         a = v.args[k]
         if isinstance(a, Literal):
-            return self.within(self.constant(a, typed=True), level)
+            return within(self.constant(a, typed=True), level)
         text = self.at(a, level)
         if a.number is None or a.number not in self.result.moves:
             return text

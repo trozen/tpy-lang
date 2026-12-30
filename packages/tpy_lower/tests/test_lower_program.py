@@ -601,7 +601,7 @@ F = "def f(n: int32, b: bool) -> None:\n    "
     (F + "x = (1, 2)\n", "a tuple"),
     (F + "assert b\n", "an `assert`"),
     (F + "raise ValueError()\n", "a `raise`"),
-    ("class A:\n    pass\n", "a class"),
+    ("class A:\n    pass\n", "a class without __init__"),
     ("def f[T](x: T) -> T:\n    return x\n", "a generic function"),
     ("def f(x: list[int32]) -> None:\n    pass\n", "the type list[int32]"),
     ("type A = int32\n", "a type alias"),
@@ -839,15 +839,15 @@ def test_a_module_that_runs_code_is_refused(lowered: Lower) -> None:
         lowered("import part\n", part="print(1)\n")
 
 
-def test_a_call_that_makes_an_object_is_refused(lowered: Lower) -> None:
+def test_a_new_object_of_another_class_is_refused(lowered: Lower) -> None:
     def problems(source: str, **how: bool) -> list[str]:
         with pytest.raises(Refused) as refused:
             lowered(source, **how)
         return [f"{e.line}: {e}" for _, e in refused.value.problems]
 
-    assert problems("class A:\n    def __init__(self) -> None:\n        pass\nA()\n") == [
-        "3: a class is not supported yet",
-        "6: a call of a generic function or a class is not supported yet"]
+    assert problems("class A:\n    pass\nA()\n") == [
+        "3: a class without __init__ is not supported yet",
+        "5: a call of a class without __init__ is not supported yet"]
     assert problems("def f() -> None:\n    bytearray(b'a')\n", real=True) == [
         "4: the type bytearray is not supported yet"]
 

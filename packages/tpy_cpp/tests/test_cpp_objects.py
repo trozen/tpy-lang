@@ -1,0 +1,628 @@
+"""The C++ of classes and their objects, with the answers from the analysis written by hand.
+`P` has a number `n`, `R` a text `name`."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Mapping
+from dataclasses import replace
+from typing import Any
+
+import pytest
+
+from thir_samples import (
+    BOOL, BUILTINS, I32, P, P_INIT, R, R_INIT, STR, UNIT, VIEWS, borrow, call, func, is_kept,
+    num, op, read, text, through,
+)
+from tpy_cpp import Home, Source, Sources, print_program
+from tpy_mir import BodyId, Gaps, Keep, MirResult, Saves, Slot, Storage, Table
+from tpy_thir import (
+    BigInt, Binding, BindingKind, Block, Bytes, Call, ClassDecl, ClassId, ClassType, Convert, Copy,
+    Effects, ExprStmt, Field, FieldDecl, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl,
+    If, Local, LocalDecl, LocalKind, Module, Move, NativeFunction, ParamDecl, Pointee, Program,
+    Read, Ref, Return, Stmt, Store, Type, Value, While, check, number, walk,
+)
+
+OBJ, REF, LOOK = ClassType(P), Ref(ClassType(P)), Ref(ClassType(P), readonly=True)
+HOMES = {name: Home(f"app::{name}", f"{name}.hpp") for name in ("main", "other", "third")}
+HIDDEN = LocalKind.HIDDEN
+
+
+def new(n: int | Value = 1) -> Call:
+    return call(P_INIT.id, num(n) if isinstance(n, int) else n, new=True)
+
+
+def lend(name: str = "h", value: Value | None = None) -> Block:
+    """A new object, kept in the variable `name`, as a reference."""
+    return Block((Store(Local(name), value or new()),), borrow(name))
+
+
+def make(name: str, value: Value | None = None) -> Stmt:
+    return Store(Local(name), value or new())
+
+
+def of(name: str) -> Read:
+    """`name.n` of an object."""
+    return Read(Field(Local(name), "n"))
+
+
+def method(name: str, *more: tuple[str, Type], cls: ClassId = P, result: Type = UNIT,
+           readonly: bool = False, body: tuple[Stmt, ...] = ()) -> FunctionDecl:
+    return FunctionDecl(FuncId(cls.module, cls.name, name), (
+        ParamDecl("self", Ref(ClassType(cls), readonly)),
+        *(ParamDecl(n, t, owned=isinstance(t, ClassType)) for n, t in more)), result, body,
+        FunctionKind.METHOD)
+
+
+def run(fn: FunctionDecl, *args: Value) -> Call:
+    return call(fn.id, *args, gives=fn.result)
+
+
+def init(*body: Stmt, params: tuple[tuple[str, Type], ...] = (),
+         cls: ClassId = P) -> FunctionDecl:
+    return replace(method("__init__", *params, cls=cls, body=body), kind=FunctionKind.INIT)
+
+
+BUMP = method("bump", ("by", I32), body=(
+    Store(through("self", "n"), op("add", Read(through("self", "n")), read("by"),
+                                    checks=("overflow",))),))
+GET = method("get", result=I32, readonly=True, body=(Return(Read(through("self", "n"))),))
+SAME = func("same", ("p", REF), result=REF, body=(Return(read("p")),))
+SEES = func("sees", ("p", LOOK), result=LOOK, body=(Return(read("p")),))
+ON = func("on", ("p", OBJ), result=OBJ, body=(Return(Move(Local("p"))),))
+RENAME = method("rename", ("s", STR), cls=R, body=(Store(through("self", "name"), read("s")),))
+CLASSES = tuple(ClassDecl(c, (), (FieldDecl(field, t),), copyable=())
+                for c, field, t in ((P, "n", I32), (R, "name", STR)))
+HELPERS = (P_INIT, R_INIT, BUMP, GET, SAME, SEES, ON, RENAME)
+
+
+def result(fn: FunctionDecl, saved: Mapping[int | None, Saves] | None = None,
+           slots: Mapping[str, Slot] | None = None) -> MirResult:
+    """Nothing is saved but `saved`. The stores of a constructor lead, all of them."""
+    r = MirResult(Table("slots", slots or {}))
+    for n in walk(fn.statements):
+        units = ([n] if isinstance(n, Stmt) else []) + (
+            [n.cond] if isinstance(n, (If, While)) else [n.value] if isinstance(n, Block) else [])
+        for unit in units:
+            assert unit.number is not None
+            r.saves.put(unit.number, (saved or {}).get(unit.number, Saves()))
+    for p in fn.params:
+        if p.type in (STR, Bytes(), BigInt()):
+            r.storage.put(p.name, Storage.VIEW)
+    if fn.kind is FunctionKind.INIT:
+        first = [s.number for s in fn.statements if isinstance(s, Store)]
+        r = replace(r, leading=tuple(n for n in first if n is not None))
+    return r
+
+
+def files(*functions: FunctionDecl, results: Mapping[FuncId, MirResult] | None = None,
+          code: FunctionDecl | None = None, classes: tuple[ClassDecl, ...] = CLASSES,
+          globals: tuple[GlobalDecl, ...] = (), sources: Mapping[str, Source] | None = None,
+          ) -> dict[str, Sources]:
+    given = {fn.id for fn in functions}
+    code = code or number(func("__init__"))
+    all_ = tuple(number(fn) if fn.statements and fn.statements[0].number is None else fn
+                 for fn in (*(h for h in HELPERS if h.id not in given), *functions, code))
+    modules = (*map(Module, ("builtins", "tpy", "other", "third")), Module("main", code.id))
+    program = Program(modules, all_, (*VIEWS, *classes), (), globals, "main", BUILTINS)
+    assert check(program) == ()
+    answers = {fn.id: (results or {}).get(fn.id) or result(fn) for fn in all_}
+    return print_program(program, answers, HOMES, lambda n: {"new": "new_"}.get(n, n), is_kept,
+                         sources=sources or {})
+
+
+def f(*statements: Stmt, result: Type = UNIT, params: tuple[tuple[str, Type], ...] = (),
+      hidden: tuple[str, ...] = (), **locals: Type) -> FunctionDecl:
+    """`hidden`: objects that have no name in the source."""
+    got = func("f", *params, result=result, body=statements)
+    return number(replace(got, locals=(
+        *(LocalDecl(name, t) for name, t in locals.items()),
+        *(LocalDecl(name, OBJ, HIDDEN) for name in hidden))), lambda n: 1)
+
+
+def at(place: Any, position: int = 0, **how: Any) -> Slot:
+    """Of a variable that a statement declares, with its first value if it says no other."""
+    return replace(Slot(BodyId(), position, place.number, starts=True), **how)
+
+
+def inside(block: Any) -> Slot:
+    """Of an object that is gone with its statement."""
+    return Slot(BodyId(block.number), 0, block.body[0].number, starts=True)
+
+
+def body(fn: FunctionDecl, saved: Mapping[int | None, Saves] | None = None,
+         more: tuple[FunctionDecl, ...] = (), slots: Mapping[str, Slot] | None = None,
+         **options: Any) -> list[str]:
+    code = files(*more, fn, results={fn.id: result(fn, saved, slots)}, **options)["main"].code
+    lines = code[code.index(f" {fn.id.name}("):].split("\n")
+    return [line.removeprefix("    ") for line in lines[1:lines.index("}")]]
+
+
+def test_the_files_of_a_module_with_classes() -> None:
+    q = method("q", ("p", REF), result=REF, body=(Return(read("p")),))
+    source = Source({GET.id: ["def get(self) -> int:"]}, {GET.id: ["def get(self) -> int:"]})
+    got = files(q, sources={"main": source})["main"]
+    assert got.header == """\
+// Generated by TurboPython Compiler
+#pragma once
+
+#include <tpy/tpy.hpp>
+
+namespace app::main {
+
+struct P;
+struct R;
+
+P& same(P& p);
+const P& sees(const P& p);
+P on(P&& p);
+void __tpy_init();
+
+struct P {
+    int32_t n;
+
+    explicit P(int32_t n);
+
+    void bump(int32_t by);
+    // def get(self) -> int:
+    int32_t get() const;
+
+    P& q(P& p);
+};
+
+struct R {
+    std::string name;
+
+    explicit R(std::string_view name);
+
+    void rename(std::string_view s);
+};
+
+inline P::P(int32_t n)
+    : n(n) {}
+
+inline R::R(std::string_view name)
+    : name(name) {}
+
+inline void P::bump(int32_t by) {
+    this->n = ::tpy::add_check<int32_t>(this->n, by);
+}
+
+// def get(self) -> int:
+inline int32_t P::get() const {
+    return this->n;
+}
+
+inline void R::rename(std::string_view s) {
+    this->name = s;
+}
+
+inline P& P::q(P& p) {
+    return p;
+}
+
+} // namespace app::main
+"""
+    assert "P on(P&& p) {\n    return p;\n}" in got.code
+
+
+def test_a_constructor() -> None:
+    fn = number(init(Store(through("self", "n"), num(2)), params=(("n", I32),)))
+    header = files(fn, results={fn.id: replace(result(fn), leading=())})["main"].header
+    # The body may read a field before it has its value.
+    assert "    int32_t n{};\n" in header
+    assert "inline P::P(int32_t n) {\n    this->n = 2;\n}" in header
+
+
+def test_a_constructor_that_only_takes_its_own_class_copies_in_cpp() -> None:
+    fn = number(init(Store(through("self", "n"), Read(through("p", "n"))), params=(("p", REF),)),
+                lambda n: 7)
+    assert refused(fn) == [("a constructor that takes only an object of its own class", fn.id, None)]
+
+
+def refused(*functions: FunctionDecl, **options: Any) -> list[tuple[str, FuncId | None, object]]:
+    with pytest.raises(Gaps) as e:
+        files(*functions, **options)
+    return [(g.what, g.function, g.of) for g in e.value.found]
+
+
+@pytest.mark.parametrize("name", ["std", "tpy"])
+def test_a_class_with_the_name_of_a_namespace_that_all_cpp_uses(name: str) -> None:
+    # Of a function or a field C++ never thinks where `::` follows.
+    id = ClassId("main", name)
+    made = ClassDecl(id, (), (FieldDecl(name, I32),), copyable=())
+    assert (f"a class with the name {name}", None, (id, None)) in refused(
+        classes=(*CLASSES, made))
+
+
+def test_a_member_of_a_name_that_is_taken_in_cpp() -> None:
+    # Each class is told, also with the same words.
+    odd = tuple(replace(c, fields=(*c.fields, FieldDecl(c.id.name, I32))) for c in CLASSES[:2])
+    assert refused(classes=(*odd, *CLASSES[2:])) == [
+        ("a field with the name of its class", None, (c.id, c.id.name)) for c in odd]
+    for name, what in (("P", "its class"), ("n", "a field")):
+        fn = method(name)
+        assert refused(fn) == [(f"a method with the name of {what}", fn.id, None)]
+
+
+def test_a_method_and_a_function_that_take_the_same_types() -> None:
+    fn = func("bump", ("p", REF), body=())
+    header = files(method("bump"), fn)["main"].header
+    assert "    void bump();\n" in header and "\nvoid bump(P& p);\n" in header
+    # Two methods of one class are no better than two functions.
+    again = replace(method("bump"), id=replace(method("bump").id, overload=1))
+    assert refused(method("bump"), again) == [
+        ("a second function bump that takes the same types", again.id, None)]
+
+
+def test_no_name_of_the_output_is_given_twice() -> None:
+    # The 1st object of `x1` and the 11th of `x`; and a parameter of the name `__param_x0`.
+    stmts, slots = [], {}
+    for k, name in enumerate(["x1", *["x"] * 11, "param_x"]):
+        stmts.append(Store(Local(name), lend(f"h{k}")))
+    fn = f(*stmts, params=(("x0", STR),), hidden=tuple(f"h{k}" for k in range(13)),
+           x1=REF, x=REF, param_x=REF)
+    first = {s.place.name: s for s in reversed(fn.statements) if isinstance(s, Store)
+             and isinstance(s.place, Local)}
+    slots = {name: at(s, 20) for name, s in first.items()}
+    saves = {}
+    for k, s in enumerate(fn.statements):
+        assert isinstance(s, Store) and isinstance(s.value, Block)
+        slots[f"h{k}"] = at(s, k)
+        saves[s.number] = Saves(((s.value.number or 0, Keep.OBJECT),), True)
+    r = result(fn, saves, slots)
+    r = replace(r, storage=Table("storage", {"x0": Storage.OWN}))
+    code = files(fn, results={fn.id: r})["main"].code
+    names = re.findall(r"P (__\w+) = P", code)
+    assert names == ["__x10", *(f"__x{k}" for k in range(10)), "__x11", "__param_x1"]
+
+
+@pytest.mark.parametrize("t, cpp", [
+    (STR, "std::string"), (Bytes(), "::tpy::Bytes"), (BigInt(), "::tpy::BigInt")])
+def test_what_is_saved_goes_on_to_where_it_is_stored(t: Type, cpp: str) -> None:
+    fn = f(Store(Global("main", None, "g"), read("p")), Return(read("p")), params=(("p", t),),
+           result=t)
+    saves = {s.number: Saves((((s.value and s.value.number) or 0, Keep.OWN),))
+             for s in fn.statements if isinstance(s, (Store, Return))}
+    text = "\n".join(body(fn, saves, globals=(GlobalDecl(Global("main", None, "g"), t),)))
+    assert re.search(rf"{cpp} __s0 = .*;\n    g = std::move\(__s0\);", text), text
+    assert "return std::move(__s1);" in text
+
+
+def test_what_is_saved_for_a_call_stays_where_it_is() -> None:
+    fn = f(ExprStmt(call(R_INIT.id, read("p"), new=True)), params=(("p", STR),))
+    [arg] = [n for n in walk(fn.statements) if isinstance(n, Read)]
+    assert body(fn, {fn.statements[0].number: Saves(((arg.number or 0, Keep.OWN),))}) == [
+        "{", "    std::string __s0 = std::string(p);", "    (void)(R(__s0));", "}"]
+
+
+def test_an_object_that_steps_inside_a_value_give() -> None:
+    steps = Block((ExprStmt(call(SAME.id, read("p"), gives=REF)),), read("p"))
+    params = (("p", REF),)
+    what = "a macro call that runs statements and then gives an object is not"
+    with pytest.raises(Gaps, match=what) as e:
+        body(f(ExprStmt(call(SAME.id, steps, gives=REF)), params=params))
+    assert [g.line for g in e.value.found] == [1]
+    # As a statement they are statements.
+    assert body(f(Return(steps), params=params, result=REF)) == [
+        "::app::main::same(p);", "return p;"]
+
+
+def test_the_object_itself_is_named() -> None:
+    fn = f(make("p"), Store(Field(Local("p"), "n"), of("p")),
+           ExprStmt(run(BUMP, borrow("p"), of("p"))),
+           ExprStmt(call(SAME.id, borrow("p"), gives=REF)),
+           Store(through_call(), num(3)),
+           Return(Move(Local("p"))), result=OBJ, p=OBJ)
+    assert body(fn, slots={"p": at(fn.statements[0])}) == [
+        "P p = P(1);", "p.n = p.n;", "p.bump(p.n);", "::app::main::same(p);",
+        "::app::main::same(p).n = 3;", "return p;"]
+
+
+def through_call() -> Field:
+    return Field(Pointee(call(SAME.id, borrow("p"), gives=REF)), "n")
+
+
+def test_names_for_one_object() -> None:
+    fn = f(make("p"), Store(Local("q"), borrow("p")), Store(Local("r"), borrow("p")),
+           Store(Local("r"), read("q")), Store(through("r", "n"), Read(through("q", "n"))),
+           ExprStmt(run(BUMP, read("r"), num(1))),
+           ExprStmt(call(SAME.id, read("r"), gives=REF)),
+           Store(Local("z"), read("r")), Store(Local("z"), read("z")),
+           p=OBJ, q=REF, r=REF, z=LOOK)
+    first, second, third = fn.statements[:3]
+    slots = {"p": at(first), "q": at(second), "r": at(third), "z": at(fn.statements[7])}
+    # One that has two objects one after the other has to be a pointer.
+    assert body(fn, slots=slots) == [
+        "P p = P(1);", "P& q = p;", "P* r = &p;", "r = &q;", "r->n = q.n;", "r->bump(1);",
+        "::app::main::same(*r);", "const P* z = r;", "z = z;"]
+    fn = f(If(read("b"), (Store(Local("q"), read("p")),)), params=(("b", BOOL), ("p", REF)),
+           q=REF)
+    # So has one that is declared before it has one.
+    assert body(fn, slots={"q": at(fn.statements[0], starts=False)}) == [
+        "P* q;", "if (b) {", "    q = &p;", "}"]
+
+
+def test_what_is_handed_over() -> None:
+    def gives(v: Value, *before: Stmt, **locals: Type) -> FunctionDecl:
+        return f(*before, Return(v), result=OBJ, params=(("o", OBJ), ("p", REF)), **locals)
+
+    assert body(gives(Move(Local("o")))) == ["return o;"]
+    assert body(gives(new())) == ["return P(1);"]
+    assert body(gives(Copy(read("p")))) == ["return P(p);"]
+    assert body(gives(Copy(borrow("o")))) == ["return P(o);"]
+    assert body(gives(Move(Pointee(read("p"))))) == ["return std::move(p);"]
+    assert body(gives(call(ON.id, Move(Local("o")), gives=OBJ))) == [
+        "return ::app::main::on(std::move(o));"]
+    fn = gives(Move(Pointee(read("q"))), Store(Local("q"), read("p")), Store(Local("q"), read("p")),
+               q=REF)
+    assert body(fn, slots={"q": at(fn.statements[0])})[-1] == "return std::move(*q);"
+
+
+def test_a_new_object_that_is_gone_with_its_statement() -> None:
+    def alone(v: Value) -> list[str]:
+        fn = f(ExprStmt(v), hidden=("h",))
+        blocks = [n for n in walk(fn.statements) if isinstance(n, Block)]
+        return body(fn, slots={"h": inside(b) for b in blocks})
+
+    # C++ lends it only for reading.
+    assert alone(call(SAME.id, lend(), gives=REF)) == [
+        "::app::main::same(::tpy::as_mut_lvalue(P(1)));"]
+    assert alone(call(SEES.id, lend(), gives=LOOK)) == ["::app::main::sees(P(1));"]
+    assert alone(run(BUMP, lend(), num(2))) == ["P(1).bump(2);"]
+    fn = f(Store(Field(Pointee(lend()), "n"), num(2)), hidden=("h",))
+    block = next(n for n in walk(fn.statements) if isinstance(n, Block))
+    assert body(fn, slots={"h": inside(block)}) == ["::tpy::as_mut_lvalue(P(1)).n = 2;"]
+
+
+BYTES_, BIG = Bytes(), BigInt()
+ONE = func("one", ("n", I32), result=I32, body=(Return(read("n")),))
+
+
+@pytest.mark.parametrize("t, gives, given, cpp", [
+    (I32, OBJ, lambda x: new(x), "P(x)"),
+    (I32, OBJ, lambda x: new(call(ONE.id, x, gives=I32)), "P(::app::main::one(x))"),
+    (STR, ClassType(R), lambda x: call(R_INIT.id, x, new=True), "R(x)"),
+    (STR, STR, lambda x: x, "std::string(x)"),
+    (BYTES_, BYTES_, lambda x: x, "::tpy::Bytes(x)"),
+    (I32, BIG, lambda x: Convert(x, BIG, checked=False), "::tpy::BigInt(x)"),
+    (OBJ, OBJ, lambda x: Copy(borrow("x")), "P(x)"),
+    (OBJ, OBJ, lambda x: Copy(call(SEES.id, borrow("x"), gives=LOOK)), "P(::app::main::sees(x))"),
+], ids=["number", "call", "text", "own text", "own bytes", "int", "copy", "copy of a call"])
+def test_a_new_object_is_no_declaration(t: Type, gives: Type, given: Callable[[Value], Value],
+                                        cpp: str) -> None:
+    """`P(x);` declares a variable `x`, wherever it is a statement."""
+    v = given(read("x"))
+    takes = func("takes", ("v", gives), body=())
+    steps = Block((Store(Local("y"), num(1)),), v)
+    fn = f(ExprStmt(call(takes.id, steps, gives=UNIT)), params=(("x", t),), y=I32)
+    [store] = [n for n in walk(fn.statements) if isinstance(n, Store)]
+    assert body(fn, slots={"y": at(store)}, more=(takes, ONE)) == [
+        f"::app::main::takes(({{ int32_t y = 1; ({cpp}); }}));"]
+
+
+def test_a_new_object_that_nobody_takes_is_no_declaration() -> None:
+    assert body(f(ExprStmt(new(read("n"))), params=(("n", I32),))) == ["(void)(P(n));"]
+
+
+def test_a_new_object_that_lives_on() -> None:
+    fn = f(Store(Local("q"), lend()), Store(Local("q"), lend("i")), ExprStmt(read("q")),
+           q=REF, hidden=("h", "i"))
+    a, b = (s.value.body[0] for s in fn.statements[:2])
+    slots = {"q": at(fn.statements[0], 1), "h": at(a), "i": at(b)}
+    saves = {s.number: Saves(((s.value.number, Keep.OBJECT),), True) for s in fn.statements[:2]}
+    assert body(fn, saves, slots=slots)[:4] == [
+        "P __q0 = P(1);", "P* q = &__q0;", "P __q1 = P(1);", "q = &__q1;"]
+    # Nothing is worked out here: without that answer the object would be gone.
+    with pytest.raises(ValueError, match="ends with the statement"):
+        body(fn, slots=slots)
+
+
+def test_an_object_that_may_not_be_made() -> None:
+    made = Store(Local("q"), lend())
+    fn = f(Store(Local("q"), read("p")), If(read("b"), (made,)),
+           Return(Move(Pointee(read("q")))), result=OBJ, params=(("p", REF), ("b", BOOL)),
+           q=REF, hidden=("h",))
+    slots = {"q": at(fn.statements[0]),
+             "h": at(fn.statements[0], 1, starts=False, optional=True)}
+    assert body(fn, slots=slots) == [
+        "P* q = &p;", "std::optional<P> __q0;", "if (b) {",
+        "    q = &*::tpy::slot_write(__q0, P(1));", "}", "return std::move(*q);"]
+    fn = f(If(read("b"), (make("z"),)), Store(Field(Local("z"), "n"), of("z")),
+           ExprStmt(call(SAME.id, borrow("z"), gives=REF)),
+           ExprStmt(run(BUMP, borrow("z"), num(1))),
+           Return(Move(Local("z"))), result=OBJ, params=(("b", BOOL),), z=OBJ)
+    assert body(fn, slots={"z": at(fn.statements[0], starts=False, optional=True)}) == [
+        "std::optional<P> z;", "if (b) {", "    ::tpy::slot_write(z, P(1));", "}", "z->n = z->n;",
+        "::app::main::same(*z);", "z->bump(1);", "return std::move(*z);"]
+
+
+def test_what_runs_before_the_rest_of_a_statement() -> None:
+    two = func("two", ("a", REF), ("b", LOOK), result=REF, body=(Return(read("a")),))
+    both = call(two.id, call(SAME.id, lend(), gives=REF), call(SEES.id, lend("i"), gives=LOOK),
+                gives=REF)
+
+    def saves(fn: FunctionDecl, in_body: bool) -> dict[int | None, Saves]:
+        found = [n for n in walk(fn.statements) if isinstance(n, (Block, Call))
+                 and isinstance(getattr(n, "type", REF), Ref) and n.number is not None
+                 and not (isinstance(n, Call) and n.target.func == two.id)]
+        return {fn.statements[0].number: Saves(tuple(
+            (n.number or 0, Keep.OBJECT if isinstance(n, Block) else Keep.REF) for n in found),
+            in_body)}
+
+    early = ["P __s0 = P(1);", "P& __s1 = ::app::main::same(__s0);", "P __s2 = P(1);",
+             "const P& __s3 = ::app::main::sees(__s2);"]
+    fn = f(ExprStmt(both), hidden=("h", "i"))
+    slots = {name: at(fn.statements[0]) for name in ("h", "i")}
+    # They go with the statement.
+    assert body(fn, saves(fn, False), (two,), slots) == [
+        "{", *(f"    {line}" for line in early), "    ::app::main::two(__s1, __s3);", "}"]
+    # They stay as long as what is around the statement: `q` is one of them.
+    fn = f(Store(Local("q"), both), ExprStmt(read("q")), q=REF, hidden=("h", "i"))
+    slots = {name: at(fn.statements[0]) for name in ("h", "i")} | {"q": at(fn.statements[0], 2)}
+    assert body(fn, saves(fn, True), (two,), slots)[:5] == [
+        "P __q0 = P(1);", "P& __s0 = ::app::main::same(__q0);", "P __q1 = P(1);",
+        "const P& __s1 = ::app::main::sees(__q1);", "P& q = ::app::main::two(__s0, __s1);"]
+
+
+def test_what_is_saved_of_a_place_runs_once() -> None:
+    """`same(p.me()).n = 1`"""
+    me = method("me", result=REF, body=(Return(read("self")),))
+    fn = f(Store(Field(Pointee(call(SAME.id, run(me, read("p")), gives=REF)), "n"), num(1)),
+           params=(("p", REF),))
+    first = next(n for n in walk(fn.statements) if isinstance(n, Call) and n.target.func == me.id)
+    saves = {fn.statements[0].number: Saves(((first.number or 0, Keep.REF),))}
+    assert body(fn, saves, (me,)) == [
+        "{", "    P& __s0 = p.me();", "    ::app::main::same(__s0).n = 1;", "}"]
+
+
+def test_a_saved_object_is_handed_over() -> None:
+    fn = f(ExprStmt(call(ON.id, new(), gives=OBJ)))
+    v = next(n for n in walk(fn.statements) if isinstance(n, Call) and n.target.new)
+    saves = {fn.statements[0].number: Saves(((v.number or 0, Keep.OBJECT),))}
+    assert body(fn, saves) == [
+        "{", "    P __s0 = P(1);", "    ::app::main::on(std::move(__s0));", "}"]
+
+
+def test_variables_of_a_module() -> None:
+    g = Global("main", None, "g")
+    code = number(replace(func("__init__", body=(
+        Store(g, lend()), Store(Field(Pointee(Read(g)), "n"), num(2)),
+        ExprStmt(run(BUMP, Read(g), num(1))), ExprStmt(call(SAME.id, Read(g), gives=REF)),
+        Store(g, call(SAME.id, Read(g), gives=REF)))), locals=(LocalDecl("h", OBJ, HIDDEN),)))
+    first = code.statements[0]
+    assert isinstance(first, Store) and isinstance(first.value, Block)
+    r = result(code, {first.number: Saves(((first.value.number or 0, Keep.OBJECT),), True)},
+               {"h": at(first.value.body[0], static=True)})
+    got = files(code=code, results={code.id: r}, globals=(GlobalDecl(g, REF),))["main"]
+    assert "extern P* g;" in got.header and "\nP* g{};\n" in got.code
+    assert """
+    static P __g0 = P(1);
+    g = &__g0;
+    g->n = 2;
+    g->bump(1);
+    ::app::main::same(*g);
+    g = &::app::main::same(*g);
+}
+""" in got.code
+
+
+def test_a_name_that_is_hidden_is_written_in_full() -> None:
+    """In a class its fields and methods hide what the module has, in a function its
+    parameters and variables do."""
+    c, g = ClassId("main", "C"), Global("main", None, "g")
+    cls = ClassDecl(c, (), (FieldDecl("P", I32), FieldDecl("n", I32)), copyable=())
+    make_ = init(Store(through("self", "P"), Read(g)),
+                 Store(through("self", "n"), Read(Field(Pointee(lend()), "n"))), cls=c)
+    make_ = number(replace(make_, locals=(LocalDecl("h", OBJ, HIDDEN),)))
+    block = next(n for n in walk(make_.statements) if isinstance(n, Block))
+    named = method("g", ("p", REF), cls=c, result=REF, body=(Return(read("p")),))
+    fn = func("f", ("P", I32), ("p", REF), result=OBJ, body=(Return(Copy(read("p"))),))
+    plain = func("h", ("p", REF), result=OBJ, body=(Return(Copy(read("p"))),))
+    got = files(make_, named, fn, plain, classes=(*CLASSES, cls), globals=(GlobalDecl(g, I32),),
+                results={make_.id: result(make_, slots={"h": inside(block)})})["main"]
+    assert "::app::main::P& g(::app::main::P& p);" in got.header
+    assert "inline ::app::main::P& C::g(::app::main::P& p) {" in got.header
+    assert ("inline C::C()\n    : P(::app::main::g), n(::app::main::P(1).n) {}") in got.header
+    assert "::app::main::P f(int32_t P, ::app::main::P& p) {" in got.code
+    assert "\nP h(P& p) {\n    return P(p);" in got.code
+
+
+def two_modules(*functions: FunctionDecl, **options: Any) -> dict[str, Sources]:
+    """`A` of the module `other` and `B` of `third`, each with a number."""
+    classes = tuple(ClassDecl(c, (), (FieldDecl("n", I32),), copyable=()) for c in (A, B))
+    inits = (init(Store(through("self", "n"), num(1)), cls=c) for c in (A, B))
+    return files(*map(number, inits), *functions, classes=(*CLASSES, *classes), **options)
+
+
+A, B = ClassId("other", "A"), ClassId("third", "B")
+
+
+def test_the_header_of_another_module() -> None:
+    eat = method("eat", ("b", Ref(ClassType(B))), cls=A, result=I32,
+                 body=(Return(Read(through("b", "n"))),))
+    # No name of `third` stands here, only a value of its type.
+    calls = f(ExprStmt(Read(Field(Pointee(call(FuncId("other", None, "that"), gives=Ref(
+        ClassType(B)))), "n"))))
+    v = Global("other", None, "v")
+    that = replace(func("that", result=Ref(ClassType(B)), body=(Return(Read(v)),)),
+                   id=FuncId("other", None, "that"))
+    got = two_modules(eat, that, calls, globals=(GlobalDecl(v, Ref(ClassType(B))),))
+    assert '#include <tpy/tpy.hpp>\n#include "third.hpp"\n' in got["other"].header
+    assert "extern ::app::third::B* v;" in got["other"].header
+    assert "    int32_t eat(::app::third::B& b);" in got["other"].header
+    assert "inline int32_t A::eat(::app::third::B& b) {" in got["other"].header
+    assert "#include \"" not in got["third"].header
+    assert '#include "main.hpp"\n#include "other.hpp"\n#include "third.hpp"\n' in got["main"].code
+
+
+def test_headers_that_would_include_each_other() -> None:
+    a, b = (method("eat", ("x", Ref(ClassType(seen))), cls=cls,
+                   body=(ExprStmt(Read(through("x", "n"))),)) for cls, seen in ((A, B), (B, A)))
+    got = two_modules(a, b)
+    for name, other, cls, seen in (("other", "third", "A", "B"), ("third", "other", "B", "A")):
+        header, code = got[name].header, got[name].code
+        assert "#include \"" not in header and "inline" not in header
+        assert f"namespace app::{other} {{\nstruct {seen};\n}}\n\nnamespace app::{name}" in header
+        assert f'#include "{name}.hpp"\n#include "{other}.hpp"\n' in code
+        assert f"\n{cls}::{cls}()\n    : n(1) {{}}\n" in code
+        assert f"void {cls}::eat(::app::{other}::{seen}& " in code
+
+
+def test_the_header_can_have_texts_as_the_bodies_need_them() -> None:
+    say = FunctionDecl(FuncId("other", None, "say"), (ParamDecl("s", STR),), UNIT, NativeFunction(
+        Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}))
+    for fn, where in ((method("start", body=(ExprStmt(run(say, text("x"))),)), "header"),
+                      (func("start", body=(ExprStmt(run(say, text("x"))),)), "code")):
+        got = files(say, fn)["main"]
+        assert [k for k in ("header", "code")
+                if "\nusing namespace std::string_view_literals;\n" in getattr(got, k)] == [where]
+
+
+def test_a_variable_of_a_module_needs_the_header_of_its_class() -> None:
+    v = Global("other", None, "v")
+    got = two_modules(globals=(GlobalDecl(v, Ref(ClassType(B))),))
+    assert '#include "third.hpp"\n' in got["other"].header
+
+
+def test_methods_of_one_name_in_two_classes_are_two_functions() -> None:
+    got = files(method("clear"), method("clear", cls=R))["main"].header
+    assert "inline void P::clear() {\n}" in got and "inline void R::clear() {\n}" in got
+
+
+@pytest.mark.parametrize("optional, static", [(True, False), (False, True)])
+def test_only_an_object_has_such_a_place(optional: bool, static: bool) -> None:
+    fn = f(Store(Local("x"), num(1)), x=I32)
+    slot = at(fn.statements[0], optional=optional, static=static)
+    with pytest.raises(Gaps, match="the variable x, which is static or starts empty, is not"):
+        body(fn, slots={"x": slot})
+
+
+def test_a_class_with_more_than_plain_objects_has_no_cpp() -> None:
+    value = replace(CLASSES[0], value=True)
+    with pytest.raises(Gaps, match="the type P is not supported yet"):
+        files(classes=(value, CLASSES[1]))
+
+
+def test_an_object_in_an_object_has_no_cpp() -> None:
+    inner = replace(CLASSES[0], fields=(*CLASSES[0].fields, FieldDecl("r", ClassType(R))))
+    with pytest.raises(Gaps, match="a field of the type R is not supported yet"):
+        files(classes=(inner, CLASSES[1]))
+
+
+def test_what_is_saved_for_a_view_of_a_field() -> None:
+    """C++ copies what `({ .. })` gives, and the view would look at the copy."""
+    named = Ref(ClassType(R))
+    itself = func("itself", ("r", named), result=named, body=(Return(read("r")),))
+    fn = f(Store(Local("s"), Read(Field(Pointee(call(itself.id, read("r"), gives=named)), "name"))),
+           params=(("r", named),), s=STR)
+    [store] = fn.statements
+    [given] = [n for n in walk(store) if isinstance(n, Read) and n.place == Local("r")]
+    saves = Saves(((given.number or 0, Keep.REF),), in_body=True)
+    r = result(fn, {store.number: saves}, {"s": at(store)})
+    r.storage.put("s", Storage.VIEW)
+    code = files(itself, fn, results={fn.id: r})["main"].code
+    assert """
+    R& __s0 = r;
+    std::string_view s = ::app::main::itself(__s0).name;
+""" in code

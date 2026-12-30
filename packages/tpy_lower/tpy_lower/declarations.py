@@ -15,7 +15,7 @@ from tpy_thir import (
 )
 
 from . import sema
-from .errors import MissingFact, NotSupported, Unlowered
+from .errors import MissingFact, NotSupported, Unlowered, UsesNotSupported
 
 Id: TypeAlias = FuncId | ClassId
 Decl: TypeAlias = FunctionDecl | ClassDecl | ProtocolDecl
@@ -110,6 +110,19 @@ def func_ids(modules: sema.Modules) -> list[tuple[sema.Func, FuncId]]:
     return out
 
 
+def source_lines(modules: sema.Modules) -> dict[tuple[Id, str | None], int | None]:
+    """Where every function and class stands in its file, and under (class, name) each field."""
+    modules = list(modules)
+    found: dict[tuple[Id, str | None], int | None] = {
+        (id, None): sema.line(f) for f, id in func_ids(modules)}
+    for m in modules:
+        for c, at in sema.classes_of(m):
+            id = sema.class_id(c)
+            found[id, None] = at
+            found.update(((id, name), line) for name, line in sema.field_lines(c))
+    return found
+
+
 def _leave_out_users(found: dict[Id, Decl], left_out: dict[Id, Unlowered]) -> None:
     users: dict[Id, list[Id]] = defaultdict(list)
     protocols = {d.id: d for d in found.values() if isinstance(d, ProtocolDecl)}
@@ -137,7 +150,7 @@ def _leave_out_users(found: dict[Id, Decl], left_out: dict[Id, Unlowered]) -> No
         used = gone.pop()
         for id in users[used]:
             if found.pop(id, None) is not None:
-                left_out[id] = NotSupported(None, f"a use of {_shown(used)}")
+                left_out[id] = UsesNotSupported(None, f"a use of {_shown(used)}")
                 gone.append(id)
 
 

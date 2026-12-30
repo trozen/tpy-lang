@@ -1,0 +1,113 @@
+show a
+show 6
+show new
+show 4
+results 17
+results 18
+readonly_names 6
+readonly_names 18
+show gone after the call
+show 3
+new_objects 12
+new_objects 10
+show three, long enough for the heap
+show 7
+both 5
+both 2
+one 2
+one 5
+swap 102
+swap 1
+swap 1
+choose 50
+choose 2
+choose 1
+choose 50
+maybe 3
+maybe new, long enough for the heap
+maybe 8
+maybe given
+rebind 8
+either 5
+either 6
+readonly_name 18
+readonly_name 16
+rebind 12
+rebind 6
+lent_twice 6
+lent_twice five, long enough for the heap
+rounds 6
+in_a_branch 1
+in_a_branch 1
+in_a_branch always, long enough for the heap
+in_a_branch 51
+in_a_branch 1
+in_a_branch sometimes, long enough for the heap
+in_a_branch 3
+in_a_branch 3
+in_a_branch always, long enough for the heap
+lent 10
+lent 11
+outside 7
+outside 1
+noisy 1
+noisy 9
+bounds 265
+bounds 50
+left 22
+inner 8
+branches 11
+branches zero, long enough for the heap
+branches 1
+noisy 1
+branches 21
+branches one, long enough for the heap
+branches 1
+noisy 2
+branches 7
+branches b
+branches 7
+chained 6
+chained both, long enough for the heap!
+down 20
+down 5
+noisy 1
+noisy 2
+two one, long enough for the heap
+two two, long enough for the heap
+say 1
+say 2
+order 12
+say 3
+say 4
+order 7
+order 506
+order 77
+noisy 8
+order 16
+order 17
+show_both 22
+show_both 22
+show_both changed
+noisy 22
+noisy 6
+noisy 8
+noisy 22
+order 9
+noisy 0
+noisy 1
+noisy 1
+noisy 1
+noisy 1
+noisy 2
+right_side True
+right_side 3
+right_side False
+right_side 1
+bump 12
+both 23
+numbered 11
+numbered 101
+numbered 200
+parameter x0?
+parameter 3

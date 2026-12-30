@@ -44,3 +44,45 @@ def print(x: str) -> None: ...
 @dispatch
 @native(cpp_template='std::cout << ::tpy::BytesPrinter({0}) << "\\n"', transient=True)
 def print(x: bytes) -> None: ...
+
+# With a word before the value that says where it was printed. The word is written before `x` is
+# worked out, so `x` must not print anything. All of these go when `print` takes several values.
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << {1} << "\\n"', transient=True)
+def print(at: str, x: int32) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << ::tpy::print_bool({1}) << "\\n"', transient=True)
+def print(at: str, x: bool) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << {1} << "\\n"', transient=True)
+def print(at: str, x: int64) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << static_cast<int>({1}) << "\\n"', transient=True)
+def print(at: str, x: uint8) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << {1} << "\\n"', transient=True)
+def print(at: str, x: uint64) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << ::tpy::print_float({1}) << "\\n"', transient=True)
+def print(at: str, x: float) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << ::tpy::print_float({1}) << "\\n"', transient=True)
+def print(at: str, x: float32) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << {1} << "\\n"', transient=True)
+def print(at: str, x: int) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << {1} << "\\n"', transient=True)
+def print(at: str, x: str) -> None: ...
+
+@dispatch
+@native(cpp_template='std::cout << {0} << " " << ::tpy::BytesPrinter({1}) << "\\n"', transient=True)
+def print(at: str, x: bytes) -> None: ...

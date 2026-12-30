@@ -21,7 +21,7 @@ from .model.types import (
     Ref, Str, Type, TypeVar, Unit, lent_by, substitute, takes, target_of,
 )
 from .queries.operations import (
-    always_fits, checks_of, known_step, operands,
+    always_fits, checks_of, known_step, new_object, operands, values_in,
 )
 from .queries.typing import Typing
 from .text.write import to_text
@@ -39,7 +39,6 @@ __all__ = [
     "Result", "Return", "Stmt", "Store", "Str", "Type", "TypeParam", "TypeVar", "Typing",
     "Unit", "Use", "Value", "Walk", "While", "always_fits", "check", "checks_of",
     "expensive_to_copy", "fail_text", "gives_new", "index_of", "is_part", "known_step", "lent_by",
-    "never_modified",
-    "number", "operands", "quote", "substitute", "takes", "target_of", "to_text",
-    "view_can_change", "walk",
+    "never_modified", "new_object", "number", "operands", "quote", "substitute", "takes", "target_of", "to_text",
+    "values_in", "view_can_change", "walk",
 ]

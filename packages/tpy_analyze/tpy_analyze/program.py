@@ -4,16 +4,18 @@ then the answers about each one."""
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from tpy_mir import Gathered, MirBody, MirResult, Summary
 from tpy_thir import (
-    Change, FuncId, FunctionDecl, Global, Path, Program, Store, index_of, walk,
+    AnyPath, Change, ClassType, FuncId, FunctionDecl, FunctionKind, Path, Program, Store, index_of,
+    walk,
 )
 
-from .blocks import blocks
+from .blocks import blocks, plain_classes
 from .does import Doing
 from .errors import NotAnalyzed
+from .leading import leading
 from .moves import moves
 from .saves import Operands
 from .slots import slots
@@ -45,24 +47,42 @@ def analyze(program: Program) -> Analysis:
                 raise NotAnalyzed(f"{g.place.name}, a variable of a class,")
             if g.bindings:
                 raise NotAnalyzed(f"{g.place.name}, a native variable,")
-    found = [blocks(index, fn, doing.refused, gaps) for fn in functions]
+            if isinstance(g.type, ClassType):
+                raise TypeError(f"an object that no variable holds, only {g.place} names it")
+    plain = plain_classes(index)
+    found = [blocks(index, fn, plain, doing.refused, gaps) for fn in functions]
     gaps.tell()
     summaries(functions, doing)
     results = {}
     for fn, body in zip(functions, found, strict=True):
         assert body is not None
-        effects = doing.effects(doing.calls[fn.id])
-        results[fn.id] = MirResult(Summary(effects, frozenset(_lines(fn))))
-        ran = Operands(doing, fn, results[fn.id])
-        variables = slots(fn, results[fn.id])
-        seen = storage(doing, fn, variables, ran, results[fn.id])
-        moves(index, fn, body, seen, variables.within, ran, results[fn.id])
+        result = MirResult()
+        variables = slots(doing, fn, gaps, result)
+        if fn.id in gaps.functions:
+            continue
+        ran = Operands(doing, fn, result)
+        seen = storage(doing, fn, variables, ran, result)
+        moves(index, fn, body, seen, variables.within, ran, result)
         ran.tell()
+        if fn.kind is FunctionKind.INIT:
+            result = replace(result, leading=leading(index, fn, result))
+        results[fn.id] = result
+    gaps.tell()
     return Analysis(results, tuple(b for b in found if b is not None))
 
 
-def _lines(fn: FunctionDecl) -> Iterator[tuple[Path, Change, int]]:
+def summarize(program: Program) -> dict[FuncId, Summary]:
+    """What a call of each function with a body does, in words. That names all that the call can
+    reach, and no output reads it: so it is worked out only for whoever wants to look at it."""
+    index = index_of(program)
+    doing = Doing(program, index)
+    summaries(index.written, doing)
+    return {fn.id: Summary(doing.effects(doing.calls[fn.id]), frozenset(_lines(doing, fn)))
+            for fn in index.written}
+
+
+def _lines(doing: Doing, fn: FunctionDecl) -> Iterator[tuple[Path | AnyPath, Change, int]]:
     for n in walk(fn.statements):
-        if (isinstance(n, Store) and isinstance(n.place, Global)
-                and n.number is not None and n.number in fn.lines):
-            yield Path(n.place), Change.REPLACES, fn.lines[n.number]
+        if isinstance(n, Store) and n.number is not None and n.number in fn.lines:
+            for p in doing.shared.told(doing.refers(fn).held(n.place)):
+                yield p, Change.REPLACES, fn.lines[n.number]

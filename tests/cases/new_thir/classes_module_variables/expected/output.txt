@@ -1,0 +1,25 @@
+show 12
+show one, long enough for the heap
+second name 6
+bump 708
+Counter 10
+current 9
+new object 21
+new object 9
+branch only hereonly here
+show 156
+show in a branch, long enough for the heap
+round 10
+round 11
+round 12
+lent 11
+lent 12
+rounds 111
+kept_text in a branch, long enough for the heap
+kept_text changed inside, long enough for the heap
+kept_text source, long enough for the heap!
+handed_over changed inside, long enough for the heap
+handed_over 5
+handed_over handed over
+source source, long enough for the heap!
+later 9

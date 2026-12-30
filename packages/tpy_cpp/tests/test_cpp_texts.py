@@ -13,7 +13,7 @@ from thir_samples import (
 )
 from tpy_cpp import Home, print_program
 from tpy_mir import (
-    BodyId, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Summary, Table,
+    BodyId, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Table,
 )
 from tpy_thir import (
     Binding, BindingKind, Block, BuiltinDecl, Bytes, Call, ClassDecl, Effects, ExprStmt, FuncId,
@@ -77,7 +77,7 @@ def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = 
     in the order they stand in. `saved`: what runs before the first statement."""
     fn = number(replace(func("f", *params, result=result, body=body),
                         locals=tuple(LocalDecl(n, t) for n, t in locals.items())))
-    answers = MirResult(Summary(), storage=Table("storage", dict(storage or {})))
+    answers = MirResult(storage=Table("storage", dict(storage or {})))
     for n in walk(fn.statements):
         if isinstance(n, Stmt):
             answers.saves.put(_at(n), Saves(tuple(
@@ -99,9 +99,9 @@ def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = 
                       (GlobalDecl(G, STR), GlobalDecl(replace(G, name="H"), BYTES)), "main",
                       builtins)
     assert check(program) == ()
-    same = MirResult(Summary(), storage=Table("storage", {"a": VIEW}))
+    same = MirResult(storage=Table("storage", {"a": VIEW}))
     same.saves.put(_at(SAME.statements[0]), Saves())
-    code = print_program(program, {start.id: MirResult(Summary()), SAME.id: same, fn.id: answers},
+    code = print_program(program, {start.id: MirResult(), SAME.id: same, fn.id: answers},
                          HOMES, lambda name: name, is_kept)["main"].code
     if whole:
         return code
@@ -270,7 +270,7 @@ def test_bytes_go_into_the_memory_that_is_there() -> None:
     # A view is pointed elsewhere, and what was saved is a value of its own.
     assert printed(Store(b, x), Store(b, x), storage={"b": VIEW}, b=BYTES).splitlines()[1] == (
         'b = ::tpy::bytes_literal("x", 1);')
-    assert "    H = __s0;" in printed(Store(replace(G, name="H"), read("p")), saved=(0,),
+    assert "    H = std::move(__s0);" in printed(Store(replace(G, name="H"), read("p")), saved=(0,),
                                       params=(("p", BYTES),), storage={"p": VIEW})
 
 
@@ -286,7 +286,7 @@ def test_what_runs_before_the_rest_keeps_a_text_of_its_own() -> None:
     block = Block((Store(Local("x"), read("p")),), read("x"))
     assert printed(ExprStmt(call(SAY.id, block, gives=UNIT)), params=p,
                    storage={"p": VIEW, "x": VIEW}, x=STR) == (
-        "cout << ({ std::string_view x = p; std::string(x); });")
+        "cout << ({ std::string_view x = p; (std::string(x)); });")
 
 
 def test_a_native_function_by_its_name() -> None:

@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from counting import work
-from mir_samples import SAMPLES
+from mir_samples import SAMPLES, Sample
 from one_change import Values, same_text
 
 from tpy_mir import (
@@ -216,9 +216,9 @@ result f
 
 @pytest.mark.parametrize("name", SAMPLES)
 def test_sample_looks_like_this(name: str) -> None:
-    program, results = SAMPLES[name]
+    program, results, summaries = SAMPLES[name]
     assert check(program) == ()
-    assert to_text(program, results) == EXPECTED[name]
+    assert to_text(program, results, summaries) == EXPECTED[name]
 
 
 # ------------------------------------------------------------------ tables
@@ -255,11 +255,12 @@ def test_results_of_two_functions_are_apart() -> None:
 
 # -------------------------------------------------------------------- text
 
+Answers = tuple[Summary, MirResult]
 TEXTS = ("", "integer modulo by zero", 'a "quoted", [listed] text', "line 4", " <- ",
          "za\u017c\xf3\u0142\u0107\n")
 
 
-def random_result(r: Random, params: int) -> MirResult:
+def random_result(r: Random, params: int) -> Answers:
     def some(make: Any, most: int = 3) -> tuple[Any, ...]:
         return tuple(make() for _ in range(r.randint(0, most)))
 
@@ -292,13 +293,14 @@ def random_result(r: Random, params: int) -> MirResult:
                          BodyId(number(), r.choice(tuple(BodyPart)))))
 
     writes = some(lambda: (path(), r.choice(tuple(Change))))
+    summary = Summary(
+        Effects(r.random() < 0.5, frozenset(some(path)), frozenset(writes),
+                frozenset(some(lambda: (path(), path()))), frozenset(some(path)),
+                r.random() < 0.5, failures()),
+        frozenset((*w, r.randrange(100)) for w in writes for _ in range(r.randrange(3))),
+        frozenset(some(lambda: ("T", r.choice(("__eq__", "__del__"))))),
+        frozenset(some(lambda: WhileWalking(path(), path(), line()))))
     out = MirResult(
-        Summary(Effects(r.random() < 0.5, frozenset(some(path)), frozenset(writes),
-                        frozenset(some(lambda: (path(), path()))), frozenset(some(path)),
-                        r.random() < 0.5, failures()),
-                frozenset((*w, r.randrange(100)) for w in writes for _ in range(r.randrange(3))),
-                frozenset(some(lambda: ("T", r.choice(("__eq__", "__del__"))))),
-                frozenset(some(lambda: WhileWalking(path(), path(), line())))),
         leading=r.choice((None, some(number))),
         warnings=some(lambda: Warn(number(), r.choice(TEXTS))))
     fill(out.slots, local, lambda: Slot(
@@ -313,7 +315,7 @@ def random_result(r: Random, params: int) -> MirResult:
     fill(out.counter, number, lambda: r.choice(tuple(Counter)))
     fill(out.moves, number, lambda: r.random() < 0.5)
     fill(out.fails, number, failures)
-    return out
+    return summary, out
 
 
 def test_every_answer_is_said() -> None:
@@ -324,8 +326,8 @@ def test_every_answer_is_said() -> None:
         (Module("main"),), (of,), (ClassDecl(ClassId("main", "R"), (), NativeClass()),), (),
         (GlobalDecl(Global("main", None, "g"), UNIT),), "main")
 
-    def text(result: MirResult) -> str:
-        return to_text(program, {of.id: result})
+    def text(found: Answers) -> str:
+        return to_text(program, {of.id: found[1]}, {of.id: found[0]})
 
     r = Random(0)
     results = [random_result(r, 2) for _ in range(200)]
@@ -343,17 +345,18 @@ def test_every_answer_is_said() -> None:
         assert changed and not bad, holder
 
 
-def forms(r: MirResult) -> list[object]:
+def forms(found: Answers) -> list[object]:
     """What a random result has shown: which tables have rows, which words."""
+    s, r = found
     out: list[object] = [(n, bool(getattr(r, n))) for n in TABLES]
     out.append(("leading", None if r.leading is None else bool(r.leading)))
-    out += [(f.name, bool(getattr(x, f.name))) for x in (r.summary, r.summary.effects)
+    out += [(f.name, bool(getattr(x, f.name))) for x in (s, s.effects)
             for f in fields(x) if f.name != "effects"]
-    out += [(n, getattr(s, n)) for s in r.slots.values()
+    out += [(n, getattr(slot, n)) for slot in r.slots.values()
             for n in ("starts", "static", "optional")]
     words = [*r.holds.values(), *r.storage.values(), *r.counter.values(),
-             *(k for s in r.saves.values() for _, k in s.operands),
-             *(c for _, c in r.summary.effects.writes), *r.summary.effects.fails]
+             *(k for saves in r.saves.values() for _, k in saves.operands),
+             *(c for _, c in s.effects.writes), *s.effects.fails]
     return out + [w for w in words if isinstance(w, Enum)]
 
 
@@ -372,33 +375,35 @@ def test_work_grows_with_the_size() -> None:
     assert 0 < large < 2.5 * small
 
 
-def straight(n: int) -> tuple[Program, dict[FuncId, MirResult]]:
+def straight(n: int) -> Sample:
     names = [f"x{k}" for k in range(n)]
     body = tuple(Store(Local(x), Literal(1, FixedInt(32))) for x in names)
     f = FunctionDecl(FuncId("main", None, "f"), (), Unit(), body,
                      locals=tuple(LocalDecl(x, FixedInt(32)) for x in names))
-    result = MirResult(Summary(replace(NO_EFFECTS, reads=frozenset(
-        Path(Global("main", None, "g"), (x,)) for x in names))))
+    summary, result = Summary(replace(NO_EFFECTS, reads=frozenset(
+        Path(Global("main", None, "g"), (x,)) for x in names))), MirResult()
     for k, x in enumerate(names):
         result.slots.put(x, Slot(BodyId(), k, k, starts=True))
         result.saves.put(k, Saves(((k, Keep.VALUE),)))
     held = GlobalDecl(Global("main", None, "g"), FixedInt(32))
-    return Program((Module("main"),), (f,), (), (), (held,), "main"), {f.id: result}
+    return (Program((Module("main"),), (f,), (), (), (held,), "main"), {f.id: result},
+            {f.id: summary})
 
 
 def test_answers_are_written_in_one_order() -> None:
-    program, _ = SAMPLES["numbers"]
+    program = SAMPLES["numbers"][0]
     area = program.functions[0]
     ps = [Path(0, (Element(k),)) for k in range(9)]
     texts = [f"w[{k}]" for k in range(9)]
-    got = MirResult(Summary(
+    summary, got = Summary(
         Effects(True, frozenset(ps), frozenset((p, Change.RESIZES) for p in ps),
                 frozenset((p, ps[0]) for p in ps), frozenset(ps), False,
                 frozenset(f"e{k}" for k in range(9))),
         frozenset(), frozenset(("T", f"m{k}") for k in range(9)),
-        frozenset(WhileWalking(p, ps[0], 1) for p in ps)))
+        frozenset(WhileWalking(p, ps[0], 1) for p in ps)), MirResult()
     got.fails.put(1, frozenset(f"e{k}" for k in range(9)))
-    rows = to_text(program, {area.id: got}).split("result area\n")[1].splitlines()
+    shown = to_text(program, {area.id: got}, {area.id: summary})
+    rows = shown.split("result area\n")[1].splitlines()
     fails = [f'"e{k}"' for k in range(9)]
     assert [r.strip() for r in rows] == [
         *(f"resizes {t}" for t in texts), *(f"reads {t}" for t in texts),

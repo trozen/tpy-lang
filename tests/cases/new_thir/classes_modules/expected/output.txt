@@ -1,0 +1,11 @@
+shapes 10
+cars 20
+cars 0
+cars 21
+origin -1
+Point a text
+left 100
+right 13
+left 228
+right 114
+right right

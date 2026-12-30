@@ -18,8 +18,8 @@ from tpyc.typesys import (
 )
 
 from tpy_thir import (
-    SELF, BigInt, Bool, Borrowed, Bytes, Char, ClassType, FixedInt, Float, ParamKind, Ref, Str,
-    Type, TypeParam, TypeVar,
+    NUMBERS, SELF, BigInt, Bool, Borrowed, Bytes, Char, ClassType, FixedInt, Float, ParamKind, Ref,
+    Str, Type, TypeParam, TypeVar,
 )
 
 from ..errors import MissingFact, NotSupported
@@ -28,6 +28,9 @@ from .type_parameters import bounds, param_kinds
 
 # In what a type stands: a type parameter means what it does there.
 Where: TypeAlias = Func | Cls | None
+
+# The value types that a body and the fields of an object may have so far.
+BUILT = (*NUMBERS, Bool, Str, Bytes)
 
 
 @dataclass(frozen=True)

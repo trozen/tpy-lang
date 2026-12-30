@@ -10,7 +10,7 @@ import pytest
 
 from analyze_samples import ANY, PURE, both, effects, less, native
 from thir_samples import I32, call, func, num, op, read
-from tpy_analyze import analyze
+from tpy_analyze import analyze, summarize
 from tpy_analyze.saves import may_be_shared
 from tpy_mir import Gaps, Invoke, Keep, MirResult, Storage
 from tpy_thir import (
@@ -199,8 +199,7 @@ def test_a_quotient_that_may_be_too_large_runs_first() -> None:
 def test_a_function_can_fail_as_its_quotient_does() -> None:
     fn = f(Return(op("truediv", read("n"), big(3), type=Float(), checks=("overflow",))),
            result=Float())
-    _, _, r = analyzed(fn)
-    assert r.summary.effects.fails == {Failure.CHECK}
+    assert summarize(analyzed(fn)[0])[fn.id].effects.fails == {Failure.CHECK}
 
 
 def test_a_right_side_that_may_not_run_saves_its_own() -> None:

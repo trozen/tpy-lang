@@ -15,12 +15,14 @@ its old value any more:
     back into the variable at once: one that looks at it is there only where nothing stores to
     it (`storage`), so none is in use here. The steps of a block run before the store: one of
     theirs may be in use.
-  - It is a variable of the function; or one of a module, which gets the result at once, as in
-    `G = G + x`.
+  - It is a variable of the function; or one that gets the result at once, a variable of a module
+    or a field that is found by a name: `G = G + x`, `p.name = p.name + x`.
 
 What is saved before the rest of a statement is a variable of the output, and not handed over. So
 nothing here runs before the call and changes the variable. Whatever other operand reads a variable
 that is handed over is saved, too: the function may empty it before that operand is worked out.
+Whether `q.name` is `p.name` is not always known. Then it is saved as well, one copy where it would
+take two not to hand `p.name` over.
 
 Where the value of such an operand may be the text of the variable itself, as in `t + t`, saving it
 copies that text. So nothing is won, and the variable is lent."""
@@ -34,12 +36,13 @@ from dataclasses import dataclass
 from tpy_mir import BodyId, Branch, Invoke, MirBody, MirResult, Storage
 from tpy_mir import Return as Leave
 from tpy_thir import (
-    Block, Call, Convert, FunctionDecl, Index, Literal, Local, Logic, Op, Place, Read, Stmt, Store,
-    Value, expensive_to_copy, never_modified, operands, walk,
+    Block, Borrow, Call, Convert, Copy, FunctionDecl, Index, Literal, Local, Logic, Move, Op, Place,
+    Read, Stmt, Store, Value, never_modified, operands, values_in, walk,
 )
 
 from .blocks import leads_to
-from .saves import Operands, may_be_shared, parts
+from .refers import variable
+from .saves import Operands, costly, may_be_shared, parts
 
 # From the first to behind the last of the reads in a statement, as they are counted there.
 _Span = tuple[int, int]
@@ -83,7 +86,7 @@ class _Statement:
         if isinstance(v, Read):
             self.reads.setdefault(v.place, []).append(self.count)
             self.count += 1
-        elif isinstance(v, (Op, Convert, Call)):
+        if isinstance(v, (Op, Convert, Call, Read, Borrow, Move, Copy)):
             spans = {a.number: self.value(a) for a in operands(v)}
             if isinstance(v, Call):
                 assert v.number is not None
@@ -170,7 +173,8 @@ class _Moves:
         p, others = v.place, [(a, span) for a, span in zip(o.call.args, o.spans) if a is not v]
         t = self.typing.place(p)
         assert t is not None
-        if (v.number in self.saved or here.stored != p and self.looked_at(p, o.call)
+        if (v.number in self.saved or not _by_name(p)
+                or here.stored != p and self.looked_at(p, o.call)
                 or not never_modified(t)
                 or isinstance(p, Local) and self.result.storage[p.name] is not Storage.OWN):
             return False
@@ -187,10 +191,8 @@ class _Moves:
     def may_be(self, a: Value, p: Place, reads: int) -> bool:
         """Whether the value of an operand that reads `p` so many times may be the text of `p`.
         One that is saved anyway has a value of its own."""
-        t = self.typing.value(a)
-        assert t is not None
         return (bool(reads) and a.number not in self.saved
-                and expensive_to_copy(self.index, t) and may_be_shared(self.index, a))
+                and costly(self.index, self.typing.value(a)) and may_be_shared(self.index, a))
 
     def read_later(self, bits: dict[str, int]) -> dict[int, int]:
         """For each call, by its number, which of these variables may be read once it is done,
@@ -243,6 +245,11 @@ def _statements(body: Iterable[Stmt]) -> Iterable[tuple[Stmt, list[Value]]]:
                 v = v.value
             left.append(v)
         yield s, left
+
+
+def _by_name(p: Place) -> bool:
+    """Whether the place is found without a call, so that it is the same one each time."""
+    return all(isinstance(v, Read) and variable(v.place) is not None for v in values_in(p))
 
 
 def _joined(ranges: Iterable[range]) -> list[range]:

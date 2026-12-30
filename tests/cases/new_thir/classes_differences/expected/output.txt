@@ -1,0 +1,28 @@
+copies 70
+copies 8
+copies 70
+show 70
+show 71
+change seven, long enough for the heap
+change seven, long enough for the heap
+change seven, long enough for the heap
+change seven, long enough for the heap
+eat seven, long enough for the heap
+eat seven, long enough for the heap
+copies 71
+copies 71
+copies two, long enough for the heap
+readonly 72
+readonly 35
+readonly 33
+copies 33
+copies 33
+of_module of the module, long enough for the heap
+of_module of the module, long enough for the heap
+of_module renamed, long enough for the heap
+of_module renamed, long enough for the heap
+of_module changed, long enough for the heap
+of_module also changed, long enough for the heap
+Late 12
+Late 0
+Early 0

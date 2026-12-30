@@ -9,7 +9,7 @@ from typing import Any
 from tpy_thir import FunctionDecl, Program, fail_text, quote
 from tpy_thir import to_text as thir_text
 
-from ..model.results import AnyPlace, BodyId, MirResult, Saves, Slot
+from ..model.results import AnyPlace, BodyId, MirResult, Saves, Slot, Summary
 
 
 def _body_id(b: BodyId) -> str:
@@ -54,14 +54,14 @@ TABLES: dict[str, tuple[Callable[[Any], str], Callable[[Any], str]]] = {
 }
 
 
-def result_text(program: Program, fn: FunctionDecl, r: MirResult) -> list[str]:
+def result_text(program: Program, fn: FunctionDecl, r: MirResult, s: Summary) -> list[str]:
     def path(p: AnyPlace) -> str:
         return thir_text(p, program, fn)
 
     def at(line: int | None) -> str:
         return f" line {line}" if line is not None else ""
 
-    s, e = r.summary, r.summary.effects
+    e = s.effects
     no_line = e.writes - {(p, change) for p, change, _ in s.lines}
     out = sorted([*(f"{change.value} {path(p)}" for p, change in no_line),
                   *(f"{change.value} {path(p)}{at(line)}" for p, change, line in s.lines)])

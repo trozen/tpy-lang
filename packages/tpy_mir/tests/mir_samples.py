@@ -20,7 +20,8 @@ from tpy_thir import (
     Logic, LogicOp, Module, ParamDecl, Path, Program, Read, Ref, number,
 )
 
-Results = dict[FuncId, MirResult]
+# What the text of a program with its results is made of.
+Sample = tuple[Program, dict[FuncId, MirResult], dict[FuncId, Summary]]
 
 
 def program(*functions: FunctionDecl, modules: tuple[str, ...] = ("main",)) -> Program:
@@ -42,13 +43,18 @@ def declared(f: FunctionDecl) -> FunctionDecl:
     return replace(f, body=None)
 
 
+def sample(program: Program, found: dict[FuncId, tuple[Summary, MirResult]]) -> Sample:
+    return (program, {id: r for id, (_, r) in found.items()},
+            {id: s for id, (s, _) in found.items()})
+
+
 def answers(summary: Summary = Summary(), leading: tuple[int, ...] | None = None,
-            **tables: dict[Any, Any]) -> MirResult:
-    out = MirResult(summary, leading=leading)
+            **tables: dict[Any, Any]) -> tuple[Summary, MirResult]:
+    out = MirResult(leading=leading)
     for name, rows in tables.items():
         for key, answer in rows.items():
             getattr(out, name).put(key, answer)
-    return out
+    return summary, out
 
 
 ANY, CHECK = frozenset({Failure.ANY}), frozenset({Failure.CHECK})
@@ -63,9 +69,9 @@ def replaces(*lines: int, **more: Any) -> Summary:
 
 
 # numbers and a check
-NUMBERS = program(numbered(AREA)), {AREA.id: answers(
+NUMBERS = sample(program(numbered(AREA)), {AREA.id: answers(
     Summary(replace(NO_EFFECTS, fails=CHECK)),
-    saves={2: Saves(), 5: Saves(), 11: Saves()}, fails={8: CHECK, 10: CHECK})}
+    saves={2: Saves(), 5: Saves(), 11: Saves()}, fails={8: CHECK, 10: CHECK})})
 
 # a text that something changes while it is in use
 _NAME = Read(through("r", "name"))
@@ -79,7 +85,7 @@ G = replace(
     id=FuncId("main", None, "g"),
     params=(ParamDecl("r", Ref(ClassType(R))), ParamDecl("ready", PICK.result)))
 _ANYTHING: dict[str, Any] = {"known": False, "reads": frozenset({OWN_NAME}), "fails": ANY}
-CHANGED_TEXT = program(
+CHANGED_TEXT = sample(program(
     numbered(R_INIT), SHOW, numbered(RENAME, 4, 4, 4, 5, 5),
     numbered(RENAMED, 8, 8, 8, 9, 9, 9, 9), declared(PICK), numbered(SHOW_RENAME), numbered(G),
 ), {
@@ -92,10 +98,10 @@ CHANGED_TEXT = program(
     G.id: answers(replaces(4, **_ANYTHING), saves={
         5: Saves(((2, Keep.OWN),)), 6: Saves(), 11: Saves(), 16: Saves(((13, Keep.OWN),)),
         21: Saves()}),
-}
+})
 
 # the loops
-LOOP = program(
+LOOP = sample(program(
     *(f for f in LIBRARY if f.id in (LIST_NEW, LIST_APPEND, LIST_ITER, NEXT)), declared(USE),
     numbered(LOOPS), modules=("typing", "builtins", "main"),
 ), {LOOPS.id: answers(
@@ -103,15 +109,15 @@ LOOP = program(
     slots={"names": Slot(BodyId(), 0, 1, starts=True), "out": Slot(BodyId(), 1, 3, starts=True),
            "n": Slot(BodyId(5), 0, 5), "i": Slot(BodyId(16), 0, 16)},
     fills={1: "names", 3: "out"}, holds={1: Holds.EMPTY, 3: Holds.EMPTY},
-    drops={BodyId(): ("out", "names")}, storage={"n": Storage.VIEW}, counter={16: Counter.SAME})}
+    drops={BodyId(): ("out", "names")}, storage={"n": Storage.VIEW}, counter={16: Counter.SAME})})
 
 # one name, several objects
-REBOUND = program(declared(P_INIT), numbered(REBIND)), {REBIND.id: answers(
+REBOUND = sample(program(declared(P_INIT), numbered(REBIND)), {REBIND.id: answers(
     Summary(replace(NO_EFFECTS, fails=ANY)),
     slots={n: Slot(BodyId(), k, at, starts=True)
            for k, (n, at) in enumerate((("_o1", 2), ("q", 4), ("r", 6), ("_o2", 9)))},
     fills={2: "_o1", 9: "_o2"}, means={3: "_o1", 10: "_o2", 13: "_o1"},
-    holds={2: Holds.EMPTY, 9: Holds.EMPTY}, drops={BodyId(): ("_o2", "_o1")}, saves={2: Saves()})}
+    holds={2: Holds.EMPTY, 9: Holds.EMPTY}, drops={BodyId(): ("_o2", "_o1")}, saves={2: Saves()})})
 
-SAMPLES: dict[str, tuple[Program, Results]] = {
+SAMPLES: dict[str, Sample] = {
     "numbers": NUMBERS, "changed text": CHANGED_TEXT, "loops": LOOP, "rebind": REBOUND}

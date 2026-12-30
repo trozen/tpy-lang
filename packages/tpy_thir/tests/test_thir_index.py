@@ -135,3 +135,11 @@ def test_what_an_output_writes_has_statements() -> None:
     written = Index(program(asked, f)).written
     assert f in written and asked not in written
     assert all(g.native is None for g in written)
+
+
+def test_a_plain_class_is_one_of_the_program_with_one_kind_of_objects() -> None:
+    value = replace(cls("Value", I32), value=True)
+    index = Index(program(classes=(*CLASSES, value)))
+    assert [c.id.name for c in (*CLASSES, value) if index.is_plain(c.id)] == [
+        "Named", "Seen", "Outer", "Held", "Tree", "Odd", "Even"]
+    assert not index.is_plain(ClassId("main", "Nobody"))

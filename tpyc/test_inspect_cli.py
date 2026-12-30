@@ -54,7 +54,8 @@ def test_a_refused_program_is_recorded_and_reported(run, tmp_path) -> None:
     rc, out, err = run(_REFUSED, "prog.py", "-o", "out")
     assert (rc, out) == (1, f"{tmp_path / 'out' / 'inspect' / 'program.json'}\n")
     assert [x for x in err.splitlines() if "error" in x] == [
-        f"prog.py:{n}: error: compiling a class is not supported yet" for n in (1, 4)]
+        f"prog.py:{n}: error: compiling a class without __init__ is not supported yet"
+            for n in (1, 4)]
     assert [e["line"] for e in json.loads(Path(out.strip()).read_text())["errors"]] == [1, 4]
 
 

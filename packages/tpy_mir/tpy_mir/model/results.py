@@ -106,7 +106,7 @@ class Keep(Enum):
       `VIEW`: a text, bytes or a big int, as a view of the one that is there.
       `OWN`: a text, bytes or a big int, as a copy of its own.
       `REF`: an object, by a reference to it.
-      `OBJECT`: a new object, itself.
+      `OBJECT`: a new object, itself; also where the operand is a reference that lends it.
     """
     VALUE = "value"
     VIEW = "view"
@@ -139,16 +139,19 @@ class Counter(Enum):
 
 @dataclass(frozen=True)
 class Slot:
-    """The place of a variable in the function: the statements it is declared among, and
-    its turn there. The `n` of `for n in names` is the first in the body of the loop.
+    """The place of a variable in the function, or of an object without a name that is needed
+    longer than its statement: the statements it is declared among, and its turn there.
+    The `n` of `for n in names` is the first in the body of the loop.
 
       `body`: the statements it is declared in, at whose end it ends,
           unless it is `static`.
       `position`: its number among what is declared there. Objects end in the reverse
           order.
       `at`: the first statement among them that names it, or the value after those of a
-          block: it is declared there. For the variable of a loop, the loop itself.
-      `starts`: that is a store, and gives it its first value.
+          block: it is declared there. For the variable of a loop, the loop itself. For an
+          object, the first of them that makes it or that names what refers to it.
+      `starts`: that is a store, and gives it its first value. For an object, it is made
+          there.
       `optional`: it starts empty.
       `static`: it lives as long as the program.
     """
@@ -213,8 +216,8 @@ NO_EFFECTS = Effects(known=True, fails=frozenset())
 
 @dataclass(frozen=True)
 class Summary:
-    """What a call of one function with a body does, for the analysis of whoever calls
-    it. For `rename(r)` it says that `r.name` gets another value.
+    """What a call of one function with a body does, in words for people: no pass and no output
+    reads it. For `rename(r)` it says that `r.name` gets another value.
 
       `effects`: the same that the library declares for a function without a body.
       `lines`: triples (part, how, source line): where in the body a change of
@@ -237,7 +240,6 @@ class MirResult:
     """The answers for one function, all that an output needs beside its THIR. There is a
     table for each question, below as "what is asked about -> the answer".
 
-      `summary`: what a call of it does.
       `slots`: a local -> where it lives.
       `fills`: a store -> the local whose slot the object goes into.
       `means`: a read, move, borrow, store or clear -> the local whose slot it is about;
@@ -258,7 +260,6 @@ class MirResult:
           any other function.
       `warnings`: what the user is to be told.
     """
-    summary: Summary = Summary()
     slots: Table[str, Slot] = field(default_factory=lambda: Table("slots"))
     fills: Table[int, str] = field(default_factory=lambda: Table("fills"))
     means: Table[int, str | None] = field(default_factory=lambda: Table("means"))

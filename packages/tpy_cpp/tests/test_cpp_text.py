@@ -14,13 +14,14 @@ from thir_samples import (
 )
 from tpy_cpp import Home, NotPrinted, Source, Sources, print_program
 from tpy_mir import (
-    BodyId, Counter, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Summary, Table,
+    BodyId, Counter, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Table,
 )
 from tpy_thir import (
     BigInt, Binding, BindingKind, Block, Break, BuiltinDecl, Char, ClassDecl, ClassId, Continue,
-    Convert, Count, Effects, ExprStmt, FixedInt, Float, ForEach, FuncId, FunctionDecl, Global,
-    GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module, NativeFunction, ParamDecl,
-    Program, Read, Return, Stmt, Store, Type, TypeParam, TypeVar, Value, While, check, number, walk,
+    Convert, Count, Effects, ExprStmt, FixedInt, Float, ForEach, FuncId, FunctionDecl,
+    Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module, NativeFunction,
+    ParamDecl, Program, Read, Return, Stmt, Store, Type, TypeParam, TypeVar, Value, While,
+    check, number, walk,
 )
 
 HOMES = {"main": Home("app::prog", "prog.hpp"), "other": Home("app::other", "other.hpp"),
@@ -71,7 +72,7 @@ def result(fn: Any, saved: tuple[int, ...] = (), unit: int | None = None,
            slots: Mapping[str, Slot] | None = None) -> MirResult:
     """Every unit has its answer: `saved` belongs to the one of `unit`, else to the
     first statement."""
-    r = MirResult(Summary(), Table("slots", slots or {}))
+    r = MirResult(Table("slots", slots or {}))
     units = [n.number for n in walk(fn.statements) if isinstance(n, Stmt)]
     units += [n.cond.number for n in walk(fn.statements) if isinstance(n, (If, While))]
     units += [n.b.number for n in walk(fn.statements) if isinstance(n, Logic)]
@@ -499,8 +500,8 @@ def test_an_answer_of_another_kind_is_an_error() -> None:
     r = result(fn)
     for saves, what in ((Saves(((0, Keep.VIEW),)),
                          "a value that runs early and is no copy"),
-                        (Saves(((0, Keep.VALUE),), in_body=True),
-                         "a value that is kept until the end of the statements around it")):
+                        (Saves(((0, Keep.REF),)),
+                         "a value that runs early and is no copy")):
         given = replace(r, saves=Table("saves", {**r.saves, fn.statements[0].number: saves}))
         assert gaps(fn, given) == [(1, what)]
 

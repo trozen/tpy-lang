@@ -9,7 +9,8 @@ from enum import IntEnum
 
 from tpy_mir import type_name
 from tpy_thir import (
-    BigInt, Binding, Bytes, Char, FixedInt, Float, Index, Literal, Str, Type, Unit, view_can_change,
+    BigInt, Binding, Bytes, Char, ClassId, ClassType, FixedInt, Float, Index, Literal, Ref, Str,
+    Type, Unit, view_can_change,
 )
 
 from .errors import NotPrinted
@@ -27,9 +28,19 @@ class Level(IntEnum):
     PRODUCT = 6
     UNARY = 7
     PRIMARY = 8
+    MADE = 9  # `T(x)`: as strong, but a statement that is nothing else declares an `x`
 
 
 Text = tuple[str, Level]
+
+
+def within(text: Text, level: Level) -> str:
+    return text[0] if text[1] >= level else f"({text[0]})"
+
+
+def on_its_own(text: Text) -> str:
+    """As a statement, which does not begin with a type."""
+    return f"({text[0]})" if text[1] is Level.MADE else within(text, Level.ANY)
 
 
 class Types:
@@ -38,20 +49,33 @@ class Types:
     `int64_t` in a large constant of `int`.
 
       `is_kept`: as `print_program` has it.
+      `class_name`: how a class of the program is written, which depends on the place.
     """
 
-    def __init__(self, index: Index, is_kept: Callable[[str], bool]) -> None:
-        self.index, self.is_kept = index, is_kept
+    def __init__(self, index: Index, is_kept: Callable[[str], bool],
+                 class_name: Callable[[ClassId], str]) -> None:
+        self.index, self.is_kept, self.class_name = index, is_kept, class_name
         self.declared = {b.type: b.bindings for b in index.program.builtins}
 
     def text(self, t: Type) -> str:
         if isinstance(t, Unit):
             return "void"
+        if isinstance(t, Ref):
+            return f"{self.lent(t)}&"
+        if isinstance(t, ClassType) and self.index.is_plain(t.id):
+            return self.class_name(t.id)
         name = self.name(self.declared.get(t, {}))
         # Nothing can be done with a `char` yet, so none is let in by its name alone.
         if name is None or isinstance(t, Char):
             raise NotPrinted(f"the type {type_name(t)}")
         return name
+
+    def pointer(self, t: Ref) -> str:
+        """The type of a variable that can refer to one object after another."""
+        return f"{self.lent(t)}*"
+
+    def lent(self, t: Ref) -> str:
+        return f"{'const ' if t.readonly else ''}{self.text(t.target)}"
 
     def shared(self, t: Type) -> str:
         """The type of a variable that looks at a value which another one holds."""

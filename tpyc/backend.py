@@ -19,10 +19,10 @@ from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import TYPE_CHECKING, Iterator, Mapping, Sequence, TypeAlias
 
-from tpy_analyze import Analysis, analyze
+from tpy_analyze import Analysis, analyze, summarize
 from tpy_cpp import Home, Source, print_program
-from tpy_lower import NotSupported, Refused, func_ids, lower, module_name
-from tpy_mir import Gaps
+from tpy_lower import NotSupported, Refused, func_ids, lower, module_name, source_lines
+from tpy_mir import Gap, Gaps
 from tpy_mir import to_text as mir_text
 from tpy_thir import (
     AnyPath, ClassId, Effects, Failure, FuncId, FunctionDecl, Literal, Path, Place, Program, Stmt, Type,
@@ -196,7 +196,7 @@ def dump(modules: 'Sequence[CompiledModule]', ir: Dump) -> str:
     if ir is Dump.THIR:
         return thir_text(program)
     analysis = _analyzed(files, program)
-    return "\n".join((mir_text(program, analysis.results),
+    return "\n".join((mir_text(program, analysis.results, summarize(program)),
                       *(mir_text(program, body) for body in analysis.bodies)))
 
 
@@ -329,8 +329,20 @@ def _gaps(files: _Files, program: Program) -> Iterator[None]:
     try:
         yield
     except Gaps as e:
-        errors = [(gap.function.module if gap.function is not None else program.entry, gap)
-                  for gap in e.found]
-        errors.sort(key=lambda found: (found[0], found[1].line or 0))
-        raise NotSupportedError([_error(files, module, gap.line, f"compiling {gap}")
-                                 for module, gap in errors]) from e
+        lines = source_lines(files.values())
+        errors = [(*_place(lines, program, gap), gap) for gap in e.found]
+        errors.sort(key=lambda found: (found[0], found[1] or 0))
+        raise NotSupportedError([_error(files, module, line, f"compiling {gap}")
+                                 for module, line, gap in errors]) from e
+
+
+def _place(lines: Mapping[tuple[FuncId | ClassId, str | None], int | None],
+           program: Program, gap: Gap) -> tuple[str, int | None]:
+    """The module that a gap is in, and its line there."""
+    if gap.of is not None:
+        return gap.of[0].module, lines.get(gap.of)
+    if gap.function is None:
+        return program.entry, None
+    # The code of a module is no function of the source, and has no line.
+    line = gap.line if gap.line is not None else lines.get((gap.function, None))
+    return gap.function.module, line

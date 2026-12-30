@@ -5,34 +5,53 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 
-from tpy_thir import Call, FuncId, FunctionDecl, Typing, walk
+from tpy_thir import Call, FuncId, FunctionDecl, Global, Read, Store, walk
 
-from .does import NOTHING, Does, Doing
+from .does import NOTHING, Doing
 
 
 def summaries(functions: Iterable[FunctionDecl], doing: Doing) -> None:
-    """Fills `doing.calls` for these functions, which have bodies."""
-    own: dict[FuncId, Does] = {}
-    calls: dict[FuncId, dict[FuncId, None]] = {}
-    for f in functions:
-        does, calls[f.id], typing = NOTHING, {}, Typing(doing.index, f)
+    """Fills `doing.named`, `looks` and `calls` for these functions, which have bodies."""
+    bodies = {f.id: f for f in functions}
+    looks: dict[FuncId, int] = dict.fromkeys(bodies, 0)
+    calls: dict[FuncId, dict[FuncId, None]] = {id: {} for id in bodies}
+    for id, f in bodies.items():
         for n in walk(f.statements):
             if isinstance(n, Call):
-                calls[f.id][n.target.func] = None
-            else:
-                does |= doing.of_node(n, {}, typing)
-        own[f.id] = does
-    inside = {id: tuple(c for c in called if c in own) for id, called in calls.items()}
+                calls[id][n.target.func] = None
+            elif isinstance(n, Read) and isinstance(n.place, Global):
+                looks[id] |= doing.shared.bits[n.place]
+                doing.named.setdefault(n.place, set()).add(id)
+            elif isinstance(n, Store) and isinstance(n.place, Global):
+                doing.named.setdefault(n.place, set()).add(id)
+    inside = {id: tuple(c for c in called if c in bodies) for id, called in calls.items()}
     for group in _groups(inside):
-        # Functions that call each other do the same: each may run all of them. That
-        # holds as long as what a function does is never about its parameters.
-        does = NOTHING
+        # Functions that call each other do the same, each to what it is given: it may run all of
+        # them.
+        look = 0
         for id in group:
-            does |= own[id]
+            look |= looks[id]
             for callee in calls[id]:
-                if callee in doing.calls:
-                    does |= doing.calls[callee]
-        doing.calls.update(dict.fromkeys(group, does))
+                look |= doing.looks.get(callee, 0)
+        doing.looks.update(dict.fromkeys(group, look))
+        # What a reference may refer to is asked with that, and only then what is done to it.
+        does, again = NOTHING, []
+        for id in group:
+            here = doing.refers(bodies[id])
+            for n in walk(bodies[id].statements):
+                if isinstance(n, Call) and n.target.func not in doing.calls:
+                    again.append((n, here))
+                else:
+                    does |= doing.of_node(n, here)
+            does = doing.seen_outside(does)
+        before = None
+        while does != before:
+            # A function may give one of its group another object than it is given itself.
+            before = does
+            each = {id: doing.of_one(does, bodies[id]) for id in group}
+            for call, here in again:
+                does |= doing.seen_outside(doing.of_call(each[call.target.func], call, here))
+        doing.calls.update({id: doing.of_one(does, bodies[id]) for id in group})
 
 
 def _groups(calls: Mapping[FuncId, Sequence[FuncId]]) -> Iterator[Sequence[FuncId]]:
