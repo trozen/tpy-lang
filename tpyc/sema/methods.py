@@ -302,8 +302,8 @@ class MethodAnalyzer:
     def _analyze_stored_arg(self, arg: TpyExpr, pending_ok: bool) -> TpyType:
         """An argument of a method of a pending container; `pending_ok`
         says it is a value the list may take with a pending type."""
-        with self.expr.pend.sink(arg if pending_ok else None), \
-                self.expr.pend.list_sink(arg if pending_ok else None):
+        node = arg if pending_ok else None
+        with self.expr.pend.sink(node, node):
             return self.expr.analyze_call_arg(arg)
 
     def _admitted_by(
@@ -427,7 +427,7 @@ class MethodAnalyzer:
                 if i in known:
                     t = known[i]
                 else:
-                    with pend.sink(arg), pend.list_sink(arg):
+                    with pend.sink(arg, arg):
                         t = self.expr.analyze_call_arg(arg)
                 compared = lc is not None and cc.compares(i)
                 if compared:
@@ -1815,8 +1815,11 @@ class MethodAnalyzer:
         # Analyze arguments and accumulate constraints. analyze_call_arg so a
         # `*xs` arg yields the unpacked element type rather than crashing the
         # structural analyzer; non-variadic reject gate handles validity.
-        typed = [(slot, self.expr.analyze_call_arg(arg))
-                 for slot, arg in binding.evidence(source_view(expr))]
+        typed = []
+        for slot, arg in binding.evidence(source_view(expr)):
+            with self.expr.pend.param_sink(
+                    arg, operand_param_type(method.params[slot])):
+                typed.append((slot, self.expr.analyze_call_arg(arg)))
         type_param_names = set(info.type_params)
         # A pinned position is matched against, never merged into.
         pinned = {tp: info.inferred[tp] for tp in info.inferred.spelled

@@ -896,11 +896,12 @@ explicit method call.
 the variant.** An argument (a subscript key or a store's value, a
 positional or keyword one) that is an unannotated local whose number type
 is still pending is analyzed open exactly when every variant of the call's
-shape -- its arity and the keyword names it passes -- that an integer can
-be passed to there declares ONE parameter type, a number type naming no
-type parameter (`CallAnalyzer.number_arg_stays_open`, asked before the
-argument is analyzed; the predicate is the one-callee rule of
-`ExpressionAnalyzer.analyze_arg_at_param`, `receives_pending`). The
+shape -- its arity and the keyword names it passes -- that may take it there
+(`CallAnalyzer._may_take`) declares ONE parameter type
+(`CallAnalyzer.versions_agree`), and that parameter takes an open number: a
+number type naming no type parameter, or a protocol every number type meets
+(`CallAnalyzer.versions_take_open`; the predicate is the one-callee rule of
+`ExpressionAnalyzer.analyze_arg_at_param`, `PendingNums.param_takes_open`). The
 other arguments' types filter nothing, so `take("a", x)`,
 `take(tag="a", k=x)` and the mirror `take(x, "a")` get the verdict of
 the set, not of the spelling; an augmented `t[x] += 1` asks it over both
@@ -915,12 +916,20 @@ width cannot change the winner -- and the winner's parameter receives it
 still open: `d[x]`, `d.get(x, "")` on a `dict[int32, str]`, a
 `take(int32)` / `take(str)` set, `t["a"] = x` over `__setitem__`
 variants taking an `int32` or a `str` value. Elsewhere (two widths, a
-type parameter, `Any`, a numeric protocol or union competing for the
+type parameter, `Any`, a protocol or union competing for the
 number) the use fixes the local as any consumer does, so `for x in xs:
 take(x)` over `take(int32)` / `take(int64)` then `xs.append(big64)` is
 refused. Whether the use fixes the local does not depend on source order;
 a wider store BEFORE the use has already widened the local, and then the
 call compiles at the wider variant.
+
+An undecided container follows the same question by kind: `_may_take` counts a
+container type its literal can be stored as (`pairs_as`), whatever its
+elements, and any protocol. Where each of those variants takes it at a protocol
+that says nothing about the elements the container stays open, and so does a
+number; where only some of them do it is decided before the ranking
+(`CallAnalyzer._decides_first`), because a later call could otherwise pick
+another variant; else the winner decides it ("Undecided container arguments").
 
 **What a builtin subscript keeps from its own rule** reads the declared
 element-access contract of the winner (`element_access(sub, kind)`,

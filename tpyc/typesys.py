@@ -2466,6 +2466,13 @@ class SelfType(TpyType):
 SELF = SelfType()
 
 
+def contains_self_type(typ: TpyType) -> bool:
+    """Check if a type contains SelfType anywhere in its structure."""
+    if isinstance(typ, SelfType):
+        return True
+    return any(contains_self_type(inner) for inner in typ.inner_types())
+
+
 @dataclass(frozen=True)
 class SuperType(TpyType):
     """Super proxy type returned by super() call.

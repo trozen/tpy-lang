@@ -43,7 +43,7 @@ from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_o
     ReadonlyCause, readonly_protects, RESULT_ROOT,
     mark_overload_group, name_overload_variants,
     unique_cpp_name,
-    TpyType, NominalType, TypeParamRef, SelfType, RecordInfo, InitInheritBlock, InitInheritBlocker, FieldInfo, FunctionInfo, FunctionLinkage, PropertyInfo, is_fn_type, contains_fn_type,
+    TpyType, NominalType, TypeParamRef, contains_self_type, RecordInfo, InitInheritBlock, InitInheritBlocker, FieldInfo, FunctionInfo, FunctionLinkage, PropertyInfo, is_fn_type, contains_fn_type,
     TypeParamKind, OwnType, VoidType, admits_generator_return, iterator_return_needs_no_yield, ParamInfo, MethodSignature, ProtocolInfo, is_protocol_type, AnyType, PtrType, RefType,
     InteriorMutableType, IntLiteralType,
     BaseInitDuty, CppDefaultInit, cpp_default_init, cpp_default_init_blocker,
@@ -380,13 +380,6 @@ def _consumes_argument(param: ParamInfo) -> bool:
     the caller could observe."""
     return param_takes_ownership(without_value_own(
         operand_param_type(param, keep_readonly=True)))
-
-
-def _contains_self_type(typ: TpyType) -> bool:
-    """Check if a type contains SelfType anywhere in its structure."""
-    if isinstance(typ, SelfType):
-        return True
-    return any(_contains_self_type(inner) for inner in typ.inner_types())
 
 
 def _first_escaping_raise(stmts: list[TpyStmt]) -> TpyRaise | None:
@@ -2329,7 +2322,7 @@ class TypeRegistrar:
                 loc=fld.loc
             )
         # Self cannot be used as a field type (infinite size or broken codegen)
-        if _contains_self_type(fld.type):
+        if contains_self_type(fld.type):
             raise SemanticError(
                 f"Self cannot be used as a field type in '{record.name}'",
                 loc=fld.loc
@@ -2715,13 +2708,13 @@ class TypeRegistrar:
             # substitution below resolves.
             if method.is_staticmethod and not method.is_classmethod:
                 for pname, ptype in method.params:
-                    if _contains_self_type(ptype):
+                    if contains_self_type(ptype):
                         raise SemanticError(
                             f"Self type cannot be used in @staticmethod '{record.display_name}.{method.name}' "
                             f"parameter '{pname}'",
                             method.loc or record.loc,
                         )
-                if _contains_self_type(method.return_type):
+                if contains_self_type(method.return_type):
                     raise SemanticError(
                         f"Self type cannot be used as return type of "
                         f"@staticmethod '{record.display_name}.{method.name}'",
@@ -5221,14 +5214,14 @@ class TypeRegistrar:
         # vtable in the marker case -- it's purely a sema-level tag.
 
         for msig in all_methods:
-            if _contains_self_type(msig.return_type):
+            if contains_self_type(msig.return_type):
                 raise SemanticError(
                     f"@dynamic protocol '{protocol.name}' cannot use Self type "
                     f"in method '{msig.name}' return type",
                     protocol.loc
                 )
             for pname, ptype in msig.params:
-                if _contains_self_type(ptype):
+                if contains_self_type(ptype):
                     raise SemanticError(
                         f"@dynamic protocol '{protocol.name}' cannot use Self type "
                         f"in method '{msig.name}' parameter '{pname}'",
@@ -5236,7 +5229,7 @@ class TypeRegistrar:
                     )
 
         for field_name, field_type in all_fields:
-            if _contains_self_type(field_type):
+            if contains_self_type(field_type):
                 raise SemanticError(
                     f"@dynamic protocol '{protocol.name}' cannot use Self type "
                     f"in field '{field_name}'",
@@ -5811,7 +5804,7 @@ class TypeRegistrar:
         for msig in methods:
             self._queue_default_site(_DefaultSite(
                 [(name, t if isinstance(t, TpyType)
-                  and not _contains_self_type(t) else None, default)
+                  and not contains_self_type(t) else None, default)
                  for (name, t), default
                  in zip(msig.params, msig.param_defaults or ())],
                 None, members_typed=True, protocol=True, scope=scope))
@@ -6349,7 +6342,7 @@ class TypeRegistrar:
                     allow_pointer_repr_dynamic=True, bound_scope=bound_scope)
             except SemanticError as e:
                 raise self.ctx.error(str(e), func)
-            if _contains_self_type(resolved_ptype):
+            if contains_self_type(resolved_ptype):
                 raise SemanticError(
                     f"Self type cannot be used in function parameter '{pname}'. "
                     f"Self is only valid in class or protocol method signatures",
@@ -6378,7 +6371,7 @@ class TypeRegistrar:
         except SemanticError as e:
             raise self.ctx.error(str(e), func)
 
-        if _contains_self_type(resolved_return):
+        if contains_self_type(resolved_return):
             raise SemanticError(
                 f"Self type cannot be used as a return type. "
                 f"Self is only valid in class or protocol method signatures",
@@ -6721,7 +6714,7 @@ class TypeRegistrar:
                 resolved: 'TpyType | None' = self.type_ops.resolve_type(ptype)
             except SemanticError:
                 resolved = None  # a bad annotation is reported by its own pass
-            if resolved is not None and _contains_self_type(resolved):
+            if resolved is not None and contains_self_type(resolved):
                 resolved = None
             return (pname, resolved, default)
 

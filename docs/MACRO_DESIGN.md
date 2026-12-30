@@ -389,7 +389,8 @@ Limits:
   the block reads it.
 
 An error sema finds in what a block's macro built ends in *(in the expansion of
-call macro 'a', used by 'b')*; one in an argument is the caller's own.
+call macro 'a', used by 'b')*; one in an argument is the caller's own and names
+neither the macro nor the variable that holds the argument.
 
 **Single evaluation.** A macro that returns an expression and reads an
 argument twice expands to a helper call (one that returns a block uses

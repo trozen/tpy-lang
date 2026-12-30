@@ -92,9 +92,10 @@ class NameAllocator:
         # keeps a handle across runs (a class macro's deferred callback)
         # names the same binding.
         self._handles: dict[Binder, Tok] = {}
-        # Per token made, what a diagnostic says of it: its hint, and the call
-        # macros whose expansion it is a name of.
-        self._made: dict[str, tuple[str, tuple[str, ...]]] = {}
+        # Per token made, what a diagnostic says of it: its hint, the call
+        # macros whose expansion it is a name of, and whether it holds an
+        # argument the program wrote without a name (`source_name`).
+        self._made: dict[str, tuple[str, tuple[str, ...], bool]] = {}
         # Whether a macro output reached this module (a token minted or a
         # handle installed): else nothing of it is left to check.
         self.touched = False
@@ -137,8 +138,19 @@ class NameAllocator:
         macros `macros`."""
         self.touched = True
         text = self.take(hint)
-        self._made[text] = (hint, macros)
+        self._made[text] = (hint, macros, False)
         return Tok(text, kind, hint, self)
+
+    def mark_argument(self, text: str) -> None:
+        """Token `text` is the variable a call macro's argument is held in."""
+        hint, macros, _ = self._made[text]
+        self._made[text] = (hint, macros, True)
+
+    def source_name(self, name: str | None) -> str | None:
+        """The name a diagnostic may give the variable `name`: None where it
+        holds a macro's argument, which the program wrote without one."""
+        made = self._made.get(name) if name is not None else None
+        return None if made is not None and made[2] else name
 
     def shown(self, message: str, loc: SourceLocation | None
               ) -> tuple[str, SourceLocation | None]:
@@ -146,7 +158,7 @@ class NameAllocator:
         the macro calls it, at a location that says which macro that is."""
         def hint(m: re.Match[str]) -> str:
             nonlocal loc
-            text, macros = self._made.get(m[0], (m[0], ()))
+            text, macros, _ = self._made.get(m[0], (m[0], (), False))
             if macros and loc is not None and not loc.macros:
                 loc = replace(loc, macros=macros)
             return text

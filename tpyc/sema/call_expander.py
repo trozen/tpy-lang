@@ -1311,8 +1311,16 @@ class _Install:
         """The variables for what `ctx.bind` was given and is not written in
         place, set in the order the caller wrote the arguments."""
         given, self.arguments = self.arguments, {}
-        return [self.node(build.var_decl(b, None, arg), [], None, False)
-                for b, (arg, in_place) in given.items() if not in_place]
+        out = []
+        for b, (arg, in_place) in given.items():
+            if in_place:
+                continue
+            decl = self.node(build.var_decl(b, None, arg), [], None, False)
+            # An error in the argument is the caller's, not the macro's.
+            decl.loc = arg.loc
+            self.ex.an.name_allocator.mark_argument(str(self.tokens[b]))
+            out.append(decl)
+        return out
 
     def check_inv(self, o: Origin) -> None:
         if o.form in ("module", "builtin"):

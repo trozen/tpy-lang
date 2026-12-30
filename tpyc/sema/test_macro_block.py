@@ -1210,11 +1210,60 @@ def test_a_result_of_another_type_is_the_macros(tmp_path):
     assert refused.endswith("(in the expansion of call macro 'clamp')")
 
 
-def test_a_message_with_a_generated_name_says_whose_it_is(tmp_path):
-    # The empty list is the caller's; the name is the macro's.
-    refused = _refusal(tmp_path, "def f() -> None:\n    hold([])\n")
-    assert "list 'args'" in refused
-    assert refused.endswith("(in the expansion of call macro 'hold')")
+# An argument the macro bound has no name in the program: the message names
+# neither the variable that holds it nor the macro.
+@pytest.mark.parametrize("arg, said", [
+    ("[]", "Cannot infer element type for empty list literal; add a type "
+           "annotation (e.g., x: list[T] = [])"),
+    ("{}", "Cannot infer types for empty dict literal; add a type "
+           "annotation (e.g., d: dict[K, V] = {})"),
+    ("set()", "Cannot infer element type for empty set; add a type "
+              "annotation (e.g., s: set[T] = set())"),
+    ("[1, 'a']", "List literal has mixed types: element 2 is str"),
+    ("None or None",
+     "Cannot infer type for the argument: assigned None but never assigned a "
+     "concrete value; add a type annotation (e.g., x: T | None = None)"),
+    ("Cell()", "Cannot infer type argument T for 'Cell'; add explicit type "
+               "args (e.g., Cell[T]())"),
+])
+def test_an_error_of_an_argument_does_not_name_the_macro(tmp_path, arg, said):
+    refused = _refusal(tmp_path, f'''
+        class Cell[T]:
+            xs: list[T]
+
+            def __init__(self) -> None:
+                self.xs = []
+
+
+        def f() -> None:
+            hold({arg})
+        ''')
+    assert said in refused
+    assert "'args'" not in refused and "call macro" not in refused
+
+
+def test_the_variable_of_an_argument_stands_where_the_argument_does(tmp_path):
+    compiler, _ = _front(
+        tmp_path, "def f() -> None:\n    hold(\n        [1])\n")
+    [held] = [s for s in _statements(_function(compiler, "f").body)
+              if isinstance(s, TpyVarDecl)]
+    # `_front` puts a line of imports in front.
+    assert (held.loc.line, held.loc.macros) == (4, ())
+
+
+def test_a_field_missing_at_a_block_is_reported_at_the_call(tmp_path):
+    _, said = _front(tmp_path, '''
+        class C:
+            n: int
+
+            def __init__(self) -> None:
+                show(1)
+        ''')
+    [line] = said
+    # The class body starts at line 3: a line of imports, an empty one.
+    assert line.startswith("main.py:7: ")
+    assert "field 'n' is not initialized before the constructor" in line
+    assert "call macro" not in line
 
 
 @pytest.mark.parametrize("error", [SemanticError, CodeGenError])
@@ -1234,7 +1283,7 @@ def test_a_name_the_program_writes_is_shown_as_written(tmp_path):
 
 
 @pytest.mark.parametrize("body, said", [
-    ("hold([])", "Cannot infer element type for list 'args'"),
+    ("hold([])", "Cannot infer element type for empty list literal"),
     ("hold((lambda: 1) if n else (lambda: 2))", "types cannot be inferred"),
     ("quoted((w := 3), n, src='if Y:\\n    print(X)')\n    print(w)",
      "variable 'w' may not be assigned"),

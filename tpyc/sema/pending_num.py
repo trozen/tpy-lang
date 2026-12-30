@@ -33,8 +33,9 @@ settled, as the scope it publishes to does.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass, field
+from itertools import zip_longest
 from typing import TYPE_CHECKING, Callable, Iterator, Mapping, Sequence
 
 from .landings import binding_boundary
@@ -53,7 +54,8 @@ from ..typesys import (
     OptionalType, PendingContainerType, PendingListType, PendingDictType,
     PendingSetType, TupleType, UnionType, UnknownElementType,
     ContainerLiteralInfo, ListLiteralInfo,
-    TypeParamKind, TypeParamRef, BIGINT, FLOAT, INT64, ELEM, KEY, VALUE,
+    TypeParamKind, TypeParamRef, ALL_FIXED_INTS, BIGINT, FLOAT, FLOAT32, INT64,
+    ELEM, KEY, VALUE,
     is_float_type, contains_pending_leaf,
     contains_pending_num, contains_type_param,
     is_integer_type, unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
@@ -379,6 +381,12 @@ class DeferredIntOp:
     cancelled: bool = False
 
 
+# Every int type and every float type at least once, paired: the numbers of a
+# value are tried together, not in all combinations.
+_NUMBER_FORMS = tuple(zip_longest((*ALL_FIXED_INTS, BIGINT), (FLOAT32, FLOAT),
+                                  fillvalue=FLOAT))
+
+
 def strip_int(t: TpyType | None) -> TpyType | None:
     """`t` without the qualifiers an integer value can carry at a read."""
     if t is None:
@@ -389,12 +397,33 @@ def strip_int(t: TpyType | None) -> TpyType | None:
     return unwrap_readonly(t)
 
 
+def _at_leaves(t: TpyType, integer: TpyType, floating: TpyType) -> TpyType:
+    """`t` with every pending numeric leaf at the type given for its family."""
+    if isinstance(t, PendingNumType):
+        return floating if t.is_float else integer
+    return t.map_inner_types(lambda x: _at_leaves(x, integer, floating))
+
+
 def leaves_as_numbers(t: TpyType) -> TpyType:
     """`t` with every pending numeric leaf a number of its family, for a
     question any width answers alike (hashability, equality)."""
-    if isinstance(t, PendingNumType):
-        return FLOAT if t.is_float else INT64
-    return t.map_inner_types(leaves_as_numbers)
+    return _at_leaves(t, INT64, FLOAT)
+
+
+def number_forms(t: TpyType) -> Iterator[TpyType]:
+    """`t` with its open numbers at each type a number of their family can
+    get, all of them at one type at a time."""
+    if not pending_leaves(t):
+        yield t
+        return
+    for integer, floating in _NUMBER_FORMS:
+        yield _at_leaves(t, integer, floating)
+
+
+def is_open_container(t: TpyType | None) -> bool:
+    """Whether `t` is an undecided container's (a container literal or an
+    unannotated container local)."""
+    return isinstance(bare_slot(t), PendingContainerType)
 
 
 def is_pending_num(t: TpyType | None) -> bool:
@@ -654,26 +683,55 @@ class PendingNums:
     # ------------------------------------------------------------------
 
     @contextmanager
-    def sink(self, node: TpyExpr | None) -> Iterator[None]:
-        """Analyze `node` as a consumer that takes a pending type."""
-        saved = self.ctx.pending_ok_node
-        self.ctx.pending_ok_node = node
+    def open_sink(self, node: TpyExpr | None,
+                  takes: Callable[[TpyType], bool]) -> Iterator[None]:
+        """Analyze `node` for a consumer that takes its type while it is not
+        decided yet, where `takes` says so of that type."""
+        saved = self.ctx.open_at
+        if node is not None:
+            self.ctx.open_at = (*saved, (node, takes))
         try:
             yield
         finally:
-            self.ctx.pending_ok_node = saved
+            self.ctx.open_at = saved
 
     @contextmanager
-    def list_sink(self, node: TpyExpr | None) -> Iterator[None]:
-        """Analyze `node` as a consumer that takes a list whose element is
-        not decided yet. A permission of its own: a consumer of a pending
-        number is not thereby one of such a list."""
-        saved = self.ctx.pending_list_ok_node
-        self.ctx.pending_list_ok_node = node
-        try:
+    def sink(self, number: TpyExpr | None,
+             container: TpyExpr | None = None) -> Iterator[None]:
+        """`open_sink` for a consumer that takes a pending number at node
+        `number`, and a container whose element is not decided yet at node
+        `container` -- which may be one node."""
+        if number is container:
+            with self.open_sink(number, lambda t: True):
+                yield
+            return
+        with self.open_sink(number, lambda t: not is_open_container(t)), \
+                self.open_sink(container, lambda t: not is_pending_num(t)):
             yield
-        finally:
-            self.ctx.pending_list_ok_node = saved
+
+    def list_sink(self, node: TpyExpr | None) -> AbstractContextManager[None]:
+        """`sink` for a container alone."""
+        return self.sink(None, node)
+
+    def param_sink(self, node: TpyExpr, declared: TpyType | None
+                   ) -> AbstractContextManager[None]:
+        """`open_sink` for a parameter declared `declared`."""
+        return self.open_sink(node, lambda t: self.param_takes_open(declared, t))
+
+    def stays_open(self, expr: TpyExpr, t: TpyType) -> bool:
+        """Whether the consumer `expr` is analyzed for takes its type `t`,
+        which holds numbers that are not decided yet, as it is. The innermost
+        sink of the node answers."""
+        return next((takes(t) for n, takes in reversed(self.ctx.open_at)
+                     if n is expr), False)
+
+    def param_takes_open(self, declared: TpyType | None, t: TpyType) -> bool:
+        """Whether a parameter declared `declared` takes an argument of type
+        `t` while its numbers are not decided: it decides them itself (a
+        numeric parameter, a number), or says nothing about their type
+        (`ProtocolChecker.leaves_open`)."""
+        return (receives_pending(declared) and is_pending_num(t)
+                or self.compat.protocols.leaves_open(declared, t))
 
     # ------------------------------------------------------------------
     # Cells

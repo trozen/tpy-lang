@@ -19,7 +19,7 @@ from ..parse.imports import outer_name_miss
 from ..typesys import protocol_getitem_key, readonly_object, canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
 from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape, pointer_param_form
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
-                       view_family_for_type, ViewTypeFamily, bare_protocol_param)
+                       view_family_for_type, ViewTypeFamily)
 from ..typesys import binds_runtime_symbol, body_function_info, callable_part
 from ..typesys import is_number_literal
 from ..typesys import param_takes_ownership, call_spelling, CallSpellingKind
@@ -125,8 +125,7 @@ from .dead_arms import (decided_truth, folded_truth, is_truth_select,
                         replace_direct_child, truthy_operands)
 from .numeric_lattice import widen_numeric_types, join_numeric, smallest_common_int
 from .list_elem import (Role, container_call, container_calls, iterated_step,
-                        without_mutable_twins,
-                        protocol_is_elem_blind)
+                        without_mutable_twins)
 from .pending_num import (ContainerCells, PENDING_NUM_COERCION,
                           PendingNumCell, PendingNums,
                           int_tparam_conversion,
@@ -916,24 +915,10 @@ class ExpressionAnalyzer:
         `declared` is the parameter's type as the callee spells it: at a
         numeric one that names no type parameter, a pending number passes
         and converts there once its function settles."""
-        if receives_pending(declared):
-            with self.pend.sink(arg):
+        with self.pend.param_sink(arg, declared):
+            if receives_pending(declared):
                 return self.analyze_expr_with_hint(arg, hint)
-        # A protocol that says nothing about a list's elements leaves a
-        # list literal's element open.
-        with self.pend.list_sink(arg if self._element_blind(declared)
-                                 else None):
             return self.analyze_at_slot(arg, hint, CoercionContext.ARG)
-
-    def _element_blind(self, declared: TpyType | None) -> bool:
-        """Whether `declared` is a protocol a list satisfies through
-        methods that do not touch its element (`Sized`)."""
-        t = bare_protocol_param(declared)
-        if t is None:
-            return False
-        info = protocol_info_of(t)
-        return (info is not None and not info.fields
-                and protocol_is_elem_blind(self.ctx, info.methods))
 
     def _unpack_star_element_type(
         self, node: TpyStarUnpack, elem_hint: 'SlotHint | None',
@@ -1442,7 +1427,7 @@ class ExpressionAnalyzer:
             current = wrap(current)
             self.ctx.set_expr_type(expr, current)
             return current
-        if self.ctx.pending_ok_node is expr:
+        if self.pend.stays_open(expr, typ):
             return typ
         forced = wrap(self.pend.force(expr, typ))
         self.ctx.set_expr_type(expr, forced)
@@ -1529,8 +1514,7 @@ class ExpressionAnalyzer:
         every number in it settled first."""
         if any(not self.pend.settled_all(leaf)
                for leaf in value_leaves(typ)):
-            if (expr is self.ctx.pending_ok_node
-                    or expr is self.ctx.pending_list_ok_node):
+            if self.pend.stays_open(expr, typ):
                 return typ
         return self.pend.force_value(expr, typ,
                                      self.describe_pending_use(expr))
@@ -1546,7 +1530,8 @@ class ExpressionAnalyzer:
         gets them settled first, as a use that needs the type now. A read
         of an empty container recorded before its cells were born comes
         out as the cells have it."""
-        if (not lc.settled and self.ctx.pending_list_ok_node is not expr
+        named = self.pend.stays_open(expr, typ)
+        if (not lc.settled and not named
                 and not any(n is expr for n in self.ctx.truth_ok_node)):
             scope = self.ctx.call_scope_of_node(expr)
             if scope is not None and scope.hands_over(expr):
@@ -1564,7 +1549,7 @@ class ExpressionAnalyzer:
             self.pend.force_list(expr, typ, lc,
                                  self.describe_pending_use(expr))
         known = self.pend.as_known(typ, lc)
-        if (lc.settled and self.ctx.pending_list_ok_node is not expr
+        if (lc.settled and not named
                 and not self._awaits_container(slot, lc.tree)
                 and not (slot is not None and slot.is_declared
                          and pairs_as(lc.tree, unwrap_qualifiers(slot.type)))):
@@ -7891,7 +7876,7 @@ class ExpressionAnalyzer:
         slice as the `basic_slice` / `slice` it builds (its bounds
         converted into it), anything else as a call argument whose pending
         number stays open until the dunder's parameter receives it where
-        its width cannot pick the variant (`number_arg_stays_open`) -- one
+        its width cannot pick the variant (`versions_take_open`) -- one
         its context types (a tuple literal) at the key parameter every
         variant of the dunder set `sv` declares, as the call hints it
         (`CallAnalyzer.probe_overload_args`)."""
@@ -7914,12 +7899,13 @@ class ExpressionAnalyzer:
                 if self.calls.context_typed(index) else None)
         # `t[k] op= v` passes the key to both dunder calls, each over its
         # own set and shape: it stays open only where neither width picks.
-        gate = self.calls.number_arg_stays_open
-        setter = (self.subscript_views(sv.receiver, SubscriptDunder.SET)
-                  if expr.is_aug_target else None)
-        stays_open = gate(sv.views, sv.shape, 0) and (
-            setter is None or gate(setter.views, setter.shape, 0))
-        with self.pend.sink(index if stays_open else None):
+        views = [sv]
+        if expr.is_aug_target:
+            views.append(self.subscript_views(sv.receiver,
+                                              SubscriptDunder.SET))
+        with self.pend.open_sink(index, lambda t: is_pending_num(t) and all(
+                self.calls.versions_take_open(v.views, v.shape, 0, t)
+                for v in views)):
             key_type = (self.analyze_call_arg(index) if hint is None
                         else self.analyze_arg_at_param(index, hint, hint))
         if is_basic_slice_type(key_type) or is_slice_type(key_type):
@@ -8356,11 +8342,14 @@ class ExpressionAnalyzer:
         """Analyze f-string parts and return STR (owned string)."""
         for part in expr.parts:
             if isinstance(part, TpyFStringValue):
-                # Any int renders; a format spec needs the width now.
-                with self.pend.sink(part.expr if part.format_spec is None
-                                    else None):
+                # A format spec reads the type itself, so it needs it now.
+                text = (REPRESENTABLE_PROTOCOL
+                        if part.conversion == FSTRING_CONV_REPR
+                        else STRINGABLE_PROTOCOL)
+                with self.pend.param_sink(
+                        part.expr, text if part.format_spec is None else None):
                     part_type = self.analyze_expr(part.expr)
-                if is_pending_num(part_type):
+                if part.format_spec is None and pending_leaves(part_type):
                     continue
                 resolved = unwrap_readonly(part_type)
                 if isinstance(resolved, OwnType):

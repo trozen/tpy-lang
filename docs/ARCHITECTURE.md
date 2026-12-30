@@ -2154,6 +2154,24 @@ A walrus inside a comprehension records into the enclosing body's cell.
 One binding does not join yet: a `with` target
 (BUGS.md#with-target-declared-type-ignores-join).
 
+Which consumer takes a type that is still open is one record on the context,
+`SemanticContext.open_at`: per node now being analyzed, a predicate over the
+type found there. `PendingNums.open_sink` is its one writer (`sink`,
+`list_sink` and `param_sink` are uses of it) and `PendingNums.stays_open` its
+one reader, asked by the three gates (`ExpressionAnalyzer._pending_gate_at`,
+`_pending_composite_gate`, `_cell_container_gate`); the innermost entry of a
+node answers. A parameter's predicate is `PendingNums.param_takes_open`: it
+converts the number itself once that settles (`receives_pending`), or it is a
+protocol that says nothing about the number's type
+(`ProtocolChecker.leaves_open`, which asks the ordinary conformance check at
+every number type, `number_forms`). Of several versions it is asked of the one
+parameter that every version which may take the value declares
+(`CallAnalyzer.versions_agree`, `_may_take`), or of each of them
+(`_left_open`); a container that some would leave open and some would not is
+decided before they are ranked (`_decides_first`). A type constructor (`str(x)`) converts nothing later, so
+it asks `leaves_open` alone. An operator's operand asks `receives_pending`
+alone, of the version it resolves to (`_pending_dunder_operand`).
+
 The module's statements are the body of one function, the `__tpy_init`
 carrier (`SemanticContext.module_init_function`), analyzed on the
 function-body path (`_prescan_and_analyze_body`), so a module variable

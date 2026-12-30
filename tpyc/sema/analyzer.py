@@ -4177,7 +4177,11 @@ class SemanticAnalyzer:
         first_error: SemanticError | None = None
 
         if own_fields:
-            split_node = body[split_idx] if split_idx < len(body) else None
+            # A macro's block is one statement of the program, so the field is
+            # reported there and not at a statement the macro wrote.
+            split_node = None if split_idx == len(body) else next(
+                s for s in method.body
+                if any(b is body[split_idx] for b in blocks_opened([s])))
             for field_name, field_info in own_fields.items():
                 if field_name in init_section_fields:
                     continue

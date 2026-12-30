@@ -3421,13 +3421,10 @@ class SemanticContext:
     # numbers are function state a trial rolls back, so they resolve only
     # outside one: a resolution inside would be replayed after the rollback.
     trial_depth: int = 0
-    # The one expression now being analyzed as a consumer a pending number
-    # may reach; any other gets the local settled first.
-    pending_ok_node: TpyExpr | None = None
-    # The one expression now being analyzed as a consumer a list whose
-    # element is not decided yet may reach; any other gets the element
-    # settled first.
-    pending_list_ok_node: TpyExpr | None = None
+    # The expressions now being analyzed for a consumer that may take a
+    # type which is not decided yet, each with what says whether it takes
+    # one (`PendingNums.stays_open`); any other gets it settled first.
+    open_at: 'tuple[tuple[TpyExpr, Callable[[TpyType], bool]], ...]' = ()
     # The expressions now being analyzed as truth tests (a condition and
     # the operands it distributes over): a container whose leaves are not
     # decided yet reaches them undecided (its truth is its size).
