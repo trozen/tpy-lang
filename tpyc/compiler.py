@@ -45,7 +45,7 @@ from .diagnostics import insert_in_source_order
 from .sema.reach_analysis import compute_reached_symbols
 from .sema.own_copy import OwnCopyVerdicts
 from .sema.dead_arms import DisjointCheck, resolve_disjoint_checks
-from .sema.registration import attach_enum_type_def, enum_info_of_ast, enum_qname
+from .sema.registration import attach_enum_type_def, enum_info_of_ast
 from .modules.resolver import ModuleResolver, ResolvedModule, resolution_drift
 from .modules import get_builtin_module_names
 from .frontend_plugin import (
@@ -86,7 +86,7 @@ from .typesys import (AliasRef, RenderEnv, binding_alias_decl, cell_alias_decl, 
     accessor_role, clear_all_compilation_state, BUILTIN_RETURN_EXCEPTIONS,
 )
 from .type_def_registry import enum_info_of
-from .module_names import module_from_qname, public_module_name
+from .module_names import declared_qname, module_from_qname, public_module_name
 from .macro_loader import MacroImportSettingsError, MacroRegistry
 from .build_cache import capture_input
 from . import DEFAULT_INT_CHOICES  # noqa: F401 -- canonical home is tpyc/__init__ (light CLI import)
@@ -3568,7 +3568,7 @@ class Compiler:
         for enum in ast.all_enums():
             if enum.name in compiled.exports.enums:
                 continue
-            qname = enum_qname(enum_module, ast.directives.cpp_namespace, enum.name)
+            qname = declared_qname(enum_module, enum.name, ast.directives.cpp_namespace)
             enum_nominal = NominalType(enum.name, type_args=(), _module_qname=qname)
             attach_enum_type_def(qname, enum_info_of_ast(enum, enum_module))
             compiled.exports.enums[enum.name] = enum_nominal

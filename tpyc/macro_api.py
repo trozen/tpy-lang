@@ -58,6 +58,7 @@ from .parse import (
 )
 from .diagnostics import linked_def_refusal as _linked_def_refusal
 from .compilation_context import compiled_module as _compiled_module
+from .module_names import declared_qname as _declared_qname
 from .macro_state import (BUILDER_TMP as _BUILDER_TMP,
                           CURRENT as _ALLOC_CURRENT, MACRO_NAME as _MACRO_NAME,
                           MacroError, MacroMisuseError as _MacroMisuseError,
@@ -2181,6 +2182,21 @@ class ClassInfo:
                 return True
         return False
 
+    @property
+    def qualified_name(self) -> str:
+        """The class's identity, `module.Name` or the key its
+        `@builtin_type` states: a registry a macro keeps across classes is
+        keyed by it, as two modules may each have a class of one name."""
+        return self._record.builtin_type_key or _declared_qname(
+            self._ctx.module_name, self._record.name,
+            self._ctx.module_cpp_namespace)
+
+    @property
+    def parent_qualified_name(self) -> str | None:
+        """`qualified_name` of the first base that is a class, or None."""
+        parent = next(self._iter_parent_records(), None)
+        return parent.qualified_name() if parent is not None else None
+
     def _iter_parent_records(self) -> Iterator[RecordInfo]:
         """Yield each base RecordInfo registered in the registry, in
         declaration order. Skips non-NominalType bases and NominalType
@@ -2194,7 +2210,7 @@ class ClassInfo:
         for base in self._record.bases:
             if not isinstance(base, NominalType):
                 continue
-            parent_info = registry.get_record(base.name)
+            parent_info = registry.get_record_for_type(base)
             if parent_info is not None:
                 yield parent_info
 

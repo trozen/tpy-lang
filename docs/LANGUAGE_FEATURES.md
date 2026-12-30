@@ -8738,6 +8738,8 @@ from mypackage.inner.core import helper
 
 **Namespace packages:** TurboPython supports namespace packages (no `__init__` required for simple submodule imports). If `mypackage/utils.py` exists, `from mypackage.utils import X` works without requiring `mypackage/__init__.py`.
 
+**Private modules:** A class, enum or protocol is the one its own file defines, whatever the module is called: `class X` in `mypackage/_a.py` and `class X` in `mypackage/_b.py` (or in `mypackage/__init__.py`) are different classes, as in CPython. A message that shows a class's path names the module it is written in (`expected mypackage._a.X, got mypackage._b.X`), also when the package re-exports it.
+
 **Package initialization:** Parent package `__init__` files are discovered and initialized before submodules, matching Python import semantics. When importing `from mypackage.submod import X`, the `mypackage/__init__` is executed first (side effects like `print()` run), then the submodule is initialized.
 
 **C++ mapping:**

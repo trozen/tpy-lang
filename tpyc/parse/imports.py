@@ -14,7 +14,6 @@ from .nodes import (
     ParseError, SourceLocation, RelativeImportKey,
     TpyImport, ParseWarning, ImportRecord,
 )
-from ..module_names import public_module_name
 from ..outer_names import OuterNames, Target
 from ..modules.resolver import ModuleResolver
 
@@ -22,13 +21,23 @@ from ..modules.resolver import ModuleResolver
 # these modules don't need TpyImport nodes for __tpy_init() ordering.
 _IMPLICIT_MODULES = frozenset({"typing", "tpy", "builtins"})
 
-# Private submodule -> public module name overrides.
-# Used when public_module_name() can't derive the correct public name
-# (e.g. tpy._bootstrap._extern maps to tpy.extern, not tpy).
+# Private stub module -> the public module it declares the names of, for the
+# stubs whose names the parser compares with a public pair (`("tpy", "Ptr")`):
+# it does so before the imported stub, whose `cpp_namespace` states the public
+# module, is read (`public_module_name`).
 _PRIVATE_MODULE_PUBLIC_NAMES: dict[str, str] = {
+    "tpy._bootstrap._decorators": "tpy",
     "tpy._bootstrap._extern": "tpy.extern",
+    "tpy._core": "tpy",
+    "tpy._core._containers": "tpy",
+    "tpy._core._types": "tpy",
     "tpy._typing": "typing",
 }
+
+
+def imported_module_name(module_name: str) -> str:
+    """The module an import from `module_name` names in the parser's pairs."""
+    return _PRIVATE_MODULE_PUBLIC_NAMES.get(module_name, module_name)
 
 
 class EvalKind(Enum):
@@ -294,11 +303,8 @@ def is_parser_keyword(module_name: str, name: str) -> bool:
     Only one name remains hardcoded: tpy.extern.builtin_decorator, which
     must be recognized before any .py stubs can be compiled (bootstrap).
     """
-    if "._" in module_name:
-        pub = _PRIVATE_MODULE_PUBLIC_NAMES.get(module_name) or public_module_name(module_name)
-        if pub == "tpy.extern":
-            return name == "builtin_decorator"
-    return False
+    return (name == "builtin_decorator" and "._" in module_name
+            and imported_module_name(module_name) == "tpy.extern")
 
 
 class ImportProcessor:
@@ -321,7 +327,8 @@ class ImportProcessor:
         """What `from module_name import original` binds. A relative import
         has no resolved module yet: it is computed from the module's own name
         (a package `__init__.py` names its package, so level 1 is that package
-        itself), and a private stdlib submodule goes by its public name."""
+        itself), and a private stub of the compiler's own package goes by the
+        public name it declares."""
         if not RelativeImportKey.is_placeholder(module_name) or not self._module_name:
             return Target(module_name, original)
         decoded = RelativeImportKey.decode(module_name)
@@ -332,8 +339,7 @@ class ImportProcessor:
             return Target(module_name, original)
         base = package[:len(package) - up]
         absolute = ".".join(base + [decoded.partial] if decoded.partial else base)
-        return Target(_PRIVATE_MODULE_PUBLIC_NAMES.get(absolute)
-                      or public_module_name(absolute), original, held_by=absolute)
+        return Target(imported_module_name(absolute), original, held_by=absolute)
 
     def add_record(self, record: ImportRecord) -> None:
         """Keep import statement `record` and add what it binds to the chain.

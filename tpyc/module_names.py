@@ -38,27 +38,25 @@ def module_from_qname(qname: str, registry: TypeRegistry) -> str | None:
     return None
 
 
-def public_module_name(module_name: str, cpp_namespace: str | None = None) -> str:
-    """Map a private submodule name to its public module identity.
+def public_module_name(module_name: str, cpp_namespace: str | None) -> str:
+    """The module a declaration of module `module_name` is identified by: the
+    module it is written in, private or not, as two private modules of a
+    package may each declare a class of one name.
 
-    e.g. "tpy._core._types" -> "tpy", "tpy._builtins._list" -> "tpy"
-
-    When cpp_namespace is provided (e.g. "tpystd::typing" for tpy._typing),
-    derives the public name from the namespace instead of the module path.
-    This handles cross-package implementations like typing protocols defined
-    in tpy._typing.
+    A private file of the compiler's own package is the exception: it declares
+    the names of a public module, which its `cpp_namespace` states
+    ("tpystd::typing" in `tpy._typing` -> "typing"). No other module's
+    namespace is read: several modules may share one.
     """
-    if cpp_namespace and "._" in module_name:
-        # Derive from namespace: "tpystd::typing" -> "typing", "tpystd::tpy" -> "tpy"
-        ns_parts = cpp_namespace.split("::")
-        # Skip the common prefix (e.g. "tpystd") and join the rest
-        if len(ns_parts) >= 2 and ns_parts[0] == "tpystd":
-            return ".".join(ns_parts[1:])
-    parts = module_name.split(".")
-    # Keep only parts up to (but not including) the first private component
-    public_parts = []
-    for part in parts:
-        if part.startswith("_"):
-            break
-        public_parts.append(part)
-    return ".".join(public_parts) if public_parts else module_name
+    if module_name.startswith("tpy._") and cpp_namespace is not None:
+        prefix, sep, public = cpp_namespace.partition("::")
+        if prefix == "tpystd" and sep:
+            return public.replace("::", ".")
+    return module_name
+
+
+def declared_qname(module_name: str | None, name: str,
+                   cpp_namespace: str | None = None) -> str:
+    """The qualified name that identifies class, enum or protocol `name` of
+    module `module_name` (None: the entry module)."""
+    return f"{public_module_name(module_name or '__main__', cpp_namespace)}.{name}"

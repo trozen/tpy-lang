@@ -1252,11 +1252,16 @@ writing one.
    silently matched `list[int32]` against `set[int32]` overloads via
    element recursion after the subclass collapse.
 
-4. **`RecordInfo` carries two module fields.** `RecordInfo.module` is
-   the public collapsed name (used for `qualified_name()` and TypeDef
-   key); `RecordInfo.defining_module` is the raw uncollapsed
-   submodule (used by re-export lookup and codegen C++ namespace
-   qualification). Mixing them breaks re-export lookups.
+4. **A class, enum or protocol is identified by the module it is
+   written in**, private or not (`public_module_name` in
+   `module_names.py`): two private modules of a package may each
+   declare an `X`. The one exception is a private stub of the
+   compiler's own package, which declares the names of a public module
+   (`tpy._builtins._list` -> `builtins`), so `RecordInfo` carries two
+   module fields: `RecordInfo.module` is the identity (used for
+   `qualified_name()` and TypeDef key); `RecordInfo.defining_module` is
+   the module of the file (used by re-export lookup and codegen C++
+   namespace qualification). Mixing them breaks re-export lookups.
 
 5. **Sema `ctx.module_name` vs. codegen `module_name` differ for
    `__main__`.** Sema uses `"__main__"` for the entry point; codegen

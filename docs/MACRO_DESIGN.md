@@ -512,6 +512,8 @@ class ClassConstantView:           # a class-body Final / ClassVar (read-only)
 
 class ClassInfo:
     name: str
+    qualified_name: str            # "module.Name": the class's identity
+    parent_qualified_name: str | None  # the same of its first base that is a class
     fields: list[FieldInfo]        # own fields only
     class_constants: tuple[ClassConstantView, ...]  # own class constants, not in `fields`
     type_params: list[str]
@@ -773,13 +775,13 @@ UNITS = {}                                # (class, field) -> unit
 
 @class_macro
 def unit(cls, *, field, name):
-    UNITS[cls.name, field] = name
+    UNITS[cls.qualified_name, field] = name
 
 @class_macro
 def show_units(cls):
     for f in cls.fields:
-        if (cls.name, f.name) in UNITS:
-            f.set_default(ast.str_lit(UNITS[cls.name, f.name]))
+        if (cls.qualified_name, f.name) in UNITS:
+            f.set_default(ast.str_lit(UNITS[cls.qualified_name, f.name]))
 ```
 
 ```python
@@ -789,13 +791,13 @@ class Timer:
     delay: str = ""
 ```
 
-Keys that work: the class and field name in a class macro; in a function macro
+Keys that work: `cls.qualified_name` and the field name in a class macro
+(`cls.name` is the bare name, which classes of two modules may share;
+`cls.parent_qualified_name` is the base's key); in a function macro
 `fn.module_qname` with `fn.function_name`, and with `fn.self_type.name` for a
 method, as methods of two classes may share a name; within one module a written
 node's `loc.line`, `loc.column`, `loc.end_line` and `loc.end_column` (`1 + 2`
-and its `1` start at the same column). The class name is the bare one, so
-same-named classes of two modules share a key
-(BUGS.md#macro-registry-bare-class-name).
+and its `1` start at the same column).
 
 Not checked: a write through `vars(node)`, an attribute on a list or a
 context, and the names the compiler itself sets on nodes.

@@ -1,0 +1,1 @@
+part_records.py:25: warning: the '__init__' synthesized by '@dataclass' for 'OverPlain' does not call 'Plain.__init__'; TPy default-constructs the 'Plain' part instead, which runs 'Plain.__init__()'; write an explicit '__init__' that calls it

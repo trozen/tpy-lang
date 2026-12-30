@@ -20,7 +20,6 @@ from ..parse.imports import ImportProcessor
 from ..parse.nodes import ImportRecord
 from ..parse.type_resolver import TypeResolver
 from ..typesys import TypeRegistry
-from ..module_names import public_module_name
 
 
 class _PluginParserAdapter:
@@ -62,7 +61,7 @@ class _PluginParserAdapter:
         # The parser's rule: a plugin module has no `__tpy__` namespace.
         if self._is_entry_point:
             return "__main__"
-        return public_module_name(self._module_name, None) or "__main__"
+        return self._module_name or "__main__"
 
     def _warn_at_loc(self, message: str, loc: SourceLocation | None) -> None:
         self._warnings.append((message, loc))

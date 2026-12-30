@@ -1,0 +1,1 @@
+main.py:14: error: isinstance() narrowing from 'Src[str]' to protocol 'Child' requires 'Child' to inherit from 'Src' with a directly-derivable type argument mapping; otherwise the C++ concept would be emitted with the wrong template-arg count

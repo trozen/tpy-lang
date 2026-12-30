@@ -77,7 +77,7 @@ from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_o
     twin_takes_variant_args, without_readonly,
 )
 from ..compilation_context import get_current_compiler, require_current_compiler
-from ..module_names import public_module_name
+from ..module_names import declared_qname, public_module_name
 from ..parse import (
     TpyRecord, TpyProtocol, TpyEnum, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, RecordLinkage,
     TpyFieldAccess, TpyName, TpyBinOp, TpyReturn, TpyMethodCall, TpyCall, TpyExprStmt,
@@ -161,14 +161,6 @@ def ref_normalize(fi: FunctionInfo) -> None:
     fi.return_type = make_ref(fi.return_type)
     fi.params = [dc_replace(p, type=make_ref(p.type)) if isinstance(p, ParamInfo)
                  else (p[0], make_ref(p[1])) for p in fi.params]
-
-
-def enum_qname(module_name: str | None, cpp_namespace: str | None, name: str) -> str:
-    """The TypeDef qname of an enum. `module_name` None is the entry module
-    (EnumInfo.module_name stays None there, so codegen emits no namespace
-    prefix), whose qname prefix is `__main__`."""
-    raw = module_name if module_name is not None else "__main__"
-    return f"{public_module_name(raw, cpp_namespace)}.{name}"
 
 
 def enum_info_of_ast(enum: TpyEnum, module_name: str | None) -> EnumInfo:
@@ -1832,7 +1824,7 @@ class TypeRegistrar:
                             loc=loc or enum.loc,
                         )
 
-        qname = enum_qname(module_name, self.ctx.module_cpp_namespace, enum.name)
+        qname = declared_qname(module_name, enum.name, self.ctx.module_cpp_namespace)
         enum_type = NominalType(name=enum.name, type_args=(), _module_qname=qname)
         self.ctx.registry.register_enum(enum_type)
         self.ctx.global_ns.bind_enum(enum_type)
@@ -2702,11 +2694,8 @@ class TypeRegistrar:
         method_nodes: dict[str, list] = {}
         # Compute the record's qname once so method FunctionInfos can carry it
         # (enables qname-based identification at codegen, e.g. peephole folds).
-        if record.builtin_type_key:
-            owning_type_qname = record.builtin_type_key
-        else:
-            _mod = public_module_name(self.ctx.module_name, self.ctx.module_cpp_namespace) or self.ctx.module_name
-            owning_type_qname = f"{_mod}.{record.name}"
+        owning_type_qname = record.builtin_type_key or declared_qname(
+            self.ctx.module_name, record.name, self.ctx.module_cpp_namespace)
         for method in record.methods:
             method_has_type_params = bool(method.type_params)
             allow_tpref = is_generic or method_has_type_params
@@ -3571,11 +3560,9 @@ class TypeRegistrar:
                 # qualified_name() returns the correct module (not just the
                 # _protocol_modules fallback which is first-write-wins)
                 if not protocol_type._module_qname and base_proto.module:
-                    # Use public module name for qualified_name() comparisons
-                    pub_module = public_module_name(base_proto.module)
                     protocol_type = NominalType(
                         protocol_type.name, protocol_type.type_args, True,
-                        f"{pub_module}.{protocol_type.name}",
+                        f"{base_proto.module}.{protocol_type.name}",
                         protocol_type.is_dynamic_protocol)
                 implemented_protocols.append(protocol_type)
             elif isinstance(base_type, NominalType) and base_type.is_record:

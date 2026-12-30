@@ -37,10 +37,8 @@ class D(defs.C):
 
 # A dataclass extending one from defs: its `__init__` takes the parent's
 # field default as written there.
-# Its warnings hold for any dataclass child: TPy dispatches methods statically
-# and default-constructs the parent part, where CPython dispatches dynamically.
 @dataclass
-class SubRec(defs.Rec):  # tpyc: warning(/hides 'Rec.__eq__'/) warning(/hides 'Rec.__repr__'/) warning(/does not call 'Rec.__init__'/)
+class SubRec(defs.Rec):
     m: int32 = 0
 
 

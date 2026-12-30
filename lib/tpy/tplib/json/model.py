@@ -375,7 +375,7 @@ def _build_json_decode(cls: ClassInfo, all_fields: list[FieldInfo]) -> Function:
     # Build match/case dispatch for field keys
     key_var = "__key"
     if all_fields:
-        dispatch = _build_field_dispatch(cls.name, all_fields, reader)
+        dispatch = _build_field_dispatch(cls.qualified_name, all_fields, reader)
         loop_body: list[Stmt] = [
             ast.var_decl(key_var, type=types.str_view,
                          init=ast.method_call(reader, "read_key_raw")),
@@ -408,14 +408,14 @@ def _build_json_decode(cls: ClassInfo, all_fields: list[FieldInfo]) -> Function:
     )
 
 
-def _build_field_dispatch(cls_name: str, fields: list[FieldInfo], reader: Expr) -> Stmt:
+def _build_field_dispatch(cls_qname: str, fields: list[FieldInfo], reader: Expr) -> Stmt:
     """Build match/case dispatch for field name matching."""
     key = ast.name("__key")
     cases = []
 
     for fld in fields:
         body = list(_build_read_value_stmts(fld.name, fld.type, reader))
-        cases.append(ast.match_case(ast.literal_pattern(_json_key(cls_name, fld)), body))
+        cases.append(ast.match_case(ast.literal_pattern(_json_key(cls_qname, fld)), body))
 
     # Default case: skip unknown fields
     cases.append(ast.match_case(
@@ -601,7 +601,7 @@ def _build_json_encode(cls: ClassInfo, all_fields: list[FieldInfo]) -> Function:
     body.append(ast.expr_stmt(ast.method_call(writer, "object_start")))
 
     for fld in all_fields:
-        body.append(ast.expr_stmt(ast.method_call(writer, "key", [ast.str_lit(_json_key(cls.name, fld))])))
+        body.append(ast.expr_stmt(ast.method_call(writer, "key", [ast.str_lit(_json_key(cls.qualified_name, fld))])))
         access = ast.field_access(ast.name("self"), fld.name)
         body.extend(_build_write_value_stmts(access, fld.type, writer))
 
@@ -676,16 +676,16 @@ def _build_try_load_json(cls: ClassInfo) -> Function:
 # @model class macro
 # ---------------------------------------------------------------------------
 
-# class_name -> {field_name: json_key} for alias persistence across inheritance
+# qualified class name -> {field_name: json_key} for alias persistence across inheritance
 _aliases: dict[str, dict[str, str]] = {}
 
 # Tracks which records were built by @model (for parent field inheritance)
 _model_records: set[str] = set()
 
 
-def _json_key(cls_name: str, fld: FieldInfo) -> str:
+def _json_key(cls_qname: str, fld: FieldInfo) -> str:
     """Get the JSON key for a field (alias if set, otherwise field name)."""
-    return _aliases.get(cls_name, {}).get(fld.name, fld.name)
+    return _aliases.get(cls_qname, {}).get(fld.name, fld.name)
 
 
 def _process_fields(cls: ClassInfo) -> None:
@@ -700,9 +700,7 @@ def _process_fields(cls: ClassInfo) -> None:
                     f"field alias must be a string literal",
                     loc=fld.loc,
                 )
-            if cls.name not in _aliases:
-                _aliases[cls.name] = {}
-            _aliases[cls.name][fld.name] = spec.alias
+            _aliases.setdefault(cls.qualified_name, {})[fld.name] = spec.alias
         if spec.default is not _MISSING:
             fld.set_default(spec.default)
         elif spec.default_factory is not _MISSING:
@@ -728,8 +726,8 @@ def model(cls: ClassInfo, *, frozen: bool = False, order: bool = False) -> None:
     _process_fields(cls)
 
     # Only inherit fields from parent @model records
-    parent_name = cls.parent.name if cls.parent else None
-    if parent_name and parent_name in _model_records:
+    parent_name = cls.parent_qualified_name
+    if parent_name in _model_records:
         parent_fields = cls.get_parent_fields()
     else:
         parent_fields = []
@@ -737,12 +735,9 @@ def model(cls: ClassInfo, *, frozen: bool = False, order: bool = False) -> None:
     has_parent = len(parent_fields) > 0
 
     # Inherit parent aliases into this class's alias map
-    if parent_fields:
-        if parent_name and parent_name in _aliases:
-            if cls.name not in _aliases:
-                _aliases[cls.name] = {}
-            for k, v in _aliases[parent_name].items():
-                _aliases[cls.name].setdefault(k, v)
+    if parent_fields and parent_name in _aliases:
+        _aliases[cls.qualified_name] = (
+            _aliases[parent_name] | _aliases.get(cls.qualified_name, {}))
 
     if not all_fields:
         raise MacroError(f"@model class '{cls.name}' must have at least one field")
@@ -795,7 +790,7 @@ def model(cls: ClassInfo, *, frozen: bool = False, order: bool = False) -> None:
             cls.add_method(fn)
 
     cls.set_match_args([f.name for f in all_fields])
-    _model_records.add(cls.name)
+    _model_records.add(cls.qualified_name)
 
     for fn in [
         _build_json_decode(cls, all_fields),

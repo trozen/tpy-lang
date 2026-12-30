@@ -11,6 +11,7 @@
 #include "shop/Cart.hpp"
 #include "shop/Fault.hpp"
 #include "shop/Kind.hpp"
+#include "shop/_tones.hpp"
 #include "shop/mark.hpp"
 #include "shop/price.hpp"
 #include "shop/rate.hpp"

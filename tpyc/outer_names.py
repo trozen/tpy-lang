@@ -62,7 +62,8 @@ class TargetState(Enum):
 class Target:
     """What an import or a star binds a name to: attribute `name` of
     `module`, or module `module` itself (`name` None). `module` is the public
-    name of a private stdlib module (`tpy` for `tpy._core._types`), `held_by`
+    name a private stub of the compiler's own package declares (`tpy` for
+    `tpy._core._types`), any other module's own name, `held_by`
     the module an import statement takes the name from. `gives_way`: sema
     reads the importing module's own binding of the name instead."""
     module: str

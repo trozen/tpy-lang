@@ -1,5 +1,5 @@
-# A sibling private submodule's nested enum `Base.N` is not a member of this
-# module's `Base`, though both modules collapse to the public name `tpkg`.
+# The nested enum `Base.N` of a sibling private module is not a member of this
+# module's `Base`.
 from tpy import int32
 
 from tpkg._a import Base as Foreign

@@ -1,0 +1,6 @@
+enum 5 1
+protocol own private
+generic own ['x', 'more'] private ['y']
+nested ['nested', 'more'] ['submodule']
+public protocols 5 6
+isinstance 5 6 left only

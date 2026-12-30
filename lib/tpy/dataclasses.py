@@ -58,8 +58,7 @@ def dataclass(cls: ClassInfo, *, frozen: bool = False, order: bool = False) -> N
     _process_field_defaults(cls)
 
     # Only inherit fields from parent @dataclass records
-    parent_name = cls.parent.name if cls.parent else None
-    if parent_name and parent_name in _dataclass_records:
+    if cls.parent_qualified_name in _dataclass_records:
         parent_fields = cls.get_parent_fields()
         _validate_frozen_consistency(cls, frozen)
     else:
@@ -109,7 +108,7 @@ def dataclass(cls: ClassInfo, *, frozen: bool = False, order: bool = False) -> N
         _synthesize_order_methods(cls, all_fields, has_parent)
 
     cls.set_match_args([f.name for f in all_fields])
-    _dataclass_records.add(cls.name)
+    _dataclass_records.add(cls.qualified_name)
 
 
 def _process_field_defaults(cls: ClassInfo) -> None:

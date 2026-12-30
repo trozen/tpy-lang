@@ -416,29 +416,15 @@ class ProtocolGenerator:
         so the clean name is free for the base class struct.
         Non-dynamic protocols keep their original name.
         """
-        # Unified lookup via registry
-        protocol_info = protocol_info_of(protocol)
-        if protocol_info and protocol_info.cpp_concept:
-            return protocol_info.cpp_concept
-        is_dynamic = protocol_info is not None and protocol_info.is_dynamic
-        # Check if this is an imported protocol from another user module
-        qual = lookup_imported(
-            self.ctx.analyzer.ctx.module_attributes, protocol.name,
-            SymbolKind.PROTOCOL_STATIC, SymbolKind.PROTOCOL_DYNAMIC)
-        if qual is not None:
-            source_module, original_name = qual
-            cpp_name = f"__{original_name}_Concept__" if is_dynamic else original_name
-            return qualified_cpp_name(source_module, cpp_name)
-        # Protocol from a bare-imported module (import typing + typing.Sized)
-        if protocol_info and protocol_info.module and protocol_info.module in self.ctx.user_module_imports:
-            cpp_name = f"__{protocol.name}_Concept__" if is_dynamic else protocol.name
-            return qualified_cpp_name(protocol_info.module, cpp_name)
-        # Protocol from an implicit stdlib module (typing, tpy) -- needs qualified name
-        if protocol_info and protocol_info.module and protocol_info.module in self.ctx.all_user_modules:
-            cpp_name = f"__{protocol.name}_Concept__" if is_dynamic else protocol.name
-            return qualified_cpp_name(protocol_info.module, cpp_name)
-        # Protocol defined in the current module (or unknown origin fallback)
-        return f"__{protocol.name}_Concept__" if is_dynamic else protocol.name
+        info = protocol_info_of(protocol)
+        if info is None:
+            return protocol.name
+        if info.cpp_concept:
+            return info.cpp_concept
+        cpp_name = f"__{info.name}_Concept__" if info.is_dynamic else info.name
+        if info.module in self.ctx.all_user_modules:
+            return qualified_cpp_name(info.module, cpp_name)
+        return cpp_name
 
     def get_dynamic_base_name(self, protocol: NominalType) -> str:
         return dynamic_base_name(protocol, self.ctx.analyzer)

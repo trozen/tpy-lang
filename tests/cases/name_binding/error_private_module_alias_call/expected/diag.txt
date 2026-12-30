@@ -1,0 +1,1 @@
+main.py:9: error: Type alias 'Short' is not callable. Use X directly, or import it under that name: from pkg import X as Short

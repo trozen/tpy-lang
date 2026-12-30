@@ -5,11 +5,13 @@ the method-context properties (is_method / self_type).
 """
 import copy
 import pickle
+from types import SimpleNamespace
 
 import pytest
 
-from tpyc.macro_api import FunctionMacroContext, SignatureParam, ast
+from tpyc.macro_api import ClassInfo, FunctionMacroContext, SignatureParam, ast
 from tpyc.parse.nodes import TpyFunction, TpyName, TpyRaise, TpyRecord
+from tpyc.typesys import RecordInfo
 
 
 def _ctx() -> FunctionMacroContext:
@@ -150,6 +152,20 @@ def test_raise_positional_second_field_is_the_expression_form() -> None:
     expr = TpyName(name="err")
     stmt = TpyRaise(None, expr)
     assert stmt.exception_type is None and stmt.raise_expr is expr
+
+
+@pytest.mark.parametrize("key, qualified", [
+    (None, "pkg._k.A"), ("alt.A", "alt.A")])
+def test_class_identity_is_the_registered_record_s(
+        key: str | None, qualified: str) -> None:
+    # A macro finds a base in its registry by the base's RecordInfo.
+    record = TpyRecord(name="A", fields=[], builtin_type_key=key)
+    ctx = SimpleNamespace(module_name="pkg._k", module_cpp_namespace=None)
+    info = RecordInfo(name="A", fields=[], module="pkg._k", builtin_type_key=key)
+    cls = ClassInfo(record, ctx)
+    cls.name = "Other"
+    assert cls.qualified_name == qualified
+    assert info.qualified_name() == qualified
 
 
 # --- SignatureParam: a pair whose attributes survive a copy ---------------

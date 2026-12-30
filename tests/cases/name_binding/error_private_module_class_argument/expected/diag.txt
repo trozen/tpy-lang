@@ -1,0 +1,1 @@
+main.py:12: error: Type mismatch in argument 'x': expected pkg._a.X, got pkg._b.X

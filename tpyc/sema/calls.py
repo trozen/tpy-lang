@@ -16,7 +16,6 @@ from ..parse.imports import outer_name_miss
 from ..compilation_context import get_current_compiler, rendering, require_current_compiler
 
 import math
-from ..module_names import public_module_name
 from ..typesys import (copied_value_type, is_copyable_bound, owned_leaf_parts, active_render_env, alias_declared_in_tpy, contains_pending_leaf,
                        nested_recursive_alias_member,
     RecursiveAliasInstanceType, TypeAliasInfo,
@@ -36,7 +35,7 @@ from ..typesys import (copied_value_type, is_copyable_bound, owned_leaf_parts, a
     PtrType, is_readonly_ptr, VoidType, is_void_like_type, ParamInfo, ReadonlyType,
     strip_auto_readonly, apply_auto_readonly,
     UNKNOWN_ELEMENT, UnknownElementType, PendingDictType, DictLiteralInfo, PendingSetType, SetLiteralInfo,
-    UnionType, FunctionLinkage, VOID, BIGINT, BOOL, AnyType, ANY, is_protocol_type, bare_protocol_param, unwrap_readonly, unwrap_own, unwrap_optional_own, make_union, narrow_union, ensure_qualified,
+    UnionType, FunctionLinkage, VOID, BIGINT, BOOL, AnyType, ANY, is_protocol_type, bare_protocol_param, unwrap_readonly, unwrap_own, unwrap_optional_own, same_class, make_union, narrow_union, ensure_qualified,
     ConcreteCoroType,
     is_any_str_type, error_return_matches,
     is_protocol_union, protocol_union_protocols,
@@ -3817,21 +3816,25 @@ class CallAnalyzer:
             var_type = var_type.inner
             unwrapped_optional = True
 
+        # Compared by identity: an import may rename it, and two modules may
+        # each have a protocol of one name.
+        target = NominalType(protocol_info.name, is_protocol=True,
+                             _module_qname=protocol_info.qualified_name())
+
         # Accept both plain protocol params and protocol union params
         if is_protocol_type(var_type):
-            # For Optional[P], isinstance can only narrow away None -- checking
-            # a different protocol is nonsensical (codegen emits a null guard,
-            # not a concept check).
-            if unwrapped_optional and var_type.name != protocol_name:
-                raise self.ctx.error(
-                    f"isinstance() checks protocol '{protocol_name}', "
-                    f"but variable is typed as '{var_type} | None'",
-                    expr
-                )
-            if var_type.name == protocol_name:
-                type_args = var_type.type_args
-                qname = var_type._module_qname
+            if same_class(var_type, target):
+                protocol_type = var_type
             else:
+                # For Optional[P], isinstance can only narrow away None --
+                # checking a different protocol is nonsensical (codegen emits
+                # a null guard, not a concept check).
+                if unwrapped_optional:
+                    raise self.ctx.error(
+                        f"isinstance() checks protocol '{protocol_name}', "
+                        f"but variable is typed as '{var_type} | None'",
+                        expr
+                    )
                 # Cross-protocol narrowing (e.g. Iterable[T] -> NativeIterable):
                 # derive the target's type_args from the source via the
                 # target's parent_protocols inheritance chain. Without this,
@@ -3847,33 +3850,18 @@ class CallAnalyzer:
                         f"emitted with the wrong template-arg count",
                         expr,
                     )
-                qname = (f"{protocol_info.module}.{protocol_name}"
-                        if protocol_info and protocol_info.module else None)
-            protocol_type = NominalType(
-                protocol_name, is_protocol=True, type_args=type_args,
-                _module_qname=qname,
-            )
+                protocol_type = dc_replace(target, type_args=type_args or ())
         elif is_protocol_union(var_type):
-            # Find the matching member in the union, preserving type_args
+            # The union's own member, so that narrowing it away compares equal.
             members = protocol_union_protocols(var_type)
-            matched = None
-            for m in members:
-                if isinstance(m, NominalType) and m.name == protocol_name:
-                    matched = m
-                    break
-            if matched is None:
+            protocol_type = next((m for m in members if same_class(m, target)), None)
+            if protocol_type is None:
                 member_names = ", ".join(m.name for m in members if isinstance(m, NominalType))
                 raise self.ctx.error(
                     f"Protocol '{protocol_name}' is not a member of the protocol union "
                     f"({member_names})",
                     expr
                 )
-            # Preserve the matched member's qname so isinstance-based
-            # union-member narrowing equality-compares correctly.
-            protocol_type = NominalType(
-                protocol_name, is_protocol=True, type_args=matched.type_args,
-                _module_qname=matched._module_qname,
-            )
         else:
             raise self.ctx.error(
                 f"isinstance() with a protocol requires a protocol-typed parameter, "
@@ -3908,7 +3896,7 @@ class CallAnalyzer:
         if not source_type.type_args or not target_info.type_params:
             return None
         matching_parent = next(
-            (p for p in target_info.parent_protocols if p.name == source_type.name),
+            (p for p in target_info.parent_protocols if same_class(p, source_type)),
             None,
         )
         if matching_parent is None or len(matching_parent.type_args) != len(source_type.type_args):
@@ -8326,16 +8314,32 @@ class CallAnalyzer:
                   if isinstance(alias_type, NominalType) and not alias_type.type_args
                   else None)
         if record is not None and "." not in record.name:
-            raw = record.defining_module or getattr(record, "module", None)
-            # The module a stub declares its class for, or else the one that
-            # holds it.
-            for module in (record.qualified_name().rpartition(".")[0],
-                           public_module_name(raw) if raw else ""):
-                if (module not in ("", "__main__")
-                        and require_current_compiler().holds_name(module, record.name)):
-                    return (f"Use {record.name} directly, or import it under that name: "
-                            f"from {module} import {record.name} as {spelled}")
+            module = self._offering_module(record)
+            if module is not None:
+                return (f"Use {record.name} directly, or import it under that name: "
+                        f"from {module} import {record.name} as {spelled}")
         return f"Use {shown} directly, or let the type be inferred from an annotation"
+
+    def _offering_module(self, record: RecordInfo) -> str | None:
+        """The module a program imports the class `record` from: the one that
+        identifies it, or where that does not hold the name (a `@builtin_type`
+        key may name any module) the one it is written in. For a private one,
+        the nearest public package around it that offers the class under its
+        name is preferred."""
+        compiler = require_current_compiler()
+        for home in (record.qualified_name().rpartition(".")[0], record.defining_module):
+            if home in (None, "", "__main__"):
+                continue
+            parts = home.split(".")
+            private = next((i for i, part in enumerate(parts) if part.startswith("_")), 0)
+            for end in range(private, 0, -1):
+                package = ".".join(parts[:end])
+                cell = compiler.lookup_attribute(package, record.name)
+                if cell is not None and cell.binding.info is record:
+                    return package
+            if compiler.holds_name(home, record.name):
+                return home
+        return None
 
     def _ctor_group_candidate(
             self, expr: TpyCall, record: RecordInfo,
