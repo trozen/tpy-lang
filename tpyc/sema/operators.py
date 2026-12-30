@@ -12,7 +12,7 @@ from ..typesys import (
     TpyType, IntLiteralType, FloatLiteralType, LiteralType, ReadonlyType,
     ResolvedBinop, ResolvedUnaryop, FunctionInfo, ParamInfo, RecordInfo,
     FLOAT, PendingContainerType, OwnType, unwrap_ref_type,
-    unwrap_readonly, resolve_int_literals,
+    unwrap_readonly, unwrap_qualifiers, OptionalType, resolve_int_literals,
     substitute_type_params_simple, is_any_float_type, answers_as_call,
     PendingViewType, STR, is_any_str_type, record_owner, same_class,
     through_view, readonly_access, repr_shape,
@@ -146,6 +146,17 @@ def _answers_converted(operand: TpyType, param: TpyType) -> bool:
     steps, so `n32 + big` is an `int` there, not a narrowed `int32`."""
     return (numeric_literal_type(operand) is not None
             or converts_literal_to_base(operand, param))
+
+
+def _upcasts_optional(operand: TpyType, param: TpyType) -> bool:
+    """Whether `operand` is an Optional of a class at a parameter that is
+    one of another class. The operator reads the operand through its None
+    check, so it has no whole Optional to pass there."""
+    held, slot = unwrap_qualifiers(operand), unwrap_qualifiers(param)
+    return (isinstance(held, OptionalType) and isinstance(slot, OptionalType)
+            and held.uses_pointer_repr() and slot.uses_pointer_repr()
+            and not same_class(unwrap_qualifiers(held.inner),
+                               unwrap_qualifiers(slot.inner)))
 
 
 def _operand_exprs(loc_node: object) -> tuple[TpyExpr | None, TpyExpr | None]:
@@ -349,21 +360,23 @@ class OperatorResolver:
     ) -> RankedDunder | OperatorAmbiguity | None:
         """`rank_dunder_set` for one step's operand. A numeric literal
         operand ranks at its `home` beside the other operand when it has
-        one. A record's set answers as the call does (`answers_as_call`);
-        any other answers when the winner takes the operand as it is, or
-        converts it as `_answers_converted` admits, and leaves any other
-        conversion to the later steps, as it does a tie fewer than two of
-        whose candidates would answer. The set ranked is `overloads`, by
-        default the step's applicable variants (`step_overloads`)."""
+        one. A record's set answers as the call does (`answers_as_call`),
+        an Optional's upcast aside (`_upcasts_optional`); any other answers
+        when the winner takes the operand as it is, or converts it as
+        `_answers_converted` admits. Either leaves any other conversion to
+        the later steps, as it does a tie fewer than two of whose candidates
+        would answer. The set ranked is `overloads`, by default the step's
+        applicable variants (`step_overloads`)."""
         operand = step.operand
         arg = step.home if step.home is not None else operand
         as_call = answers_as_call(step.receiver)
         return self.rank_dunder_set(
             self.step_overloads(step) if overloads is None else overloads,
             [arg], step.subst, step.receiver, step.receiver_expr,
-            admits=None if as_call else (
-                lambda m, strict: strict or _answers_converted(
-                    operand, m.params[0].type)))
+            admits=lambda m, strict: (
+                not _upcasts_optional(operand, m.params[0].type)
+                and (strict or as_call
+                     or _answers_converted(operand, m.params[0].type))))
 
     def step_overloads(self, step: DunderStep) -> list[FunctionInfo]:
         """The variants of `step`'s set applicable at its receiver

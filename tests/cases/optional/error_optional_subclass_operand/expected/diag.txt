@@ -1,0 +1,1 @@
+main.py:24: error: Invalid operand types for '+': Sum and B | None

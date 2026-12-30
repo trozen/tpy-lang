@@ -12,7 +12,7 @@ from .typesys import (
     TpyType, IntLiteralType, FloatLiteralType, LiteralType, repr_shape,
     NominalType, PtrType, OptionalType, OwnType, is_readonly_ptr,
     is_readonly_span, PendingListType, TypeParamRef, TypeParamKind, ReadonlyType,
-    is_integer_type, unwrap_readonly, AnyType, same_base_type,
+    is_integer_type, unwrap_own, unwrap_readonly, AnyType, same_base_type,
     VIEW_TYPE_FAMILIES, INT_TYPE_ARG_MAX,
     VoidType, CallableType, PendingViewType, TupleType, UnionType,
     ViewTypeFamily, unwrap_ref_type, contains_type_param,
@@ -325,6 +325,9 @@ class Coercion:
     # operand (C++ converts it to the view at the slot), so the operand's own
     # render is all the position sees.
     view_of_bare_operand: bool = False
+    # The operand is an Optional the rule converts whole, None included: it
+    # is read without the None check a use of its payload takes.
+    takes_whole_optional: bool = False
     codegen: Callable[[str, TpyType, TpyType, CoercionContext], str] = lambda expr, _a, _e, _c: expr
     # THE pass-through fact (`OperandStorage`), as the rule states it; a
     # rule that builds a value or widens a number copies (`operand_storage`).
@@ -346,6 +349,7 @@ class Coercion:
 # a statement expression that evaluates the source once.
 OPTIONAL_STRVIEW_TO_STR = Coercion(
     name="optional_strview_to_str",
+    takes_whole_optional=True,
     from_type=lambda t: isinstance(t, OptionalType) and is_str_view_type(t.inner),
     to_type=lambda t: isinstance(t, OptionalType) and is_str_type(t.inner),
     codegen=lambda e, _a, b, c: (
@@ -358,6 +362,7 @@ OPTIONAL_STRVIEW_TO_STR = Coercion(
 
 OPTIONAL_STR_TO_STRVIEW = Coercion(
     name="optional_str_to_strview",
+    takes_whole_optional=True,
     operand=OperandStorage.READS,
     from_type=lambda t: isinstance(t, OptionalType) and is_str_type(t.inner),
     to_type=lambda t: isinstance(t, OptionalType) and is_str_view_type(t.inner),
@@ -366,6 +371,34 @@ OPTIONAL_STR_TO_STRVIEW = Coercion(
         else (f"({{ auto __ov = ({e}); "
               f"__ov ? std::make_optional(std::string_view(*__ov)) : std::nullopt; }})")
     ),
+)
+
+
+# An integer inside an Optional converts into a wider integer, a float into a
+# wider float, the whole Optional at once. An integer does not become a float,
+# though the plain one does: nothing keeps an undeclared container of Optional
+# numbers to one kind, so the change would be silent there.
+OPTIONAL_WIDEN = Coercion(
+    name="optional_widen",
+    widening_safe=True,
+    takes_whole_optional=True,
+    from_type=lambda t: isinstance(t, OptionalType),
+    to_type=lambda t: isinstance(t, OptionalType),
+    type_match=lambda a, e: _widens_in_family(a.inner, unwrap_own(e.inner)),
+    context_free_wrap=True,
+    codegen=lambda e, _a, b, _c: f"static_cast<{b.to_cpp()}>({e})",
+)
+
+
+# A union converted into a different one. The member check returns it; it is not
+# in the table. No lowering builds it, so the program is refused there
+# (BUGS.md#union-to-other-member-set-unconverted).
+UNION_WIDEN = Coercion(
+    name="union_widen",
+    from_type=_is(UnionType),
+    to_type=_is(UnionType),
+    operand=OperandStorage.COPIES,
+    codegen=lambda e, _a, _b, _c: e,
 )
 
 
@@ -665,6 +698,7 @@ COERCIONS: list[Coercion] = [
     ),
     OPTIONAL_STRVIEW_TO_STR,
     OPTIONAL_STR_TO_STRVIEW,
+    OPTIONAL_WIDEN,
 
     # bytearray -> bytes at a BORROWING `bytes` parameter only: that slot is a
     # span view, which a ByteArray satisfies with no copy. At an owning sink
@@ -1011,6 +1045,13 @@ def widens_without_check(actual: TpyType, expected: TpyType) -> bool:
     `widens_unchecked` row)."""
     row = _safe_widening_row(actual, expected)
     return row is not None and row.widens_unchecked
+
+
+def _widens_in_family(actual: TpyType, expected: TpyType) -> bool:
+    """Whether `actual` widens into `expected` without a check
+    (`widens_without_check`) and stays an integer or a float."""
+    return (widens_without_check(actual, expected)
+            and is_float_category(actual) == is_float_category(expected))
 
 
 # Whether C++ converts a reference to the first type into one to the

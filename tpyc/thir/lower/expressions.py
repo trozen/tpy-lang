@@ -195,8 +195,7 @@ from ...typesys import (
 )
 from ...symbol_binding import SymbolKind, lookup_imported
 from ...coercions import (wrap_into_any, CoercionContext, coercion_rule,
-                          FROM_ANY, INTO_ANY, OPTIONAL_STR_TO_STRVIEW,
-                          OPTIONAL_STRVIEW_TO_STR,
+                          FROM_ANY, INTO_ANY, OPTIONAL_STRVIEW_TO_STR,
                           DYN_ERASURES, INTO_DYN_FACTORY, INTO_DYN_HANDLE,
                           INTO_DYN_INHERIT,
                           OPTIONAL_ENGAGE, PROVEN_VALUE_CAST,
@@ -12059,12 +12058,10 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                                  and is_bytes_view_type(unwrap_readonly(
                                      unwrap_ref_type(unwrap_send_sync(rtype))))
                                  else None)),
-                # The Optional view<->str identity coerce consumes the WHOLE
-                # optional (bare pass-through, no deref), so its value-opt
-                # call-rvalue inner is a whole-optional read.
-                allow_whole_optional=(
-                    e.coercion in (OPTIONAL_STRVIEW_TO_STR,
-                                   OPTIONAL_STR_TO_STRVIEW)),
+                # A coercion that converts the WHOLE optional (no deref of
+                # the payload) reads its value-opt call-rvalue inner as a
+                # whole-optional read.
+                allow_whole_optional=e.coercion.takes_whole_optional,
                 # Whatever the str-family coerce does with it, the member read
                 # itself renders bare -- the wrap (materializing copy or
                 # nothing) composes around it. Typed on the DECLARED field

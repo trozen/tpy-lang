@@ -1318,6 +1318,11 @@ fixed int at `float`), a numeric literal away from its home and from a
 fixed width it fits (an int literal at `int` / `float`, a float literal at
 `float32`), `Callable` -> `Fn`, `Deref[T]`, a subclass value at a
 pointer to its base, a payload converting into an `Optional` parameter.
+An Optional number at a wider Optional is priced as its payload is at the
+other's payload, in the element of a protocol or of a container literal too
+(`optional_payloads`). An Optional class at a parameter that borrows an
+Optional base is no conversion: it is the `SUBCLASS` match its payload is
+in the first pass (`FunctionInfo.lends_optional`).
 The cell's cost is a subclass's MRO distance; a converted fixed int, float
 or numeric literal widens by `_scalar_widening_cost` (a literal from its
 home); a literal its

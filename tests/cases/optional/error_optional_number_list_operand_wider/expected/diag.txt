@@ -1,0 +1,1 @@
+main.py:19: error: Invalid operand types for '+': Total and list[int32 | None]

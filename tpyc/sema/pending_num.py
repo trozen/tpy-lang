@@ -48,11 +48,13 @@ from ..parse import (
     TpyStmt, TpySubscript, TpyTupleLiteral, TpyUnaryOp, TpyVarDecl,
 )
 from ..parse.nodes import is_parse_node, rewrite_tree
+from ..value_category import peel_coerce
 from ..typesys import (
+    by_value_optional_payload, optional_payloads,
     TpyType, IntLiteralType, FloatLiteralType, LiteralType, PendingNumType, OwnType,
     AutoReadonlyType,
     OptionalType, PendingContainerType, PendingListType, PendingDictType,
-    PendingSetType, TupleType, UnionType, UnknownElementType,
+    PendingSetType, RefType, TupleType, UnionType, UnknownElementType,
     ContainerLiteralInfo, ListLiteralInfo,
     TypeParamKind, TypeParamRef, ALL_FIXED_INTS, BIGINT, FLOAT, FLOAT32, INT64,
     ELEM, KEY, VALUE,
@@ -454,29 +456,33 @@ def bare_slot(declared: TpyType | None) -> TpyType | None:
 
 
 def numeric_container(declared: TpyType | None,
-                      node: TpyType | type = PendingListType) -> TpyType | None:
+                      node: TpyType | type = PendingListType, *,
+                      optionals: bool = False) -> TpyType | None:
     """`declared` without its qualifiers when it is a container that tree
     node `node` (or a node of that class) pairs as (`pairs_as`: a list
     literal a list, Span or Array, a dict literal a dict, a set literal a
     set) and it holds numbers -- itself, a tuple member, a nested
     container's: the container a literal's leaves can agree with. A slot
-    is asked through `PendingNums.slot_containers`."""
+    is asked through `PendingNums.slot_containers`. `optionals`: an Optional
+    of a number counts as one."""
     t = bare_slot(declared)
     if t is None or isinstance(t, PendingContainerType) or not pairs_as(node, t):
         return None
-    return t if _holds_number(t) else None
+    return t if _holds_number(t, optionals) else None
 
 
-def _holds_number(t: TpyType) -> bool:
+def _holds_number(t: TpyType, optionals: bool) -> bool:
     t = unwrap_send_sync(unwrap_readonly(t))
+    if optionals:
+        t = by_value_optional_payload(t) or t
     if is_integer_type(t) or is_float_type(t):
         return True
     if isinstance(t, TupleType):
-        return any(_holds_number(m) for m in t.element_types)
+        return any(_holds_number(m, optionals) for m in t.element_types)
     if is_list(t) or is_span(t) or is_array(t) or is_set(t):
-        return _holds_number(t.type_args[0])
+        return _holds_number(t.type_args[0], optionals)
     if is_dict(t):
-        return any(_holds_number(a) for a in t.type_args[:2])
+        return any(_holds_number(a, optionals) for a in t.type_args[:2])
     return False
 
 
@@ -487,6 +493,40 @@ def with_list_elem(t: TpyType, elem: TpyType) -> TpyType:
             return t
         return PendingListType(elem, t.size, t.literal_id)
     return t.map_inner_types(lambda i: with_list_elem(i, elem))
+
+
+def lists_written(e: TpyExpr | None, t: TpyType) -> bool:
+    """Whether expression `e` writes every list of Optionals its type `t`
+    holds: only such a list converts them, one read from a name or a
+    container is built already."""
+    if isinstance(t, TupleType):
+        e = peel_coerce(e) if e is not None else None
+        members = (e.elements if isinstance(e, TpyTupleLiteral)
+                   else [None] * len(t.element_types))
+        return all(map(lists_written, members, t.element_types))
+    if not isinstance(t, PendingContainerType) or not _holds_optional(t):
+        return True
+    entries = literal_entries(e, t)
+    return entries is not None and all(
+        lists_written(x, t.part(step))
+        for entry in entries for x, step in zip(entry, t.STEPS))
+
+
+def as_ranked_list(t: TpyType, e: TpyExpr | None) -> TpyType:
+    """Argument `e` of type `t` as overload ranking, which sees no
+    expression, takes it: a list of Optionals not `lists_written` names no
+    literal a parameter could convert."""
+    if isinstance(t, RefType):
+        return RefType(as_ranked_list(t.wrapped, e))
+    if not isinstance(t, PendingListType) or lists_written(e, t):
+        return t
+    return PendingListType(t.element_type, t.size, None)
+
+
+def _holds_optional(tree: TpyType) -> bool:
+    return (isinstance(tree, OptionalType)
+            or any(_holds_optional(_child(tree, step))
+                   for step in _node_steps(tree)))
 
 
 def with_container(t: TpyType, node: TpyType) -> TpyType:
@@ -1796,13 +1836,15 @@ class PendingNums:
         tree = bare_slot(arg)
         if not isinstance(tree, PendingContainerType):
             return []
-        containers = self.slot_containers(param, order, tree)
+        containers = self.slot_containers(param, order, tree, optionals=True)
         if not containers:
             return []
         out: list[tuple[int | None, TpyType, TpyType]] = []
         for _path, part, want in zip_parts(tree, containers[0]):
-            if (_node_steps(part) or want is None
-                    or value_family(want) is None):
+            if _node_steps(part) or want is None:
+                continue
+            part, want = optional_payloads(part, want)
+            if value_family(want) is None:
                 continue
             if isinstance(part, (IntLiteralType, FloatLiteralType)):
                 out.append((None, self.literal_type(part), want))
@@ -1898,7 +1940,8 @@ class PendingNums:
     def slot_containers(
             self, declared: TpyType | None,
             order: Callable[[tuple[TpyType, ...]], Sequence[TpyType]] | None = None,
-            node: TpyType | type = PendingListType,
+            node: TpyType | type = PendingListType, *,
+            optionals: bool = False,
     ) -> tuple[TpyType, ...]:
         """The typed containers of numbers a container literal of tree node
         `node`'s kind can meet at a slot declared `declared`: the slot
@@ -1906,7 +1949,8 @@ class PendingNums:
         declared as, the member of an optional slot, each such member of a
         union slot -- in the order `order` ranks the union's members, the
         one the coercion tries them in
-        (`TypeCompatibility._union_member_order`)."""
+        (`TypeCompatibility._union_member_order`). `optionals`: as
+        `numeric_container` takes it."""
         cls = node if isinstance(node, type) else type(node)
         t = bare_slot(declared)
         if isinstance(t, PendingListType):
@@ -1917,12 +1961,14 @@ class PendingNums:
                 return ()
             return self.slot_containers(info.explicit_type, order, cls)
         if isinstance(t, OptionalType):
-            return self.slot_containers(t.inner, order, cls)
+            return self.slot_containers(t.inner, order, cls,
+                                        optionals=optionals)
         if isinstance(t, UnionType):
             members = order(t.members) if order is not None else t.members
             return tuple(c for m in members
-                         for c in self.slot_containers(m, order, cls))
-        container = numeric_container(t, cls)
+                         for c in self.slot_containers(
+                             m, order, cls, optionals=optionals))
+        container = numeric_container(t, cls, optionals=optionals)
         return (container,) if container is not None else ()
     def meets(self, lc: ContainerCells, declared: TpyType, verb: str,
               adaptive: bool = False,
@@ -1974,7 +2020,9 @@ class PendingNums:
             elif _node_steps(part):
                 if w is None:
                     return False
-            elif w is None or not self.compat.is_type_compatible(part, w):
+            elif (w is None or not self.compat.is_type_compatible(part, w)
+                    # Built already: the Optionals it holds do not convert.
+                    or self.compat.widens_optional(part, w)):
                 return False
         return True
 

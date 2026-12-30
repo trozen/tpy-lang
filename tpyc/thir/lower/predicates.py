@@ -162,7 +162,7 @@ from ..signature import body_info, declared_readonly_at
 from ...coercions import (BIGINT_NARROW, OPTIONAL_STR_TO_STRVIEW,
                            OPTIONAL_STRVIEW_TO_STR, Coercion, CoercionContext,
                           IDENTITY_STR_COERCIONS,
-                          context_free_wrap_template)
+                          OPTIONAL_WIDEN, context_free_wrap_template)
 from ...value_category import (storage_ref_getter, storage_ref_getter_read, 
     CONTAINER_LITERAL_NODES,
     open_type_param_result_of,
@@ -410,12 +410,14 @@ def _coerce_disposition(e: TpyCoerce, *,
             # and the address-taking render stands (`ps.append(items[0])` ->
             # `push_back(&::tpy::__getitem__(items, 0))`).
             return "template"
-        if (_eligible_scalar(unwrap_readonly(e.expected_type.wrapped))
+        if ((_eligible_scalar(unwrap_readonly(e.expected_type.wrapped))
+                or e.coercion is OPTIONAL_WIDEN)
                 and _coerce_wrap(e) is not None):
             # A scalar cast into an `Own[value-scalar]` slot
             # (`log.append(v)` -> `push_back((v).to_fixed_check<..>())`):
             # Own over a value scalar adds nothing, and the cast rvalue
-            # binds the slot natively -- the Own[Ptr] precedent.
+            # binds the slot natively -- the Own[Ptr] precedent. An Optional
+            # number converted whole is a fresh value too and binds the same way.
             return "template"
         if e.coercion.builds_fresh_value and _coerce_wrap(e) is not None:
             # A fresh-value rule at an `Own[str]`/`Own[String]` element slot

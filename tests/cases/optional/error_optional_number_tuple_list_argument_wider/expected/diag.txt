@@ -1,0 +1,1 @@
+main.py:13: error: Type mismatch in argument 'v': expected tuple[int64 | None, int32], got tuple[int32 | None, int32]

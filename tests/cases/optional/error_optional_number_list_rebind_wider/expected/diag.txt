@@ -1,0 +1,1 @@
+main.py:9: error: Type mismatch in reassignment to 'items': expected list[int32 | None], got list[int64 | None]
