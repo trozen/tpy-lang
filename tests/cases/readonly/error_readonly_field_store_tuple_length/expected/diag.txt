@@ -1,0 +1,1 @@
+main.py:20: error: Type mismatch in assignment: expected tuple[Box, int32], got tuple[readonly[Box], int32, int32] (different tuple lengths)

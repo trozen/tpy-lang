@@ -1,0 +1,55 @@
+part_items.py:20: warning: copies Box into container; use copy() to make this explicit
+part_items.py:25: warning: copies Box into container; use copy() to make this explicit
+part_items.py:30: warning: copies Box into container; use copy() to make this explicit
+part_items.py:35: warning: copies Box into container; use copy() to make this explicit
+part_items.py:41: warning: copies Box into container; use copy() to make this explicit
+part_items.py:46: warning: may copy T into container if not a value type; use copy() to make this explicit
+part_items.py:51: warning: copies Box into container; use copy() to make this explicit
+part_items.py:57: warning: copies Box into container (tuple element 0); use copy() to make this explicit
+part_items.py:62: warning: copies Box into container (tuple element 0); use copy() to make this explicit
+part_items.py:67: warning: copies Box into container (tuple element 0); use copy() to make this explicit
+part_items.py:72: warning: copies Box into owned storage (argument 'object' tuple element 0); use copy() to make this explicit
+part_items.py:78: warning: copies Box into owned storage (tuple element 1.0); use copy() to make this explicit
+part_items.py:88: warning: copies Box into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+part_items.py:94: warning: copies Box into owned storage (argument 'object' tuple element 0); use copy() to make this explicit
+part_items.py:100: warning: copies Box into owned storage (tuple element 0); use copy() to make this explicit
+part_items.py:107: warning: copies Box into container; use copy() to make this explicit ('z' is bound to existing storage at line 105)
+part_items.py:115: warning: copies Box into owned storage (argument 'object' tuple element 0); use copy() to make this explicit ('z' is bound to existing storage at line 113)
+part_items.py:123: warning: copies Box into owned storage (argument 'object' tuple element 0); use copy() to make this explicit
+part_items.py:131: warning: copies Box into owned storage (argument 'object' tuple element 0); use copy() to make this explicit
+part_items.py:157: warning: copies Box into owned storage; use copy() to make this explicit
+part_optional.py:30: warning: copies readonly[Box] | None into field; use copy() to make this explicit
+part_optional.py:34: warning: copies Box into field; use copy() to make this explicit
+part_optional.py:35: warning: copies Box into field; use copy() to make this explicit
+part_optional.py:36: warning: copies Box into field; use copy() to make this explicit
+part_optional.py:40: warning: copies Box | None into field; use copy() to make this explicit
+part_optional.py:44: warning: copies Box | None into field; use copy() to make this explicit
+part_optional.py:48: warning: copies Box | None into field; use copy() to make this explicit
+part_positions.py:61: warning: copies Counter into field; use copy() to make this explicit
+part_positions.py:17: warning: copies Box into field; use copy() to make this explicit
+part_positions.py:27: warning: copies Box into field; use copy() to make this explicit
+part_positions.py:33: warning: copies Box into field; use copy() to make this explicit
+part_positions.py:40: warning: copies Box into field; use copy() to make this explicit ('y' is bound to existing storage at line 38)
+part_positions.py:66: warning: copies Box into field; use copy() to make this explicit
+part_positions.py:72: warning: copies Counter into field; use copy() to make this explicit
+part_tuples.py:12: warning: copies Box into field (tuple element 0); use copy() to make this explicit
+part_tuples.py:17: warning: copies Box into field (tuple element 0); use copy() to make this explicit
+part_tuples.py:22: warning: copies Box into field (tuple element 0); use copy() to make this explicit
+part_tuples.py:27: warning: copies Box into field (tuple element 0); use copy() to make this explicit
+part_tuples.py:32: warning: copies Box | None into field (tuple element 0); use copy() to make this explicit
+part_tuples.py:44: warning: copies Box into field (tuple element 0); use copy() to make this explicit
+main.py:129: warning: 'top' will not keep the object it was given -- 'top_box' is rebound on each iteration and both names share its storage; use copy(top_box) for an independent value
+main.py:131: warning: copies Box into field; use copy() to make this explicit
+main.py:28: warning: copies Box into field; use copy() to make this explicit
+main.py:29: warning: copies list[Box] into field; use copy() to make this explicit
+main.py:32: warning: copies Box into field; use copy() to make this explicit
+main.py:39: warning: may copy T into field if not a value type; use copy() to make this explicit
+main.py:77: warning: copies Built into field; use copy() to make this explicit
+main.py:14: warning: copies Box into field; use copy() to make this explicit
+main.py:19: warning: copies Box into field; use copy() to make this explicit
+main.py:43: warning: each place gets its own copy of Box; create a separate value for each
+main.py:43: warning: each place gets its own copy of Box; create a separate value for each
+main.py:47: warning: copies Box into field; use copy() to make this explicit
+main.py:51: warning: copies Box into field; use copy() to make this explicit
+main.py:58: warning: copies Box into field; use copy() to make this explicit
+main.py:69: warning: copies Built into field; use copy() to make this explicit ('z' is bound to existing storage at line 66)

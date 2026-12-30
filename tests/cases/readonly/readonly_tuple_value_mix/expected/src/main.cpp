@@ -21,9 +21,8 @@ int32_t mixed(const std::tuple<int32_t, const Counter*>& p) {
 }
 
 // # keep: an owning argument takes a copy of the whole readonly tuple, as
-// # `ys.append(b)` copies a readonly[Box] scalar; a field or subscript store
-// # refuses it (readonly/error_readonly_tuple_store_copy_hint). The copy itself
-// # is observed in readonly/readonly_tuple_append_copies (CPython aliases).
+// # `ys.append(b)` copies a readonly[Box] scalar. The copy itself is observed
+// # in readonly/readonly_tuple_append_copies (CPython aliases).
 // def keep(t: readonly[tuple[Box, int32]], xs: list[tuple[Box, int32]]) -> None:
 //     xs.append(t)  # tpyc: warning(/copies Box into owned storage \(tuple element 0\); use copy\(\)/)
 void keep(const std::tuple<const Box*, int32_t>& t, std::vector<std::tuple<Box, int32_t>>& xs) {

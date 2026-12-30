@@ -1,0 +1,1 @@
+main.py:21: error: Type mismatch in assignment: expected int32 | tuple[Box, Ptr[Box]], got tuple[readonly[Box], readonly[Box | None]]

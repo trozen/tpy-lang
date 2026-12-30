@@ -773,14 +773,14 @@ Allowed:
    `@pure`) like a reference parameter: `__add__(self, o: tuple[Own[Tok],
    Box])` takes `std::tuple<Tok, const Box*>&&` and refuses a write through
    the unpacked `Box`. A readonly tuple follows the scalar rule for its
-   reference elements: an `Own[...]` slot (`xs.append(t)`) takes a warned
-   copy of the whole tuple, as `ys.append(b)` copies a `readonly[Box]`; any
-   other mutable tuple slot checks it element by element, as the literal
+   reference elements: an `Own[...]` slot (`xs.append(t)`), a container
+   element (`xs[0] = t`) and a field (`self.t = t`) take a warned copy, as `ys.append(b)` and `self.g = b` copy
+   a `readonly[Box]` -- unless one element of the slot is a pointer,
+   which would share its object; any other mutable tuple slot checks it element by element, as the literal
    `(o[0], o[1])` is, and refuses the reference element -- a mutable
    parameter with *Cannot pass readonly[Box] as mutable Box in argument 'p'
-   (tuple element 0)*, a field or subscript store (refused like `self.g =
-   b`) with the same message plus *-- use copy(t) to store a mutable
-   copy*. List literals with
+   (tuple element 0)*, a borrowing `__setitem__` with the same message plus *-- use
+   copy(t) to store a mutable copy*. List literals with
    readonly elements infer `PendingList[readonly[T]]` which rejects assignment
    to `list[T]`. Passing `readonly[list[T]]` to `list[T]` param is caught by
    type compatibility. No taint-tracking needed for these cases.

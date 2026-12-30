@@ -3172,6 +3172,12 @@ def store_slot_type(setter: 'FunctionInfo',
     return unwrap_own(value)
 
 
+def store_takes_ownership(setter: 'FunctionInfo') -> bool:
+    """Whether a `__setitem__` variant keeps the value as its own object
+    (`value: Own[T]`) rather than borrowing it for the call."""
+    return isinstance(setter.params[-1].type, OwnType)
+
+
 def store_takes_elements(setter: 'FunctionInfo') -> bool:
     """Whether a `__setitem__` variant's value slot takes the value's
     elements rather than the value: a protocol slot (a slice store's
@@ -9302,24 +9308,31 @@ from .type_def_registry import protocol_ancestor_at as _protocol_ancestor_at
 from .type_def_registry import record_info_of as _record_info_of, type_def_of as _type_def_of
 
 
-def holds_borrowing_view(t: 'TpyType | None') -> bool:
-    """Whether a slot of type `t` keeps pointing into its source's buffer
-    past the statement: a borrowing view (the TypeDef fact -- `StrView`,
-    `BytesView`, `Span`, ...), or an Optional, tuple or union holding one."""
+def _holds_leaf(t: 'TpyType | None',
+                leaf: 'Callable[[TpyType], bool]') -> bool:
+    """Whether `leaf` holds of `t` or of a part of it, through Optionals,
+    tuples and unions."""
     if t is None:
         return False
     t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
     if isinstance(t, OwnType):
         t = unwrap_readonly(t.wrapped)
-    if _is_borrowing_view_type(t):
-        return True
-    if isinstance(t, OptionalType):
-        return holds_borrowing_view(t.inner)
-    if isinstance(t, TupleType):
-        return any(holds_borrowing_view(e) for e in t.element_types)
-    if isinstance(t, UnionType):
-        return any(holds_borrowing_view(m) for m in t.members)
-    return False
+    if isinstance(t, (OptionalType, TupleType, UnionType)):
+        return any(_holds_leaf(p, leaf) for p in t.inner_types())
+    return leaf(t)
+
+
+def holds_borrowing_view(t: 'TpyType | None') -> bool:
+    """Whether a slot of type `t` keeps pointing into its source's buffer
+    past the statement: a borrowing view (the TypeDef fact -- `StrView`,
+    `BytesView`, `Span`, ...), or an Optional, tuple or union holding one."""
+    return _holds_leaf(t, _is_borrowing_view_type)
+
+
+def holds_indirection(t: 'TpyType | None') -> bool:
+    """Whether a value stored in a slot of type `t` keeps pointing at another
+    object: a pointer or a view, itself or as a part."""
+    return _holds_leaf(t, is_indirection_type)
 
 
 def contains_reference_type(typ: TpyType, *,

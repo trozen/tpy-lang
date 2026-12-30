@@ -1,0 +1,1 @@
+main.py:22: error: cannot copy non-copyable type 'Token' into field (a readonly object is never given away, and this one has no copy)

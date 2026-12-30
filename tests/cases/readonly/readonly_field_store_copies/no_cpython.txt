@@ -1,0 +1,1 @@
+A field store copies a readonly object with a warning; CPython shares it.

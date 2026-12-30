@@ -15,7 +15,7 @@ from typing import (TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple,
 
 from ..type_def_registry import has_view_param_form, type_def_of
 from ..frame_capture import frame_owns_param_copy
-from ..typesys import (owned_readonly_form, owned_leaf_parts, type_component, UnownedParam, holds_readonly, readonly_at, readonly_object, readonly_transfer, copied_value_type, holds_span, local_readonly_form, nested_reference_tuple, readonly_protects, readonly_spelling, slot_wrapper, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
+from ..typesys import (owned_readonly_form, owned_leaf_parts, type_component, UnownedParam, holds_readonly, readonly_at, readonly_object, readonly_transfer, copied_value_type, holds_span, local_readonly_form, nested_reference_tuple, readonly_protects, readonly_spelling, slot_wrapper, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, holds_indirection, is_copyable, is_indirection_type, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
                       BIGINT, is_primitive_type, protocol_param_alternatives,
                       substitute_type_params_structural, ask_owning_slot,
                       concrete_owning_slot_fits)
@@ -3163,6 +3163,9 @@ class TypeCompatibility:
                             lambda n: f"copies {unwrap_readonly(value_type)} into "
                             f"owned storage; {remedy()}{n}", source_expr,
                             source_expr, note=note)
+            # What the slot keeps as its own object is a copy, itself or as a
+            # part (a fresh readonly value is refused before this).
+            actual = stored_type(actual, ew)
             if warned_ptr_repr_tuple:
                 return self._check_compat(actual, ew, context, loc,
                                           source_expr, is_return,
@@ -3174,13 +3177,6 @@ class TypeCompatibility:
             if self.ctx.registry.is_subclass_of(actual, expected.wrapped):
                 return CompatError(
                     f"Type mismatch in {context}: expected {expected.wrapped}, got {actual}", loc)
-            if (isinstance(actual, OwnType)
-                    and isinstance(actual.wrapped, ReadonlyType)
-                    and not isinstance(expected.wrapped, ReadonlyType)):
-                # An owned readonly object reaches a mutable owning slot only
-                # as a copy (a fresh one is refused before this), as a
-                # borrowed readonly one does: the copy is mutable.
-                actual = actual.wrapped.wrapped
             return self._check_compat(actual, expected.wrapped, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, sink_owns, landing=landing, param=param)
 
         # Allow Own[T] -> T coercion (receiving an owned value)
@@ -3778,6 +3774,18 @@ class TypeCompatibility:
         if pending is not None:
             if not (pending and commits):
                 return expr if commits else source
+            slot = unwrap_ref_type(expected)
+            if (isinstance(slot, OwnType) and not is_return
+                    and isinstance(peel_value_wrappers(expr),
+                                   TpyTupleLiteral)):
+                # The check made at the settle no longer sees the `Own`. Only
+                # a literal's copies are warned there
+                # (BUGS.md#inferred-list-tuple-name-append-unwarned).
+                refused = self.fresh_readonly_refusal(
+                    expr, actual, slot, context, getattr(expr, "loc", None))
+                if refused is not None:
+                    raise self.ctx.error(refused.message, expr)
+                actual = stored_type(actual, slot.wrapped)
             return self.pend.coerce(expr, strip_int(actual),
                                     strip_int(expected), context,
                                     coercion_ctx, inferred_slot=inferred_slot,
@@ -5146,7 +5154,7 @@ class TypeCompatibility:
                 getattr(elem, "loc", None))
             if err is not None:
                 raise SemanticError(err.message, err.loc)
-            return _mutable_copy(t)
+            return mutable_copy(t)
         keep = frozenset(
             p for p in leaf_paths(t) if readonly_at(t, p) and any(
                 self.new_value(sup, rel)
@@ -9747,10 +9755,56 @@ def _storage_arg_flow(actual: TpyType, expected: TpyType,
     return found
 
 
-def _mutable_copy(t: TpyType) -> TpyType:
+def mutable_copy(t: TpyType) -> TpyType:
     """The type of a copy of a value of type `t`: its own, mutable
     throughout."""
     return _held_elem(t, frozenset(), ())
+
+
+def stored_type(t: TpyType, slot: TpyType) -> TpyType:
+    """The type storage declared `slot` (a field, a container element, an
+    `Own` parameter) holds a value of type `t` at: each part the storage
+    keeps as its own object is a copy, mutable as declared; a part that
+    shares its referent (a pointer, a view) keeps the access the value has,
+    and so does the whole value where one of its parts would share a readonly
+    object."""
+    slot = unwrap_ref_type(slot)
+    value = unwrap_own(unwrap_ref_type(t))
+    held = holds_readonly(value)
+    core = unwrap_readonly(unwrap_ref_type(value))
+    if isinstance(slot, ReadonlyType) or is_indirection_type(slot):
+        return t
+
+    def part(e: TpyType, s: TpyType) -> TpyType:
+        return stored_type(make_readonly(e) if held else e, s)
+
+    if isinstance(slot, OptionalType):
+        if isinstance(core, OptionalType):
+            if isinstance(core.inner, OwnType):
+                # The store of an owned Optional gives no copy warning yet
+                # (BUGS.md#owned-optional-field-store-copies-unwarned).
+                return t
+            return core.with_inner(part(core.inner, slot.inner))
+        if not isinstance(slot.inner, ReadonlyType):
+            return stored_type(t, slot.inner)
+        # A readonly payload takes the copy too: the access check refuses the
+        # borrowed form there.
+    elif isinstance(slot, TupleType):
+        if (not isinstance(core, TupleType)
+                or len(core.element_types) != len(slot.element_types)):
+            return t
+        parts = tuple(part(e, s) for e, s in zip(core.element_types,
+                                                 slot.element_types))
+        shared = any(holds_readonly(p) and holds_indirection(s)
+                     for p, s in zip(parts, slot.element_types))
+        return t if shared else TupleType(parts)
+    elif isinstance(slot, UnionType) and holds_indirection(slot):
+        return t
+    if held and is_copyable(slot) and not is_copyable(core):
+        # A `@nocopy` subclass at its copyable base, which would copy the base
+        # part only.
+        return t
+    return mutable_copy(t) if held else t
 
 
 def _held_elem(t: TpyType, keep: frozenset[ElemPath],
@@ -9769,7 +9823,7 @@ def _held_elem(t: TpyType, keep: frozenset[ElemPath],
             _held_elem(make_readonly(e) if ro else e, keep, path + (i,))
             for i, e in enumerate(core.element_types)))
     if isinstance(core, TupleType):
-        return TupleType(tuple(_mutable_copy(e) for e in core.element_types))
+        return TupleType(tuple(mutable_copy(e) for e in core.element_types))
     if isinstance(core, OptionalType):
         # Either spelling of an owned readonly Optional holds its payload
         # as the payload's own part.

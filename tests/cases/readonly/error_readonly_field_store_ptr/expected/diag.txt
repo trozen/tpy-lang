@@ -1,0 +1,1 @@
+main.py:23: error: Type mismatch in assignment: expected Ptr[Box], got readonly[Box] | None
