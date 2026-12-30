@@ -2,3 +2,7 @@
 1
 1
 ok
+shapes 14 3 6
+readonly 2 3 2
+first 2 3 4
+pair 1 2

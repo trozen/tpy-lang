@@ -3,9 +3,12 @@ running compiler -- chiefly FunctionMacroContext.resolve_type, which maps a
 builtin type name to a TypeInfo without touching the SemanticContext, and
 the method-context properties (is_method / self_type).
 """
+import copy
+import pickle
+
 import pytest
 
-from tpyc.macro_api import FunctionMacroContext, ast
+from tpyc.macro_api import FunctionMacroContext, SignatureParam, ast
 from tpyc.parse.nodes import TpyFunction, TpyName, TpyRaise, TpyRecord
 
 
@@ -147,3 +150,15 @@ def test_raise_positional_second_field_is_the_expression_form() -> None:
     expr = TpyName(name="err")
     stmt = TpyRaise(None, expr)
     assert stmt.exception_type is None and stmt.raise_expr is expr
+
+
+# --- SignatureParam: a pair whose attributes survive a copy ---------------
+
+@pytest.mark.parametrize("duplicate", [
+    copy.copy, copy.deepcopy, lambda p: pickle.loads(pickle.dumps(p))])
+def test_signature_param_copy_keeps_its_kind(duplicate) -> None:
+    param = SignatureParam("xs", _ctx().resolve_type("int32"),
+                           is_variadic=True)
+    twin = duplicate(param)
+    assert twin == param and vars(twin) == vars(param)
+    assert repr(twin).endswith(", is_variadic=True)")

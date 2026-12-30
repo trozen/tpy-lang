@@ -41,6 +41,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/interop/extension.py", "_ast_method"): EMISSION,
     ("tpyc/interop/sema_validators.py", "warn_export_class_return_alias"): EMISSION,
     ("tpyc/macro_api.py", "first_param"): ACCEPTANCE,
+    ("tpyc/macro_api.py", "_signature"): DECLARATION,
     ("tpyc/macro_api.py", "function"): DECLARATION,
     ("tpyc/macro_api.py", "methods"): DECLARATION,
     ("tpyc/parse/nodes.py", "__post_init__"): DECLARATION,

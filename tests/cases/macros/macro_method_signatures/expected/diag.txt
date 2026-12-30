@@ -1,0 +1,1 @@
+part_hiding.py:33: warning: Method 'Redefined.echo' hides 'Base.echo' -- any 'Base' reference will call 'Base.echo', not 'Redefined.echo' (differs from Python's dynamic dispatch); make 'Base' a @dynamic protocol for runtime dispatch

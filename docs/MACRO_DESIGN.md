@@ -525,9 +525,25 @@ class ClassInfo:
     def warning(self, msg: str, loc=None) -> None: ...
     def error(self, msg: str, loc=None) -> NoReturn: ...
 
-class Signature:                                 # one overload of a callable
-    params: tuple[tuple[str, TypeInfo | None], ...]  # ordered (name, type); type None only if unannotated
+class Signature:                                 # one version of a function or method; the marks count in `==`
+    params: tuple[SignatureParam, ...]           # without the receiver
     return_type: TypeInfo | None                 # None when no return type is recorded
+    is_readonly: bool                            # declared to run on a readonly receiver
+    is_staticmethod: bool                        # also set on a classmethod, as in MethodInfo
+    is_classmethod: bool
+    is_consuming: bool                           # takes its receiver over (`self: Own[Self]`); an
+                                                 # `@overload` stub has its implementation's receiver,
+                                                 # whatever its own `self` says
+                                                 # (BUGS.md#overload-stub-own-self-dropped)
+
+class SignatureParam:                            # a tuple (name, type); the flags do not count in `==`
+    name: str
+    type: TypeInfo                               # as the body reads it (see "Type introspection")
+    has_default: bool
+    keyword_only: bool
+    positional_only: bool
+    is_variadic: bool                            # *args; `type` is the pack's
+    is_kwargs: bool                              # **kwargs; `type` is the TypedDict
 ```
 
 Call-site macros receive a `CallMacroContext` with call-site context and type
@@ -546,11 +562,12 @@ class CallMacroContext:
     #  subclass of it and a built-in generic answer with their type arguments filled in)
     def get_field_type(type_info, name) -> TypeInfo | None: ...        # field type (incl. inherited; the nearest declaration)
     def get_method_return_type(type_info, name) -> TypeInfo | None: ...  # method return type (incl. inherited; None when its versions return different types)
+    def lookup_method_signatures(type_info, name) -> list[Signature] | None: ...  # every version of a method (incl. inherited); None if it has none
     def get_iterable_element_type(type_info) -> TypeInfo | None: ...   # what iterating the type yields
     def qualified_name(type_info) -> str: ...            # "module.TypeName"
     def get_record_fields(name: str) -> list[FieldInfo] | None: ...    # for match_args records; read-only
     def lookup_imported_name(name: str) -> TypeInfo | None: ...        # module-visible record/enum by name
-    def lookup_function_signatures(name: str) -> list[Signature] | None: ...  # visible free function's overloads (Signature: params + return_type); None if unknown
+    def lookup_function_signatures(name: str) -> list[Signature] | None: ...  # visible free function's versions; None if unknown
 
     # Name forms and emission (see "Names")
     def self_field(name) -> Expr: ...                    # caller reference self.<name>
@@ -1271,7 +1288,23 @@ Context surface:
   `None`, also when the method has several versions (`@dispatch`, `@overload`)
   that return different types: `dict.pop` answers, `dict.get` does not, since
   only the call's arguments say which version runs (a readonly version with a
-  mutable twin does not count);
+  mutable twin does not count, unless its object parameter is spelled
+  `readonly[...]` -- always so in a pair the compiler generated -- where the
+  pair is `None`: BUGS.md#macro-return-type-pair-object-param);
+  `lookup_method_signatures(type, name)` returns every version of the method
+  as a list of `Signature`, nothing merged or left out: a readonly pair is two
+  entries, whether the compiler generated it or it is written by hand (the
+  generated mutable one comes first), and `dict.get` lists three. A
+  constructor (`__init__`) is listed like any method; a class with only the
+  implicit one answers `None`. So does a name that is no method: unknown, a
+  field, a class constant, a nested class or a property (its setter's name
+  included), also where one hides an inherited method. An `@overload` set
+  lists its stubs. `is_readonly` says the version runs on a readonly receiver
+  by declaration: `@readonly`, `@pure`, `self: readonly[Self]`, the readonly
+  half of a pair, a frozen class's method, a dunder readonly by default
+  (`__len__`). A mutable receiver may run it as well (`d.get(k, 0)` has no
+  other version), and an undeclared method that merely writes nothing is not
+  marked;
   `get_iterable_element_type(type)` resolves what iterating the type yields or
   `None`. The answer is the type the compiler itself gives the member at that
   receiver, type arguments filled in: `T` reads `int32` on `Box[int32]` and on
@@ -1279,18 +1312,26 @@ Context surface:
   class's own parameters. A method's own type parameters stay open in the
   answer, possibly renamed (`U_1`). Built-in receivers (`list[int32]`) answer too;
   `readonly[...]`, `Optional`, union, protocol and enum receivers have no
-  field or method answer (`None`), nor do members reached
-  through a `Ptr` or a `__deref__`, or the fields of a `slice`. `qualified_name(type)` renders a
-  type's module-qualified name; `lookup_imported_name(name)` resolves a
-  module-visible record or enum (module-local or imported under that local
-  name/alias) to a `TypeInfo`, or `None`; `lookup_function_signatures(name)`
-  returns a module-visible free function's overloads as a list of `Signature`
-  (each carrying the overload's `(param_name, type)` list and `return_type`),
+  field or method answer (`None`), nor do a `TypedDict`'s methods, members
+  reached through a `Ptr` or a `__deref__`, or the fields of a `slice`.
+  `qualified_name(type)` renders a type's module-qualified name;
+  `lookup_imported_name(name)` resolves a module-visible record or enum
+  (module-local or imported under that local name/alias) to a `TypeInfo`, or
+  `None`; `lookup_function_signatures(name)`
+  returns a module-visible free function's overloads as a list of `Signature`,
+  the entries `lookup_method_signatures` returns for a method,
   or `None` when the name is not a known function -- so a value flowing into a
   typed call slot can be typed by that slot (or by the function it is returned
   from). The caller picks the overload policy: take the single-overload case,
-  or inspect them all (e.g. overload-aware query matching). The same
-  `Signature` shape is intended to back a future method-overload lookup.
+  or inspect them all (e.g. overload-aware query matching). A parameter's type
+  is the one the body reads, as `first_param` gives it: in a `@readonly` or
+  `@pure` function or method, a frozen class's method and a dunder readonly by
+  default, an object parameter is `readonly[Item]` and a pack
+  `varargs[readonly[int32]]`, while a number stays plain. `self:
+  readonly[Self]` leaves the parameters as spelled, and an `Own[T]` parameter
+  reads as `T`. Two signatures are equal when their parameters, return type
+  and marks are; a parameter's flags do not count, so versions differing in
+  a parameter's kind alone are equal.
 - *Mutation:* `annotate_local(name, type)` sets a local's declared type at its
   introducing statement (TPy parses `x = expr` as an untyped `TpyVarDecl`, so
   this sets that decl's `.type`; a typed declaration declares, so an

@@ -16,7 +16,10 @@ def _names(sig):
 
 
 @function_macro
-def deduce_from_slot(ctx: FunctionMacroContext) -> None:
+def deduce_from_slot(ctx: FunctionMacroContext):
+    # Under CPython the decorated function is handed back.
+    if not isinstance(ctx, FunctionMacroContext):
+        return ctx
     local = ctx.lookup_function_signatures("local_sink")
     if local is None or len(local) != 1:
         ctx.error(f"expected one 'local_sink' signature: {local!r}")

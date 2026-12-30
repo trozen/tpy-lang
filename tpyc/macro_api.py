@@ -91,7 +91,7 @@ from . import __version__, VERSION_INFO
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from .sema.context import SemanticContext
-    from .typesys import RecordInfo
+    from .typesys import FunctionInfo, RecordInfo
 
 
 
@@ -718,6 +718,19 @@ class _MacroContextBase:
         return TypeInfo.from_tpy_type(ops.field_type_at(
             field.type, ops.build_type_substitution(receiver)))
 
+    def _method_versions(
+        self, type_info: TypeInfo, name: str,
+    ) -> 'tuple[Any, list[FunctionInfo], Callable[[FunctionInfo], FunctionInfo]]':
+        """The queried type's RecordInfo, the versions of its method `name`
+        as declared (an inherited method's too) and the binding of one at the
+        receiver's type arguments."""
+        receiver, record_info = self._receiver(type_info)
+        versions = ([] if record_info is None else
+                    self._ctx.registry.get_method_overloads_with_parents(
+                        record_info, name))
+        bind = self._ctx.protocols.type_ops.bind_inherited_method
+        return record_info, versions, lambda version: bind(version, receiver)[1]
+
     def get_method_return_type(self, type_info: TypeInfo, name: str) -> TypeInfo | None:
         """The return type of method `name` (an inherited one counts) called
         on a class or built-in receiver, at the receiver's type arguments, or
@@ -725,22 +738,44 @@ class _MacroContextBase:
         receiver can run returns that type, else None: the name alone does
         not say which is called. The method's own type parameters stay
         parameters, possibly renamed (`U_1`)."""
-        receiver, record_info = self._receiver(type_info)
-        if record_info is None:
-            return None
-        overloads = self._ctx.registry.get_method_overloads_with_parents(record_info, name)
+        _, overloads, bind = self._method_versions(type_info, name)
         if not overloads:
             return None
         from .sema.list_elem import without_readonly_twins
         from .sema.overloads import filter_receiver_overloads
-        bind = self._ctx.protocols.type_ops.bind_inherited_method
         first, *others = [
-            TypeInfo.from_tpy_type(bind(version, receiver)[1].return_type)
+            TypeInfo.from_tpy_type(bind(version).return_type)
             for version in without_readonly_twins(
                 filter_receiver_overloads(overloads, False))]
         if any(other.raw_type != first.raw_type for other in others):
             return None
         return first
+
+    def lookup_method_signatures(
+        self, type_info: TypeInfo, name: str,
+    ) -> list[Signature] | None:
+        """Every version of method `name` (an inherited one counts) on a class
+        or built-in receiver, at the receiver's type arguments, or None when
+        it has no such method or the receiver has no answer.
+
+        Nothing is merged or left out: a readonly pair is two entries, the
+        mutable one first when the compiler generated it, and `__init__` is
+        listed like any method where one is declared or inherited. A property,
+        field, class constant or nested class is not a method: None, also
+        where it hides an inherited one. A version's own type parameters stay
+        parameters, possibly renamed (`U_1`)."""
+        record_info, versions, bind = self._method_versions(type_info, name)
+        if not versions or any(v.is_property_getter or v.is_property_setter
+                               for v in versions):
+            return None
+        registry = self._ctx.registry
+        mro = (record_info, *registry.iter_ancestor_records(record_info))
+        nearest = next(
+            r for r in mro if name in registry.own_member_names(r)
+            or registry.declares_nested_type(r, name))
+        if nearest is not registry.method_owner(record_info, name):
+            return None
+        return [_signature(bind(version)) for version in versions]
 
     def get_iterable_element_type(self, type_info: TypeInfo) -> TypeInfo | None:
         """Get the element type of an iterable type, or None if not iterable.
@@ -776,10 +811,10 @@ class _MacroContextBase:
         the current module (module-local or imported under that local
         name/alias), or None if `name` is not a known function.
 
-        Each Signature carries the overload's ordered (param_name, type)
-        list and its return type, so a macro can type a value by the slot
-        it flows into (params) or by the function it is returned from
-        (return_type). The caller chooses the overload policy: a slot-typing
+        Each Signature carries the overload's ordered parameters
+        (`SignatureParam`) and its return type, so a macro can type a value
+        by the slot it flows into (params) or by the function it is returned
+        from (return_type). The caller chooses the overload policy: a slot-typing
         macro takes the single-overload case (`len(sigs) == 1`); an
         overload-aware resolver (e.g. query matching) inspects them all.
         Visibility matches what the module's own call sites see at this
@@ -797,16 +832,7 @@ class _MacroContextBase:
                     overloads = mod_info.functions.get(src[1])
         if not overloads:
             return None
-        return [
-            Signature(
-                params=tuple(
-                    (p.name, TypeInfo.from_tpy_type(p.type))
-                    for p in fi.params),
-                return_type=(TypeInfo.from_tpy_type(fi.return_type)
-                             if fi.return_type is not None else None),
-            )
-            for fi in overloads
-        ]
+        return [_signature(fi) for fi in overloads]
 
     def qualified_name(self, type_info: TypeInfo) -> str:
         """Module-qualified type name (e.g. 'log_infra.LogHandle').
@@ -1804,15 +1830,85 @@ class TypeInfo:
 # FieldInfo -- read-only wrapper around typesys.FieldInfo
 # ---------------------------------------------------------------------------
 
+class SignatureParam(tuple):
+    """A parameter of a `Signature`: the pair (name, type), what kind of
+    parameter it is as attributes beside it. It unpacks, matches and compares
+    as the pair, so two parameters differing in kind alone are equal."""
+    has_default: bool
+    keyword_only: bool
+    positional_only: bool
+    is_variadic: bool    # *args
+    is_kwargs: bool      # **kwargs
+
+    def __new__(cls, name: str, type: TypeInfo, *, has_default: bool = False,
+                keyword_only: bool = False, positional_only: bool = False,
+                is_variadic: bool = False, is_kwargs: bool = False,
+                ) -> SignatureParam:
+        self = super().__new__(cls, (name, type))
+        self.has_default = has_default
+        self.keyword_only = keyword_only
+        self.positional_only = positional_only
+        self.is_variadic = is_variadic
+        self.is_kwargs = is_kwargs
+        return self
+
+    @property
+    def name(self) -> str:
+        return self[0]
+
+    @property
+    def type(self) -> TypeInfo:
+        return self[1]
+
+    # A copy or an unpickled parameter is built from the pair; its attributes
+    # follow as the instance's state.
+    def __getnewargs__(self) -> tuple[str, TypeInfo]:
+        return self.name, self.type
+
+    def __repr__(self) -> str:
+        kinds = ("has_default", "keyword_only", "positional_only",
+                 "is_variadic", "is_kwargs")
+        flags = "".join(f", {k}=True" for k in kinds if getattr(self, k))
+        return f"SignatureParam({self.name!r}, {self.type!r}{flags})"
+
+
 @dataclass(frozen=True)
 class Signature:
-    """A callable's parameters and return type as a macro sees them.
+    """One version of a function or method as a macro sees it. The marks count
+    when two are compared, a parameter's kind does not (`SignatureParam`).
 
-    `params` mirrors FunctionMacroContext.params (ordered (name, type);
-    type is None only if a param carries no annotation).
+    A parameter's type is the one the body reads: an object parameter is
+    `readonly[...]` in a `@readonly` or `@pure` callable, a frozen class's
+    method and a dunder readonly by default. `is_readonly`: by declaration,
+    the version runs on a readonly receiver. `is_consuming`: a method that
+    takes its receiver over (`self: Own[Self]`).
     """
-    params: tuple[tuple[str, TypeInfo | None], ...]
+    params: tuple[SignatureParam, ...]
     return_type: TypeInfo | None
+    is_readonly: bool = False
+    is_staticmethod: bool = False
+    is_classmethod: bool = False
+    is_consuming: bool = False
+
+
+def _signature(fi: FunctionInfo) -> Signature:
+    return Signature(
+        params=tuple(
+            SignatureParam(
+                p.name, TypeInfo.from_tpy_type(fi.param_type_as_declared(i)),
+                has_default=p.has_default,
+                keyword_only=p.keyword_only,
+                positional_only=p.positional_only,
+                is_variadic=p.is_variadic,
+                is_kwargs=p.is_kwargs)
+            for i, p in enumerate(fi.params)),
+        return_type=(TypeInfo.from_tpy_type(fi.return_type)
+                     if fi.return_type is not None else None),
+        is_readonly=fi.declared_readonly,
+        is_staticmethod=fi.is_staticmethod,
+        is_classmethod=fi.is_classmethod,
+        is_consuming=fi.is_consuming,
+    )
 
 
 @dataclass

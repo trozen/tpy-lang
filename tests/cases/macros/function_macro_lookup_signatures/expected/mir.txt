@@ -1,8 +1,24 @@
 helpermod::__tpy_init: uncovered (module initialization)
 helpermod::paint@11:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 main::__tpy_init: uncovered (module initialization)
-main::local_sink@14:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::amb@19:0: uncovered (no body to lower)
-main::amb@24:0: uncovered (no body to lower)
-main::run@29:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::main@34:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::local_sink@15:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::amb@20:0: uncovered (no body to lower)
+main::amb@25:0: uncovered (no body to lower)
+main::run@30:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@35:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_params::__tpy_init: uncovered (module initialization)
+part_params::kinds@20:0: uncovered (unmodeled record)
+part_params::reads@26:0: covered (storage: no_proof_required), summary: known
+part_params::computes@31:0: covered (storage: no_proof_required), summary: known
+part_params::numbers@37:0: covered (storage: no_proof_required)
+part_params::items@42:0: covered (storage: no_proof_required)
+part_params::applies@48:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::first_pack@54:0: covered (storage: no_proof_required)
+part_params::first_object@59:0: covered (storage: no_proof_required), summary: known
+part_params::first_tuple@64:0: covered (storage: no_proof_required), summary: known
+part_params::bare@69:0: covered (storage: no_proof_required), summary: known
+part_params::marked@74:0: covered (storage: no_proof_required), summary: known
+part_params::shapes@79:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_params::pair@86:0: covered (storage: no_proof_required), summary: known
+part_params::main@90:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_params::Item.__init__@16:4: covered (storage: no_proof_required), summary: known
