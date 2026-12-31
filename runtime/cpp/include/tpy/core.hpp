@@ -48,6 +48,13 @@
 
 namespace tpy {
 
+// Selects the constructor that makes an object field which `__init__` has not
+// set yet: empty, without running the class's `__init__`. The explicit
+// constructor keeps a plain `{}` from becoming one.
+struct Placeholder {
+    explicit Placeholder() = default;
+};
+
 // Python exception hierarchy. Inherits Throwable -> std::exception so
 // `except as e` borrows route through the Throwable vtable for clone()
 // and __raise__() while plain C++ throw/catch still works.

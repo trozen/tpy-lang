@@ -1125,7 +1125,7 @@ after the first non-field statement is the *body section*.
 
 At the split point, fields not yet initialized are checked:
 - No default constructor -> error
-- Default-constructible -> warning (will be zero/default-constructed in C++; absent in CPython)
+- Default-constructible -> warning (holds a default value until it is set; absent in CPython)
 - Has class-level default -> silent
 
 Assigning a `@nocopy` or `__del__` field inside control flow in the body is an error.

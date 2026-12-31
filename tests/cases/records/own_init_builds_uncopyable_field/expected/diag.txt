@@ -1,1 +1,1 @@
-main.py:74: warning: field 'd' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+main.py:74: warning: field 'd' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)

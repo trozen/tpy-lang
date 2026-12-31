@@ -4201,7 +4201,7 @@ class SemanticAnalyzer:
                         else self.protocols._is_default_constructible(field_type)):
                     self._warning(
                         f"field '{field_name}' is not initialized before the constructor body; "
-                        f"it will be default-constructed in C++ "
+                        f"until it is set it holds a default value "
                         f"(in CPython, the attribute would not exist)",
                         split_node
                     )

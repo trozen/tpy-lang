@@ -71,7 +71,7 @@ class InBranch:
     d: Copies
 
     def __init__(self, k: int32) -> None:
-        if k > 1:  # tpyc: warning(/field 'd' is not .* default-constructed/)
+        if k > 1:  # tpyc: warning(/field 'd' is not .* default value/)
             self.d = Copies()  # tpyc: ok
         else:
             self.d = Copies()

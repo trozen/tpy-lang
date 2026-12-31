@@ -237,7 +237,7 @@ inline N::~N() {
 inline Hold::Hold() : n(N(5)) {}
 
 // def __init__(self, b: bool) -> None:
-//     print("body")  # tpyc: warning(/field 'h' is not .* default-constructed/)
+//     print("body")  # tpyc: warning(/field 'h' is not .* default value/)
 //     if b:
 //         self.h = Hold()
 //     else:
@@ -260,7 +260,7 @@ inline HoldG<__tpy_tp_T>::HoldG()
       xs(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def __init__(self, item: T, b: bool) -> None:
-//     print("body")  # tpyc: warning(/field 'h' is not .* default-constructed/) warning(/field 'item' is not .* default-constructed/)
+//     print("body")  # tpyc: warning(/field 'h' is not .* default value/) warning(/field 'item' is not .* default value/)
 //     if b:
 //         self.h = HoldG[T]()
 //         self.item = item  # tpyc: warning(/may copy T into field/)
