@@ -7,9 +7,9 @@ print(2 ** 10)  # 1024
 print(3 ** 3)   # 27
 
 # Large exponents (arbitrary precision)
-print(2 ** 32)   # 4294967296
-print(2 ** 64)   # 18446744073709551616
-print(10 ** 20)  # 100000000000000000000
+print(2 ** 32)   # tpyc: warning(/literal 4294967296 .*passed as int/)
+print(2 ** 64)   # tpyc: warning(/literal 18446744073709551616 .*passed as int/)
+print(10 ** 20)  # tpyc: warning(/literal 100000000000000000000 .*passed as int/)
 
 # Negative base with even/odd exponents
 print((-2) ** 3)  # -8

@@ -1,0 +1,79 @@
+n = 3 bob
+next: 4
+sum: 4
+4 is the sum
+returned
+a: 2
+late: 1
+end
+early: 3
+module 1
+0 1 1 2
+[renaming]
+first r second
+noisy 1
+noisy 2
+a 2 4
+noisy 3
+6 tail
+noisy 5
+noisy 6
+text -
+text |
+
+10-12|
+noisy 7
+text .
+
+text !
+14.
+text only
+
+text dropped
+only
+one
+one
+2 3 3
+[renaming]
+second r second
+3 second
+secondsecond
+1180591620717411303424
+-5 200 -300 4000000000 -9000000000 18000000000000000000
+1.5 0.25 1e+300 1e-07 2.0 -0.0
+True False True
+text literal 
+b'by\x00te' b"'q'" b''
+multi|1|2.5|True|b'z'!
+a, 2, True;
+a, +2;
+
+
+x;
+d 1
+-
+tab	new\ {brace} "q" ż
+0 0 1 1 2 3 3 6 
+k 0
+k 1
+big
+show tag r abab
+alias abab r cdcd
+fields 1 2 2 cdcd
+endscdcd3r
+loop 0 1 4
+loop 1 2 5
+dotted 1
+param 2
+local 4
+w 2
+w 1
+one1
+zero
+<shout: hey>
+<plain>
+<loud>
+<loud>
+made 1 2
+<own ab>
+still print

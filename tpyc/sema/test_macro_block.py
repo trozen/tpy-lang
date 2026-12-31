@@ -330,8 +330,9 @@ def _statements(stmts: list[TpyStmt]) -> Iterator[TpyStmt]:
 
 
 def _blocks(compiler: Compiler, name: str) -> list[TpyBlock]:
+    """The blocks of the test's own macros; `print` gives one too."""
     return [s for s in _statements(_function(compiler, name).body)
-            if isinstance(s, TpyBlock)]
+            if isinstance(s, TpyBlock) and s.macro != "print"]
 
 
 def _bound(block: TpyBlock) -> list[tuple[str, TpyExpr | None]]:
@@ -697,7 +698,6 @@ def test_an_await_of_a_macro_the_block_calls_is_the_blocks(tmp_path):
 
 
         async def f() -> None:
-            {}(step())
             show(waits(step()))
 
 
@@ -705,8 +705,8 @@ def test_an_await_of_a_macro_the_block_calls_is_the_blocks(tmp_path):
             show(2 if q else await step())
             show(q and await step())
         '''
-    assert _front(tmp_path, main.format("show"))[1] == []
-    refused = _refusal(tmp_path, main.format("waits_inside"))
+    assert _front(tmp_path, main)[1] == []
+    refused = _refusal(tmp_path, main.replace("show(waits(", "waits_inside((", 1))
     assert ("call macro 'waits' expands to an 'await' outside its arguments "
             "(in the expansion of call macro 'waits_inside')") in refused
 
@@ -1188,10 +1188,15 @@ def test_an_error_after_a_block_is_the_callers_own(tmp_path):
     assert "in the expansion" not in refused
 
 
-def test_a_block_macro_called_in_an_argument_is_no_statement(tmp_path):
+@pytest.mark.parametrize("body", [
     # `run` makes a statement of its argument, which stays an argument.
-    refused = _refusal(tmp_path, "def f() -> None:\n    run(clamp(12))\n")
-    assert "call macro 'clamp' expands to statements" in refused
+    "run(clamp(12))",
+    "each: Callable[[], int] = lambda: clamp(12)",
+])
+def test_a_block_macro_called_in_an_expression_is_no_statement(tmp_path, body):
+    refused = _refusal(
+        tmp_path, f"from typing import Callable\ndef f() -> None:\n    {body}\n")
+    assert "a call of 'clamp' inside an expression is not supported yet" in refused
 
 
 @pytest.mark.parametrize("statement", [
@@ -1316,7 +1321,7 @@ def test_a_name_the_program_writes_is_shown_as_written(tmp_path):
     ("hold((lambda: 1) if n else (lambda: 2))", "types cannot be inferred"),
     ("quoted((w := 3), n, src='if Y:\\n    print(X)')\n    print(w)",
      "variable 'w' may not be assigned"),
-    ("recalled(abs(n))", "call macro 'show' expands to statements"),
+    ("recalled(abs(n))", "a call of 'show' inside an expression is not supported yet"),
 ])
 def test_the_limits_of_a_bound_argument_are_errors(tmp_path, body, said):
     assert said in _refusal(tmp_path, f"def f(n: int) -> None:\n    {body}\n")
@@ -1374,10 +1379,10 @@ def test_a_block_stands_for_its_statements_in_a_constructor(tmp_path):
     main = textwrap.dedent(_OWNED) + textwrap.dedent('''
         class Base:
             def __init__(self) -> None:
-                run(print(1))
+                run(abs(1))
 
             def __del__(self) -> None:
-                run(print(2))
+                run(abs(2))
 
 
         class C(Base):

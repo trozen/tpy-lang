@@ -665,9 +665,13 @@ def call_parts(ctx: 'SemanticContext', call: 'TpyExpr | ImplicitCall'
                 else call.maybe_func_name or "a callable")
         if fi is None or fi.is_callable_value:
             return CallParts(name, None)
+        # What a builtin writes with is the library's own and calls nothing back.
+        # A binding of the program may, so a call of one keeps its receiver.
+        own = (isinstance(call, TpyMethodCall) and call.builtin_module_call is not None
+               and call.loc is not None and call.loc.builtin)
         receiver = (call.receiver if isinstance(call, TpyMethodCall)
                     and not call.is_static_call
-                    and not call.user_module_call else None)
+                    and not call.user_module_call and not own else None)
         index = {id(p): i for i, p in enumerate(fi.params)}
         return CallParts(name, fi, receiver, tuple(
             (index[id(p)], a) for p, a in call_param_args(call)), call)

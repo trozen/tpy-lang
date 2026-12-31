@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import cached_property
-from typing import TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING, TypeAlias, TypeGuard
 
 from tpyc.compilation_context import require_current_compiler
 from tpyc.identity_map import IdentityMap
@@ -154,6 +154,12 @@ def is_variable(c: Code, name: str) -> bool:
     return name in (c.outside or c).variables
 
 
+def is_named(c: Code, name: str) -> bool:
+    """Whether the program has a name for a variable: not for one that holds an
+    argument."""
+    return c.at.name_allocator.source_name(name) is not None
+
+
 def imported_names(m: CompiledModule) -> Iterator[tuple[str, int]]:
     """The names that the imports of a file write out, each with its line: 0 for an
     import that a frontend plugin adds, which no source has."""
@@ -277,6 +283,14 @@ def refuse_owner(c: Code, f: Func, at: int | None) -> None:
     """A method of a class that a body can have no objects of."""
     assert f.owner is not None and isinstance(f.owner.info, RecordInfo)
     body_type(c, own_type(f.owner), at)
+
+
+def refuse_unmovable(c: Code, e: TpyExpr) -> None:
+    """`P(1)` of a class whose objects have to stay where they are made. Where an object lives
+    is decided after the lowering, and that may be a place it has to be moved to."""
+    t = expression_type(c, e)
+    if not t.is_movable():
+        raise NotSupported(line_of(e), f"an object of {t}, which cannot be moved,")
 
 
 def expression_type(c: Code, e: TpyExpr) -> TpyType:
@@ -546,12 +560,24 @@ class Argument:
     turn: int | None
 
 
-def callee(e: TpyCall | TpyMethodCall) -> FunctionInfo:
+# A call as `f(x)`, or as `m.f(x)` through a module: there `obj` names the module.
+Call: TypeAlias = TpyCall | TpyMethodCall
+_CALLED = ("func", "obj", "method", "user_module_call", "builtin_module_call", "args", "binding",
+           "resolved_function_info", "resolved_import")
+
+
+def is_call(e: TpyExpr) -> TypeGuard[Call]:
+    """Whether it calls what a name means, not a method of an object."""
+    return isinstance(e, TpyCall) or isinstance(e, TpyMethodCall) and (
+        e.user_module_call is not None or e.builtin_module_call is not None)
+
+
+def callee(e: Call) -> FunctionInfo:
     """The function or method that is called, of `P(1)` the `__init__`."""
-    if isinstance(e, TpyMethodCall):
-        only(e, "obj", "method", "args", "binding", "resolved_function_info", "const_receiver")
+    if is_call(e):
+        only(e, *_CALLED)
     else:
-        only(e, "func", "args", "binding", "resolved_function_info", "resolved_import")
+        only(e, "obj", "method", "args", "binding", "resolved_function_info", "const_receiver")
     found = e.resolved_function_info
     if found is None:
         raise MissingFact(line_of(e), "function that is called", "the analysis")
@@ -562,7 +588,7 @@ def callee(e: TpyCall | TpyMethodCall) -> FunctionInfo:
     return found.root
 
 
-def converted(e: TpyCall) -> TpyExpr | None:
+def converted(e: Call) -> TpyExpr | None:
     """The `x` of `int64(x)`: what the constructor of a class is given, where that is one
     value. Whether the class is a number type its own type says."""
     found = e.resolved_function_info
@@ -570,12 +596,11 @@ def converted(e: TpyCall) -> TpyExpr | None:
     if (found is None or found.name != "__init__" or found.owning_type_qname is None
             or len(e.args) != 1):
         return None
-    only(e, "func", "args", "binding", "resolved_function_info", "resolved_import",
-         "inferred_type_args")
+    only(e, *_CALLED, "inferred_type_args")
     return e.args[0]
 
 
-def arguments(e: TpyCall | TpyMethodCall) -> list[Argument]:
+def arguments(e: Call) -> list[Argument]:
     """One for every parameter but `self`, in their order. `turn`: when Python runs it:
     first those by position, then those by name as they are written."""
     fi, binding = callee(e), e.binding

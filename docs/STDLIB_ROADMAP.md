@@ -287,7 +287,7 @@ dict views, `open_text`, `open_binary`) or `typing` (`TextIO`, `BinaryIO`).
 
 | Item | Status | Notes |
 |---|---|---|
-| `print` | Done | `print(*xs)` spreads a list, `Array`, `Span` or `*args` pack; any other iterable is refused and has to be materialized by the caller (`print(*list(g))`); `Optional` elements are refused |
+| `print` | Partial | A call macro over writers; `file=`, `flush=`, `*xs` and `print` inside an expression are not supported yet in the new pipeline (TODO.md "What the `print` macro does not do yet"). In the old one `print(*xs)` spreads a list, `Array`, `Span` or `*args` pack; any other iterable is refused and has to be materialized by the caller (`print(*list(g))`); `Optional` elements are refused |
 | `open`, `open_text`, `open_binary` | Partial | `TextIO` / `BinaryIO` context managers (the types are imported from `typing`, `open_text` / `open_binary` from `tpy`). A text file bound to a name, a `TextIO` parameter or a field iterates its lines (`for line in f`, comprehensions, generator and `async` bodies, `list(f)` / `enumerate(f)` / `zip(f, g)`), each keeping its newline; `list()` of a field (`list(self.fp)`), `for line in open(p)` without a binding and iterating a `BinaryIO` are missing (TODO.md "Iterating a file object"); `file` and `mode` take keywords (`open(p, mode="r")`), the other parameters are missing (TODO.md "Missing builtin parameters") |
 | `input` | Done | Both `input()` and `input(prompt)`; EOF raises `EOFError` |
 

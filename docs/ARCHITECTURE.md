@@ -1192,8 +1192,9 @@ right after it -- in a prepared layer, which has no run of the imports
 yet, at `finish`, whose last layer judges them for good even when it has
 no module left to analyze. A module has two binding tables: as written
 (`written_bindings`, built before sema rewrites a statement), which the
-one-definition check, sema's head-binding check, `default_scope_name` and
-the builder trace read; and reached at import (`reached_bindings`, built
+one-definition check, sema's head-binding check, the question whether the
+module assigns the name of a builtin that is a macro (`assigns`: anywhere in the file),
+`default_scope_name` and the builder trace read; and reached at import (`reached_bindings`, built
 after sema cleared dead arms, folded short-circuits and expanded call
 macros), which the run of the imports and the import-rebind check read.
 Names bind once per module, not per statement

@@ -166,7 +166,7 @@ def literal_args() -> None:
     x = 1
     s = "a"
     nested: list[list[int32]] = [[1], [2]]
-    print("literal-args", d.get("x", [2]), d.pop("x", [3]), f"{[p]}")  # tpyc: ok
+    print("literal-args", d.get("x", [2]), d.pop("x", [3]), f"{[p]}")  # tpyc: warning(/copies list\[int32\] into a temporary/)
     print("literal-in", x in [1, 2], 3 in [1, 2], s in ["a", "b"], "c" in ["a", "b"], nested.index([2]))  # tpyc: ok
 
 

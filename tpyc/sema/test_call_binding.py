@@ -482,7 +482,7 @@ def pair[T](x: T) -> int32:
 
 def settle() -> None:
     s = "ab"
-    print(pair((s, 1)))
+    pair((s, 1))
 
 
 settle()

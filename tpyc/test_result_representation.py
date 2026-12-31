@@ -299,27 +299,27 @@ def gen_id[T](x: T) -> T:
 def noop() -> None:
     pass
 
-
+def show[T](x: T) -> None: pass
 def casts(p: P, c: Coord, s: str, b: bytes, n: int32, q: P, f: bool) -> None:
-    print(cast(P, p).n)
-    print(cast(Coord, c).x)
-    print(cast(str, s))
-    print(cast(bytes, b))
-    print(cast(int32, n))
-    print((cast(P, p) if f else q).n)
-    print(gen_id(cast(P, p)).n)
-    print(((p, 1) if f else (P(1), 1))[1])
-    print((noop(), 1))
+    show(cast(P, p).n)
+    show(cast(Coord, c).x)
+    show(cast(str, s))
+    show(cast(bytes, b))
+    show(cast(int32, n))
+    show((cast(P, p) if f else q).n)
+    show(gen_id(cast(P, p)).n)
+    show(((p, 1) if f else (P(1), 1))[1])
+    show((noop(), 1))
 
 
 def generic_get[T](b: readonly[Box[T]]) -> int32:
-    print(b.get())
-    print(gen_id(b.get()))
+    show(b.get())
+    show(gen_id(b.get()))
     return 1
 
 
 def generic_max[T: ComparableRef](xs: Iterable[T]) -> int32:
-    print(max(xs))
+    show(max(xs))
     return 1
 
 

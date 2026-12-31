@@ -176,7 +176,7 @@ from .function_macros import run_function_macros
 from ..symbol_binding import (
     SymbolKind, install_binding, lookup_imported, protocol_kind_for,
     is_macro_kind, is_kind, walk_attribute_chain, resolve_definer,
-    resolve_type_path,
+    MACRO_KINDS, TYPE_PATH_KINDS,
 )
 
 
@@ -754,7 +754,9 @@ class SemanticAnalyzer:
         for name in builtins_layer():
             is_function = table is None or lookup_imported(
                 table, name, SymbolKind.FUNCTION) is not None
-            if is_function or resolve_type_path(self.registry, "builtins", name) is not None:
+            if is_function or walk_attribute_chain(
+                    self.registry, "builtins", name,
+                    is_kind(*TYPE_PATH_KINDS, *MACRO_KINDS)) is not None:
                 self.ctx.builtins_ns.bind_imported_name(name, "builtins", name)
             if is_function:
                 self.ctx.imported_names[name] = ("builtins", name)
@@ -1334,21 +1336,17 @@ class SemanticAnalyzer:
 
     def _expand_call_macros_in(self, record: TpyRecord | None,
                                func: TpyFunction) -> None:
-        if self._call_macros_active:
-            self.call_expander.expand_def(func, record)
+        self.call_expander.expand_def(func, record)
 
     def expand_bodies(self, module: TpyModule) -> None:
         """Step 2: every eager body rewrite, top-level builder first;
         `ast.fresh_tmp` draws from this module's allocator meanwhile."""
         with self.allocating():
-            self._call_macros_active = self.call_expander.active(module)
             self.call_expander.emitting = True
             if module.top_level_stmts:
-                if self._call_macros_active:
-                    self.call_expander.expand_top_level(module.top_level_stmts)
+                self.call_expander.expand_top_level(module.top_level_stmts)
                 self._expand_builder_trace_top_level(module.top_level_stmts)
-                if self._call_macros_active:
-                    self.call_expander.expand_top_level(module.top_level_stmts)
+                self.call_expander.expand_top_level(module.top_level_stmts)
             # One worklist: every definition, written or emitted, gets its
             # function macros, then its builder traces, exactly once; what a
             # round emits is the next round.

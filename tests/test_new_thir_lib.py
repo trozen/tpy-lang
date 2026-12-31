@@ -77,7 +77,7 @@ def _differences(mine: dict[str, list[str]], real: dict[str, list[str]]) -> list
 
 @pytest.mark.parametrize("file", _FILES)
 def test_declares_what_the_real_library_does(file: str) -> None:
-    # `print` comes from testlib until the real one compiles.
+    # The real `print` is a macro, and this library has none.
     own = ["import: testlib: print"] if file == "builtins.py" else []
     assert _differences(_declarations(_LIB / file), _declarations(_REAL / file)) == own
 
@@ -100,8 +100,8 @@ def test_a_changed_declaration_is_found() -> None:
 
 
 def copy_with_testlib(case: Path, to: Path) -> None:
-    """The case's files for the real library, whose own `print` does not compile yet. A module
-    of macros stays as it is: they take the `print` of the module that calls them."""
+    """The case's files for the real library, with the `print` of testlib: the same calls as
+    on the test library, where the real one is a macro. A module of macros stays as it is: they take the `print` of the module that calls them."""
     own = "from tpy import *\n"
     for source in (case / "src").glob("*.py"):
         text = source.read_text()

@@ -1,0 +1,3 @@
+main.py:10: warning: Integer literal 4294967296 is outside default int32 range; the argument is passed as int (BigInt). Write int64(4294967296) or int(4294967296) to state the type.
+main.py:11: warning: Integer literal 18446744073709551616 is outside default int32 range; the argument is passed as int (BigInt). Write int(18446744073709551616) to state the type.
+main.py:12: warning: Integer literal 100000000000000000000 is outside default int32 range; the argument is passed as int (BigInt). Write int(100000000000000000000) to state the type.

@@ -47,11 +47,11 @@ from tpyc.typesys import FunctionInfo, TpyType
 
 from . import syntax
 from .bodies import (
-    Answer, Code, File, Picked, arguments, body, callee, classes_of, compared, constant, converted,
-    counted, default, entry, expression_type, functions_of, imported_names, is_variable,
-    methods_of, module_code, module_name, never_zero, body_type, operands, picked, picked_unary,
-    refuse_declarations, refuse_owner, refuse_signature, result_type, runs_modules, says_type,
-    step_type, stored_as, taken, type_name, variable_type,
+    Answer, Call, Code, File, Picked, arguments, body, callee, classes_of, compared, constant,
+    converted, counted, default, entry, expression_type, functions_of, imported_names, is_call,
+    is_named, is_variable, methods_of, module_code, module_name, never_zero, body_type, operands,
+    picked, picked_unary, refuse_declarations, refuse_owner, refuse_signature, refuse_unmovable,
+    result_type, runs_modules, says_type, step_type, stored_as, taken, type_name, variable_type,
 )
 from .registered import (
     Cls, Func, Modules, all_classes, all_enums, all_functions, class_id, is_protocol, methods,
@@ -69,17 +69,19 @@ from .classes import (
 )
 
 __all__ = [
-    "Answer", "Cls", "Code", "File", "Func", "FunctionInfo", "Modules", "Picked", "TpyType",
-    "adopts", "all_classes", "all_enums", "all_functions", "arguments", "binding", "body", "callee",
-    "carries_ref", "class_binding", "class_id", "classes_of", "compared", "constant", "converted",
-    "copyable", "counted", "default", "entry", "expression_type", "extends", "field_lines",
-    "fields", "functions_of", "has_fields", "has_own_defaults", "home", "imported_names",
-    "is_default_constructible", "is_element_access", "is_fixed_array", "is_native", "is_noalloc",
-    "is_protocol", "is_pure", "is_same", "is_value", "is_variable", "like", "line", "methods",
-    "methods_of", "module", "module_code", "module_name", "moves_none", "name", "never_zero",
-    "body_type", "operands", "params", "picked", "picked_unary", "promises", "receiver",
-    "refuse_declarations", "refuse_form", "refuse_kind", "refuse_owner", "refuse_signature",
-    "result", "result_from", "result_from_elements", "result_type", "runs_modules", "says_type",
-    "self_type", "step_type", "stored_as", "stores_its_arguments", "syntax", "taken", "type_name",
-    "type_params", "unchecked", "variable_type",
+    "Answer", "Call", "Cls", "Code", "File", "Func", "FunctionInfo", "Modules", "Picked",
+    "TpyType", "adopts", "all_classes", "all_enums", "all_functions", "arguments", "binding",
+    "body", "callee", "carries_ref", "class_binding", "class_id", "classes_of", "compared",
+    "constant", "converted", "copyable", "counted", "default", "entry", "expression_type",
+    "extends", "field_lines", "fields", "functions_of", "has_fields", "has_own_defaults", "home",
+    "imported_names", "is_call", "is_default_constructible", "is_element_access", "is_fixed_array",
+    "is_named", "is_native", "is_noalloc", "is_protocol", "is_pure", "is_same", "is_value",
+    "is_variable", "like", "line", "methods", "methods_of", "module", "module_code", "module_name",
+    "moves_none", "name", "never_zero", "body_type", "operands", "params", "picked",
+    "picked_unary", "promises", "receiver", "refuse_declarations", "refuse_form", "refuse_kind",
+    "refuse_owner", "refuse_signature", "refuse_unmovable",
+    "result", "result_from", "result_from_elements",
+    "result_type", "runs_modules", "says_type", "self_type", "step_type", "stored_as",
+    "stores_its_arguments", "syntax", "taken", "type_name", "type_params", "unchecked",
+    "variable_type",
 ]

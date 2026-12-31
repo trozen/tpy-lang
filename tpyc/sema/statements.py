@@ -95,7 +95,7 @@ from ..liveness import (analyze_last_uses, closure_pinned_names,
 from ..parse.nodes import (
     NarrowFacts, StepConversion, as_name_read, is_property_getter_read,
     SourceLocation, VarLinkage, op_spelling, name_path, DeferredCapture,
-    method_call_through, walrus_bindings, written_names,
+    method_call_through, unanalyzed_truth, walrus_bindings, written_names,
 )
 from .arg_binding import SlotKind, source_view
 from .calls import class_callee, materialized_default
@@ -209,7 +209,7 @@ from ..value_category import (
     own_iter_source,
 )
 from .dead_arms import (hoist_scope_declarations, is_pure,
-                        narrows_past_literal, unanalyzed_truth)
+                        narrows_past_literal)
 from .expressions import (_nested_def_free_names, _find_list_member,
                           _names_rebound_by, generic_constructor_factory,
                           reject_rebound_iterated_capture)

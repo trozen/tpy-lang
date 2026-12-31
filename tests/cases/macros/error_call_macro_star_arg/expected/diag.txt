@@ -1,1 +1,1 @@
-main.py:8: error: call macro 'm_id': '*' / '**' arguments are not supported at a macro call
+main.py:8: error: compiling a '*' or '**' argument in a call of 'm_id' is not supported yet

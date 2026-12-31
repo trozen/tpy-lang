@@ -83,6 +83,8 @@ def test_forked_compile_matches_in_process(case, tmp_path, servers):
     if src.parent.parent.name.startswith("error_"):
         assert forked.refusal is None
         assert forked.diagnostics == (CASES_DIR / case / "expected" / "diag.txt").read_text()
+    elif f"cases/{case}" in conftest.read_working_cases():
+        assert forked.success and forked.refusal is None
     else:
         assert forked.refusal is not None and all(
             map(is_refusal, forked.refusal.splitlines()))

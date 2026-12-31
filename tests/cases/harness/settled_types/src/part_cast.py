@@ -25,8 +25,9 @@ def slots(a: int64, i8: int8) -> None:
     print("c_comp", [x for x in range(cast(int64, 4))])  # tpyc: settled(4: int64)
     # a constructor's and a protocol parameter
     print("c_ctor", str(cast(int64, 16)), repr(cast(int64, 19)))  # tpyc: settled(16: int64) settled(19: int64)
-    # a position that reads the bare token: the cast leaves it
-    print("c_token", cast(int64, 46), f"{cast(int64, 47)}", cast(int64, cast(int8, 21)))  # tpyc: settled(46: int32) settled(47: int32) settled(21: int32)
+    # print's argument takes the cast's type, as str()'s does; a position that
+    # reads the bare token leaves it
+    print("c_token", cast(int64, 46), f"{cast(int64, 47)}", cast(int64, cast(int8, 21)))  # tpyc: settled(46: int64) settled(47: int32) settled(21: int64)
     print("c_slots", y, t)
 
 

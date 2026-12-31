@@ -82,7 +82,8 @@ class Values:
             return found
         if found in self.untyped or isinstance(found, Local):
             # What binds it is refused, too: a `with`, or a value of another type.
-            raise NotSupported(line, f"the variable {name}")
+            raise NotSupported(line, f"the variable {name}" if sema.is_named(self.code, name)
+                               else "this argument")
         if sema.is_variable(self.code, name):
             raise NotSupported(line, f"the variable {name}" if self.code.file.is_entry_point
                                else f"{name}, a variable of an imported module,")
@@ -246,7 +247,7 @@ class Values:
             return self._binary(e, line)
         if isinstance(e, sema.syntax.TpyChainedCompare):
             return self._chain(e, line)
-        if isinstance(e, sema.syntax.TpyCall):
+        if sema.is_call(e):
             return self._call(e, line)
         if isinstance(e, sema.syntax.TpyMethodCall):
             return self._method_call(e, line)
@@ -391,7 +392,7 @@ class Values:
 
     # ----------------------------------------------------------------- calls
 
-    def _call(self, e: sema.syntax.TpyCall, line: int | None) -> Value:
+    def _call(self, e: sema.Call, line: int | None) -> Value:
         given = sema.converted(e)
         if given is not None:
             want = sema.body_type(self.code, sema.expression_type(self.code, e), line)
@@ -421,6 +422,8 @@ class Values:
         new = fn.kind is FunctionKind.INIT
         if new and receiver:
             raise NotSupported(line, "a call of __init__")
+        if new:
+            sema.refuse_unmovable(self.code, e)
         first = int(new or bool(receiver))
         args = [self.due(r, p.type, line) for r, p in zip(receiver, fn.params)]
         # What a parameter asks for by a protocol alone has the type of what it is given.
@@ -437,7 +440,7 @@ class Values:
             if isinstance(want, TypeVar):
                 name, want = want.name, self._type(value, line)
                 if isinstance(want, (Ref, ClassType)):
-                    raise NotSupported(line, f"a call of {fid.name} for an object")
+                    raise NotSupported(line, "an object as this argument")
                 given_types[name] = want
             else:
                 want = p.type if isinstance(want, ClassType) else want

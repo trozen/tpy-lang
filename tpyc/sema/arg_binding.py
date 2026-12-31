@@ -107,7 +107,7 @@ def written_operands(call: 'TpyCallLike', params: Sequence[ParamInfo]
     of `params` it goes to (-1: none by that name)."""
     if committed(call):
         return call.binding.committed_evidence(call)
-    # A call that commits no binding (`print`, a `Callable` value) keeps its
+    # A call that commits no binding (a `Callable` value) keeps its
     # written layout.
     by_name = {p.name: i for i, p in enumerate(params)}
     return list(enumerate(call.args)) + [

@@ -128,8 +128,7 @@ class Settled(NamedTuple):
 #     N-index, N-obj          a tuple's index; the tuple literal indexed
 #     N-slice, N-count        a slice bound; a repeat's count
 #   No slot, the literal's own type (`Kind.NO_SLOT`):
-#     P-print, P-fstr, P-stmt a print argument, an f-string part, an
-#                             expression statement
+#     P-fstr, P-stmt          an f-string part; an expression statement
 #     P-test, P-not           a truth test; the operand of `not`
 #     P-isinstance            an `isinstance` subject
 
@@ -912,8 +911,8 @@ def natural(ctx: 'SemanticContext', source: Any) -> TpyType | None:
 def own_type(ctx: 'SemanticContext', st: Settled) -> TpyType | None:
     """The type a literal takes where its slot names no number type: the
     outermost cast's where that holds the value, else the literal's own. A
-    position with no slot at all (`Kind.NO_SLOT`: print, a truth test) reads
-    the bare token, which a cast between int types leaves as it is."""
+    position with no slot at all (`Kind.NO_SLOT`: an f-string part, a truth
+    test) reads the bare token, which a cast between int types leaves as it is."""
     t = peel(st.cast) if st.cast is not None else None
     if (t is None or isinstance(_holding(ctx, t, st.source), Missing)
             or not (is_any_float_type(t) or st.kind is not Kind.NO_SLOT

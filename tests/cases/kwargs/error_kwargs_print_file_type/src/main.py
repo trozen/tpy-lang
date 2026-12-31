@@ -1,5 +1,5 @@
-# Error: print() rejects a file= argument that does not satisfy Writable.
+# print() does not take file= yet (TODO.md "What the `print` macro does not do yet").
 def main() -> None:
-    print("hello", file=42)  # tpyc: error(/'file' argument must satisfy the Writable protocol/)
+    print("hello", file=42)  # tpyc: error(/print\(\) with 'file=' is not supported yet/)
 
 main()

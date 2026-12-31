@@ -14,8 +14,8 @@ def use_fields(p: Ptr[Point]) -> None:
     print(p.x + p.y)  # tpyc: nullable(p)
 
 def use_methods(p: Ptr[Point]) -> None:
-    # Method + field access on same pointer
-    print(p.sum(), p.x)  # tpyc: nullable(p)
+    # Method + field access on same pointer: the call runs first and proves it
+    print(p.sum(), p.x)  # tpyc: non_null(p)
 
 def test() -> None:
     pt: Point = Point(3, 7)

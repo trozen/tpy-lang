@@ -348,7 +348,7 @@ def test_what_is_left_out_says_why(found: Read) -> None:
         "a class of the output with fields is not supported yet"}
     assert reason(found, None, "pairs") == {"a tuple is not supported yet"}
     assert reason(found, None, "ValueError") == {"a class with a base class is not supported yet"}
-    assert reason(found, None, "print") == {
+    assert reason(found, None, "isinstance") == {
         "a function the compiler handles itself is not supported yet"}
     assert reason(found, None, "Optional") == {
         "a name that only means something in an annotation is not supported yet"}

@@ -120,6 +120,11 @@ such a case is compared as everywhere; once a listed line comes back, or
 another one goes missing, the case fails until its entry is right again. A case
 is in one of the two files only.
 
+A line behind `+ ` in that file is the opposite: a diagnostic given for now that `diag.txt`
+does not have. Where it is the error that ends the compile, the program stops there instead
+of at the backend's refusal, and what `diag.txt` has beyond it is listed as lacking. Such an entry
+says that a program which does not compile yet stops for a wrong reason; the reason is filed.
+
 The generated C++ and `mir.txt` under `expected/` come from the compiler on
 `master`: nothing here compares, rewrites or deletes them, except in a group
 with `compare_cpp` ("The minimal library"), and
@@ -131,7 +136,13 @@ adds the unlisted cases that are right. It has to see a case's output to call
 it right, so together with `--no-exec`, `--build-only`, `--no-cpy` or a cross
 toolchain it is refused, except for a selection of `error_` cases with
 `--no-exec`. `--update-snapshots` fails on a case the backend refuses and leaves
-its files alone: the refusal is never an expected result.
+its files alone: the backend's refusal is never an expected result.
+
+A macro refuses in the same words (`MacroNotSupportedYet`: "compiling print() with 'file=' is
+not supported yet"), and a program it refuses is not yet working either. The front end has
+then stopped there: every line of `diag.txt` it did not come to is listed in
+`tests/lacking_diagnostics.txt` like any other. An `error_` case
+that is listed may expect such a refusal: its `diag.txt` ends in it, and the case is right.
 
 A test outside `tests/cases` that needs a compiled program carries
 `tpyc.testing.needs_backend`: an expected failure when the backend's refusal is
@@ -165,7 +176,7 @@ some locals as views and compares them by the methods of these. Any other C++ te
 enters with the program that needs it, and each program has to be right on the real
 library too. `testlib.py` holds what only tests use, `print` with one value
 per call and, if wanted, a word before it that names the section of the case, which `builtins`
-passes on until the real `print` compiles. It prints `bytes` as the
+passes on: the real one is a macro, and this library has none. It prints `bytes` as the
 real one does, by the runtime's `BytesPrinter`, so without a copy.
 `tests/test_new_thir_lib.py` holds the declarations to the real ones, and
 `tests/test_new_thir_run.py` runs the same cases on the real library.

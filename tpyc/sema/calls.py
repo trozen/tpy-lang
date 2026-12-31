@@ -10,7 +10,7 @@ from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Mapping, NamedTuple, NoReturn, TYPE_CHECKING
 
-from .settled import Kind, peel_source, record_natural, record_value
+from .settled import Kind, record_natural, record_value
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.imports import outer_name_miss
 from ..compilation_context import get_current_compiler, rendering, require_current_compiler
@@ -57,7 +57,7 @@ from ..parse import (
     TpyBinOp, TpyTupleLiteral, TpyCoerce, TpyLambda,
     TpyDictLiteral, TpySetLiteral,
     TpyVarargPack, TpyStarUnpack,
-    TpyGeneratorExpression, TpyStmt, TupleElemCapture,
+    TpyStmt, TupleElemCapture,
     TpyArrayLiteral, TpyListRepeat, TpyListComprehension,
     TpyDictComprehension, TpySetComprehension, TpyNamedExpr,
 )
@@ -144,7 +144,6 @@ from .protocols import (readonly_receiver_of,
 from .dyn_erasure import erased_source
 from .type_ops import (ConstraintOrigin, InferenceBindings, ReturnSeed, _fills_none_arm, partial_substitute, resolve_inferred_type_arg, settle_inferred,
                        seeded_arg_hint, open_type_hint)
-from .expressions import star_source_element_type
 from .capture_copies import nested_def_param_written
 from .slot_hint import ClassMember, SlotHint
 from .pending_num import (as_ranked_list, bare_slot, literal_entries, number_forms, pairs_as,
@@ -2177,9 +2176,6 @@ class CallAnalyzer:
                                 and not overloads[0].is_builtin_function)):
                         return self._analyze_user_function_call(expr, overloads)
                     return self._analyze_builtin_function_overloads(expr, overloads)
-                # Without a library nothing declares it, and it still prints.
-                if qname == "builtins.print":
-                    return self._analyze_print_call(expr)
                 # Check for type constructor (e.g., int32 from tpy, int from builtins)
                 qname = f"{module_name}.{func_name}"
                 if record_info := self.ctx.registry.get_builtin_record(qname):
@@ -2188,6 +2184,11 @@ class CallAnalyzer:
                 # Generic types (Array, list) - mark as found and fall through
                 imported_generic_td = self.ctx.factory_of_binding(binding)
                 if imported_generic_td is None:
+                    if self.analyzer.call_expander.is_shadowed(
+                            module_name, func_name, expr.func_name):
+                        # An assignment the module makes later in a loop, or in
+                        # another function, may have replaced the macro.
+                        raise SemanticError(f"'{expr.func_name}' is not callable", expr.loc)
                     raise SemanticError(f"Unknown function '{func_name}' in module '{module_name}'", expr.loc)
             elif binding.kind == BindingKind.MODULE:
                 raise SemanticError(f"Cannot call module '{expr.func_name}' directly; use module.function()",
@@ -2405,8 +2406,6 @@ class CallAnalyzer:
             return self._analyze_isinstance(expr)
         if qname == "typing.cast":
             return self._analyze_typing_cast(expr)
-        if qname == "builtins.print":
-            return self._analyze_print_call(expr)
         if qname == "builtins.getattr":
             return self._analyze_getattr_builtin(expr)
         if qname == "builtins.setattr":
@@ -2607,89 +2606,6 @@ class CallAnalyzer:
         self.expr.analyze_expr(synth)
         expr.macro_expansion = synth
         return VOID
-
-    def _analyze_print_call(self, expr: TpyCall) -> TpyType:
-        """Validate and type-check builtins.print() with sep=/end=/file=/flush=.
-
-        sep/end accept any string-typed expression. flush must be a bool
-        literal. file must satisfy the Writable protocol.
-        """
-        allowed_kwargs = ("end", "sep", "file", "flush")
-        for kw_name in expr.kwargs:
-            if kw_name not in allowed_kwargs:
-                raise self.ctx.error(
-                    f"print() does not support keyword argument '{kw_name}'", expr)
-        for kw_name in ("end", "sep"):
-            if kw_name in expr.kwargs:
-                kw_type = self.expr.analyze_expr(expr.kwargs[kw_name])
-                if not is_any_str_type(unwrap_readonly(kw_type)):
-                    raise self.ctx.error(
-                        f"print() '{kw_name}' argument must be a string; "
-                        f"got '{kw_type}'", expr)
-        if "flush" in expr.kwargs:
-            flush_expr = expr.kwargs["flush"]
-            if not isinstance(flush_expr, TpyBoolLiteral):
-                raise self.ctx.error(
-                    "print() 'flush' argument must be a bool literal "
-                    "(True or False)", expr)
-            self.expr.analyze_expr(flush_expr)
-        if "file" in expr.kwargs:
-            file_expr = expr.kwargs["file"]
-            file_type = self.expr.analyze_expr(file_expr)
-            actual = unwrap_readonly(unwrap_own(file_type))
-            writable_proto = NominalType("Writable", (), is_protocol=True)
-            if not self.protocols.type_conforms_to_protocol(actual, writable_proto):
-                raise self.ctx.error(
-                    f"print() 'file' argument must satisfy the Writable protocol "
-                    f"(write(str) -> int32, flush() -> None); got '{actual}'",
-                    expr)
-        for i, arg in enumerate(expr.args):
-            if isinstance(arg, TpyStarUnpack):
-                self._analyze_print_star(arg)
-                continue
-            # Any int prints the same; its width is decided when the
-            # function settles.
-            with self.pend.sink(arg, arg):
-                self.expr.analyze_expr(arg)
-            record_value(self.ctx, boundary_of(expr, "args", i), arg,
-                         self.ctx.expr_types.get(peel_source(arg)),
-                         row="P-print",
-                         kind=Kind.NO_SLOT)
-        expr.resolved_function_info = FunctionInfo(
-            name="print",
-            params=[],
-            return_type=VOID,
-            declared_readonly=True,
-            is_builtin_function=True,
-            special_handling=True,
-            # It formats its arguments (a user `__str__` may run) and
-            # writes them out; it keeps none of them.
-            keeps_no_argument=True,
-            qualified_name="builtins.print",
-        )
-        return VOID
-
-    def _analyze_print_star(self, arg: TpyStarUnpack) -> None:
-        """`print(*xs)`: the source must be a sequence print can borrow and
-        walk in place -- the set a `*args` unpack admits. Any other iterable
-        refuses: CPython drains it completely before print writes anything,
-        and walking it while printing would interleave its side effects
-        with the output."""
-        with self.pend.sink(arg.expr):
-            source = self.expr.analyze_expr(arg.expr)
-        # Print only reads the sequence, so an owned source (a fresh
-        # `list(...)`) is borrowed for the statement like any other.
-        source = unwrap_readonly(unwrap_own(unwrap_ref_type(source)))
-        elem = star_source_element_type(source)
-        if elem is None:
-            got = ("a generator expression"
-                   if isinstance(arg.expr, TpyGeneratorExpression)
-                   else f"'{self.expr._user_type_name(source)}'")
-            raise self.ctx.error(
-                f"print() can unpack only a list, Array or Span with '*'; "
-                f"got {got}. "
-                f"Materialize the values first: print(*list(...))", arg)
-        self.ctx.set_expr_type(arg, elem)
 
     def _get_module_function_overloads(self, module_name: str, func_name: str) -> list[FunctionInfo] | None:
         """Look up function overloads in a module using the unified registry."""

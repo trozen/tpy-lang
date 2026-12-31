@@ -169,7 +169,8 @@ def dead(ts: list[tuple[P, int32]]) -> None:
     for fn, binding, member in (("live", Answer.MOVED, Answer.COPIED),
                                 ("dead", Answer.MOVED, Answer.MOVED)):
         [walrus] = _holders(entry, fn, TpyNamedExpr)
-        [call] = [c for c in _holders(entry, fn, nodes.TpyMethodCall)]
+        [call] = [c for c in _holders(entry, fn, nodes.TpyMethodCall)
+                  if c.method == "append"]
         assert _answers(entry, walrus, ("value", None)) == {(): binding}, fn
         assert _answers(entry, call, ("param", 0)) == {(0,): member}, fn
     [words] = _copy_words(entry)

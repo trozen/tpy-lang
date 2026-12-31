@@ -231,6 +231,13 @@ the call's body is analyzed (`tpyc/sema/call_expander.py`, a step of
    paths through bound
    modules and re-exports. Arms whose test is a `True` / `False` literal
    (and its `not` / `and` / `or`) and decides them dead are not walked.
+   A builtin that is a macro (`print`) is none where the module assigns its name
+   anywhere, by any form or through `global`: the name is then the module's own in
+   the whole file, as with a `def` or `class` of it (`ModuleBindings.assigns`; what
+   never runs assigns nothing). An imported macro still expands there
+   (BUGS.md#call-macro-name-binding-in-force).
+   The head of a constant is judged where the constant stands instead
+   (`check_head_binding`).
    Module `Final`s and class constants expand where the constant step types
    them, inside the constant context.
 2. A macro call is handed a copy of its written argument syntax only:
@@ -276,7 +283,7 @@ the forms below. The forms:
 | a pasted argument (`arg.expr`, and each node `ast.clone` copied from it) | the caller's syntax, resolving where the caller wrote it; a node the macro put into a clone afterwards is macro-built |
 | `ast.fresh_tmp(hint)` | a generated name: a handle for any binder or read (`ast.name(h)`, `names=` of a quote), spelled when minted as `__tpy_m_<hint>` (suffixed `_2`, `_3`, ... among the module's generated names) under the prefix the compiler reserves, so no caller binding captures it or is captured by it -- a name the program itself spells `__tpy_m_...` is avoided, any other user name spelled `__tpy_...` is the user's error, not checked; never text -- `str(h)`, `f"{h}"`, `+`, `%` are errors |
 | `ctx.module()` / `ctx.module("dep")` | the macro's own module or one its `macro_deps` declares, the root of a member access or method call (`ast.method_call(ctx.module("dep"), "f", ...)`), through a hidden binding (`<md:dep>` / `<mm:mod>`) no program can write; of a macro module only its call macros and resolvers |
-| `ctx.builtin("len")` | the builtin, whatever the caller binds (a shadowed `print` / `iter` call or builtin value is not supported yet: BUGS.md#macro-built-print-under-caller-binding) |
+| `ctx.builtin("len")` | the builtin, whatever the caller binds (a shadowed `iter` call or builtin value is not supported yet: BUGS.md#macro-built-print-under-caller-binding) |
 | `ctx.caller_ref(name)` | the caller module's binding of `name` (or a builtin); a local shadowing it at the call, or a name the module does not bind, is a located error |
 | `ctx.first_param` / `ctx.self_field(name)` | the innermost enclosing definition's first parameter; refused from inside a lambda or comprehension between the definition and the call |
 
@@ -381,6 +388,7 @@ value: none is converted to a type, which could raise before this one runs. A re
 that is an argument of another macro may land anywhere, so it is no such read.
 Elsewhere it is the variable of `bind`. With a type, `ctx.in_place(arg, types.str)`, only a string
 literal is written in place; anything else gets its variable, which has that type.
+`print` uses it, so `print(n, s)` has no variable and `print(n, g())` has one.
 
 A diagnostic never names the variable, as the program has none: a type that does
 not fit is said of the argument, and a copy into it goes "into a temporary".
@@ -419,11 +427,13 @@ Limits:
 
 **Not supported yet.** Valid Python that a macro has no code for yet is
 `raise MacroNotSupportedYet("log() with 'level='")`: *compiling log() with
-'level=' is not supported yet*. `MacroError` is for what is wrong with the call.
+'level=' is not supported yet*. `MacroError` is for what is wrong with the call. A `*` or
+`**` argument, and a block where the call is only a part of its statement, are
+refused that way by the compiler.
 
-**A builtin that is a macro** (the library has none yet) is a function to whoever
-calls it. No message calls it a macro or names a function its expansion calls:
-*No matching overload for 'round' with argument types (str)*.
+**A builtin that is a macro** (`print`) is a function to whoever calls it. No
+message calls it a macro or names a function its expansion calls: *No matching
+overload for 'print' with argument types (None)*.
 
 An error sema finds in what a block's macro built ends in *(in the expansion of
 call macro 'a', used by 'b')*; one in an argument is the caller's own and names

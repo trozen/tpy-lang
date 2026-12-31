@@ -12,6 +12,7 @@ import pytest
 
 from . import get_lib_dir
 from .compiler import CompiledModule, Compiler
+from .diagnostics import NotSupportedYet
 from .parse.nodes import (TpyExpr, TpyIntLiteral, TpyStmt, TpyStrLiteral, walk_body_stmts,
                           walk_expr_tree)
 
@@ -32,6 +33,11 @@ def is_refusal(line: str) -> bool:
     place, _, message = line.rstrip().partition("error: ")
     return (not place.endswith("warning: ") and message.startswith("compiling ")
             and message.endswith(" is not supported yet"))
+
+
+def said_by(error: BaseException) -> str:
+    """The text of `error`, a refusal with its line as the compiler prints it."""
+    return error.format() if isinstance(error, NotSupportedYet) else str(error)
 
 
 def refusal_problem(output: str) -> str | None:

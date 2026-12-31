@@ -11947,10 +11947,6 @@ class FunctionInfo:
     # a transient binding"). @pure implies the promise without setting this
     # flag, so a reader of the promise checks both.
     is_transient: bool = False
-    # Retention only: the callee keeps no argument past the call and its
-    # result keeps none (`print`, whose FunctionInfo sema builds). Unlike
-    # `is_transient` it says nothing about what code the call runs.
-    keeps_no_argument: bool = False
     # `checks_signals=True` on the binding: the stub's C++ is a Ctrl-C
     # check point (it may raise KeyboardInterrupt), so a cleanup body
     # calling it is not inert (`may_interrupt`).

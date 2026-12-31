@@ -23,7 +23,9 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, NamedTuple, NoReturn, TYPE_CHECKING
 
 from .parse import Parser, ParseError, TpyModule, TpyImport, TpyTupleUnpack, TpyVarDecl, RelativeImportKey, SourceLocation, is_module_declaration, runs_no_init_code
-from .parse.imports import _IMPLICIT_MODULES, get_implicit_module_exports
+from .parse.imports import (
+    _IMPLICIT_MODULES, get_builtins_exports, get_implicit_module_exports,
+)
 from .parse.module_settings import NATIVE_MODULE as _NATIVE_MODULE, read_source_settings
 from .parse.nodes import ImportRecord, RunStatement, VarLinkage
 from .parse.parser import _WRAPPERS
@@ -3509,7 +3511,11 @@ class Compiler:
         attribute of another one an import or star takes."""
         # A macro is defined by its macro module, compiled or not.
         if self._macro_registry is not None and self._macro_registry.defines(module, name):
-            return [Target(module, name, TargetState.TYPE, module)]
+            # A builtin that is a call macro is a function to its callers.
+            builtin = (module.startswith("tpy.") and name in get_builtins_exports()
+                       and self._macro_registry.get_call_macro(module, name) is not None)
+            state = TargetState.FUNCTION if builtin else TargetState.TYPE
+            return [Target(module, name, state, module)]
         compiled = self.modules.get(module)
         if compiled is None or compiled.ast is None or compiled.ast.resolver is None:
             return [Target(module, name, held_by=module)]

@@ -1,6 +1,5 @@
 """Calls of a program's own call macros: what name is one, where an argument
 goes, and what the diagnostics say."""
-import shutil
 from pathlib import Path
 
 import pytest
@@ -12,6 +11,7 @@ from tpyc.parse.nodes import TpyBlock, TpyVarDecl, walk_body_stmts
 from tpyc.sema import call_expander
 
 _LIB = get_lib_dir() / "tpy"
+_SMALL_LIB = Path(__file__).parents[2] / "tests" / "new_thir" / "lib"
 _PING = '''\
 __tpy__ = {"mod": "macro"}
 from tpyc.macro_api import ast, call_macro, resolver_macro
@@ -145,10 +145,10 @@ def helped(ctx, n):
 '''
 
 
-def _entry(source: str, tmp_path: Path, macros: str = _PING, lib: Path = _LIB):
+def _entry(source: str, tmp_path: Path, macros: str = _PING, libs: tuple[Path, ...] = (_LIB,)):
     (tmp_path / "mac.py").write_text(macros)
     (tmp_path / "prog.py").write_text(source)
-    compiler = Compiler(tmp_path / "prog.py", default_int="int32", lib_dirs=[lib])
+    compiler = Compiler(tmp_path / "prog.py", default_int="int32", lib_dirs=list(libs))
     return next(m for m in compiler.compile() if m.is_entry_point)
 
 
@@ -183,11 +183,14 @@ def test_an_argument_stays_in_place_where_it_runs_once_and_first(
     ("beside_an_int8(n, n)", 1),
     ("pair(n, g())", 1),
     ("pair(g(), n)", 0),
+    # `g()` changes `G`, and runs before anything reads the two.
+    ("pair(G, g())", 2),
+    ("pair(G, n)", 0),
 ])
 def test_what_else_the_call_does_decides_for_an_argument_in_place(
         tmp_path: Path, call: str, variables: int) -> None:
-    names = _variables("import mac\ndef g() -> int:\n    return 1\ndef f(n: int) -> None:\n"
-                       f"    mac.{call}\n    n = 2\n", tmp_path)
+    names = _variables("import mac\nG = 1\ndef g() -> int:\n    global G\n    G += 1\n    return G\n"
+                       f"def f(n: int) -> None:\n    mac.{call}\n    n = 2\n", tmp_path)
     assert len(names) == variables
 
 
@@ -270,34 +273,147 @@ def test_a_macro_refuses_what_it_has_no_code_for_yet(
 
 
 @pytest.fixture
-def rounding(tmp_path: Path) -> Path:
-    """The library, with a `round` that is a call macro."""
-    lib = tmp_path / "lib"
-    shutil.copytree(_LIB, lib, ignore=shutil.ignore_patterns("__pycache__"))
-    (lib / "tpy" / "round_macro.py").write_text('''\
+def rounding(tmp_path: Path) -> tuple[Path, ...]:
+    """A small library whose `round` is a call macro and whose `len` is a function."""
+    top = tmp_path / "lib"
+    top.mkdir()
+    (top / "halves.py").write_text('''\
+__tpy__ = {"mod": "native", "cpp_namespace": "halves"}
+from tpy import dispatch, int32
+from tpy.extern import native
+
+
+@dispatch
+@native("half")
+def half(n: int32) -> None: ...
+
+@dispatch
+@native("half")
+def half(n: float) -> None: ...
+''')
+    (top / "round_macro.py").write_text('''\
 __tpy__ = {"mod": "macro"}
-from tpyc.macro_api import ast, call_macro
+from tpyc.macro_api import ast, call_macro, macro_deps
+
+macro_deps("halves")
 
 
 @call_macro
 def round(ctx, x):
-    return ast.block([ast.expr_stmt(ast.call(ctx.builtin("abs"), [x.expr]))])
+    return ast.block([ast.expr_stmt(ast.method_call(ctx.module("halves"), "half", [x.expr]))])
 ''')
-    init = lib / "tpy" / "_builtins" / "__init__.py"
-    text = init.read_text()
-    assert text.count(" round,") == 1
-    init.write_text(text.replace(" round,", "") + "from ..round_macro import round\n")
-    return lib
+    (top / "builtins.py").write_text('''\
+__tpy__ = {"mod": "native", "cpp_namespace": "tpystd::builtins"}
+from tpy._builtins import bool, bytes, float, int, len, range, str
+from round_macro import round
+''')
+    return top, _SMALL_LIB
 
 
-@pytest.mark.parametrize("program, message", [
+def _refused(source: str, tmp_path: Path, libs: tuple[Path, ...]) -> tuple[int, str]:
+    with pytest.raises(SemanticError) as refused:
+        _entry(source, tmp_path, libs=libs)
+    assert "macro" not in refused.value.format()
+    return refused.value.loc.line, refused.value.message
+
+
+_IN_EXPRESSION = "compiling a call of 'round' inside an expression is not supported yet"
+
+
+@pytest.mark.parametrize("body, message", [
     ("round[int](1)", "'round' is called with a subscript; it takes no type arguments or index"),
-    ("def f() -> int:\n    return round(1)", "'round' gives no value to return"),
     ("round('a')", "No matching overload for 'round' with argument types (str)"),
+    ("round(nothing())", "No matching overload for 'round' with argument types (None)"),
+    ("return round(1)", "'round' gives no value to return"),
+    ("return round(1), 2", _IN_EXPRESSION),
+    ("round(round(1))", _IN_EXPRESSION),
+    ("len('a') == 1 and round(1)", _IN_EXPRESSION),
+    ("[round(x) for x in range(2)]", _IN_EXPRESSION),
+    ("round(*[1])", "compiling a '*' or '**' argument in a call of 'round' is not supported yet"),
 ])
 def test_a_builtin_that_is_a_macro_is_a_function_to_its_callers(
-        rounding: Path, tmp_path: Path, program: str, message: str) -> None:
-    with pytest.raises(SemanticError) as refused:
-        _entry(f"from builtins import round\n{program}\n", tmp_path, lib=rounding)
-    assert refused.value.message == message
-    assert "macro" not in refused.value.format()
+        rounding: tuple[Path, ...], tmp_path: Path, body: str, message: str) -> None:
+    source = f"def nothing() -> None:\n    pass\ndef f() -> int:\n    {body}\n    return 1\n"
+    assert _refused(source, tmp_path, rounding) == (4, message)
+
+
+@pytest.mark.parametrize("name", ["round", "len"])
+@pytest.mark.parametrize("program, line", [
+    ("NAME = 7\nNAME(1)\n", 2),
+    ("def f() -> None:\n    NAME(1)\nNAME = 7\n", 2),
+    ("def f(NAME: int) -> None:\n    NAME(1)\n", 2),
+    ("def f() -> None:\n    NAME('x')\ndef NAME(x: str) -> None:\n    pass\n", None),
+])
+def test_what_the_program_makes_of_a_builtins_name_wins(
+        rounding: tuple[Path, ...], tmp_path: Path, name: str, program: str, line: int | None) -> None:
+    source = program.replace("NAME", name)
+    if line is None:
+        _entry(source, tmp_path, libs=rounding)
+    else:
+        assert _refused(source, tmp_path, rounding) == (line, f"'{name}' is not callable")
+
+
+def test_a_builtin_above_the_assignment_of_its_name(
+        rounding: tuple[Path, ...], tmp_path: Path) -> None:
+    # BUGS.md#builtin-name-spelling-lookups: only the macro is refused.
+    _entry("len('x')\nlen = 5\n", tmp_path, libs=rounding)
+    assert _refused("round(1)\nround = 5\n", tmp_path, rounding) == (1, "'round' is not callable")
+    assert _refused("round(1)\ndel round\n", tmp_path, rounding) == (1, "'round' is not callable")
+    # An assignment that never runs is none.
+    _entry("round(1)\nif False:\n    round = 5\n", tmp_path, libs=rounding)
+
+
+@pytest.mark.parametrize("name", ["round", "len"])
+@pytest.mark.parametrize("program", [
+    "for builtins in range(1):\n    CALL\n",
+    "def f() -> None:\n    CALL\nbuiltins = 5\n",
+])
+def test_a_module_name_the_program_assigns_reaches_no_builtin(
+        rounding: tuple[Path, ...], tmp_path: Path, name: str, program: str) -> None:
+    source = "import builtins\n" + program.replace("CALL", f"builtins.{name}(1)")
+    assert _refused(source, tmp_path, rounding) == (3, f"Cannot call method '{name}' on type int32")
+
+
+def test_a_builtin_reached_above_the_assignment_of_its_module(
+        rounding: tuple[Path, ...], tmp_path: Path) -> None:
+    _entry("import builtins\nbuiltins.len('x')\nbuiltins = 5\n", tmp_path, libs=rounding)
+    assert _refused("import builtins\nbuiltins.round(1)\nbuiltins = 5\n", tmp_path, rounding) == (
+        2, "'builtins.round' is not callable")
+
+
+def test_a_package_path_to_a_builtin_names_no_macro(
+        rounding: tuple[Path, ...], tmp_path: Path) -> None:
+    (tmp_path / "pkg.py").write_text("import builtins\n")
+    line, message = _refused("import pkg\npkg.builtins.round(1)\n", tmp_path, rounding)
+    assert (line, message.partition(";")[0]) == (
+        2, "'round' is reached through the package path 'pkg.builtins'")
+
+
+@pytest.mark.parametrize("program", [
+    "from mac import ping\nping('x')\nping = 5\n",
+    "from mac import ping\nif len('a') == 1:\n    ping = 5\nping('x')\n",
+    "import mac\nmac.ping('x')\nmac = 5\n",
+])
+def test_an_imported_macro_keeps_a_name_the_module_assigns(tmp_path: Path, program: str) -> None:
+    # BUGS.md#call-macro-name-binding-in-force
+    _entry(program, tmp_path, libs=(_SMALL_LIB,))
+
+
+def test_a_function_a_module_does_not_have_is_said_to_be_none(tmp_path: Path) -> None:
+    (tmp_path / "plain.py").write_text("def f() -> None:\n    pass\n")
+    with pytest.raises(SemanticError, match="Module 'plain' has no function 'typo'"):
+        _entry("import plain\nplain.typo(12)\nplain = 5\n", tmp_path, libs=(_SMALL_LIB,))
+
+
+def test_a_keyword_named_as_the_macros_context_is_the_callers(tmp_path: Path) -> None:
+    macros = '''\
+__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import MacroError, call_macro
+
+
+@call_macro
+def names(ctx, /, **others):
+    raise MacroError(", ".join(others))
+'''
+    with pytest.raises(SemanticError, match="ctx, x$"):
+        _entry("from mac import names\nnames(ctx=1, x=2)\n", tmp_path, macros, (_SMALL_LIB,))

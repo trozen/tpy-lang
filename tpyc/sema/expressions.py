@@ -319,8 +319,8 @@ def star_source_element_type(source: TpyType) -> 'TpyType | None':
     not a sequence an unpack can borrow in place (a list, Array, Span or a
     `*args` body). A by-reference container parameter carries a `Ref[...]`
     wrapper that is only its borrow form, so it unwraps; an owning rvalue
-    (`Own[list[...]]`) does not, because a `*args` pack cannot lower one yet
-    (print, which only reads the sequence, unwraps it before asking)."""
+    (`Own[list[...]]`) does not, because a `*args` pack cannot lower one
+    yet."""
     inner = unwrap_ref_type(source)
     if (is_array(inner) or is_span(inner) or is_varargs(inner)
             or is_list(inner)):
@@ -1510,7 +1510,7 @@ class ExpressionAnalyzer:
         """The gate for a value that holds pending numbers inside it (a
         tuple read from a list whose leaves cells decide): it reaches a
         consumer that named the node as one taking a pending number or an
-        undecided list element (print, a tuple unpack, the receiver of a
+        undecided list element (a tuple unpack, the receiver of a
         subscript reading one member, a comparison operand); any other gets
         every number in it settled first."""
         if any(not self.pend.settled_all(leaf)

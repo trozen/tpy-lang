@@ -5,8 +5,8 @@
 //
 // Model: the layer's C-level handler only marks its signal tripped, sets
 // `pending` and writes a wake fd; what the signal does runs later, on the
-// thread that armed the layer, at the next check point (every generated print
-// chain ends in the check_signals manipulator): a Ctrl-C under
+// thread that armed the layer, at the next check point (every print ends
+// in a call of check_signals()): a Ctrl-C under
 // default_int_handler raises KeyboardInterrupt, a `signal.signal` handler is
 // called. An operation that can block on an fd waits on the wake fd too, so a
 // signal wakes it without EINTR (the handler is installed with SA_RESTART, so

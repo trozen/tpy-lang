@@ -435,11 +435,6 @@ class MacroRegistry:
             self._macros, self._call_macros, self._resolver_macros,
             self._builder_macros))
 
-    def call_site_macro_modules(self) -> set[str]:
-        """The macro modules defining a call macro or a resolver macro."""
-        return ({m for m, _ in self._call_macros}
-                | {m for m, _ in self._resolver_macros})
-
     def loaded_module_names(self) -> set[str]:
         return set(self._modules)
 

@@ -73,6 +73,7 @@ import tpy._builtins._exceptions
 import tpy._builtins._funcs
 import tpy._builtins._io
 import tpy._builtins._list
+import tpy._builtins._print
 import tpy._builtins._range
 import tpy._builtins._set
 import tpy._builtins._super

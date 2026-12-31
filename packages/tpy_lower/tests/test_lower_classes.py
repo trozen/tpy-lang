@@ -235,7 +235,6 @@ def test_a_class_that_is_not_plain(lowered: Lower, source: str, line: int, what:
     ("own = P()", "an assignment to the parameter own, which owns its object,"),
     ("q = copy(a)", "a call of copy"),
     ("g(a)", "a function with @native that takes or gives an object"),
-    ("part.S(1)", "a call by the name of a module"),
     ("x = part.K", "the name part as a value"),
     ("q = R()", "the type R (a class without __init__)"),
 ])
@@ -247,6 +246,27 @@ def test_what_nobody_does_with_an_object_yet(lowered: Lower, body: str, what: st
     errors = told(lowered, source, real=True, part=part)
     line = 14 + body.count("\n") * ("del" in body)
     assert f"__main__:{line}: {what}" in errors, errors
+
+
+@pytest.mark.parametrize("body, line", [
+    ("P(1)", 1),
+    ("p = P(1)", 1),
+    ("p = P(1)\np = P(2)", 2),
+    ("if c:\n    p = P(1)\nelse:\n    return", 2),
+    ("while c:\n    p = P(1)", 2),
+    ("look(P(1))", 1),
+    ("x = P(1).n", 1),
+])
+def test_an_object_that_cannot_be_moved(lowered: Lower, body: str, line: int) -> None:
+    """Refused where it is made, wherever that is: it may be given a place it has to be moved to."""
+    source = ("from tpy import nomove\nMARK\nclass P:\n    n: int32\n"
+              "    def __init__(self, n: int32) -> None:\n        self.n = n\n"
+              "def look(p: P) -> None:\n    pass\n"
+              "def f(c: bool) -> None:\n" + "".join(f"    {x}\n" for x in body.splitlines()))
+    lowered(source.replace("MARK", ""), real=True)
+    # The program has two lines before its own.
+    assert (f"__main__:{11 + line}: an object of P, which cannot be moved,"
+            in told(lowered, source.replace("MARK", "@nomove"), real=True))
 
 
 @pytest.mark.parametrize("real", [True, False])
@@ -273,4 +293,4 @@ def test_what_a_protocol_alone_asks_for_is_no_object(lowered: Lower) -> None:
             "class Two(Protocol):\n    @readonly\n    def twice(self) -> int32: ...\n"
             "@native\ndef g(x: readonly[Two]) -> None: ...\n")
     assert told(lowered, P + "from part import g\ng(P(1, 'a'))\n", real=True, part=part) == [
-        f"__main__:{P.count(chr(10)) + 4}: a call of g for an object"]
+        f"__main__:{P.count(chr(10)) + 4}: an object as this argument"]

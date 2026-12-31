@@ -31,6 +31,7 @@ Flags:
                          and they accumulate ~2.3MB per case).
 """
 
+import dataclasses
 import shutil
 import warnings
 from pathlib import Path
@@ -43,6 +44,7 @@ from conftest import (
     TESTS_DIR,
     UPDATE_EXPECTED,
     check_refused_case,
+    stopped_elsewhere,
     read_working_cases,
     record_case_verdict,
     unlisted_right_case_problem,
@@ -169,6 +171,11 @@ def _check_case(name: str, case_dir: Path, main_src: Path, request) -> None:
         main_src, build_dir, request.config, default_int=get_case_default_int(case_dir))
 
     expected_diag = expected_dir / "diag.txt"
+    result = stopped_elsewhere(name, result)
+    if result.unfinished and is_error and name in read_working_cases():
+        # Listed: the refusal is the error the case expects.
+        result = dataclasses.replace(result, refusal=None, unfinished=False,
+                                     diagnostics=f"{result.diagnostics}{result.refusal}\n")
     if result.refusal is not None:
         check_refused_case(name, expected_diag, result.diagnostics)
         # Against diag.txt: a leg may stand on a line only it still has.
@@ -178,7 +185,7 @@ def _check_case(name: str, case_dir: Path, main_src: Path, request) -> None:
         if errors:
             pytest.fail("\n".join(errors), pytrace=False)
         if name in read_working_cases():
-            pytest.fail(f"The backend refuses a listed case: {result.refusal}",
+            pytest.fail(f"The compiler refuses a listed case: {result.refusal}",
                         pytrace=False)
         if UPDATE_EXPECTED:
             pytest.fail(f"Nothing to regenerate, no program runs: {result.refusal}",

@@ -6,8 +6,12 @@ from typing import Callable
 def take(cb: Send[Callable[[int32], None]]) -> None:
     cb(1)
 
+# `print` in a lambda is not supported yet.
+def show(s: str, n: int32) -> None:
+    print(s, n)
+
 def main() -> None:
     s = "view"
-    take(lambda n: print(s, n))  # tpyc: error(/'Callable\[\[int32\], None\]' is not Send/)
+    take(lambda n: show(s, n))  # tpyc: error(/'Callable\[\[int32\], None\]' is not Send/)
 
 main()

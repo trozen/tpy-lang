@@ -1,7 +1,4 @@
-# print(*gen()) is refused: print walks a sequence in place, and walking a
-# generator while printing would interleave its side effects with the output
-# (CPython drains it first). The message names the list(...) spelling
-# (docs/LANGUAGE_FEATURES.md, the print bullets of the builtins section).
+# `print` does not unpack an argument yet.
 from typing import Iterator
 
 
@@ -12,7 +9,7 @@ def countdown(n: int) -> Iterator[int]:
 
 
 def main() -> None:
-    print(*countdown(3))  # tpyc: error(/print\(\) can unpack only a list, Array or Span.*print\(\*list\(\.\.\.\)\)/)
+    print(*countdown(3))  # tpyc: error(/argument in a call of 'print' is not supported yet/)
 
 
 main()

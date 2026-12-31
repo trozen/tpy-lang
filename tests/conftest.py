@@ -53,6 +53,7 @@ from tpyc.compilation_context import activate_compiler
 from tpyc.parse import ParseError
 from tpyc.parse.parser import split_source_lines
 from tpyc.parse.module_settings import module_kind
+from tpyc.diagnostics import NotSupportedYet
 from tpyc.sema import SemanticError, Diagnostic, DiagnosticLevel, format_diagnostics
 from tpyc.compiler import (
     Compiler, CompiledModule, CompileError, BuildLayout, CppCompilerConfig,
@@ -596,11 +597,20 @@ def _get_or_build_persistent_stdlib_cache(root: Path) -> _StdlibCache | None:
             loaded = _load_persistent_stdlib_cache(cache_dir)
             if loaded is not None:
                 return loaded
+        # Every worker asks once, and each would analyze the whole stdlib to
+        # hear the same refusal.
+        refused = cache_dir / ".refused"
+        if refused.exists():
+            raise NotSupportedError([CodeGenError(refused.read_text())])
         _log("stdlib cache: building the stdlib .o files (keyed on the toolchain, "
              "the runtime, the stdlib and the compiler source: the first run on a "
              "machine and the first run after a tpyc edit wait here)...")
         t0 = time.monotonic()
-        cache = _build_persistent_stdlib_cache(cache_dir)
+        try:
+            cache = _build_persistent_stdlib_cache(cache_dir)
+        except NotSupportedError as exc:
+            refused.write_text(exc.message)
+            raise
         if cache is not None:
             _log(
                 f"stdlib cache: built {len(cache.objects)} .o "
@@ -817,6 +827,9 @@ class CompileResult:
     # The backend's refusal of a program the front end accepted, kept out of
     # `diagnostics`: no expected file may hold it. None otherwise.
     refusal: str | None = None
+    # The refusal came from the front end, which got no further: a macro has
+    # no code yet for what the program asks of it.
+    unfinished: bool = False
     hpp_path: Path | None = None
     cpp_path: Path | None = None
     # For multi-module compilation: list of (module_name, hpp_path, cpp_path, is_local) tuples
@@ -1194,6 +1207,10 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
             # bare basename on every host.
             e.filename = Path(e.filename).name
         line = e.format() if isinstance(e, CompileError) else e.format(src_file.name)
+        if isinstance(e, NotSupportedYet):
+            return CompileResult(success=False, refusal=line, unfinished=True,
+                                 diagnostics="".join(f"{w}\n" for w in _accumulated_warnings(compiler)),
+                                 annotation_errors=annotation_errors)
         return dataclasses.replace(_failed(compiler, line),
                                    annotation_errors=annotation_errors)
 
@@ -1212,12 +1229,14 @@ class RunResult:
 # WORKING_CASES_FILE, one test id (`cases/<group>/<case>`) per line. Any other
 # case is NOT_YET_WORKING: the front end gave the case's diagnostics and the
 # backend refused the program. LACKING_DIAGNOSTICS_FILE holds the diagnostics
-# of a diag.txt that no front end gives: a case's id, then its lines, indented.
+# of a diag.txt that no front end gives: a case's id, then its lines, indented;
+# a line after EXTRA is one given for now that diag.txt does not have.
 WORKING_CASES_FILE = TESTS_DIR / "working_cases.txt"
 LACKING_DIAGNOSTICS_FILE = TESTS_DIR / "lacking_diagnostics.txt"
 RIGHT = "right"
 NOT_YET_WORKING = "not yet working"
 _LACKING_INDENT = "    "
+EXTRA = "+ "
 
 
 def read_working_cases() -> frozenset[str]:
@@ -1236,24 +1255,42 @@ def read_lacking_diagnostics() -> dict[str, list[str]]:
     return out
 
 
+def stopped_elsewhere(name: str, result: CompileResult) -> CompileResult:
+    """`result`, as a refusal where the error that ended the compile is one
+    the case is listed to stop at for now."""
+    said = result.diagnostics.splitlines()
+    if (result.success or result.refusal is not None or not said
+            or EXTRA + said[-1] not in read_lacking_diagnostics().get(name, [])):
+        return result
+    return dataclasses.replace(result, refusal=said[-1], unfinished=True)
+
+
 def check_refused_case(name: str, expected_diag: Path, diagnostics: str) -> None:
-    """A case the backend refused is not yet working only if the front end is
-    right: `diagnostics` is diag.txt without exactly the lines the case is
-    listed to lack. Compared in update mode too, which has nothing to write."""
+    """A refused case is not yet working only if the front end is right:
+    `diagnostics` is diag.txt without exactly the lines the case is listed to
+    lack, and with those listed as EXTRA. Compared in update mode too, which
+    has nothing to write."""
     expected = expected_diag.read_text() if expected_diag.exists() else ""
     lacking = read_lacking_diagnostics().get(name, [])
     want = expected.splitlines()
+    got = diagnostics.splitlines()
     for line in lacking:
+        if line.startswith(EXTRA):
+            if (extra := line.removeprefix(EXTRA)) not in got:
+                pytest.fail(f"{LACKING_DIAGNOSTICS_FILE.name}: {name}: no longer "
+                            f"given: {extra}", pytrace=False)
+            got.remove(extra)
+            continue
         if line not in want:
             pytest.fail(f"{LACKING_DIAGNOSTICS_FILE.name}: {name}: not a line of "
                         f"{expected_diag}: {line}", pytrace=False)
         want.remove(line)
-    got = diagnostics.splitlines()
     if got != want:
         less = f" less the lines {LACKING_DIAGNOSTICS_FILE.name} lists" if lacking else ""
         pytest.fail(
             f"The front end's diagnostics differ: {expected_diag}{less}\n"
-            + _format_unified_diff("".join(f"{line}\n" for line in want), diagnostics,
+            + _format_unified_diff("".join(f"{line}\n" for line in want),
+                                   "".join(f"{line}\n" for line in got),
                                    fromfile="expected", tofile="actual"), pytrace=False)
 
 

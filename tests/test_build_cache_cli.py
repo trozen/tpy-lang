@@ -206,7 +206,6 @@ def test_build_cache_lifecycle(tmp_path: Path, request: pytest.FixtureRequest) -
     assert "second" in r.stdout
 
 
-@needs_backend
 def test_inline_program_build_dir_is_removed(
     tmp_path: Path, request: pytest.FixtureRequest,
 ) -> None:

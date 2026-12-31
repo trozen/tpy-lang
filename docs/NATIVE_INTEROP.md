@@ -1442,7 +1442,7 @@ A host that wants none of this builds with `tpyc --no-signals`, which adds the
 C++ define `TPY_NO_SIGNALS` to every compile. The generated code is the same;
 the runtime changes under the define:
 
-- `tpy::check_signals()`, the manipulator that ends every print chain, and
+- `tpy::check_signals()`, called after every print, and
   `tpy::DeferSignals` are empty, so `print`, `sys.stdout` / file I/O and
   cleanup bodies carry no check and no thread-local access.
 - `time.sleep` and `input()` are the plain calls, a socket wait polls the

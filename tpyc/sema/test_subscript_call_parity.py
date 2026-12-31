@@ -272,7 +272,11 @@ def f() -> None:
     u = 1
     us.__setitem__(0, u)
     u = 5000000000
-    print(ws, us)
+    take(ws, us)
+
+
+def take(ws: list[int], us: list[int]) -> None:
+    pass
 """
 
 

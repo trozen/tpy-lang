@@ -76,7 +76,7 @@ def formatting() -> None:
 
 def unary() -> None:
     # Negation and inversion of a folded value past int64.
-    print("neg", -(-2**63), ~(2**63), -(2**40))
+    print("neg", -(-2**63), ~(2**63), -(2**40))  # tpyc: warning(/literal 9223372036854775808 .*BigInt/)
 
 
 def operands() -> None:

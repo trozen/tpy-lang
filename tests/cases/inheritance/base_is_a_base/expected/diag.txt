@@ -28,6 +28,7 @@ part_equality.py:121: warning: 'NoPt' passed as 'Pt': calls through parameter 'e
 part_equality.py:122: warning: 'NoPt' passed as 'Pt': calls through parameter 'key' of dict.get run 'Pt.__eq__', not 'NoPt.__eq__' (static dispatch)
 part_equality.py:124: warning: 'EqL' passed as 'list[int32]': calls through parameter 'value' of list.count run 'list.__eq__', not 'EqL.__eq__' (static dispatch)
 part_equality.py:126: warning: 'EqL' passed as 'list[int32]': calls through parameter 'other' of list.__eq__ run 'list.__eq__', not 'EqL.__eq__' (static dispatch)
+part_equality.py:169: warning: copies list[int32] into a temporary; use copy() to make this explicit
 part_iter_truth.py:9: warning: Method 'Sevens.__iter__' hides 'list.__iter__' -- any 'list' reference will call 'list.__iter__', not 'Sevens.__iter__' (differs from Python's dynamic dispatch)
 part_iter_truth.py:72: warning: Method 'SevStr.__iter__' hides 'list.__iter__' -- any 'list' reference will call 'list.__iter__', not 'SevStr.__iter__' (differs from Python's dynamic dispatch)
 part_iter_truth.py:80: warning: Method 'SevSet.__iter__' hides 'set.__iter__' -- any 'set' reference will call 'set.__iter__', not 'SevSet.__iter__' (differs from Python's dynamic dispatch)

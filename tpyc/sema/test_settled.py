@@ -665,11 +665,11 @@ def test_a_cast_literal_with_no_number_slot_takes_the_cast() -> None:
         "from typing import cast\n"
         "from tpy import int8, int64\n"
         "def f() -> None:\n"
-        "    print(cast(float, 46), cast(int64, 47), cast(int8, 300))\n"
+        "    print(cast(float, 46), cast(int64, 47), f'{cast(int8, 300)}')\n"
         "    print(hash(cast(int64, 48)))\n")
     assert S.final_type(m, _one(m, 46)) == FLOAT
-    # print reads the bare token; a cast that cannot hold the value is none.
-    assert S.final_type(m, _one(m, 47)) == INT32
+    assert S.final_type(m, _one(m, 47)) == INT64
+    # An f-string part has no slot, and a cast that cannot hold the value is none.
     assert S.final_type(m, _one(m, 300)) == INT32
     assert S.final_type(m, _one(m, 48)) == INT64
 

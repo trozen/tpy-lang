@@ -270,9 +270,9 @@ inline void check_signals() {
     }
 }
 
-// The same check as a stream manipulator, the last token of every generated
-// print chain (`std::cout << x << "\n" << ::tpy::check_signals;`): a Ctrl-C
-// that arrived while the line was written is raised once it is out, like the
+// The same check as a stream manipulator, at the end of a chain
+// (`std::cout << x << "\n" << ::tpy::check_signals;`): a Ctrl-C that arrived
+// while the line was written is raised once it is out, like the
 // sys.stdout.write check point. The standard inserter calls a manipulator
 // directly, so the throw is not caught into badbit.
 inline std::ostream& check_signals(std::ostream& os) {

@@ -1770,6 +1770,10 @@ class MethodAnalyzer:
         macro_site = self.calls.unwalked_macro_site(expr, expr.method)
         if macro_site is not None:
             return macro_site
+        path = name_path(expr.obj)
+        if path is not None and self.calls.analyzer.call_expander.is_shadowed(
+                module_name, expr.method, path[0]):
+            raise self.ctx.error(f"'{'.'.join([*path, expr.method])}' is not callable", expr)
 
         raise self.ctx.error(f"Module '{module_name}' has no function '{expr.method}'", expr)
 

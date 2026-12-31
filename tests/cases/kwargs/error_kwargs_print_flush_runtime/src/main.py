@@ -1,6 +1,6 @@
-# Error: print() requires flush= to be a bool literal (no runtime values yet).
+# print() does not take flush= yet (TODO.md "What the `print` macro does not do yet").
 def main() -> None:
     flag = True
-    print("hello", flush=flag)  # tpyc: error(/'flush' argument must be a bool literal/)
+    print("hello", flush=flag)  # tpyc: error(/print\(\) with 'flush=' is not supported yet/)
 
 main()

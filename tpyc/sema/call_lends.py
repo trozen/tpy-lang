@@ -1248,8 +1248,6 @@ def _measured_retention(fi: 'FunctionInfo', index: int,
     if kind is CalleeFact.CALLABLE or (index == -1 and is_frame_factory(fi)):
         return Retention.MEASURED
     root = fi.root
-    if root.keeps_no_argument:
-        return None
     # The one place this verdict departs from the classification: whether
     # a binding's code runs (`_runs_binding`), not whether it records a
     # fact. A binding's conventions stamped at registration classify it

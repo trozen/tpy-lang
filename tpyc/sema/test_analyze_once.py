@@ -32,21 +32,18 @@ def test_a_closed_node_met_again_hands_back_its_record():
         "    return n\n"
         "def main() -> None:\n"
         "    x: int32 = 1\n"
-        "    print(f(x))\n"
+        "    y = f(x)\n"
         "main()\n")
     entry = _entry(modules)
     main = next(f for f in entry.ast.functions if f.name == "main")
     calls: list[TpyCall] = []
 
     def on_expr(e) -> None:
-        if (isinstance(e, TpyCall) and isinstance(e.func, TpyName)
-                and e.func.name == "print"):
+        if isinstance(e, TpyCall):
             calls.append(e)
 
     walk_body_stmts(main.body, on_expr, lambda s: None)
-    (call,) = calls[0].args
-    while not isinstance(call, TpyCall):
-        call = call.expr
+    (call,) = calls
     (arg,) = call.args
     while not isinstance(arg, TpyName):
         arg = arg.expr

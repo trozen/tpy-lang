@@ -4,6 +4,7 @@ it (`TpyModule.run_statements`), in source order.
 from __future__ import annotations
 
 import bisect
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -11,10 +12,10 @@ from .identity_map import IdentityMap
 from .outer_names import OwnKind
 from .parse.nodes import (
     ImportRecord, RunStatement, SourceLocation, TpyBreak, TpyContinue, TpyDelVar,
-    TpyEnum, TpyExpr, TpyForEach, TpyFunction, TpyIf, TpyModule, TpyNestedDef,
+    TpyBinOp, TpyEnum, TpyExpr, TpyForEach, TpyFunction, TpyIf, TpyIfExpr, TpyModule, TpyNestedDef,
     TpyProtocol, TpyRecord, TpyWhile, statement_binds,
     TpyNamedExpr, TpyStmt, TpyVarDecl, sure_walrus_targets,
-    walk_expr_tree, walrus_bindings, written_names,
+    unanalyzed_truth, walk_expr_tree, walrus_bindings, written_names,
 )
 
 
@@ -319,6 +320,60 @@ def redefinition_message(name: str, by: str, line: int | None,
             f"a module-level name has one definition in TPy")
 
 
+def _live_walruses(exprs: Iterable[TpyExpr | None]) -> set[str]:
+    """The names a `:=` under `exprs` binds, but for operands that never run."""
+    out: set[str] = set()
+    stack = list(exprs)
+    while stack:
+        e = stack.pop()
+        if e is None:
+            continue
+        if isinstance(e, TpyNamedExpr):
+            out.add(e.target)
+        if isinstance(e, TpyBinOp) and e.op in ("&&", "||") \
+                and unanalyzed_truth(e.left) is (e.op == "||"):
+            stack.append(e.left)
+        elif isinstance(e, TpyIfExpr) and (truth := unanalyzed_truth(e.condition)) is not None:
+            stack += [e.condition, e.then_expr if truth else e.else_expr]
+        else:
+            stack += e.children()
+    return out
+
+
+def _assigned_names(statements: list[RunStatement]) -> frozenset[str]:
+    """The names the module assigns or deletes: in its statements, or in a def
+    that declares them `global`. An arm that never runs assigns nothing."""
+    out: set[str] = set()
+
+    def walk(stmts: list[TpyStmt], among: set[str] | None) -> None:
+        for s in stmts:
+            if not isinstance(s, TpyVarDecl) or s.binds_value:
+                names = written_names(s, walrus=False) | _live_walruses(s.exprs())
+                out.update(names if among is None else names & among)
+            if isinstance(s, TpyNestedDef):
+                enter(s.func)
+            elif isinstance(s, TpyIf):
+                truth = unanalyzed_truth(s.condition)
+                walk(s.then_body if truth is not False else [], among)
+                walk(s.else_body if truth is not True else [], among)
+            elif isinstance(s, TpyWhile) and unanalyzed_truth(s.condition) is False:
+                walk(s.orelse, among)
+            else:
+                for body in s.sub_bodies():
+                    walk(body, among)
+
+    def enter(func: TpyFunction) -> None:
+        walk(func.body or [], set(func.names_global))
+
+    for stmt in statements:
+        if isinstance(stmt.node, list):
+            walk(stmt.node, None)
+        else:
+            for func in stmt.functions():
+                enter(func)
+    return frozenset(out)
+
+
 _DEFINING = (RunBindingKind.DEFINITION, RunBindingKind.TYPE_ALIAS,
              RunBindingKind.IMPORT)
 
@@ -343,6 +398,7 @@ class ModuleBindings:
         self._by_name: dict[str, list[RunBinding]] = {}
         for b in self._in_order:
             self._by_name.setdefault(b.name, []).append(b)
+        self._assigned: frozenset[str] | None = None
 
     def statement_bindings(self, stmt: RunStatement) -> list[RunBinding]:
         """The names run statement `stmt` of the module binds, in its
@@ -402,6 +458,13 @@ class ModuleBindings:
         read in the module means it, one above the statement too."""
         held = self.held_binding(name)
         return held is not None and held.kind in _DEFINING
+
+    def assigns(self, name: str) -> bool:
+        """Whether the module assigns or deletes `name` anywhere, by any form:
+        the name is then its variable in the whole file."""
+        if self._assigned is None:
+            self._assigned = _assigned_names(self.statements)
+        return name in self._assigned
 
     def reassigns(self, name: str, star: ImportRecord | None) -> bool:
         """Whether an assignment that runs whenever the module does binds

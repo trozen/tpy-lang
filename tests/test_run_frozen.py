@@ -136,6 +136,10 @@ _BUILT = {
     "bad_cpp": MadeUp(rf.NO_BUILD, "the C++ does not build", _NATIVE + "print(act(3))\n", "3\n",
                       native=_native("return no_such_name;"), evidence="no_such_name"),
 }
+_NOT_YET_COMPILED = {
+    "native", "panic_right", "expected_warning", "abort_after_output", "raise_after_output",
+    "panic_text", "panic_output", "warned_unasked", "warned_and_different", "stdin",
+    "freed", "past_end", "overflow", "bad_cpp"}
 _COMPILED_ONLY = {
     "error_right": MadeUp(rf.RIGHT, "", _REFUSED, diag=_REFUSED_ERROR, refused=True),
     # tpyc drops the warnings of a program it refuses.
@@ -410,7 +414,7 @@ def test_no_child_is_left(tmp_path: Path, then: str, reason: str) -> None:
 
 @_needs_build
 @pytest.mark.parametrize("name", [
-    n if n == "refused_program" else pytest.param(n, marks=needs_backend) for n in _BUILT])
+    pytest.param(n, marks=needs_backend) if n in _NOT_YET_COMPILED else n for n in _BUILT])
 def test_verdict(tmp_path: Path, name: str) -> None:
     _check(tmp_path, name, _BUILT[name])
 

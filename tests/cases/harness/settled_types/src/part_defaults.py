@@ -29,8 +29,8 @@ class Bag:
 
 def positions(n: int) -> None:
     print("d_pair", pair(int64(3)), Cell[int64]().a)
-    # `cast` hands back its argument at its own type
-    print("d_cast", cast(int64, 8))  # tpyc: settled(8: int32)
+    # a cast's argument at a parameter takes the cast's type
+    print("d_cast", cast(int64, 8))  # tpyc: settled(8: int64)
     # a comprehension's result fields at its element type
     ys: list[int64] = [i * 2 for i in range(3)]  # tpyc: settled(2: int32) settled(3: int32)
     bag = Bag()

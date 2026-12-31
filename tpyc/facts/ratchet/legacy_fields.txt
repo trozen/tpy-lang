@@ -86,7 +86,6 @@ FunctionInfo.is_property_setter
 FunctionInfo.is_pure
 FunctionInfo.is_staticmethod
 FunctionInfo.is_transient
-FunctionInfo.keeps_no_argument
 FunctionInfo.kwarg_name
 FunctionInfo.name
 FunctionInfo.native_cpp_return_type

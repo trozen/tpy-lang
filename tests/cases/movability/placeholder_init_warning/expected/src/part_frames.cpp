@@ -123,8 +123,8 @@ __coro_co co() {
 //     w = Noisy(14)
 //     for v in gen_wrap(w):
 //         print("gen_wrap", v)
-//     # Each result bound first: print writes an earlier argument before a
-//     # later one runs (BUGS.md#print-args-interleave-output).
+//     # Each result bound first: the coroutine and the generator write lines of
+//     # their own.
 //     r = asyncio.run(co())
 //     print("async", r)
 //     m = Wrap2(Noisy(15))

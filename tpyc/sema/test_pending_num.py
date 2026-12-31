@@ -1644,7 +1644,7 @@ def test_versions_leave_open(params: list[str], value: tuple[str, str],
 def test_builtin_readers_leave_open(use: str, stays_open: bool) -> None:
     comp = Compiler.from_source(
         _OPEN_PRELUDE + "def i64() -> int64: return 1\n"
-        f"def main() -> None:\n    i = 1\n    print({use})\n"
+        f"def main() -> None:\n    i = 1\n    x = {use}\n"
         "    i = 5000000000\n", lib_dirs=[get_lib_dir() / "tpy"])
     if stays_open:
         comp.compile()

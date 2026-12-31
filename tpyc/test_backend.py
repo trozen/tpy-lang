@@ -36,11 +36,11 @@ def twice(n: int) -> int:
     return n << 1
 
 
-print(twice(LIMIT))
+[twice(LIMIT)]
 """
 _REFUSED = [
     "prog.py:7: error: compiling the operator << is not supported yet",
-    "prog.py:10: error: compiling a call of print is not supported yet"]
+    "prog.py:10: error: compiling a list is not supported yet"]
 
 _WORKS = """\
 from tpy import int32

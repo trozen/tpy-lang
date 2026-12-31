@@ -357,9 +357,9 @@ int main() {
         file_saw = true;
     }
     check(file_saw, "a pending interrupt is raised by a file write");
-    // A generated print chain ends in the check_signals manipulator: the
-    // line is written, then the pending interrupt raised; nothing pending is
-    // a no-op.
+    // The check_signals manipulator at the end of an output chain: the text
+    // is written, then the pending interrupt raised; nothing pending is a
+    // no-op. (A `print` ends in a call of the function of that name.)
     tpy::request_interrupt();
     bool print_saw = false;
     try {

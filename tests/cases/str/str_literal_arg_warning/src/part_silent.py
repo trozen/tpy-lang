@@ -34,8 +34,10 @@ def main() -> None:
     print("range", str(100), str(2147483647), str(-2147483648))  # tpyc: ok
     # an overload won by its int64 parameter
     print("ov", ov(5000000000))  # tpyc: ok
-    # print and f-string operands are not protocol parameters
-    print("fstr", f"{5000000000}", 5000000000)  # tpyc: ok
+    # an f-string operand is not a protocol parameter
+    print("fstr", f"{5000000000}")  # tpyc: ok
+    # a value of print is one, as str()'s is
+    print("fstr", 5000000000)  # tpyc: warning(/literal 5000000000 .*passed as int/)
     # a generic T parameter does not warn (yet), even bound by Stringable
     print("generic", gs(5000000000))  # tpyc: ok
     # a losing protocol candidate: the int64 variant wins

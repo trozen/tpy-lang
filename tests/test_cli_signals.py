@@ -234,7 +234,6 @@ def test_cli_signal_lifecycle(
 
 
 @pytest.mark.skipif(os.name != "posix", reason="requires POSIX signals")
-@needs_backend
 def test_sigint_during_build(tmp_path: Path, request: pytest.FixtureRequest) -> None:
     """A Ctrl-C while the C++ compiles run ends the driver the way CPython
     ends on an uncaught KeyboardInterrupt (by SIGINT, no traceback) and

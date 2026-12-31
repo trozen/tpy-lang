@@ -645,14 +645,14 @@ def test_adopts_beside_a_borrow():
 
 @pytest.mark.parametrize("source, count", [
     ("def f(a: str, b: String, c: StrView, d: char) -> None:\n"
-     "    print(a + a, a + b, a + c, a + d)\n", 4),
+     "    x = (a + a, a + b, a + c, a + d)\n", 4),
     ("def f(a: bytes, b: bytearray, c: BytesView) -> None:\n"
-     "    print(a + a, a + b, a + c)\n", 3),
+     "    x = (a + a, a + b, a + c)\n", 3),
 ])
 def test_concat_adopts_its_left_operand(source, count):
     entry = _entry("from tpy import String, StrView, char, BytesView\n" + source)
     adopted = [op.resolved_binop.method.root.adopted_params
-               for op in entry.ast.functions[0].body[0].expr.args]
+               for op in entry.ast.functions[0].body[0].init.elements]
     assert adopted == [frozenset({-1})] * count
 
 

@@ -37,7 +37,7 @@ os.environ.setdefault("TPY_ASSERT_CALL_BINDINGS", "1")
 from tpyc.compilation_context import activate_compiler
 from tpyc.facts import FactState
 from tpyc.identity_map import IdentityMap
-from tpyc.testing import refusal_problem
+from tpyc.testing import refusal_problem, said_by
 from tpyc.typesys import BUILTIN_RETURN_EXCEPTIONS, RenderEnv, clear_all_compilation_state
 
 
@@ -119,7 +119,7 @@ def pytest_runtest_makereport(item, call):
         report.longrepr = "a backend compiles the program now: remove the needs_backend mark"
         return report
     # Without pytest's repr of the operands, which quotes the output again, cut.
-    message = re.split(r"^assert ", str(call.excinfo.value), maxsplit=1, flags=re.MULTILINE)[0]
+    message = re.split(r"^assert ", said_by(call.excinfo.value), maxsplit=1, flags=re.MULTILINE)[0]
     problem = refusal_problem("\n".join(
         [message, *(text for _title, text in report.sections)]))
     if problem is None:

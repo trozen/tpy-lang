@@ -42,6 +42,8 @@ def refuse_form(f: Func) -> None:
                         (i.is_generator, "a generator"),
                         (i.is_classmethod, "a classmethod"),
                         (i.error_return_type is not None, "a function that returns its error"),
+                        (i.native_cpp_return_type not in (None, i.return_type),
+                         "a native function whose C++ result has a type of its own"),
                         (any(p.is_variadic or p.is_kwargs for p in i.params),
                          "a parameter that takes any number of arguments")):
         if is_it:

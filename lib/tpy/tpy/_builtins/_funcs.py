@@ -759,9 +759,6 @@ def input(prompt: str, /) -> String: ...
 
 # -- Special-handling builtins (custom sema/codegen, signatures are illustrative) --
 
-@builtin_function("builtins.print")
-def print(*args, sep: str = " ", end: str = "\n"): ...
-
 @builtin_function("builtins.isinstance")
 def isinstance(obj, class_or_tuple, /) -> bool: ...
 

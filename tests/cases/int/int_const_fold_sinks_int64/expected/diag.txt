@@ -1,3 +1,5 @@
+main.py:79: warning: Integer literal 9223372036854775808 is outside default int64 range; inferring int (BigInt).
+main.py:79: warning: Integer literal -9223372036854775809 is outside default int64 range; inferring int (BigInt).
 main.py:126: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
 main.py:126: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
 main.py:126: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.

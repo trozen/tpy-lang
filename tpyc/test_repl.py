@@ -402,10 +402,9 @@ def test_repl_writes_inline_generator_bodies_beside_the_header():
 
 
 
-@needs_backend
-def test_repl_writes_the_cycle_forward_headers(tmp_path):
-    # Each member of an import cycle includes its peers' `<mod>_fwd.hpp`;
-    # the REPL writes its own files, so it writes those too.
+def test_repl_writes_the_headers_of_an_import_cycle(tmp_path):
+    # The members of an import cycle include each other's header; the REPL
+    # writes its own files, so it writes both.
     (tmp_path / "cyc_a.py").write_text(
         "import cyc_b\ndef fa() -> int:\n    return cyc_b.fb()\n")
     (tmp_path / "cyc_b.py").write_text(
@@ -416,7 +415,7 @@ def test_repl_writes_the_cycle_forward_headers(tmp_path):
                                                    maybe_auto_print=False)
     assert success, output
     for name in ("cyc_a", "cyc_b"):
-        assert (session.temp_dir / f"{name}_fwd.hpp").exists(), name
+        assert (session.temp_dir / f"{name}.hpp").exists(), name
 
 
 def test_setup_readline_survives_unparseable_history(monkeypatch, tmp_path):

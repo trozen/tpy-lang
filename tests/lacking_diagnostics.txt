@@ -80,6 +80,8 @@ cases/builtins/error_borrow_call_conditional_operand
     main.py:20: error: in function 'main': this construct is not yet supported by C++ code generation (expr.call:call.native_arg.record_f1_slot)
 cases/builtins/error_borrow_result_copy_varargs
     main.py:40: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:call.ret_type.record_rvalue)
+cases/builtins/min_max_key_user_type
+    + main.py:25: error: Record 'str' has no field 'prio'
 cases/bytes/error_bytearray_call_slice_read
     main.py:11: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.for_each:subscript.slice_shape)
 cases/bytes/error_bytearray_element_receiver
@@ -150,8 +152,20 @@ cases/calls/error_tuple_literal_owned_str_element
     main.py:19: error: in function 'h': this construct is not yet supported by C++ code generation (expr.tuple_literal)
 cases/calls/error_varargs_tuple_literal_ref_element
     main.py:15: error: in function 'main': this construct is not yet supported by C++ code generation (expr.tuple_literal)
+cases/calls/varargs_print
+    + main.py:5: error: No matching overload for 'print' with argument types (varargs[int])
 cases/class_const/error_classvar_write_via_optional_field
     main.py:23: error: in function 'store': this construct is not yet supported by C++ code generation (stmt.assign:assign.field_write_shape)
+cases/control_flow/dead_arm_rule
+    kin.py:22: warning: isinstance() check against 'Wing' on 'Fin' folds to False (static dispatch; use @dynamic for runtime type checks): 'Ray' derives both
+    kin.py:29: warning: class pattern 'Wing' on 'Fin' never matches (static dispatch; use @dynamic for runtime type checks): 'Ray' derives both
+    kin.py:36: warning: isinstance() check against 'Wing' on 'Fin' folds to False (static dispatch; use @dynamic for runtime type checks): 'Ray' derives both
+    main.py:1419: warning: non-exhaustive match on 'None'; missing: None (add 'case _: pass' to suppress)
+    main.py:1443: warning: non-exhaustive match on 'None'; missing: None (add 'case _: pass' to suppress)
+    main.py:1463: warning: non-exhaustive match on 'None'; missing: None (add 'case _: pass' to suppress)
+    main.py:1507: warning: non-exhaustive match on 'int32'; no unconditional catch-all arm (add 'case _: pass' to suppress)
+    main.py:1826: warning: isinstance() check against 'Bird' on 'Bat' folds to False (static dispatch; use @dynamic for runtime type checks): 'Griffin' derives both
+    main.py:376: warning: isinstance() check against 'Bird' on 'Bat' folds to False (static dispatch; use @dynamic for runtime type checks): 'Griffin' derives both
 cases/control_flow/error_arm_placed_decl_readonly_slot
     main.py:17: error: in function 'f': this construct is not yet supported by C++ code generation (expr.method_call:method.recv.name_absent)
 cases/control_flow/error_dead_arm_global_unseeded
@@ -230,6 +244,8 @@ cases/defaults/error_field_default_optional_view_literal
     main.py:9: error: default of field 'obv': this construct is not yet supported by C++ code generation (default:field_write.lift.storage)
 cases/defaults/error_frame_method_alias_str_default
     main.py:21: error: default value: this construct is not yet supported by C++ code generation (default:call.arg_shape.union)
+cases/dict/dict_views_print
+    + main.py:4: error: No matching overload for 'print' with argument types (dict_keys[str, int32])
 cases/dict/error_comp_single_var_items_view
     main.py:9: error: in function 'main': this construct is not yet supported by C++ code generation (expr.list_comp)
 cases/dict/error_dict_comp_bare_name_tuple_value
@@ -258,6 +274,8 @@ cases/dynamic_attrs/error_getattr_call_receiver
     main.py:17: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:getattr.recv_shape)
 cases/dynamic_attrs/error_setattr_call_value
     main.py:23: error: in function 'use': this construct is not yet supported by C++ code generation (stmt.assign)
+cases/enum/enum_int_enum_neg
+    + main.py:18: error: internal: no method of the operator - (from the analysis)
 cases/exceptions/error_base_init_walrus_part
     main.py:10: error: in the constructor of 'Tagged': this construct is not yet supported by C++ code generation (ctor.base_init)
 cases/exceptions/error_gen_handler_capture_over_frame_local
@@ -346,6 +364,14 @@ cases/generators/error_yield_record_into_union
     main.py:24: error: in function 'gen': this construct is not yet supported by C++ code generation (stmt.yield:return.copy_undeclared)
 cases/generators/gen_yield_view_from_frame
     main.py:44: warning: the temporary 'b"xy"' lives only until the end of this statement, but 'raw' still views it and is read on line 45; bind 'b"xy"' to a variable before this statement
+cases/generics/assoc_type_bound_compound
+    + main.py:26: error: Type argument 'IntListBox' does not satisfy bound 'Container[list[readonly[Stringable]]]' for type parameter 'T' of 'first'
+cases/generics/assoc_type_multiparam_bound
+    + main.py:57: error: Cannot infer type arguments for 'take_first'. Specify explicitly: take_first[K, V, T](...)
+cases/generics/assoc_type_multiparam_swap
+    + main.py: error: Unknown type parameter 'V'
+cases/generics/assoc_type_multiparam_three
+    + main.py:48: error: Cannot infer type arguments for 'get_a'. Specify explicitly: get_a[A, B, C, T](...)
 cases/generics/error_escaping_hoist_open_t_tuple
     main.py:23: error: in function 'factory': this construct is not yet supported by C++ code generation (stmt.if:hoist.no_form)
 cases/generics/error_generic_arg_record_element_tuple_literal
@@ -358,6 +384,7 @@ cases/generics/error_generic_optional_branch_call_first_decl
     main.py:14: error: in function 'branch': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.opt_slot_source)
 cases/generics/error_generic_optional_const_source
     main.py:21: error: in function 'ro_then_none': this construct is not yet supported by C++ code generation (stmt.return:return.const_source)
+    + main.py:25: error: List literal element 1 has type C, incompatible with annotated element type bool
 cases/generics/error_generic_optional_copy_first_decl
     main.py:13: error: in function 'first': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.opt_slot_source)
 cases/generics/error_generic_optional_for_target
@@ -438,6 +465,34 @@ cases/globals/error_optional_global_unpack_target
     main.py:17: error: at module level: this construct is not yet supported by C++ code generation (stmt.tuple_unpack)
 cases/harness/error_reject_diagnostic
     main.py:17: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:field.receiver_shape)
+cases/imports/import_after_unbound_name
+    + main.py:30: error: internal: no conversion to the type that is due (from the analysis)
+cases/inference/annotation_holes
+    part_callables.py:70: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+    part_callables.py:71: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+    part_module.py:19: warning: ALL_CAPS variable 'GV' without Final annotation; use Final[StrView] if this is a constant
+    part_module.py:36: warning: ALL_CAPS variable 'GC' without Final annotation; use Final[StrView] if this is a constant
+    part_module.py:37: warning: ALL_CAPS variable 'GC_T' without Final annotation; use Final[StrView] if this is a constant
+    part_partial.py:67: warning: `Ptr[int32] | None` is redundant -- `Ptr[int32]` is already nullable; drop the `| None`
+    part_partial.py:69: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+    part_partial.py:75: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+    part_partial.py:76: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+    part_partial.py:77: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+    part_resolve.py:48: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+    part_resolve.py:49: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+    part_resolve.py:127: warning: Own[T | None] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+    part_resolve.py:179: warning: Own[V | None] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+    part_resolve.py:38: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+    part_resolve.py:39: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+    part_resolve.py:45: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+    part_resolve.py:46: warning: `Ptr[int32] | None` is redundant -- `Ptr[int32]` is already nullable; drop the `| None`
+    part_resolve.py:60: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+    part_resolve.py:61: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+    part_views.py:13: warning: may copy T into field if not a value type; use copy() to make this explicit
+    part_views.py:102: warning: copies list[StrView] into owned storage; use copy() to make this explicit
+    part_views.py:103: warning: copies list[StrView] into owned storage; use copy() to make this explicit
+    main.py:20: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+    main.py:25: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 cases/inference/error_nested_literal_element_concat
     main.py:15: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.var_decl:binop.shape.+)
 cases/inference/error_sibling_arm_annotation_with_reuse
@@ -507,12 +562,13 @@ cases/iterators/error_genexpr_user_iterable
     main.py:18: error: in function 'main': this construct is not yet supported by C++ code generation (expr.genexpr)
 cases/iterators/error_narrowed_opt_user_iterator
     main.py:25: error: in function 'total': this construct is not yet supported by C++ code generation (stmt.for_each:iter.user_iterator.name)
-cases/iterators/error_range_step_wide_literal
-    main.py:10: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.for_each:iter.range_shape)
 cases/iterators/error_str_dunder_iter_non_storage_sink
     main.py:6: error: in function 'main': this construct is not yet supported by C++ code generation (expr.method_call:method.view.ret_type)
 cases/iterators/error_str_dunder_iter_print_arg
     main.py:6: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:method.view.ret_type)
+    + main.py:6: error: No matching overload for 'print' with argument types (Iterator[char])
+cases/iterators/span_iter
+    + main.py:28: error: No matching overload for 'print' with argument types (Iterator[int32])
 cases/iterators/warn_comp_iter_mutation
     part_bound.py:12: warning: this call may move the element the iteration over 'xss[0]' still walks, and the loop continues on line 9; iterate over a copy ('copy(xss[0])'), or make the changes after the loop
     part_bound.py:21: warning: this call may move the element the iteration over 'xss[0]' still walks, and the loop continues on line 19; iterate over a copy ('copy(xss[0])'), or make the changes after the loop
@@ -552,10 +608,14 @@ cases/iterators/warn_comp_iter_mutation
     main.py:16: warning: this call may move the elements of 'xs', but the iteration over 'xs' still walks them and continues on line 16; iterate over a copy ('copy(xs)'), or make the changes after the loop
 cases/kwargs/error_kwargs_print_double_star
     main.py:6: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:print.kwargs)
-cases/kwargs/error_kwargs_print_sep_expr_arg
-    main.py:13: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:print.kwarg_expr_arg_order)
 cases/kwargs/error_kwargs_print_sep_view
     main.py:11: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:print.kwargs)
+cases/kwargs/kwargs_print_file_elem
+    main.py:18: warning: copies _StdStream into owned storage; use copy() to make this explicit
+    main.py:18: warning: copies _StdStream into owned storage; use copy() to make this explicit
+    main.py:24: warning: copies _StdStream into owned storage; use copy() to make this explicit
+    main.py:24: warning: copies _StdStream into owned storage; use copy() to make this explicit
+    main.py:30: warning: copies _StdStream into owned storage; use copy() to make this explicit
 cases/list/comp_multi_for
     main.py:449: warning: this call may move the element the iteration over 'row' still walks, and the loop continues on line 449; iterate over a copy ('copy(row)'), or make the changes after the loop
     main.py:451: warning: this call may move the element the iteration over 'row' still walks, and the loop continues on line 451; iterate over a copy ('copy(row)'), or make the changes after the loop
@@ -689,6 +749,7 @@ cases/mir/accessor_calls
     main.py:124: warning: this call may move the elements of 'c.items', but the iteration over 'c.elems' still walks them and continues on line 122; iterate over a copy ('copy(c.elems)'), or make the changes after the loop
     main.py:186: warning: this call may move the elements of 'c.items', but the iteration over 'c.view_items()' still walks them and continues on line 184; iterate over a copy ('copy(c.view_items())'), or make the changes after the loop
 cases/mir/argument_alias
+    part_tuple_member.py:40: warning: Passing borrowed container 'xs' to non-readonly parameter 'xs' (function may invalidate references)
     part_printing.py:21: warning: 'x' is passed as both 'a' and 'b' of 'two', which modifies it through 'b' while it still uses 'a'; pass a copy ('copy(x)') or restructure so the call does not hand over both
     part_printing.py:44: warning: 'xs' is passed as both 'a' and 'b' of 'forward', which modifies it through 'b' while it still uses 'a'; pass a copy ('copy(xs)') or restructure so the call does not hand over both
     part_printing.py:167: warning: argument 'b' contains 'b.items', which 'ro_two' modifies through parameter 'h' while it still uses 'ro'; pass a copy ('copy(b)') or restructure so the call does not hand over both
@@ -1312,6 +1373,8 @@ cases/operators/error_reference_select_call_operand
     main.py:11: error: in function 'f': this construct is not yet supported by C++ code generation (stmt.var_decl:binop.shape.||)
 cases/operators/error_unary_dunder_elem_operand
     main.py:19: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:subscript.elem.record)
+cases/operators/slice_constructor
+    + main.py:21: error: No matching overload for 'print' with argument types (slice)
 cases/optional/error_block_callable_optional_local
     main.py:21: error: in function 'show': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.opt_slot_source)
 cases/optional/error_block_value_element_nullable_tuple_local
@@ -1414,6 +1477,11 @@ cases/protocols/error_protocol_str_field_free
     main.py:26: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:call.arg_shape.protocol.static)
 cases/protocols/error_template_stub_with_arg
     main.py:9: error: in function 'pick': this construct is not yet supported by C++ code generation (stmt.expr_stmt:method.fi_kind)
+cases/protocols/optional_protocol_tail
+    main.py:276: warning: lambda at line 276 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+    + main.py:88: error: No matching overload for 'print' with argument types (Sized)
+cases/protocols/protocol_self_type
+    + main.py:10: error: No matching overload for 'print' with argument types (Addable)
 cases/readonly/error_auto_readonly_ptr_tuple_return
     main.py:23: error: in function 'pair': this construct is not yet supported by C++ code generation (stmt.return:return.slot_type)
 cases/readonly/error_const_source_mixed_slot
@@ -1446,8 +1514,6 @@ cases/records/error_ctor_mutated_string_param
     main.py:9: error: in the constructor of 'C': this construct is not yet supported by C++ code generation (ctor.param_mutated_string)
 cases/records/error_ctor_nonslice_generic_base
     main.py:19: error: in the constructor of 'NumBox': this construct is not yet supported by C++ code generation (ctor.non_f1_base)
-cases/records/error_ctor_param_reassigned_in_body
-    main.py:6: error: in the constructor of 'Named': this construct is not yet supported by C++ code generation (ctor.param_reassign_copy)
 cases/records/error_deref_native_function_method
     main.py:19: error: in function 'last': this construct is not yet supported by C++ code generation (expr.method_call:method.marker.deref.builtin)
 cases/records/error_field_chain_receiver_nonf1_link
@@ -1516,9 +1582,24 @@ cases/records/error_union_strview_field_other_field
     main.py:22: error: in function 'mark': this construct is not yet supported by C++ code generation (stmt.assign:field_write.lift.storage)
 cases/records/error_user_setitem_str_name_value
     main.py:22: error: in function 'use': this construct is not yet supported by C++ code generation (stmt.assign:setitem.family)
+cases/records/field_admission
+    main.py:445: warning: copies str into field; use copy() to make this explicit
+    main.py:582: warning: copies str into field; use copy() to make this explicit
+    main.py:611: warning: copies list[int32] into owned storage; use copy() to make this explicit
+    main.py:614: warning: lambda at line 614 copies the object 'xs' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
 cases/records/property_borrow_tracking
     main.py:21: warning: this assignment overwrites 'c._items' in place, but 'v' still refers to it and sees the new value on line 22; copy what 'v' refers to first, or use 'v' before this assignment
     main.py:34: warning: this call overwrites 'c._items' in place, but 'v' still refers to it and sees the new value on line 35; copy what 'v' refers to first, or use 'v' before this call
+cases/records/record_traits_definition_order
+    part_shape.py:27: warning: may copy T into field if not a value type; use copy() to make this explicit
+    part_shape.py:36: warning: 'Refused.__init__' does not call 'super().__init__(...)'; TPy default-constructs the 'Exception' part instead
+    part_marker_rebuilds.py:37: warning: may copy T into field if not a value type; use copy() to make this explicit
+cases/records/stub_arg_off_temporary
+    main.py:257: warning: '+=' on 'g' falls back to '__add__' (Grow has no '__iadd__'): the object is updated in place, where Python rebinds 'g' -- define '__iadd__', or write 'g = g + ...'
+    main.py:317: warning: copies Box elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+    main.py:360: warning: copies Box elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+    main.py:401: warning: copies Box elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+    main.py:414: warning: copies Box elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
 cases/records/value_type_placeholder_default_ctor
     main.py:28: warning: 'z' is created empty before the if, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
 cases/returns/error_return_container_borrow_dunder
@@ -1531,6 +1612,8 @@ cases/returns/error_return_union_view_frame_buffer
     main.py:10: error: in function 'f': this construct is not yet supported by C++ code generation (stmt.return:return.union_view_insert)
 cases/returns/error_return_union_view_self_field
     main.py:15: error: in function 'view': this construct is not yet supported by C++ code generation (stmt.return:return.union_view_insert)
+cases/send_sync/frame_closures
+    main.py:27: warning: lambda at line 27 copies the object 'xs' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
 cases/set/error_binop_borrow_returning_operand
     main.py:19: error: in function 'merged': this construct is not yet supported by C++ code generation (stmt.var_decl:binop.shape.|)
 cases/set/error_for_over_set_literal
@@ -1553,10 +1636,10 @@ cases/str/error_reassigned_own_str_param
     main.py:7: error: in function 'grow': this construct is not yet supported by C++ code generation (stmt.var_decl:binop.shape.+)
 cases/str/error_str_element_char_loop
     main.py:5: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.for_each:foreach.subscript_elem_family)
-cases/str/error_str_param_aug_append
-    main.py:8: error: in function 'shout': this construct is not yet supported by C++ code generation (stmt.aug_assign)
 cases/str/error_walrus_view_target
     main.py:8: error: in function 'measure': this construct is not yet supported by C++ code generation (expr.walrus)
+cases/str/ptr_char_text
+    + main.py:91: error: No matching overload for 'print' with argument types (Iterable[char])
 cases/tplib/error_box_field_subscript_recv
     main.py:27: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:method.marker.deref.recv_shape)
 cases/tplib/error_call_rvalue_deref_receiver
@@ -1770,3 +1853,5 @@ cases/union/error_union_tuple_mixed_return
     main.py:23: error: in function 'rec_mixed': this construct is not yet supported by C++ code generation (stmt.return:return.copy_undeclared)
 cases/union/error_wrapper_str_field_read
     main.py:22: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:call.arg_shape.union)
+cases/union/union_assign_narrowing_reassign
+    + main.py:24: error: internal: no type of a value (from the lowering)

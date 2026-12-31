@@ -107,6 +107,32 @@ def test_listed_lacking_diagnostics_are_expected(lists, monkeypatch) -> None:
              src="x = 1  # tpyc: warning(/careful/)\ny = 2  # tpyc: warning(/old backend/)\n")
 
 
+STOP = "main.py:3: error: no such overload"
+
+
+def test_a_case_listed_to_stop_at_another_error_is_not_yet_working(lists, monkeypatch) -> None:
+    stopped = CompileResult(success=False, diagnostics=STOP + "\n")
+    # A line the compile did not come to is lacking like any other.
+    conftest.LACKING_DIAGNOSTICS_FILE.write_text(f"cases/g/one\n    + {STOP}\n")
+    with pytest.raises(pytest.fail.Exception, match="diagnostics differ"):
+        _run(lists, monkeypatch, stopped, diag=WARNING + "\n")
+    conftest.LACKING_DIAGNOSTICS_FILE.write_text(f"cases/g/three\n    {WARNING}\n    + {STOP}\n")
+    with pytest.raises(pytest.xfail.Exception):
+        _run(lists, monkeypatch, stopped, name="cases/g/three", diag=WARNING + "\n")
+    # The entry holds for its own case alone.
+    with pytest.raises(pytest.fail.Exception, match="Diagnostics"):
+        _run(lists, monkeypatch, stopped, name="cases/g/two")
+
+
+def test_a_diagnostic_given_for_now_must_still_be_given(lists, monkeypatch) -> None:
+    conftest.LACKING_DIAGNOSTICS_FILE.write_text(f"cases/g/one\n    + {LOST}\n")
+    with pytest.raises(pytest.fail.Exception, match="no longer given"):
+        _run(lists, monkeypatch, _refused(), name="cases/g/one")
+    conftest.LACKING_DIAGNOSTICS_FILE.write_text(f"cases/g/two\n    + {LOST}\n")
+    with pytest.raises(pytest.xfail.Exception):
+        _run(lists, monkeypatch, _refused(LOST + "\n"), name="cases/g/two")
+
+
 def test_a_refused_case_with_a_wrong_annotation_fails(lists, monkeypatch) -> None:
     with pytest.raises(pytest.fail.Exception, match="careful"):
         _run(lists, monkeypatch, _refused(), src="x = 1  # tpyc: warning(/careful/)\n")

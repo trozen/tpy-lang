@@ -1,0 +1,82 @@
+[in a function]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss11.5sssssssssssssssssssssssssssssssssssssssss1Truesssssssssssssssssssssssssssssssssssssssss1b'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'sssssssssssssssssssssssssssssssssssssssss11sssssssssssssssssssssssssssssssssssssssss1sssssssssssssssssssssssssssssssssssssssss1sssssssssssssssssssssssssssssssssssssssss13.0sssssssssssssssssssssssssssssssssssssssss1Falsesssssssssssssssssssssssssssssssssssssssss1b'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb!'e
+TruewqwFalsesssssssssssssssssssssssssssssssssssssssss1e
+q
+sssssssssssssssssssssssssssssssssssssssss1e
+qwsssssssssssssssssssssssssssssssssssssssss1e
+qw
+sssssssssssssssssssssssssssssssssssssssss1e
+qw
+sssssssssssssssssssssssssssssssssssssssss1e
+qw
+sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+lit sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+ 5
+[in the module's own code]
+sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+5sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+51192.0sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+51Falsesssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+51b'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb!!!!!!!'sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+511sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+51sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+51sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+51384.0sssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+51Truesssssssssssssssssssssssssssssssssssssssss1e
+qwrr
+51b'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb!!!!!!!!'e
+[views of a text]
+a long enough text so that the buffer is on the heap 0123456789 yet another long text that takes heap storageyet another long text that takes heap storageyet another long text that takes heap storage a long enough text so that the buffer is on the heap 0123456789
+yet another long text that takes heap storageyet another long text that takes heap storageyet another long text that takes heap storage another long text that takes heap storageanother long text that takes heap storageanother long text that takes heap storage yet another long text that takes heap storageyet another long text that takes heap storageyet another long text that takes heap storage
+another long text that takes heap storageanother long text that takes heap storageanother long text that takes heap storageend end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+ end end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzend end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzend end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+end end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzend end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzend end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz end end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzend end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzend end end end end end end end end
+end end end end end end end end end
+end end end end end end end end end
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+[views of bytes]
+b'module bytes that are long enough to be on the heap' b'one long long long long long long longone long long long long long long long' b'one long long long long long long longone long long long long long long long'
+k b'one long long long long long long longone long long long long long long longtail' b'\x7f\x80\xffok'
+b'abcd' b'new long long long long long long long long longnew long long long long long long long long long' b'abcd'
+False'96
+b'new long long long long long long long long longnew long long long long long long long long long' b'new long long long long long long long long longnew long long long long long long long long long' b'new long long long long long long long long longnew long long long long long long long long long'

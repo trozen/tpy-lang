@@ -68,7 +68,8 @@ Five packages of one uv workspace, each with its declared dependencies and one p
 - **Equal to today** [62]: the same output and panics; what compiles today compiles; the same error on the same line, except
   "not yet supported by C++ code generation"; no more copies or allocations unless approved. C++ text and MIR's warnings may
   differ. Exception: 67.
-- **Checkpoint** [62]: 500 tests drawn at random and frozen before any code. Of 400 that run, at least 360 right with memory
+- **Checkpoint** [62]: 500 tests drawn at random and frozen before any code; one replaced (user, 2026-12-30),
+  `panic_range_overflow_positive` by `range_last_step_past_max`: the loop no longer panics. Of 400 that run, at least 360 right with memory
   checks on and none silently wrong; of 100 refused, at least 90 with the same error. Otherwise the branch is dropped. The
   switch itself needs the whole suite, and these closed (user, 2026-12-24):
   BUGS.md#moved-into-local-moved-under-alias, BUGS.md#yielded-local-moved-under-consumer,
@@ -734,6 +735,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     module names the variable of the module that refers to it, there for good (`static P __p0 = P(1); p = &__p0;`).
     A variable that only the code of its module names is like a local, also in a loop.
   - A new object in a loop for a name that lives longer than the loop is refused until a place can be filled again [39].
+  - A new object of a class that cannot be moved (`@nomove`) is refused in the lowering, wherever it stands: an empty place
+    further out gets its object by a move. That is more than needed, and stays until such an object can be made in the place.
   - A name for an object is `P& q` in C++ if it gets one object, where it is declared; else `P* q`. A variable of a module is
     always `P*`. A parameter `Own[P]` is `P&&`: the object stays where it is until the function takes it from there.
   - Where a statement gives a reference, or stores to a variable that only looks at the value (`s = second(f(p), g(q)).name`),
@@ -821,8 +824,8 @@ Master keeps the old pipeline and its tests, so a merge brings back parts of it:
 
 ## Open
 
-- `transient=True`: how a call that checks for signals counts (as "may change anything" it would hold a copy of a text around
-  every `print`), and what copying or destroying an element of a user's `@native` class may run.
+- `transient=True`: how a call that checks for signals counts (it counts as changing nothing: as "may change anything" it would
+  hold a copy of a text around every `print`; BUGS.md#print-text-changed-by-signal-handler), and what copying or destroying an element of a user's `@native` class may run.
 - What the library declares is read too kindly in two ways: no declaration says that a function writes something out (`os`,
   `time`), which `print` does not need, as it gives nothing that could stand beside another call; and `@pure` is believed of
   functions that run methods their signature does not show (dict and set lookups, `repr` of containers, `all`, `any`).

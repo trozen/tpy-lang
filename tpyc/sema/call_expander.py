@@ -21,7 +21,7 @@ from dataclasses import dataclass, fields
 from typing import TYPE_CHECKING, Any, Callable, Iterable
 
 from ..compilation_context import require_current_compiler
-from ..diagnostics import SemanticError
+from ..diagnostics import NotSupportedYet, SemanticError
 from ..facts import FactError
 from ..identity_map import IdentityMap
 from ..macro_api import (
@@ -44,14 +44,13 @@ from ..parse.nodes import (
     callee_fields, comp_scope, fresh_copy, is_bound_callee, is_editable_node,
     is_parse_node, left_as_given, lexical_fields, mark_node, name_path,
     note_globals, ref_at, rewrite_elements, unshare, visible_type_params, walk_body_stmts,
-    walk_expr_tree, written_name_list,
+    unanalyzed_truth, walk_expr_tree, written_name_list,
 )
 from ..parse.resolve_refs import _REF_TYPES, _walk_body, _walk_expr_calls
 from ..prescan import collect_nonlocals, global_names_in, local_names_of
 from ..symbol_binding import SymbolKind, resolve_definer, walk_attribute_chain
 from ..typesys import STR, FinalType, OwnType, RefType
 from .call_sites import FailedSite, HelperUse, ResolverSite
-from .dead_arms import unanalyzed_truth
 from .name_alloc import Tok, find_left
 
 if TYPE_CHECKING:
@@ -170,6 +169,9 @@ class _CalleeTarget:
     # Set when reached through a package chain (`pkg.sub.m()`): the dotted
     # path as written.
     package_path: str | None = None
+    # The written name the path starts at, unless the callee says by itself
+    # what it is of.
+    head: TpyName | None = None
 
 
 def _callee_target(ctx: Any, call: TpyExpr, scopes: list[MacroScope]
@@ -179,20 +181,20 @@ def _callee_target(ctx: Any, call: TpyExpr, scopes: list[MacroScope]
     through a bound module, as the module namespace binds it; a local of
     the caller's scopes shadows it. A module-level assignment rebinding
     the name does not: the namespace keeps the import
-    (BUGS.md#call-macro-name-binding-in-force). None for any other
-    callee."""
+    (BUGS.md#call-macro-name-binding-in-force; a builtin: `is_shadowed`).
+    None for any other callee."""
     if isinstance(call, TpyCall) and isinstance(call.func, TpyName):
         name = call.func.name
         if is_bound_callee(call.func):
-            binding = call.func.default_referent.ctor
+            binding, head = call.func.default_referent.ctor, None
         elif _is_local(name, scopes):
             return None
         else:
-            binding = ctx.global_ns.lookup(name)
+            binding, head = ctx.global_ns.lookup(name), call.func
         if binding is None or binding.kind != BindingKind.IMPORTED_NAME:
             return None
         mod, orig = binding.import_source
-        return _CalleeTarget(mod, orig)
+        return _CalleeTarget(mod, orig, head=head)
     if isinstance(call, TpyMethodCall):
         path = name_path(call.obj)
         if path is None:
@@ -210,10 +212,14 @@ def _callee_target(ctx: Any, call: TpyExpr, scopes: list[MacroScope]
             return None
         start = (binding.import_source[0] if binding.import_source
                  else root)
+        head = call.obj
+        while isinstance(head, TpyFieldAccess):
+            head = head.obj
         if len(path) == 1:
-            return _CalleeTarget(start, call.method)
+            return _CalleeTarget(start, call.method, head=head)
         module = require_current_compiler().module_path(start, path[1:])
-        return (_CalleeTarget(module, call.method, package_path=".".join(path))
+        return (_CalleeTarget(module, call.method, package_path=".".join(path),
+                              head=head)
                 if module is not None else None)
     return None
 
@@ -260,55 +266,6 @@ class CallExpander:
         self._def_scopes: IdentityMap = IdentityMap()
         self._depth = 0
 
-    # -- gate ----------------------------------------------------------
-
-    def active(self, module: Any) -> bool:
-        """Whether a call macro or resolver is reachable from `module`:
-        through its imports (names, bare modules and their attributes) or
-        the `macro_deps` of any macro module it reaches, which builder,
-        class-macro and macro output names."""
-        reg = self.registry
-        targets = reg.call_site_macro_modules() if reg is not None else set()
-        if not targets:
-            return False
-        macro_modules = reg.loaded_module_names()
-        todo: list[str] = []
-        for imported, names in module.imports.items():
-            todo.append(imported)
-            for original, _local in names:
-                if self._chain_hit(imported, original) is not None:
-                    return True
-                # A builder or class macro re-exported through a plain
-                # module: its defining module's macro_deps count.
-                other = walk_attribute_chain(
-                    self.ctx.registry, imported, original,
-                    lambda b: b.kind in (SymbolKind.BUILDER_MACRO,
-                                         SymbolKind.CLASS_MACRO))
-                if other is not None:
-                    todo.append(other[0])
-        for record in module.all_records():
-            for qname, _kwargs in record.pending_macros or ():
-                todo.append(qname.rsplit(".", 1)[0])
-        seen: set[str] = set()
-        while todo:
-            mod = todo.pop()
-            if mod in seen:
-                continue
-            seen.add(mod)
-            if mod in targets:
-                return True
-            info = self.ctx.registry.get_module(mod)
-            if info is not None:
-                for name in getattr(info, "module_attributes", {}) or {}:
-                    if self._chain_hit(mod, name) is not None:
-                        return True
-                    # A submodule the package binds (`import pkg` where
-                    # `pkg/__init__` imports `pkg.sub`).
-                    todo.append(f"{mod}.{name}")
-            if mod in macro_modules:
-                todo.extend(reg.get_deps(mod))
-        return False
-
     def _chain_hit(self, mod: str, name: str) -> tuple[str, str] | None:
         hit = walk_attribute_chain(self.ctx.registry, mod, name,
                                    lambda b: b.kind in _MACRO_KINDS)
@@ -324,6 +281,21 @@ class CallExpander:
 
     def is_builtin(self, mod: str, name: str) -> bool:
         return self._chain_hit("builtins", name) == (mod, name)
+
+    def is_shadowed(self, mod: str, name: str, head: str) -> bool:
+        """Whether `mod.name` is a builtin that is a macro and the module assigns
+        `head`, the name a call reaches it by: no macro then. A macro that is no
+        builtin keeps its name."""
+        if self.registry is None or not self._assigns(head):
+            return False
+        found = self._macro_at(mod, name)
+        return found is not None and self.is_builtin(*_identity(found)[:2])
+
+    def _assigns(self, name: str) -> bool:
+        """Whether the module assigns `name`. Asked of its table: a variable enters
+        the namespace only when its statement is analyzed."""
+        table = self.ctx.parser_resolver.chain.bindings
+        return table is not None and table.assigns(name)
 
     # -- entries -------------------------------------------------------
 
@@ -395,6 +367,10 @@ class CallExpander:
             return None
         if isinstance(call, TpyMethodCall) and self.ctx.macro_is_module(
                 target.module, target.name):
+            return None
+        # What a constant's head means is `check_head_binding`'s to judge.
+        if target.head is not None and self.ctx.func.constant_reads is None \
+                and self.is_shadowed(target.module, target.name, target.head.name):
             return None
         found = self._macro_at(target.module, target.name)
         o = getattr(call, "_tpyc_origin", None)
@@ -662,9 +638,8 @@ class CallExpander:
         self.an.calls._ensure_call_macro_deps(mod)
         if call.double_star_unpack is not None or any(
                 isinstance(a, TpyStarUnpack) for a in call.args):
-            raise SemanticError(
-                f"call macro '{name}': '*' / '**' arguments are not "
-                f"supported at a macro call", call.loc)
+            raise NotSupportedYet(
+                f"a '*' or '**' argument in a call of '{name}'", call.loc)
         inner = next((s for s in reversed(scopes) if s.kind == "def"), None)
         mctx = CallMacroContext(
             self.ctx, loc=call.loc,
@@ -712,9 +687,9 @@ class CallExpander:
             if block:
                 self._place(inst, mctx, written, result, scopes)
         if block and not whole:
-            raise inst.err(
-                "expands to statements, which is supported only where the "
-                "call stands alone or is the whole operand of 'return'")
+            # Statements have a place only where the call is all of one.
+            raise NotSupportedYet(f"a call of '{name}' inside an expression",
+                                  call.loc)
         result = inst.run(result)
         unshare(result)
         if block:
@@ -799,6 +774,8 @@ class CallExpander:
             return not members and root in scope.defs
         if root in (_type_param_scope(scopes) or ()):
             return not members
+        if self._assigns(root):
+            return False
         held = self.ctx.global_ns.lookup(root)
         if held is None:
             return False
@@ -1093,7 +1070,7 @@ def _module_alias(target: str) -> str:
 # Builtins the frozen lowering recognizes by their spelling (TODO.md, the
 # `[thir] RULE` entry): a shadowed one cannot take the bound-callee form
 # (BUGS.md#macro-built-print-under-caller-binding).
-_SPELLED_BUILTINS = frozenset(("print", "iter"))
+_SPELLED_BUILTINS = frozenset(("iter",))
 _NO_WALK = frozenset((
     "macro_expansion", "dunder_call", "binding", "read", "stands_for",
     "walrus", "frame_func", "frame_creation", "head", "loc", "type",

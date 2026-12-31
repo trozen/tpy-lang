@@ -1,4 +1,6 @@
 """`ModuleBindings`: which top-level bindings define a module-level name."""
+import pytest
+
 from tpyc.compiler import Compiler
 from tpyc.parse.nodes import TpyVarDecl, VarLinkage
 from tpyc.parse.parser import Parser
@@ -232,3 +234,27 @@ def test_native_global_in_an_if_block_binds_in_both_tables() -> None:
     for table in (written_bindings(m), reached_bindings(m)):
         [b] = table.of("x")
         assert (b.kind, b.certain) == (RunBindingKind.ASSIGNMENT, False)
+
+
+@pytest.mark.parametrize("src", [
+    "n = 5", "n: int = 5", "n, c = 5, 6", "c = n = 5", "c = (n := 5)", "n += 1", "del n",
+    "for n in [1]: pass", "with open('x') as n: pass",
+    "try: pass\nexcept KeyError as n: pass", "match C:\n    case n: pass",
+    "if C == 2: n = 5", "while C == 2:\n    if C: pass\n    else: n = 5",
+    "def g() -> None:\n    global n\n    n = 5\nn = 6",
+])
+def test_every_form_of_assignment_assigns(src: str) -> None:
+    assert _bindings(src + "\n").assigns("n")
+
+
+@pytest.mark.parametrize("src", [
+    # An arm or an operand that never runs.
+    "if False: n = 5", "if True: pass\nelse: n = 5", "while False: n = 5",
+    "if False and (n := 5): pass", "c = 0 if True else (n := 5)",
+    # A variable of a function or a comprehension.
+    "def g() -> None:\n    n = 5", "c = [n for n in [1]]", "def g(n: int) -> None:\n    pass",
+    # A definition, and a read.
+    "def n() -> None:\n    pass", "class n:\n    pass", "import n", "c = n",
+])
+def test_what_assigns_no_name_of_the_module(src: str) -> None:
+    assert not _bindings(src + "\n").assigns("n")

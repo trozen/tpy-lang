@@ -4,13 +4,18 @@ from typing import Callable
 from tpy import int32
 
 
+# `print` in a lambda is not supported yet.
+def show(n: int32) -> None:
+    print(n)
+
+
 class Handler:
     n: int32
     action: Callable[[], None]
 
     def __init__(self) -> None:
         self.n = 1
-        self.action = lambda: print(self.n)  # tpyc: error(/A lambda stored in field 'action' cannot capture 'self'/)
+        self.action = lambda: show(self.n)  # tpyc: error(/A lambda stored in field 'action' cannot capture 'self'/)
 
 
 def main() -> None:

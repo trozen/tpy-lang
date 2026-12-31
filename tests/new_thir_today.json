@@ -26,9 +26,6 @@
   "int/panic_shift_count_too_wide": {
    "status": 1
   },
-  "iterators/panic_range_overflow_positive": {
-   "status": 1
-  },
   "iterators/panic_range_zero_step": {
    "status": 1
   },

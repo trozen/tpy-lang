@@ -767,6 +767,32 @@ def test_what_a_text_cannot_do_yet_is_refused_at_its_line(lowered: Lower, source
                                         f"{what} is not supported yet")
 
 
+def test_a_native_function_with_another_cpp_result_is_refused(lowered: Lower) -> None:
+    source = """\
+from tpy import *
+from tpy.extern import native
+@native("count", cpp_return_type=RESULT)
+def count() -> int32: ...
+def f() -> None:
+    x = count()
+"""
+    lowered(source.replace("RESULT", "int32"), real=True)
+    lowered(source.replace("RESULT", "I").replace(
+        "import *", "import *\nfrom tpy import int32 as I", 1), real=True)
+    with pytest.raises(Refused) as refused:
+        lowered(source.replace("RESULT", "uint64"), real=True)
+    assert str(refused.value.problems[0][1]) == (
+        "a native function whose C++ result has a type of its own is not supported yet")
+
+
+def test_a_refused_argument_of_print_is_not_named(lowered: Lower) -> None:
+    with pytest.raises(Refused) as refused:
+        lowered("import builtins\n"
+                "def f(n: int32, s: str) -> None:\n    builtins.print(n, s[0], s[0:1])\n",
+                real=True)
+    assert "this argument is not supported yet" in [str(why) for _, why in refused.value.problems]
+
+
 def test_a_view_that_a_native_function_declares_is_refused(lowered: Lower) -> None:
     with pytest.raises(Refused) as refused:
         lowered("""\

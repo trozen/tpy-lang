@@ -50,7 +50,6 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/sema/analyzer.py", "_const_value_type_members"): EMISSION,
     ("tpyc/sema/analyzer.py", "_override_writes_nothing"): EFFECT,
     ("tpyc/sema/call_lends.py", "_sources"): EFFECT,
-    ("tpyc/sema/calls.py", "_analyze_print_call"): DECLARATION,
     ("tpyc/sema/calls.py", "_analyze_tpy_copy"): DECLARATION,
     ("tpyc/sema/calls.py", "_analyze_tpy_own_iter"): DECLARATION,
     ("tpyc/sema/calls.py", "_analyze_typing_cast"): DECLARATION,

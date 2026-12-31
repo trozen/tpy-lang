@@ -29,7 +29,7 @@ _STDLIB_DIRS = [get_lib_dir() / "tpy"]
 
 class TestCompilerFromSource:
     def test_simple_program(self):
-        source = 'print("hello")'
+        source = 'x = "hello"'
         compiler = Compiler.from_source(source)
         modules = compiler.compile()
         assert len(modules) == 1
@@ -240,7 +240,7 @@ class TestCompilerFromSource:
         )], slots
 
     def test_custom_module_name(self):
-        source = 'x: int = 1\nprint(x)'
+        source = 'x: int = 1\ny = x'
         compiler = Compiler.from_source(source, module_name="test_mod")
         modules = compiler.compile()
         assert modules[0].name == "test_mod"

@@ -226,7 +226,7 @@ def _hands_over(node: Any, field: str, value: TpyExpr) -> bool:
         return not (isinstance(node, nodes.TpyCall)
                     and node.maybe_func_name in _ATTRIBUTE_BUILTINS)
     if not fi.params:
-        # A builtin declaring none (`print`), analyzed by a rule of its own.
+        # A builtin declaring none (`isinstance`), analyzed by a rule of its own.
         return False
     if (made := fi.root.declaration) is not None and made.is_genexpr:
         # Its frame refers to what it is created with.

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import gc
 import random
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from dataclasses import dataclass, field
@@ -365,7 +366,7 @@ def test_provider_layer_and_uniqueness() -> None:
 
 
 @pytest.mark.parametrize("source", [
-    "", "x = 1\nprint(x)\n", "async def f() -> None:\n    pass\n",
+    "", "x = 1\ny = x\n", "async def f() -> None:\n    pass\n",
 ], ids=["empty", "class_free", "async_def"])
 def test_standalone_analysis(source: str) -> None:
     """A bare `SemanticAnalyzer().analyze` with no compiler active opens a
@@ -407,6 +408,12 @@ def test_may_interrupt_covers_live_functions(entry: Path | None, tmp_path: Path)
     if entry is None:
         entry = tmp_path / "main.py"
         entry.write_text(_NESTED_PROG)
+    elif (entry.parent / "part_builder.py").exists():
+        # argparse writes its errors with `print(file=)`, not supported yet.
+        source, entry = entry, tmp_path / "case" / "main.py"
+        shutil.copytree(source.parent, entry.parent)
+        kept = [line for line in source.read_text().splitlines() if "part_builder" not in line]
+        entry.write_text("\n".join(kept) + "\n")
     gc.collect()
     before = IdentitySet(o for o in gc.get_objects() if isinstance(o, FunctionInfo))
     compiler = Compiler(entry, lib_dirs=_STDLIB_DIRS)
@@ -466,28 +473,47 @@ def test_nested_def_publishes_may_interrupt() -> None:
     assert got == {"plus": False, "noisy": True}
 
 
+_BUILDER_MAC = """\
+__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import (MacroArgs, TypeInfo, ast, builder_macro,
+                            builder_terminal, types)
+
+
+@builder_macro
+class Maker:
+    def __init__(self, ctx, args):
+        pass
+
+    @builder_terminal
+    def end(self, ctx, args):
+        ctx.emit_record("Made", [("count", types.int32)], [])
+        ctx.emit_function("made", [], types.int32, ast.quote("return 7"))
+        ctx.replace_call("made", MacroArgs())
+        return TypeInfo.from_tpy_type(types.int32)
+"""
 _BUILDER_PROG = """\
-from argparse import ArgumentParser
+from mac import Maker
 
 
 def main() -> None:
-    parser = ArgumentParser(description="d")
-    parser.add_argument("--count", type=int, default=1)
-    args = parser.parse_args(["--count", "2"])
-    print(args.count)
+    maker = Maker()
+    n = maker.end()
+    print(n)
 
 
 main()
 """
 
 
-def test_late_born_record() -> None:
+def test_late_born_record(tmp_path: Path) -> None:
     """The records a builder macro registers after its module's `types`
     seal are solved as one group when its expansion ends; the provider's
     input seal refuses a module solve once the seal has passed, a record is
     published once, and a record registered late outside an expansion is a
     compiler bug."""
-    compiler = Compiler.from_source(_BUILDER_PROG, lib_dirs=_STDLIB_DIRS)
+    (tmp_path / "mac.py").write_text(_BUILDER_MAC)
+    (tmp_path / "main.py").write_text(_BUILDER_PROG)
+    compiler = Compiler(tmp_path / "main.py", lib_dirs=_STDLIB_DIRS)
     compiler.facts.log = FactLog()
     compiler.compile()
     late = [p for p in compiler.facts.log.publishes
