@@ -13,6 +13,9 @@ void in_its_variable(Sum& s, const ::tpy::BigInt& n);
 // def with_a_step(s: Sum, n: int) -> int32:
 int32_t with_a_step(Sum& s, const ::tpy::BigInt& n);
 
+// def leaves(s: Sum, n: int) -> None:
+void leaves(Sum& s, const ::tpy::BigInt& n);
+
 // def apart(s: Sum, n: int) -> None:
 void apart(Sum& s, const ::tpy::BigInt& n);
 

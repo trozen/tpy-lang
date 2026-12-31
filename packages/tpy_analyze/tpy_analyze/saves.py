@@ -25,14 +25,14 @@ else that is worked out is new. An object that is handed over is still where it 
 operands run, so it is the call, too, that takes it away.
 
 An operand that a native function takes over may be gone before the others are worked out, as C++
-says nothing of their order. So whatever reads the variable that is handed over is saved, too
-(`before_hand_over`). What runs before that and conflicts with it is saved already, as it conflicts
-with something that runs after it."""
+says nothing of their order. So whatever reads the variable or field that is handed over is saved,
+too, also where it does that through one that looks at it (`before_hand_over`). What runs before that
+and conflicts with it is saved already, as it conflicts with something that runs after it."""
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field, replace
 
 from tpy_mir import BodyId, Keep, MirResult, Saves, Storage
 from tpy_thir import (
@@ -167,12 +167,14 @@ class Operands:
             return does | self.goes(v)
         return self.in_turn(self.each(values, unit), unit)
 
-    def before_hand_over(self, call: Call, v: Read) -> None:
-        """Saves what reads the variable of `v`, an operand of `call` that it takes over."""
+    def before_hand_over(self, call: Call, v: Read, followed: Callable[[int], int]) -> None:
+        """Saves what reads the variable or field of `v`, an operand of `call` that it takes over.
+        `followed`: all that is read where something is (`Needed`)."""
         gone = Does(writes=self.doing.of_node(v, self.here).reads)
         for a in call.args:
             assert a.number is not None
             does, unit = self.lent[a.number]
+            does = replace(does, reads=followed(does.reads))
             if a is not v and self.doing.may_change(gone, does, self.here):
                 unit.saved.add(a.number)
 

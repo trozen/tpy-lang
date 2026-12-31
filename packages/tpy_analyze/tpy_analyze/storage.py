@@ -25,9 +25,7 @@ gets its value there, after the declaration, which is a write."""
 from __future__ import annotations
 
 from tpy_mir import MirResult, Storage
-from tpy_thir import (
-    FunctionDecl, Literal, Place, Read, Type, view_can_change,
-)
+from tpy_thir import FunctionDecl, Literal, Read, Type, view_can_change
 
 from .does import Does, Doing
 from .saves import Operands, costly
@@ -35,10 +33,9 @@ from .slots import Variables
 
 
 def storage(doing: Doing, fn: FunctionDecl, variables: Variables, ran: Operands,
-            result: MirResult) -> dict[Place, list[str]]:
-    """Fills `storage` of one function, whose `slots` are there. Gives for each variable that
-    others look at which ones do."""
-    return _Storage(doing, fn, variables, ran, result).run()
+            result: MirResult) -> None:
+    """Fills `storage` of one function, whose `slots` are there."""
+    _Storage(doing, fn, variables, ran, result).run()
 
 
 class _Storage:
@@ -46,9 +43,8 @@ class _Storage:
                  result: MirResult) -> None:
         self.doing, self.fn, self.variables = doing, fn, variables
         self.ran, self.result = ran, result
-        self.seen: dict[Place, list[str]] = {}
 
-    def run(self) -> dict[Place, list[str]]:
+    def run(self) -> None:
         index = self.doing.index
         for p in self.fn.params:
             if costly(index, p.type):
@@ -58,14 +54,9 @@ class _Storage:
         for v in self.fn.locals:
             if costly(index, v.type):
                 self.put(v.name, self.local(v.name, v.type))
-        return self.seen
 
     def put(self, name: str, views: bool) -> None:
         self.result.storage.put(name, Storage.VIEW if views else Storage.OWN)
-        if views:
-            for s in self.variables.given.get(name, ()):
-                if isinstance(s.value, Read):
-                    self.seen.setdefault(s.value.place, []).append(name)
 
     def local(self, name: str, t: Type) -> bool:
         if not self.variables.stores[name]:

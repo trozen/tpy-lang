@@ -72,10 +72,12 @@ Five packages of one uv workspace, each with its declared dependencies and one p
   `panic_range_overflow_positive` by `range_last_step_past_max`: the loop no longer panics. Of 400 that run, at least 360 right with memory
   checks on and none silently wrong; of 100 refused, at least 90 with the same error. Otherwise the branch is dropped. The
   switch itself needs the whole suite, and these closed (user, 2026-12-24):
-  BUGS.md#moved-into-local-moved-under-alias, BUGS.md#yielded-local-moved-under-consumer,
-  BUGS.md#bool-select-local-moved-under-name, BUGS.md#with-target-manager-moved-after-block.
-  And a field of an object that ends, or of an `Own` parameter, is moved where it is given to a store, as on master; entry
-  116 says that it is copied. The same unit covers `return s.text` and `s.text + "!"` (user, 2026-12-30).
+  BUGS.md#moved-into-local-moved-under-alias, BUGS.md#bool-select-local-moved-under-name,
+  BUGS.md#with-target-manager-moved-after-block. No longer BUGS.md#yielded-local-moved-under-consumer (user, 2026-12-31): a
+  yielded object is valid until the generator resumes, then the generator may move it.
+  And a field of an `Own` parameter is moved at its last use, as on master, in a store, in `return s.text` and in
+  `s.text + "!"` (user, 2026-12-30). Those of the function's own objects are; those of `Own` parameters are copied until the
+  three bugs above are fixed (user, 2026-12-31; entry 116 and TODO.md "Fields of `Own` parameters").
   `scripts/new_thir/run_frozen.py` runs them and gives each a verdict; the tests are
   listed in `tests/new_thir_checkpoint.json`.
 - **Tests** [66]: each package alone (seconds); language tests on a small test library (about a minute); the tests that
@@ -369,8 +371,9 @@ Rules
 Every statement and value has a number unique in its function, not part of equality, kept by rebuilding steps and concrete
 copies; MIR nodes name the THIR number they came from. Nodes are never modified. Answers = one table per kind, one owner,
 filled once; a missing answer is an error. Built: slots, fills, means, holds, drops, saves, storage, counter (what a counting
-loop counts in), moves (whether the result of a native function may take over what it is given, and a store what a variable
-has [114]), fails, and `leading`, the stores that initialize the fields in a constructor.
+loop counts in), moves (whether the result of a native function may take over what it is given, and a store or `return` what
+a variable or a field of the function's own object has [114, 116]), fails, and `leading`, the stores that initialize the
+fields in a constructor.
 
 ### MIR [26-29, 34, 36]
 Shares THIR's types, places, Store, Clear and values (operands only a read, a move or a literal). Own: blocks; goto, branch, switch (also on
@@ -650,15 +653,14 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     and in THIR it stands in the one field `NativeFunction.adopts`: the numbers of the parameters. C++ would take over
     whatever has no name, whoever still needs it. So the analysis answers for each such operand (`moves`), and there are two
     that it allows: what another call has just made, as an inner `+`, but not what a native function gives that adopts
-    nothing, as that may be a view of what it was given; and a variable with a text of its own that nobody needs any
-    more. Nothing reads that before the next store to it, on any way; of its own statement only the right side reads
-    it, and gives a new text; and no view that is there when the call runs looks at it. A view is there until the end of the
-    list of statements that it lives in, used or not, one that is a parameter in the whole function (2026-12-29); a macro's
-    `x` in `show(t)` ends with its Block. And it is not the variable that a loop counts in itself, as C++ still adds to that
-    one (2026-12-30). Views are not asked about where the result goes back into the variable with no step before: a
-    view of it is there only where nothing does, so none is in use then. `out += x` in a loop and `result = out` behind it
-    make `out` longer in place. A variable of the module is handed over only in `G = G + x`, a field only in
-    `p.name = p.name + x`, where the object is found by a name (2026-12-30). Every other
+    nothing, as that may be a view of what it was given; and what a variable with a text of its own has, or a field of an
+    object of the function [116], if nobody needs that any more. Nothing reads it before the next store to it, on any way,
+    itself or by a view that looks at it: a view keeps it as long as something still reads the view, not to the end of its
+    list of statements (user, 2026-12-31). Of its own statement only the right side reads it, and gives a new text. A loop
+    that counts in its variable reads that on the way to the next round, as C++ adds to it. `out += x` in a loop and
+    `result = out` behind it make `out` longer in place. What others have, too, is handed over only where it gets the
+    result at once: a variable of the module in `G = G + x`, a field of what the function is given in
+    `p.name = p.name + x`, where the object is found by a name (2026-12-30). No view of it is in use then. Every other
     operand is given as a variable or, by the printer, as a view: `std::string_view{..}`.
   - An operand that may be a view of `t`, as in `t + t`, would have to be saved, which copies the same text: `t` is lent then.
     One that is saved for Python's order has a text of its own, and `t` is handed over.
@@ -673,16 +675,19 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     `::tpy::str_concat(std::move(__s0), ::tpy::str_concat(c, d))` (user, 2026-12-30). `moves` says no for it, as its answer is
     about the value itself, and whatever takes that takes the variable it is saved in. `never_modified` is not asked here,
     whatever the type: a variable is saved by a copy, anything else is worked out into `__s0`, and nobody else has that.
-  - A store takes over what a variable of the function has, if nobody needs that afterwards: `d.text = out`, `G = out`, and
-    `b = out` where `b` has its own, are `= std::move(out)` (user, 2026-12-30). This holds for every type that is expensive
+  - A store takes over what a variable of the function has, or a field of its own object, if nobody needs that afterwards:
+    `d.text = out`, `G = out`, and `b = out` where `b` has its own, are `= std::move(out)` (user, 2026-12-30). So does a
+    `return`: `return std::move(s.text)`. Of a variable it stays `return out`, as C++ moves that by itself. This holds for every type that is expensive
     to copy (`expensive_to_copy`), so for an `int` as well, and `moves` answers it, by the same conditions as for `+`. Two
     are different. `x = x` stays, as a text that is moved into itself is empty. And `never_modified` is not asked: a function
     that is only lent a list may keep its elements alive, but here the value lives on in its new place. Bytes in a loop that
-    fills the target again are moved, too, though a copy would use the memory that is there. `return out` says nothing, as C++
-    moves it by itself.
+    fills the target again are moved, too, though a copy would use the memory that is there. For each read that a store or a
+    `return` gives and that has something to take over, `moves` has to have an answer. A read that no such taker asks
+    about has none, and is not moved.
   - When `try` arrives: a variable of the module that is handed over is empty for a handler, if the native function raises,
     or an operand that is worked out after it. Then handing one over must ask `fails`, too. So for a variable of the
-    function that a handler reads: `read_later` looks only at the way on which the call worked, not at `thrown`.
+    function, or a field of its object, that a handler reads: `Needed` looks only at the way on which the call worked, not
+    at `thrown`.
   - What a function that adopts gives is a value of its own, never a view, if it is a `str`, `bytes` or `int`: the declaration
     promises it. An iterator may point into the list that was only lent (`zip(xs)`).
   - `Operands` alone says which operands may be taken over: what the library declares, but for a type that is cheap to copy,
@@ -744,9 +749,17 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     look at a copy that is gone.
   - A saved text, `int` or bytes that is itself what a store or `return` gives is moved there (`= std::move(__s0)`), as nothing
     else reads it. So it is as an argument that a function adopts [114]; as any other argument it stays.
-  - A text is copied where a field gives it to a store (`d.text = s.text`) and `s` is an object of the function that ends, or
-    a parameter `Own[..]`. Master moves it. That stays until a unit of its own (user, 2026-12-30), before the switch [62],
-    which is to cover `return s.text` and `s.text + "!"`, too. A variable of the function is moved at its last use [114].
+  - A field of an object that the function made is moved at its last use, as a variable is [114]: `d.text = std::move(s.text)`,
+    `return std::move(s.text)`, `::tpy::str_concat(std::move(s.text), "!"sv)` (user, 2026-12-31). What counts as a use: a read
+    by any name of the object, a function or method that is called with it, and the object itself where it is returned or
+    handed over. In a constructor all fields of `self` are needed behind its end. A store through a name that may be one of
+    two objects ends the need for neither. It stays a copy where C++ would copy anyway, through a reference that is
+    `readonly`; and where the object may be one that others have: what the function is given, as an `Own[..]`, too, and an
+    object that a variable of the module may refer to. An object that the function hands over itself is still its own on
+    another way through the function, and so is the new one that the name gets afterwards.
+  - So a field of a parameter `Own[..]` is copied, where master moves it: sema lets a caller hand an object over that another
+    name still refers to (BUGS.md#moved-into-local-moved-under-alias), and the move would empty the text under that name
+    (user, 2026-12-31). `Refers.owned` says which objects may be one that was handed over. To come before the switch [62].
   - A constructor gives the fields in `leading` their values before its body, the rest in it. A field that is not in `leading`
     has a zero until then (`int32_t m{};`), and keeps it if `__init__` does not store it, which sema warns about.
   - In a class its fields and methods hide what the module has, in a function its parameters and locals do. A variable or class

@@ -1,0 +1,13 @@
+fixtures.py:16: warning: returns a copy of str field 'self.text'; use -> StrView for zero-copy access or -> String to silence this warning
+part_owned.py:69: warning: Own[Eater] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:11: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:17: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:29: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:43: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:48: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:57: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:123: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:161: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:161: warning: Own[Doc] param 't' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:165: warning: Own[Doc] param 's' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_owned.py:174: warning: copies Doc into owned storage; use copy() to make this explicit ('q' is bound to existing storage at line 172)

@@ -15,7 +15,7 @@ from object_samples import (
     make, method, move, new, new_d, program, put, run, to,
 )
 from thir_samples import (
-    BOOL, I32, STR, UNIT, borrow, call, func, library, num, params, read, stores_of_variables, text,
+    BOOL, I32, STR, UNIT, borrow, call, func, library, num, params, read, reads_given, text,
 )
 from tpy_analyze import analyze, summarize
 from tpy_analyze.slots import _Lives, _Slots
@@ -454,20 +454,20 @@ def test_a_store_to_a_field_takes_a_variable_over() -> None:
     fn = code(new, Store(Field(Pointee(Block((Store(a, join(read("x"), text("?"))),),
                                              read("p"))), "name"), read("a")), params=params, a=STR)
     fn, r = answers(fn)
-    [(_, number_)] = stores_of_variables(fn)
+    [(_, number_)] = reads_given(fn)
     assert [n for s in r.saves.values() for n, _ in s.operands] == [number_]
     assert r.moves[number_] is False
 
 
-def test_a_field_whose_text_goes_elsewhere_keeps_it() -> None:
-    before, one = (make("a"), make("b")), {"a": C, "b": C}
-    for s in (Store(at("b.name"), join(get("a.name"), text("t"))),
-              Store(at("a.name"), join(join(get("a.name"), text("t")), text("u"))),
-              ExprStmt(to(SHOW, join(get("a.name"), text("t"))))):
-        assert False in handed(code(*before, s, **one))[0]
+def test_a_field_of_what_is_given_keeps_its_text_where_the_result_goes_elsewhere() -> None:
+    params = ("x", REF), ("y", REF)
+    for s in (Store(at("*y.name"), join(get("*x.name"), text("t"))),
+              Store(at("*x.name"), join(join(get("*x.name"), text("t")), text("u"))),
+              ExprStmt(to(SHOW, join(get("*x.name"), text("t"))))):
+        assert False in handed(code(s, params=params))[0]
     # The place is found by a call each time, which may find another one.
-    there = Field(Pointee(to(SAME, borrow("a"))), "name")
-    assert handed(code(*before, Store(there, join(Read(there), text("t"))), **one))[0] == [False]
+    there = Field(Pointee(to(SAME, read("x"))), "name")
+    assert handed(code(Store(there, join(Read(there), text("t"))), params=params))[0] == [False]
 
 
 def test_a_field_that_the_other_operand_changes_is_saved_and_kept() -> None:

@@ -38,6 +38,20 @@ int32_t with_a_step(Sum& s, const ::tpy::BigInt& n) {
     return rounds;
 }
 
+// def leaves(s: Sum, n: int) -> None:
+//     for i in range(n, n + 3):
+//         # No next round comes, so nobody adds to `i` any more.
+//         s.last = i
+//         break
+void leaves(Sum& s, const ::tpy::BigInt& n) {
+    ::tpy::BigInt __start0 = n;
+    ::tpy::BigInt __stop0 = n + ::tpy::BigInt(3);
+    for (::tpy::BigInt i = std::move(__start0); i < __stop0; ++i) {
+        s.last = std::move(i);
+        break;
+    }
+}
+
 // def apart(s: Sum, n: int) -> None:
 //     for i in range(n, n + 3):
 //         # The loop has a counter of its own, as the body stores to `i`.
@@ -82,6 +96,8 @@ void apart(Sum& s, const ::tpy::BigInt& n) {
 //     in_its_variable(s, n)
 //     print(with_a_step(s, n))
 //     print(s.last)
+//     leaves(s, n)
+//     print(s.last)
 //     apart(s, n)
 //     print(last_round(n))
 void counters() {
@@ -90,6 +106,8 @@ void counters() {
     ::tpy::BigInt n = ::tpy::BigInt::from_str("100000000000000000000");
     ::tpyapp::part_counters::in_its_variable(s, n);
     std::cout << ::tpyapp::part_counters::with_a_step(s, n) << "\n";
+    std::cout << s.last << "\n";
+    ::tpyapp::part_counters::leaves(s, n);
     std::cout << s.last << "\n";
     ::tpyapp::part_counters::apart(s, n);
     std::cout << ::tpyapp::part_counters::last_round(n) << "\n";

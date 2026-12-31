@@ -9,17 +9,17 @@ from dataclasses import replace
 import pytest
 
 from analyze_samples import effects
-from thir_samples import BOOL, I32, UNIT, call, func, num, op, read, stores_of_variables
+from thir_samples import BOOL, I32, UNIT, call, func, num, op, read, reads_given
 from tpy_analyze import analyze
 from tpy_analyze.does import Doing
 from tpy_analyze.moves import moves
 from tpy_analyze.saves import Operands
 from tpy_analyze.slots import Variables, slots
-from tpy_mir import BodyId, BodyPart, Counter, Gathered, MirBody, MirResult, Storage
+from tpy_mir import Counter, Gathered, MirBody, MirResult, Storage
 from tpy_thir import (
     BigInt, Binding, BindingKind, Block, Break, Bytes, Call, Convert, Count, ExprStmt, ForEach,
     FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module,
-    NativeFunction, Node, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, Value, While,
+    NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, Value, While,
     check, index_of, number, walk,
 )
 
@@ -173,7 +173,7 @@ SAYS_A, SAYS_ASKED = (ExprStmt(of(SAYS, v)) for v in (read("a"), asked(read("a")
 LAST = Return(read("a"))
 NONE = Literal(None, UNIT)
 SAYS_B, SAYS_C = (ExprStmt(of(SAYS, read(n))) for n in ("b", "c"))
-C_A, D = Store(C, read("a")), Local("d")
+C_A, C_B, D = Store(C, read("a")), Store(C, read("b")), Local("d")
 LOOKS = (B_A, SAYS_B)
 ASKS = Return(asked(read("a"), text()))
 
@@ -214,10 +214,16 @@ ASKS = Return(asked(read("a"), text()))
                                     num(1)), ()))),
     # Here it is not there yet.
     (True, (A_NEW, If(SOME, (SAYS_ASKED,), LOOKS))),
+    # It is there, but nothing reads it any more.
+    (True, (A_NEW, ExprStmt(Block((B_A,), asked(read("a"), text()))))),
+    (True, (A_NEW, B_A, SAYS_B, ASKS)),
+    (True, (A_NEW, B_A, C_B, SAYS_C, ASKS)),
+    (False, (A_NEW, B_A, loop(SAYS_B, SAYS_ASKED))),
+    # The one that is read looks at one that looks at it.
+    (False, (A_NEW, B_A, C_B, SAYS_ASKED, SAYS_C)),
     # The call is in that list, or in one inside it.
     (False, (A_NEW, If(SOME, (B_A, SAYS_ASKED, SAYS_B)))),
     (False, (A_NEW, ExprStmt(Block((B_A, SAYS_ASKED), read("b"))))),
-    (False, (A_NEW, ExprStmt(Block((B_A,), asked(read("a"), text()))))),
     (False, (A_NEW, B_A, If(SOME, (SAYS_ASKED,)), SAYS_B)),
     (False, (A_NEW, B_A, loop(SAYS_ASKED, Break()), SAYS_B)),
     (False, (A_NEW, If(SOME, (B_A, If(SOME, (Store(C, read("b")),)), SAYS_ASKED, SAYS_B)))),
@@ -317,8 +323,8 @@ def test_what_the_result_may_take_over(yes: bool, body: tuple[Stmt, ...]) -> Non
 def taken(fn: FunctionDecl, t: Type = STR) -> list[bool]:
     r = analyzed(fn, t)
     calls = [n for n in walk(fn.statements) if isinstance(n, Call)]
-    # Each operand that may be, whatever it is, has an answer, each variable that a store gives to a
-    # place with a value of its own, and no other.
+    # Each operand that may be, whatever it is, has an answer, each variable that a `return` or a
+    # store to a place with a value of its own gives, and no other.
     assert set(r.moves) == {n.args[k].number for n in calls for g in FUNCTIONS
                             if g.id == n.target.func and g.native is not None
                             for k in g.native.adopts} | set(_given(fn, r))
@@ -330,14 +336,15 @@ def taken(fn: FunctionDecl, t: Type = STR) -> list[bool]:
 # ------------------------------------------- what a store may take over of a variable
 
 def _given(fn: FunctionDecl, r: MirResult) -> list[int]:
-    return [n for s, n in stores_of_variables(fn)
-            if not (isinstance(s.place, Local) and r.storage[s.place.name] is VIEW)]
+    return [n for s, n in reads_given(fn) if not (
+        isinstance(s, Store) and isinstance(s.place, Local) and r.storage[s.place.name] is VIEW)]
 
 
 def given(fn: FunctionDecl, t: Type = STR) -> list[bool]:
     """The answers for the stores that give a variable, in the order they stand in."""
     r = analyzed(fn, t)
-    return [r.moves[n] for n in sorted(_given(fn, r))]
+    stores = {n for s, n in reads_given(fn) if isinstance(s, Store)}
+    return [r.moves[n] for n in sorted(_given(fn, r)) if n in stores]
 
 
 GIVES = Store(H, read("a"))
@@ -416,8 +423,8 @@ def test_a_store_to_what_only_looks_is_not_asked_about() -> None:
 
 
 def test_a_variable_of_the_module_is_not_given_away() -> None:
-    fn = f(Store(H, Read(G)))
-    assert not analyzed(fn).moves
+    assert given(f(Store(H, Read(G)))) == [False]
+    assert list(analyzed(f(Return(Read(G)))).moves.values()) == [False]
 
 
 def test_the_type_says_whether_there_is_something_to_take_over(
@@ -438,13 +445,17 @@ def test_a_store_does_not_ask_whether_the_value_can_be_modified(
     assert given(fn) == [True]
 
 
-@pytest.mark.parametrize("own, body", [
-    (True, ()),
+@pytest.mark.parametrize("own, yes, body", [
+    # The next round adds to it.
+    (True, False, ()),
+    (True, False, (If(SOME, (Break(),)),)),
+    # Here no next round comes.
+    (True, True, (Break(),)),
     # Stored to, so that the loop counts apart.
-    (False, (Store(A, num(1, BigInt())),)),
+    (False, True, (Store(A, num(1, BigInt())),)),
 ])
-def test_the_variable_that_a_loop_counts_in_is_not_handed_over(own: bool,
-                                                               body: tuple[Stmt, ...]) -> None:
+def test_the_next_round_needs_the_variable_that_a_loop_counts_in(
+        own: bool, yes: bool, body: tuple[Stmt, ...]) -> None:
     big = BigInt()
     show = _native("show", big, result=UNIT, adopts=FIRST)
     counted = Count(num(0, big), read("p"), num(1, big))
@@ -452,12 +463,12 @@ def test_the_variable_that_a_loop_counts_in_is_not_handed_over(own: bool,
         fn = number(replace(
             func("f", ("p", big), result=UNIT, body=(ForEach(A, counted, (last, *body)),)),
             locals=(LocalDecl("a", big),)))
-        program = Program((Module("lib"), Module("main")), (show, fn), (), (),
+        program = Program((Module("lib"), Module("main")), (SAME_TEXT, show, fn), (), (),
                           (GlobalDecl(H, big),), "main")
         assert check(program) == ()
         r = analyze(program).results[fn.id]
         assert list(r.counter.values()) == [Counter.SAME if own else Counter.SEPARATE]
-        assert list(r.moves.values()) == [not own]
+        assert list(r.moves.values()) == [yes]
 
 
 def test_each_variable_has_its_own_answer() -> None:
@@ -526,27 +537,6 @@ def test_a_loop_that_stores_to_a_variable_is_told() -> None:
     assert found.all_given("p") == [fn.statements[1]] and found.all_given("a") == []
 
 
-def test_the_numbers_in_each_list() -> None:
-    def block(name: str) -> Block:
-        return Block((ExprStmt(of(SAYS, read(name))), If(SOME, (SAYS_A,))), of(NEW, read(name)))
-
-    # The second argument runs first, but has the higher numbers.
-    pair = replace(of(SAME_TEXT, block("p"), block("q")), order=(1, 0))
-    fn = f(A_NEW, If(pair, (loop(SAYS_A, SAYS_B),)), LAST)
-    lists: dict[BodyId, tuple[Node, ...]] = {BodyId(): fn.statements}
-    for n in walk(fn.statements):
-        if isinstance(n, If):
-            lists |= {BodyId(n.number, BodyPart.THEN): n.then,
-                      BodyId(n.number, BodyPart.ELSE): n.orelse}
-        elif isinstance(n, Block):
-            lists[BodyId(n.number)] = (*n.body, n.value)
-        elif isinstance(n, ForEach):
-            lists[BodyId(n.number)] = n.body
-    found = variables(fn).within
-    assert {k: list(v) for k, v in found.items()} == {
-        k: [n.number for n in walk(v) if isinstance(n, (Stmt, Value))] for k, v in lists.items()}
-
-
 def test_what_is_not_known_is_an_error() -> None:
     fn = f(A_NEW)
     program = Program((Module("main"),), (fn,), (), (), (), "main")
@@ -555,8 +545,8 @@ def test_what_is_not_known_is_an_error() -> None:
         with pytest.raises(TypeError, match=f"no rule for {what}"):
             result = MirResult()
             ran = Operands(Doing(program, index), replace(fn, body=()), result)
-            moves(index, replace(fn, body=(s,)), MirBody(fn.id, (), ()), {},
-                  {BodyId(): range(0)}, ran, result)
+            moves(ran.doing, replace(fn, body=(s,)), MirBody(fn.id, (), ()), Variables(), ran,
+                  result)
 
 
 A_SIZE = of(SIZE, read("a"))

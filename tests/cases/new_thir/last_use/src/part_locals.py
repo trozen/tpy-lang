@@ -56,6 +56,27 @@ def previous(b: bytes) -> bytes:
     return last
 
 
+def looked_at_before(a: str) -> str:
+    one = a + ", looked at"
+    v = one
+    print(v)
+    # `v` is still there, but nothing reads it any more.
+    two = one
+    two += "!"
+    return two
+
+
+def looked_at_later(a: str) -> str:
+    one = a + ", the first"
+    two = one
+    two += "!"
+    one = a + ", the second"
+    # It looks at the text that `one` has now, not at the one that went to `two`.
+    v = one
+    print(v)
+    return two
+
+
 def locals_():
     print("locals")
     print(to_locals("a text"))
@@ -63,3 +84,5 @@ def locals_():
     print(swapped("the first of the two", "the second of the two"))
     print(longest("a line of some length", 6))
     print(previous(b"some bytes"))
+    print(looked_at_before("a text"))
+    print(looked_at_later("a text"))

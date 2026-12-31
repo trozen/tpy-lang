@@ -63,6 +63,9 @@ fields 1 2 2 cdcd
 endscdcd3r
 loop 0 1 4
 loop 1 2 5
+xa text, which is on the heap1a text, which is on the heap
+xa text that each round needs0
+xa text that each round needs1
 dotted 1
 param 2
 local 4

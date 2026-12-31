@@ -115,15 +115,16 @@ def call(func: FuncId, *args: Value, types: tuple[Type | int, ...] = (), gives: 
                 ((0, elements),) if elements is not None else ())
 
 
-def stores_of_variables(fn: FunctionDecl) -> list[tuple[Store, int]]:
-    """The stores that give what a local or parameter has, each with the number of that read."""
-    found = []
+def reads_given(fn: FunctionDecl) -> list[tuple[Store | Return, int]]:
+    """The stores and returns that give what a variable or field has, each with the number of that
+    read."""
+    found: list[tuple[Store | Return, int]] = []
     for s in walk(fn.statements):
-        if isinstance(s, Store):
+        if isinstance(s, (Store, Return)):
             v = s.value
             while isinstance(v, Block):
                 v = v.value
-            if isinstance(v, Read) and isinstance(v.place, Local) and v.number is not None:
+            if isinstance(v, Read) and v.number is not None:
                 found.append((s, v.number))
     return found
 

@@ -255,12 +255,13 @@ class MirResult:
       `counter`: a loop over numbers -> what it counts in.
       `moves`: a value that something may take over -> whether it may. These are the operands
           that the result of a native function may take over: the function declares it
-          (`adopts`), and the value has something to take over; and what a store gives where
-          that is a read of a local or parameter of such a type, unless the store is to a
-          variable that only looks at it. Yes: it has just been made, or the read hands over what
-          the variable has. It is about the read or value itself, so for one that is saved it is
-          no: whatever takes it takes the variable that it is saved in (`Saves`). No other one of
-          these may look to an output like one that can be taken.
+          (`adopts`), and the value has something to take over; and what a store or `return`
+          gives where that is a read of a type that is expensive to copy, unless the store is to
+          a variable that only looks at it. Yes: it has just been made, or the read hands over
+          what the variable or field has. It is about the read or value itself, so for one that
+          is saved it is no: whatever takes it takes the variable that it is saved in (`Saves`).
+          Each of these has an answer. A read that none of them asks about has none, and is
+          not moved.
       `fails`: a value -> how it can fail.
       `leading`: in a constructor, the stores that initialize its fields; None in
           any other function.

@@ -12,10 +12,10 @@ import pytest
 
 from thir_samples import (
     BOOL, BUILTINS, I32, P, P_INIT, R, R_INIT, STR, UNIT, VIEWS, borrow, call, func, is_kept,
-    num, op, read, stores_of_variables, text, through,
+    num, op, read, reads_given, text, through,
 )
 from tpy_cpp import Home, Source, Sources, print_program
-from tpy_mir import BodyId, Gaps, Keep, MirResult, Saves, Slot, Storage, Table
+from tpy_mir import BodyId, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Table
 from tpy_thir import (
     BigInt, Binding, BindingKind, Block, Bytes, Call, ClassDecl, ClassId, ClassType, Convert, Copy,
     Effects, ExprStmt, Field, FieldDecl, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl,
@@ -81,7 +81,7 @@ def result(fn: FunctionDecl, saved: Mapping[int | None, Saves] | None = None,
     """Nothing is saved but `saved`, and no store takes a variable over. The stores of a constructor
     lead, all of them."""
     r = MirResult(Table("slots", slots or {}), moves=Table("moves", {
-        n: False for _, n in stores_of_variables(fn)}))
+        n: False for _, n in reads_given(fn)}))
     for n in walk(fn.statements):
         units = ([n] if isinstance(n, Stmt) else []) + (
             [n.cond] if isinstance(n, (If, While)) else [n.value] if isinstance(n, Block) else [])
@@ -289,6 +289,27 @@ def test_what_is_saved_goes_on_to_where_it_is_stored(t: Type, cpp: str) -> None:
     text = "\n".join(body(fn, saves, globals=(GlobalDecl(Global("main", None, "g"), t),)))
     assert re.search(rf"{cpp} __s0 = .*;\n    g = std::move\(__s0\);", text), text
     assert "return std::move(__s1);" in text
+
+
+def test_a_field_is_moved_where_the_analysis_says_so() -> None:
+    own = Read(Field(Local("r"), "name"))
+    new = Store(Local("r"), call(R_INIT.id, read("s"), new=True))
+    for yes, text_ in ((True, "std::move(r.name)"), (False, "r.name")):
+        fn = f(new, Store(Global("main", None, "g"), own), Return(own), params=(("s", STR),),
+               result=STR, r=ClassType(R))
+        r = result(fn, slots={"r": Slot(BodyId(), 0, fn.statements[0].number or 0, starts=True)})
+        r = replace(r, moves=Table("moves", {n: yes for _, n in reads_given(fn)}))
+        code = files(fn, results={fn.id: r},
+                     globals=(GlobalDecl(Global("main", None, "g"), STR),))["main"].code
+        assert f"    g = {text_};\n    return {text_};\n" in code
+
+
+def test_the_first_values_of_a_constructor_need_an_answer() -> None:
+    fn = number(init(Store(through("self", "name"), read("name")), params=(("name", STR),), cls=R))
+    r = result(fn)
+    assert "    : name(name) {}" in files(fn, results={fn.id: r})["main"].header
+    with pytest.raises(MissingAnswer, match="no answer in moves"):
+        files(fn, results={fn.id: replace(r, moves=Table("moves"))})
 
 
 def test_what_is_saved_for_a_call_of_the_program_stays_where_it_is() -> None:

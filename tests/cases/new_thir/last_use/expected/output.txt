@@ -26,6 +26,10 @@ a text, in a local!?
 the second of the two. the first of the two.
 a line of some length----
 b'some bytes, in each round'
+a text, looked at
+a text, looked at!
+a text, the second
+a text, the first!
 saved
 the first, the second, the third, the fourth
 b'some bytes, other bytes, other bytes, some bytes, some bytes, some bytes, '
@@ -47,6 +51,7 @@ counters
 100000000000000000002
 3
 300000000000000000000
+100000000000000000000
 300000000000000000000
 300000000000000000001
 300000000000000000002

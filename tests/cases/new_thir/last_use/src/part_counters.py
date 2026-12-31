@@ -25,6 +25,13 @@ def with_a_step(s: Sum, n: int) -> int32:
     return rounds
 
 
+def leaves(s: Sum, n: int) -> None:
+    for i in range(n, n + 3):
+        # No next round comes, so nobody adds to `i` any more.
+        s.last = i
+        break
+
+
 def apart(s: Sum, n: int) -> None:
     for i in range(n, n + 3):
         # The loop has a counter of its own, as the body stores to `i`.
@@ -48,6 +55,8 @@ def counters():
     n: int = 10 ** 20
     in_its_variable(s, n)
     print(with_a_step(s, n))
+    print(s.last)
+    leaves(s, n)
     print(s.last)
     apart(s, n)
     print(last_round(n))

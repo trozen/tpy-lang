@@ -1,5 +1,6 @@
 # `print` as a macro over a writer per kind of value. This file: the C++ of the everyday forms, prints
-# of the module's own code, what is evaluated before what, and objects. The parts: values, names.
+# of the module's own code, what is evaluated before what, objects. The parts: fields, values, names.
+from part_fields import fields
 from part_names import names
 from part_values import loops, signs, values
 from tpy import int32
@@ -107,6 +108,7 @@ def objects() -> None:
     # The call changes the object through its other name.
     print("alias", tag.text, same.rename("cd"), tag.text)
     print("fields", tag.n, tag.bump().n, tag.n, same.bump().text)
+    # Moved into a variable that ends with the call: `rename` gives the field another text.
     print("ends", tag.n, sep=tag.text, end=tag.rename("|") + "\n")
     for i in range(2):
         print("loop", i, Tag("new", i).bump().n, tag.bump().n)
@@ -129,6 +131,7 @@ values()
 signs(", ", ";\n")
 loops()
 objects()
+fields("a text")
 names()
 # A name of the module: `print` is still the builtin after all this.
 print("still print")

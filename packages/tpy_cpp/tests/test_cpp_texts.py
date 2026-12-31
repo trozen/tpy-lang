@@ -11,7 +11,7 @@ import pytest
 
 from thir_samples import (
     BUILTINS, I32, UNIT, VIEWS, call, func, is_kept, named, named_views, num, read,
-    stores_of_variables,
+    reads_given,
 )
 from tpy_cpp import Home, print_program
 from tpy_mir import (
@@ -95,7 +95,7 @@ def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = 
              if isinstance(n, Call) and n.target.func in (ADD.id, BOTH.id)]
     for number_, yes in zip(taken, moves):
         answers.moves.put(number_, yes)
-    for (_, number_), yes in zip_longest(stores_of_variables(fn), gives, fillvalue=False):
+    for (_, number_), yes in zip_longest(reads_given(fn), gives, fillvalue=False):
         answers.moves.put(number_, yes)
     start = number(func("__init__"))
     natives = (ADD, BOTH, GIVEN, JOIN, SAY, SIZE)
@@ -106,6 +106,8 @@ def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = 
     assert check(program) == ()
     same = MirResult(storage=Table("storage", {"a": VIEW}))
     same.saves.put(_at(SAME.statements[0]), Saves())
+    [(_, given)] = reads_given(SAME)
+    same.moves.put(given, False)
     code = print_program(program, {start.id: MirResult(), SAME.id: same, fn.id: answers},
                          HOMES, lambda name: name, is_kept)["main"].code
     if whole:
@@ -263,15 +265,18 @@ def test_what_a_store_may_take_over_is_said_by_the_analysis() -> None:
             f'G = ({{ cout << "s"sv; {given}; }});']
         assert lines(ExprStmt(call(SAY.id, Block((Store(G, read("a")),), text("s")), gives=UNIT)),
                      gives=(yes,)) == [f'cout << ({{ G = {given}; "s"; }});']
-    # A view is not asked about, and `return` moves by itself.
+    # A view is not asked about, and C++ moves by itself what is returned by its name.
     held["b"] = VIEW
     assert lines(Store(b, read("a")), gives=(True,), b=STR) == ["std::string_view b = a;"]
-    assert printed(Store(a, text("x")), Return(read("a")), storage=held, result=STR,
-                   a=STR).splitlines()[1:] == ["return a;"]
+    for yes in (True, False):
+        assert printed(Store(a, text("x")), Return(read("a")), storage=held, result=STR,
+                       gives=(yes,), a=STR).splitlines()[1:] == ["return a;"]
 
 
-def test_a_store_without_an_answer_is_an_error() -> None:
-    fn = number(func("f", ("p", STR), result=UNIT, body=(Store(G, read("p")),)))
+@pytest.mark.parametrize("last", [Store(G, read("p")), Return(read("p"))])
+def test_a_store_or_return_without_an_answer_is_an_error(last: Stmt) -> None:
+    fn = number(func("f", ("p", STR), result=STR if isinstance(last, Return) else UNIT,
+                     body=(last,)))
     answers = MirResult(storage=Table("storage", {"p": VIEW}))
     answers.saves.put(_at(fn.statements[0]), Saves())
     start = number(func("__init__"))

@@ -83,7 +83,7 @@ std::string suffix(R& r) {
 //     print("plain", r.raw)
 void plain() {
     R r = R(::tpy::str_concat("first"sv, LONG), ::tpy::BigInt(5));
-    std::string s = r.name;
+    std::string s = std::move(r.name);
     r.name = ::tpy::str_concat("second"sv, LONG);
     std::cout << "plain"sv << " " << s << "\n";
     std::cout << "plain"sv << " " << r.name << "\n";
@@ -200,8 +200,8 @@ void inside_a_place() {
         r.name = ::tpy::str_concat(std::move(__s4), ::tpyapp::main::suffix(q));
     }
     std::cout << "inside_a_place"sv << " " << r.name << "\n";
-    std::string t = R(::tpy::str_concat("gone"sv, LONG), ::tpy::BigInt(1)).name;
-    std::string u = ::tpyapp::main::same(::tpy::as_mut_lvalue(R(::tpy::str_concat("also gone"sv, LONG), ::tpy::BigInt(1)))).name;
+    std::string t = std::move(R(::tpy::str_concat("gone"sv, LONG), ::tpy::BigInt(1)).name);
+    std::string u = std::move(::tpyapp::main::same(::tpy::as_mut_lvalue(R(::tpy::str_concat("also gone"sv, LONG), ::tpy::BigInt(1)))).name);
     std::cout << "inside_a_place"sv << " " << t << "\n";
     std::cout << "inside_a_place"sv << " " << u << "\n";
 }

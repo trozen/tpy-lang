@@ -20,6 +20,12 @@ std::string longest(std::string_view a, int32_t n);
 // def previous(b: bytes) -> bytes:
 ::tpy::Bytes previous(::tpy::BytesView b);
 
+// def looked_at_before(a: str) -> str:
+std::string looked_at_before(std::string_view a);
+
+// def looked_at_later(a: str) -> str:
+std::string looked_at_later(std::string_view a);
+
 // def locals_():
 void locals_();
 

@@ -107,6 +107,42 @@ std::string longest(std::string_view a, int32_t n) {
     return last;
 }
 
+// def looked_at_before(a: str) -> str:
+//     one = a + ", looked at"
+//     v = one
+//     print(v)
+//     # `v` is still there, but nothing reads it any more.
+//     two = one
+//     two += "!"
+//     return two
+std::string looked_at_before(std::string_view a) {
+    std::string one = ::tpy::str_concat(a, ", looked at"sv);
+    std::string_view v = one;
+    std::cout << v << "\n";
+    std::string two = std::move(one);
+    two = ::tpy::str_concat(std::move(two), "!"sv);
+    return two;
+}
+
+// def looked_at_later(a: str) -> str:
+//     one = a + ", the first"
+//     two = one
+//     two += "!"
+//     one = a + ", the second"
+//     # It looks at the text that `one` has now, not at the one that went to `two`.
+//     v = one
+//     print(v)
+//     return two
+std::string looked_at_later(std::string_view a) {
+    std::string one = ::tpy::str_concat(a, ", the first"sv);
+    std::string two = std::move(one);
+    two = ::tpy::str_concat(std::move(two), "!"sv);
+    one = ::tpy::str_concat(a, ", the second"sv);
+    std::string_view v = one;
+    std::cout << v << "\n";
+    return two;
+}
+
 // def locals_():
 //     print("locals")
 //     print(to_locals("a text"))
@@ -114,6 +150,8 @@ std::string longest(std::string_view a, int32_t n) {
 //     print(swapped("the first of the two", "the second of the two"))
 //     print(longest("a line of some length", 6))
 //     print(previous(b"some bytes"))
+//     print(looked_at_before("a text"))
+//     print(looked_at_later("a text"))
 void locals_() {
     std::cout << "locals"sv << "\n";
     std::cout << ::tpyapp::part_locals::to_locals("a text") << "\n";
@@ -121,6 +159,8 @@ void locals_() {
     std::cout << ::tpyapp::part_locals::swapped("the first of the two", "the second of the two") << "\n";
     std::cout << ::tpyapp::part_locals::longest("a line of some length", 6) << "\n";
     std::cout << ::tpy::BytesPrinter(::tpyapp::part_locals::previous(::tpy::bytes_literal("some bytes", 10))) << "\n";
+    std::cout << ::tpyapp::part_locals::looked_at_before("a text") << "\n";
+    std::cout << ::tpyapp::part_locals::looked_at_later("a text") << "\n";
 }
 
 } // namespace tpyapp::part_locals

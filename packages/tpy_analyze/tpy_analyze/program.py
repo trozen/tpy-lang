@@ -61,8 +61,8 @@ def analyze(program: Program) -> Analysis:
         if fn.id in gaps.functions:
             continue
         ran = Operands(doing, fn, result)
-        seen = storage(doing, fn, variables, ran, result)
-        moves(index, fn, body, seen, variables.within, ran, result)
+        storage(doing, fn, variables, ran, result)
+        moves(doing, fn, body, variables, ran, result)
         ran.tell()
         if fn.kind is FunctionKind.INIT:
             result = replace(result, leading=leading(index, fn, result))

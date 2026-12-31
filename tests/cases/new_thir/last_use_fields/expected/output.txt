@@ -1,0 +1,245 @@
+short
+short1
+b'raw'
+100000000000000000000
+short2
+short3!
+[short4]
+short4
+short
+short!
+short
+short5
+short7
+short6
+short8x
+y
+short9
+short10
+short11short11
+stored
+short12
+short12
+kept
+short, built
+short, built
+short, halfway
+short, halfway
+x
+short, halfway
+short1
+short2
+short3
+short4
+short5
+short5
+short6
+new
+short6
+short19
+changed
+short19
+short8
+short8
+short9
+short10
+short11short12
+short11short11
+short17!short18
+short17short17!
+short13short13
+short14
+short14
+short
+short15
+short16
+loops
+short1
+short2
+short3
+short3
+short4
+short4
+short5
+short6
+short6
+short6
+short7
+short8!!!
+100000000000000000000
+100000000000000000001
+100000000000000000002
+100000000000000000003
+100000000000000000000
+100000000000000000001
+100000000000000000002
+100000000000000000004
+100000000000000000003
+owned
+short
+short
+short
+short
+short
+short!changed, which is on the heap
+short
+noted
+short1short1
+short
+short
+short2
+short3
+short8
+stored
+short8
+short9
+short10
+short4
+short4short5
+short6!short6
+short7!short7
+views
+short1
+short1
+short2
+short3
+short12
+short4
+short4
+short5
+short6
+short6
+short7
+short7
+short7
+short8
+short8
+short9short9!
+short10short10!
+short11short11
+10000000000000000000000000000000000000000
+10000000000000000000000000000000000000000
+a text that is on the heap, 
+a text that is on the heap, 1
+b'raw'
+100000000000000000000
+a text that is on the heap, 2
+a text that is on the heap, 3!
+[a text that is on the heap, 4]
+a text that is on the heap, 4
+a text that is on the heap, 
+a text that is on the heap, !
+a text that is on the heap, 
+a text that is on the heap, 5
+a text that is on the heap, 7
+a text that is on the heap, 6
+a text that is on the heap, 8x
+y
+a text that is on the heap, 9
+a text that is on the heap, 10
+a text that is on the heap, 11a text that is on the heap, 11
+stored
+a text that is on the heap, 12
+a text that is on the heap, 12
+kept
+a text that is on the heap, , built
+a text that is on the heap, , built
+a text that is on the heap, , halfway
+a text that is on the heap, , halfway
+x
+a text that is on the heap, , halfway
+a text that is on the heap, 1
+a text that is on the heap, 2
+a text that is on the heap, 3
+a text that is on the heap, 4
+a text that is on the heap, 5
+a text that is on the heap, 5
+a text that is on the heap, 6
+new
+a text that is on the heap, 6
+a text that is on the heap, 19
+changed
+a text that is on the heap, 19
+a text that is on the heap, 8
+a text that is on the heap, 8
+a text that is on the heap, 9
+a text that is on the heap, 10
+a text that is on the heap, 11a text that is on the heap, 12
+a text that is on the heap, 11a text that is on the heap, 11
+a text that is on the heap, 17!a text that is on the heap, 18
+a text that is on the heap, 17a text that is on the heap, 17!
+a text that is on the heap, 13a text that is on the heap, 13
+a text that is on the heap, 14
+a text that is on the heap, 14
+a text that is on the heap, 
+a text that is on the heap, 15
+a text that is on the heap, 16
+loops
+a text that is on the heap, 1
+a text that is on the heap, 2
+a text that is on the heap, 3
+a text that is on the heap, 3
+a text that is on the heap, 4
+a text that is on the heap, 4
+a text that is on the heap, 5
+a text that is on the heap, 6
+a text that is on the heap, 6
+a text that is on the heap, 6
+a text that is on the heap, 7
+a text that is on the heap, 8!!!
+100000000000000000000
+100000000000000000001
+100000000000000000002
+100000000000000000003
+100000000000000000000
+100000000000000000001
+100000000000000000002
+100000000000000000004
+100000000000000000003
+owned
+a text that is on the heap, 
+a text that is on the heap, 
+a text that is on the heap, 
+a text that is on the heap, 
+a text that is on the heap, 
+a text that is on the heap, !changed, which is on the heap
+a text that is on the heap, 
+noted
+a text that is on the heap, 1a text that is on the heap, 1
+a text that is on the heap, 
+a text that is on the heap, 
+a text that is on the heap, 2
+a text that is on the heap, 3
+a text that is on the heap, 8
+stored
+a text that is on the heap, 8
+a text that is on the heap, 9
+a text that is on the heap, 10
+a text that is on the heap, 4
+a text that is on the heap, 4a text that is on the heap, 5
+a text that is on the heap, 6!a text that is on the heap, 6
+a text that is on the heap, 7!a text that is on the heap, 7
+views
+a text that is on the heap, 1
+a text that is on the heap, 1
+a text that is on the heap, 2
+a text that is on the heap, 3
+a text that is on the heap, 12
+a text that is on the heap, 4
+a text that is on the heap, 4
+a text that is on the heap, 5
+a text that is on the heap, 6
+a text that is on the heap, 6
+a text that is on the heap, 7
+a text that is on the heap, 7
+a text that is on the heap, 7
+a text that is on the heap, 8
+a text that is on the heap, 8
+a text that is on the heap, 9a text that is on the heap, 9!
+a text that is on the heap, 10a text that is on the heap, 10!
+a text that is on the heap, 11a text that is on the heap, 11
+10000000000000000000000000000000000000000
+10000000000000000000000000000000000000000
+of the module, on the heap
+an object of the module
+an object of the module

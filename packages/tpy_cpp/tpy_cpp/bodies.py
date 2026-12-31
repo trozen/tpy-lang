@@ -116,9 +116,6 @@ class Body:
         self.has_sv = False
         # The operands that run before the rest, by their number.
         self.saved: dict[int, str] = {}
-        # What the stores give. It is kept so that a variable without an answer among them is an
-        # error, not a copy that nobody notices.
-        self.stored = {_last(n.value).number for n in walk(fn.statements) if isinstance(n, Store)}
         # The variables that are declared at a statement or value, by its number.
         self.new: dict[int | None, list[str]] = {}
         # The lists of statements that variables are declared in.
@@ -196,7 +193,8 @@ class Body:
             s = by_number[number]
             assert isinstance(s, Store) and isinstance(s.place, Field)
             with self.gaps.within(self.fn, s):
-                out[self.cpp_name(s.place.name)] = self.unit(s.value, number)
+                out[self.cpp_name(s.place.name)] = within(
+                    self.used_up(self.answered(s.value)), Level.ANY)
         return out
 
     def lines(self) -> list[str]:
@@ -269,7 +267,8 @@ class Body:
             before += self.ahead(s.number)
             t = self.locals[name]
             text = (self.reference(s.value, not self.is_bound(name)) if isinstance(t, Ref) else
-                    self.unit(s.value, s.number, own=not self.looks(name, t)))
+                    self.unit(s.value, s.number) if self.looks(name, t) else
+                    self.unit(self.answered(s.value), s.number, own=True))
             return [*before, f"{self.declared(name)} = {text};", *after]
         before = [*self.declarations(s.number), *self.ahead(s.number)]
         looks = isinstance(s.place, Local) and self.looks(s.place.name, self.typing.place(s.place))
@@ -277,9 +276,13 @@ class Body:
             return [*before, f"{self.place(s.place, s)} = {self.reference(s.value, True)};"]
         if name in self.locals and self.result.slots[name].optional:
             return [*before, f"{self.filled(s)};"]
-        return [*before, *self.simple(
-            s.number, lambda: f"{self.place(s.place, s)} = "
-            f"{within(self.value(s.value) if looks else self.used_up(s.value), Level.ANY)}")]
+
+        def write() -> str:
+            place = self.place(s.place, s)
+            value = self.value(s.value) if looks else self.used_up(self.answered(s.value))
+            return f"{place} = {within(value, Level.ANY)}"
+
+        return [*before, *self.simple(s.number, write)]
 
     def ahead(self, key: int) -> list[str]:
         """What stands in the list of statements before the one that has the number `key`. Steps
@@ -391,11 +394,13 @@ class Body:
         return f"(void){self.at(v, Level.PRIMARY)}"
 
     def returned(self, v: Value) -> str:
-        """C++ itself moves an object of the function out that is returned by its name."""
+        """C++ itself moves a variable of the function out that is returned by its name."""
         if isinstance(v, Move) and isinstance(v.place, Local):
             text, by = self.object(v.place)
             if by is _By.NAME:
                 return text
+        if self.given_up(self.answered(v)) and isinstance(v, Read) and isinstance(v.place, Local):
+            return self.name(v.place.name)
         return self.owned(v)
 
     def choice(self, s: If) -> list[str]:
@@ -477,10 +482,20 @@ class Body:
             return f"std::move({text[0]})", Level.PRIMARY
         return text
 
+    def answered(self, v: Value) -> Value:
+        """`v`, whose value a store or `return` takes. Without an answer whether it may take that
+        over this is an error, not a copy that nobody notices."""
+        last = _last(v)
+        t = self.typing.value(last)
+        if isinstance(last, Read) and t is not None and self.expensive(t):
+            assert last.number is not None
+            self.result.moves[last.number]
+        return v
+
     def given_up(self, v: Value) -> bool:
-        """Whether a store takes over what the variable has that it gives."""
-        return (v.number in self.stored and isinstance(v, Read) and isinstance(v.place, Local)
-                and v.number is not None and self.result.moves[v.number])
+        """Whether whoever takes the value takes over what the variable or field has."""
+        return (isinstance(v, Read) and v.number is not None and v.number in self.result.moves
+                and self.result.moves[v.number])
 
     def new_of(self, t: Type, given: str) -> Text:
         """A new object of the type."""
