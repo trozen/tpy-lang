@@ -240,7 +240,7 @@ class Warn:
 
     def __init__(self, x: int32):
         self.x = x
-        # warning: field 'y' not initialized; will be default-constructed in C++
+        # warning: field 'y' not initialized; holds a default value until it is set
 
 class OK:
     x: int32

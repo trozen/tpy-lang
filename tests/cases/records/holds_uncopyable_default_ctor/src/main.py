@@ -51,7 +51,7 @@ class Outer:
     h: Hold
 
     def __init__(self, b: bool) -> None:
-        print("body")  # tpyc: warning(/field 'h' is not .* default-constructed/)
+        print("body")  # tpyc: warning(/field 'h' is not .* default value/)
         if b:
             self.h = Hold()
         else:
@@ -64,7 +64,7 @@ class OuterG[T]:
     item: T
 
     def __init__(self, item: T, b: bool) -> None:
-        print("body")  # tpyc: warning(/field 'h' is not .* default-constructed/) warning(/field 'item' is not .* default-constructed/)
+        print("body")  # tpyc: warning(/field 'h' is not .* default value/) warning(/field 'item' is not .* default value/)
         if b:
             self.h = HoldG[T]()
             self.item = item  # tpyc: warning(/may copy T into field/)

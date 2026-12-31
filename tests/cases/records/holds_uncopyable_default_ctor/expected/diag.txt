@@ -1,5 +1,5 @@
-main.py:54: warning: field 'h' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
-main.py:67: warning: field 'h' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
-main.py:67: warning: field 'item' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+main.py:54: warning: field 'h' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
+main.py:67: warning: field 'h' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
+main.py:67: warning: field 'item' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
 main.py:70: warning: may copy T into field if not a value type; use copy() to make this explicit
 main.py:73: warning: may copy T into field if not a value type; use copy() to make this explicit

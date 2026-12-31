@@ -5,7 +5,7 @@ part_positions.py:192: warning: lambda at line 192 copies the object 'a' refers 
 part_positions.py:192: warning: 'a' is bound again on each iteration; the lambda keeps the value from its own iteration, while a Python closure called after the loop sees the last one
 part_positions.py:201: warning: lambda at line 201 copies the object 'self' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object)
 part_positions.py:201: warning: 'self' is bound again on each iteration; the lambda keeps the value from its own iteration, while a Python closure called after the loop sees the last one
-part_shapes.py:139: warning: field 'v' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+part_shapes.py:139: warning: field 'v' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
 part_shapes.py:144: warning: may copy T into field if not a value type; use copy() to make this explicit
 part_shapes.py:113: warning: copies Box | None into owned storage (tuple element 1); use copy() to make this explicit
 part_shapes.py:114: warning: copies Box | None into owned storage (tuple element 0); use copy() to make this explicit

@@ -1,7 +1,7 @@
 main.py:22: warning: Own[P] param 'other' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
 main.py:33: warning: copies P into owned storage; use copy() to make this explicit
-main.py:43: warning: field 'm' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
-main.py:43: warning: field 'big' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+main.py:43: warning: field 'm' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
+main.py:43: warning: field 'big' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
 main.py:57: warning: instance method called in __init__ before all fields are initialized; the method may access uninitialized fields
 main.py:69: warning: copies P into owned storage; use copy() to make this explicit
 main.py:79: warning: Own[P] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)

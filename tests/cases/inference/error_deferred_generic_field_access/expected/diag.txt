@@ -1,3 +1,3 @@
-main.py:6: warning: field 'val' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+main.py:6: warning: field 'val' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
 main.py:9: warning: may copy T into field if not a value type; use copy() to make this explicit
 main.py:13: error: Cannot access field 'val' on 'Container' until its type arguments are resolved; call a constraining method first or add explicit type arguments to the constructor
