@@ -597,6 +597,7 @@ cases/class_const/error_subclass_override_final
 cases/class_const/error_subclass_shadow_type_mismatch
 cases/class_const/final_class_constant
 cases/class_const/final_strview_constant
+cases/class_const/forward_ref_within_class
 cases/class_const/obj_reads_class_const
 cases/classmethod/error_async
 cases/classmethod/error_auto_readonly
@@ -714,6 +715,7 @@ cases/control_flow/range_explicit_unit_step
 cases/defaults/bigint_defaults
 cases/defaults/constructor_defaults
 cases/defaults/default_before_required_kwonly
+cases/defaults/entry_module_final_default
 cases/defaults/error_binding_default_final_type
 cases/defaults/error_char_default_non_ascii
 cases/defaults/error_class_field_shadows_default
@@ -831,6 +833,8 @@ cases/defaults/error_type_param_default_nested
 cases/defaults/error_type_param_default_protocol
 cases/defaults/error_user_default_bound
 cases/defaults/multiple_defaults
+cases/defaults/named_final_default
+cases/defaults/named_final_default_imported
 cases/defaults/posonly_params
 cases/dict/error_annotated_value_kind_mismatch
 cases/dict/error_dict_comp_not_iterable
@@ -1029,6 +1033,8 @@ cases/exceptions/error_try_nonlocal_read_before_write
 cases/exceptions/error_try_var_maybe_unassigned
 cases/exceptions/error_virtual_raise_non_native
 cases/exceptions/error_with_suppress_reads_body_name
+cases/float/aug_assign_widening
+cases/float/bigint_float_compare
 cases/float/error_annotated_float32_wider_value
 cases/float/error_aug_assign_annotated
 cases/float/error_aug_assign_subscript
@@ -1268,6 +1274,16 @@ cases/globals/error_view_returned_off_rebound_global
 cases/globals/error_walrus_rebound_global_view
 cases/globals/error_walrus_reference_global_rebind
 cases/globals/error_yield_borrow_off_rebound_global
+cases/globals/final_bigint
+cases/globals/final_bigint_arith
+cases/globals/final_bigint_import
+cases/globals/final_bool_arith
+cases/globals/final_constructor
+cases/globals/final_cross_ref
+cases/globals/final_float32_arith
+cases/globals/final_float_arith
+cases/globals/final_local_shadow
+cases/globals/final_neg_ref
 cases/globals/global_keyword_value_type
 cases/globals/global_keyword_write
 cases/globals/global_keyword_write_branch
@@ -1282,8 +1298,6 @@ cases/imports/cross_module_dup_name_dedup
 cases/imports/cross_module_qualified_ctor_aliased_reexport
 cases/imports/cross_module_qualified_ctor_import_shadow
 cases/imports/cross_module_qualified_func_import_shadow
-cases/imports/cycle_alias_star_import
-cases/imports/cycle_import_order_package
 cases/imports/cycle_import_order_star
 cases/imports/cycle_import_order_star_bound
 cases/imports/cycle_import_order_warn_package
@@ -1407,9 +1421,11 @@ cases/imports/error_type_path_unknown_member
 cases/imports/error_typing_not_imported
 cases/imports/error_typing_qualified_not_imported
 cases/imports/from_pkg_import_submod
+cases/imports/from_pkg_import_submod_aliased
 cases/imports/import_basic
 cases/imports/import_module_syntax
 cases/imports/import_package_dotted_access
+cases/imports/import_pkg_sub_attr_var
 cases/imports/import_py_fallback
 cases/imports/import_rebinds_same_declaration
 cases/imports/import_record_param
@@ -1427,7 +1443,9 @@ cases/imports/mutual_module_imports
 cases/imports/mutual_three_module_cycle
 cases/imports/mutual_type_annotation
 cases/imports/mutual_value_only
+cases/imports/native_facade_module_reexport_var
 cases/imports/native_facade_reexport_record
+cases/imports/native_facade_reexport_var
 cases/imports/own_cross_module_return
 cases/imports/package_alias_reexport_class_shadow
 cases/imports/package_nested
@@ -1448,7 +1466,6 @@ cases/imports/star_import_only
 cases/imports/star_import_phantom_in_all
 cases/imports/star_import_reexport_in_all
 cases/imports/star_import_relative
-cases/imports/star_import_type_alias
 cases/imports/tpy_qualified
 cases/imports/tpy_qualified_alias
 cases/inference/error_alias_rebind_over_fresh_list
@@ -2515,6 +2532,7 @@ cases/new_thir/classes_owned
 cases/new_thir/classes_start_values
 cases/new_thir/classes_texts
 cases/new_thir/classes_variables
+cases/new_thir/constants
 cases/new_thir/functions
 cases/new_thir/last_use
 cases/new_thir/last_use_fields
@@ -2529,6 +2547,8 @@ cases/new_thir/panic_big_int_quotient
 cases/new_thir/panic_big_int_step_zero
 cases/new_thir/panic_big_int_zero_division
 cases/new_thir/panic_float_too_large
+cases/new_thir/panic_int_as_float
+cases/new_thir/panic_int_as_float_order
 cases/new_thir/panic_narrowing
 cases/new_thir/panic_object_constructor
 cases/new_thir/panic_object_length

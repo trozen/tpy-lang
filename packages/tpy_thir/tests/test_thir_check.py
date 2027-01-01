@@ -18,12 +18,12 @@ from thir_samples import (
 from tpy_thir import (
     RULES, SELF, AnyPath, Argument, BigInt, Binding, BindingKind, Block, Bool, Borrow, Borrowed,
     Break, BuiltinDecl, Bytes, Call, Change, Char, Choose, ClassDecl, ClassId, ClassType, Clear,
-    Construct, Continue, Convert, Copy, Count, Effects, Element, Elements, ExprStmt, Field,
-    FieldDecl, FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl, If,
-    Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Module, NativeClass,
-    NativeFunction, Move, ParamDecl, ParamKind, Path, Pointee, Program, ProtocolDecl, Read, Ref,
-    Result, Return, Stmt, Store, Str, Type, TypeParam, TypeVar, Use, Value, Walk, While, check,
-    number,
+    Construct, Continue, Convert, Copy, Count, Effects, Element, Elements, ExprStmt, Failure,
+    Field, FieldDecl, FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global,
+    GlobalDecl, If, Index, Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Module,
+    NativeClass, NativeFunction, Move, ParamDecl, ParamKind, Path, Pointee, Program, ProtocolDecl,
+    Read, Ref, Result, Return, Stmt, Store, Str, Type, TypeParam, TypeVar, Use, Value, Walk, While,
+    check, number,
 )
 from tpy_thir.queries.typing import Typing
 
@@ -130,9 +130,16 @@ def change_class(id: ClassId, **changes: object) -> Program:
                                     if c.id == id else c for c in p.classes))
 
 
-def start(t: Type, default: Literal) -> Program:
+def start(t: Type, default: Value) -> Program:
     """A field of the type `t` that starts with `default`."""
     return change_class(P, fields=(FieldDecl("n", I32), FieldDecl("m", t, default)))
+
+
+def parameter(default: Value, *globals: GlobalDecl) -> Program:
+    """A function whose parameter starts with `default`."""
+    fn = FunctionDecl(FuncId("main", None, "with_default"), (ParamDecl("n", I32, False, default),),
+                      UNIT, ())
+    return replace(with_functions(with_body(), fn), globals=globals)
 
 
 def change_function(id: FuncId, **changes: object) -> Program:
@@ -219,8 +226,11 @@ SET_G = Store(G, num(1))
 COUNT = Global("main", "P", "count")
 
 
-def variable(g: Global, value: Literal | None) -> Program:
-    return replace(program(), globals=(GlobalDecl(g, I32, value=value),))
+TOTAL = Global("main", "P", "total")
+
+
+def variable(g: Global, value: Value | None, *more: GlobalDecl) -> Program:
+    return replace(program(), globals=(GlobalDecl(g, I32, value=value), *more))
 
 
 OTHER_CODE = FuncId("other", None, "code")
@@ -668,6 +678,7 @@ BROKEN: dict[str, dict[str, Program]] = {
         "number as a character": value(Literal(1, Char())),
         "too small": value(Literal(-1, FixedInt(8, signed=False))),
         "text as a number": value(Literal("1", I32)),
+        "too large for the field": start(I32, num(2**40)),
         "number as a bool": value(Literal(1, Bool())),
         "bool as a number": value(Literal(True, I32)),
         "whole number as a float": value(Literal(1, Float())),
@@ -681,12 +692,26 @@ BROKEN: dict[str, dict[str, Program]] = {
         "text as bytes": value(Literal("ab", Bytes())),
     },
     "start value": {
-        "too large for the field": start(I32, num(2**40)),
         "of another type than the field": start(I32, Literal(3, FixedInt(64))),
         "a text for a number": start(I32, text("3")),
         "of another type than a class variable": variable(COUNT, Literal(3, FixedInt(64))),
         "a class variable that has none": variable(COUNT, None),
         "a name of a module": variable(G, num(3)),
+        "a name that the output provides": replace(program(), globals=(GlobalDecl(
+            G, I32, True, {"cpp": Binding(BindingKind.TEMPLATE, "x")}, num(3)),)),
+        "a call": start(I32, call(AREA.id, num(1), num(2))),
+        "a call for a parameter": parameter(call(AREA.id, num(1), num(2))),
+        "a local": variable(COUNT, read("x")),
+        "a block": variable(COUNT, Block((), num(1))),
+        "a sum of another type": variable(COUNT, op("add", *[num(1, FixedInt(64))] * 2,
+                                                    type=FixedInt(64))),
+        "a variable that the code of the module stores": variable(
+            COUNT, Read(G), GlobalDecl(G, I32)),
+        "a field that reads what may have changed": replace(
+            start(I32, Read(COUNT)), globals=(GlobalDecl(COUNT, I32, value=num(1)),)),
+        "a parameter that reads what may have changed": parameter(
+            Read(COUNT), GlobalDecl(COUNT, I32, value=num(1))),
+        "itself": variable(COUNT, op("add", Read(COUNT), num(1))),
     },
     "conversion": {
         "conversion of a text": to(I32, text("1")),
@@ -708,6 +733,7 @@ BROKEN: dict[str, dict[str, Program]] = {
         "a text turned into a buffer": to(ClassType(BUFFER), text("a")),
         "a character turned into bytes": to(Bytes(), Literal("a", Char())),
         "range of a longer float": to_checked(Float(32), FLOATS[0]),
+        "range of a number of fixed size as a float": to_checked(Float(), num(1)),
         "range of a text": to_checked(STR, read("v")),
     },
     "operation": {
@@ -977,6 +1003,7 @@ ALLOWED = {
     "a power with a sign": value(op("pow", num(1), num(2), checks=("overflow", "range"))),
     "a float turned into a big number": to_checked(BigInt(), FLOATS[0]),
     "a big number turned into a small one": to_checked(I32, num(1, BigInt())),
+    "a big number turned into a float": to_checked(Float(), num(1, BigInt())),
     "break in a loop of a Block": value(Block((While(TRUE, (Break(),)),), num(1))),
     "a hidden local read twice": with_body(
         Store(Local("_h"), num(1)), Store(Local("x"), op("add", read("_h"), read("_h"))),
@@ -1338,6 +1365,71 @@ def test_the_type_arguments_of_a_loop_are_declared() -> None:
     for wrong in ({"iter_args": (NO_CLASS,)}, {"next_args": (NO_CLASS,)}):
         first, *_ = check(walking("x", replace(over(XS, I32), **wrong)))
         assert (first.rule, first.text) == ("declared", "no class main::Gone")
+
+
+def test_what_something_starts_with() -> None:
+    """Worked out of constants; a variable also of one that changes later."""
+    c, t, g = Read(COUNT), Read(TOTAL), Read(G)
+    sum_ = op("add", g, num(1), checks=("overflow",))
+    final = GlobalDecl(G, I32, True, value=num(1))
+    for p in (variable(COUNT, sum_, final),
+              variable(COUNT, t, GlobalDecl(TOTAL, I32, value=g), final),
+              parameter(sum_, final), replace(start(I32, sum_), globals=(final,)),
+              replace(start(BOOL, Logic(LogicOp.AND, op("lt", g, num(2), type=BOOL), TRUE)),
+                      globals=(final,)),
+              replace(start(FixedInt(64), Convert(c, FixedInt(64))),
+                      globals=(GlobalDecl(COUNT, I32, True, value=num(1)),))):
+        assert not check(p)
+
+
+@pytest.mark.parametrize("does, works", [
+    (Effects(True), True),
+    (Effects(True, reads=frozenset({Path(0)}), fails=frozenset({Failure.CHECK})), True),
+    (Effects(), False),
+    (Effects(True, output=True), False),
+    (Effects(True, reads=frozenset({Path(G)})), False),
+    (Effects(True, writes=frozenset({(Path(0), Change.REPLACES)})), False),
+])
+def test_a_native_function_in_a_start_value(does: Effects, works: bool) -> None:
+    """It only makes a value of what it is given, else it is something that has to run."""
+    fn = declare(FunctionDecl(FuncId("main", None, "made"), (ParamDecl("a", STR),), I32,
+                              NativeFunction(does)))
+    p = with_functions(variable(COUNT, call(fn.id, text("a"))), fn)
+    found = [x for x in check(p) if x.rule == "start value"]
+    assert [x.text for x in found] == ([] if works else [
+        "P.count starts with something that has to run"])
+
+
+def test_what_is_wrong_inside_a_start_value_is_found() -> None:
+    for bad, rule in ((op("add", num(1), TRUE), "operation"), (Read(G), "declared"),
+                      (Convert(num(1, FixedInt(7)), I32), "type")):
+        assert rule in {x.rule for x in check(variable(COUNT, bad))}
+
+
+def test_start_values_that_lead_back_are_each_told() -> None:
+    p = variable(COUNT, Read(TOTAL), GlobalDecl(TOTAL, I32, value=Read(COUNT)))
+    assert [(x.rule, x.text) for x in check(p)] == [
+        ("start value", f"what P.{n} starts with leads back to itself") for n in ("count", "total")]
+
+
+def test_a_start_value_is_no_part_of_a_function() -> None:
+    assert [x.rule for x in check(parameter(replace(num(1), number=0)))] == ["numbers"]
+
+
+def test_start_order() -> None:
+    """A variable stands behind those that it reads, and a wrong program has an order, too."""
+    a, b, c = (Global("main", "P", n) for n in "abc")
+    reads = {a: Read(b), b: op("add", Read(c), Read(c)), c: num(1)}
+
+    def order(reads: dict[Global, Value]) -> list[str]:
+        p = replace(program(), globals=tuple(GlobalDecl(g, I32, value=v) for g, v in reads.items()))
+        index = Index(p)
+        assert index.class_vars[P] == index.start_order
+        return [g.place.name for g in index.start_order]
+
+    assert order(reads) == ["c", "b", "a"]
+    assert order({g: num(1) for g in (b, a, c)}) == ["b", "a", "c"]
+    assert sorted(order({**reads, c: Read(a)})) == ["a", "b", "c"]
 
 
 def test_class_variables_are_the_globals_of_the_class() -> None:

@@ -44,6 +44,7 @@ class Does:
 
 NOTHING = Does()
 _OVERFLOW = Does(fails=frozenset({Check.OVERFLOW}))
+_TOO_LARGE = Does(fails=frozenset({"int too large to convert to float"}))
 _NOT_A_NUMBER = Does(fails=frozenset({"cannot convert float NaN to integer"}))
 _STEP_IS_0 = Does(fails=frozenset({"range() arg 3 must not be zero"}))
 
@@ -115,6 +116,8 @@ class Doing:
         if isinstance(n, Convert):
             if not n.checked:
                 return NOTHING
+            if isinstance(n.type, Float):
+                return _TOO_LARGE
             of_float = isinstance(here.typing.value(n.value), Float)
             return _OVERFLOW | _NOT_A_NUMBER if of_float else _OVERFLOW
         if isinstance(n, Call):

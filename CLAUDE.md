@@ -52,10 +52,10 @@ pushed branch `new-thir` replaces its lowering, THIR, MIR and C++ printer
 
 **This tree has the beginning of a new backend.** `tpyc/thir/`, `tpyc/mir/` and `tpyc/codegen_cpp/` are
 deleted here (`master` has them). `tpyc/backend.py` runs the new packages, which know function bodies over
-`int`, fixed-size integers, floats, `bool`, `str`, `bytes` and objects of plain classes, with `while`,
-`for i in range(..)`, calls of native functions and call macros that give statements, so far; what else a
-program has stops it with "compiling ... is not supported yet" at its source line, and so does every
-extension build. What follows from it, over the rest of this file:
+`int`, fixed-size integers, floats, `bool`, `str`, `bytes` and objects of plain classes, with `Final`
+constants of modules and classes, `while`, `for i in range(..)`, calls of native functions and call macros
+that give statements, so far; what else a program has stops it with "compiling ... is not supported yet" at
+its source line, and so does every extension build. What follows from it, over the rest of this file:
 
 - `test_case` runs the front end of every case and compares its diagnostics and annotations. A case that is right
   is listed in `tests/working_cases.txt`; one the backend refuses is an expected failure, "not yet working";

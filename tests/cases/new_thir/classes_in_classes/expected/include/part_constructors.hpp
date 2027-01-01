@@ -12,10 +12,6 @@ struct Around;
 struct Ways;
 struct Used;
 
-// def constructors() -> None:
-void constructors();
-
-
 using namespace std::string_view_literals;
 
 struct Loud {
@@ -76,6 +72,10 @@ struct Used {
 
     explicit Used(::tpy::Placeholder) : a(::tpy::Placeholder{}), b(::tpy::Placeholder{}) {}
 };
+
+// def constructors() -> None:
+void constructors();
+
 
 // def __init__(self, n: int) -> None:
 //     print("Loud", n)

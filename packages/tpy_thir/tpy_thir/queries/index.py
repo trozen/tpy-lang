@@ -7,9 +7,14 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from functools import cached_property
 
-from ..model.decls import SELF, ClassDecl, FunctionDecl, GlobalDecl, ParamKind, Program
-from ..model.nodes import Block, Call, Global, Read, Value
+from ..model.decls import (
+    SELF, ClassDecl, FunctionDecl, GlobalDecl, ParamKind, Path, Program,
+)
+from ..model.nodes import (
+    Block, Call, Convert, Global, Literal, Logic, Op, Read, Value, walk,
+)
 from ..model.types import Borrowed, ClassId, ClassType, Ref, Type, TypeVar
+from .order import needed_first
 
 
 class Index:
@@ -34,7 +39,8 @@ class Index:
         self._inside: dict[ClassId, tuple[ClassId, ...]] = {}
 
     def is_constant(self, g: Global) -> bool:
-        """Whether a variable has its one value before any code runs: a `Final` of a class."""
+        """Whether a variable has its one value before any code runs: a `Final` with a
+        start value."""
         return g in self.finals and g in self.started
 
     @cached_property
@@ -45,10 +51,26 @@ class Index:
             f.id.owner is None or ClassId(f.id.module, f.id.owner) not in self.protocols))
 
     @cached_property
+    def start_order(self) -> tuple[GlobalDecl, ...]:
+        """The variables with a start value, each behind those that its own reads."""
+        return tuple(g for group, _ in self._start_groups for g in group)
+
+    @cached_property
+    def start_circles(self) -> frozenset[Global]:
+        """The variables whose start value leads back to themselves, as only a wrong program has."""
+        return frozenset(g.place for group, circle in self._start_groups if circle for g in group)
+
+    @cached_property
+    def _start_groups(self) -> list[tuple[tuple[GlobalDecl, ...], bool]]:
+        by_place = {g.place: g for g in self.program.globals if g.value is not None}
+        return [(tuple(by_place[p] for p in group), circle) for group, circle in needed_first({
+            g.place: globals_in(g.value) for g in by_place.values() if g.value is not None})]
+
+    @cached_property
     def class_vars(self) -> dict[ClassId, tuple[GlobalDecl, ...]]:
-        """The variables of each class, in the order of their declarations."""
+        """The variables of each class, each behind those that its start value reads."""
         out: dict[ClassId, list[GlobalDecl]] = {c: [] for c in self.classes}
-        for g in self.program.globals:
+        for g in (*self.start_order, *(g for g in self.program.globals if g.value is None)):
             if g.place.owner is not None:
                 out.setdefault(ClassId(g.place.module, g.place.owner), []).append(g)
         return {c: tuple(gs) for c, gs in out.items()}
@@ -115,29 +137,17 @@ class Index:
     @cached_property
     def inner_first(self) -> tuple[ClassId, ...]:
         """The classes of the program, each after those of the objects in it, else in the order of
-        the program. Where a class contains itself no order is right: then one of those on the way
-        stands before an object in it."""
-        out: list[ClassId] = []
-        seen: set[ClassId] = set()
-        todo = [(c, False) for c in reversed(self.object_fields)]
-        while todo:
-            c, done = todo.pop()
-            if done:
-                out.append(c)
-            elif c not in seen:
-                seen.add(c)
-                todo += [(c, True), *((d, False) for _, d in reversed(self.object_fields[c]))]
-        return tuple(out)
+        the program. Where a class contains itself no order is right."""
+        return tuple(c for group, _ in self._inner_groups for c in group)
 
     @cached_property
     def in_itself(self) -> frozenset[ClassId]:
-        """The classes that contain themselves. One whose objects are all of classes that are
-        done has nothing to look for, so only a wrong program is gone through again."""
-        done: set[ClassId] = set()
-        for c in self.inner_first:
-            if all(held in done for _, held in self.object_fields[c]):
-                done.add(c)
-        return frozenset(c for c in self.inner_first if c not in done and c in self.inside(c))
+        """The classes that contain themselves."""
+        return frozenset(c for group, circle in self._inner_groups if circle for c in group)
+
+    @cached_property
+    def _inner_groups(self) -> list[tuple[tuple[ClassId, ...], bool]]:
+        return needed_first({c: [d for _, d in self.object_fields[c]] for c in self.object_fields})
 
     @cached_property
     def own_copy(self) -> frozenset[ClassId]:
@@ -248,8 +258,32 @@ def gives_new(index: Index, call: Call) -> bool:
     return native is None or bool(native.adopts)
 
 
+def is_start_value(index: Index, v: Value) -> bool:
+    """Whether something can have `v` before any code runs: what is worked out of constants and
+    variables that do. Nothing in it has an effect but that it may fail, so that it can be written
+    at a declaration and at every call that leaves an argument out."""
+    return all(isinstance(n, (Literal, Op, Convert, Logic, Global))
+               or isinstance(n, Read) and isinstance(n.place, Global)
+               or isinstance(n, Call) and _only_works_out(index, n) for n in walk(v))
+
+
+def _only_works_out(index: Index, v: Call) -> bool:
+    """Whether a call only gives a value made of its arguments."""
+    fn = index.functions.get(v.target.func)
+    if fn is None or fn.native is None:
+        return False
+    does = fn.native.effects
+    return (does.known and not does.writes and not does.keeps and not does.output
+            and all(isinstance(p, Path) and isinstance(p.root, int) for p in does.reads))
+
+
+def globals_in(v: Value) -> tuple[Global, ...]:
+    """The variables of modules and classes that `v` names."""
+    return tuple(n for n in walk(v) if isinstance(n, Global))
+
+
 def gives_constant(index: Index, v: Value) -> bool:
-    """Whether `v` gives the value of a constant of a class, whatever runs before."""
+    """Whether `v` gives the value of a constant, whatever runs before."""
     while isinstance(v, Block):
         v = v.value
     return isinstance(v, Read) and isinstance(v.place, Global) and index.is_constant(v.place)

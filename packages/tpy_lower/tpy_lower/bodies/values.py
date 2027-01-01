@@ -7,11 +7,11 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 
 from tpy_thir import (
-    INTEGERS, NUMBERS, BigInt, Block, Bool, Borrow, Call, Check, ClassId, ClassType, Convert, Copy,
-    ExprStmt, Field, Fixed, Float, FuncId, FunctionDecl, FunctionKind, Global, Index,
+    INTEGERS, NUMBERS, BigInt, Block, Bool, Borrow, Bytes, Call, Check, ClassId, ClassType, Convert,
+    Copy, ExprStmt, Field, Fixed, Float, FuncId, FunctionDecl, FunctionKind, Global, Index,
     Literal, Local, LocalDecl, LocalKind, Logic, LogicOp, Move, Node, Op, Operation, Place, Pointee,
-    Read, Ref, Stmt, Store, Type, TypeVar, Typing, Value, always_fits, checks_of, new_object, takes,
-    target_of, values_in,
+    Read, Ref, Stmt, Store, Str, Type, TypeVar, Typing, Value, always_fits, checks_of,
+    new_object, takes, target_of, values_in, walk,
 )
 
 from .. import sema
@@ -30,28 +30,40 @@ _WRITTEN = {"&&": "and", "||": "or", "!": "not", "div": "/"}
 
 @dataclass(frozen=True)
 class Names:
-    """What a body can name: the functions and variables of the program.
+    """What a body or a start value can name: the functions and variables of the program.
 
       `index`: the declarations, the globals of the modules that are lowered among
           them.
       `use`: is told of every function that is called, and at which line; it gives
           the function's name in THIR.
-      `constructor`: the same for the constructor of a class, declared or not, with the
-          defaults of its parameters.
+      `constructor`: the same for the constructor of a class, declared or not.
+      `default`: what the parameter of this number has where a call leaves it out, for a call
+          at this line.
+      `variable`: is told of each variable of a class and each constant that is named, and at
+          which line.
       `untyped`: the globals of which it is noted already why they have no type.
+      `imported`: of each module of the user the names that an import brings a variable by.
     """
     index: Index
     use: Callable[[sema.FunctionInfo, int | None], FuncId]
-    constructor: Callable[[ClassId, int | None], tuple[FuncId, tuple[sema.syntax.TpyExpr, ...]]]
+    constructor: Callable[[ClassId, int | None], FuncId]
+    default: Callable[[FuncId, int, int | None], Value]
+    variable: Callable[[Global, int | None], None]
     untyped: frozenset[Place] = frozenset()
+    imported: frozenset[Place] = frozenset()
+
+    def is_constant(self, place: Place) -> bool:
+        """Whether nothing that runs changes the variable. `Index.is_constant` knows it only when
+        each has its start value, which the lowering makes."""
+        return isinstance(place, Global) and place in self.index.finals
 
 
 @dataclass
 class Values:
-    """Lowers the expressions of one body."""
+    """Lowers the expressions of one body, or with `decl` None of a start value."""
     code: sema.Code
     names: Names
-    decl: FunctionDecl
+    decl: FunctionDecl | None
     # Of which it is noted already why they have no type.
     untyped: frozenset[Place]
     hidden: list[LocalDecl] = field(default_factory=list)
@@ -89,6 +101,12 @@ class Values:
                                else f"{name}, a variable of an imported module,")
         raise NotSupported(line, f"the name {name} as a value")
 
+    def written(self, name: str, line: int | None) -> None:
+        """Refuses a statement that gives an imported variable another value. Python has one
+        variable then, which is the other module's until that runs; C++ would have two."""
+        if self.meant(name) in self.names.imported:
+            raise NotSupported(line, f"a write of {name}, an imported variable,")
+
     def place_type(self, place: Place, line: int | None) -> Type:
         t = self.typing.place(place)
         if t is None:
@@ -119,16 +137,17 @@ class Values:
         of = obj.place if isinstance(obj, Borrow) else self.at(line, Pointee(obj))
         return self.at(line, Field(of, e.field))
 
-    def class_variable(self, e: sema.syntax.TpyExpr) -> tuple[Global, Value | None] | None:
-        """The variable of a class that `C.n` or `a.n` names, and what runs before it is
-        looked up: the `f()` of `f().n`."""
-        if not isinstance(e, sema.syntax.TpyFieldAccess):
-            return None
-        found = sema.class_variable(self.code, e)
+    def variable(self, e: sema.syntax.TpyExpr) -> tuple[Global, Value | None] | None:
+        """The variable of a class or the constant of a module that `e` names, and what runs
+        before it is looked up: the `f()` of `f().n`. None: it names something else."""
+        found, line = sema.global_of(self.code, e, self.names.index.finals), sema.syntax.line_of(e)
         if found is None:
             return None
-        return (self.at(sema.syntax.line_of(e), found),
-                None if by_name(e.obj) else self.value(e.obj))
+        self.names.variable(found, line)
+        obj = e.obj if isinstance(e, sema.syntax.TpyFieldAccess) and found.owner is not None \
+            else None
+        return (self.at(line, found),
+                self.value(obj) if obj is not None and not by_name(obj) else None)
 
     def _object(self, e: sema.syntax.TpyExpr) -> Value | None:
         """A reference to the object that `e` gives; None: that is no object."""
@@ -204,11 +223,11 @@ class Values:
             number = as_type(value.value, want)
             if number is not None:
                 return self.at(line, Literal(number, want))
-        if isinstance(t, BigInt) and isinstance(want, Float):
-            raise NotSupported(line, "a conversion of an int to a float")
         if isinstance(t, Float) and isinstance(want, BigInt):
             raise NotSupported(line, "a conversion of a float to an int")
-        checked = isinstance(want, INTEGERS) and not always_fits(t, want)
+        # A float that becomes a shorter one is rounded, or infinite.
+        checked = not always_fits(t, want) and not (
+            isinstance(t, Float) and isinstance(want, Float))
         return self.at(line, Convert(value, want, checked))
 
     def _type(self, value: Value, line: int | None) -> Type:
@@ -265,20 +284,20 @@ class Values:
             return Literal(e.value, Bool())
         if isinstance(e, (sema.syntax.TpyStrLiteral, sema.syntax.TpyBytesLiteral)):
             sema.syntax.only(e, "value")
-            return Literal(e.value, sema.body_type(
-                self.code, sema.expression_type(self.code, e), line))
+            # Where a view is due, too.
+            return Literal(e.value, Str() if isinstance(e.value, str) else Bytes())
+        variable = self.variable(e)
+        if variable is not None:
+            found, first = variable
+            if first is None:
+                return Read(found)
+            return Block((self.at(line, ExprStmt(first)),), self.at(line, Read(found)))
         if isinstance(e, sema.syntax.TpyName):
             sema.syntax.only(e, "name")
             place = self.place(e.name, line)
             is_object = isinstance(self.place_type(place, line), ClassType)
             return Borrow(place) if is_object else Read(place)
         if isinstance(e, sema.syntax.TpyFieldAccess):
-            variable = self.class_variable(e)
-            if variable is not None:
-                place, first = variable
-                if first is None:
-                    return Read(place)
-                return Block((self.at(line, ExprStmt(first)),), self.at(line, Read(place)))
             field = self.field(e)
             is_object = isinstance(self.typing.place(field), ClassType)
             return Borrow(field) if is_object else Read(field)
@@ -301,7 +320,8 @@ class Values:
         line = sema.syntax.line_of(e)
         sema.syntax.only(e, "expr", "actual_type", "expected_type", "coercion", "context_kind",
                          "context_msg", "by_step")
-        want = sema.body_type(self.code, e.expected_type, line)
+        # A view of a text is the analysis' own choice, as for a variable.
+        want = sema.body_type(self.code, sema.text_of(e.expected_type) or e.expected_type, line)
         return (self.due if isinstance(want, Ref) else self.into)(value, want, line)
 
     # ------------------------------------------------------------- operators
@@ -367,9 +387,32 @@ class Values:
         wants = [result, result]
         if e.op == "div" and all(isinstance(self._type(v, line), INTEGERS) for v in values):
             wants = [self._number(t, e.op, line) for t in (picked.left, picked.right)]
-        return self._arithmetic(_ARITHMETIC[e.op], tuple(
-            self.into(v, t, line) for v, t in zip(values, wants)), result, line,
-            sema.never_zero(e))
+        args = [self.into(v, t, line) for v, t in zip(values, wants)]
+        before: tuple[Stmt, ...] = ()
+        # The operator converts, when both operands are there: what the right one prints is out
+        # before that fails. A conversion that is written is a part of its operand. Nothing tells
+        # the two apart in a start value, which runs no code.
+        if (self.decl is not None and args[0] is not values[0]
+                and isinstance(args[0], Convert) and args[0].checked
+                and not self._goes_unnoticed(args[1])):
+            (first_runs, left_again), (then, right_again) = (self._once(v, line) for v in values)
+            before = *first_runs, *then
+            args = [self.into(v(), t, line) for v, t in zip((left_again, right_again), wants)]
+        found = self._arithmetic(_ARITHMETIC[e.op], tuple(args), result, line, sema.never_zero(e))
+        return Block(before, self.at(line, found)) if before else found
+
+    def _goes_unnoticed(self, v: Value) -> bool:
+        """Whether nobody can tell if `v` runs before or after an `int` becomes a float: it has no
+        effect, and if it fails, then as that does. What a call or a block does is not looked
+        up."""
+        def unnoticed(n: object) -> bool:
+            if isinstance(n, Convert):
+                return not n.checked or (isinstance(n.type, Float)
+                                         and isinstance(self.typing.value(n.value), BigInt))
+            return (isinstance(n, (Literal, Logic, Read, Borrow, Place))
+                    or isinstance(n, Op) and not n.checks)
+
+        return all(unnoticed(n) for n in walk(v))
 
     def _number(self, t: sema.TpyType | None, op: str, line: int | None) -> Type:
         """What the method behind an operator takes, where that is a number's own."""
@@ -426,8 +469,7 @@ class Values:
         fn = self.names.index.functions[fid]
         given = [self.due(v, p.type, line, t) for v, p, t in zip(
             args, fn.params, (None, *taken, *[None] * len(args)))]
-        given += self._left_out(fid, len(args), sema.defaults(method, line, len(args) - 1),
-                               line)
+        given += self._left_out(fid, len(args), line)
         if order is not None:
             order = *order, *range(len(args), len(given))
         return self.at(line, Call(Fixed(fid), (), tuple(given), fn.result, order=order))
@@ -460,7 +502,7 @@ class Values:
             if left is None:
                 left = self._lent(self.value(pair.left, own[0]), line)
             right = self._lent(self.value(pair.right, own[1]), line)
-            if _stays(right):
+            if self.stays(right):
                 links.append((self._compare(pair, left, right), ()))
                 # From the source again: a literal may have another type there.
                 left = None
@@ -480,7 +522,7 @@ class Values:
         """A value that is read more than once: what runs before, and what reads it. An object is
         held as a reference."""
         value = self._lent(value, line)
-        if _stays(value):
+        if self.stays(value):
             return (), lambda: self.at(line, replace(value))
         held = self.hidden_store(value, line)
         return (held,), lambda: self.at(line, Read(held.place))
@@ -608,7 +650,7 @@ class Values:
         given = zip(fn.params[first:], sema.arguments(e), strict=True)
         for k, (p, a) in enumerate(given):
             if a.turn is None:
-                args.append(self._default(a.value, p.type, line))
+                args.append(self.at(line, self.names.default(fid, first + k, line)))
                 continue
             turns.append((a.turn, len(args)))
             value, want = self.value(a.value), target_of(p.type)
@@ -628,22 +670,23 @@ class Values:
         result = target_of(fn.params[0].type) if new else fn.result
         return Call(Fixed(fid, new), types, tuple(args), result, order=order)
 
-    def _default(self, e: sema.syntax.TpyExpr, want: Type, line: int | None) -> Value:
-        return self.at(line, sema.default(e, want, line, "a default that is no constant"))
-
     def new(self, of: ClassId, line: int | None) -> Call:
         """A new object made from nothing: every parameter of the constructor has its default."""
-        fid, defaults = self.names.constructor(of, line)
+        fid = self.names.constructor(of, line)
         me = self.names.index.functions[fid].params[0]
-        return self.at(line, Call(Fixed(fid, True), (), self._left_out(fid, 1, defaults, line),
+        return self.at(line, Call(Fixed(fid, True), (), self._left_out(fid, 1, line),
                                   target_of(me.type)))
 
-    def _left_out(self, fid: FuncId, first: int, defaults: Sequence[sema.syntax.TpyExpr],
-                  line: int | None) -> tuple[Value, ...]:
+    def _left_out(self, fid: FuncId, first: int, line: int | None) -> tuple[Value, ...]:
         """The arguments from the parameter with the number `first` on, which nobody gives."""
-        params = self.names.index.functions[fid].params
-        return tuple(self._default(e, p.type, line)
-                     for p, e in zip(params[first:], defaults, strict=True))
+        return tuple(self.at(line, self.names.default(fid, k, line))
+                     for k in range(first, len(self.names.index.functions[fid].params)))
+
+    def stays(self, v: Value) -> bool:
+        """Whether `v` is the same whichever part of a comparison reads it: a constant or a
+        variable of the function."""
+        return isinstance(v, Literal) or isinstance(v, (Read, Borrow)) and (
+            isinstance(v.place, Local) or self.names.is_constant(v.place))
 
 
 def by_name(e: sema.syntax.TpyExpr) -> bool:
@@ -652,12 +695,6 @@ def by_name(e: sema.syntax.TpyExpr) -> bool:
     while isinstance(e, sema.syntax.TpyFieldAccess):
         e = e.obj
     return isinstance(e, sema.syntax.TpyName)
-
-
-def _stays(v: Value) -> bool:
-    """Whether `v` is the same whichever part of a comparison reads it: a constant or a
-    variable of the function."""
-    return isinstance(v, Literal) or isinstance(v, (Read, Borrow)) and isinstance(v.place, Local)
 
 
 def _negated(v: Value) -> Op:

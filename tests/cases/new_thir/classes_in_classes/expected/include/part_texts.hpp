@@ -8,6 +8,21 @@ namespace tpyapp::part_texts {
 
 struct Pair;
 
+using namespace std::string_view_literals;
+
+struct Pair {
+    ::tpyapp::parts::Point a;
+    ::tpyapp::parts::Point b;
+
+    // def __init__(self, name: str) -> None:
+    explicit Pair(std::string_view name);
+
+    explicit Pair(::tpy::Placeholder) : a(::tpy::Placeholder{}), b(::tpy::Placeholder{}) {}
+
+    // def first(self) -> Point:
+    ::tpyapp::parts::Point& first();
+};
+
 // def rename(p: Pair) -> None:
 void rename(Pair& p);
 
@@ -41,21 +56,6 @@ void say(::tpyapp::parts::Point& p, const ::tpy::BigInt& k);
 // def texts() -> None:
 void texts();
 
-
-using namespace std::string_view_literals;
-
-struct Pair {
-    ::tpyapp::parts::Point a;
-    ::tpyapp::parts::Point b;
-
-    // def __init__(self, name: str) -> None:
-    explicit Pair(std::string_view name);
-
-    explicit Pair(::tpy::Placeholder) : a(::tpy::Placeholder{}), b(::tpy::Placeholder{}) {}
-
-    // def first(self) -> Point:
-    ::tpyapp::parts::Point& first();
-};
 
 // def __init__(self, name: str) -> None:
 //     self.a = Point(1, long(name))

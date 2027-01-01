@@ -8,19 +8,6 @@ namespace tpyapp::part_owned {
 struct T;
 struct Copied;
 
-// def show(p: Own[T], s: str) -> None:  # tpyc: warning(/never consumed/)
-void show(T&& p, std::string_view s);
-
-// def behind(s: str, p: Own[T]) -> None:  # tpyc: warning(/never consumed/)
-void behind(std::string_view s, T&& p);
-
-// def second(p: Own[T], q: T) -> None:  # tpyc: warning(/never consumed/)
-void second(T&& p, T& q);
-
-// def owned() -> None:
-void owned();
-
-
 struct T {
     std::string name;
 
@@ -42,6 +29,19 @@ struct Copied {
 
     explicit Copied(::tpy::Placeholder) {}
 };
+
+// def show(p: Own[T], s: str) -> None:  # tpyc: warning(/never consumed/)
+void show(T&& p, std::string_view s);
+
+// def behind(s: str, p: Own[T]) -> None:  # tpyc: warning(/never consumed/)
+void behind(std::string_view s, T&& p);
+
+// def second(p: Own[T], q: T) -> None:  # tpyc: warning(/never consumed/)
+void second(T&& p, T& q);
+
+// def owned() -> None:
+void owned();
+
 
 // def __init__(self, name: str) -> None:
 //     self.name = name

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import operator
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Container, Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from functools import cached_property
@@ -21,21 +21,23 @@ from tpyc.sema.settled import (
     SettledDisagree, SettledMissing, expr_type, operand_types, peel_source,
 )
 from tpyc.sema.takings import Answer
+from tpyc.symbol_binding import SymbolKind, lookup_imported, resolve_definer
 from tpyc.typesys import (
     CompareHow, FunctionInfo, NominalType, NoneType, ReadonlyType, RecordInfo, ResolvedBinop,
-    TpyType, TypeParamRef, VoidType, readonly_access, unwrap_qualifiers, unwrap_ref_type,
+    TpyType, TypeParamRef, VoidType, default_read, judged_of, readonly_access, unwrap_qualifiers,
+    unwrap_ref_type,
 )
 
-from tpy_thir import Bytes, ClassType, Global, Ref, Str, Type, Unit
+from tpy_thir import NUMBERS, Bool, Bytes, ClassType, Global, Ref, Str, Type, Unit
 
-from ..errors import Invalid, MissingFact, NotSupported
+from ..errors import Invalid, MissingFact, NotSupported, Unlowered
 from .classes import Verdicts, refused, why_not
 from .functions import is_native, params
 from .registered import Cls, Func, Modules, class_id, line, methods
 from .syntax import (
     TpyAugAssign, TpyBinOp, TpyBlock, TpyCall, TpyCoerce, TpyExpr, TpyFieldAccess, TpyFloatLiteral,
-    TpyForEach, TpyFunction, TpyImport, TpyIntLiteral, TpyMethodCall, TpyStmt, TpySubscript,
-    TpyTruthResult, TpyUnaryOp, TpyVarDecl, line_of, only,
+    TpyForEach, TpyFunction, TpyImport, TpyIntLiteral, TpyMethodCall, TpyName, TpyStmt,
+    TpySubscript, TpyTruthResult, TpyUnaryOp, TpyVarDecl, line_of, only,
 )
 from .types import BUILT, as_owned, own_type, text_of, type_of
 
@@ -61,6 +63,7 @@ class Code:
 
       `classes`: what `why_not` has found out, for the whole program.
       `outside`: of a function, the code of its module.
+      `owner`: of what a class starts with, the class.
       `constants`: what `constant` has found out about each expression, so that a long sum
           is not gone through again from every sum inside it.
     """
@@ -68,6 +71,7 @@ class Code:
     function: TpyFunction | None
     classes: Verdicts
     outside: Code | None = None
+    owner: RecordInfo | None = None
     constants: IdentityMap[TpyExpr, int | float | None] = field(default_factory=IdentityMap)
 
     @property
@@ -163,18 +167,72 @@ def is_named(c: Code, name: str) -> bool:
     return c.at.name_allocator.source_name(name) is not None
 
 
-def class_variable(c: Code, e: TpyFieldAccess) -> Global | None:
-    """The variable of a class that `C.n` names, or `a.n` by an object of the class."""
-    owner, at = e.class_constant_owner, line_of(e)
-    if owner is None:
+def constants_of(c: Code) -> Iterator[tuple[Global, Type, TpyVarDecl]]:
+    """Each `Final` of a module that is a constant, with its type and its declaration."""
+    for s in c.statements:
+        if isinstance(s, TpyVarDecl) and s.is_final and s.native_name is None \
+                and s.init is not None:
+            try:
+                declared = variable_type(c, s)
+                # A text that never changes is looked at where it stands, however it is declared.
+                t = body_type(c, text_of(declared) or declared, line_of(s))
+            except Unlowered:
+                continue
+            if isinstance(t, (*NUMBERS, Bool, Str)):
+                yield Global(c.module, None, s.name), t, s
+
+
+def global_of(c: Code, e: TpyExpr, constants: Container[Global]) -> Global | None:
+    """The variable of a class that `C.n` names, or `a.n` by an object of the class, and of a
+    module the one that `N` or `m.N` does, if that is one of the `constants`. None: it names
+    something else."""
+    found: tuple[str, str] | None = None
+    if isinstance(e, TpyName):
+        meant = e.default_referent
+        if meant is not None:
+            # It is read where its function or class is used, where its name may mean
+            # something else.
+            if meant.class_owner is not None:
+                return _of_class(c, meant.class_owner, e, e.name)
+            found = meant.module_var
+        elif c.owner is not None and e.name in c.owner.class_constants:
+            # Of no method: it stands in the class itself.
+            return _of_class(c, c.owner, e, e.name)
+        elif e.name not in c.locals:
+            found = lookup_imported(c.at.ctx.module_attributes, e.name, SymbolKind.VARIABLE)
+            if found is None and Global(c.module, None, e.name) in constants:
+                return Global(c.module, None, e.name)
+    elif isinstance(e, TpyFieldAccess):
+        if e.class_constant_owner is not None:
+            return _of_class(c, e.class_constant_owner, e, e.field)
+        found = e.module_var_access
+        if found is None and isinstance(e.obj, TpyName) and e.obj.name not in c.names:
+            module = c.at.ctx.module_named_by(e.obj)
+            found = (module, e.field) if module is not None else None
+    if found is None:
         return None
-    only(e, "obj", "field", "is_write_target", "class_constant_owner")
+    module, name = resolve_definer(c.at.ctx.registry, *found, SymbolKind.VARIABLE)
+    of = require_current_compiler().compiled_module(module)
+    place = Global(module_name(of), None, name) if of is not None else None
+    if place is None or place not in constants:
+        return None
+    _only_named(e)
+    return place
+
+
+def _of_class(c: Code, owner: RecordInfo, e: TpyExpr, name: str) -> Global:
+    _only_named(e)
     if owner.is_native:
-        raise NotSupported(at, "a variable of a class with @native")
+        raise NotSupported(line_of(e), "a variable of a class with @native")
     of = Cls(owner, c.at)
-    body_type(c, own_type(of), at)
+    body_type(c, own_type(of), line_of(e))
     id = class_id(of)
-    return Global(id.module, id.name, e.field)
+    return Global(id.module, id.name, name)
+
+
+def _only_named(e: TpyExpr) -> None:
+    only(e, "name", "obj", "field", "is_write_target", "class_constant_owner",
+         "module_var_access", "default_referent", "default_fill", "default_reads_final")
 
 
 def imported_names(m: CompiledModule) -> Iterator[tuple[str, int]]:
@@ -186,6 +244,21 @@ def imported_names(m: CompiledModule) -> Iterator[tuple[str, int]]:
             yield name, line
         for module, alias in r.modules:
             yield alias or module.partition(".")[0], line
+
+
+def imported_variables(c: Code) -> Iterator[str]:
+    """The names that an import of the file brings a variable by, a star import too, whatever else
+    the file binds them to."""
+    modules = c.at.ctx.registry
+    for r in c.file.ast.import_records:
+        brought = [(name, r.from_module, of) for of, name in r.names]
+        brought += [(name, of.module, of.name) for name, of in r.star_names.items()]
+        for name, module, of in brought:
+            found = modules.get_module(module) if module is not None and of is not None else None
+            cell = found.module_attributes.get(of) if found is not None \
+                and found.module_attributes is not None else None
+            if cell is not None and cell.binding.kind is SymbolKind.VARIABLE:
+                yield name
 
 
 def refuse_declarations(of: Code) -> Iterator[NotSupported]:
@@ -225,11 +298,16 @@ def methods_of(of: Code) -> Iterator[Func]:
         yield from methods(c)
 
 
-def functions_of(m: CompiledModule, functions: Iterable[Func]
+def by_definition(functions: Iterable[Func]) -> dict[int, Func]:
+    """Those outside classes by the `id` of the node that defines each."""
+    return {id(f.info.body): f for f in functions
+            if f.owner is None and isinstance(f.info, FunctionInfo)}
+
+
+def functions_of(m: CompiledModule, known: Mapping[int, Func]
                  ) -> Iterator[tuple[TpyFunction, Func | None]]:
-    """The functions that a file defines; None: the compiler has not registered it."""
-    known = {id(f.info.body): f for f in functions
-             if f.owner is None and isinstance(f.info, FunctionInfo)}
+    """The functions that a file defines; None: the compiler has not registered it. `known`:
+    those of the program, `by_definition`."""
     for d in m.ast.functions:
         yield d, known.get(id(d))
 
@@ -661,15 +739,21 @@ def callee(e: Call) -> FunctionInfo | None:
     return found.root
 
 
-def defaults(f: FunctionInfo, at: int | None, given: int = 0) -> tuple[TpyExpr, ...]:
-    """Those of the parameters behind the first ones that are `given`, `self` not counted, for a
-    call that the program does not write out."""
-    found = []
-    for p in f.params[given:]:
-        if p.default_expr is None:
-            raise MissingFact(at, f"default of {p.name}", "registration")
-        found.append(p.default_expr)
-    return tuple(found)
+def judged(e: TpyExpr) -> tuple[TpyExpr | None, object] | None:
+    """Of the default of a field or a parameter the constant that it names, as it is written, and
+    its value. Of anything else None, as of what a `Final` starts with."""
+    found = judged_of(e)
+    if found is None:
+        return None
+    named = default_read(e) if found.ref is not None else None
+    if isinstance(named, TpyName) and named.default_referent is None:
+        raise MissingFact(line_of(e), f"what {named.name} means in a default", "sema")
+    return named, found.value if found.has_value else None
+
+
+def default_of(f: FunctionInfo, k: int) -> TpyExpr | None:
+    """That of the parameter with the number `k`, `self` not counted. None: it has none."""
+    return f.params[k].default_expr
 
 
 def converted(e: Call) -> TpyExpr | None:

@@ -58,6 +58,21 @@ def narrowed_unwritten(k: int32, n: int) -> int32:
     return n
 
 
+def as_float(n: int) -> float:
+    # A float is due: the one next to the `int`.
+    return n
+
+
+def among_floats(x: float, n: int):
+    print(x + n)
+    print(x + -n * n)
+    x += n
+    print(x)
+    y: float = n
+    print(y / 4)
+    print(float(n) + 0.25)
+
+
 def conversions():
     widened(-128, 255, -2147483648, 9223372036854775807, 18446744073709551615)
     narrowed(-128)
@@ -70,3 +85,6 @@ def conversions():
     print(int(int(5)))
     print(int32(7))
     print(narrowed_unwritten(1, 2147483000))
+    print(as_float(9007199254740993) + 0.0)
+    print(as_float(-7) + 0.0)
+    among_floats(0.5, 3)

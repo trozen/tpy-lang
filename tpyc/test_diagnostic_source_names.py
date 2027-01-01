@@ -70,7 +70,8 @@ def test_with_c_only_the_entry_is_stdin(tmp_path, monkeypatch, capsys) -> None:
     assert f"helper.py:9: {_NONE_ACCESS}" in err, err
     assert f"<stdin>:5: {_NONE_ACCESS}" in err, err
     assert [line for line in err.splitlines() if "error" in line] == [
-        "<stdin>:4: error: compiling an Optional is not supported yet"]
+        "<stdin>:4: error: compiling an Optional is not supported yet",
+        "helper.py:8: error: compiling an Optional is not supported yet"]
 
 
 def test_a_later_phase_warning_lands_in_source_order() -> None:

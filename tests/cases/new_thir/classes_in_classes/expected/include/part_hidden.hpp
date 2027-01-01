@@ -12,10 +12,6 @@ struct Variable;
 struct Method;
 struct Both;
 
-// def main() -> None:
-void main();
-
-
 struct Color {
     int32_t n{};
 
@@ -83,6 +79,10 @@ struct Both {
     // def made(self, c: "Color") -> "Own[Color]":
     ::tpyapp::part_hidden::Color made(::tpyapp::part_hidden::Color& c);
 };
+
+// def main() -> None:
+void main();
+
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

@@ -7,6 +7,25 @@ namespace tpyapp::main {
 
 struct P;
 
+struct P {
+    int32_t n{};
+    std::string name;
+
+    // def __init__(self, n: int32, name: str) -> None:
+    explicit P(int32_t n, std::string_view name);
+
+    explicit P(::tpy::Placeholder) {}
+
+    // def bump(self, by: int32) -> int32:
+    int32_t bump(int32_t by);
+
+    // def eat(self, other: Own["P"]) -> int32:  # tpyc: warning(/never consumed/)
+    int32_t eat(P&& other);
+
+    // def made(self) -> Own["P"]:
+    P made();
+};
+
 // def take(p: Own[P]) -> Own[P]:
 P take(P&& p);
 
@@ -44,25 +63,6 @@ void show(P& p);
 void main();
 
 void __tpy_init();
-
-struct P {
-    int32_t n{};
-    std::string name;
-
-    // def __init__(self, n: int32, name: str) -> None:
-    explicit P(int32_t n, std::string_view name);
-
-    explicit P(::tpy::Placeholder) {}
-
-    // def bump(self, by: int32) -> int32:
-    int32_t bump(int32_t by);
-
-    // def eat(self, other: Own["P"]) -> int32:  # tpyc: warning(/never consumed/)
-    int32_t eat(P&& other);
-
-    // def made(self) -> Own["P"]:
-    P made();
-};
 
 // def __init__(self, n: int32, name: str) -> None:
 //     self.n = n

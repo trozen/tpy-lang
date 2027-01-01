@@ -8,6 +8,27 @@ namespace tpyapp::part_kept {
 struct Doc;
 struct Pair;
 
+using namespace std::string_view_literals;
+
+struct Doc {
+    std::string text;
+
+    // def __init__(self, text: str) -> None:
+    explicit Doc(std::string_view text);
+
+    explicit Doc(::tpy::Placeholder) {}
+};
+
+struct Pair {
+    std::string first{};
+    std::string second{};
+
+    // def __init__(self, a: str) -> None:
+    explicit Pair(std::string_view a);
+
+    explicit Pair(::tpy::Placeholder) {}
+};
+
 // def pick(d: Doc, s: str) -> Doc:
 Doc& pick(Doc& d, std::string_view s);
 
@@ -53,27 +74,6 @@ void in_the_same_statement(Doc& d, std::string_view a);
 // def kept():
 void kept();
 
-
-using namespace std::string_view_literals;
-
-struct Doc {
-    std::string text;
-
-    // def __init__(self, text: str) -> None:
-    explicit Doc(std::string_view text);
-
-    explicit Doc(::tpy::Placeholder) {}
-};
-
-struct Pair {
-    std::string first{};
-    std::string second{};
-
-    // def __init__(self, a: str) -> None:
-    explicit Pair(std::string_view a);
-
-    explicit Pair(::tpy::Placeholder) {}
-};
 
 // def __init__(self, text: str) -> None:
 //     self.text = text

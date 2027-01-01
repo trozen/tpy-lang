@@ -10,18 +10,10 @@ struct Item;
 extern Item* item;
 extern std::string top;
 
-// def in_function() -> None:
-void in_function();
-
-// def label() -> str:
-std::string label();
-
-void __tpy_init();
-
 struct Item {
     static inline int32_t made{0};
     static constexpr int32_t LIMIT = 3;
-    static inline int32_t low{-3};
+    static inline int32_t low{::tpy::neg_check<int32_t>(Item::LIMIT)};
     static constexpr std::string_view label = "item";
     static inline double share{1.0};
     static inline ::tpy::BigInt big{::tpy::BigInt::from_str("1180591620717411303424")};
@@ -39,6 +31,14 @@ struct Item {
     // def bump(self, made: int32) -> int32:
     int32_t bump(int32_t made);
 };
+
+// def in_function() -> None:
+void in_function();
+
+// def label() -> str:
+std::string label();
+
+void __tpy_init();
 
 // def __init__(self, made: int32) -> None:
 //     # In a constructor, before the fields have their values.

@@ -7,6 +7,29 @@ namespace tpyapp::main {
 
 struct Point;
 
+struct Point {
+    int32_t x{};
+    std::string name;
+
+    // def __init__(self, x: int32, name: str) -> None:
+    explicit Point(int32_t x, std::string_view name);
+
+    explicit Point(::tpy::Placeholder) {}
+
+    // def move(self, dx: int32) -> None:
+    void move(int32_t dx);
+
+    // @readonly
+    // def twice(self) -> int32:
+    int32_t twice() const;
+
+    // def me(self) -> "Point":
+    Point& me();
+
+    // def farther(self, other: "Point") -> "Point":
+    Point& farther(Point& other);
+};
+
 // def show(p: Point) -> None:
 void show(Point& p);
 
@@ -38,29 +61,6 @@ void new_objects();
 void main();
 
 void __tpy_init();
-
-struct Point {
-    int32_t x{};
-    std::string name;
-
-    // def __init__(self, x: int32, name: str) -> None:
-    explicit Point(int32_t x, std::string_view name);
-
-    explicit Point(::tpy::Placeholder) {}
-
-    // def move(self, dx: int32) -> None:
-    void move(int32_t dx);
-
-    // @readonly
-    // def twice(self) -> int32:
-    int32_t twice() const;
-
-    // def me(self) -> "Point":
-    Point& me();
-
-    // def farther(self, other: "Point") -> "Point":
-    Point& farther(Point& other);
-};
 
 // def __init__(self, x: int32, name: str) -> None:
 //     self.x = x

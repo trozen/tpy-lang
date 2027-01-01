@@ -27,7 +27,7 @@ def unused(n: int32) -> int32:
 _PROG = """\
 from tpy import int32
 from part import used
-
+import testlib
 x = used(1)
 # Still the same piece.
 y = x
@@ -62,7 +62,10 @@ def test_two_modules(tmp_path) -> None:
 
     used, unused = _functions(recorded, "part")
     assert used["thir"].startswith("fn used(n: i32) -> i32\n") and used["why"] is None
-    assert (unused["thir"], unused["why"]) == (None, "not used by this program")
+    assert unused["thir"].startswith("fn unused(n: i32) -> i32\n") and unused["why"] is None
+    # Of the library only what is used has any.
+    assert {(f["thir"], f["why"]) for f in _functions(recorded, "testlib")
+            } == {(None, "not used by this program")}
 
     # A function that is called like the code of a module is not that code.
     init, function = _functions(recorded)

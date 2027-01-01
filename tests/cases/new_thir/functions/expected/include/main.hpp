@@ -6,7 +6,7 @@
 namespace tpyapp::main {
 
 // def add(a: int32, b: int32 = 3) -> int32:
-int32_t add(int32_t a, int32_t b);
+int32_t add(int32_t a, int32_t b = 3);
 
 // def fib(n: int32) -> int32:
 int32_t fib(int32_t n);

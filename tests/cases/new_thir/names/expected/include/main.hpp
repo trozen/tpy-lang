@@ -21,7 +21,7 @@ extern int32_t MOD_A;
 int32_t NULL_(int32_t EOF_);
 
 // def SYS_read(uint8_t: int32, new: int32 = 3) -> int32:
-int32_t SYS_read_(int32_t uint8_t_, int32_t new_);
+int32_t SYS_read_(int32_t uint8_t_, int32_t new_ = 3);
 
 // def three(a: int32, b: int32, c: int32) -> int32:
 int32_t three(int32_t a, int32_t b, int32_t c);

@@ -10,38 +10,6 @@ struct Line;
 struct Keeps;
 struct Once;
 
-// def show(p: Point) -> None:
-void show(Point& p);
-
-// def replaced() -> None:
-void replaced();
-
-// def copied() -> None:
-void copied();
-
-// def rounds() -> None:
-void rounds();
-
-// def larger(a: Point, b: Point) -> Point:
-Point& larger(Point& a, Point& b);
-
-// def kept() -> None:
-void kept();
-
-// def given(line: Line) -> Own[Point]:
-Point given(Line& line);
-
-// def keys() -> None:
-void keys();
-
-// def tested() -> None:
-void tested();
-
-// def main() -> None:
-void main();
-
-void __tpy_init();
-
 struct Point {
     ::tpy::BigInt x;
     std::string name;
@@ -84,6 +52,38 @@ struct Once {
     // def __bool__(self) -> bool:
     bool __bool__() const;
 };
+
+// def show(p: Point) -> None:
+void show(Point& p);
+
+// def replaced() -> None:
+void replaced();
+
+// def copied() -> None:
+void copied();
+
+// def rounds() -> None:
+void rounds();
+
+// def larger(a: Point, b: Point) -> Point:
+Point& larger(Point& a, Point& b);
+
+// def kept() -> None:
+void kept();
+
+// def given(line: Line) -> Own[Point]:
+Point given(Line& line);
+
+// def keys() -> None:
+void keys();
+
+// def tested() -> None:
+void tested();
+
+// def main() -> None:
+void main();
+
+void __tpy_init();
 
 // def __init__(self, x: int, name: str) -> None:
 //     self.x = x

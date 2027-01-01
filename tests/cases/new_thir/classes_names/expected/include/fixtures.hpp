@@ -7,16 +7,6 @@ namespace tpyapp::fixtures {
 
 struct P;
 
-// def same(p: P) -> P:
-P& same(P& p);
-
-// def noisy(p: P) -> P:
-P& noisy(P& p);
-
-// def say(k: int32) -> int32:
-int32_t say(int32_t k);
-
-
 struct P {
     int32_t n{};
     std::string name;
@@ -36,12 +26,28 @@ struct P {
     // def label(self) -> str:
     std::string label();
 
+    // def me(self) -> "P":
+    P& me();
+
     // def down(self, k: int32) -> int32:
     int32_t down(int32_t k);
 
     // def rename(self, name: str) -> "P":
     P& rename(std::string_view name);
 };
+
+// def same(p: P) -> P:
+P& same(P& p);
+
+// def noisy(p: P) -> P:
+P& noisy(P& p);
+
+// def show(p: P) -> None:
+void show(P& p);
+
+// def say(k: int32) -> int32:
+int32_t say(int32_t k);
+
 
 // def __init__(self, n: int32, name: str) -> None:
 //     self.n = n
@@ -68,6 +74,12 @@ inline int32_t P::twice() const {
 //     return self.name
 inline std::string P::label() {
     return this->name;
+}
+
+// def me(self) -> "P":
+//     return self
+inline P& P::me() {
+    return *this;
 }
 
 // def down(self, k: int32) -> int32:

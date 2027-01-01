@@ -10,10 +10,8 @@ struct Bare;
 struct Quiet;
 struct Holder;
 struct Outer;
-
-// def main() -> None:
-void main();
-
+struct Needs;
+struct Never;
 
 struct Bare {
     int32_t n{};
@@ -27,7 +25,7 @@ struct Quiet {
     int32_t n{};
 
     // def __init__(self, n: int32 = 3, name: str = "q") -> None:
-    explicit Quiet(int32_t n, std::string_view name);
+    explicit Quiet(int32_t n = 3, std::string_view name = "q");
 
     explicit Quiet(::tpy::Placeholder) {}
 };
@@ -53,6 +51,25 @@ struct Outer {
 
     explicit Outer(::tpy::Placeholder) : holder(::tpy::Placeholder{}) {}
 };
+
+struct Needs {
+    int32_t n{};
+
+    // def __init__(self, n: int32) -> None:
+    explicit Needs(int32_t n);
+
+    explicit Needs(::tpy::Placeholder) {}
+};
+
+struct Never {
+    Needs needs;
+
+    explicit Never(::tpy::Placeholder) : needs(::tpy::Placeholder{}) {}
+};
+
+// def main() -> None:
+void main();
+
 
 // def __init__(self, n: int32 = 3, name: str = "q") -> None:
 //     self.n = n + len(name)
@@ -84,6 +101,11 @@ inline Outer::Outer()
     : holder(Holder()) {
     this->holder.fill(4);
 }
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline Needs::Needs(int32_t n)
+    : n(n) {}
 
 inline Bare::Bare() {}
 

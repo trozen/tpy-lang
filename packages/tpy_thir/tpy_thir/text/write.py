@@ -142,7 +142,7 @@ class _Writer:
                 for v in c.known_fields]
         return out + (self.bindings(native.bindings) if native is not None else [])
 
-    def starts(self, value: Literal | None) -> str:
+    def starts(self, value: Value | None) -> str:
         return f" = {self.value(value)}" if value is not None else ""
 
     def protocol(self, p: ProtocolDecl) -> str:
@@ -161,7 +161,7 @@ class _Writer:
         native = f.native
         word = "native" if native is not None else "declare" if f.body is None else "fn"
         params = ", ".join(f"{'owned ' if p.owned else ''}{p.name}: {self.type(p.type)}"
-                           for p in f.params)
+                           f"{self.starts(p.default)}" for p in f.params)
         out = [f"{word} {overload_text(f.id)}{self.type_params(f.type_params)}({params})"
                f" -> {self.type(f.result)}"]
         if f.kind is not usual_kind(f.id):

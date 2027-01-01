@@ -279,8 +279,9 @@ class Convert(Value):
           is; of an object, such as a `bytearray`, either a reference or the object
           itself, when it is a new one.
       `type`: the type it gets.
-      `checked`: at run time it is made sure that the new type, a whole number, has
-          the value. False: it is known that it has.
+      `checked`: at run time it is made sure that the new type has the value, if it is a
+          whole number, and a number next to it if it is a float: an `int` may be too large
+          for that. False: it is known that it has.
 
     A float that becomes a whole number loses its fraction first: 2.5 gives 2, -2.5 gives
     -2. A number that becomes a float gives the one next to it, which may be another number.

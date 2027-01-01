@@ -98,6 +98,31 @@ int32_t narrowed_unwritten(int32_t k, const ::tpy::BigInt& n) {
     return n.to_fixed_check<int32_t>();
 }
 
+// def as_float(n: int) -> float:
+//     # A float is due: the one next to the `int`.
+//     return n
+double as_float(const ::tpy::BigInt& n) {
+    return static_cast<double>(n);
+}
+
+// def among_floats(x: float, n: int):
+//     print(x + n)
+//     print(x + -n * n)
+//     x += n
+//     print(x)
+//     y: float = n
+//     print(y / 4)
+//     print(float(n) + 0.25)
+void among_floats(double x, const ::tpy::BigInt& n) {
+    std::cout << ::tpy::print_float((x + static_cast<double>(n))) << "\n";
+    std::cout << ::tpy::print_float((x + static_cast<double>(-n * n))) << "\n";
+    x = x + static_cast<double>(n);
+    std::cout << ::tpy::print_float(x) << "\n";
+    double y = static_cast<double>(n);
+    std::cout << ::tpy::print_float((y / 4.0)) << "\n";
+    std::cout << ::tpy::print_float((static_cast<double>(n) + 0.25)) << "\n";
+}
+
 // def conversions():
 //     widened(-128, 255, -2147483648, 9223372036854775807, 18446744073709551615)
 //     narrowed(-128)
@@ -110,6 +135,9 @@ int32_t narrowed_unwritten(int32_t k, const ::tpy::BigInt& n) {
 //     print(int(int(5)))
 //     print(int32(7))
 //     print(narrowed_unwritten(1, 2147483000))
+//     print(as_float(9007199254740993) + 0.0)
+//     print(as_float(-7) + 0.0)
+//     among_floats(0.5, 3)
 void conversions() {
     ::tpyapp::part_conversions::widened(-128, 255, -2147483647 - 1, 9223372036854775807, 18446744073709551615u);
     ::tpyapp::part_conversions::narrowed(::tpy::BigInt(-128));
@@ -122,6 +150,9 @@ void conversions() {
     std::cout << ::tpy::BigInt(5) << "\n";
     std::cout << 7 << "\n";
     std::cout << ::tpyapp::part_conversions::narrowed_unwritten(1, ::tpy::BigInt(2147483000)) << "\n";
+    std::cout << ::tpy::print_float((::tpyapp::part_conversions::as_float(::tpy::BigInt(static_cast<int64_t>(9007199254740993LL))) + 0.0)) << "\n";
+    std::cout << ::tpy::print_float((::tpyapp::part_conversions::as_float(::tpy::BigInt(-7)) + 0.0)) << "\n";
+    ::tpyapp::part_conversions::among_floats(0.5, ::tpy::BigInt(3));
 }
 
 } // namespace tpyapp::part_conversions

@@ -3,9 +3,9 @@ once."""
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable
 
-from tpy_thir import Call, FuncId, FunctionDecl, Global, Read, Store, walk
+from tpy_thir import Call, FuncId, FunctionDecl, Global, Read, Store, needed_first, walk
 
 from .does import NOTHING, Doing
 
@@ -25,7 +25,7 @@ def summaries(functions: Iterable[FunctionDecl], doing: Doing) -> None:
             elif isinstance(n, Store) and isinstance(n.place, Global):
                 doing.named.setdefault(n.place, set()).add(id)
     inside = {id: tuple(c for c in called if c in bodies) for id, called in calls.items()}
-    for group in _groups(inside):
+    for group, _ in needed_first(inside):
         # Functions that call each other do the same, each to what it is given: it may run all of
         # them.
         look = 0
@@ -52,39 +52,3 @@ def summaries(functions: Iterable[FunctionDecl], doing: Doing) -> None:
             for call, here in again:
                 does |= doing.seen_outside(doing.of_call(each[call.target.func], call, here))
         doing.calls.update({id: doing.of_one(does, bodies[id]) for id in group})
-
-
-def _groups(calls: Mapping[FuncId, Sequence[FuncId]]) -> Iterator[Sequence[FuncId]]:
-    """The functions in groups that call each other, a group after all that it calls:
-    the strongly connected components, as Tarjan finds them."""
-    turn: dict[FuncId, int] = {}
-    # The earliest function on `path` that one leads back to, by its turn.
-    back: dict[FuncId, int] = {}
-    path: dict[FuncId, None] = {}
-    todo: list[tuple[FuncId, Iterator[FuncId]]] = []
-
-    def enter(f: FuncId) -> None:
-        turn[f] = back[f] = len(turn)
-        path[f] = None
-        todo.append((f, iter(calls[f])))
-
-    for start in calls:
-        if start not in turn:
-            enter(start)
-        while todo:
-            f, rest = todo[-1]
-            callee = next(rest, None)
-            if callee is None:
-                todo.pop()
-                if todo:
-                    caller = todo[-1][0]
-                    back[caller] = min(back[caller], back[f])
-                if back[f] == turn[f]:
-                    group = [path.popitem()[0]]
-                    while group[-1] != f:
-                        group.append(path.popitem()[0])
-                    yield group
-            elif callee not in turn:
-                enter(callee)
-            elif callee in path:
-                back[f] = min(back[f], turn[callee])

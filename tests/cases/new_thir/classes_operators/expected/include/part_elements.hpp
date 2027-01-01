@@ -11,31 +11,6 @@ struct Points;
 struct Found;
 struct Taken;
 
-// def key(n: int32) -> int32:
-int32_t key(int32_t n);
-
-// def value(n: int64) -> int64:
-int64_t value(int64_t n);
-
-// def row(r: Row, name: str) -> Row:
-Row& row(Row& r, std::string_view name);
-
-// def numbers() -> None:
-void numbers();
-
-// def only_read(ps: readonly[Points]) -> int32:
-int32_t only_read(const Points& ps);
-
-// def objects() -> None:
-void objects();
-
-// def by_objects() -> None:
-void by_objects();
-
-// def main() -> None:
-void main();
-
-
 using namespace std::string_view_literals;
 
 struct Row {
@@ -105,6 +80,31 @@ struct Taken {
     // def __setitem__(self, k: Own[Point], v: int32) -> None:
     void __setitem__(::tpyapp::shapes::Point&& k, int32_t v);
 };
+
+// def key(n: int32) -> int32:
+int32_t key(int32_t n);
+
+// def value(n: int64) -> int64:
+int64_t value(int64_t n);
+
+// def row(r: Row, name: str) -> Row:
+Row& row(Row& r, std::string_view name);
+
+// def numbers() -> None:
+void numbers();
+
+// def only_read(ps: readonly[Points]) -> int32:
+int32_t only_read(const Points& ps);
+
+// def objects() -> None:
+void objects();
+
+// def by_objects() -> None:
+void by_objects();
+
+// def main() -> None:
+void main();
+
 
 // def __init__(self) -> None:
 //     self.a = 1

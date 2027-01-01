@@ -7,6 +7,15 @@ namespace tpyapp::part_fields {
 
 struct Doc;
 
+struct Doc {
+    std::string text;
+
+    // def __init__(self, text: str) -> None:
+    explicit Doc(std::string_view text);
+
+    explicit Doc(::tpy::Placeholder) {}
+};
+
 // def by_two_names(a: str) -> None:
 void by_two_names(std::string_view a);
 
@@ -16,15 +25,6 @@ void in_a_loop(std::string_view a);
 // def fields(a: str) -> None:
 void fields(std::string_view a);
 
-
-struct Doc {
-    std::string text;
-
-    // def __init__(self, text: str) -> None:
-    explicit Doc(std::string_view text);
-
-    explicit Doc(::tpy::Placeholder) {}
-};
 
 // def __init__(self, text: str) -> None:
 //     self.text = text

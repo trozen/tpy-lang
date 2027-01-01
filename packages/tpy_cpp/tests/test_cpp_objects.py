@@ -161,11 +161,6 @@ namespace app::main {
 struct P;
 struct R;
 
-P& same(P& p);
-const P& sees(const P& p);
-P on(P&& p);
-void __tpy_init();
-
 struct P {
     int32_t n{};
 
@@ -187,6 +182,11 @@ struct R {
 
     void rename(std::string_view s);
 };
+
+P& same(P& p);
+const P& sees(const P& p);
+P on(P&& p);
+void __tpy_init();
 
 inline P::P(int32_t n)
     : n(n) {}
@@ -301,6 +301,163 @@ def test_a_constant_of_a_class(t: Type, value: Any, cpp: str) -> None:
     for final, line in ((True, cpp), (False, "inline ")):
         got = files(globals=(GlobalDecl(m, t, final, value=Literal(value, t)),))["main"].header
         assert f"    static {line}" in got
+
+
+def constant(name: str, t: Type, value: Value, module: str = "main") -> GlobalDecl:
+    return GlobalDecl(Global(module, None, name), t, final=True, value=value)
+
+
+def test_the_constants_of_a_module() -> None:
+    def of(name: str, module: str = "main") -> Read:
+        return Read(Global(module, None, name))
+    big, double = BigInt(), Float()
+    header = files(globals=(
+        # Whatever their order here, each stands behind what it reads.
+        constant("LAST", I32, op("add", of("FIRST"), of("FAR", "other"), checks=("overflow",))),
+        constant("FIRST", I32, num(1)),
+        constant("NAME", STR, text("a")), constant("SAME", STR, of("NAME")),
+        constant("R", double, Convert(of("FIRST"), double)),
+        constant("HALF", double, op("truediv", of("R"), Literal(2.0, double), type=double)),
+        constant("BIG", big, num(3, big)),
+        # C++ cannot work these out while it compiles.
+        constant("MORE", BOOL, op("lt", of("BIG"), num(5, big), type=BOOL)),
+        constant("AGAIN", BOOL, op("not", of("MORE"), type=BOOL)),
+        constant("WHOLE", I32, Convert(of("R"), I32, checked=True)),
+        constant("SHARE", double, op("truediv", of("FIRST"), num(2), type=double)),
+        constant("FAR", I32, num(4), "other"),
+        GlobalDecl(Global("main", None, "changes"), I32)))["main"].header
+    assert """
+extern int32_t changes;
+
+inline constexpr int32_t FIRST = 1;
+inline constexpr int32_t LAST = ::tpy::add_check<int32_t>(FIRST, ::app::other::FAR);
+inline constexpr std::string_view NAME = "a";
+inline constexpr std::string_view SAME = NAME;
+inline constexpr double R = static_cast<double>(FIRST);
+inline constexpr double HALF = R / 2.0;
+inline const ::tpy::BigInt BIG = ::tpy::BigInt(3);
+inline const bool MORE = BIG < ::tpy::BigInt(5);
+inline const bool AGAIN = !MORE;
+inline const int32_t WHOLE = """ in header, header
+    assert "\ninline const double SHARE = ::tpy::truediv(" in header
+    assert '#include "other.hpp"' in header
+    assert header.index("SHARE") < header.index("struct P {")
+
+
+def _classes(**fields: tuple[FieldDecl, ...]) -> tuple[ClassDecl, ...]:
+    return (*CLASSES, *(ClassDecl(ClassId("main", n), (), f, copyable=())
+                        for n, f in fields.items()))
+
+
+def test_a_class_stands_behind_those_whose_constants_it_names() -> None:
+    # `Z` holds an `A`, which starts with a constant of `B`, which reads one of `C`.
+    made = _classes(Z=(FieldDecl("a", ClassType(ClassId("main", "A"))),), A=(
+        FieldDecl("n", I32, Read(Global("main", "B", "K"))),), B=(), C=())
+    header = files(classes=made, globals=(
+        GlobalDecl(Global("main", "B", "K"), I32, final=True, value=Read(Global("main", "C", "K"))),
+        GlobalDecl(Global("main", "C", "K"), I32, final=True, value=num(7))))["main"].header
+    at = [header.index(f"struct {n} {{") for n in "CBAZ"]
+    assert at == sorted(at) and "    int32_t n{B::K};" in header
+
+
+def test_classes_that_need_each_other_first_are_refused() -> None:
+    k = Global("main", "Z", "K")
+    made = _classes(Z=(FieldDecl("a", ClassType(ClassId("main", "A"))),),
+                    A=(FieldDecl("n", I32, Read(k)),))
+    assert refused(classes=made, globals=(GlobalDecl(k, I32, final=True, value=num(7)),)) == [(
+        "two classes that each need the other one first, Z and A,", None,
+        (ClassId("main", "A"), None))]
+
+
+def _defaults(**given: Value | None) -> tuple[ParamDecl, ...]:
+    """Parameters of the type `int32`, each with its default."""
+    return tuple(ParamDecl(n, I32, default=v) for n, v in given.items())
+
+
+K = Global("main", None, "K")
+OF_P = Global("main", "P", "K")
+NAMED = (GlobalDecl(K, I32, final=True, value=num(7)),
+         GlobalDecl(OF_P, I32, final=True, value=num(8)))
+
+
+@pytest.mark.parametrize("given, text", [
+    ({"a": num(1), "b": Read(K)}, "int32_t a = 1, int32_t b = K"),
+    # One of a class is known behind the classes.
+    ({"a": Read(OF_P)}, "int32_t a = P::K"),
+    # C++ has none before a parameter without one, and the parameters hide the names outside.
+    ({"a": num(1), "b": None, "c": num(2)}, "int32_t a, int32_t b, int32_t c = 2"),
+    ({"K": None, "b": Read(K)}, "int32_t K, int32_t b = ::app::main::K"),
+])
+def test_defaults_of_parameters(given: dict[str, Value | None], text: str) -> None:
+    fn = replace(f(Return(num(1)), result=I32), params=_defaults(**given))
+    got = files(fn, globals=NAMED)["main"]
+    assert f"int32_t f({text});" in got.header
+    assert "=" not in got.code[got.code.index("int32_t f("):].split("{")[0]
+
+
+def _method(cls: str, name: str, *params: ParamDecl) -> FunctionDecl:
+    fn = method(name, cls=ClassId("main", cls), body=())
+    return replace(fn, params=(*fn.params, *params))
+
+
+def test_a_default_of_a_method_that_names_a_class() -> None:
+    # `A` stands behind `B` for the default of its method. `Z` and `Y` name each other's: the
+    # first of them is declared without.
+    of = {n: Global("main", n, "K") for n in "ABZY"}
+    made = _classes(A=(), B=(), Z=(), Y=())
+    consts = tuple(GlobalDecl(g, I32, final=True, value=num(7)) for g in of.values())
+    a = _method("A", "am", *_defaults(own=Read(of["A"]), other=Read(of["B"])))
+    header = files(a, classes=made, globals=consts)["main"].header
+    assert header.index("struct B {") < header.index("struct A {")
+    assert "void am(int32_t own = A::K, int32_t other = B::K);" in header
+    z = _method("Z", "zm", *_defaults(k=Read(of["Y"])))
+    y = _method("Y", "ym", *_defaults(k=Read(of["Z"])))
+    header = files(a, z, y, classes=made, globals=consts)["main"].header
+    assert "void zm(int32_t k);" in header and "void ym(int32_t k = Z::K);" in header
+    # That is nothing to `A`, whose default stays.
+    assert "void am(int32_t own = A::K, int32_t other = B::K);" in header
+    # `Z` holds a `Y`: of these two only that counts.
+    held = _classes(A=(), B=(), Z=(FieldDecl("y", ClassType(ClassId("main", "Y"))),), Y=())
+    header = files(a, z, y, classes=held, globals=consts)["main"].header
+    assert "void zm(int32_t k = Y::K);" in header and "void ym(int32_t k);" in header
+    assert header.index("struct Y {") < header.index("struct Z {")
+
+
+@pytest.mark.parametrize("given, taken", [
+    (REF, "P& o"), (LOOK, "const P& o"), (OBJ, "P&& o")], ids=["P", "readonly", "Own"])
+@pytest.mark.parametrize("defaults, text", [
+    # C++ would copy an object with one that it can call with the object alone.
+    (_defaults(n=num(3), m=Read(K)), "int32_t n, int32_t m"),
+    (_defaults(n=None, m=Read(K)), "int32_t n, int32_t m = K"),
+])
+def test_a_constructor_that_is_given_an_object_of_its_class(
+        defaults: tuple[ParamDecl, ...], text: str, given: Type, taken: str) -> None:
+    fn = init(params=(("o", given),))
+    fn = replace(fn, params=(*fn.params, *defaults))
+    header = files(fn, globals=NAMED[:1])["main"].header
+    assert f"explicit P({taken}, {text});" in header
+
+
+def test_no_header_includes_another_one_for_a_default_that_leads_back() -> None:
+    # Each names a constant of the other, and nothing else of it.
+    theirs = Global("other", None, "K")
+    consts = (NAMED[0], GlobalDecl(theirs, I32, final=True, value=num(9)))
+    mine = replace(f(result=UNIT), params=_defaults(n=Read(theirs)))
+    back = FunctionDecl(FuncId("other", None, "back"), _defaults(n=Read(K)), UNIT, ())
+    got = files(mine, globals=consts)
+    assert '#include "other.hpp"' in got["main"].header
+    assert "void f(int32_t n = ::app::other::K);" in got["main"].header
+    got = files(mine, back, globals=consts)
+    assert "void f(int32_t n);" in got["main"].header
+    assert "void back(int32_t n);" in got["other"].header
+    assert "#include \"other" not in got["main"].header
+
+
+def test_a_constant_that_reads_a_variable_of_a_class_is_no_constexpr() -> None:
+    n = Global("main", "P", "n0")
+    header = files(globals=(GlobalDecl(n, I32, value=num(3)), GlobalDecl(
+        Global("main", "P", "m"), I32, final=True, value=Read(n))))["main"].header
+    assert "    static inline const int32_t m = P::n0;\n" in header
 
 
 def test_a_text_that_no_file_can_hold_is_refused_at_its_variable() -> None:

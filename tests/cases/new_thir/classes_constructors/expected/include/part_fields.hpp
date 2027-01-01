@@ -7,13 +7,6 @@ namespace tpyapp::part_fields {
 
 struct All;
 
-// def show(a: readonly[All]) -> None:
-void show(const All& a);
-
-// def fields() -> None:
-void fields();
-
-
 struct All {
     bool yes{};
     double x{};
@@ -31,6 +24,13 @@ struct All {
     // def change(self) -> None:
     void change();
 };
+
+// def show(a: readonly[All]) -> None:
+void show(const All& a);
+
+// def fields() -> None:
+void fields();
+
 
 // def __init__(self, yes: bool, x: float, y: float32, small: uint8, large: int64,
 //              raw: bytes) -> None:

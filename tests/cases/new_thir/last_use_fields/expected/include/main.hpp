@@ -12,6 +12,28 @@ struct Turned;
 extern ::tpyapp::fixtures::Doc* M;
 extern std::string G;
 
+using namespace std::string_view_literals;
+
+struct Two {
+    std::string first;
+    std::string second;
+
+    // def __init__(self, a: str) -> None:
+    explicit Two(std::string_view a);
+
+    explicit Two(::tpy::Placeholder) {}
+};
+
+struct Turned {
+    std::string now;
+    std::string before{};
+
+    // def __init__(self, a: str) -> None:
+    explicit Turned(std::string_view a);
+
+    explicit Turned(::tpy::Placeholder) {}
+};
+
 // def to_a_store(d: Doc, a: str) -> None:
 void to_a_store(::tpyapp::fixtures::Doc& d, std::string_view a);
 
@@ -55,28 +77,6 @@ void of_the_module(::tpyapp::fixtures::Doc& d);
 void main();
 
 void __tpy_init();
-
-using namespace std::string_view_literals;
-
-struct Two {
-    std::string first;
-    std::string second;
-
-    // def __init__(self, a: str) -> None:
-    explicit Two(std::string_view a);
-
-    explicit Two(::tpy::Placeholder) {}
-};
-
-struct Turned {
-    std::string now;
-    std::string before{};
-
-    // def __init__(self, a: str) -> None:
-    explicit Turned(std::string_view a);
-
-    explicit Turned(::tpy::Placeholder) {}
-};
 
 // def __init__(self, a: str) -> None:
 //     self.first = a

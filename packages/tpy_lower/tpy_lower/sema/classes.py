@@ -3,27 +3,22 @@
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
-from functools import partial
 from typing import TypeAlias
 
-from tpyc.facts import is_published
-from tpyc.sema.literal_utils import constant_value
 from tpyc.type_def_registry import is_array, is_bytes_category, is_str_category
 from tpyc.typesys import (
-    INT32, NO_VALUE, FieldInfo, FunctionInfo, NominalType, OwnType, RecordInfo,
-    TpyType, judged_of, make_list,
+    INT32, FieldInfo, FunctionInfo, NominalType, OwnType, RecordInfo, TpyType, make_list,
 )
 
 from tpy_thir import (
-    Binding, BindingKind, Bytes, ClassId, ClassType, FieldDecl, Global, GlobalDecl, Literal,
+    Binding, BindingKind, Bytes, ClassId, ClassType, FieldDecl, Global, GlobalDecl,
     ParamKind, Str, Type,
 )
 
-from ..constants import literal_of
-from ..errors import MissingFact, NotSupported
+from ..errors import NotSupported
 from .functions import is_native, receiver, refuse_form
-from .registered import Cls, Func, class_id, declaring, line, methods, refuse_kind
-from .syntax import TpyExpr, TpyName
+from .registered import Cls, Func, class_id, line, methods, refuse_kind
+from .syntax import TpyExpr
 from .type_parameters import param_kinds
 from .types import BUILT, own_type, text_of, type_of
 
@@ -44,31 +39,24 @@ def has_fields(c: Cls) -> bool:
 
 
 def fields(c: Cls) -> list[FieldDecl]:
+    """Without their defaults, which are lowered with the class, see `start_values`."""
     assert isinstance(c.info, RecordInfo)
-    out = []
-    for f in c.info.emitted_fields():
-        t = type_of(f.type.wrapped if isinstance(f.type, OwnType) else f.type, None)
-        out.append(FieldDecl(f.name, t, _start_value(f, t) if _has_default(f) else None))
-    return out
+    return [FieldDecl(f.name, type_of(f.type.wrapped if isinstance(f.type, OwnType) else f.type,
+                                      None)) for f in c.info.emitted_fields()]
 
 
-def _start_value(f: FieldInfo, t: Type) -> Literal:
-    return default(f.default_expr, t, _line(f), "a default of a field that is no constant")
-
-
-def default(e: TpyExpr | None, t: Type, line: int | None, otherwise: str) -> Literal:
-    """The constant that a field or a parameter of the type `t` is declared with, whichever way it
-    is written. `otherwise`: what it is if it is none."""
-    judged = judged_of(e)
-    if judged is None or not judged.has_value \
-            or not isinstance(judged.value, (int, float, str, bytes)):
-        raise NotSupported(line, otherwise)
-    return literal_of(judged.value, t, line)
+def start_values(c: Cls) -> Iterator[tuple[str, TpyExpr | None, int | None]]:
+    """Of each field with a default and of each variable of the class what it starts with, and its
+    line. None: no expression says that."""
+    assert isinstance(c.info, RecordInfo)
+    for f in (*(f for f in c.info.emitted_fields() if _has_default(f)),
+              *c.info.class_constants.values()):
+        yield f.name, None if f.is_factory_default else f.default_expr, _line(f)
 
 
 def class_variables(c: Cls) -> Iterator[GlobalDecl]:
     """Those declared with `ClassVar` or `Final`, which belong to the class and not to its
-    objects."""
+    objects. Without what they start with, as `fields`."""
     assert isinstance(c.info, RecordInfo)
     return (_class_variable(c, f) for f in c.info.class_constants.values())
 
@@ -85,39 +73,10 @@ def _class_variable(c: Cls, f: FieldInfo) -> GlobalDecl:
         t = None
     if not isinstance(t, BUILT):
         raise NotSupported(_line(f), f"a variable of a class of the type {declared}")
+    if f.default_expr is None and c.info.is_native:
+        raise NotSupported(_line(f), "a variable of a class with @native")
     return GlobalDecl(Global(id.module, id.name, f.name), t,
-                      c.info.is_final_class_constant(f.name), value=_class_value(c, f, t))
-
-
-def _class_value(c: Cls, f: FieldInfo, t: Type) -> Literal:
-    """What a variable of a class starts with. The analysis makes sure that it is a constant, but
-    says only of a `Final` which one."""
-    assert isinstance(c.info, RecordInfo)
-    if f.default_expr is None:
-        if c.info.is_native:
-            raise NotSupported(_line(f), "a variable of a class with @native")
-        raise MissingFact(_line(f), f"start value of {f.name}", "registration")
-    value = (_final_value(f) if c.info.is_final_class_constant(f.name) else
-             constant_value(f.default_expr, declaring(c).ctx.get_expr_type,
-                            partial(_named, c))[0])
-    if not isinstance(value, (int, float, str, bytes)):
-        raise NotSupported(_line(f), "a start value of a class variable that is no plain constant")
-    return literal_of(value, t, _line(f))
-
-
-def _final_value(f: FieldInfo) -> object:
-    return f.constant_value if is_published(f, FieldInfo.constant_value) else NO_VALUE
-
-
-def _named(c: Cls, e: TpyExpr) -> tuple[bool, object]:
-    """Whether a part of a start value names a constant, and its value."""
-    assert isinstance(c.info, RecordInfo)
-    if isinstance(e, TpyName) and (e.default_referent is None
-                                   or e.default_referent.module_var is None):
-        # The class has the name, not the module.
-        own = c.info.class_constants.get(e.name)
-        return own is not None, _final_value(own) if own is not None else NO_VALUE
-    return declaring(c).ctx.constant_ref_value(e)
+                      c.info.is_final_class_constant(f.name))
 
 
 def field_lines(c: Cls) -> list[tuple[str, int | None]]:
@@ -204,11 +163,6 @@ def refused(c: Cls, known: Verdicts) -> Iterator[NotSupported]:
     for f in c.info.emitted_fields():
         if not _can_hold(c, f.type, known):
             yield NotSupported(_line(f), f"a field of the type {f.type}")
-        else:
-            try:
-                _refuse_default(f)
-            except NotSupported as e:
-                yield e
 
 
 def _refused_itself(c: Cls) -> Iterator[NotSupported]:
@@ -244,11 +198,6 @@ def _line(f: FieldInfo) -> int | None:
 
 def _has_default(f: FieldInfo) -> bool:
     return f.default_expr is not None or f.default_value is not None or f.is_factory_default
-
-
-def _refuse_default(f: FieldInfo) -> None:
-    if _has_default(f):
-        _start_value(f, type_of(f.type, None))
 
 
 def _can_hold(c: Cls, t: TpyType, known: Verdicts) -> bool:

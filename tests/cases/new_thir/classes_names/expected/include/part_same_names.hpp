@@ -7,19 +7,6 @@ namespace tpyapp::part_same_names {
 
 struct Q;
 
-// def bump(q: Q) -> None:
-void bump(Q& q);
-
-// def numbered() -> None:
-void numbered();
-
-// def parameter(x0: str, c: bool) -> None:
-void parameter(std::string_view __param_x0, bool c);
-
-// def same_names() -> None:
-void same_names();
-
-
 struct Q {
     int32_t n{};
 
@@ -34,6 +21,19 @@ struct Q {
     // def both(self) -> None:
     void both();
 };
+
+// def bump(q: Q) -> None:
+void bump(Q& q);
+
+// def numbered() -> None:
+void numbered();
+
+// def parameter(x0: str, c: bool) -> None:
+void parameter(std::string_view __param_x0, bool c);
+
+// def same_names() -> None:
+void same_names();
+
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

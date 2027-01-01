@@ -611,6 +611,12 @@ def test_a_float_that_becomes_a_whole_number_can_fail_in_two_ways() -> None:
         fails=frozenset({Failure.CHECK, "cannot convert float NaN to integer"}))
 
 
+def test_an_int_that_becomes_a_float_can_be_too_large() -> None:
+    wide = Convert(Literal(1, BigInt()), Float(), True)
+    assert does(f(Return(wide), result=Float())) == effects(
+        fails=frozenset({"int too large to convert to float"}))
+
+
 def test_every_kind_of_node_has_words() -> None:
     kinds = {c for base in (Place, Value, Stmt) for c in base.__subclasses__()}
     assert kinds == set(WORDS)

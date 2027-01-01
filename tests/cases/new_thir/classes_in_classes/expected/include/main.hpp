@@ -12,6 +12,35 @@ struct Frame;
 extern Line* whole;
 extern ::tpyapp::parts::Point* part;
 
+using namespace std::string_view_literals;
+
+struct Line {
+    ::tpyapp::parts::Point a;
+    ::tpy::BigInt width;
+    ::tpyapp::parts::Point b;
+
+    // def __init__(self, x: int, name: str) -> None:
+    explicit Line(const ::tpy::BigInt& x, std::string_view name);
+
+    explicit Line(::tpy::Placeholder) : a(::tpy::Placeholder{}), b(::tpy::Placeholder{}) {}
+
+    // def start(self) -> Point:
+    ::tpyapp::parts::Point& start();
+
+    // def swap(self) -> None:
+    void swap();
+};
+
+struct Frame {
+    Line line;
+    ::tpyapp::parts::Point corner;
+
+    // def __init__(self, corner: Own[Point]) -> None:
+    explicit Frame(::tpyapp::parts::Point&& corner);
+
+    explicit Frame(::tpy::Placeholder) : line(::tpy::Placeholder{}), corner(::tpy::Placeholder{}) {}
+};
+
 // def make(x: int) -> Own[Line]:
 Line make(const ::tpy::BigInt& x);
 
@@ -43,35 +72,6 @@ void change();
 void look();
 
 void __tpy_init();
-
-using namespace std::string_view_literals;
-
-struct Line {
-    ::tpyapp::parts::Point a;
-    ::tpy::BigInt width;
-    ::tpyapp::parts::Point b;
-
-    // def __init__(self, x: int, name: str) -> None:
-    explicit Line(const ::tpy::BigInt& x, std::string_view name);
-
-    explicit Line(::tpy::Placeholder) : a(::tpy::Placeholder{}), b(::tpy::Placeholder{}) {}
-
-    // def start(self) -> Point:
-    ::tpyapp::parts::Point& start();
-
-    // def swap(self) -> None:
-    void swap();
-};
-
-struct Frame {
-    Line line;
-    ::tpyapp::parts::Point corner;
-
-    // def __init__(self, corner: Own[Point]) -> None:
-    explicit Frame(::tpyapp::parts::Point&& corner);
-
-    explicit Frame(::tpy::Placeholder) : line(::tpy::Placeholder{}), corner(::tpy::Placeholder{}) {}
-};
 
 // def __init__(self, x: int, name: str) -> None:
 //     self.a = Point(x, name)

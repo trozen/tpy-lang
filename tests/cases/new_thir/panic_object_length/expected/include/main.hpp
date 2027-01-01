@@ -7,11 +7,6 @@ namespace tpyapp::main {
 
 struct Bag;
 
-// def main() -> None:
-void main();
-
-void __tpy_init();
-
 using namespace std::string_view_literals;
 
 struct Bag {
@@ -25,6 +20,11 @@ struct Bag {
     // def __len__(self) -> int32:
     int32_t __len__() const;
 };
+
+// def main() -> None:
+void main();
+
+void __tpy_init();
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

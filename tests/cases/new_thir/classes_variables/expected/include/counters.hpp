@@ -10,9 +10,8 @@ struct Unmade;
 struct Names;
 struct Limits;
 
-// def up() -> int32:
-int32_t up();
-
+inline constexpr int32_t STEP = 5;
+inline constexpr int32_t LIMIT = 9;
 
 struct Counter {
     static inline int32_t count{10};
@@ -26,27 +25,34 @@ struct Counter {
 };
 
 struct Unmade {
-    static inline int32_t step{5};
+    static inline int32_t step{STEP};
 
+    explicit Unmade();
     explicit Unmade(::tpy::Placeholder) {}
 };
 
 struct Names {
     static constexpr std::string_view first = "first, long enough for the heap";
-    static constexpr std::string_view again = "first, long enough for the heap";
+    static constexpr std::string_view again = Names::first;
     static constexpr std::string_view said = "said";
     static constexpr std::string_view view = "view, long enough for the heap";
 
+    explicit Names();
     explicit Names(::tpy::Placeholder) {}
 };
 
 struct Limits {
-    static inline int32_t high{9};
+    static inline int32_t high{::tpyapp::counters::LIMIT};
     static constexpr int32_t LIMIT = 3;
-    static inline int32_t low{-3};
+    static inline int32_t low{::tpy::neg_check<int32_t>(Limits::LIMIT)};
 
+    explicit Limits();
     explicit Limits(::tpy::Placeholder) {}
 };
+
+// def up() -> int32:
+int32_t up();
+
 
 // def __init__(self) -> None:
 //     Counter.count += 1
@@ -55,5 +61,11 @@ inline Counter::Counter() {
     Counter::count = ::tpy::add_check<int32_t>(Counter::count, 1);
     this->number = Counter::count;
 }
+
+inline Unmade::Unmade() {}
+
+inline Names::Names() {}
+
+inline Limits::Limits() {}
 
 } // namespace tpyapp::counters

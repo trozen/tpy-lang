@@ -36,7 +36,7 @@ void compared(double x, double y);
 void single(float x, float y);
 
 // def default(x: float = 1.5) -> float:
-double default_(double x);
+double default_(double x = 1.5);
 
 // def say(b: bool) -> bool:
 bool say(bool b);
@@ -54,10 +54,10 @@ void not_a_number();
 double divides(bool yes);
 
 // def whole(x: float = 3) -> float:
-double whole(double x);
+double whole(double x = 3.0);
 
 // def nearest(x: float32 = 0.1250000074505806) -> float32:
-float nearest(float x);
+float nearest(float x = 0.125f);
 
 // def rounded_once(n: int64):
 void rounded_once(int64_t n);

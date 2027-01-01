@@ -11,8 +11,9 @@ from test_lower_program import Lower, lowered, told
 
 from tpy_lower import MissingFact, NotSupported, Refused
 from tpy_lower.sema import Cls, classes
-from tpy_thir import Call, ClassId, FuncId, Global, Program, to_text, walk
-from tpyc.parse.nodes import TpyIf, TpyModule
+from tpy_thir import Call, ClassId, FuncId, Global, Program, globals_in, to_text, walk
+from tpyc.parse.nodes import TpyIf, TpyModule, TpyName
+from tpyc.typesys import default_read
 
 __all__ = ["lowered"]
 
@@ -155,14 +156,18 @@ def test_an_object_in_a_field(lowered: Lower, source: str, thir: str) -> None:
     ("a: int = 3", "3:int"), ("a: float32 = 0.1", "0.10000000149011612:f32"),
     ("a: bool = True", "True:bool"), ("a: str = 'x'", '"x":str'), ("a: bytes = b'x'", "b'x':bytes"),
     ("a: int32", None),
-    # A name of a constant and arithmetic with such: the value that the analysis has for it.
-    ("a: int32 = LIMIT", "4:i32"), ("a: int64 = part.LIMIT", "4:i64"), ("a: str = NAME", '"nm":str'),
-    ("a: int32 = 1 << 4", "16:i32"), ("a: float = LIMIT", "4.0:f64"),
-    ("a: int32 = -LIMIT", "-4:i32"),
+    ("a: int32 = LIMIT", "read @LIMIT"), ("a: int64 = part.LIMIT", "convert i64(read @LIMIT)"),
+    ("a: int64 = int64(LIMIT)", "convert i64(read @LIMIT)"), ("a: str = NAME", "read @NAME"),
+    ("a: int32 = 1 << 4", "16:i32"), ("a: float = LIMIT", "convert f64(read @LIMIT)"),
+    # Its value, where the constant would have to be converted wherever it is left out, or the
+    # analysis keeps no name.
+    ("a: int32 = -LIMIT", "-4:i32"), ("a: int8 = LIMIT", "4:i8"), ("a: int32 = BIG", "5:i32"),
+    ("a: float = BIG", "5.0:f64"), ("a: int = LIMIT", "convert int(read @LIMIT)"),
 ])
 def test_what_a_field_starts_with(lowered: Lower, field: str, default: str | None) -> None:
-    p = lowered(f"import part\nfrom part import LIMIT, NAME\nclass A:\n    {field}\nA()\n", real=True,
-                part="from typing import Final\nLIMIT: Final = 4\nNAME: Final = 'nm'\n")
+    p = lowered(f"import part\nfrom part import BIG, LIMIT, NAME\nclass A:\n    {field}\nA()\n",
+                real=True, part="from typing import Final\nLIMIT: Final = 4\nNAME: Final = 'nm'\n"
+                "BIG: Final[int] = 5\n")
     [f] = next(c for c in p.classes if c.id.name == "A").known_fields
     assert (f.default and to_text(f.default, p)) == default
 
@@ -173,13 +178,14 @@ def test_what_a_field_starts_with(lowered: Lower, field: str, default: str | Non
     ("n: ClassVar = 5", "5:i32"), ("n: Final = 5", "5:i32"), ("n: Final[str] = 'a'", '"a":str'),
     # A text, whether the declaration or the analysis has a view.
     ("n: Final = 'a'", '"a":str'), ("n: Final[StrView] = 'a'", '"a":str'),
-    ("k: Final = 'a'\n    n: Final = k", '"a":str'),
+    ("k: Final = 'a'\n    n: Final = k", "read @A.k"),
     # The name of a constant means that of the class once it has one.
-    ("n: ClassVar[int32] = K\n    K: Final = 3", "9:i32"),
-    ("K: Final = 3\n    n: ClassVar[int32] = K", "3:i32"),
-    ("K: Final = 3\n    n: ClassVar[int32] = -K", "-3:i32"),
-    ("K: Final = 3\n    n: Final = -K", "-3:i32"), ("n: Final[float] = K", "9.0:f64"),
-    ("n: ClassVar[float] = -K", "-9.0:f64"),
+    ("n: ClassVar[int32] = K\n    K: Final = 3", "read @K"),
+    ("K: Final = 3\n    n: ClassVar[int32] = K", "read @A.K"),
+    ("K: Final = 3\n    n: ClassVar[int32] = -K", "neg[overflow](read @A.K):i32"),
+    ("K: Final = 3\n    n: Final = -K", "neg[overflow](read @A.K):i32"),
+    ("n: Final[float] = K", "convert f64(read @K)"),
+    ("n: ClassVar[float] = -K", "convert f64(neg[overflow](read @K):i32)"),
 ])
 def test_what_a_variable_of_a_class_starts_with(lowered: Lower, variables: str, value: str
                                                 ) -> None:
@@ -190,6 +196,40 @@ def test_what_a_variable_of_a_class_starts_with(lowered: Lower, variables: str, 
     [n] = [g for g in p.globals if g.place.name == "n"]
     assert n.place == Global("part", "A", "n") and n.final == ("n: Final" in variables)
     assert n.value is not None and to_text(n.value, p) == value
+
+
+def test_a_name_in_a_class_means_what_it_does_where_it_stands(lowered: Lower) -> None:
+    # Above the class's own `K` it is the module's, in a default as in a start value.
+    p = lowered("from typing import Final\nK: Final = 9\n"
+                "class A:\n    a: int32 = K\n    b: Final[int32] = K + 1\n"
+                "    K: Final = 3\n    c: int32 = K\n    d: Final[int32] = K + 1\n"
+                "    e: int32 = int32(K)\n    def get(self) -> int32:\n        return K + A.K\n", real=True)
+    fields = {f.name: f.default for c in p.classes if c.id.name == "A" for f in c.known_fields}
+    starts = {**fields, **{g.place.name: g.value for g in p.globals if g.place.owner == "A"}}
+    theirs, own = Global("__main__", None, "K"), Global("__main__", "A", "K")
+    assert {n: g for n, v in starts.items() for g in globals_in(v)} == {
+        "a": theirs, "b": theirs, "c": own, "d": own, "e": own}
+    [get] = [f for f in p.functions if f.id.name == "get"]
+    assert [n for n in walk(get.statements) if isinstance(n, Global)] == [theirs, own]
+
+
+def test_a_name_in_a_default_that_sema_says_nothing_of_is_an_error(lowered: Lower) -> None:
+    def spoil(m: TpyModule) -> None:
+        named = default_read(m.records[0].fields[0].default_expr)
+        assert isinstance(named, TpyName)
+        named.default_referent = None
+    source = "from typing import Final\nLIMIT: Final = 4\nclass A:\n    n: int32 = LIMIT\nA()\n"
+    with pytest.raises(Refused) as refused:
+        lowered(source, real=True, spoil=spoil)
+    [(_, why)] = refused.value.problems
+    assert isinstance(why, MissingFact) and "what LIMIT means" in str(why)
+
+
+def test_a_start_value_without_thir_is_told_once(lowered: Lower) -> None:
+    source = ("K: Final[int32] = 4\nclass A:\n    a: ClassVar[int32] = K << 2\n    n: int32\n"
+              "def f(a: A) -> A:\n    A.a += 1\n    return a\nA()\n")
+    assert told(lowered, "from typing import ClassVar, Final\n" + source, real=True) == [
+        "__main__:6: the operator <<"]
 
 
 @pytest.mark.parametrize("source, thir", [
@@ -207,9 +247,9 @@ def test_a_variable_of_a_class(lowered: Lower, source: str, thir: str) -> None:
 
 
 def test_a_program_has_the_variables_of_its_classes(lowered: Lower) -> None:
-    p = lowered("import part\npart.A.n = 2\n", real=True,
-                part="from typing import ClassVar\nfrom tpy import int32\nclass A:\n"
-                     "    n: ClassVar[int32] = 3\nclass B:\n    n: ClassVar[int32] = 3\n")
+    p = lowered("import part\npart.A.n = 2\n", real=True, libs={
+        "part": "from typing import ClassVar\nfrom tpy import int32\nclass A:\n"
+                "    n: ClassVar[int32] = 3\nclass B:\n    n: ClassVar[int32] = 3\n"})
     assert [g.place for g in p.globals] == [Global("part", "A", "n")]
     assert ClassId("part", "A") in {c.id for c in p.classes}
 
@@ -439,9 +479,9 @@ def test_a_constructor_that_the_class_does_not_declare(lowered: Lower) -> None:
     assert set(made["H"].lines.values()) == {line, line + 2}
 
 
-def test_a_made_constructor_of_another_module(lowered: Lower) -> None:
+def test_a_made_constructor_of_a_library_module(lowered: Lower) -> None:
     p = lowered("import part\nfrom part import A\ndef f() -> None:\n    A()\n    part.B()\n",
-                part="class A:\n    n: int32\nclass B:\n    a: A\nclass C:\n    a: A\n")
+                libs={"part": "class A:\n    n: int32\nclass B:\n    a: A\nclass C:\n    a: A\n"})
     assert [f.id.owner for f in p.functions if f.id.name == "__init__"][1:] == ["A", "B"]
 
 
@@ -449,7 +489,7 @@ def test_a_made_constructor_gives_the_defaults(lowered: Lower) -> None:
     source = ("from part import LIMIT\nclass P:\n    def __init__(self, n: int32 = LIMIT) -> None:\n"
               "        pass\nclass H:\n    n: int32\n    p: P\n")
     p = lowered(source, part="from typing import Final\nLIMIT: Final = 4\n")
-    assert "call new P(4)" in text(p, "__init__", "H")
+    assert "call new P(read @LIMIT)" in text(p, "__init__", "H")
 
 
 def test_a_class_is_looked_at_once(lowered: Lower, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -501,13 +541,13 @@ def test_a_variable_of_a_module_is_a_reference(lowered: Lower) -> None:
     assert text(p, "f") == "(*@p).n = add(read (*@p).n, 1)"
 
 
-def test_every_method_of_the_own_module_is_there(lowered: Lower) -> None:
-    """Of a class of another module those that are called."""
+def test_every_method_of_a_module_of_the_user_is_there(lowered: Lower) -> None:
+    """Of a class of the library those that are called."""
     p = lowered("from part import S\nclass A:\n    def __init__(self) -> None:\n        pass\n"
                 "    def g(self) -> None:\n        pass\ndef f(s: S) -> None:\n    s.used()\n",
-                part="class S:\n    n: int32\n    def __init__(self) -> None:\n        self.n = 1\n"
-                     "    def used(self) -> None:\n        self.n = 2\n"
-                     "    def unused(self) -> None:\n        pass\nclass Unused:\n    pass\n")
+                libs={"part": "class S:\n    n: int32\n    def __init__(self) -> None:\n"
+                              "        self.n = 1\n    def used(self) -> None:\n        self.n = 2\n"
+                              "    def unused(self) -> None:\n        pass\nclass Unused:\n    pass\n"})
     assert {(f.id.owner, f.id.name) for f in p.functions if f.id.owner} == {
         ("A", "__init__"), ("A", "g"), ("S", "used")}
     assert {c.id for c in p.classes if c.id.module in ("__main__", "part")} == {
@@ -537,8 +577,6 @@ def test_without_the_answer_of_the_analysis_nothing_is_guessed(lowered: Lower, s
 
 @pytest.mark.parametrize("source, line, what", [
     ("class B:\n" + INIT + "class A(B):\n" + INIT, 4, "a class with a base class"),
-    ("from dataclasses import dataclass, field\nclass P:\n" + INIT + "@dataclass\nclass A:\n"
-     "    p: P = field(default_factory=P)\n", 7, "a default of a field that is no constant"),
     ("from typing import ClassVar\nclass A:\n    n: ClassVar[tuple[int32, bool]] = (3, True)\n"
      + INIT, 3, "a variable of a class of the type tuple[int32, bool]"),
     ("class A:\n    p: P\n    def __init__(self) -> None:\n        self.p = P()\n"
@@ -628,6 +666,17 @@ def test_a_method_that_a_macro_writes_is_refused_at_its_class(lowered: Lower) ->
                 cm=macro) == ["__main__:5: a method that a macro gives as source text"]
 
 
+def test_a_field_that_a_macro_gives_a_factory_is_refused_at_its_line(lowered: Lower) -> None:
+    # `field(default_factory=P)` of a dataclass is one, whose `__repr__` is refused before it.
+    macro = ("__tpy__ = {'mod': 'macro'}\nfrom tpyc.macro_api import ClassInfo, ast, class_macro\n"
+             "@class_macro\ndef makes(cls: ClassInfo) -> None:\n"
+             "    cls.fields[0].set_default(ast.call('B'), is_factory=True)\n")
+    source = ("class B:\n    n: int32 = 1\n@makes\nclass A:\n    b: B\n"
+              "    def __init__(self) -> None:\n        self.b = B()\nA()\n")
+    assert told(lowered, "from cm import makes\n" + source, cm=macro) == [
+        "__main__:8: a default of a field that is no constant"]
+
+
 @pytest.mark.parametrize("body, what", [
     ("q = a if c else b", "`a if c else b`"),
     ("x = a is b", "the operator is"),
@@ -699,5 +748,5 @@ def test_what_a_protocol_alone_asks_for_is_no_object(lowered: Lower) -> None:
     part = ("from typing import Protocol\nfrom tpy.extern import native\n"
             "class Two(Protocol):\n    @readonly\n    def twice(self) -> int32: ...\n"
             "@native\ndef g(x: readonly[Two]) -> None: ...\n")
-    assert told(lowered, P + "from part import g\ng(P(1, 'a'))\n", real=True, part=part) == [
+    assert told(lowered, P + "from part import g\ng(P(1, 'a'))\n", real=True, libs={"part": part}) == [
         f"__main__:{P.count(chr(10)) + 4}: an object as this argument"]

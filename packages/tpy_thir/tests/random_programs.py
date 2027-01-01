@@ -194,14 +194,18 @@ class Maker:
                 for out in self.r.sample(("cpp", "wasm"), self.r.randrange(3))}
 
     def param(self) -> ParamDecl:
-        return ParamDecl(self.r.choice((*LOCALS, "owned")), self.type(), self.r.random() < 0.3)
+        return ParamDecl(self.r.choice((*LOCALS, "owned")), self.type(), self.r.random() < 0.3,
+                         self.maybe(self.start))
 
     def local(self) -> LocalDecl:
         return LocalDecl(self.r.choice((*LOCALS, "named")), self.type(),
                          self.r.choice(tuple(LocalKind)))
 
     def field(self) -> FieldDecl:
-        return FieldDecl(self.r.choice(LOCALS), self.type(), self.maybe(self.literal))
+        return FieldDecl(self.r.choice(LOCALS), self.type(), self.maybe(self.start))
+
+    def start(self) -> Value:
+        return self.value(2)
 
     def literal(self) -> Literal:
         return Literal(self.r.choice(VALUES), self.type())
@@ -253,7 +257,7 @@ class Maker:
         protocols = tuple(self.protocol_decl(c) for c in self.classes if c in self.protocols)
         self.scope = ()
         globals_ = tuple(GlobalDecl(g, self.type(), self.r.random() < 0.5, self.bindings(),
-                                    self.maybe(self.literal))
+                                    self.maybe(self.start))
                          for g in self.globals)
         functions = tuple(self.function(f) for f in self.funcs)
         modules = tuple(Module(m, self.maybe(lambda: self.r.choice(self.funcs))) for m in MODULES)

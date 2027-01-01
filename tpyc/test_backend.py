@@ -5,6 +5,7 @@ source lines, and leaves nothing behind."""
 from __future__ import annotations
 
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -344,6 +345,24 @@ def test_what_the_checker_finds_is_an_internal_error(run, tmp_path, monkeypatch)
     assert _files(tmp_path) == ["prog.py"]
 
 
+@pytest.mark.parametrize("program, whole", [
+    # The folder of the program holds both libraries.
+    ("prog.py", {"prog", "part"}), ("libs/prog.py", {"prog"}),
+])
+def test_all_is_the_users_but_what_a_library_has(program, whole, tmp_path) -> None:
+    """A folder given by `-L` is a library. The program itself may stand in one."""
+    shutil.copytree(_SMALL_LIBRARY, tmp_path / "std")
+    (tmp_path / "libs").mkdir()
+    (tmp_path / "part.py").write_text("")
+    (tmp_path / "libs" / "extra.py").write_text("")
+    (tmp_path / program).write_text("import extra\n" + "import part\n" * ("part" in whole))
+    compiler = Compiler(tmp_path / program, lib_dirs=[tmp_path / "libs", tmp_path / "std"])
+    modules = compiler.compile()
+    with activate_compiler(compiler):
+        assert {m.name for m in modules if backend.is_users(m)} == whole
+    assert {"extra", "tpy"} <= {m.name for m in modules}
+
+
 def test_a_module_is_found_once_for_all_errors(monkeypatch) -> None:
     """Not among all modules for each error."""
     asked = []
@@ -353,7 +372,7 @@ def test_a_module_is_found_once_for_all_errors(monkeypatch) -> None:
                                analyzer=SimpleNamespace(name_allocator=NameAllocator()))
                for k in range(50)]
 
-    def refuse(_modules):
+    def refuse(_modules, _is_users):
         raise Refused((m.name, NotSupported(k, "this")) for m in modules for k in range(1, 20))
 
     monkeypatch.setattr(backend, "lower", refuse)

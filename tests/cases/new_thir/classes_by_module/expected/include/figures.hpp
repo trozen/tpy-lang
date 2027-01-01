@@ -7,7 +7,6 @@ namespace tpyapp::figures {
 
 struct Frame;
 
-
 struct Frame {
     int32_t size{};
 

@@ -8,19 +8,6 @@ namespace tpyapp::fixtures {
 struct Point;
 struct Pair;
 
-// def long(name: str) -> str:
-std::string long_(std::string_view name);
-
-// def same(p: Point) -> Point:
-Point& same(Point& p);
-
-// def make(n: int) -> Own[Pair]:
-Pair make(const ::tpy::BigInt& n);
-
-// def show(p: Point) -> None:
-void show(Point& p);
-
-
 using namespace std::string_view_literals;
 
 struct Point {
@@ -48,6 +35,19 @@ struct Pair {
     // def first(self) -> Point:
     Point& first();
 };
+
+// def long(name: str) -> str:
+std::string long_(std::string_view name);
+
+// def same(p: Point) -> Point:
+Point& same(Point& p);
+
+// def make(n: int) -> Own[Pair]:
+Pair make(const ::tpy::BigInt& n);
+
+// def show(p: Point) -> None:
+void show(Point& p);
+
 
 // def __init__(self, n: int, name: str) -> None:
 //     self.n = n

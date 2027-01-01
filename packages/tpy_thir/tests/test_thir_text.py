@@ -515,6 +515,17 @@ def test_wrong_program_can_be_written() -> None:
     assert "*read read = 1:i32" in text
 
 
+def test_what_a_parameter_starts_with() -> None:
+    limit = Global("main", None, "LIMIT")
+    f = func("f", ("n", I32), ("m", I32), result=I32, body=())
+    more = op("add", Read(limit), num(1))
+    f = replace(f, params=(f.params[0], replace(f.params[1], default=more)))
+    p = replace(program(f), globals=(GlobalDecl(limit, I32, True, value=num(4)),))
+    text = to_text(p)
+    assert "fn f(n: i32, m: i32 = add(read @LIMIT, 1:i32):i32) -> i32" in text
+    assert "global final LIMIT: i32 = 4:i32" in text
+
+
 def test_small_program() -> None:
     f = func("f", ("x", I32), result=I32, body=())
     f = replace(f, locals=(LocalDecl("y", I32),), body=(

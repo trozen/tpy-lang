@@ -19,6 +19,14 @@ P& noisy(P& p) {
     return p;
 }
 
+// def show(p: P) -> None:
+//     print("show", p.n)
+//     print("show", p.name)
+void show(P& p) {
+    std::cout << "show"sv << " " << p.n << "\n";
+    std::cout << "show"sv << " " << p.name << "\n";
+}
+
 // def say(k: int32) -> int32:
 //     print("say", k)
 //     return k

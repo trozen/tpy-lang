@@ -8,10 +8,6 @@ namespace tpyapp::shapes {
 struct Point;
 struct Text;
 
-// def give(n: int32, name: str) -> Own[Point]:
-Point give(int32_t n, std::string_view name);
-
-
 using namespace std::string_view_literals;
 
 struct Point {
@@ -46,6 +42,10 @@ struct Text {
     // def __ne__(self, other: "Text") -> bool:
     bool __ne__(const Text& other) const;
 };
+
+// def give(n: int32, name: str) -> Own[Point]:
+Point give(int32_t n, std::string_view name);
+
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

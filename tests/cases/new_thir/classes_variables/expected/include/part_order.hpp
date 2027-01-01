@@ -7,6 +7,17 @@ namespace tpyapp::part_order {
 
 struct Box;
 
+struct Box {
+    static inline int32_t count{1};
+
+    int32_t n{};
+
+    // def __init__(self, n: int32) -> None:
+    explicit Box(int32_t n);
+
+    explicit Box(::tpy::Placeholder) {}
+};
+
 // def give(b: Box, name: str) -> Box:
 Box& give(Box& b, std::string_view name);
 
@@ -19,17 +30,6 @@ int32_t twice(int32_t n);
 // def main() -> None:
 void main();
 
-
-struct Box {
-    static inline int32_t count{1};
-
-    int32_t n{};
-
-    // def __init__(self, n: int32) -> None:
-    explicit Box(int32_t n);
-
-    explicit Box(::tpy::Placeholder) {}
-};
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

@@ -7,22 +7,22 @@ namespace tpyapp::shapes {
 
 struct Point;
 
-// def same(p: Point) -> Point:
-Point& same(Point& p);
-
-
 struct Point {
     int32_t x{};
     int32_t y{};
 
     // def __init__(self, x: int32, y: int32 = 1) -> None:
-    explicit Point(int32_t x, int32_t y);
+    explicit Point(int32_t x, int32_t y = 1);
 
     explicit Point(::tpy::Placeholder) {}
 
     // def move(self, by: int32) -> None:
     void move(int32_t by);
 };
+
+// def same(p: Point) -> Point:
+Point& same(Point& p);
+
 
 // def __init__(self, x: int32, y: int32 = 1) -> None:
 //     self.x = x

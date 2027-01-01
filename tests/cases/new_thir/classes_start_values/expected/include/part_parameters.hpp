@@ -2,40 +2,41 @@
 #pragma once
 
 #include <tpy/tpy.hpp>
+#include "limits.hpp"
 
 namespace tpyapp::part_parameters {
 
 struct Sized;
-
-// def add(a: int32, b: int32 = LIMIT, c: int32 = 7, raw: bytes = b"a\0") -> int32:
-int32_t add(int32_t a, int32_t b, int32_t c, ::tpy::BytesView raw);
-
-// def main() -> None:
-void main();
-
 
 struct Sized {
     static constexpr int32_t STEP = 4;
 
     int64_t wide{};
     double share{};
-    int32_t size{4};
+    int32_t size{Sized::STEP};
     std::string name{""};
 
     // def __init__(self, more: int32 = STEP, wide: int64 = 5, share: float = 3) -> None:
-    explicit Sized(int32_t more, int64_t wide, double share);
+    explicit Sized(int32_t more = Sized::STEP, int64_t wide = 5, double share = 3.0);
 
     explicit Sized(::tpy::Placeholder) : size{}, name{} {}
 
     // def up(self, by: int32 = -STEP, name: str = NAME) -> int32:
-    int32_t up(int32_t by, std::string_view name);
+    int32_t up(int32_t by = -4, std::string_view name = ::tpyapp::limits::NAME);
 
     // def __len__(self, more: int32 = STEP) -> int32:
-    int32_t __len__(int32_t more) const;
+    int32_t __len__(int32_t more = Sized::STEP) const;
 
     // def __getitem__(self, k: int32, more: int32 = LIMIT) -> int32:
-    int32_t __getitem__(int32_t k, int32_t more) const;
+    int32_t __getitem__(int32_t k, int32_t more = ::tpyapp::limits::LIMIT) const;
 };
+
+// def add(a: int32, b: int32 = LIMIT, c: int32 = 7, raw: bytes = b"a\0") -> int32:
+int32_t add(int32_t a, int32_t b = ::tpyapp::limits::LIMIT, int32_t c = 7, ::tpy::BytesView raw = ::tpy::bytes_literal("a\000", 2));
+
+// def main() -> None:
+void main();
+
 
 // # Constructor.
 // def __init__(self, more: int32 = STEP, wide: int64 = 5, share: float = 3) -> None:

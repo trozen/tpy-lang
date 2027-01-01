@@ -8,6 +8,21 @@ namespace tpyapp::part_owned {
 
 struct Eater;
 
+struct Eater {
+    std::string text;
+
+    // def __init__(self, text: str) -> None:
+    explicit Eater(std::string_view text);
+
+    explicit Eater(::tpy::Placeholder) {}
+
+    // def eat(self, s: Own["Eater"]) -> str:  # tpyc: warning(/param 's' is never consumed/)
+    std::string eat(Eater&& s);
+
+    // def swallow(self, s: Own["Eater"]) -> None:
+    void swallow(Eater&& s);
+};
+
 // def stored(d: Doc, s: Own[Doc]) -> None:
 void stored(::tpyapp::fixtures::Doc& d, ::tpyapp::fixtures::Doc&& s);
 
@@ -80,21 +95,6 @@ std::string given_beside_its_text(std::string_view a);
 // def owned(a: str) -> None:
 void owned(std::string_view a);
 
-
-struct Eater {
-    std::string text;
-
-    // def __init__(self, text: str) -> None:
-    explicit Eater(std::string_view text);
-
-    explicit Eater(::tpy::Placeholder) {}
-
-    // def eat(self, s: Own["Eater"]) -> str:  # tpyc: warning(/param 's' is never consumed/)
-    std::string eat(Eater&& s);
-
-    // def swallow(self, s: Own["Eater"]) -> None:
-    void swallow(Eater&& s);
-};
 
 // def __init__(self, text: str) -> None:
 //     self.text = text

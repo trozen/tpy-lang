@@ -8,7 +8,8 @@ from .model.decls import (
     TypeParam,
 )
 from .queries.index import (
-    Index, expensive_to_copy, gives_constant, gives_new, never_modified, view_can_change,
+    Index, expensive_to_copy, gives_constant, gives_new, globals_in, is_start_value,
+    never_modified, view_can_change,
 )
 from .text.names import fail_text, index_of, quote
 from .model.nodes import (
@@ -25,6 +26,7 @@ from .model.types import (
 from .queries.operations import (
     always_fits, checks_of, known_step, new_object, operands, values_in,
 )
+from .queries.order import needed_first
 from .queries.typing import Typing
 from .text.write import to_text
 
@@ -40,7 +42,8 @@ __all__ = [
     "Path", "Place", "Pointee", "Problem", "Program", "ProtocolDecl", "Read", "Ref",
     "Result", "Return", "Stmt", "Store", "Str", "Type", "TypeParam", "TypeVar", "Typing",
     "Unit", "Use", "Value", "Walk", "While", "always_fits", "check", "checks_of",
-    "expensive_to_copy", "fail_text", "gives_constant", "gives_new", "index_of", "is_part",
-    "known_step", "lent_by", "never_modified", "new_object", "number", "operands", "quote",
-    "substitute", "takes", "target_of", "to_text", "values_in", "view_can_change", "walk",
+    "expensive_to_copy", "fail_text", "gives_constant", "gives_new", "globals_in",
+    "index_of", "is_part", "is_start_value",
+    "known_step", "lent_by", "needed_first", "never_modified", "new_object", "number", "operands",
+    "quote", "substitute", "takes", "target_of", "to_text", "values_in", "view_can_change", "walk",
 ]

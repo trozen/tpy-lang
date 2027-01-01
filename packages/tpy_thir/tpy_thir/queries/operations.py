@@ -102,8 +102,11 @@ def checks_of(op: O, operands: Sequence[Type], result: Type) -> frozenset[Check]
 
 
 def always_fits(t: Type, result: Type) -> bool:
-    """Whether a whole number type has every value of another one, so that nothing has to be
-    checked when one is converted to the other."""
+    """Whether every number of one type can become one of another, so that nothing has to be
+    checked when one is converted to the other: the same number if that is a whole one, the one
+    next to it if it is a float."""
+    if isinstance(result, Float):
+        return isinstance(t, FixedInt) or isinstance(t, Float) and t.bits <= result.bits
     if isinstance(result, BigInt):
         return isinstance(t, INTEGERS)
     if not isinstance(t, FixedInt) or not isinstance(result, FixedInt):

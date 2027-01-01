@@ -6,12 +6,13 @@ from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from tpy_thir import (
-    Block, Bool, Break, ClassType, Continue, Count, ExprStmt, Field, ForEach, FunctionDecl, If,
-    Literal, Local, LocalDecl, Place, Pointee, Read, Ref, Return, Stmt, Store, Type, Unit, Value,
-    While, number, target_of,
+    Block, Bool, Break, ClassType, Continue, Count, ExprStmt, Field, ForEach, FunctionDecl, Global,
+    If, Literal, Local, LocalDecl, Place, Pointee, Read, Ref, Return, Stmt, Store, Type, Unit,
+    Value, While, always_fits, is_start_value, number, target_of,
 )
 
 from .. import sema
+from ..constants import literal_of
 from ..errors import NotSupported, Unlowered
 from .values import Names, Values, by_name
 
@@ -37,9 +38,31 @@ def lower_body(code: sema.Code, decl: FunctionDecl, names: Names) -> Lowered:
     untyped = names.untyped | {Local(n) for n in wrong}
     decl = replace(decl, locals=tuple(LocalDecl(n, t) for n, t in found.items()))
     values = Values(code, names, decl, untyped)
-    body = _Statements(values, problems).body(code.statements)
+    body = _Statements(values, decl, problems).body(code.statements)
     decl = replace(decl, body=body, locals=(*decl.locals, *values.hidden))
     return Lowered(number(decl, lambda n: values.lines.get(id(n), (n, None))[1]), tuple(problems))
+
+
+def lower_start(code: sema.Code, e: sema.syntax.TpyExpr, want: Type, names: Names,
+                line: int | None) -> Value:
+    """What a variable, a field or a parameter of the type `want` starts with. It gets the nodes
+    that `e` has in a body; a default only names a constant that always fits, as any other would
+    be converted wherever it is left out, and is its value otherwise."""
+    values = Values(code, names, None, names.untyped)
+    judged = sema.judged(e)
+    if judged is not None:
+        named, value = judged
+        constant = sema.global_of(code, named, names.index.finals) if named is not None else None
+        t = names.index.globals[constant] if constant is not None else None
+        if named is None or t is not None and t != want and not always_fits(t, want):
+            if not isinstance(value, (int, float, str, bytes)):
+                raise NotSupported(line, "a default that is no constant")
+            return literal_of(value, want, line)
+        e = named
+    found = values.into(values.value(e), want, line)
+    if not is_start_value(names.index, found):
+        raise NotSupported(line, "a start value that runs code")
+    return found
 
 
 def lower_made(code: sema.Code, decl: FunctionDecl, names: Names,
@@ -127,11 +150,12 @@ class _Statements:
     """Lowers the statements of one body. One that has no THIR is noted, and the
     next one is looked at."""
     values: Values
+    decl: FunctionDecl
     problems: list[Unlowered]
 
     def __post_init__(self) -> None:
         # The parameters that are an object, not a reference to one.
-        self.owned = {Local(p.name) for p in self.values.decl.params
+        self.owned = {Local(p.name) for p in self.decl.params
                       if isinstance(p.type, ClassType)}
 
     def body(self, statements: Iterable[sema.syntax.TpyStmt]) -> tuple[Stmt, ...]:
@@ -154,6 +178,10 @@ class _Statements:
             if not syntax.is_constant(s.expr):
                 yield ExprStmt(values.value(s.expr))
         elif isinstance(s, syntax.TpyVarDecl):
+            values.written(s.name, line)
+            if s.is_final and values.code.function is None and values.names.is_constant(
+                    Global(values.code.module, None, s.name)):
+                return  # It has its value before any code runs.
             # Where an object is kept that the name is given is decided after the lowering here.
             syntax.only(s, "name", "type", "init", "rebind_storage")
             if s.init is None:
@@ -171,7 +199,7 @@ class _Statements:
                 yield ExprStmt(values.set_element(
                     s.target, value, lambda: sema.taken(values.code, s, "value", None)))
                 return
-            variable = values.class_variable(s.target)
+            variable = values.variable(s.target)
             if variable is not None:
                 place, first = variable
                 if first is not None:
@@ -188,11 +216,13 @@ class _Statements:
                                  lambda: sema.taken(values.code, s, "value", None))
         elif isinstance(s, syntax.TpyAugAssign):
             syntax.only(s, "target", "op", "value", "resolved_binop", "stored_value", "hold_parts")
+            if isinstance(s.target, syntax.TpyName):
+                values.written(s.target.name, line)
             if isinstance(s.target, syntax.TpySubscript):
                 yield from values.change_element(s, s.target)
                 return
             target: Place | None = None
-            variable = values.class_variable(s.target)
+            variable = values.variable(s.target)
             if variable is not None:
                 target, first = variable
                 if first is not None:
@@ -271,6 +301,7 @@ class _Statements:
         can be that of a loop in THIR: for one of the module, and for one of another type, a
         hidden one counts, and each round stores it."""
         code, values = self.values.code, self.values
+        values.written(s.var, line)
         start, stop, step = sema.counted(code, s)
         gives = sema.body_type(code, sema.variable_type(code, s), line)
         t = sema.body_type(code, sema.step_type(s), line)
@@ -298,7 +329,7 @@ class _Statements:
     def _store(self, name: str, value: Value, line: int | None,
                taken: Callable[[], sema.Answer]) -> Stmt:
         place = self.values.place(name, line)
-        if self.values.decl.id.owner is not None and place == Local("self"):
+        if self.decl.id.owner is not None and place == Local("self"):
             raise NotSupported(line, "an assignment to self")
         if place in self.owned:
             raise NotSupported(line, f"an assignment to the parameter {name}, which owns its "
@@ -312,7 +343,7 @@ class _Statements:
 
     def _return(self, s: sema.syntax.TpyReturn, line: int | None) -> Iterator[Stmt]:
         sema.syntax.only(s, "value", "value_type")
-        result = self.values.decl.result
+        result = self.decl.result
         if s.value is None or sema.syntax.is_none(s.value):
             yield Return()
             return

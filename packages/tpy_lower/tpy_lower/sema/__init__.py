@@ -42,8 +42,10 @@ Of a body:
   copied or shared
   the default of a parameter or a     judged_of
   field
-  the start value of a class          literal_utils.constant_value; FieldInfo.constant_value and
-  variable                            ModuleVarInfo.final_value for a name in it
+  what a class or a constant starts   FieldInfo.default_expr, TpyVarDecl.init
+  with
+  which constant a name means         TpyName.default_referent, symbol_binding.lookup_imported and
+                                      resolve_definer; class_constant_owner, module_var_access
 
 The tree itself is the parser's (`syntax`): the bodies are matched against it.
 """
@@ -54,42 +56,44 @@ from tpyc.typesys import FunctionInfo, TpyType
 
 from . import syntax
 from .bodies import (
-    Answer, Call, Code, File, Picked, arguments, body, callee, classes_of, compared, class_variable,
-    constant, converted, counted, defaults, entry, expression_type, for_readonly, functions_of,
-    imported_names, is_call, is_named, is_variable, methods_of, module_code, module_name,
-    never_zero, truth, element, body_type, operands, picked, picked_unary,
-    refuse_declarations, refuse_owner, refuse_signature, refuse_unmovable, result_type,
-    runs_modules, says_type, step_type, stored_as, taken, type_name, usable_classes, variable_type,
+    Answer, Call, Code, File, Picked, arguments, body, by_definition, callee, classes_of,
+    compared, constant, constants_of, converted, counted, default_of, entry, expression_type,
+    for_readonly, functions_of, global_of, imported_names, imported_variables, is_call, is_named,
+    is_variable, judged, methods_of, module_code, module_name, never_zero, truth, element,
+    body_type, operands, picked, picked_unary, refuse_declarations, refuse_owner,
+    refuse_signature, refuse_unmovable, result_type, runs_modules, says_type, step_type,
+    stored_as, taken, type_name, usable_classes, variable_type,
 )
 from .registered import (
     Cls, Func, Modules, all_classes, all_enums, all_functions, class_id, is_protocol, methods,
     line, name, refuse_kind,
 )
-from .types import extends, self_type, type_params
+from .types import extends, self_type, text_of, type_params
 from .functions import (
     adopts, binding, is_element_access, is_generated, is_native, is_noalloc, is_pure, is_same,
     module, moves_none, params, promises, receiver, refuse_form, result, result_from,
     result_from_elements, stores_its_arguments, unchecked,
 )
 from .classes import (
-    Verdicts, carries_ref, class_binding, class_variables, copyable, default, field_lines, fields,
-    has_fields, home, is_default_constructible, is_fixed_array, is_value, like,
+    Verdicts, carries_ref, class_binding, class_variables, copyable, field_lines, fields,
+    has_fields, home, is_default_constructible, is_fixed_array, is_value, like, start_values,
 )
 
 __all__ = [
     "Answer", "Call", "Cls", "Code", "File", "Func", "FunctionInfo", "Modules", "Picked",
     "TpyType", "Verdicts", "adopts", "all_classes", "all_enums", "all_functions", "arguments",
-    "binding", "body", "callee", "carries_ref", "class_binding", "class_id", "class_variable",
-    "class_variables", "classes_of", "compared", "constant", "converted", "copyable", "counted",
-    "default", "defaults", "entry", "expression_type", "extends", "field_lines", "fields",
-    "for_readonly", "functions_of", "has_fields", "home", "imported_names", "is_call",
-    "is_default_constructible", "is_element_access", "is_fixed_array", "is_generated", "is_named",
-    "is_native", "is_noalloc", "is_protocol", "is_pure", "is_same", "is_value", "is_variable",
-    "like", "line", "methods", "methods_of", "module", "module_code", "module_name", "moves_none",
-    "name", "never_zero", "body_type", "operands", "params", "picked", "picked_unary",
-    "promises", "receiver", "refuse_declarations", "refuse_form", "refuse_kind", "refuse_owner",
-    "refuse_signature", "refuse_unmovable", "result", "result_from", "result_from_elements",
-    "result_type", "runs_modules", "says_type", "self_type", "step_type", "stored_as",
-    "stores_its_arguments", "syntax", "taken", "type_name", "type_params", "unchecked",
+    "binding", "body", "by_definition", "callee", "carries_ref", "class_binding", "class_id",
+    "class_variables", "classes_of", "compared", "constant", "constants_of", "converted",
+    "copyable", "counted", "default_of", "entry", "expression_type", "extends", "field_lines",
+    "fields", "for_readonly", "functions_of", "global_of", "has_fields", "home", "imported_names",
+    "imported_variables", "is_call", "is_default_constructible", "is_element_access",
+    "is_fixed_array", "is_generated", "is_named", "is_native", "is_noalloc", "is_protocol",
+    "is_pure", "is_same", "is_value", "is_variable", "judged", "like", "line", "methods",
+    "methods_of", "module", "module_code", "module_name", "moves_none", "name", "never_zero",
+    "body_type", "operands", "params", "picked", "picked_unary", "promises", "receiver",
+    "refuse_declarations", "refuse_form", "refuse_kind", "refuse_owner", "refuse_signature",
+    "refuse_unmovable", "result", "result_from", "result_from_elements", "result_type",
+    "runs_modules", "says_type", "self_type", "step_type", "stored_as", "start_values",
+    "stores_its_arguments", "syntax", "taken", "text_of", "type_name", "type_params", "unchecked",
     "usable_classes", "variable_type", "element", "truth",
 ]

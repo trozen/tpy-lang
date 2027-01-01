@@ -35,10 +35,12 @@ RULES: Mapping[str, str] = {
             "its own __copy__ if it has one",
     "elements": "a Construct has exactly the fields of its class, or the elements of its Array",
     "literal": "the value of a literal is exactly one of its type",
-    "start value": "what a field or a class variable starts with is a constant of its type; a "
-                   "class variable has one, a name of a module has none",
+    "start value": "what a field, a parameter or a variable starts with is worked out of "
+                   "constants, and has its type; a variable may also read one that is not final, "
+                   "but none leads back to itself; a class variable has one, of the names of a "
+                   "module only what is final",
     "conversion": "between two numbers, from a bool to a number, or within text or bytes; checked "
-                  "only for a whole number",
+                  "only for a whole number, and from an int to a float",
     "operation": "a known operation on numbers of one type, a comparison giving a bool, others a "
                  "number of that type, but / of whole ones a float, and shifts and powers any "
                  "number; with checks it can have",
@@ -54,7 +56,8 @@ RULES: Mapping[str, str] = {
             "a step gives, and does with it what its local can",
     "jump": "break and continue stand in a loop, and nothing leaves a Block",
     "hidden": "a hidden local is stored exactly once; a flag is a bool, and stored",
-    "numbers": "numbers are unique, none is negative, and all are there or none",
+    "numbers": "numbers are unique, none is negative, and all are there or none; "
+               "a start value has none",
 }
 
 PARAM_KINDS = {ParamKind.ANY: "a type", ParamKind.VALUE: "a value type",

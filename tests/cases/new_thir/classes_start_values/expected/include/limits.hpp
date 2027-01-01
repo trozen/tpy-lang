@@ -7,10 +7,12 @@ namespace tpyapp::limits {
 
 struct Far;
 
+inline constexpr int32_t LIMIT = 4;
+inline constexpr std::string_view NAME = "nm";
 
 struct Far {
-    int32_t n{4};
-    int32_t m{4};
+    int32_t n{LIMIT};
+    int32_t m{LIMIT};
 
     explicit Far();
     explicit Far(::tpy::Placeholder) : n{}, m{} {}

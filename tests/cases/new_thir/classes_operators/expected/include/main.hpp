@@ -19,20 +19,6 @@ extern ::tpyapp::part_elements::Points* points;
 extern ::tpyapp::shapes::Point* at;
 extern ::tpyapp::part_methods::Counted* counted;
 
-// def compared(a: Point, b: Point) -> None:
-void compared(::tpyapp::shapes::Point& a, ::tpyapp::shapes::Point& b);
-
-// def chained(a: Point, b: Point) -> None:
-void chained(::tpyapp::shapes::Point& a, ::tpyapp::shapes::Point& b);
-
-// def changed(a: Point) -> bool:
-bool changed(::tpyapp::shapes::Point& a);
-
-// def main() -> None:
-void main();
-
-void __tpy_init();
-
 struct Pair {
     ::tpyapp::shapes::Point a;
     bool is_same{};
@@ -48,6 +34,20 @@ struct Pair {
     // def __eq__(self, other: "Pair") -> bool:
     bool __eq__(const Pair& other) const;
 };
+
+// def compared(a: Point, b: Point) -> None:
+void compared(::tpyapp::shapes::Point& a, ::tpyapp::shapes::Point& b);
+
+// def chained(a: Point, b: Point) -> None:
+void chained(::tpyapp::shapes::Point& a, ::tpyapp::shapes::Point& b);
+
+// def changed(a: Point) -> bool:
+bool changed(::tpyapp::shapes::Point& a);
+
+// def main() -> None:
+void main();
+
+void __tpy_init();
 
 // def __init__(self, a: Point, b: Point) -> None:
 //     self.a = Point(0)

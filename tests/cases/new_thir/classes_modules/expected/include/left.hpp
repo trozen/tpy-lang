@@ -11,10 +11,6 @@ namespace tpyapp::left {
 
 struct Left;
 
-// def twice(r: right.Right) -> int32:
-int32_t twice(::tpyapp::right::Right& r);
-
-
 struct Left {
     int32_t n{};
 
@@ -29,5 +25,9 @@ struct Left {
     // def more(self, r: right.Right) -> right.Right:
     ::tpyapp::right::Right& more(::tpyapp::right::Right& r);
 };
+
+// def twice(r: right.Right) -> int32:
+int32_t twice(::tpyapp::right::Right& r);
+
 
 } // namespace tpyapp::left

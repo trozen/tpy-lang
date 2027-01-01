@@ -10,13 +10,6 @@ struct Late;
 struct Early;
 struct Sum;
 
-// def branches() -> None:
-void branches();
-
-// def ways() -> None:
-void ways();
-
-
 using namespace std::string_view_literals;
 
 struct Clamped {
@@ -60,6 +53,13 @@ struct Sum {
 
     explicit Sum(::tpy::Placeholder) {}
 };
+
+// def branches() -> None:
+void branches();
+
+// def ways() -> None:
+void ways();
+
 
 // def __init__(self, x: int32) -> None:
 //     if x < 0:

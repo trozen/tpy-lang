@@ -13,7 +13,7 @@ from ..model.nodes import (
     Pointee, Read, Return, Stmt, Store, Use, Value, Walk, While, walk,
 )
 from ..model.types import (
-    INTEGERS, NUMBERS, Bool, Borrowed, Bytes, Char, ClassId, ClassType,
+    INTEGERS, NUMBERS, BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, Float,
     Ref, Str, Type, TypeVar, Unit, takes, target_of,
 )
 from ..queries.index import Index
@@ -25,11 +25,12 @@ from .rules import PARAM_KINDS, Problem, is_one_of
 
 class FunctionBody:
     """One function. `value` checks a value with everything in it and gives its
-    type, None when it has none because of a problem already reported."""
+    type, None when it has none because of a problem already reported. That is all there is
+    without a function: what something starts with belongs to none."""
 
-    def __init__(self, index: Index, names: Names, fn: FunctionDecl) -> None:
+    def __init__(self, index: Index, names: Names, fn: FunctionDecl | None) -> None:
         self.index, self.names, self.fn = index, names, fn
-        self.body = fn.statements
+        self.body = fn.statements if fn is not None else ()
         self.typing = Typing(index, fn)
         self.out: list[Problem] = []
         self.loops = 0
@@ -38,16 +39,17 @@ class FunctionBody:
         self.finals: set[Global] = set()
 
     def run(self) -> list[Problem]:
-        self.numbers()
+        assert self.fn is not None
+        self.numbers(self.fn)
         self.stmts(self.body)
         if isinstance(self.fn.body, tuple):
-            self.hidden()
+            self.hidden(self.fn)
         return self.out
 
     def bad(self, rule: str, at: Value | Stmt | None, text: str) -> None:
         n = at.number if at is not None else None
-        line = self.fn.lines.get(n) if n is not None else None
-        self.out.append(Problem(rule, text, self.fn.id, n, line))
+        line = self.fn.lines.get(n) if self.fn is not None and n is not None else None
+        self.out.append(Problem(rule, text, self.fn.id if self.fn is not None else None, n, line))
 
     def show(self, t: Type) -> str:
         return type_text(t, self.names)
@@ -64,7 +66,7 @@ class FunctionBody:
 
     # ------------------------------------------------------- whole function
 
-    def numbers(self) -> None:
+    def numbers(self, fn: FunctionDecl) -> None:
         found = Counter(x.number for x in walk(self.body) if isinstance(x, (Value, Stmt)))
         for n, times in found.items():
             if n is not None and times > 1:
@@ -73,18 +75,18 @@ class FunctionBody:
                 self.bad("numbers", None, f"number {n} is negative")
         if None in found and len(found) > 1:
             self.bad("numbers", None, "some values or statements have no number")
-        for n in self.fn.lines:
+        for n in fn.lines:
             if n not in found:
                 self.bad("numbers", None, f"a line is given for number {n}, which is not used")
 
-    def hidden(self) -> None:
+    def hidden(self, fn: FunctionDecl) -> None:
         stores: Counter[str] = Counter()
         for x in walk(self.body):
             if isinstance(x, Store) and isinstance(x.place, Local):
                 stores[x.place.name] += 1
             elif isinstance(x, ForEach):
                 stores[x.local.name] += 1
-        for v in self.fn.locals:
+        for v in fn.locals:
             flag, times = v.kind is LocalKind.FLAG, stores[v.name]
             if flag and v.type != Bool():
                 self.bad("hidden", None, f"flag {v.name} is {self.show(v.type)}, no bool")
@@ -143,12 +145,14 @@ class FunctionBody:
         elif isinstance(s, Return):
             if self.blocks:
                 self.bad("jump", s, "a return inside a Block")
+            assert self.fn is not None
             t = Unit() if s.value is None else self.value(s.value)
             self.fits("result", s, "the returned value", t, self.fn.result)
         else:
             raise TypeError(f"no statement: {s!r}")
 
     def final(self, s: Store, g: Global) -> None:
+        assert self.fn is not None
         module = next((m for m in self.index.program.modules if m.name == g.module), None)
         if module is None or module.code != self.fn.id:
             self.bad("final", s, f"{self.names.glob(g)} is final, this is not the code of its "
@@ -342,7 +346,8 @@ class FunctionBody:
         t = self.value(v.value)
         if t is not None and not self.converts(t, v.type):
             self.bad("conversion", v, f"no conversion of {self.show(t)} to {self.show(v.type)}")
-        elif v.checked and not isinstance(v.type, INTEGERS):
+        elif v.checked and not (isinstance(v.type, INTEGERS)
+                                or isinstance(t, BigInt) and isinstance(v.type, Float)):
             self.bad("conversion", v, f"every such value is one of {self.show(v.type)}, nothing "
                                       "can be checked")
         return v.type

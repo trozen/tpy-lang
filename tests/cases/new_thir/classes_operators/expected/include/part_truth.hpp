@@ -11,34 +11,6 @@ struct Both;
 struct Neither;
 struct Holder;
 
-// def make(name: str, n: int32) -> Own[Flag]:
-Flag make(std::string_view name, int32_t n);
-
-// def nothing() -> Own[Neither]:
-Neither nothing();
-
-// def say(name: str, x: bool) -> None:
-void say(std::string_view name, bool x);
-
-// def is_any(a: Flag, b: Flag) -> bool:
-bool is_any(Flag& a, Flag& b);
-
-// def conditions(a: Flag, b: Flag, c: bool) -> None:
-void conditions(Flag& a, Flag& b, bool c);
-
-// def values(a: Flag, b: Flag, c: bool) -> None:
-void values(Flag& a, Flag& b, bool c);
-
-// def lengths() -> None:
-void lengths();
-
-// def neither(n: Neither) -> None:
-void neither(Neither& n);
-
-// def main() -> None:
-void main();
-
-
 using namespace std::string_view_literals;
 
 struct Flag {
@@ -73,6 +45,9 @@ struct Both {
     explicit Both();
     explicit Both(::tpy::Placeholder) {}
 
+    // def __len__(self) -> int32:
+    int32_t __len__() const;
+
     // def __bool__(self) -> bool:
     bool __bool__() const;
 };
@@ -96,6 +71,34 @@ struct Holder {
     // def is_off(self) -> bool:
     bool is_off();
 };
+
+// def make(name: str, n: int32) -> Own[Flag]:
+Flag make(std::string_view name, int32_t n);
+
+// def nothing() -> Own[Neither]:
+Neither nothing();
+
+// def say(name: str, x: bool) -> None:
+void say(std::string_view name, bool x);
+
+// def is_any(a: Flag, b: Flag) -> bool:
+bool is_any(Flag& a, Flag& b);
+
+// def conditions(a: Flag, b: Flag, c: bool) -> None:
+void conditions(Flag& a, Flag& b, bool c);
+
+// def values(a: Flag, b: Flag, c: bool) -> None:
+void values(Flag& a, Flag& b, bool c);
+
+// def lengths() -> None:
+void lengths();
+
+// def neither(n: Neither) -> None:
+void neither(Neither& n);
+
+// def main() -> None:
+void main();
+
 
 // def __init__(self, name: str, left: int32) -> None:
 //     self.name = name
@@ -128,6 +131,13 @@ inline Bag::Bag(int32_t n)
 //     return self.n
 inline int32_t Bag::__len__() const {
     return this->n;
+}
+
+// # With both methods `__bool__` counts.
+// def __len__(self) -> int32:
+//     return 0
+inline int32_t Both::__len__() const {
+    return 0;
 }
 
 // def __bool__(self) -> bool:

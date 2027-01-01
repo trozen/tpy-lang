@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 from ..model.decls import (
     SELF, AnyPath, Argument, Binding, BuiltinDecl, ClassDecl, Element, FieldDecl, FunctionDecl,
@@ -16,10 +16,11 @@ from ..model.types import (
     INTEGERS, NUMBERS, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float, Ref, Str,
     Type, TypeVar, Unit, target_of,
 )
-from ..queries.index import Index
+from ..queries.index import Index, globals_in, is_start_value
 from ..queries.typing import Typing
 from ..text.names import Names, class_ids, type_text
-from .rules import PARAM_KINDS, Problem, is_one_of, repeated
+from .bodies import FunctionBody
+from .rules import PARAM_KINDS, Problem, repeated
 
 
 class Declarations:
@@ -65,13 +66,21 @@ class Declarations:
                 owner = ClassId(g.place.module, g.place.owner)
                 if owner not in self.index.classes:
                     self.bad("declared", f"no class {self.names.cls(owner)}")
-            if (g.place.owner is None or bool(g.bindings)) != (g.value is None):
-                self.bad("start value", f"{self.names.glob(g.place)} is a variable of a "
-                         + ("module, whose code stores what it starts with" if g.value is not None
-                            else "class, which has a value from the start"))
+            name = self.names.glob(g.place)
+            if g.value is None:
+                if g.place.owner is not None and not g.bindings:
+                    self.bad("start value", f"{name} is a variable of a class, which has a value "
+                                            "from the start")
+            elif g.bindings:
+                self.bad("start value", f"{name} has its value from what provides it")
+            elif g.place.owner is None and not g.final:
+                self.bad("start value", f"{name} is a variable of a module, whose code stores "
+                                        "what it starts with")
             self.type(g.type)
-            self.start_value(g.place.name, g.type, g.value)
+            self.start_value(name, g.type, g.value, self.index.started.__contains__)
             self.bindings(g.bindings)
+            if g.place in self.index.start_circles:
+                self.bad("start value", f"what {name} starts with leads back to itself")
         for c in p.classes:
             self.cls(c)
         for q in p.protocols:
@@ -138,7 +147,7 @@ class Declarations:
         self.type_params(c.type_params)
         self.variables(c.known_fields)
         for v in c.known_fields:
-            self.start_value(v.name, v.type, v.default)
+            self.start_value(v.name, v.type, v.default, self.index.is_constant)
         native = c.native
         if native is not None:
             self.bindings(native.bindings)
@@ -152,10 +161,29 @@ class Declarations:
             if p not in self.typing.kinds:
                 self.bad("declared", f"no type parameter {p}")
 
-    def start_value(self, name: str, t: Type, value: Literal | None) -> None:
-        if value is not None and (value.type != t or not is_one_of(value.value, t)):
+    def start_value(self, name: str, t: Type, value: Value | None,
+                    may_read: Callable[[Global], bool]) -> None:
+        if value is None:
+            return
+        if not is_start_value(self.index, value):
+            self.bad("start value", f"{name} starts with something that has to run")
+            return
+        if any(isinstance(n, Value) and n.number is not None for n in walk(value)):
+            self.bad("numbers", f"what {name} starts with is part of no function, and has a number")
+        for n in walk(value):
+            if isinstance(n, Value):
+                self.node(n)
+        body = FunctionBody(self.index, self.names, None)
+        found = body.value(value)
+        self.out += body.out
+        if found is not None and found != t:
             self.bad("start value", f"{name} is {type_text(t, self.names)}, and starts with "
-                                    f"{value.value!r} of the type {type_text(value.type, self.names)}")
+                                    f"something of the type {type_text(found, self.names)}")
+        for g in globals_in(value):
+            if g in self.index.globals and not may_read(g):
+                self.bad("start value", f"{name} starts with {self.names.glob(g)}, which "
+                         + ("may have another value by then" if g in self.index.started else
+                            "has no value before the code of its module runs"))
 
     def builtin(self, b: BuiltinDecl) -> None:
         self.identifiers(b.id.name, dotted=True)
@@ -203,6 +231,7 @@ class Declarations:
             if p.owned and lent or self.index.is_object(p.type) and not p.owned:
                 self.bad("declaration", f"{p.name} {'takes' if p.owned else 'does not take'} "
                                         f"{type_text(p.type, self.names)} over")
+            self.start_value(p.name, p.type, p.default, self.index.is_constant)
         self.type(f.result)
         self.signature(f)
         if f.native is not None:
@@ -214,21 +243,26 @@ class Declarations:
             for k in sorted(f.native.adopts):
                 self.param(k, f)
         for x in walk(f.statements):
-            written: tuple[Type | int | None, ...] = ()
-            if isinstance(x, (Literal, Op, Convert, Construct)):
-                written = (x.type,)
-            elif isinstance(x, Call):
-                written = (x.type, *self.not_numbers(x.type_args))
-            elif isinstance(x, ForEach) and isinstance(x.source, Walk):
-                written = (x.source.element, *self.not_numbers(x.source.iter_args),
-                           *self.not_numbers(x.source.next_args))
-            if written and isinstance(x, (Value, Stmt)) and x.number is not None:
-                self.at = (x.number, f.lines.get(x.number))
-            for t in written:
-                if isinstance(t, Type):
-                    self.type(t)
+            if isinstance(x, (Value, Stmt)):
+                if x.number is not None:
+                    self.at = (x.number, f.lines.get(x.number))
+                self.node(x)
             self.at = (None, None)
         self.where = None
+
+    def node(self, x: Value | Stmt) -> None:
+        """The types that are written at a node."""
+        written: tuple[Type | int | None, ...] = ()
+        if isinstance(x, (Literal, Op, Convert, Construct)):
+            written = (x.type,)
+        elif isinstance(x, Call):
+            written = (x.type, *self.not_numbers(x.type_args))
+        elif isinstance(x, ForEach) and isinstance(x.source, Walk):
+            written = (x.source.element, *self.not_numbers(x.source.iter_args),
+                       *self.not_numbers(x.source.next_args))
+        for t in written:
+            if isinstance(t, Type):
+                self.type(t)
 
     def signature(self, f: FunctionDecl) -> None:
         """A function of a class or protocol, against that."""

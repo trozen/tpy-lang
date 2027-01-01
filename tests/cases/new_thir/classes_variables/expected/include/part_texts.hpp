@@ -8,6 +8,21 @@ namespace tpyapp::part_texts {
 
 struct Card;
 
+struct Card {
+    static constexpr std::string_view label = "label, long enough for the heap";
+    static constexpr std::string_view copy = Card::label;
+
+    std::string text;
+
+    // def __init__(self, text: str) -> None:
+    explicit Card(std::string_view text);
+
+    explicit Card(::tpy::Placeholder) {}
+
+    // def both(self) -> str:
+    std::string both();
+};
+
 // def card(name: str) -> Own[Card]:
 Card card(std::string_view name);
 
@@ -35,21 +50,6 @@ void of_an_object();
 // def main() -> None:
 void main();
 
-
-struct Card {
-    static constexpr std::string_view label = "label, long enough for the heap";
-    static constexpr std::string_view copy = "label, long enough for the heap";
-
-    std::string text;
-
-    // def __init__(self, text: str) -> None:
-    explicit Card(std::string_view text);
-
-    explicit Card(::tpy::Placeholder) {}
-
-    // def both(self) -> str:
-    std::string both();
-};
 
 // def __init__(self, text: str) -> None:
 //     # In a constructor.

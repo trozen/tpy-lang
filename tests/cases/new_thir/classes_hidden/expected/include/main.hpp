@@ -16,26 +16,6 @@ struct NULL_;
 extern int32_t count;
 extern int32_t total;
 
-// def with_parameter(A: int32, c: Counts) -> int32:
-int32_t with_parameter(int32_t A, Counts& c);
-
-// def made(A: int32) -> Own[Counts]:
-Counts made(int32_t A);
-
-// def fields_and_methods() -> None:
-void fields_and_methods();
-
-// def words_of_cpp() -> None:
-void words_of_cpp();
-
-// def names_of_c() -> None:
-void names_of_c();
-
-// def main() -> None:
-void main();
-
-void __tpy_init();
-
 struct A {
     int32_t n{};
 
@@ -127,6 +107,26 @@ struct NULL_ {
 
     explicit NULL_(::tpy::Placeholder) {}
 };
+
+// def with_parameter(A: int32, c: Counts) -> int32:
+int32_t with_parameter(int32_t A, Counts& c);
+
+// def made(A: int32) -> Own[Counts]:
+Counts made(int32_t A);
+
+// def fields_and_methods() -> None:
+void fields_and_methods();
+
+// def words_of_cpp() -> None:
+void words_of_cpp();
+
+// def names_of_c() -> None:
+void names_of_c();
+
+// def main() -> None:
+void main();
+
+void __tpy_init();
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

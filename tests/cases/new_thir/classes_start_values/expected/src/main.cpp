@@ -85,7 +85,7 @@ void __tpy_init() {
     ::tpyapp::main::constructor();
     ::tpyapp::part_made::main();
     ::tpyapp::part_parameters::main();
-    std::cout << "module"sv << " " << ::tpyapp::part_parameters::Sized(4, 5, 3.0).up(-4, "nm") << "\n";
+    std::cout << "module"sv << " " << ::tpyapp::part_parameters::Sized(::tpyapp::part_parameters::Sized::STEP, 5, 3.0).up(-4, ::tpyapp::limits::NAME) << "\n";
 }
 
 } // namespace tpyapp::main

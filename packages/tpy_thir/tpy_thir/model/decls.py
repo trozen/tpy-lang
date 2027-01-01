@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 
-from .nodes import Body, FuncId, Global, Literal
+from .nodes import Body, FuncId, Global, Value
 from .types import ClassId, ClassType, Type, TypeVar
 
 
@@ -19,10 +19,14 @@ class ParamDecl:
       `owned`: it takes the value over, as `s: Own[str]` does. The type alone does
           not say it: `s: str` has the same one. An object that is given by itself
           is always owned, a reference never.
+      `default`: the start value (`is_start_value`) that a call which leaves the argument out
+          passes, written down there as any other: a call lists all of them. It reads only
+          constants. None: the function gives none, or one that cannot be said here.
     """
     name: str
     type: Type
     owned: bool = False
+    default: Value | None = None
 
 
 class LocalKind(Enum):
@@ -52,12 +56,13 @@ class LocalDecl:
 class FieldDecl:
     """A field of a class: `x` in `class P: x: int32`.
 
-      `default`: the constant of the type that the field of a new object holds until a
-          constructor stores it: the 3 of `x: int32 = 3`. None: the class gives none.
+      `default`: the start value (`is_start_value`) that the field of a new object holds
+          until a constructor stores it: the 3 of `x: int32 = 3`. It reads only constants.
+          None: the class gives none.
     """
     name: str
     type: Type
-    default: Literal | None = None
+    default: Value | None = None
 
 
 class ParamKind(Enum):
@@ -409,8 +414,9 @@ class GlobalDecl:
           change.
       `bindings`: how an output spells it, by the name of the output (`cpp`), where
           the outputs provide it.
-      `value`: what a class variable has before any code runs. None for a name of a
-          module, whose code stores to it, and for what the outputs provide.
+      `value`: the start value (`is_start_value`) that a class variable, and a constant of
+          a module, has before any code runs. What it reads has one, too. None for a name
+          of a module whose code stores to it, and for what the outputs provide.
 
     Only the code of its module stores to a final one, at one place that is in no
     loop; the `value` counts as that.
@@ -419,7 +425,7 @@ class GlobalDecl:
     type: Type
     final: bool = False
     bindings: Mapping[str, Binding] = field(default_factory=dict)
-    value: Literal | None = None
+    value: Value | None = None
 
 
 @dataclass(frozen=True)

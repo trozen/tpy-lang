@@ -7,6 +7,15 @@ namespace tpyapp::part_macros {
 
 struct Doc;
 
+struct Doc {
+    std::string text;
+
+    // def __init__(self, text: str) -> None:
+    explicit Doc(std::string_view text);
+
+    explicit Doc(::tpy::Placeholder) {}
+};
+
 // def read_afterwards(d: Doc, a: str) -> None:
 void read_afterwards(Doc& d, std::string_view a);
 
@@ -19,15 +28,6 @@ void twice_in_a_macro(std::string_view a);
 // def macros():
 void macros();
 
-
-struct Doc {
-    std::string text;
-
-    // def __init__(self, text: str) -> None:
-    explicit Doc(std::string_view text);
-
-    explicit Doc(::tpy::Placeholder) {}
-};
 
 // def __init__(self, text: str) -> None:
 //     self.text = text

@@ -7,16 +7,6 @@ namespace tpyapp::fixtures {
 
 struct Doc;
 
-// def same(d: Doc) -> Doc:
-Doc& same(Doc& d);
-
-// def pick(a: Doc, b: Doc, first: bool) -> Doc:
-Doc& pick(Doc& a, Doc& b, bool first);
-
-// def louder(s: str) -> str:
-std::string louder(std::string_view s);
-
-
 struct Doc {
     std::string text;
     ::tpy::Bytes raw;
@@ -30,6 +20,16 @@ struct Doc {
     // def get(self) -> str:
     std::string get();
 };
+
+// def same(d: Doc) -> Doc:
+Doc& same(Doc& d);
+
+// def pick(a: Doc, b: Doc, first: bool) -> Doc:
+Doc& pick(Doc& a, Doc& b, bool first);
+
+// def louder(s: str) -> str:
+std::string louder(std::string_view s);
+
 
 // def __init__(self, text: str, raw: bytes, size: int) -> None:
 //     self.text = text

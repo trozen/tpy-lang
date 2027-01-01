@@ -12,44 +12,6 @@ struct Early;
 extern std::string LONG;
 extern P* g;
 
-// def same(p: P) -> P:
-P& same(P& p);
-
-// def seen(p: readonly[P]) -> Own[P]:
-P seen(const P& p);
-
-// def take(p: Own[P]) -> Own[P]:
-P take(P&& p);
-
-// def show(p: Own[P], k: int32) -> None:  # tpyc: warning(/never consumed/)
-void show(P&& p, int32_t k);
-
-// def change(p: Own[P], q: P) -> None:  # tpyc: warning(/never consumed/)
-void change(P&& p, P& q);
-
-// def given(a: P, c: bool) -> Own[P]:
-P given(P& a, bool c);
-
-// def both(a: Own[P], b: Own[P]) -> Own[P]:  # tpyc: warning(/never consumed/)
-P both(P&& a, P&& b);
-
-// def renamed(p: Own[P]) -> Own[P]:
-P renamed(P&& p);
-
-// def from_module() -> Own[P]:
-P from_module();
-
-// def of_module() -> None:
-void of_module();
-
-// def copies() -> None:
-void copies();
-
-// def main() -> None:
-void main();
-
-void __tpy_init();
-
 using namespace std::string_view_literals;
 
 struct P {
@@ -97,6 +59,44 @@ struct Early {
     // def peek(self) -> int32:
     int32_t peek();
 };
+
+// def same(p: P) -> P:
+P& same(P& p);
+
+// def seen(p: readonly[P]) -> Own[P]:
+P seen(const P& p);
+
+// def take(p: Own[P]) -> Own[P]:
+P take(P&& p);
+
+// def show(p: Own[P], k: int32) -> None:  # tpyc: warning(/never consumed/)
+void show(P&& p, int32_t k);
+
+// def change(p: Own[P], q: P) -> None:  # tpyc: warning(/never consumed/)
+void change(P&& p, P& q);
+
+// def given(a: P, c: bool) -> Own[P]:
+P given(P& a, bool c);
+
+// def both(a: Own[P], b: Own[P]) -> Own[P]:  # tpyc: warning(/never consumed/)
+P both(P&& a, P&& b);
+
+// def renamed(p: Own[P]) -> Own[P]:
+P renamed(P&& p);
+
+// def from_module() -> Own[P]:
+P from_module();
+
+// def of_module() -> None:
+void of_module();
+
+// def copies() -> None:
+void copies();
+
+// def main() -> None:
+void main();
+
+void __tpy_init();
 
 // def __init__(self, n: int32, name: str) -> None:
 //     self.n = n

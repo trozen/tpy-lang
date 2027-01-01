@@ -35,5 +35,8 @@ def test_a_type_that_has_every_value_of_another() -> None:
     for t, result, fits in ((i32, i64, True), (i64, i32, False), (u8, i32, True), (u32, i32, False),
                             (u32, i64, True), (i8, u64, False), (u64, u64, True), (i32, i32, True),
                             (i8, BigInt(), True), (u64, BigInt(), True), (BigInt(), u64, False),
-                            (BigInt(), BigInt(), True), (Float(), BigInt(), False)):
+                            (BigInt(), BigInt(), True), (Float(), BigInt(), False),
+                            (i64, Float(), True), (u64, Float(32), True), (BigInt(), Float(), False),
+                            (Float(32), Float(), True), (Float(), Float(32), False),
+                            (Float(), Float(), True), (Float(), i64, False)):
         assert always_fits(t, result) is fits

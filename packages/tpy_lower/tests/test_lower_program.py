@@ -7,7 +7,7 @@ import ast
 import re
 import shutil
 from collections import Counter
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import fields, replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,10 +20,11 @@ from tpy_lower.bodies.statements import declared
 from tpy_lower.sema import bodies
 from tpy_lower.sema.syntax import FORMS, WORDS, only
 from tpy_thir import (
-    BigInt, Block, Bool, Bytes, Char, ClassId, Count, ExprStmt, FixedInt, Float, ForEach, Local,
-    LocalKind, Program, Store, Str, Unit, check, index_of, to_text, walk,
+    BigInt, Block, Bool, Bytes, Char, ClassId, Count, ExprStmt, FixedInt, Float, ForEach,
+    Global, Local, LocalKind, Program, Store, Str, Unit, check, index_of, to_text, walk,
 )
 from tpyc import get_lib_dir
+from tpyc.backend import is_users
 from tpyc.compilation_context import activate_compiler
 from tpyc.compiler import Compiler
 from tpyc.parse.nodes import (
@@ -43,23 +44,29 @@ Lower = Callable[..., Program]
 
 @pytest.fixture
 def lowered(tmp_path: Path) -> Lower:
-    """A program on the minimal library, `more` its other modules. `spoil` changes
-    what the analysis has decided about the user's module."""
+    """A program on the minimal library, `more` its other modules and `libs` those of a library
+    of its own. `spoil` changes what the analysis has decided about the main module."""
     def run(source: str, real: bool = False, library: Path = LIB,
-            spoil: Callable[[TpyModule], None] = lambda _: None, **more: str) -> Program:
-        for name, text in more.items():
-            # The settings of a module come before everything else.
-            head = "" if text.startswith("__tpy__") else HEAD
-            (tmp_path / f"{name}.py").write_text(head + text)
-        (tmp_path / "prog.py").write_text(HEAD + source)
+            spoil: Callable[[TpyModule], None] = lambda _: None,
+            libs: Mapping[str, str] = {}, **more: str) -> Program:
+        users, others = tmp_path / "program", tmp_path / "libs"
+        for folder, files in ((users, more), (others, libs)):
+            # A test may ask for more than one program.
+            shutil.rmtree(folder, ignore_errors=True)
+            folder.mkdir()
+            for name, text in files.items():
+                # The settings of a module come before everything else.
+                head = "" if text.startswith("__tpy__") else HEAD
+                (folder / f"{name}.py").write_text(head + text)
+        (users / "prog.py").write_text(HEAD + source)
         if real:
-            (tmp_path / "testlib.py").write_text((LIB / "testlib.py").read_text())
-        compiler = Compiler(tmp_path / "prog.py", default_int="int32",
-                            lib_dirs=[get_lib_dir() / "tpy" if real else library])
+            (others / "testlib.py").write_text((LIB / "testlib.py").read_text())
+        compiler = Compiler(users / "prog.py", default_int="int32",
+                            lib_dirs=[others, get_lib_dir() / "tpy" if real else library])
         modules = compiler.compile()
         spoil(sema.entry(modules).ast)
         with activate_compiler(compiler):
-            program = lower(modules)
+            program = lower(modules, is_users)
         assert check(program) == (), check(program)
         return program
     return run
@@ -231,6 +238,12 @@ BIG = ("def f(a: int, b: int, n: int32, k: int32, i: int64, x: uint8, u: uint64,
     ("d + 9007199254740993", "float", "add(read d, 9007199254740992.0:f64):f64"),
     ("float(9007199254740993)", "float", "9007199254740992.0:f64"),
     ("3000000000 / 2", "float", "1500000000.0:f64"),
+    # An `int` may be too large for one.
+    ("float(a)", "float", "convert checked f64(read a)"),
+    ("float32(a)", "float32", "convert checked f32(read a)"),
+    ("a * 0.5", "float", "mul(convert checked f64(read a), 0.5:f64):f64"),
+    ("d / a", "float", "truediv[zero_division](read d, convert checked f64(read a)):f64"),
+    ("a", "float", "convert checked f64(read a)"),
 ])
 def test_numbers_without_a_limit(lowered: Lower, text: str, gives: str, thir: str) -> None:
     p = lowered(BIG.format(gives, text), real=True)
@@ -239,12 +252,57 @@ def test_numbers_without_a_limit(lowered: Lower, text: str, gives: str, thir: st
     assert found.removeprefix("return ").strip() == thir
 
 
+@pytest.mark.parametrize("text, thir", [
+    # Where nobody can tell when the right operand runs, nothing is kept.
+    ("a + d * d", "add(convert checked f64(read a), mul(read d, read d):f64):f64"),
+    ("d + say(d)", "add(read d, call say(read d)):f64"),
+    ("a + say(d)", "block { _h0 = call say(read d) => "
+                   "add(convert checked f64(read a), read _h0):f64 }"),
+    # It fails as the left one does, if it fails.
+    ("a + b * d", "add(convert checked f64(read a), "
+                  "mul(convert checked f64(read b), read d):f64):f64"),
+    ("a * float(b)", "mul(convert checked f64(read a), convert checked f64(read b)):f64"),
+    # It may fail in another way, and that comes first.
+    ("a + int32(b) * d", "block { _h0 = mul(convert f64(convert checked i32(read b)), "
+                         "read d):f64 => add(convert checked f64(read a), read _h0):f64 }"),
+    ("a - 1.0 / d", "block { _h0 = truediv[zero_division](1.0:f64, read d):f64 => "
+                    "sub(convert checked f64(read a), read _h0):f64 }"),
+    ("a / say(d)", "block { _h0 = call say(read d) => "
+                   "truediv[zero_division](convert checked f64(read a), read _h0):f64 }"),
+    # Written out it is the operand that converts.
+    ("float(a) + say(d)", "add(convert checked f64(read a), call say(read d)):f64"),
+    # What can change until then is read before, and what runs runs before.
+    ("BIG + say(d)", "block { _h0 = read @BIG _h1 = call say(read d) => "
+                     "add(convert checked f64(read _h0), read _h1):f64 }"),
+    ("big() + say(d)", "block { _h0 = call big() _h1 = call say(read d) => "
+                       "add(convert checked f64(read _h0), read _h1):f64 }"),
+    # A constant cannot.
+    ("LIMIT + say(d)", "block { _h0 = call say(read d) => "
+                       "add(convert checked f64(read @LIMIT), read _h0):f64 }"),
+    ("d * (a + say(d))", "mul(read d, block { _h0 = call say(read d) => "
+                         "add(convert checked f64(read a), read _h0):f64 }):f64"),
+])
+def test_an_operator_converts_when_both_operands_are_there(lowered: Lower, text: str,
+                                                           thir: str) -> None:
+    p = lowered("from typing import Final\nBIG: int = 1\nLIMIT: Final[int] = 2\n"
+                "def say(x: float) -> float:\n    print(1)\n    return x\n"
+                "def big() -> int:\n    return BIG\n"
+                f"def f(a: int, b: int, d: float) -> float:\n    return {text}\n", real=True)
+    fn = next(f for f in p.functions if f.id.name == "f")
+    found = re.sub(r"#\d+ ", "", to_text(fn.statements[0], p, fn))
+    assert " ".join(found.split()).removeprefix("return ") == thir
+
+
+def test_a_start_value_converts_where_it_stands(lowered: Lower) -> None:
+    # It has no steps, and nobody sees in which order it fails.
+    p = lowered("from typing import Final\nA: Final[int] = 1\nB: Final[float] = 2.0\n"
+                "C: Final[float] = A + 1.0 / B\n", real=True)
+    [c] = [g.value for g in p.globals if g.place.name == "C"]
+    assert c is not None and to_text(c, p) == (
+        "add(convert checked f64(read @A), truediv[zero_division](1.0:f64, read @B):f64):f64")
+
+
 @pytest.mark.parametrize("text, gives, what", [
-    ("float(a)", "float", "a conversion of an int to a float"),
-    ("float32(a)", "float32", "a conversion of an int to a float"),
-    ("a * 0.5", "float", "a conversion of an int to a float"),
-    ("d / a", "float", "a conversion of an int to a float"),
-    ("a", "float", "a conversion of an int to a float"),
     (f"d * {10**400}", "float", "a whole number too large for a float"),
     ("int(d)", "int", "a conversion of a float to an int"),
     ("int(2.5)", "int", "a conversion of a float to an int"),
@@ -384,7 +442,9 @@ def test_a_hidden_variable_has_a_name_of_its_own(lowered: Lower) -> None:
 @pytest.mark.parametrize("t, default, thir", [
     ("int32", "int32(5)", "5:i32"), ("int64", "int64(5)", "5:i64"),
     ("int32", "-int32(5)", "-5:i32"),
-    ("float", "3", "3.0:f64"), ("int32", "-LIMIT", "-4:i32"), ("str", "NAME", '"a":str'),
+    ("float", "3", "3.0:f64"), ("int32", "-LIMIT", "-4:i32"), ("str", "NAME", "read @NAME"),
+    ("int32", "LIMIT", "read @LIMIT"), ("int64", "LIMIT", "convert i64(read @LIMIT)"),
+    ("int", "LIMIT", "convert int(read @LIMIT)"), ("int8", "LIMIT", "4:i8"),
 ])
 def test_a_default_that_is_a_constant(lowered: Lower, t: str, default: str, thir: str) -> None:
     p = lowered("from part import LIMIT, NAME\n"
@@ -392,6 +452,18 @@ def test_a_default_that_is_a_constant(lowered: Lower, t: str, default: str, thir
                 part='from typing import Final\nLIMIT: Final = 4\nNAME: Final = "a"\n')
     [code] = [f for f in p.functions if f.id.name == "__init__" and f.id.module == "__main__"]
     assert f"call f({thir})" in re.sub(r"#\d+ ", "", to_text(code, p))
+    [n] = next(f for f in p.functions if f.id.name == "f").params
+    assert n.default is not None and to_text(n.default, p) == thir
+
+
+def test_a_default_that_names_what_has_no_thir_is_refused_where_it_stands(lowered: Lower) -> None:
+    source = "from part import LATE\ndef f(n: int = LATE) -> None:\n    pass\nf(1)\n"
+    part = "from typing import Final\nK: Final[int] = 1\nLATE: Final[int] = K << 2\n"
+    # Left out of the declaration, it would be missed only by who calls the function from C++.
+    assert told(lowered, source, real=True, libs={"part": part}) == [
+        "__main__:4: LATE (the operator <<)"]
+    # A module of the user is refused itself.
+    assert told(lowered, source, real=True, part=part) == ["part:5: the operator <<"]
 
 
 def test_statements(lowered: Lower) -> None:
@@ -522,15 +594,154 @@ def test_what_a_macro_builds_is_refused_at_the_call(lowered: Lower) -> None:
 
 
 def test_what_the_program_reaches(lowered: Lower) -> None:
-    p = lowered("from part import used\ndef own() -> None:\n    pass\nprint(used(1))\n",
-                part="def used(n: int32) -> int32:\n    return inner(n)\n"
-                     "def inner(n: int32) -> int32:\n    return n\n"
-                     "def unused(x: list[int32]) -> None:\n    pass\n")
+    """Of a library what it uses."""
+    p = lowered("from part import used\ndef own() -> None:\n    pass\nprint(used(1))\n", libs={
+        "part": "def used(n: int32) -> int32:\n    return inner(n)\n"
+                "def inner(n: int32) -> int32:\n    return n\n"
+                "def unused(x: list[int32]) -> None:\n    pass\n"
+                "class Unused:\n    xs: list[int32]\n"})
     names = [(f.id.module, f.id.name, f.id.overload) for f in p.functions]
     assert names[0] == ("__main__", "__init__", 0)
     assert sorted(names[1:]) == [("__main__", "own", 0), ("part", "inner", 0), ("part", "used", 0),
                                  ("testlib", "print", 0)]
     assert [m.name for m in p.modules if m.code is not None] == ["__main__"]
+
+
+WHOLE = ("from typing import ClassVar, Final\nZERO: Final[int] = 0\nQ: Final[int] = 5 // ZERO\n"
+         "def unused(n: int32) -> int32:\n    return inner(n)\n"
+         "def inner(n: int32) -> int32:\n    return n\n"
+         "class Unused:\n    K: Final[int32] = 2\n    made: ClassVar[int32] = K\n"
+         "    def __init__(self) -> None:\n        pass\n    def f(self) -> None:\n        pass\n"
+         "class Plain:\n    n: int32\n")
+
+
+@pytest.mark.parametrize("use", ["import part\n", "from part import inner\ninner(1)\n",
+                                 "import between\n"])
+def test_a_module_of_the_user_is_there_whole(lowered: Lower, use: str) -> None:
+    """Whatever the program uses of it; `Q` fails before any code runs, as at CPython's import."""
+    p = lowered(use, part=WHOLE, between="import part\n")
+    assert {(f.id.owner, f.id.name) for f in p.functions if f.id.module == "part"} == {
+        (None, "unused"), (None, "inner"), ("Unused", "__init__"), ("Unused", "f"),
+        ("Plain", "__init__")}
+    assert {c.id.name for c in p.classes if c.id.module == "part"} == {"Unused", "Plain"}
+    assert {(g.place.owner, g.place.name) for g in p.globals} == {
+        (None, "ZERO"), (None, "Q"), ("Unused", "K"), ("Unused", "made")}
+    # Of a library nothing is there that is not used.
+    p = lowered(use, libs={"part": WHOLE, "between": "import part\n"})
+    assert {f.id.name for f in p.functions if f.id.module == "part"} == (
+        {"inner"} if "inner" in use else set())
+    assert [c for c in p.classes if c.id.module == "part"] == []
+    assert set(constants(p)) == ({"ZERO", "Q"} if "inner" in use else set())
+
+
+NEED = ("ZERO: Final[int] = 0\nclass Need:\n    n: int32\n"
+        "    def __init__(self, n: int32) -> None:\n        self.n = n\nclass Wrap:\n    need: Need\n    BAD: Final[float] = 1 / ZERO\n")
+
+
+@pytest.mark.parametrize("source, errors", [
+    ("K: Final[tuple[int32, bool]] = (1, True)\n", ["5: a tuple", "5: Final"]),
+    ("K: Final[char] = char('a')\n", ["5: the type char", "5: Final"]),
+    ("N: Final[int] = 1\nK: Final[int] = N << 2\n", ["6: the operator <<"]),
+    ("class T(Protocol):\n    def f(self) -> int32: ...\n", ["5: a protocol"]),
+    ("class E(Enum):\n    A = 1\n", ["5: an enum"]),
+    ("class G[T]:\n    def f(self) -> int32:\n        return 1\n", ["5: a generic class"]),
+    ("def g[T](x: T) -> T:\n    return x\n", ["5: a generic function"]),
+    ("class A:\n    n: int32\nclass B(A):\n    m: int32\n", ["7: a class with a base class"]),
+    ("type N = int32\n", ["5: a type alias"]),
+    ("def f(xs: list[int32]) -> None:\n    pass\n", ["5: the type list[int32]"]),
+    ("class L:\n    xs: list[int32]\n    def __init__(self) -> None:\n        self.xs = []\n",
+     ["6: a field of the type list[int32]"]),
+    ("K: Final[int32] = 1\ndef K() -> int32:\n    return 2\n",
+     ["6: K, a function and a variable,"]),
+    ("class K:\n    n: int32\nK: Final[int32] = 1\n", ["7: K, a class and a variable,"]),
+    ("from other import K\nK: Final[int32] = 1\n", ["6: a write of K, an imported variable,"]),
+    (NEED, []),
+], ids=["tuple", "char", "shift", "protocol", "enum", "generic_class", "generic_function", "base",
+        "alias", "list_parameter", "list_field", "function_twice", "class_twice", "import_twice",
+        "needs"])
+def test_a_module_of_the_user_is_asked_what_the_main_one_is(lowered: Lower, source: str,
+                                                            errors: list[str]) -> None:
+    """Also where nothing of it is used."""
+    source = "from typing import Final, Protocol\nfrom enum import Enum\n" + source
+    other = "from typing import Final\nK: Final[int32] = 3\n"
+    for name, main, more in (("__main__", source, {}), ("part", "import part\n", {"part": source})):
+        if errors:
+            assert told(lowered, main, real=True, other=other, **more) == [
+                f"{name}:{e}" for e in errors]
+        else:
+            p = lowered(main, real=True, other=other, **more)
+            assert {c.id.name for c in p.classes if c.id.module == name} == {"Need", "Wrap"}
+            assert Global(name, "Wrap", "BAD") in {g.place for g in p.globals}
+
+
+@pytest.mark.parametrize("source, main, part", [
+    # Other modules cannot have variables yet, as nothing runs the code that sets them.
+    ("x = 1\n", [], ["part:3: x, a variable of an imported module,"]),
+    ("print(1)\n", [], []),
+    ("x = [1]\n", ["3: the type list[int32]", "3: a list"],
+     ["part:3: the type list[int32]", "part:3: a list"]),
+], ids=["variable", "call", "list"])
+def test_what_a_module_runs_is_refused_at_its_import_too(lowered: Lower, source: str,
+                                                         main: list[str], part: list[str]) -> None:
+    if main:
+        assert told(lowered, source, real=True) == [f"__main__:{e}" for e in main]
+    else:
+        lowered(source, real=True)
+    assert told(lowered, "import part\n", real=True, part=source) == [
+        "__main__:3: an import of part, a module with code of its own,", *part]
+
+
+@pytest.mark.parametrize("way", [
+    "from part import *\n", "from between import *\n", "from part import N\n",
+    "from between import N\n", "from part import M as N\n"],
+    ids=["star", "star_of_star", "named", "named_of_star", "as"])
+@pytest.mark.parametrize("write, line", [
+    ("N = 25\n", 4), ("N: int32 = 25\n", 4), ("N: Final[int32] = 25\n", 4), ("N += 1\n", 4),
+    ("for N in range(3):\n    pass\n", 4), ("if f() > 0:\n    N = 25\n", 5),
+    ("def g() -> None:\n    global N\n    N = 25\ng()\n", 6),
+    ("def g() -> None:\n    global N\n    N += 1\ng()\n", 6),
+    ("def g() -> None:\n    global N\n    for N in range(3):\n        pass\ng()\n", 6),
+], ids=["assigned", "annotated", "final", "augmented", "loop", "branch", "global", "global_augmented",
+        "global_loop"])
+def test_a_write_of_an_imported_variable_is_refused(lowered: Lower, way: str, write: str,
+                                                    line: int) -> None:
+    """Python reads the other module's until the write runs, and then the module's own. In the main
+    module and in another."""
+    part = "from typing import Final\nN: Final[int32] = 9\nM: Final[int32] = 8\n"
+    reads = "def f() -> int32:\n    return N\n"
+    source = "from typing import Final\n" + way + write.replace("f()", "N") + reads + "f()\n"
+    more = {"part": part, "between": "from part import *\n"}
+    line += 1
+    assert told(lowered, source, **more) == [
+        f"__main__:{line}: a write of N, an imported variable,"]
+    assert f"user:{line}: a write of N, an imported variable," in told(
+        lowered, "import user\n", user=source, **more)
+
+
+@pytest.mark.parametrize("way", ["from part import *\n", "from part import N\n"])
+def test_a_local_may_have_the_name_of_an_imported_variable(lowered: Lower, way: str) -> None:
+    p = lowered(way + "def f(k: int32) -> int32:\n    N = k\n    N += 1\n    return N\n"
+                "def g(N: int32) -> int32:\n    N += 1\n    return N\n"
+                "def h() -> int32:\n    n = 0\n    for N in range(3):\n        n += N\n"
+                "    return n\ndef r() -> int32:\n    return N\nf(1)\ng(1)\nh()\nr()\n",
+                part="from typing import Final\nN: Final[int32] = 9\n")
+    reads = {f.id.name for f in p.functions for n in walk(f.statements)
+             if n == Global("part", None, "N")}
+    assert reads == {"r"}
+
+
+def test_what_nobody_uses_is_refused_where_it_stands(lowered: Lower) -> None:
+    part = ("from typing import Final\ndef one() -> int32:\n    return 1\n"
+            "def unused(xs: list[int32]) -> int32:\n    return xs[0]\n"
+            "class Unused:\n    xs: list[int32]\n    def __init__(self) -> None:\n"
+            "        self.xs = []\nK: Final[int] = 1\nLATE: Final[int] = K << 2\n")
+    source = "from part import one, LATE\nprint(one())\nprint(LATE)\n"
+    # Once each, and not again where it is used.
+    assert told(lowered, source, real=True, part=part) == [
+        "part:6: the type list[int32]", "part:9: a field of the type list[int32]",
+        "part:13: the operator <<"]
+    assert told(lowered, source, real=True, libs={"part": part}) == [
+        "__main__:5: LATE (the operator <<)"]
 
 
 @pytest.mark.parametrize("real", [False, True], ids=["minimal", "real"])
@@ -584,6 +795,87 @@ def test_a_function_may_be_called_as_the_code_of_a_module(lowered: Lower) -> Non
     assert index_of(p).functions[next(m.code for m in p.modules if m.code)].params == ()
 
 
+def constants(p: Program) -> dict[str, str]:
+    return {g.place.name: to_text(g.value, p) for g in p.globals
+            if g.place.owner is None and g.value is not None}
+
+
+def test_constants_are_no_statements(lowered: Lower) -> None:
+    p = lowered("from typing import Final\nN: Final[int32] = 3\nM: Final[int64] = N\n"
+                "S: Final = \"a\"\nV: Final[StrView] = S\nF: Final[float] = N * 2\n"
+                "B: Final[bool] = N < 9\nX = N\n", real=True)
+    assert constants(p) == {
+        "N": "3:i32", "M": "convert i64(read @N)", "S": '"a":str', "V": "read @S",
+        "F": "convert f64(mul[overflow](read @N, 2:i32):i32)", "B": "lt(read @N, 9:i32):bool"}
+    assert all(g.final for g in p.globals if g.value is not None)
+    [code] = [f for f in p.functions if f.id.name == "__init__" and f.id.module == "__main__"]
+    assert re.sub(r"#\d+ ", "", to_text(code.statements[0], p, code)).strip() \
+        == "@X = read @N"
+    assert len(code.statements) == 1
+
+
+PART = "from typing import Final\nN: Final[int32] = 3\nM: Final[int32] = N\n"
+
+
+@pytest.mark.parametrize("head, name", [
+    ("from part import N\n", "N"), ("from part import N as K\n", "K"),
+    ("import part\n", "part.N"), ("import part as q\n", "q.N"),
+    # Passed on by another module, under another name too.
+    ("from between import N\n", "N"), ("from between import A\n", "A"),
+    ("import between\n", "between.A"),
+])
+def test_a_constant_of_another_module(lowered: Lower, head: str, name: str) -> None:
+    p = lowered(f"{head}def f() -> int32:\n    return {name}\nprint(f())\n", part=PART,
+                between="from part import N\nfrom part import N as A\n")
+    fn = next(f for f in p.functions if f.id.name == "f")
+    [read] = [n for n in walk(fn.statements) if isinstance(n, Global)]
+    assert read == Global("part", None, "N")
+    # The others of its module, too: one that nobody reads may fail before any code runs.
+    assert set(constants(p)) == {"N", "M"}
+
+
+@pytest.mark.parametrize("body", ["return N", "N = 5\n    return N"])
+def test_a_name_of_the_function_is_no_constant(lowered: Lower, body: str) -> None:
+    p = lowered(f"from part import N\ndef f({'N: int32' if body == 'return N' else ''}) -> int32:"
+                f"\n    {body}\nprint(f({1 if body == 'return N' else ''}))\n", part=PART)
+    assert "@" not in to_text(next(f for f in p.functions if f.id.name == "f"), p)
+
+
+def test_one_that_nobody_reads_is_in_the_program_of_a_library_module_that_is(lowered: Lower) -> None:
+    def program(read: str) -> Program:
+        return lowered(f"from part import g, LATE\nprint({read})\n", libs={"part": (
+            "from typing import Final\nZERO: Final[int] = 0\nQ: Final[int] = 5 // ZERO\n"
+            "LATE: Final[int] = ZERO << 2\nON: Final[int] = LATE\n"
+            "def g() -> int32:\n    return 1\n")}, real=True)
+    assert set(constants(program("g()"))) == {"ZERO", "Q"}
+    with pytest.raises(Refused) as refused:
+        program("LATE")
+    [(module, why)] = refused.value.problems
+    assert (module, why.line) == ("__main__", 4)
+    assert str(why) == "LATE (the operator <<) is not supported yet"
+
+
+def test_a_constant_of_a_type_without_thir_is_refused_where_it_stands(lowered: Lower) -> None:
+    source = ("from typing import Final\nPAIR: Final[tuple[int32, bool]] = (1, True)\n"
+              "def f() -> int32:\n    return PAIR[0]\n")
+    assert told(lowered, source, real=True) == [
+        "__main__:4: a tuple", "__main__:4: Final", "__main__:6: the variable PAIR"]
+
+
+@pytest.mark.parametrize("name", ["part.plain", "sys.maxsize"])
+def test_another_variable_of_a_module_is_refused_as_such(lowered: Lower, name: str) -> None:
+    with pytest.raises(Refused) as refused:
+        lowered(f"import {name.split('.')[0]}\nprint({name})\n", real=True,
+                part=PART + "plain = 1\n")
+    assert all(isinstance(why, NotSupported) for _, why in refused.value.problems)
+
+
+def test_a_constant_is_the_same_in_each_part_of_a_chain(lowered: Lower) -> None:
+    p = lowered("from part import N\ndef f(n: int32) -> bool:\n    return 0 < N < n\n"
+                "print(f(1))\n", part=PART)
+    assert next(f for f in p.functions if f.id.name == "f").locals == ()
+
+
 F = "def f(n: int32, b: bool) -> None:\n    "
 
 
@@ -615,7 +907,6 @@ F = "def f(n: int32, b: bool) -> None:\n    "
     ("from typing import Iterator\ndef f() -> Iterator[int32]:\n    yield 1\n", "a generator"),
     ("async def f() -> None:\n    pass\n", "an async function"),
     (F + "x, n = n, 1\n", "unpacking"),
-    ("from typing import Final\nX: Final = 1\n", "Final"),
     (F + "def g() -> None:\n        pass\n", "a `def` inside another statement"),
     (F + "del n\n", "a `del`"),
     (F + "while (x := 1) < n:\n        pass\n", "`:=`"),

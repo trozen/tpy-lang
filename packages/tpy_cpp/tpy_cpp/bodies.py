@@ -85,7 +85,176 @@ def method_name(f: FuncId, cpp_name: Callable[[str], str]) -> str:
     return f.name if f.name.startswith("__") and f.name.endswith("__") else cpp_name(f.name)
 
 
-class Body:
+class Worked:
+    """Prints values that need no function: constants, and what is worked out of them in one
+    expression, by a native function too. `Body` prints everything else a value can be.
+
+      `global_name`: how a variable of a module is written here.
+      `types`: how a type is written here, and a constant.
+      `with_headers`: the modules that name C++ headers of their own.
+    """
+
+    def __init__(self, typing: Typing, global_name: Callable[[Global], str], types: Types,
+                 with_headers: Collection[str]) -> None:
+        self.typing, self.global_name, self.types = typing, global_name, types
+        self.with_headers = with_headers
+        # Whether a text is written as `"x"sv`, which C++ has to be told the meaning of.
+        self.has_sv = False
+
+    def value(self, v: Value) -> Text:
+        if isinstance(v, Literal):
+            return self.constant(v, typed=False)
+        if isinstance(v, Read) and isinstance(v.place, Global):
+            return self.global_name(v.place), Level.PRIMARY
+        if isinstance(v, Op):
+            return self.operation(v)
+        if isinstance(v, Convert):
+            return self.conversion(v)
+        if isinstance(v, Logic):
+            return self.logic(v)
+        if isinstance(v, Call):
+            return self.native(v)
+        raise NotPrinted(v)
+
+    def right(self, v: Value) -> str:
+        """The right side of an `and` or `or`."""
+        return self.at(v, Level.COMPARISON)
+
+    def at(self, v: Value, level: Level) -> str:
+        return within(self.value(v), level)
+
+    def new_of(self, t: Type, given: str) -> Text:
+        """A new object of the type."""
+        return f"{self.types.text(t)}({given})", Level.MADE
+
+    def constant(self, v: Literal, typed: bool) -> Text:
+        self.has_sv |= has_suffix(v, typed)
+        return self.types.typed_literal(v) if typed else self.types.literal(v)
+
+    def operation(self, v: Op) -> Text:
+        if v.op in _COMPARED:
+            a, b = (self.at(x, Level.UNARY) for x in v.args)
+            return f"{a} {_COMPARED[v.op]} {b}", Level.COMPARISON
+        if v.op is O.NOT:
+            return f"!{self.at(v.args[0], Level.UNARY)}", Level.UNARY
+        if isinstance(v.type, Float):
+            return self.on_floats(v)
+        if isinstance(v.type, BigInt):
+            return self.on_big_ints(v)
+        if v.op in _CHECKED and v.checks == {Check.OVERFLOW}:
+            return self.helper(f"{_CHECKED[v.op]}<{self.types.text(v.type)}>", v)
+        if v.op in _DIVIDED:
+            name = _DIVIDED[v.op][Check.ZERO_DIVISION not in v.checks]
+            return self.helper(f"{name}<{self.types.text(v.type)}>", v)
+        raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
+
+    def helper(self, name: str, v: Op) -> Text:
+        """A call of a function of the runtime."""
+        return f"::tpy::{name}({', '.join(self.at(x, Level.ANY) for x in v.args)})", Level.PRIMARY
+
+    def on_floats(self, v: Op) -> Text:
+        """An operation that gives a float. Like any other it writes each operand once: what
+        an operand saves is declared where it is written."""
+        t = self.typing.value(v.args[0])
+        if v.op is O.TRUEDIV and isinstance(t, BigInt):
+            return self.helper("truediv", v)
+        if v.op is O.TRUEDIV and isinstance(t, FixedInt):
+            return self.exact_quotient(v, t)
+        if v.op is O.NEG:
+            return f"-{self.at(v.args[0], Level.PRIMARY)}", Level.UNARY
+        if v.op in _SIGNS and not v.checks:
+            # Floats are not added up in another order: the results differ.
+            return self.between(v, *_SIGNS[v.op])
+        if v.op in _ON_FLOATS:
+            return self.helper(_ON_FLOATS[v.op] + ("_f32" if v.type == Float(32) else ""), v)
+        raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
+
+    def on_big_ints(self, v: Op) -> Text:
+        if v.op is O.NEG:
+            return f"-{self.at(v.args[0], Level.PRIMARY)}", Level.UNARY
+        if v.op in _ON_BIG_INTS:
+            return self.between(v, *_ON_BIG_INTS[v.op])
+        raise NotPrinted(f"the operator {SIGNS[v.op]} on numbers of the type int", v)
+
+    def between(self, v: Op, sign: str, own: Level) -> Text:
+        """An operator of C++ between its operands, which are worked out as they stand."""
+        a, b = self.at(v.args[0], own), self.at(v.args[1], Level(own + 1))
+        return f"{a} {sign} {b}", own
+
+    def exact_quotient(self, v: Op, t: FixedInt) -> Text:
+        """The function is there for the two largest types, one for signed numbers."""
+        wide = FixedInt(64, t.signed)
+        args = [self.at(x, Level.ANY) if t == wide and not isinstance(x, Literal)
+                else f"static_cast<{self.types.text(wide)}>({self.at(x, Level.ANY)})"
+                for x in v.args]
+        return f"::tpy::truediv({', '.join(args)})", Level.PRIMARY
+
+    def conversion(self, v: Convert) -> Text:
+        """One of two numbers. A float loses its fraction, as in Python."""
+        t = self.typing.value(v.value)
+        if isinstance(v.type, BigInt) and isinstance(t, FixedInt):
+            return self.new_of(v.type, self.at(v.value, Level.ANY))
+        if isinstance(t, BigInt) and isinstance(v.type, FixedInt) and v.checked:
+            number = self.at(v.value, Level.PRIMARY)
+            return f"{number}.to_fixed_check<{self.types.text(v.type)}>()", Level.PRIMARY
+        if isinstance(t, BigInt) and isinstance(v.type, Float) and v.checked:
+            # Only a `double` is made of one, which raises OverflowError.
+            number = f"static_cast<double>({self.at(v.value, Level.ANY)})"
+            return (number if v.type == Float() else
+                    f"static_cast<{self.types.text(v.type)}>({number})"), Level.PRIMARY
+        if isinstance(t, BigInt) or isinstance(v.type, BigInt):
+            raise NotPrinted("this conversion of an int", v)
+        name = "static_cast"
+        if v.checked:
+            name = "::tpy::from_float_check" if isinstance(t, Float) else "::tpy::int_cast_check"
+        return f"{name}<{self.types.text(v.type)}>({self.at(v.value, Level.ANY)})", Level.PRIMARY
+
+    def logic(self, v: Logic) -> Text:
+        """`&&` inside `||` stands in parentheses, too, or C++ compilers warn."""
+        own, sign = (Level.AND, "&&") if v.op is LogicOp.AND else (Level.OR, "||")
+        a, level = self.value(v.a)
+        a = a if level is own or level >= Level.COMPARISON else f"({a})"
+        return f"{a} {sign} {self.right(v.b)}", own
+
+    def native(self, v: Call) -> Text:
+        """The C++ of a native function with the arguments in their places. Nothing else in a
+        text of its own is looked at: whoever wrote it answers for that."""
+        id = v.target.func
+        fn = self.typing.index.functions[id]
+        binding = fn.native.bindings.get("cpp") if fn.native is not None else None
+        called = (binding is not None and binding.kind is BindingKind.FUNCTION
+                  and "::" in binding.text)
+        if binding is None or not called and binding.kind is not BindingKind.TEMPLATE:
+            raise NotPrinted(f"the native function {id.name}", v)
+        if id.module in self.with_headers:
+            raise NotPrinted(f"{id.name}, whose module names a C++ header,", v)
+        level = Level.ANY if called else Level.PRIMARY
+        args = [self.argument(v, k, level) for k in range(len(v.args))]
+        if called:
+            return f"::{binding.text.removeprefix('::')}({', '.join(args)})", Level.PRIMARY
+        names = [str(k) for k in range(len(args))]
+        if fn.kind is FunctionKind.METHOD:
+            names = ["self", *names]
+        given = dict(zip(names, args))
+
+        def part(m: re.Match[str]) -> str:
+            if m[1] is not None and m[1] in given:
+                return given[m[1]]
+            if m[0] in ("{{", "}}"):
+                return m[0][0]
+            raise NotPrinted(f"the C++ text {binding.text!r} of {id.name}", v)
+
+        return _PART.sub(part, binding.text), Level.TEXT
+
+    def argument(self, v: Call, k: int, level: Level) -> str:
+        """What a native function is given for the parameter `k`."""
+        a = v.args[k]
+        if isinstance(a, Literal):
+            return within(self.constant(a, typed=True), level)
+        return self.at(a, level)
+
+
+class Body(Worked):
     """Prints the statements of one function.
 
       `result`: the answers of the analysis for it.
@@ -102,11 +271,10 @@ class Body:
                  function_name: Callable[[FuncId], str], global_name: Callable[[Global], str],
                  cpp_name: Callable[[str], str], types: Types, with_headers: Collection[str],
                  gaps: Gathered) -> None:
+        super().__init__(Typing(index, fn), global_name, types, with_headers)
         self.index, self.fn, self.result = index, fn, result
-        self.function_name, self.global_name = function_name, global_name
-        self.cpp_name, self.types = cpp_name, types
-        self.with_headers, self.gaps = with_headers, gaps
-        self.typing = Typing(self.index, fn)
+        self.function_name, self.cpp_name = function_name, cpp_name
+        self.gaps = gaps
         self.counted: Counter[str] = Counter()
         self.locals = {v.name: v.type for v in fn.locals}
         # The names of the output's own that are given: a number at the end of a name of the
@@ -117,8 +285,6 @@ class Body:
         self.me = fn.params[0].name if method else None
         self.given_here = fn.params[1:] if method else fn.params
         self.numbered = {n.number: n for n in walk(fn.statements) if isinstance(n, Value)}
-        # Whether a text is written as `"x"sv`, which C++ has to be told the meaning of.
-        self.has_sv = False
         # The operands that run before the rest, by their number.
         self.saved: dict[int, str] = {}
         # The variables that are declared at a statement or value, by its number.
@@ -170,18 +336,18 @@ class Body:
         """Whether a view of such a value is a C++ type of its own, not a reference."""
         return t is not None and self.expensive(t) and view_can_change(t)
 
-    def params(self) -> str:
-        """The type says all of how one is passed, whatever the body does with it."""
+    def params(self) -> list[str]:
+        """Each with its type, which says all of how one is passed, whatever the body does with
+        it."""
         def given_as(t: Type) -> str:
             if self.expensive(t):
                 return self.types.shared(t)
             # One that is handed over stays in its place until the function takes it from there.
             return f"{self.types.text(t)}{'&&' if isinstance(t, ClassType) else ''}"
 
-        return ", ".join(
-            f"{given_as(p.type)} "
-            f"{self.given(p.name) if self.copied(p) else self.cpp_name(p.name)}"
-            for p in self.given_here)
+        return [f"{given_as(p.type)} "
+                f"{self.given(p.name) if self.copied(p) else self.cpp_name(p.name)}"
+                for p in self.given_here]
 
     def copied(self, p: ParamDecl) -> bool:
         """Whether the body has a variable of its own for a parameter."""
@@ -345,14 +511,18 @@ class Body:
 
     def count(self, s: ForEach, c: Count) -> list[str]:
         """What the loop counts by runs once, before it: what is no constant is kept in a
-        variable. So is a constant that each round needs and that is expensive to make each time."""
+        variable. So is a literal that each round needs and that is expensive to make each time."""
         assert s.number is not None
         number, step = self.typing.locals[s.local.name], known_step(c)
         t, expensive = self.types.text(number), self.expensive(number)
         out: list[str] = []
 
-        def once(name: str, v: Value, constant: bool) -> Text:
+        def named(v: Value) -> bool:
+            return isinstance(v, Read) and gives_constant(self.index, v)
+
+        def once(name: str, v: Value, literal: bool) -> Text:
             assert v.number is not None
+            constant = literal or named(v)
             kept = "" if constant else self.fresh(name)
             # The body is printed even where this has no C++, as after a condition.
             with self.gaps.within(self.fn, s):
@@ -375,7 +545,7 @@ class Body:
                    and self.result.slots[s.local.name].in_loop_head)
             counter = self.fresh("i")
             first, i = [f"{f'{t} ' if own else ''}{i} = {counter};"], counter
-        moved = expensive and not isinstance(c.start, Literal)
+        moved = expensive and not isinstance(c.start, Literal) and not named(c.start)
         begin = f"std::move({start[0]})" if moved else start[0]
         less, more = (f"{i} {sign} {within(stop, Level.UNARY)}" for sign in "<>")
         goes_on = (f"{by} > 0 ? {less} : {more}" if step is None else more if step < 0 else less)
@@ -505,10 +675,6 @@ class Body:
         return (isinstance(v, Read) and v.number is not None and v.number in self.result.moves
                 and self.result.moves[v.number])
 
-    def new_of(self, t: Type, given: str) -> Text:
-        """A new object of the type."""
-        return f"{self.types.text(t)}({given})", Level.MADE
-
     def is_view(self, v: Value) -> bool:
         """Whether it is a view of a constant: also where steps give it, nothing ends with them."""
         return self.viewed(self.typing.value(v)) and gives_constant(self.index, v)
@@ -535,9 +701,6 @@ class Body:
         """Steps and then a value, as one value."""
         return (f"({{ {' '.join(first)} {on_its_own(last)}; }})", Level.PRIMARY) if first else last
 
-    def at(self, v: Value, level: Level) -> str:
-        return within(self.value(v), level)
-
     def value(self, v: Value) -> Text:
         t = self.typing.value(v)
         if isinstance(t, Ref):
@@ -549,16 +712,8 @@ class Body:
             return f"std::move({self.whole(self.object(v.place))[0]})", Level.PRIMARY
         if isinstance(v, Copy) and t is not None:
             return self.new_of(t, self.lent(v.value, True)[0])
-        if isinstance(v, Literal):
-            return self.constant(v, typed=False)
         if isinstance(v, Read):
             return self.place(v.place, v), Level.PRIMARY
-        if isinstance(v, Op):
-            return self.operation(v)
-        if isinstance(v, Convert):
-            return self.conversion(v)
-        if isinstance(v, Logic):
-            return self.logic(v)
         if isinstance(v, Call):
             return self.call(v)
         if isinstance(v, Block):
@@ -568,7 +723,11 @@ class Body:
             return self.grouped([*steps, *self.declarations(v.value.number), *first],
                                 self.value(v.value) if self.is_view(v) else
                                 self.owned_text(v.value))
-        raise NotPrinted(v)
+        return super().value(v)
+
+    def right(self, v: Value) -> str:
+        assert v.number is not None
+        return self.unit(v, v.number, Level.COMPARISON)
 
     # --------------------------------------------------------------- objects
 
@@ -642,10 +801,6 @@ class Body:
         dot = "->" if by in (_By.POINTER, _By.OPTIONAL) else "."
         return f"{text}{dot}{name}"
 
-    def constant(self, v: Literal, typed: bool) -> Text:
-        self.has_sv |= has_suffix(v, typed)
-        return self.types.typed_literal(v) if typed else self.types.literal(v)
-
     def place(self, p: Place, at: Read | Store) -> str:
         if isinstance(p, Local):
             if p.name in self.locals:
@@ -661,87 +816,6 @@ class Body:
                 text, by = f"::tpy::as_mut_lvalue({text})", _By.NAME
             return self.member((text, by), self.cpp_name(p.name))
         raise NotPrinted(p, at)
-
-    def operation(self, v: Op) -> Text:
-        if v.op in _COMPARED:
-            a, b = (self.at(x, Level.UNARY) for x in v.args)
-            return f"{a} {_COMPARED[v.op]} {b}", Level.COMPARISON
-        if v.op is O.NOT:
-            return f"!{self.at(v.args[0], Level.UNARY)}", Level.UNARY
-        if isinstance(v.type, Float):
-            return self.on_floats(v)
-        if isinstance(v.type, BigInt):
-            return self.on_big_ints(v)
-        if v.op in _CHECKED and v.checks == {Check.OVERFLOW}:
-            return self.helper(f"{_CHECKED[v.op]}<{self.types.text(v.type)}>", v)
-        if v.op in _DIVIDED:
-            name = _DIVIDED[v.op][Check.ZERO_DIVISION not in v.checks]
-            return self.helper(f"{name}<{self.types.text(v.type)}>", v)
-        raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
-
-    def helper(self, name: str, v: Op) -> Text:
-        """A call of a function of the runtime."""
-        return f"::tpy::{name}({', '.join(self.at(x, Level.ANY) for x in v.args)})", Level.PRIMARY
-
-    def on_floats(self, v: Op) -> Text:
-        """An operation that gives a float. Like any other it writes each operand once: what
-        an operand saves is declared where it is written."""
-        t = self.typing.value(v.args[0])
-        if v.op is O.TRUEDIV and isinstance(t, BigInt):
-            return self.helper("truediv", v)
-        if v.op is O.TRUEDIV and isinstance(t, FixedInt):
-            return self.exact_quotient(v, t)
-        if v.op is O.NEG:
-            return f"-{self.at(v.args[0], Level.PRIMARY)}", Level.UNARY
-        if v.op in _SIGNS and not v.checks:
-            # Floats are not added up in another order: the results differ.
-            return self.between(v, *_SIGNS[v.op])
-        if v.op in _ON_FLOATS:
-            return self.helper(_ON_FLOATS[v.op] + ("_f32" if v.type == Float(32) else ""), v)
-        raise NotPrinted(f"the operator {SIGNS[v.op]} with these checks", v)
-
-    def on_big_ints(self, v: Op) -> Text:
-        if v.op is O.NEG:
-            return f"-{self.at(v.args[0], Level.PRIMARY)}", Level.UNARY
-        if v.op in _ON_BIG_INTS:
-            return self.between(v, *_ON_BIG_INTS[v.op])
-        raise NotPrinted(f"the operator {SIGNS[v.op]} on numbers of the type int", v)
-
-    def between(self, v: Op, sign: str, own: Level) -> Text:
-        """An operator of C++ between its operands, which are worked out as they stand."""
-        a, b = self.at(v.args[0], own), self.at(v.args[1], Level(own + 1))
-        return f"{a} {sign} {b}", own
-
-    def exact_quotient(self, v: Op, t: FixedInt) -> Text:
-        """The function is there for the two largest types, one for signed numbers."""
-        wide = FixedInt(64, t.signed)
-        args = [self.at(x, Level.ANY) if t == wide and not isinstance(x, Literal)
-                else f"static_cast<{self.types.text(wide)}>({self.at(x, Level.ANY)})"
-                for x in v.args]
-        return f"::tpy::truediv({', '.join(args)})", Level.PRIMARY
-
-    def conversion(self, v: Convert) -> Text:
-        """One of two numbers. A float loses its fraction, as in Python."""
-        t = self.typing.value(v.value)
-        if isinstance(v.type, BigInt) and isinstance(t, FixedInt):
-            return self.new_of(v.type, self.at(v.value, Level.ANY))
-        if isinstance(t, BigInt) and isinstance(v.type, FixedInt) and v.checked:
-            number = self.at(v.value, Level.PRIMARY)
-            return f"{number}.to_fixed_check<{self.types.text(v.type)}>()", Level.PRIMARY
-        if isinstance(t, BigInt) or isinstance(v.type, BigInt):
-            raise NotPrinted("this conversion of an int", v)
-        name = "static_cast"
-        if v.checked:
-            name = "::tpy::from_float_check" if isinstance(t, Float) else "::tpy::int_cast_check"
-        return f"{name}<{self.types.text(v.type)}>({self.at(v.value, Level.ANY)})", Level.PRIMARY
-
-    def logic(self, v: Logic) -> Text:
-        """`&&` inside `||` stands in parentheses, too, or C++ compilers warn."""
-        own, sign = (Level.AND, "&&") if v.op is LogicOp.AND else (Level.OR, "||")
-        a, level = self.value(v.a)
-        a = a if level is own or level >= Level.COMPARISON else f"({a})"
-        assert v.b.number is not None
-        return f"{a} {sign} {self.unit(v.b, v.b.number, Level.COMPARISON)}", own
 
     def call(self, v: Call) -> Text:
         fn = self.index.functions[v.target.func]
@@ -763,43 +837,9 @@ class Body:
             for a, p in zip(given, fn.params[first:], strict=True))
         return f"{called}({args})", level
 
-    def native(self, v: Call) -> Text:
-        """The C++ of a native function with the arguments in their places. Nothing else in a
-        text of its own is looked at: whoever wrote it answers for that."""
-        id = v.target.func
-        fn = self.index.functions[id]
-        binding = fn.native.bindings.get("cpp") if fn.native is not None else None
-        called = (binding is not None and binding.kind is BindingKind.FUNCTION
-                  and "::" in binding.text)
-        if binding is None or not called and binding.kind is not BindingKind.TEMPLATE:
-            raise NotPrinted(f"the native function {id.name}", v)
-        if id.module in self.with_headers:
-            raise NotPrinted(f"{id.name}, whose module names a C++ header,", v)
-        level = Level.ANY if called else Level.PRIMARY
-        args = [self.argument(v, k, level) for k in range(len(v.args))]
-        if called:
-            return f"::{binding.text.removeprefix('::')}({', '.join(args)})", Level.PRIMARY
-        names = [str(k) for k in range(len(args))]
-        if fn.kind is FunctionKind.METHOD:
-            names = ["self", *names]
-        given = dict(zip(names, args))
-
-        def part(m: re.Match[str]) -> str:
-            if m[1] is not None and m[1] in given:
-                return given[m[1]]
-            if m[0] in ("{{", "}}"):
-                return m[0][0]
-            raise NotPrinted(f"the C++ text {binding.text!r} of {id.name}", v)
-
-        return _PART.sub(part, binding.text), Level.TEXT
-
     def argument(self, v: Call, k: int, level: Level) -> str:
-        """What a native function is given for the parameter `k`."""
-        a = v.args[k]
-        if isinstance(a, Literal):
-            return within(self.constant(a, typed=True), level)
-        text = self.at(a, level)
-        if a.number is None or a.number not in self.result.moves:
+        a, text = v.args[k], super().argument(v, k, level)
+        if isinstance(a, Literal) or a.number is None or a.number not in self.result.moves:
             return text
         if self.result.moves[a.number]:
             return f"std::move({text})" if isinstance(a, Read) else text

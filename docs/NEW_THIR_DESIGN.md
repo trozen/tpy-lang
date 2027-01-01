@@ -78,6 +78,7 @@ Five packages of one uv workspace, each with its declared dependencies and one p
   And a field of an `Own` parameter is moved at its last use, as on master, in a store, in `return s.text` and in
   `s.text + "!"` (user, 2026-12-30). Those of the function's own objects are; those of `Own` parameters are copied until the
   three bugs above are fixed (user, 2026-12-31; entry 116 and TODO.md "Fields of `Own` parameters").
+  And the modules of the library are compiled whole, as those of the user are (user, 2027-01-01; entry 118).
   `scripts/new_thir/run_frozen.py` runs them and gives each a verdict; the tests are
   listed in `tests/new_thir_checkpoint.json`.
 - **Tests** [66]: each package alone (seconds); language tests on a small test library (about a minute); the tests that
@@ -218,7 +219,10 @@ What is checked:
 - A bound names only what is declared, with the right number of arguments, and does not lead back to itself. A protocol
   extends protocols only. What it asks for has no body, and `self` there is of the type `Self`, which nothing else may use.
 - Only the code of its module stores to a final global, at one place that is in no loop. A value that a global is declared
-  with (`GlobalDecl.value`, a class variable's) counts as that one store. [84, 116]
+  with (`GlobalDecl.value`, that of a constant or a class variable) counts as that one store. Of a module only what is final
+  is declared with one; a class variable always is. [84, 116, 117]
+- What a global, a field or a parameter starts with has its type, and is made of nothing that runs code of the program. A
+  field and a parameter read only constants, a global any other that has such a value, and none leads back to itself. [117]
 - A class does not contain itself, also not by way of the fields of other classes. [116]
 - Nothing is written or moved through a readonly reference. A comparison gives a bool, arithmetic a number.
 
@@ -273,9 +277,11 @@ Rules
   is declared readonly. `int64(x)` of a number is no call but a `Convert`. [111] Where sema showed that an index is in range, the lowering calls the function of the library that does
   not check it (`element_access=`); the program then simply names that one. [93]
 - A class without an `__init__` has a declared one if sema lets it be made from nothing, so a new object is always a Call of a
-  constructor, whose body makes the objects in its fields. What a field starts with by itself (`n: int32 = 3`) is a constant
-  of the field, `FieldDecl.default`, and no store in a constructor. A class variable is a `GlobalDecl` with the class as its
-  owner; its start value, `GlobalDecl.value`, is a constant, too, and there before any code runs. A class may have several
+  constructor, whose body makes the objects in its fields. What a field starts with by itself (`n: int32 = 3`) belongs to
+  the field, `FieldDecl.default`, and is no store in a constructor. A class variable is a `GlobalDecl` with the class as its
+  owner; its value, `GlobalDecl.value`, is there before any code runs, and so is that of a constant of a module. These two and
+  the default of a parameter, `ParamDecl.default`, are start values: worked out of constants, the names of constants and
+  operations on them, with no numbers on their nodes [117]. A class may have several
   constructors, or none that THIR can say. What belongs to a class or
   a protocol is what names it as its owner; the class does not list it.
 - A function is named by its module, its owner, its name and a number among those of the same name. The number is good for
@@ -307,13 +313,14 @@ Rules
   operands are converted to it first; `int32 / int32` gives a `float`; `&`, `|`, `^` and the shifts give whole numbers. An `Op` names only checks that its operation and
   result can have at all: `overflow` for a fixed-size result of `+ - * // **`, `<<` and negation, and for `/` of two `int` [113], `zero_division` for `/ // %`,
   `range` for a shift and a power. A `Convert` to a whole number is checked unless it is known that the number
-  fits [112]; the lowering knows it where every value of the one type is one of the other.
+  fits [112]; the lowering knows it where every value of the one type is one of the other. One to a float is checked only
+  from an `int`, which may be too large for it [113].
 - Copy of a class with its own `__copy__` is refused (write the Call). Nested copies, and == / hash / str of Optional / Union
   / Tuple, are one generated function per type, made by a shared step. On T it stays Copy; a read at a value type. [19, 46]
 - Order: left to right; a read takes the value at that moment. The lowering saves nothing but the middle of a chain
-  (next item), does no alias analysis. Where
+  (next item) and what stands before a conversion that may fail [113], does no alias analysis. Where
   Python's order is not that of the parameters (keywords), the `Call` says it: `call two(add(i, 2), add(i, 1)) order [1, 0]`.
-  A default comes after all that is written; it is a constant, so nobody can tell. [21, 104]
+  A default comes after all that is written; it is a start value, so nobody can tell. [21, 104, 117]
 - `a < b < c` is an `and` of two ordinary comparisons. A middle value that is a constant or a local, parameters included, is
   read twice; any other one goes into a hidden local, which stays, and what stands to its left into one before it:
   `block { _h0 = say(1); _h1 = say(2) => and(lt(_h0, _h1), lt(_h1, say(3))) }`. [106]
@@ -621,8 +628,7 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   that a number wraps around. Every operation on floats is rounded by itself, `a * b + c` twice. A loop over numbers goes
   over exactly Python's numbers and fails only for a step of 0. A constant is exactly one of its type: the lowering rounds a
   `float32`. A bool converts to a number, but no number to a bool: `bool(x)` is a test. The lowering converts only where
-  sema says so. Two places are left where it does not: the variable of a loop over numbers that has another type than these,
-  and the default of a parameter.
+  sema says so. One place is left where it does not: the variable of a loop over numbers that has another type than these.
 - **113** (2026-12-27) `int` has no limit, and is a value like any other number. What it shares is never seen.
   What follows about references, copies and views holds for each value type that is expensive to copy (`expensive_to_copy`:
   copying may allocate). `int` is the first that is built; for a value class see 35 and the unit about classes.
@@ -646,11 +652,17 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     fails where that is too large for a float, which is its check `overflow`. The functions behind `//`, `%` and `/` always
     look for a 0 themselves, whatever is known of the divisor.
   - A loop over numbers may be one over `int`, as `range` of a `uint8` and a negative step is, too. Start, stop and step are
-    kept before it, constants included where each round needs them; a step of 1 or -1 and a constant start stand in the loop.
+    kept before it, written numbers included where each round needs them; a step of 1 or -1, a written start and a constant
+    with a name [117] stand in the loop.
     A start that is kept is moved into what the loop counts in.
     There is no limit that the next number could pass. The variable of a loop always has its own number.
-  - Refused still: conversions between `int` and the floats, shifts, powers, bit operators, and the truth of an `int`.
-    `int` to `float` is to be checked, as it raises OverflowError, and waits for a function of the runtime that does it.
+  - An `int` that becomes a `float` gives the one next to it. That is a checked `Convert`, `static_cast<double>(k)`, as it
+    raises OverflowError where none is: it fails as what raises an exception does, not as an overflow (2027-01-01).
+    An operator converts when both of its operands are there. So in `n + f()` the lowering puts the `f()`, and what of `n`
+    could change until then, into hidden variables: `block { _h0 = call f() => add(convert checked f64(read n), read _h0) }`.
+    It does not where the right operand is made of reads and operations that cannot fail, nor where it converts an `int`
+    itself (`n + m * x`): both raise the same error. A start value has no steps, and there nobody can tell.
+  - Refused still: conversions of a float to an `int`, shifts, powers, bit operators, and the truth of an `int`.
 - **114** (2026-12-28) `str` and `bytes`. What 113 says of a value type that is expensive to copy holds for them. A parameter is
   always a view (`std::string_view`, `::tpy::BytesView`), a result always a text of its own.
   - A view can be pointed elsewhere, a reference to an `int` cannot: `view_can_change` says so of the type. So a local or a
@@ -820,13 +832,48 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   - No warnings are given yet but those of sema: none for a copy or a reference that only the analysis knows of.
   - Refused still. Classes: one in another class, with a base or type parameters, `@nocopy`, `ValueType`,
     and those of C++. In a class: defaults that are no constants, fields and class variables of any other type than
-    those above (an object in a class variable, too), and a start value of a class variable that is worked out from others
-    or from floats (`BASE * 2`, `1.5 * 2`: *a start value of a class variable that is no plain constant*), as sema has no
-    value for it (TODO.md "The start value of a `ClassVar`"). Methods: properties, static and `@native` ones, special ones but `__init__`, the comparisons, `__bool__`,
+    those above (an object in a class variable, too), and two classes that each need the other one first [117].
+    Methods: properties, static and `@native` ones, special ones but `__init__`, the comparisons, `__bool__`,
     `__len__`, `__getitem__` and `__setitem__`, several of one name, with type parameters, those that take
     `self: Own[Self]`, and a comparison that gives no `bool`. With objects: `is`, `print`, arithmetic, `p or q` as a value,
     `copy()`, `del`, a call of `__init__` by its name, functions of C++ that take or give one, and another object for a
     parameter `Own[P]`.
+- **117** (2027-01-01) A constant keeps its name. A `Final` of a module or class that holds a number, `bool` or text is one
+  constant in THIR and in C++, and whatever uses it reads it by that name: bodies, other modules, other constants, and the
+  defaults of fields and parameters. Nothing is folded but arithmetic on written numbers alone.
+  - In C++ it is in the header: `inline constexpr int32_t TWICE = ::tpy::mul_check<int32_t>(BASE, 2);`, for a class
+    `static constexpr`. What C++ cannot work out while compiling is `inline const`: an `int`, `/` of two whole numbers
+    (`BASE / 2`), a float made a whole number (`int32(RATE)`), a comparison of texts, and what reads one of these. It then has its value before `main` runs, and an
+    overflow in it ends the program there (BUGS.md#runtime-final-static-init-order).
+  - It may be anything that only works out a value: constants, operators, conversions, `and`, `or`, `not`, and a native
+    function that is known to do no more than that, as the one behind `NAME == "abc"`. Each of them may fail.
+    A field or a default reads only constants, a class variable also other class variables, by what they start with.
+  - A default has the value in place of the name where sema keeps no name (`-K`), and where the constant need not fit
+    (`n: int8 = K` of an `int32`); `n: int64 = K` converts it.
+  - A call still has every argument: `f()` of `def f(n: int32 = BASE)` is `f(BASE)`. The C++ declaration has the default as
+    well, for the host, where C++ allows it: every parameter behind it has one, too, and what it names is known there. So
+    it has none where a header or class would have to come before one that needs it first. A constructor that could be called
+    with an object of its own class alone has none at all: C++ would copy objects with it.
+  - A class stands behind those whose constants it names and whose objects it holds. Where that leads in a circle, defaults
+    of parameters do not count; if it still does, the classes are refused. Functions stand behind all classes.
+  - A name in a default or start value means what it does where it is written: above the class's own `BASE` that of the
+    module, below it the class's. A method that reads `BASE` gets that of the module.
+  - A module, or a function of it by `global`, that writes a name which an import brings as a variable is refused at the
+    write, for a star import too: in Python the name is the other module's variable until the write runs, and its own from
+    then on, where C++ would have two. TODO.md "Module names, write unit" decides that for the language.
+  - A module of the user has all its constants in C++, read or not, and one that cannot be said is refused where it is
+    written [118]. A module of the library has them if a function with a body or a class of it is used, or one of its
+    constants is read; there, one that cannot be said is refused where it is read or is the default of a function.
+- **118** (2027-01-01, user) Every module of the user is compiled whole, as the main one is: its functions, classes and
+  constants are in C++, used or not, a class that no object can be made of, too. It is asked all that the main one is, what it
+  runs itself included, and what is not supported is refused at its own line. So a constant that fails does so before `main`,
+  as the import does in Python, also where nobody reads it. Only the main one has code that runs: another with such code is
+  refused where it is imported, and its variables where they are used.
+  - A module of the library is compiled as far as the program uses it, as most of them hold something that is not supported
+    yet; nothing can be refused there that the user could change. That ends with the switch (TODO.md "Modules of the library
+    are compiled whole").
+  - A module is of the library if it comes from a folder that is searched for libraries, one given by `-L` as well, wherever
+    that folder lies; the main module never is (`is_users` in `tpyc/backend.py`).
 
 ## Without a reader
 

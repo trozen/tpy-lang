@@ -4,7 +4,7 @@ have. Two names may be one object: `q = p` copies nothing, so a store to `q.n` c
 A set of variables and fields is the bits of one number. What a caller can see too has the same
 bits in every function (`Shared`):
 
-  - each variable of a module;
+  - each variable of a module or class that is no constant;
   - each field of a class twice: of an object that the function is given, whichever one that
     is, and of an object that a variable of a module may refer to.
 
@@ -37,7 +37,8 @@ class Shared:
     """The bits that mean the same in every function of a program.
 
       `paths`: what the bit `1 << k` stands for, by `k`.
-      `bits`: the bit of each variable of a module.
+      `bits`: the bit of each variable of a module, none of a constant: nothing that runs can
+          change one, whatever is not said about it.
       `all`: every one of these bits.
       `given`, `module`: those of the fields of what a function is given, and of what the
           variables of modules may refer to. `apart`: how far each of the second is from the
@@ -51,8 +52,10 @@ class Shared:
 
     def __init__(self, index: Index) -> None:
         self.index, program = index, index.program
-        self.paths: list[Path | AnyPath] = [Path(g.place) for g in program.globals]
-        self.bits: dict[Place, int] = {g.place: 1 << k for k, g in enumerate(program.globals)}
+        changing = [g.place for g in program.globals if not index.is_constant(g.place)]
+        self.paths: list[Path | AnyPath] = [Path(g) for g in changing]
+        self.bits: dict[Place, int] = {
+            **{g.place: 0 for g in program.globals}, **{g: 1 << k for k, g in enumerate(changing)}}
         self.first: dict[ClassId, int] = {}
         self.size: dict[ClassId, int] = {}
         self.field: dict[tuple[ClassId, str], int] = {}

@@ -9,13 +9,6 @@ struct Point;
 struct Lid;
 struct Box;
 
-// def long(name: str) -> str:
-std::string long_(std::string_view name);
-
-// def show(p: Point) -> None:
-void show(Point& p);
-
-
 using namespace std::string_view_literals;
 
 struct Point {
@@ -50,6 +43,13 @@ struct Box {
 
     explicit Box(::tpy::Placeholder) : lid(::tpy::Placeholder{}) {}
 };
+
+// def long(name: str) -> str:
+std::string long_(std::string_view name);
+
+// def show(p: Point) -> None:
+void show(Point& p);
+
 
 // def __init__(self, x: int, name: str) -> None:
 //     self.x = x

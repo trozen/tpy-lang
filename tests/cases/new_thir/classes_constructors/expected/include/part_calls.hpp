@@ -12,48 +12,17 @@ struct Both;
 struct Tree;
 struct Ring;
 
-// def grow(t: Tree, n: int32) -> int32:
-int32_t grow(Tree& t, int32_t n);
-
-// def seen(name: str, n: int32) -> None:
-void seen(std::string_view name, int32_t n);
-
-// def say(n: int32) -> int32:
-int32_t say(int32_t n);
-
-// def length(t: Text) -> int32:
-int32_t length(Text& t);
-
-// def renamed(t: Text) -> int32:
-int32_t renamed(Text& t);
-
-// def given(b: Box) -> Box:
-Box& given(Box& b);
-
-// def of(o: Of, n: int32) -> int32:
-int32_t of(Of& o, int32_t n);
-
-// def calls() -> None:
-void calls();
-
-// def each_other() -> None:
-void each_other();
-
-// def made_inside() -> None:
-void made_inside();
-
-
 struct Box {
     int32_t n{};
     std::string name;
 
     // def __init__(self, n: int32, name: str = "no name", more: int32 = 3) -> None:
-    explicit Box(int32_t n, std::string_view name, int32_t more);
+    explicit Box(int32_t n, std::string_view name = "no name", int32_t more = 3);
 
     explicit Box(::tpy::Placeholder) {}
 
     // def add(self, by: int32 = 1, times: int32 = 1) -> int32:
-    int32_t add(int32_t by, int32_t times);
+    int32_t add(int32_t by = 1, int32_t times = 1);
 };
 
 struct Text {
@@ -105,6 +74,37 @@ struct Ring {
     // def again(self, t: Tree) -> None:
     void again(Tree& t);
 };
+
+// def grow(t: Tree, n: int32) -> int32:
+int32_t grow(Tree& t, int32_t n);
+
+// def seen(name: str, n: int32) -> None:
+void seen(std::string_view name, int32_t n);
+
+// def say(n: int32) -> int32:
+int32_t say(int32_t n);
+
+// def length(t: Text) -> int32:
+int32_t length(Text& t);
+
+// def renamed(t: Text) -> int32:
+int32_t renamed(Text& t);
+
+// def given(b: Box) -> Box:
+Box& given(Box& b);
+
+// def of(o: Of, n: int32) -> int32:
+int32_t of(Of& o, int32_t n);
+
+// def calls() -> None:
+void calls();
+
+// def each_other() -> None:
+void each_other();
+
+// def made_inside() -> None:
+void made_inside();
+
 
 // def __init__(self, n: int32, name: str = "no name", more: int32 = 3) -> None:
 //     self.n = n + more

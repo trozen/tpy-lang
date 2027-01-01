@@ -12,6 +12,37 @@ extern std::string LONG;
 extern ::tpyapp::part_looks::P* p;
 extern std::string s;
 
+using namespace std::string_view_literals;
+
+struct R {
+    std::string name;
+    ::tpy::BigInt big;
+    ::tpy::Bytes raw;
+
+    // def __init__(self, name: str, big: int) -> None:
+    explicit R(std::string_view name, const ::tpy::BigInt& big);
+
+    explicit R(::tpy::Placeholder) {}
+
+    // def rename(self, name: str) -> int32:
+    int32_t rename(std::string_view name);
+
+    // def renamed(self, old: str) -> None:
+    void renamed(std::string_view old);
+
+    // def reset(self) -> "R":
+    R& reset();
+
+    // def cleared(self) -> "R":
+    R& cleared();
+
+    // def swap(self, other: "R") -> None:
+    void swap(R& other);
+
+    // def merge(self, other: "R") -> None:
+    void merge(R& other);
+};
+
 // def pick(s: str, k: int32) -> None:
 void pick(std::string_view s, int32_t k);
 
@@ -46,37 +77,6 @@ void appended();
 void main();
 
 void __tpy_init();
-
-using namespace std::string_view_literals;
-
-struct R {
-    std::string name;
-    ::tpy::BigInt big;
-    ::tpy::Bytes raw;
-
-    // def __init__(self, name: str, big: int) -> None:
-    explicit R(std::string_view name, const ::tpy::BigInt& big);
-
-    explicit R(::tpy::Placeholder) {}
-
-    // def rename(self, name: str) -> int32:
-    int32_t rename(std::string_view name);
-
-    // def renamed(self, old: str) -> None:
-    void renamed(std::string_view old);
-
-    // def reset(self) -> "R":
-    R& reset();
-
-    // def cleared(self) -> "R":
-    R& cleared();
-
-    // def swap(self, other: "R") -> None:
-    void swap(R& other);
-
-    // def merge(self, other: "R") -> None:
-    void merge(R& other);
-};
 
 // def __init__(self, name: str, big: int) -> None:
 //     self.name = name

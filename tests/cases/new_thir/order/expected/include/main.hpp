@@ -23,7 +23,7 @@ int32_t raised();
 int32_t only(int32_t a, int32_t b, int32_t c);
 
 // def three(a: int32, b: int32 = 5, c: int32 = 6) -> int32:
-int32_t three(int32_t a, int32_t b, int32_t c);
+int32_t three(int32_t a, int32_t b = 5, int32_t c = 6);
 
 // def operands():
 void operands();

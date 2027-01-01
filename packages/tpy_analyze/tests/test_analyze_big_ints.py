@@ -21,7 +21,7 @@ from tpy_thir import (
 )
 
 BIG = BigInt()
-G, H = Global("main", None, "G"), Global("main", None, "H")
+G, H, K = (Global("main", None, n) for n in "GHK")
 VIEW, OWN = Storage.VIEW, Storage.OWN
 
 
@@ -69,7 +69,8 @@ def f(*body: Stmt, result: Type = BIG, **locals: Type) -> FunctionDecl:
 def analyzed(fn: FunctionDecl) -> tuple[Program, Any, MirResult]:
     program = Program((Module("lib"), Module("main")), tuple(
         number(g, lambda n: 7) if g.native is None else g for g in (*FUNCTIONS, fn)), (), (),
-        (GlobalDecl(G, BIG), GlobalDecl(H, BIG)), "main")
+        (GlobalDecl(G, BIG), GlobalDecl(H, BIG), GlobalDecl(K, BIG, final=True, value=big(7))),
+        "main")
     assert check(program) == ()
     [numbered] = [g for g in program.functions if g.id == fn.id]
     return program, numbered, analyze(program).results[fn.id]
@@ -106,6 +107,9 @@ def _is_big(v: Value) -> bool:
     # What no call can change, or is new.
     (of(SETS, read("n")), []),
     (of(SETS, big(3)), []),
+    # So also a call that does not say what it does.
+    (of(UNKNOWN, Read(K)), []),
+    (of(PLAIN, Read(K), of(UNKNOWN, big(1))), []),
     (of(SETS, add(Read(G), big(1))), []),
     (of(SETS, Convert(read("k"), BIG)), []),
     (of(SETS, of(READS, big(1))), []),

@@ -7,16 +7,6 @@ namespace tpyapp::part_reflected {
 
 struct Down;
 
-// def make(n: int32) -> Own[Down]:
-Down make(int32_t n);
-
-// def number(n: int32) -> int32:
-int32_t number(int32_t n);
-
-// def main() -> None:
-void main();
-
-
 using namespace std::string_view_literals;
 
 struct Down {
@@ -36,6 +26,16 @@ struct Down {
     // def __eq__(self, other: int32) -> bool:
     bool __eq__(int32_t other) const;
 };
+
+// def make(n: int32) -> Own[Down]:
+Down make(int32_t n);
+
+// def number(n: int32) -> int32:
+int32_t number(int32_t n);
+
+// def main() -> None:
+void main();
+
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

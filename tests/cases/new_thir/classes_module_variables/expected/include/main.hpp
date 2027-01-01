@@ -22,6 +22,35 @@ extern P* u;
 extern P* b;
 extern P* last;
 
+struct P {
+    int32_t n{};
+    std::string name;
+
+    // def __init__(self, n: int32, name: str) -> None:
+    explicit P(int32_t n, std::string_view name);
+
+    explicit P(::tpy::Placeholder) {}
+
+    // def bump(self, by: int32) -> int32:
+    int32_t bump(int32_t by);
+
+    // @readonly
+    // def twice(self) -> int32:
+    int32_t twice() const;
+
+    // def merge(self, other: "P") -> None:
+    void merge(P& other);
+};
+
+struct Counter {
+    int32_t n{};
+
+    // def __init__(self) -> None:
+    explicit Counter();
+
+    explicit Counter(::tpy::Placeholder) {}
+};
+
 // def same(a: P) -> P:
 P& same(P& a);
 
@@ -53,35 +82,6 @@ P handed_over(P&& a);
 int32_t later();
 
 void __tpy_init();
-
-struct P {
-    int32_t n{};
-    std::string name;
-
-    // def __init__(self, n: int32, name: str) -> None:
-    explicit P(int32_t n, std::string_view name);
-
-    explicit P(::tpy::Placeholder) {}
-
-    // def bump(self, by: int32) -> int32:
-    int32_t bump(int32_t by);
-
-    // @readonly
-    // def twice(self) -> int32:
-    int32_t twice() const;
-
-    // def merge(self, other: "P") -> None:
-    void merge(P& other);
-};
-
-struct Counter {
-    int32_t n{};
-
-    // def __init__(self) -> None:
-    explicit Counter();
-
-    explicit Counter(::tpy::Placeholder) {}
-};
 
 // def __init__(self, n: int32, name: str) -> None:
 //     self.n = n

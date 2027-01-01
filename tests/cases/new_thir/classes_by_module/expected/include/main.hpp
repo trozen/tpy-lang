@@ -12,6 +12,18 @@ extern ::tpyapp::shapes::Point* at;
 extern ::tpyapp::shapes::Point* also;
 extern int32_t i;
 
+struct Holder {
+    ::tpyapp::shapes::Point p;
+
+    // def __init__(self, x: int32) -> None:
+    explicit Holder(int32_t x);
+
+    explicit Holder(::tpy::Placeholder) : p(::tpy::Placeholder{}) {}
+
+    // def renew(self, x: int32) -> shapes.Point:
+    ::tpyapp::shapes::Point& renew(int32_t x);
+};
+
 // def made(x: int32) -> Own[shapes.Point]:
 ::tpyapp::shapes::Point made(int32_t x);
 
@@ -28,18 +40,6 @@ void package();
 void method();
 
 void __tpy_init();
-
-struct Holder {
-    ::tpyapp::shapes::Point p;
-
-    // def __init__(self, x: int32) -> None:
-    explicit Holder(int32_t x);
-
-    explicit Holder(::tpy::Placeholder) : p(::tpy::Placeholder{}) {}
-
-    // def renew(self, x: int32) -> shapes.Point:
-    ::tpyapp::shapes::Point& renew(int32_t x);
-};
 
 // def __init__(self, x: int32) -> None:
 //     # In a constructor, for a field.

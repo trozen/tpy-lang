@@ -9,7 +9,7 @@ namespace tpyapp::part_core {
 std::string plain(std::string_view s);
 
 // def joined(a: str, b: str, end: str = "!") -> str:
-std::string joined(std::string_view a, std::string_view b, std::string_view end);
+std::string joined(std::string_view a, std::string_view b, std::string_view end = "!");
 
 // def longest(a: str, b: str) -> str:
 std::string longest(std::string_view a, std::string_view b);

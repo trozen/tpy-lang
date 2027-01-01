@@ -5,6 +5,8 @@
 
 namespace tpyapp::part_places {
 
+using namespace std::string_view_literals;
+
 // def with_a_name_later(n: int32) -> str:
 std::string with_a_name_later(int32_t n);
 
@@ -36,7 +38,7 @@ std::string of_a_constant();
 std::string inside_itself(std::string_view s);
 
 // def ends(s: str, end: str = "a\0b") -> str:
-std::string ends(std::string_view s, std::string_view end);
+std::string ends(std::string_view s, std::string_view end = "a\000b"sv);
 
 // def places():
 void places();

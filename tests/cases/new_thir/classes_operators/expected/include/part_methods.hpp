@@ -10,25 +10,6 @@ struct Counted;
 struct Points;
 struct Keeps;
 
-// def look(c: readonly[Counted]) -> int32:
-int32_t look(const Counted& c);
-
-// def counted() -> None:
-void counted();
-
-// def pairs() -> None:
-void pairs();
-
-// def readonly_later(a: readonly[Points], b: readonly[Counted]) -> None:
-void readonly_later(const Points& a, const Counted& b);
-
-// def keys() -> None:
-void keys();
-
-// def main() -> None:
-void main();
-
-
 struct Counted {
     int32_t count{};
     ::tpyapp::shapes::Point p;
@@ -55,11 +36,11 @@ struct Counted {
 
     // @auto_readonly
     // def number(self, more: int32 = 1) -> int32:
-    int32_t number(int32_t more);
+    int32_t number(int32_t more = 1);
 
     // @auto_readonly
     // def number(self, more: int32 = 1) -> int32:
-    int32_t number(int32_t more) const;
+    int32_t number(int32_t more = 1) const;
 
     // def twice(self) -> int32:
     int32_t twice();
@@ -72,6 +53,9 @@ struct Points {
     explicit Points(int32_t n);
 
     explicit Points(::tpy::Placeholder) : p(::tpy::Placeholder{}) {}
+
+    // def __getitem__(self, k: int32) -> Point:
+    ::tpyapp::shapes::Point& __getitem__(int32_t k);
 
     // def __getitem__(self, k: int32) -> Point:
     const ::tpyapp::shapes::Point& __getitem__(int32_t k) const;
@@ -89,6 +73,25 @@ struct Keeps {
     // def __getitem__(self, k: Own[Point]) -> Point:
     ::tpyapp::shapes::Point& __getitem__(::tpyapp::shapes::Point&& k);
 };
+
+// def look(c: readonly[Counted]) -> int32:
+int32_t look(const Counted& c);
+
+// def counted() -> None:
+void counted();
+
+// def pairs() -> None:
+void pairs();
+
+// def readonly_later(a: readonly[Points], b: readonly[Counted]) -> None:
+void readonly_later(const Points& a, const Counted& b);
+
+// def keys() -> None:
+void keys();
+
+// def main() -> None:
+void main();
+
 
 // def __init__(self) -> None:
 //     self.count = 0
@@ -161,6 +164,12 @@ inline int32_t Counted::twice() {
 //     self.p = Point(n)
 inline Points::Points(int32_t n)
     : p(::tpyapp::shapes::Point(n)) {}
+
+// def __getitem__(self, k: int32) -> Point:
+//     return self.p
+inline ::tpyapp::shapes::Point& Points::__getitem__(int32_t k) {
+    return this->p;
+}
 
 // def __getitem__(self, k: int32) -> Point:
 //     return self.p

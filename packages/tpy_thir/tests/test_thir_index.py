@@ -14,7 +14,7 @@ from thir_samples import (
 from tpy_thir import (
     BigInt, Bool, Borrowed, BuiltinDecl, Bytes, Char, ClassDecl, ClassId, ClassType, FieldDecl,
     FixedInt, Float, FuncId, FunctionKind, Index, NativeClass, Ref, Str, Type, TypeVar, Unit, check,
-    expensive_to_copy, view_can_change,
+    expensive_to_copy, needed_first, view_can_change,
 )
 
 
@@ -57,6 +57,34 @@ def test_the_objects_in_a_class_come_before_it() -> None:
     assert index.object_fields[one] == (("f0", zero),) and index.object_fields[zero] == ()
     own = [c for c in index.inner_first if c in (zero, one, two)]
     assert own == [zero, one, two] and len(set(index.inner_first)) == len(index.object_fields)
+
+
+def test_what_needs_each_other_is_one_group() -> None:
+    def groups(**needs: str) -> str:
+        return " ".join("".join(g) + "!" * circle for g, circle in needed_first(needs))
+
+    assert groups(a="", b="", c="") == "a b c"
+    assert groups(a="cb", b="", c="b") == "b c a"
+    # A group has the order of the keys, whatever way leads around; one outside needs it or not.
+    assert groups(d="a", a="b", b="c", c="a", e="", f="ce") == "abc! d e f"
+    # Two circles that share one are one; two that only lead to each other are not.
+    assert groups(a="bc", b="a", c="a") == "abc!"
+    assert groups(a="bc", b="a", c="d", d="c") == "cd! ab!"
+    assert groups(a="a", b="a?") == "a! b"
+    # No recursion, and each is met once.
+    n = 50_000
+    assert [g for g, _ in needed_first({k: [k + 1] for k in range(n)})] == [
+        (k,) for k in reversed(range(n))]
+    assert needed_first({k: [(k + 1) % n] for k in range(n)}) == [(tuple(range(n)), True)]
+
+
+def test_the_classes_that_contain_themselves() -> None:
+    index = Index(program(classes=(
+        cls("Around", main("One")), cls("One", main("Two")), cls("Two", main("One")),
+        cls("Own", main("Own")), cls("Zero", I32))))
+    assert sorted(c.name for c in index.in_itself) == ["One", "Own", "Two"]
+    own = ["One", "Two", "Around", "Own", "Zero"]
+    assert [c.name for c in index.inner_first if c.name in own] == own
 
 
 def test_each_class_is_looked_at_a_few_times_for_one_in_itself(

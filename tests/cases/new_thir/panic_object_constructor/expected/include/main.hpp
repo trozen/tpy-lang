@@ -8,11 +8,6 @@ namespace tpyapp::main {
 struct Inner;
 struct Outer;
 
-// def main() -> None:
-void main();
-
-void __tpy_init();
-
 struct Inner {
     std::string name;
     int32_t n{};
@@ -32,6 +27,11 @@ struct Outer {
 
     explicit Outer(::tpy::Placeholder) {}
 };
+
+// def main() -> None:
+void main();
+
+void __tpy_init();
 
 // def __init__(self, n: int32) -> None:
 //     self.name = "inner, long enough for the heap"

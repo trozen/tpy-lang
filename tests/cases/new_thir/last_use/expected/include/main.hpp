@@ -11,6 +11,22 @@ extern std::string G;
 extern ::tpy::Bytes B;
 extern ::tpy::BigInt big;
 
+using namespace std::string_view_literals;
+
+struct Doc {
+    std::string text;
+    ::tpy::Bytes raw;
+    ::tpy::BigInt size;
+
+    // def __init__(self, text: str) -> None:
+    explicit Doc(std::string_view text);
+
+    explicit Doc(::tpy::Placeholder) {}
+
+    // def rename(self, a: str) -> None:
+    void rename(std::string_view a);
+};
+
 // def to_fields(d: Doc, a: str, b: bytes, n: int) -> None:
 void to_fields(Doc& d, std::string_view a, ::tpy::BytesView b, const ::tpy::BigInt& n);
 
@@ -48,22 +64,6 @@ void stops(Doc& d, std::string_view a);
 void main();
 
 void __tpy_init();
-
-using namespace std::string_view_literals;
-
-struct Doc {
-    std::string text;
-    ::tpy::Bytes raw;
-    ::tpy::BigInt size;
-
-    // def __init__(self, text: str) -> None:
-    explicit Doc(std::string_view text);
-
-    explicit Doc(::tpy::Placeholder) {}
-
-    // def rename(self, a: str) -> None:
-    void rename(std::string_view a);
-};
 
 // def __init__(self, text: str) -> None:
 //     self.text = text

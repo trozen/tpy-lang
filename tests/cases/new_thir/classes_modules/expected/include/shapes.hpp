@@ -7,10 +7,6 @@ namespace tpyapp::shapes {
 
 struct Point;
 
-// def origin() -> Own[Point]:
-Point origin();
-
-
 struct Point {
     int32_t x{};
 
@@ -22,6 +18,10 @@ struct Point {
     // def move(self, dx: int32) -> "Point":
     Point& move(int32_t dx);
 };
+
+// def origin() -> Own[Point]:
+Point origin();
+
 
 // def __init__(self, x: int32) -> None:
 //     self.x = x

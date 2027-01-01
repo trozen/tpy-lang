@@ -31,6 +31,7 @@ from tpy_thir import (
 from tpy_thir import to_text as thir_text
 
 from .codegen_error import CodeGenError
+from .compilation_context import require_current_compiler
 from .cpp_names import escape_cpp_name, is_kept, module_to_cpp_namespace, module_to_include_path
 from .identity_map import IdentityMap
 from .inspect_tree import Tree, tree_of
@@ -146,8 +147,8 @@ def _deep() -> Iterator[None]:
 def emit(modules: 'Sequence[CompiledModule]', options: CodeGenOptions, *,
          glue: bool) -> ProgramEmission:
     """The C++ of the analyzed program `modules`, in dependency order: of the
-    modules that the program reaches something in. `glue` asks for an
-    extension module's CPython glue too."""
+    user's modules, and of those of a library that the program uses something
+    of. `glue` asks for an extension module's CPython glue too."""
     files = _by_name(modules)
     return _emitted(files, _lowered(files), options)
 
@@ -265,6 +266,12 @@ def _thir_tree(f: FunctionDecl, program: Program) -> Tree:
     return tree_of(f, (Value, Stmt), f.lines, leaf, text)
 
 
+def is_users(m: 'CompiledModule') -> bool:
+    """Whether a module is compiled whole: no library has it, or it is the program itself."""
+    # Not `Compiler.is_user_module`: the folder of a program may hold the library, too.
+    return m.is_entry_point or not require_current_compiler()._is_lib_module(m)
+
+
 def _by_name(modules: 'Sequence[CompiledModule]') -> _Files:
     # The file of the entry module is the one every caller names.
     if not any(m.is_entry_point for m in modules):
@@ -283,7 +290,7 @@ def _lowered(files: _Files) -> Program:
     _refuse_settings(files, [name for name, m in files.items() if m.ast.directives.ext_module],
                      "an extension module")
     try:
-        program = lower(files.values())
+        program = lower(files.values(), is_users)
     except Refused as e:
         for module, problem in e.problems:
             if not isinstance(problem, NotSupported):

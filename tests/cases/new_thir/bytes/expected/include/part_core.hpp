@@ -9,7 +9,7 @@ namespace tpyapp::part_core {
 ::tpy::Bytes plain(::tpy::BytesView s);
 
 // def joined(a: bytes, b: bytes, end: bytes = b"!") -> bytes:
-::tpy::Bytes joined(::tpy::BytesView a, ::tpy::BytesView b, ::tpy::BytesView end);
+::tpy::Bytes joined(::tpy::BytesView a, ::tpy::BytesView b, ::tpy::BytesView end = ::tpy::bytes_literal("!", 1));
 
 // def longest(a: bytes, b: bytes) -> bytes:
 ::tpy::Bytes longest(::tpy::BytesView a, ::tpy::BytesView b);

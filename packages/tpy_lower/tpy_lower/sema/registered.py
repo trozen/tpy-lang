@@ -21,7 +21,7 @@ from tpyc.typesys import FunctionInfo, MethodSignature, NominalType, ProtocolInf
 
 from tpy_thir import ClassId
 
-from ..errors import MissingFact, NotSupported
+from ..errors import NotSupported
 
 if TYPE_CHECKING:
     # It imports the backend, which imports this package.
@@ -153,17 +153,6 @@ def class_id(c: Cls) -> ClassId:
 
 def id_of(t: RecordInfo | ProtocolInfo | NominalType) -> ClassId:
     return ClassId(t.qualified_name().removesuffix("." + t.name), t.name)
-
-
-def declaring(c: Cls) -> SemanticAnalyzer:
-    """The analyzer of the module that the class is written in, the only one that knows the
-    expressions there."""
-    assert isinstance(c.info, RecordInfo)
-    module = c.info.defining_module or class_id(c).module
-    found = require_current_compiler().compiled_module(module)
-    if found is None or found.analyzer is None:
-        raise MissingFact(None, f"analyzer of {module}", "the compiler")
-    return found.analyzer
 
 
 def is_protocol(c: Cls) -> bool:

@@ -6,6 +6,7 @@
 #include "part_parameters.hpp"
 #include "part_locals.hpp"
 #include "part_loops.hpp"
+#include "part_float_order.hpp"
 
 namespace tpyapp::main {
 
@@ -445,6 +446,7 @@ void loop_over_a_global() {
 
 // from part_constants import constants
 // from part_conversions import conversions
+// from part_float_order import float_order
 // from part_locals import second_names
 // from part_loops import loops
 // from part_operators import operators
@@ -470,6 +472,7 @@ void loop_over_a_global() {
 // parameters()
 // second_names()
 // loops()
+// float_order()
 // loop_over_a_global()
 // print(saved_in_a_return())
 // saved_in_a_bound()
@@ -510,6 +513,7 @@ void __tpy_init() {
     ::tpyapp::part_parameters::parameters();
     ::tpyapp::part_locals::second_names();
     ::tpyapp::part_loops::loops();
+    ::tpyapp::part_float_order::float_order();
     ::tpyapp::main::loop_over_a_global();
     std::cout << ::tpyapp::main::saved_in_a_return() << "\n";
     ::tpyapp::main::saved_in_a_bound();

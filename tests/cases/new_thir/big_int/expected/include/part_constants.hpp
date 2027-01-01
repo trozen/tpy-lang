@@ -6,10 +6,10 @@
 namespace tpyapp::part_constants {
 
 // def same(n: int = 7) -> int:
-::tpy::BigInt same(const ::tpy::BigInt& n);
+::tpy::BigInt same(const ::tpy::BigInt& n = ::tpy::BigInt(7));
 
 // def large(n: int = 100000000000000000000) -> int:
-::tpy::BigInt large(const ::tpy::BigInt& n);
+::tpy::BigInt large(const ::tpy::BigInt& n = ::tpy::BigInt::from_str("100000000000000000000"));
 
 // def constants():
 void constants();

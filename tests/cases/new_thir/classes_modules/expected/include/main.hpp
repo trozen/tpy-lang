@@ -7,6 +7,15 @@ namespace tpyapp::main {
 
 struct Point;
 
+struct Point {
+    std::string x;
+
+    // def __init__(self, x: str) -> None:
+    explicit Point(std::string_view x);
+
+    explicit Point(::tpy::Placeholder) {}
+};
+
 // def used() -> None:
 void used();
 
@@ -17,15 +26,6 @@ void each_other();
 void main();
 
 void __tpy_init();
-
-struct Point {
-    std::string x;
-
-    // def __init__(self, x: str) -> None:
-    explicit Point(std::string_view x);
-
-    explicit Point(::tpy::Placeholder) {}
-};
 
 // def __init__(self, x: str) -> None:
 //     self.x = x

@@ -8,13 +8,6 @@ namespace tpyapp::cars {
 
 struct Car;
 
-// def where(k: int32) -> Own[Point]:
-::tpyapp::shapes::Point where(int32_t k);
-
-// def same(p: Point) -> Point:
-::tpyapp::shapes::Point& same(::tpyapp::shapes::Point& p);
-
-
 struct Car {
     int32_t pos{};
 
@@ -29,6 +22,13 @@ struct Car {
     // def where(self) -> Own[Point]:
     ::tpyapp::shapes::Point where();
 };
+
+// def where(k: int32) -> Own[Point]:
+::tpyapp::shapes::Point where(int32_t k);
+
+// def same(p: Point) -> Point:
+::tpyapp::shapes::Point& same(::tpyapp::shapes::Point& p);
+
 
 // def __init__(self, p: Point) -> None:
 //     self.pos = p.x

@@ -9,6 +9,28 @@ namespace tpyapp::part_kept {
 struct Pair;
 struct Halfway;
 
+using namespace std::string_view_literals;
+
+struct Pair {
+    std::string first;
+    std::string second;
+
+    // def __init__(self, a: str) -> None:
+    explicit Pair(std::string_view a);
+
+    explicit Pair(::tpy::Placeholder) {}
+};
+
+struct Halfway {
+    std::string first;
+    std::string second;
+
+    // def __init__(self, a: str, k: int32) -> None:
+    explicit Halfway(std::string_view a, int32_t k);
+
+    explicit Halfway(::tpy::Placeholder) {}
+};
+
 // def read_later(d: Doc, a: str) -> str:
 std::string read_later(::tpyapp::fixtures::Doc& d, std::string_view a);
 
@@ -66,28 +88,6 @@ void readonly_by_a_name(::tpyapp::fixtures::Doc& d, std::string_view a);
 // def kept(a: str) -> None:
 void kept(std::string_view a);
 
-
-using namespace std::string_view_literals;
-
-struct Pair {
-    std::string first;
-    std::string second;
-
-    // def __init__(self, a: str) -> None:
-    explicit Pair(std::string_view a);
-
-    explicit Pair(::tpy::Placeholder) {}
-};
-
-struct Halfway {
-    std::string first;
-    std::string second;
-
-    // def __init__(self, a: str, k: int32) -> None:
-    explicit Halfway(std::string_view a, int32_t k);
-
-    explicit Halfway(::tpy::Placeholder) {}
-};
 
 // def __init__(self, a: str) -> None:
 //     self.first = a + ", built"

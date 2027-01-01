@@ -9,6 +9,18 @@ struct Doc;
 
 extern std::string G;
 
+struct Doc {
+    std::string text;
+
+    // def __init__(self, text: str) -> None:
+    explicit Doc(std::string_view text);
+
+    explicit Doc(::tpy::Placeholder) {}
+
+    // def get(self) -> str:
+    std::string get();
+};
+
 // def louder(s: str) -> str:
 std::string louder(std::string_view s);
 
@@ -46,18 +58,6 @@ void run(std::string_view a);
 void main();
 
 void __tpy_init();
-
-struct Doc {
-    std::string text;
-
-    // def __init__(self, text: str) -> None:
-    explicit Doc(std::string_view text);
-
-    explicit Doc(::tpy::Placeholder) {}
-
-    // def get(self) -> str:
-    std::string get();
-};
 
 // def __init__(self, text: str) -> None:
 //     self.text = text

@@ -17,25 +17,17 @@ extern Item* G;
 extern Item* H;
 extern ::tpyapp::limits::Far* F;
 
-// def function() -> None:
-void function();
-
-// def constructor() -> None:
-void constructor();
-
-void __tpy_init();
-
 using namespace std::string_view_literals;
 
 struct Item {
-    int32_t k{4};
+    int32_t k{::tpyapp::limits::LIMIT};
     int32_t m{16};
     int32_t low{-2147483647 - 1};
     double f{3.0};
     bool b{true};
     ::tpy::BigInt big{::tpy::BigInt::from_str("100000000000000000000000")};
     std::string s{"x\000y"sv};
-    std::string t{"nm"};
+    std::string t{::tpyapp::limits::NAME};
     ::tpy::Bytes raw{::tpy::bytes_literal("a\000", 2)};
 
     explicit Item();
@@ -96,6 +88,14 @@ struct Sometimes {
 
     explicit Sometimes(::tpy::Placeholder) : n{} {}
 };
+
+// def function() -> None:
+void function();
+
+// def constructor() -> None:
+void constructor();
+
+void __tpy_init();
 
 // def change(self) -> None:
 //     self.k += 1

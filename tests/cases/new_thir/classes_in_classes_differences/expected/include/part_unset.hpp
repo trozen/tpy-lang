@@ -14,16 +14,6 @@ struct Inside;
 struct Outside;
 struct Bare;
 
-// def unset() -> None:
-void unset();
-
-// def bare() -> None:
-void bare();
-
-// def main() -> None:
-void main();
-
-
 using namespace std::string_view_literals;
 
 struct Loud {
@@ -31,7 +21,7 @@ struct Loud {
     std::string s{};
 
     // def __init__(self, n: int32 = 5) -> None:
-    explicit Loud(int32_t n);
+    explicit Loud(int32_t n = 5);
 
     explicit Loud(::tpy::Placeholder) {}
 };
@@ -99,6 +89,16 @@ struct Bare {
     explicit Bare();
     explicit Bare(::tpy::Placeholder) {}
 };
+
+// def unset() -> None:
+void unset();
+
+// def bare() -> None:
+void bare();
+
+// def main() -> None:
+void main();
+
 
 // def __init__(self, n: int32 = 5) -> None:
 //     print("Loud", n)

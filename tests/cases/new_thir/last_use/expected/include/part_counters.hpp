@@ -7,6 +7,15 @@ namespace tpyapp::part_counters {
 
 struct Sum;
 
+struct Sum {
+    ::tpy::BigInt last;
+
+    // def __init__(self) -> None:
+    explicit Sum();
+
+    explicit Sum(::tpy::Placeholder) {}
+};
+
 // def in_its_variable(s: Sum, n: int) -> None:
 void in_its_variable(Sum& s, const ::tpy::BigInt& n);
 
@@ -25,15 +34,6 @@ void apart(Sum& s, const ::tpy::BigInt& n);
 // def counters():
 void counters();
 
-
-struct Sum {
-    ::tpy::BigInt last;
-
-    // def __init__(self) -> None:
-    explicit Sum();
-
-    explicit Sum(::tpy::Placeholder) {}
-};
 
 // def __init__(self) -> None:
 //     self.last = 0

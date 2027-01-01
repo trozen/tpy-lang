@@ -8,10 +8,6 @@ namespace tpyapp::part_shout {
 
 struct Loud;
 
-// def print(x: str) -> None:
-void print(std::string_view x);
-
-
 struct Loud {
     int32_t n{};
 
@@ -20,6 +16,10 @@ struct Loud {
 
     explicit Loud(::tpy::Placeholder) {}
 };
+
+// def print(x: str) -> None:
+void print(std::string_view x);
+
 
 // def __init__(self, n: int32) -> None:
 //     plain("loud")

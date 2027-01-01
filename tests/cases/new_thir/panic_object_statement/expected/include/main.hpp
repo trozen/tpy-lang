@@ -7,14 +7,6 @@ namespace tpyapp::main {
 
 struct P;
 
-// def take(p: Own[P], new: Own[P], k: int32, q: P) -> int32:  # tpyc: warning(/'p' is never/) warning(/'new' is never/)
-int32_t take(P&& p, P&& new_, int32_t k, P& q);
-
-// def main() -> None:
-void main();
-
-void __tpy_init();
-
 struct P {
     int32_t n{};
     std::string name;
@@ -27,6 +19,14 @@ struct P {
     // def bump(self, by: int32) -> int32:
     int32_t bump(int32_t by);
 };
+
+// def take(p: Own[P], new: Own[P], k: int32, q: P) -> int32:  # tpyc: warning(/'p' is never/) warning(/'new' is never/)
+int32_t take(P&& p, P&& new_, int32_t k, P& q);
+
+// def main() -> None:
+void main();
+
+void __tpy_init();
 
 // def __init__(self, n: int32, name: str) -> None:
 //     self.n = n

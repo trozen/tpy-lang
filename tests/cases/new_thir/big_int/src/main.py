@@ -3,6 +3,7 @@
 from tpy import *
 from part_constants import constants
 from part_conversions import conversions
+from part_float_order import float_order
 from part_locals import second_names
 from part_loops import loops
 from part_operators import operators
@@ -236,6 +237,7 @@ conversions()
 parameters()
 second_names()
 loops()
+float_order()
 loop_over_a_global()
 print(saved_in_a_return())
 saved_in_a_bound()

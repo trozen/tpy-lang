@@ -36,7 +36,7 @@ bool behind_and(::tpy::BytesView a, bool c);
 ::tpy::Bytes inside_itself(::tpy::BytesView s);
 
 // def ends(s: bytes, end: bytes = b"a\0b") -> bytes:
-::tpy::Bytes ends(::tpy::BytesView s, ::tpy::BytesView end);
+::tpy::Bytes ends(::tpy::BytesView s, ::tpy::BytesView end = ::tpy::bytes_literal("a\000b", 3));
 
 // def places():
 void places();

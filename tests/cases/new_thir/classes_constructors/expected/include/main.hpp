@@ -20,26 +20,6 @@ extern std::string last;
 extern ::tpy::Bytes bits;
 extern ::tpy::BigInt big;
 
-// def one() -> int32:
-int32_t one();
-
-// def say(n: int32) -> int32:
-int32_t say(int32_t n);
-
-// def dropped(n: int32) -> None:
-void dropped(int32_t n);
-
-// def plain() -> None:
-void plain();
-
-// def one_argument() -> None:
-void one_argument();
-
-// def main() -> None:
-void main();
-
-void __tpy_init();
-
 using namespace std::string_view_literals;
 
 struct Plain {
@@ -139,6 +119,26 @@ struct Empty {
     // def two(self) -> int32:
     int32_t two();
 };
+
+// def one() -> int32:
+int32_t one();
+
+// def say(n: int32) -> int32:
+int32_t say(int32_t n);
+
+// def dropped(n: int32) -> None:
+void dropped(int32_t n);
+
+// def plain() -> None:
+void plain();
+
+// def one_argument() -> None:
+void one_argument();
+
+// def main() -> None:
+void main();
+
+void __tpy_init();
 
 // def __init__(self, a: int32, name: str) -> None:
 //     self.b = a * 2

@@ -11,7 +11,6 @@ namespace tpyapp::right {
 
 struct Right;
 
-
 struct Right {
     int32_t n{};
     std::string name;

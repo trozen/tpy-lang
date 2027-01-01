@@ -21,7 +21,7 @@ namespace tpyapp::part_parameters {
 ::tpy::BigInt recursive(const ::tpy::BigInt& __param_n, int32_t depth);
 
 // def with_default(n: int = 100000000000000000000) -> int:
-::tpy::BigInt with_default(const ::tpy::BigInt& __param_n);
+::tpy::BigInt with_default(const ::tpy::BigInt& __param_n = ::tpy::BigInt::from_str("100000000000000000000"));
 
 // def only_read(a: int, b: int) -> int:
 ::tpy::BigInt only_read(const ::tpy::BigInt& a, const ::tpy::BigInt& b);

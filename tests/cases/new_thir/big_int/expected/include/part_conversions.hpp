@@ -29,6 +29,12 @@ int32_t of_int32(int32_t k);
 // def narrowed_unwritten(k: int32, n: int) -> int32:
 int32_t narrowed_unwritten(int32_t k, const ::tpy::BigInt& n);
 
+// def as_float(n: int) -> float:
+double as_float(const ::tpy::BigInt& n);
+
+// def among_floats(x: float, n: int):
+void among_floats(double x, const ::tpy::BigInt& n);
+
 // def conversions():
 void conversions();
 

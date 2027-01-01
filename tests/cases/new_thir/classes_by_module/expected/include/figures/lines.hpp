@@ -7,7 +7,6 @@ namespace tpyapp::figures::lines {
 
 struct Line;
 
-
 struct Line {
     int32_t length{};
 

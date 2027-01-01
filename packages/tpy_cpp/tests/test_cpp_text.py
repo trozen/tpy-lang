@@ -391,6 +391,23 @@ def gaps(fn: Any, r: MirResult | None = None) -> list[tuple[int | None, str]]:
     return [(g.line, g.what) for g in e.value.found]
 
 
+@pytest.mark.parametrize("fn, text", [
+    (PLUS, "(K + 1)"), (TWICE, "((K + K))"), (BOUND, None), (FOREIGN, None),
+])
+def test_what_a_native_function_gives_is_a_constant(fn: FunctionDecl, text: str | None) -> None:
+    fn = replace(fn, id=replace(fn.id, name="known"), body=replace(
+        fn.native, effects=Effects(True)))
+    k, made = Global("main", None, "K"), Global("main", None, "MADE")
+    given = (GlobalDecl(k, I32, final=True, value=num(3)),
+             GlobalDecl(made, I32, final=True, value=call(fn.id, Read(k), gives=I32)))
+    if text is None:
+        with pytest.raises(Gaps) as e:
+            files(fn, globals=given)
+        assert [type(g) for g in e.value.found] == [NotPrinted]
+    else:
+        assert f"inline const int32_t MADE = {text};" in files(fn, globals=given)["main"].header
+
+
 @pytest.mark.parametrize("v, what", [
     (Literal("a", Char()), "a constant of the type char"),
     (call(MORE.id, num(1), gives=I32), "the C++ text 'f({0}, {1})' of more"),
@@ -962,6 +979,9 @@ def test_operations_on_numbers_of_the_type_int() -> None:
     assert of_big(Convert(a, I32, True), I32) == "a.to_fixed_check<int32_t>()"
     assert of_big(Convert(total, FixedInt(8, False), True), FixedInt(8, False)) == (
         "(a + b).to_fixed_check<uint8_t>()")
+    assert of_big(Convert(total, Float(), True), Float()) == "static_cast<double>(a + b)"
+    assert of_big(Convert(a, Float(32), True), Float(32)) == (
+        "static_cast<float>(static_cast<double>(a))")
 
 
 def test_what_has_no_cpp_on_numbers_of_the_type_int() -> None:
