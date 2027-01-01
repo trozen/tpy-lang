@@ -24,7 +24,23 @@ inline constexpr double QUOT = (::tpy::truediv(A, B));
 inline constexpr double FLR = (::tpy::floordiv(A, B));
 // MODR: Final[float] = A % B
 inline constexpr double MODR = (::tpy::fmod(A, B));
+// ONE: Final[float] = 1.0
+inline constexpr double ONE = 1.0;
+// TENTH: Final[float] = 0.1
+inline constexpr double TENTH = 0.1;
+// BIG: Final[float] = 1e300
+inline constexpr double BIG = 1e+300;
+// SEVEN: Final[float] = 7.0
+inline constexpr double SEVEN = 7.0;
+// MOD_BELOW: Final[float] = ONE % TENTH  # the rounded quotient is 10, the true one below it
+inline constexpr double MOD_BELOW = (::tpy::fmod(ONE, TENTH));
+// MOD_BIG: Final[float] = BIG % SEVEN  # the quotient does not fit into 64 bits
+inline constexpr double MOD_BIG = (::tpy::fmod(BIG, SEVEN));
+// MOD_SIGN: Final[float] = -ONE % TENTH  # the sign of the divisor
+inline constexpr double MOD_SIGN = (::tpy::fmod(-(ONE), TENTH));
 
+// def mod(a: float, b: float) -> float:
+double mod(double a, double b);
 // def main() -> None:
 void main();
 

@@ -4,12 +4,22 @@
 namespace tpyapp::main {
 
 
+// def mod(a: float32, b: float32) -> float32:
+//     return a % b
+float mod(float a, float b) {
+    return (::tpy::fmod_f32(a, b));
+}
+
 // def main() -> None:
 //     print(SUM, DIFF, PROD)
 //     print(QUOT, FLR, MODR)
+//     print(MOD_BELOW, MOD_BIG, MOD_SIGN)
+//     print(mod(ONE, TENTH), mod(BIG, SEVEN), mod(-ONE, TENTH))
 void main() {
     std::cout << ::tpy::print_float(static_cast<double>(SUM)) << " " << ::tpy::print_float(static_cast<double>(DIFF)) << " " << ::tpy::print_float(static_cast<double>(PROD)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(static_cast<double>(QUOT)) << " " << ::tpy::print_float(static_cast<double>(FLR)) << " " << ::tpy::print_float(static_cast<double>(MODR)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(static_cast<double>(MOD_BELOW)) << " " << ::tpy::print_float(static_cast<double>(MOD_BIG)) << " " << ::tpy::print_float(static_cast<double>(MOD_SIGN)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(static_cast<double>(::tpyapp::main::mod(ONE, TENTH))) << " " << ::tpy::print_float(static_cast<double>(::tpyapp::main::mod(BIG, SEVEN))) << " " << ::tpy::print_float(static_cast<double>(::tpyapp::main::mod(-(ONE), TENTH))) << "\n" << ::tpy::check_signals;
 }
 
 // # Final[float32] with arithmetic between Finals and literals.

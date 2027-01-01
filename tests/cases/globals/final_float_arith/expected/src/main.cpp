@@ -4,12 +4,22 @@
 namespace tpyapp::main {
 
 
+// def mod(a: float, b: float) -> float:
+//     return a % b
+double mod(double a, double b) {
+    return (::tpy::fmod(a, b));
+}
+
 // def main() -> None:
 //     print(SUM, DIFF, PROD)
 //     print(QUOT, FLR, MODR)
+//     print(MOD_BELOW, MOD_BIG, MOD_SIGN)
+//     print(mod(ONE, TENTH), mod(BIG, SEVEN), mod(-ONE, TENTH))
 void main() {
     std::cout << ::tpy::print_float(SUM) << " " << ::tpy::print_float(DIFF) << " " << ::tpy::print_float(PROD) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(QUOT) << " " << ::tpy::print_float(FLR) << " " << ::tpy::print_float(MODR) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(MOD_BELOW) << " " << ::tpy::print_float(MOD_BIG) << " " << ::tpy::print_float(MOD_SIGN) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpyapp::main::mod(ONE, TENTH)) << " " << ::tpy::print_float(::tpyapp::main::mod(BIG, SEVEN)) << " " << ::tpy::print_float(::tpyapp::main::mod(-(ONE), TENTH)) << "\n" << ::tpy::check_signals;
 }
 
 // # Final[float] with arithmetic between Finals and literals.
