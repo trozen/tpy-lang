@@ -18,6 +18,7 @@
 #include <expected>
 #include <format>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -1139,6 +1140,25 @@ TPY_ALWAYS_INLINE constexpr double floordiv(double a, double b) {
 #endif
 }
 
+#if !TPY_CMATH_CONSTEXPR
+// std::fmod for constant evaluation. `a - trunc(a / b) * b` rounds; here every
+// doubling, halving and subtraction is exact. `b` is not zero.
+template <typename T>
+consteval T exact_fmod(T a, T b) {
+    constexpr T inf = std::numeric_limits<T>::infinity();
+    T rest = a < 0 ? -a : a;
+    const T divisor = b < 0 ? -b : b;
+    if (a != a || b != b || rest == inf) return std::numeric_limits<T>::quiet_NaN();
+    if (divisor == inf) return a;
+    T step = divisor;
+    while (step <= rest / 2) step *= 2;
+    for (; rest >= divisor; step /= 2) {
+        if (rest >= step) rest -= step;
+    }
+    return a < 0 ? -rest : rest;
+}
+#endif
+
 inline constexpr double fmod(double a, double b) {
     if (b == 0.0) raise_zero_division_error("float modulo");
     // Python's `%` uses floor semantics (sign-of-divisor) where C's std::fmod
@@ -1150,8 +1170,7 @@ inline constexpr double fmod(double a, double b) {
 #else
     double m;
     if consteval {
-        long long i = static_cast<long long>(a / b);
-        m = a - static_cast<double>(i) * b;
+        m = exact_fmod(a, b);
     } else {
         m = std::fmod(a, b);
     }
@@ -1193,8 +1212,7 @@ inline constexpr float fmod_f32(float a, float b) {
 #else
     float m;
     if consteval {
-        long long i = static_cast<long long>(a / b);
-        m = a - static_cast<float>(i) * b;
+        m = exact_fmod(a, b);
     } else {
         m = std::fmod(a, b);
     }

@@ -24,7 +24,23 @@ inline constexpr float QUOT = (::tpy::truediv_f32(A, B));
 inline constexpr float FLR = (::tpy::floordiv_f32(A, B));
 // MODR: Final[float32] = A % B
 inline constexpr float MODR = (::tpy::fmod_f32(A, B));
+// ONE: Final[float32] = float32(1.0)
+inline constexpr float ONE = static_cast<float>(1.0);
+// TENTH: Final[float32] = float32(0.1)
+inline constexpr float TENTH = static_cast<float>(0.1);
+// BIG: Final[float32] = float32(1e30)
+inline constexpr float BIG = static_cast<float>(1e+30);
+// SEVEN: Final[float32] = float32(7.0)
+inline constexpr float SEVEN = static_cast<float>(7.0);
+// MOD_BELOW: Final[float32] = ONE % TENTH  # the rounded quotient is 10, the true one below it
+inline constexpr float MOD_BELOW = (::tpy::fmod_f32(ONE, TENTH));
+// MOD_BIG: Final[float32] = BIG % SEVEN  # the quotient does not fit into 64 bits
+inline constexpr float MOD_BIG = (::tpy::fmod_f32(BIG, SEVEN));
+// MOD_SIGN: Final[float32] = -ONE % TENTH  # the sign of the divisor
+inline constexpr float MOD_SIGN = (::tpy::fmod_f32(-(ONE), TENTH));
 
+// def mod(a: float32, b: float32) -> float32:
+float mod(float a, float b);
 // def main() -> None:
 void main();
 

@@ -1,2 +1,3 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@15:0: covered (storage: no_proof_required), summary: known
+main::mod@23:0: covered (storage: no_proof_required), summary: known
+main::main@26:0: covered (storage: no_proof_required), summary: known
