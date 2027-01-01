@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 
-from .nodes import Body, FuncId, Global
+from .nodes import Body, FuncId, Global, Literal
 from .types import ClassId, ClassType, Type, TypeVar
 
 
@@ -50,9 +50,14 @@ class LocalDecl:
 
 @dataclass(frozen=True)
 class FieldDecl:
-    """A field of a class: `x` in `class P: x: int32`."""
+    """A field of a class: `x` in `class P: x: int32`.
+
+      `default`: the constant of the type that the field of a new object holds until a
+          constructor stores it: the 3 of `x: int32 = 3`. None: the class gives none.
+    """
     name: str
     type: Type
+    default: Literal | None = None
 
 
 class ParamKind(Enum):
@@ -268,8 +273,9 @@ class FunctionDecl:
       `params`: with `self` as the first of a method or constructor.
       `result`: what it returns, `Unit` where that is nothing.
       `body`: its statements; or a `NativeFunction`, where the outputs provide it; or
-          None: a method that a protocol asks for, a constructor that only sets
-          every field to its default, or a function whose body is not lowered yet.
+          None: a method that a protocol asks for, or a function whose body is not
+          lowered. The constructor of a class of the program that declares none has a
+          body, too: it stores a new object to each field with an object.
       `type_params`: those of its class or protocol, then its own.
       `locals`: its local variables, without the parameters.
       `noalloc`: the source promises that it allocates nothing.
@@ -403,14 +409,17 @@ class GlobalDecl:
           change.
       `bindings`: how an output spells it, by the name of the output (`cpp`), where
           the outputs provide it.
+      `value`: what a class variable has before any code runs. None for a name of a
+          module, whose code stores to it, and for what the outputs provide.
 
     Only the code of its module stores to a final one, at one place that is in no
-    loop.
+    loop; the `value` counts as that.
     """
     place: Global
     type: Type
     final: bool = False
     bindings: Mapping[str, Binding] = field(default_factory=dict)
+    value: Literal | None = None
 
 
 @dataclass(frozen=True)

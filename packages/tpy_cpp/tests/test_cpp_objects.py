@@ -17,10 +17,11 @@ from thir_samples import (
 from tpy_cpp import Home, Source, Sources, print_program
 from tpy_mir import BodyId, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Table
 from tpy_thir import (
-    BigInt, Binding, BindingKind, Block, Bytes, Call, ClassDecl, ClassId, ClassType, Convert, Copy,
-    Effects, ExprStmt, Field, FieldDecl, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl,
-    If, Local, LocalDecl, LocalKind, Module, Move, NativeFunction, ParamDecl, Pointee, Program,
-    Read, Ref, Return, Stmt, Store, Type, Value, While, check, number, walk,
+    BigInt, Binding, BindingKind, Block, Borrow, Bytes, Call, ClassDecl, ClassId, ClassType,
+    Convert, Copy, Effects, ExprStmt, Field, FieldDecl, FixedInt, Float, FuncId, FunctionDecl,
+    FunctionKind, Global, GlobalDecl, If, Literal, Local, LocalDecl, LocalKind, Module, Move,
+    NativeFunction, ParamDecl, Pointee, Program, Read, Ref, Return, Stmt, Store, Type, Value,
+    While, check, number, walk,
 )
 
 OBJ, REF, LOOK = ClassType(P), Ref(ClassType(P)), Ref(ClassType(P), readonly=True)
@@ -97,6 +98,11 @@ def result(fn: FunctionDecl, saved: Mapping[int | None, Saves] | None = None,
     return r
 
 
+def _cpp_name(name: str) -> str:
+    """As the compiler's: C++ keeps every name with `__` in front for itself."""
+    return f"py{name}" if name.startswith("__") else {"new": "new_"}.get(name, name)
+
+
 def files(*functions: FunctionDecl, results: Mapping[FuncId, MirResult] | None = None,
           code: FunctionDecl | None = None, classes: tuple[ClassDecl, ...] = CLASSES,
           globals: tuple[GlobalDecl, ...] = (), sources: Mapping[str, Source] | None = None,
@@ -109,7 +115,7 @@ def files(*functions: FunctionDecl, results: Mapping[FuncId, MirResult] | None =
     program = Program(modules, all_, (*VIEWS, *classes), (), globals, "main", BUILTINS)
     assert check(program) == ()
     answers = {fn.id: (results or {}).get(fn.id) or result(fn) for fn in all_}
-    return print_program(program, answers, HOMES, lambda n: {"new": "new_"}.get(n, n), is_kept,
+    return print_program(program, answers, HOMES, _cpp_name, is_kept,
                          sources=sources or {})
 
 
@@ -161,9 +167,10 @@ P on(P&& p);
 void __tpy_init();
 
 struct P {
-    int32_t n;
+    int32_t n{};
 
     explicit P(int32_t n);
+    explicit P(::tpy::Placeholder) {}
 
     void bump(int32_t by);
     // def get(self) -> int:
@@ -176,6 +183,7 @@ struct R {
     std::string name;
 
     explicit R(std::string_view name);
+    explicit R(::tpy::Placeholder) {}
 
     void rename(std::string_view s);
 };
@@ -216,6 +224,29 @@ def test_a_constructor() -> None:
     assert "inline P::P(int32_t n) {\n    this->n = 2;\n}" in header
 
 
+@pytest.mark.parametrize("t, value, cpp", [
+    (I32, 3, "int32_t m{3};"), (FixedInt(64), -2**63, "int64_t m{-9223372036854775807 - 1};"),
+    (Float(), 0.5, "double m{0.5};"), (STR, "a", 'std::string m{"a"};'),
+    (STR, "a\0b", 'std::string m{"a\\000b"sv};'), (STR, "", 'std::string m{""};'),
+    (BOOL, False, "bool m{false};"), (BigInt(), 3, "::tpy::BigInt m{::tpy::BigInt(3)};"),
+    (Bytes(), b"ab", '::tpy::Bytes m{::tpy::bytes_literal("ab", 2)};'),
+])
+def test_a_field_with_a_default(t: Type, value: Any, cpp: str) -> None:
+    classes = (replace(CLASSES[0], fields=(
+        FieldDecl("n", I32), FieldDecl("m", t, Literal(value, t)))), CLASSES[1])
+    header = files(classes=classes)["main"].header
+    assert f"    {cpp}\n" in header
+    # C++ has to be told what `sv` means before the class that uses it.
+    sv = "using namespace std::string_view_literals;"
+    assert (sv in header) == ("sv" in cpp)
+    assert sv not in header[header.index("struct P {"):]
+    # A constructor that sets the field takes nothing away: the one for a placeholder does not.
+    fn = number(init(Store(through("self", "n"), num(1)),
+                     Store(through("self", "m"), Literal(value, t))))
+    got = files(fn, classes=classes)["main"].header
+    assert "\n    : n(1), m(" in got and f"    {cpp}\n" in got
+
+
 def test_a_constructor_that_only_takes_its_own_class_copies_in_cpp() -> None:
     fn = number(init(Store(through("self", "n"), Read(through("p", "n"))), params=(("p", REF),)),
                 lambda n: 7)
@@ -237,11 +268,100 @@ def test_a_class_with_the_name_of_a_namespace_that_all_cpp_uses(name: str) -> No
         classes=(*CLASSES, made))
 
 
+def test_the_variables_of_a_class() -> None:
+    mine, theirs = Global("main", "P", "new"), Global("other", "A", "n")
+    text = Global("main", "P", "text")
+    reads = method("sum", ("a", I32), result=I32, body=(
+        Return(op("add", Read(mine), Read(theirs), checks=("overflow",))),))
+    # The parameter hides the class.
+    hides = method("hides", ("P", I32), body=(Store(mine, read("P")),))
+    got = two_modules(reads, hides, f(Store(theirs, num(2)), ExprStmt(Read(text))), globals=(
+        GlobalDecl(mine, I32, value=num(3)), GlobalDecl(theirs, I32, value=num(4)),
+        GlobalDecl(text, STR, final=True, value=Literal("a\0b", STR))))
+    header = got["main"].header
+    # They stand in the class, before the fields; no other file declares them.
+    assert ("struct P {\n    static inline int32_t new_{3};\n"
+            '    static constexpr std::string_view text = "a\\000b"sv;\n\n    int32_t n{};\n') in header
+    assert "extern" not in header
+    assert header.index("using namespace std::string_view_literals;") < header.index("struct P {")
+    assert "return ::tpy::add_check<int32_t>(P::new_, ::app::other::A::n);" in header
+    assert '#include "other.hpp"' in header
+    assert "::app::main::P::new_ = P;" in header
+    assert "    ::app::other::A::n = 2;\n" in got["main"].code and "P::text" in got["main"].code
+
+
+@pytest.mark.parametrize("t, value, cpp", [
+    (I32, -2**31, "constexpr int32_t m = -2147483647 - 1;"),
+    (BOOL, True, "constexpr bool m = true;"), (Float(), 0.5, "constexpr double m = 0.5;"),
+    (STR, "a", 'constexpr std::string_view m = "a";'),
+    (BigInt(), 3, "inline const ::tpy::BigInt m = ::tpy::BigInt(3);"),
+])
+def test_a_constant_of_a_class(t: Type, value: Any, cpp: str) -> None:
+    m = Global("main", "P", "m")
+    for final, line in ((True, cpp), (False, "inline ")):
+        got = files(globals=(GlobalDecl(m, t, final, value=Literal(value, t)),))["main"].header
+        assert f"    static {line}" in got
+
+
+def test_a_text_that_no_file_can_hold_is_refused_at_its_variable() -> None:
+    m = Global("main", "P", "m")
+    assert refused(globals=(GlobalDecl(m, STR, value=text("\udcab")),)) == [
+        ("a text with half a character in it", None, (P, "m"))]
+
+
+@pytest.mark.parametrize("final, given", [(True, "std::string(P::m)"), (False, "P::m")])
+def test_a_constant_text_is_a_view(final: bool, given: str) -> None:
+    # A new text is made of it only where one is due, and there C++ has to be told.
+    m = Global("main", "P", "m")
+    fn = func("f", result=STR, body=(Return(Read(m)),))
+    got = files(fn, globals=(GlobalDecl(m, STR, final, value=text("a")),))["main"].code
+    assert f"return {given};" in got
+
+
+def test_a_member_that_hides_the_class_of_another() -> None:
+    # `R: R` and `at: P` beside a class variable `P`: C++ would take the names for the members.
+    outer = ClassId("main", "O")
+    classes = (*CLASSES, ClassDecl(outer, (), (
+        FieldDecl("R", ClassType(R)), FieldDecl("at", OBJ), FieldDecl("r", ClassType(R))),
+        copyable=()))
+    p = Global("main", "O", "P")
+    header = files(classes=classes, globals=(GlobalDecl(p, I32, value=num(3)),))["main"].header
+    assert "    ::app::main::R R;\n    ::app::main::P at;\n    ::app::main::R r;\n" in header
+
+
+def test_a_placeholder_makes_no_default() -> None:
+    fields = (FieldDecl("n", I32), FieldDecl("m", STR, text("a")), FieldDecl("k", I32, num(3)),
+              FieldDecl("r", ClassType(R)))
+    header = files(classes=(replace(CLASSES[0], fields=fields), *CLASSES[1:]))["main"].header
+    assert ("    explicit P(::tpy::Placeholder) : m{}, k{}, r(::tpy::Placeholder{}) {}\n"
+            in header)
+
+
+def test_a_special_method_keeps_its_name() -> None:
+    same = method("__eq__", ("other", LOOK), result=BOOL, readonly=True, body=(
+        Return(Literal(True, BOOL)),))
+    # Two methods that differ in what they may do with the object alone.
+    gives = tuple(replace(method("__getitem__", ("k", I32), result=t, readonly=t.readonly, body=(
+        Return(read("self")),)), id=FuncId("main", "P", "__getitem__", k))
+        for k, t in enumerate((REF, LOOK)))
+    named = method("__mine")
+    fn = f(ExprStmt(run(same, read("p"), read("p"))), ExprStmt(run(gives[0], read("p"), num(1))),
+           ExprStmt(run(named, read("p"))), params=(("p", REF),))
+    got = files(same, *gives, named, fn)["main"]
+    assert "    bool __eq__(const P& other) const;\n    P& __getitem__(int32_t k);\n" \
+        "    const P& __getitem__(int32_t k) const;\n" in got.header
+    assert "p.__eq__(p);" in got.code and "p.__getitem__(1);" in got.code
+    assert "py__mine();" in got.header and "p.py__mine();" in got.code
+
+
 def test_a_member_of_a_name_that_is_taken_in_cpp() -> None:
     # Each class is told, also with the same words.
     odd = tuple(replace(c, fields=(*c.fields, FieldDecl(c.id.name, I32))) for c in CLASSES[:2])
     assert refused(classes=(*odd, *CLASSES[2:])) == [
         ("a field with the name of its class", None, (c.id, c.id.name)) for c in odd]
+    named = GlobalDecl(Global("main", "P", "P"), I32, value=num(1))
+    assert refused(globals=(named,)) == [
+        ("a variable of a class with the name of the class", None, (P, "P"))]
     for name, what in (("P", "its class"), ("n", "a field")):
         fn = method(name)
         assert refused(fn) == [(f"a method with the name of {what}", fn.id, None)]
@@ -530,6 +650,21 @@ def test_variables_of_a_module() -> None:
 """ in got.code
 
 
+def test_a_place_of_a_loop_that_is_there_for_good() -> None:
+    g = Global("main", None, "g")
+    loop = While(op("lt", num(0), num(1), type=BOOL), (Store(g, lend()),))
+    code = number(replace(func("__init__", body=(loop,)), locals=(LocalDecl("h", OBJ, HIDDEN),)))
+    [store] = [s for s in walk(code.statements) if isinstance(s, Store) and s.place == g]
+    slot = replace(at(store, optional=True, static=True), starts=False)
+    r = result(code, slots={"h": replace(slot, body=BodyId(code.statements[0].number))})
+    got = files(code=code, results={code.id: r}, globals=(GlobalDecl(g, REF),))["main"]
+    assert """
+        static std::optional<P> __g0;
+        g = &*::tpy::slot_write(__g0, P(1));
+    }
+""" in got.code
+
+
 def test_a_name_that_is_hidden_is_written_in_full() -> None:
     """In a class its fields and methods hide what the module has, in a function its
     parameters and variables do."""
@@ -627,10 +762,87 @@ def test_a_class_with_more_than_plain_objects_has_no_cpp() -> None:
         files(classes=(value, CLASSES[1]))
 
 
-def test_an_object_in_an_object_has_no_cpp() -> None:
-    inner = replace(CLASSES[0], fields=(*CLASSES[0].fields, FieldDecl("r", ClassType(R))))
-    with pytest.raises(Gaps, match="a field of the type R is not supported yet"):
-        files(classes=(inner, CLASSES[1]))
+def in_another(cls: ClassId, at: int, *field: str) -> tuple[ClassDecl, ...]:
+    """The classes with more fields in one of them, each with an object of `cls`."""
+    more = tuple(FieldDecl(x, ClassType(cls)) for x in field)
+    return tuple(replace(c, fields=(*c.fields, *more)) if k == at else c
+                 for k, c in enumerate(CLASSES))
+
+
+def test_an_object_in_an_object() -> None:
+    r = call(R_INIT.id, text("x"), new=True)
+    start = init(Store(through("self", "n"), read("n")), Store(through("self", "r"), r),
+                 params=(("n", I32),))
+    name = Field(Field(Local("p"), "r"), "name")
+    named = func("named", ("r", Ref(ClassType(R))), result=STR, body=(
+        Return(Read(through("r", "name"))),))
+    fn = f(make("p"), Store(name, text("y")), Store(Field(Local("p"), "r"), r),
+           ExprStmt(run(named, Borrow(Field(Local("p"), "r")))),
+           ExprStmt(run(named, Borrow(Field(Pointee(lend()), "r")))),
+           Return(Move(Field(Pointee(lend("k")), "r"))), result=ClassType(R), p=OBJ,
+           hidden=("h", "k"))
+    new_h, new_k = (n for n in walk(fn.statements) if isinstance(n, Block))
+    slots = {"p": at(fn.statements[0]), "h": inside(new_h), "k": inside(new_k)}
+    got = files(start, named, fn, classes=in_another(R, 0, "r"),
+                results={fn.id: result(fn, slots=slots)})["main"]
+    # The class of the field comes first, though it stands after the other one.
+    assert """struct R {
+    std::string name;
+""" in got.header and got.header.index("struct R {") < got.header.index("struct P {")
+    assert "    int32_t n{};\n    R r;\n" in got.header
+    assert "    : n(n), r(R(\"x\")) {}" in got.header
+    assert """
+    P p = P(1);
+    p.r.name = "y";
+    p.r = R("x");
+    ::app::main::named(p.r);
+    ::app::main::named(::tpy::as_mut_lvalue(P(1).r));
+    return std::move(P(1).r);
+""" in got.code
+
+
+def test_an_object_that_a_field_gets_late() -> None:
+    """It starts as a placeholder, in the order of the fields. Every class can be one."""
+    r = call(R_INIT.id, text("x"), new=True)
+    # The answers give the first store alone, and nothing stores `u`.
+    start = number(init(Store(through("self", "s"), r), Store(through("self", "r"), r)))
+    answer = replace(result(start), leading=(start.statements[0].number,))
+    got = files(start, classes=in_another(R, 0, "u", "s", "r"), results={start.id: answer})["main"]
+    assert "    : u(::tpy::Placeholder{}), s(R(\"x\")), r(::tpy::Placeholder{}) {\n" \
+        "    this->r = R(\"x\");\n}" in got.header
+    assert "    explicit P();\n    explicit P(::tpy::Placeholder) : u(::tpy::Placeholder{}), " \
+        "s(::tpy::Placeholder{}), r(::tpy::Placeholder{}) {}\n" in got.header
+    assert "    R u;\n    R s;\n    R r;\n" in got.header
+    assert "    std::string name;\n\n    explicit R(std::string_view name);\n" \
+        "    explicit R(::tpy::Placeholder) {}\n" in got.header
+
+
+def test_every_number_in_a_field_begins_as_nothing() -> None:
+    """The constructor for a placeholder sets none. A text has a value without that."""
+    types = {"a": FixedInt(8), "b": Float(64), "c": BOOL, "d": STR, "e": BigInt()}
+    cls = replace(CLASSES[0], fields=(*CLASSES[0].fields, *(
+        FieldDecl(name, t) for name, t in types.items())))
+    start = init(*(Store(through("self", name), read(name)) for name in types),
+                 params=tuple(types.items()))
+    got = files(start, classes=(cls, CLASSES[1]))["main"].header
+    assert """struct P {
+    int32_t n{};
+    int8_t a{};
+    double b{};
+    bool c{};
+    std::string d;
+    ::tpy::BigInt e;
+""" in got
+
+
+def test_the_header_of_a_class_in_a_field() -> None:
+    # Nothing in the module names that class but the field.
+    held = ClassDecl(A, (), (FieldDecl("n", I32), FieldDecl("b", ClassType(B))), copyable=())
+    other = ClassDecl(B, (), (FieldDecl("n", I32),), copyable=())
+    inits = (init(Store(through("self", "n"), num(1)), cls=c) for c in (A, B))
+    got = files(*map(number, inits), classes=(*CLASSES, held, other))
+    assert '#include <tpy/tpy.hpp>\n#include "third.hpp"\n' in got["other"].header
+    assert '#include "' not in got["third"].header
 
 
 def test_what_is_saved_for_a_view_of_a_field() -> None:

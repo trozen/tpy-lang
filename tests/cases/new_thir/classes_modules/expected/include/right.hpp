@@ -13,11 +13,13 @@ struct Right;
 
 
 struct Right {
-    int32_t n;
+    int32_t n{};
     std::string name;
 
     // def __init__(self, n: int32, name: str) -> None:
     explicit Right(int32_t n, std::string_view name);
+
+    explicit Right(::tpy::Placeholder) {}
 
     // def eat(self, p: left.Left) -> None:
     void eat(::tpyapp::left::Left& p);

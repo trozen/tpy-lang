@@ -18,15 +18,17 @@ from tpy_mir import (
     BodyId, Gaps, Keep, MirResult, MissingAnswer, Saves, Slot, Storage, Table,
 )
 from tpy_thir import (
-    Binding, BindingKind, Block, BuiltinDecl, Bytes, Call, ClassDecl, Effects, ExprStmt, FuncId,
-    FunctionDecl, Global, GlobalDecl, Literal, Local, LocalDecl, Module, NativeFunction, ParamDecl,
-    Program, Read, Return, Stmt, Store, Str, Type, Value, check, number, walk,
+    Binding, BindingKind, Block, BuiltinDecl, Bytes, Call, ClassDecl, ClassId, Effects, ExprStmt,
+    FuncId, FunctionDecl, Global, GlobalDecl, Literal, Local, LocalDecl, Module, NativeFunction,
+    ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, Value, check, number, walk,
 )
 
 STR, BYTES = Str(), Bytes()
 VIEW, OWN = Storage.VIEW, Storage.OWN
 HOMES = {"main": Home("app::prog", "prog.hpp")}
 G = Global("main", None, "G")
+# A constant of a class.
+FINAL = Global("main", "K", "name")
 LONG = "longer than fifteen bytes"
 
 
@@ -71,20 +73,20 @@ def _at(n: Stmt | Value) -> int:
 
 
 def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = (),
-            result: Type = UNIT, params: tuple[tuple[str, Type], ...] = (),
+            keep: Keep = Keep.OWN, result: Type = UNIT, params: tuple[tuple[str, Type], ...] = (),
             storage: Mapping[str, Storage] | None = None, whole: bool = False,
             builtins: tuple[BuiltinDecl, ...] = BUILTINS, views: tuple[ClassDecl, ...] = VIEWS,
             gives: tuple[bool, ...] = (), **locals: Type) -> str:
     """The lines of a function. `moves`: the answers for the operands that may be taken over,
     in the order they stand in, `gives` for the variables that stores give, no where it says
-    nothing. `saved`: what runs before the first statement."""
+    nothing. `saved`: what runs before the first statement, and is kept as `keep`."""
     fn = number(replace(func("f", *params, result=result, body=body),
                         locals=tuple(LocalDecl(n, t) for n, t in locals.items())))
     answers = MirResult(storage=Table("storage", dict(storage or {})))
     for n in walk(fn.statements):
         if isinstance(n, Stmt):
             answers.saves.put(_at(n), Saves(tuple(
-                (s, Keep.OWN) for s in saved if n is fn.statements[0])))
+                (s, keep) for s in saved if n is fn.statements[0])))
         if isinstance(n, Block):
             answers.saves.put(_at(n.value), Saves())
         if isinstance(n, Store) and isinstance(n.place, Local) and n.place.name in locals:
@@ -100,8 +102,10 @@ def printed(*body: Stmt, moves: tuple[bool, ...] = (), saved: tuple[int, ...] = 
     start = number(func("__init__"))
     natives = (ADD, BOTH, GIVEN, JOIN, SAY, SIZE)
     program = Program((*map(Module, ("lib", "builtins", "tpy")), Module("main", start.id)),
-                      (*natives, SAME, start, fn), views, (),
-                      (GlobalDecl(G, STR), GlobalDecl(replace(G, name="H"), BYTES)), "main",
+                      (*natives, SAME, start, fn),
+                      (*views, ClassDecl(ClassId("main", "K"), ())), (),
+                      (GlobalDecl(G, STR), GlobalDecl(replace(G, name="H"), BYTES),
+                       GlobalDecl(FINAL, STR, True, value=text("n"))), "main",
                       builtins)
     assert check(program) == ()
     same = MirResult(storage=Table("storage", {"a": VIEW}))
@@ -334,6 +338,31 @@ def test_what_runs_before_the_rest_keeps_a_text_of_its_own() -> None:
     assert printed(ExprStmt(call(SAY.id, block, gives=UNIT)), params=p,
                    storage={"p": VIEW, "x": VIEW}, x=STR) == (
         "cout << ({ std::string_view x = p; (std::string(x)); });")
+
+
+def test_a_constant_of_a_class_is_looked_at_where_it_stands() -> None:
+    """Also where steps give it: nothing of it ends with them."""
+    says = ExprStmt(call(SAY.id, text("a"), gives=UNIT))
+
+    def through() -> Block:
+        return Block((says,), Read(FINAL))
+
+    say = 'cout << "a"sv;'
+    assert printed(ExprStmt(call(SAY.id, through(), gives=UNIT))) == (
+        f"cout << ({{ {say} K::name; }});")
+    # A block around it is no other case, and what keeps the text has a copy.
+    around = Block((says,), through())
+    assert printed(Store(G, around), Store(Local("s"), through()), Store(Local("t"), around),
+                   storage={"s": OWN, "t": VIEW}, s=STR, t=STR) == f"""\
+G = ({{ {say} ({{ {say} K::name; }}); }});
+std::string s = std::string(({{ {say} K::name; }}));
+std::string_view t = ({{ {say} ({{ {say} K::name; }}); }});"""
+    assert printed(ExprStmt(add(through(), through())), moves=(False,), saved=(4,),
+                   keep=Keep.VIEW) == f"""\
+{{
+    std::string_view __s0 = ({{ {say} K::name; }});
+    (void)(::tpy::str_concat(__s0, ({{ {say} K::name; }})));
+}}"""
 
 
 def test_a_native_function_by_its_name() -> None:

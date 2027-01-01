@@ -17,7 +17,8 @@ from tpyc.typesys import (
     BIGINT, BOOL, BYTES, CHAR, FLOAT, FLOAT32, INT8, INT16, INT32, INT64, STR, UINT8,
     UINT16, UINT32, UINT64, ConcreteFrameType, ElementEffect, FunctionInfo,
     NominalType, NoneType, OwnType, ProtocolInfo, ReadonlyType, RecordInfo, RefType, SelfType,
-    TpyType, TypeParamKind, TypeParamRef, VoidType, is_binding, requirement_declared_params,
+    TpyType, TypeParamKind, TypeParamRef, VoidType, is_binding, judged_of,
+    requirement_declared_params,
     requirement_whole_readonly,
 )
 
@@ -64,6 +65,11 @@ class _Asked:
             self.places.append(info)
         for i in self.places:
             self.kinds |= visible_type_params(i.body if isinstance(i, FunctionInfo) else i) or {}
+
+    def start(self, f: Any) -> object:
+        """The constant that a field is declared with."""
+        judged = judged_of(f.default_expr)
+        return judged and (judged.value, self.words(f.type, held=True))
 
     def kind(self, name: str) -> ParamKind:
         """The class decides about a `T` that its method declares again."""
@@ -385,11 +391,13 @@ def class_facts(c: Cls, thir: ClassDecl, index: Index) -> tuple[Facts, Facts]:
         "type parameters": of.type_params(), "value": own.is_value_type(),
         "home": module if own.qualified_name() != f"{module}.{info.name}" else None,
         "fields": None if info.is_native else tuple(
-            (f.name, of.words(f.type, held=True)) for f in info.emitted_fields())}
+            (f.name, of.words(f.type, held=True), of.start(f)) for f in info.emitted_fields())}
     told: Facts = {
         "type parameters": said.type_params(), "value": thir.value, "home": thir.home,
         "fields": None if thir.native is not None else tuple(
-            (f.name, said.words(f.type, True)) for f in thir.known_fields)}
+            (f.name, said.words(f.type, True),
+             f.default and (f.default.value, said.words(f.default.type, True)))
+            for f in thir.known_fields)}
     if info.is_native:
         asked |= {"view": info.is_borrowing_view, "like": LIKE.get(own.qualified_name()),
                   "fixed array": own.qualified_name() == "tpy.Array",

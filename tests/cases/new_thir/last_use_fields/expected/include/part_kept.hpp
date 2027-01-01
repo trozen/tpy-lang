@@ -67,12 +67,16 @@ void readonly_by_a_name(::tpyapp::fixtures::Doc& d, std::string_view a);
 void kept(std::string_view a);
 
 
+using namespace std::string_view_literals;
+
 struct Pair {
     std::string first;
     std::string second;
 
     // def __init__(self, a: str) -> None:
     explicit Pair(std::string_view a);
+
+    explicit Pair(::tpy::Placeholder) {}
 };
 
 struct Halfway {
@@ -81,9 +85,9 @@ struct Halfway {
 
     // def __init__(self, a: str, k: int32) -> None:
     explicit Halfway(std::string_view a, int32_t k);
-};
 
-using namespace std::string_view_literals;
+    explicit Halfway(::tpy::Placeholder) {}
+};
 
 // def __init__(self, a: str) -> None:
 //     self.first = a + ", built"

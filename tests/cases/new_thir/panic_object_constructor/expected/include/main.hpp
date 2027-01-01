@@ -19,14 +19,18 @@ struct Inner {
 
     // def __init__(self, n: int32) -> None:
     explicit Inner(int32_t n);
+
+    explicit Inner(::tpy::Placeholder) {}
 };
 
 struct Outer {
     std::string name;
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, i: Inner, name: str) -> None:
     explicit Outer(Inner& i, std::string_view name);
+
+    explicit Outer(::tpy::Placeholder) {}
 };
 
 // def __init__(self, n: int32) -> None:

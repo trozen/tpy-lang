@@ -87,6 +87,8 @@ struct Eater {
     // def __init__(self, text: str) -> None:
     explicit Eater(std::string_view text);
 
+    explicit Eater(::tpy::Placeholder) {}
+
     // def eat(self, s: Own["Eater"]) -> str:  # tpyc: warning(/param 's' is never consumed/)
     std::string eat(Eater&& s);
 

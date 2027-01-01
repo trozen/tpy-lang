@@ -14,7 +14,7 @@ from tpyc import cli
 
 _LIBRARY = ["--no-stdlib", "-L", str(Path(__file__).parents[1] / "tests" / "new_thir" / "lib")]
 _WORKS = "from tpy import int32\ndef f(n: int32) -> int32:\n    return n\nx = f(1)\n"
-_REFUSED = "class A:\n    pass\n\nclass B:\n    pass\n"
+_REFUSED = "class A[T]:\n    pass\n\nclass B[T]:\n    pass\n"
 
 
 @pytest.fixture
@@ -54,7 +54,7 @@ def test_a_refused_program_is_recorded_and_reported(run, tmp_path) -> None:
     rc, out, err = run(_REFUSED, "prog.py", "-o", "out")
     assert (rc, out) == (1, f"{tmp_path / 'out' / 'inspect' / 'program.json'}\n")
     assert [x for x in err.splitlines() if "error" in x] == [
-        f"prog.py:{n}: error: compiling a class without __init__ is not supported yet"
+        f"prog.py:{n}: error: compiling a generic class is not supported yet"
             for n in (1, 4)]
     assert [e["line"] for e in json.loads(Path(out.strip()).read_text())["errors"]] == [1, 4]
 

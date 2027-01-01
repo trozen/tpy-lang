@@ -44,11 +44,13 @@ void made_inside();
 
 
 struct Box {
-    int32_t n;
+    int32_t n{};
     std::string name;
 
     // def __init__(self, n: int32, name: str = "no name", more: int32 = 3) -> None:
     explicit Box(int32_t n, std::string_view name, int32_t more);
+
+    explicit Box(::tpy::Placeholder) {}
 
     // def add(self, by: int32 = 1, times: int32 = 1) -> int32:
     int32_t add(int32_t by, int32_t times);
@@ -59,13 +61,17 @@ struct Text {
 
     // def __init__(self, text: str) -> None:
     explicit Text(std::string_view text);
+
+    explicit Text(::tpy::Placeholder) {}
 };
 
 struct Of {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, b: Box) -> None:
     explicit Of(Box& b);
+
+    explicit Of(::tpy::Placeholder) {}
 };
 
 struct Both {
@@ -74,21 +80,27 @@ struct Both {
 
     // def __init__(self, t: Text) -> None:
     explicit Both(Text& t);
+
+    explicit Both(::tpy::Placeholder) {}
 };
 
 struct Tree {
-    int32_t n;
+    int32_t n{};
     std::string name;
 
     // def __init__(self, n: int32) -> None:
     explicit Tree(int32_t n);
+
+    explicit Tree(::tpy::Placeholder) {}
 };
 
 struct Ring {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, t: Tree, n: int32) -> None:
     explicit Ring(Tree& t, int32_t n);
+
+    explicit Ring(::tpy::Placeholder) {}
 
     // def again(self, t: Tree) -> None:
     void again(Tree& t);

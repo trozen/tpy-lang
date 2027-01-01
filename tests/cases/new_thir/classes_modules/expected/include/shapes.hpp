@@ -12,10 +12,12 @@ Point origin();
 
 
 struct Point {
-    int32_t x;
+    int32_t x{};
 
     // def __init__(self, x: int32) -> None:
     explicit Point(int32_t x);
+
+    explicit Point(::tpy::Placeholder) {}
 
     // def move(self, dx: int32) -> "Point":
     Point& move(int32_t dx);

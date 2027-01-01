@@ -14,8 +14,8 @@ from tpy_thir import (
     BigInt, BindingKind, Block, Borrow, Break, Call, Check, ClassType, Continue, Convert, Copy,
     Count, ExprStmt, Field, FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global,
     If, Index, Literal, Local, LocalKind, Logic, LogicOp, Move, Op, ParamDecl, Place, Pointee, Read,
-    Ref, Return, Stmt, Store, Type, Typing, Unit, Value, While, expensive_to_copy, gives_new,
-    known_step, new_object, view_can_change, walk,
+    Ref, Return, Stmt, Store, Type, Typing, Unit, Value, While, expensive_to_copy, gives_constant,
+    gives_new, known_step, new_object, view_can_change, walk,
 )
 from tpy_thir import Operation as O
 
@@ -78,6 +78,11 @@ def _last(v: Value) -> Value:
     while isinstance(v, Block):
         v = v.value
     return v
+
+
+def method_name(f: FuncId, cpp_name: Callable[[str], str]) -> str:
+    """A special one keeps its name, by which C++ code knows it, too."""
+    return f.name if f.name.startswith("__") and f.name.endswith("__") else cpp_name(f.name)
 
 
 class Body:
@@ -449,11 +454,13 @@ class Body:
                 continue
             t = self.typing.value(v)
             assert t is not None
-            if keep is Keep.VIEW or isinstance(t, Ref) is not (keep is Keep.REF):
+            looks = keep is Keep.VIEW
+            if looks is not self.is_view(v) or isinstance(t, Ref) is not (keep is Keep.REF):
                 raise NotPrinted("a value that runs early and is no copy", v)
-            text = self.owned(v)
+            how, text = ((self.types.shared(t), self.at(v, Level.ANY)) if looks else
+                         (self.types.text(t), self.owned(v)))
             self.saved[number] = self.fresh("s")
-            out.append(f"{self.types.text(t)} {self.saved[number]} = {text};")
+            out.append(f"{how} {self.saved[number]} = {text};")
         return out
 
     def unit_text(self, v: Value, key: int, own: bool = False) -> Text:
@@ -478,7 +485,8 @@ class Body:
     def used_up(self, v: Value) -> Text:
         """`v` where its value goes into something new. What is saved is needed for that alone."""
         text, t = self.value(v), self.typing.value(v)
-        if t is not None and self.expensive(t) and (v.number in self.saved or self.given_up(v)):
+        if t is not None and self.expensive(t) and (
+                v.number in self.saved and not self.is_view(v) or self.given_up(v)):
             return f"std::move({text[0]})", Level.PRIMARY
         return text
 
@@ -501,9 +509,15 @@ class Body:
         """A new object of the type."""
         return f"{self.types.text(t)}({given})", Level.MADE
 
+    def is_view(self, v: Value) -> bool:
+        """Whether it is a view of a constant: also where steps give it, nothing ends with them."""
+        return self.viewed(self.typing.value(v)) and gives_constant(self.index, v)
+
     def holds(self, v: Value) -> bool:
         """Whether C++ makes a new object of what is written for `v` without a word. It does
         not of a view, which a native function may give, too."""
+        if self.is_view(v):
+            return False
         if v.number in self.saved or not self.viewed(self.typing.value(v)):
             return True
         if isinstance(v, Literal):
@@ -552,6 +566,7 @@ class Body:
             steps = self.body(v.body)
             first = self.saves(v.value.number)
             return self.grouped([*steps, *self.declarations(v.value.number), *first],
+                                self.value(v.value) if self.is_view(v) else
                                 self.owned_text(v.value))
         raise NotPrinted(v)
 
@@ -561,6 +576,9 @@ class Body:
         """The C++ of the object that is in a place."""
         if isinstance(p, Pointee):
             return self.referred(p.value)
+        if isinstance(p, Field):
+            of = self.object(p.place)
+            return self.member(of, self.cpp_name(p.name)), of[1] if of[1] is _By.NEW else _By.NAME
         if not isinstance(p, Local):
             raise NotPrinted(p)
         kept = p.name in self.locals and self.result.slots[p.name].optional
@@ -619,9 +637,10 @@ class Body:
         return text if by is _By.POINTER else f"&{self.whole(found)[0]}"
 
     def member(self, of: tuple[str, _By], name: str) -> str:
+        """`name`: as it is in C++."""
         text, by = of
         dot = "->" if by in (_By.POINTER, _By.OPTIONAL) else "."
-        return f"{text}{dot}{self.cpp_name(name)}"
+        return f"{text}{dot}{name}"
 
     def constant(self, v: Literal, typed: bool) -> Text:
         self.has_sv |= has_suffix(v, typed)
@@ -640,7 +659,7 @@ class Body:
             if by is _By.NEW and isinstance(at, Store):
                 # C++ stores nothing to a part of what has no name.
                 text, by = f"::tpy::as_mut_lvalue({text})", _By.NAME
-            return self.member((text, by), p.name)
+            return self.member((text, by), self.cpp_name(p.name))
         raise NotPrinted(p, at)
 
     def operation(self, v: Op) -> Text:
@@ -735,7 +754,7 @@ class Body:
                 raise NotPrinted("a call of __init__", v)
             called, level = self.types.text(v.type), Level.MADE
         elif first:
-            called = self.member(self.referred(v.args[0]), fn.id.name)
+            called = self.member(self.referred(v.args[0]), method_name(fn.id, self.cpp_name))
         else:
             called = self.function_name(fn.id)
         given = v.args if v.target.new else v.args[first:]

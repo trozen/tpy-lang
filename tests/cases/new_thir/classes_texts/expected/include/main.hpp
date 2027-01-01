@@ -47,6 +47,8 @@ void main();
 
 void __tpy_init();
 
+using namespace std::string_view_literals;
+
 struct R {
     std::string name;
     ::tpy::BigInt big;
@@ -54,6 +56,8 @@ struct R {
 
     // def __init__(self, name: str, big: int) -> None:
     explicit R(std::string_view name, const ::tpy::BigInt& big);
+
+    explicit R(::tpy::Placeholder) {}
 
     // def rename(self, name: str) -> int32:
     int32_t rename(std::string_view name);
@@ -73,8 +77,6 @@ struct R {
     // def merge(self, other: "R") -> None:
     void merge(R& other);
 };
-
-using namespace std::string_view_literals;
 
 // def __init__(self, name: str, big: int) -> None:
 //     self.name = name

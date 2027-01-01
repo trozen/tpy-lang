@@ -7,10 +7,10 @@ object, and by a function that is called with it. What reads a variable that onl
 one reads that one, too, so a value is needed as long as something still reads one that looks at it.
 
 A store ends the need for what it surely gives another value: a variable, all fields of an object
-that is made, and a field where the place is one object, not one of two. An object that the
-function holds may be one that others have, too: a parameter `Own[..]`, or one that a variable of a
-module refers to. The reads of its fields count, but a store ends no need for them, and they are
-never moved: `own` gives 0. What the function is only lent has no bit here."""
+that is made or put into a field, and a field where the place is one object, not one of two. An
+object that the function holds may be one that others have, too: a parameter `Own[..]`, or one that
+a variable of a module refers to. The reads of its fields count, but a store ends no need for them,
+and they are never moved: `own` gives 0. What the function is only lent has no bit here."""
 
 from __future__ import annotations
 
@@ -94,8 +94,9 @@ class Needed:
 
     def renews(self, p: Place) -> int:
         """What surely has another value after a store to this place."""
-        bits = self.own(p)
-        return 0 if isinstance(p, Field) and bits.bit_count() > 1 else bits
+        if isinstance(p, Field) and self.here.at(p.place).bit_count() > 1:
+            return 0
+        return self.own(p)
 
     def after(self, asked: Set[int]) -> dict[int, int]:
         """What is needed once each of these nodes has run, by its number. One that no way leads to

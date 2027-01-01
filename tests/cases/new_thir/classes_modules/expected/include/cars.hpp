@@ -16,10 +16,12 @@ struct Car;
 
 
 struct Car {
-    int32_t pos;
+    int32_t pos{};
 
     // def __init__(self, p: Point) -> None:
     explicit Car(::tpyapp::shapes::Point& p);
+
+    explicit Car(::tpy::Placeholder) {}
 
     // def go(self, p: Point) -> None:
     void go(::tpyapp::shapes::Point& p);

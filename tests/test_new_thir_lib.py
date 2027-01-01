@@ -103,18 +103,26 @@ def copy_with_testlib(case: Path, to: Path) -> None:
     """The case's files for the real library, with the `print` of testlib: the same calls as
     on the test library, where the real one is a macro. A module of macros stays as it is: they take the `print` of the module that calls them."""
     own = "from tpy import *\n"
-    for source in (case / "src").glob("*.py"):
+    src = case / "src"
+    for source in src.rglob("*.py"):
         text = source.read_text()
         if module_kind(source) != "macro":
             assert text.count(own) == 1, source
             text = text.replace(own, "from testlib import print; " + own)
-        (to / source.name).write_text(text)
+        target = to / source.relative_to(src)
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(text)
+
+
+def _module_name(file: Path, root: Path) -> str:
+    parts = file.relative_to(root).with_suffix("").parts
+    return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
 
 
 def _analyzed(program: Path, libs: list[Path]) -> tuple[Compiler, list[CompiledModule]]:
     """The modules of the program itself, by name."""
     compiler = Compiler(program, default_int="int32", lib_dirs=libs)
-    own = {p.stem for p in program.parent.glob("*.py")} - {"main", "testlib"}
+    own = {_module_name(p, program.parent) for p in program.parent.rglob("*.py")} - {"main", "testlib"}
     return compiler, sorted((m for m in compiler.compile() if m.is_entry_point or m.name in own),
                             key=lambda m: m.name)
 
@@ -126,7 +134,8 @@ def test_sema_decides_the_same_on_both_libraries(program: str, tmp_path: Path) -
     compiler, small = _analyzed(_CASES / program / "src" / "main.py", [_LIB])
     other, real = _analyzed(tmp_path / "main.py", [tmp_path, _REAL])
     assert [m.name for m in small] == [m.name for m in real]
-    assert len(small) == sum(module_kind(p) != "macro" for p in (_CASES / program / "src").glob("*.py"))
+    assert len(small) == sum(
+        module_kind(p) != "macro" for p in (_CASES / program / "src").rglob("*.py"))
     for a, b in zip(small, real):
         assert [d.message for d in a.analyzer.diagnostics] == [
             d.message for d in b.analyzer.diagnostics]

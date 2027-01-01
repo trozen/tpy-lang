@@ -40,13 +40,17 @@ void main();
 
 void __tpy_init();
 
+using namespace std::string_view_literals;
+
 struct Plain {
-    int32_t b;
-    int32_t a;
+    int32_t b{};
+    int32_t a{};
     std::string name;
 
     // def __init__(self, a: int32, name: str) -> None:
     explicit Plain(int32_t a, std::string_view name);
+
+    explicit Plain(::tpy::Placeholder) {}
 
     // def add(self, a: int32) -> None:
     void add(int32_t a);
@@ -58,28 +62,36 @@ struct Tagged {
 
     // def __init__(self, name: str) -> None:
     explicit Tagged(std::string_view __param_name);
+
+    explicit Tagged(::tpy::Placeholder) {}
 };
 
 struct Twice {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self) -> None:
     explicit Twice();
+
+    explicit Twice(::tpy::Placeholder) {}
 };
 
 struct Loud {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, n: int32) -> None:
     explicit Loud(int32_t n);
+
+    explicit Loud(::tpy::Placeholder) {}
 };
 
 struct Ordered {
-    int32_t b;
-    int32_t a;
+    int32_t b{};
+    int32_t a{};
 
     // def __init__(self) -> None:
     explicit Ordered();
+
+    explicit Ordered(::tpy::Placeholder) {}
 };
 
 struct Taken {
@@ -87,6 +99,8 @@ struct Taken {
 
     // def __init__(self, t: Twice, by: int32) -> None:
     explicit Taken(Twice& t, int32_t by);
+
+    explicit Taken(::tpy::Placeholder) {}
 };
 
 struct Text {
@@ -94,6 +108,8 @@ struct Text {
 
     // def __init__(self, text: str) -> None:
     explicit Text(std::string_view text);
+
+    explicit Text(::tpy::Placeholder) {}
 };
 
 struct Raw {
@@ -101,6 +117,8 @@ struct Raw {
 
     // def __init__(self, raw: bytes) -> None:
     explicit Raw(::tpy::BytesView raw);
+
+    explicit Raw(::tpy::Placeholder) {}
 };
 
 struct Big {
@@ -108,17 +126,19 @@ struct Big {
 
     // def __init__(self, n: int) -> None:
     explicit Big(const ::tpy::BigInt& n);
+
+    explicit Big(::tpy::Placeholder) {}
 };
 
 struct Empty {
     // def __init__(self) -> None:
     explicit Empty();
 
+    explicit Empty(::tpy::Placeholder) {}
+
     // def two(self) -> int32:
     int32_t two();
 };
-
-using namespace std::string_view_literals;
 
 // def __init__(self, a: int32, name: str) -> None:
 //     self.b = a * 2

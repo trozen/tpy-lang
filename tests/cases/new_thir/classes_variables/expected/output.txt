@@ -1,0 +1,98 @@
+function: 3
+function: 1
+function: 3
+function: 10
+function: 10
+function: 7
+function: 40
+function: 40
+function: -3
+function: 3
+function: True
+function: items!
+function: 0.5
+function: 1180591620717411303425
+function: 1
+function: 1180591620717411303424
+function: True
+function: -9223372036854775808
+module: 8
+module: 8
+module: 8
+module: item
+module: view, long enough for the heapfirst, long enough for the heap
+module: item
+imported: 10
+imported: 10
+imported: 5
+imported: 9
+imported: -3
+imported: 216
+imported: 216
+imported: 217
+give a
+read: 1
+read: 2
+number b
+give b
+give c
+number c
+written: 4
+changed: 11
+changed: 4
+changed: 16
+first first, long enough for the heap
+again first, long enough for the heap
+said said
+view view, long enough for the heap
+same True
+less False
+show label, long enough for the heap
+show view, long enough for the heap
+both label, long enough for the heapfirst, long enough for the heapview, long enough for the heap!label, long enough for the heap
+both first, long enough for the heapview, long enough for the heap
+right a view, long enough for the heap
+longer b first, long enough for the heapview, long enough for the heap
+longer view, long enough for the heap!label, long enough for the heap
+right view, long enough for the heap!label, long enough for the heapsaid
+named said
+named view, long enough for the heap?
+named view, long enough for the heap
+show said
+named view, long enough for the heap
+named view, long enough for the heap?
+named view, long enough for the heap
+show view, long enough for the heap
+card a
+show label, long enough for the heap
+card b
+label, long enough for the heap
+card c
+False
+card d
+card e
+False
+card f
+card g
+label, long enough for the heaplabel, long enough for the heap
+card h
+card i
+show label, long enough for the heaplabel, long enough for the heap
+card j
+name label, long enough for the heap
+card k
+name label, long enough for the heap
+card l
+own label, long enough for the heap!
+card n
+field label, long enough for the heap?
+card o
+card p
+show view, long enough for the heapp
+text view, long enough for the heapo
+card q
+card r
+True
+card s
+card t
+view, long enough for the heapslabel, long enough for the heap

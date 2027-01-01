@@ -38,7 +38,8 @@ from tpy_mir import BodyId, Keep, MirResult, Saves, Storage
 from tpy_thir import (
     Block, Borrow, Break, Call, ClassType, Continue, Convert, Copy, Count, ExprStmt, ForEach,
     FunctionDecl, If, Index, Literal, Local, Logic, Move, Op, Read, Ref, Return, Stmt, Store, Type,
-    Value, While, expensive_to_copy, gives_new, new_object, operands, values_in,
+    Value, While, expensive_to_copy, gives_constant, gives_new, new_object, operands,
+    values_in, view_can_change,
 )
 
 from .blocks import VALUES
@@ -61,6 +62,12 @@ def may_be_shared(index: Index, v: Value) -> bool:
     if isinstance(v, (Literal, Op, Convert)):
         return False
     raise TypeError(f"nothing says whether the value that this gives is new: {v!r}")
+
+
+def stays(index: Index, t: Type, v: Value) -> bool:
+    """Whether what `v` gives, of the type `t`, is there as long as the program, so that a view of
+    it is enough wherever it is kept."""
+    return view_can_change(t) and (isinstance(v, Literal) or gives_constant(index, v))
 
 
 def parts(s: Stmt) -> tuple[tuple[Value, ...], tuple[tuple[Stmt, ...], ...]]:
@@ -185,12 +192,13 @@ class Operands:
             for v in unit.ran:
                 if v.number in unit.saved and isinstance(self.typing.value(v), Ref):
                     objects |= self.here.of(v)
+            needed = self.here.held_by(objects)
             for v in unit.ran:
                 # A new object is there before a reference to it is kept, and before a statement
                 # after which it lives on.
                 made = self.made_here(v)
-                if made is not None and (self.here.objects[made] & objects or self.result.slots[
-                        made].body != BodyId(v.number)):
+                if made is not None and (made in needed or self.result.slots[made].body
+                                         != BodyId(v.number)):
                     saved.add(_number(v))
             operands = tuple((_number(v), self.keep(v)) for v in unit.ran if v.number in saved)
             storage = self.result.storage
@@ -211,8 +219,10 @@ class Operands:
         if isinstance(t, Ref):
             return Keep.REF
         assert t is not None
-        # A read is saved because the variable changes later: a view would change, too.
-        return Keep.OWN if costly(self.doing.index, t) else Keep.VALUE
+        if not costly(self.doing.index, t):
+            return Keep.VALUE
+        # Any other read is saved because the variable changes later: a view would change, too.
+        return Keep.VIEW if stays(self.doing.index, t, v) else Keep.OWN
 
     @property
     def saved(self) -> set[int]:

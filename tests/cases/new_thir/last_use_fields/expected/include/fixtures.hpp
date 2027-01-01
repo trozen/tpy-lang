@@ -25,6 +25,8 @@ struct Doc {
     // def __init__(self, text: str, raw: bytes, size: int) -> None:
     explicit Doc(std::string_view text, ::tpy::BytesView raw, const ::tpy::BigInt& size);
 
+    explicit Doc(::tpy::Placeholder) {}
+
     // def get(self) -> str:
     std::string get();
 };

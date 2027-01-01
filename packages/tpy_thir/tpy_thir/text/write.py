@@ -111,7 +111,7 @@ class _Writer:
         for g in p.globals:
             section(g.place.module)
             out.append(f"global {'final ' if g.final else ''}{owned(g.place.owner, g.place.name)}"
-                       f": {self.type(g.type)}")
+                       f": {self.type(g.type)}{self.starts(g.value)}")
             out.extend(self.bindings(g.bindings))
         for f in p.functions:
             section(f.id.module)
@@ -137,8 +137,13 @@ class _Writer:
             words += [f"like {self.type(native.like)}"] if native.like is not None else []
         out = [" ".join(words)]
         out += [f"  home {c.home}"] if c.home is not None else []
-        out += [f"  field {v.name}: {self.type(v.type)}" for v in c.known_fields]
+        out += [f"  field {v.name}: {self.type(v.type)}"
+                f"{self.starts(v.default)}"
+                for v in c.known_fields]
         return out + (self.bindings(native.bindings) if native is not None else [])
+
+    def starts(self, value: Literal | None) -> str:
+        return f" = {self.value(value)}" if value is not None else ""
 
     def protocol(self, p: ProtocolDecl) -> str:
         extends = f" extends {', '.join(map(self.type, p.extends))}" if p.extends else ""

@@ -13,7 +13,7 @@ from tpy_thir import (
 
 from .. import sema
 from ..errors import NotSupported, Unlowered
-from .values import Names, Values
+from .values import Names, Values, by_name
 
 
 @dataclass(frozen=True)
@@ -40,6 +40,29 @@ def lower_body(code: sema.Code, decl: FunctionDecl, names: Names) -> Lowered:
     body = _Statements(values, problems).body(code.statements)
     decl = replace(decl, body=body, locals=(*decl.locals, *values.hidden))
     return Lowered(number(decl, lambda n: values.lines.get(id(n), (n, None))[1]), tuple(problems))
+
+
+def lower_made(code: sema.Code, decl: FunctionDecl, names: Names,
+               line_of: Callable[[str], int | None]) -> Lowered:
+    """The constructor `decl` of a class in the module with this code that declares none: each
+    object in a new one is new, too, made from nothing. `line_of`: where a field is
+    declared."""
+    me = decl.params[0]
+    assert isinstance(me.type, Ref) and isinstance(me.type.target, ClassType)
+    values = Values(code, names, decl, names.untyped)
+    problems: list[Unlowered] = []
+    body: list[Stmt] = []
+    for f in names.index.classes[me.type.target.id].known_fields:
+        if isinstance(f.type, ClassType):
+            line = line_of(f.name)
+            try:
+                body.append(values.at(line, Store(
+                    values.at(line, Field(Pointee(Read(Local(me.name))), f.name)),
+                    values.new(f.type.id, line))))
+            except Unlowered as e:
+                problems.append(e)
+    return Lowered(number(replace(decl, body=tuple(body)),
+                          lambda n: values.lines.get(id(n), (n, None))[1]), tuple(problems))
 
 
 def variables(code: sema.Code, names: Collection[str]
@@ -141,17 +164,42 @@ class _Statements:
                                   lambda: sema.taken(values.code, s, "init", None))
         elif isinstance(s, syntax.TpyAssign):
             syntax.only(s, "target", "value")
-            if not isinstance(s.target, syntax.TpyFieldAccess):
-                raise NotSupported(line, "an assignment to an element")
+            if not isinstance(s.target, (syntax.TpyFieldAccess, syntax.TpySubscript)):
+                raise NotSupported(line, syntax.shown(s))
             value = values.value(s.value)
+            if isinstance(s.target, syntax.TpySubscript):
+                yield ExprStmt(values.set_element(
+                    s.target, value, lambda: sema.taken(values.code, s, "value", None)))
+                return
+            variable = values.class_variable(s.target)
+            if variable is not None:
+                place, first = variable
+                if first is not None:
+                    # The value runs before what the variable is looked up by.
+                    held = values.hidden_store(values.due(
+                        value, values.place_type(place, line), line), line)
+                    yield held
+                    yield ExprStmt(first)
+                    value = values.at(line, Read(held.place))
+                yield self._store_at(place, value, line)
+                return
             place = values.field(s.target)
-            yield self._store_at(place, value, line)
+            yield self._store_at(place, value, line,
+                                 lambda: sema.taken(values.code, s, "value", None))
         elif isinstance(s, syntax.TpyAugAssign):
             syntax.only(s, "target", "op", "value", "resolved_binop", "stored_value", "hold_parts")
+            if isinstance(s.target, syntax.TpySubscript):
+                yield from values.change_element(s, s.target)
+                return
             target: Place | None = None
-            if isinstance(s.target, syntax.TpyFieldAccess):
+            variable = values.class_variable(s.target)
+            if variable is not None:
+                target, first = variable
+                if first is not None:
+                    yield ExprStmt(first)
+            elif isinstance(s.target, syntax.TpyFieldAccess):
                 target = values.field(s.target)
-                if not isinstance(s.target.obj, syntax.TpyName):
+                if not by_name(s.target.obj):
                     # The object is found once.
                     held = values.held(target, line)
                     yield held
@@ -159,10 +207,8 @@ class _Statements:
                                    target.name)
             elif not isinstance(s.target, syntax.TpyName):
                 raise NotSupported(line, f"{s.op}= on an element")
-            result = values.at(line, values.arithmetic(s, s.target, s.value, line, target))
-            stored = sema.stored_as(s)
-            if stored is not None:
-                result = values.into(result, sema.body_type(values.code, stored, line), line)
+            result = values.changed(s, None if target is None else
+                                    values.at(line, Read(target)))
             if target is None:
                 assert isinstance(s.target, syntax.TpyName)
                 target = values.place(s.target.name, line)
@@ -208,7 +254,7 @@ class _Statements:
         yield from last[len(taken):]
 
     def _condition(self, e: sema.syntax.TpyExpr) -> Value:
-        return self._head(lambda: self.values.test(e), Literal(False, Bool()))
+        return self._head(lambda: self.values.truth(e), Literal(False, Bool()))
 
     def _head(self, lowered: Callable[[], Value], instead: Literal) -> Value:
         """A value that stands before the body of a statement. The body is lowered even where

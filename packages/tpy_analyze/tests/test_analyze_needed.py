@@ -10,10 +10,11 @@ import pytest
 
 from analyze_samples import f, less
 from object_samples import (
-    C, C_INIT, GC, LOOKS, REF, SAME, at, copy, get, lend, make, move, program, put, run, to,
+    C, C_INIT, GC, LOOKS, O, REF, SAME, at, copy, get, lend, make, move, new, new_o, program, put,
+    run, to,
 )
 from test_analyze_objects import KEEP, MORE, SHOW, join
-from thir_samples import BOOL, I32, STR, borrow, func, num, op, read, text
+from thir_samples import BOOL, I32, STR, UNIT, borrow, func, num, op, read, text
 from tpy_analyze import analyze, needed
 from tpy_analyze.does import Doing
 from tpy_mir import Drop, Invoke, MirBody, MirResult, Storage, Suspend
@@ -30,9 +31,11 @@ LOUDER = func("louder", ("s", STR), result=STR, body=(Return(join(read("s"), tex
 # It says which object, and looks at a text.
 CHOOSE = func("chosen", ("p", REF), ("s", STR), result=REF, body=(
     ExprStmt(to(SHOW, read("s"))), Return(read("p"))))
-FUNCTIONS = (*MORE, SEE, NAME_OF, LOUDER, CHOOSE)
-TYPES: dict[str, Type] = {"a": C, "b": C, "h": C, "q": REF, "seen": SEEN, "s": STR, "t": STR}
-A, B = make("a"), make("b")
+TAKES = func("takes", ("o", O), result=UNIT, body=(ExprStmt(to(SHOW, get("o.i.name"))),))
+FUNCTIONS = (*MORE, SEE, NAME_OF, LOUDER, CHOOSE, TAKES)
+TYPES: dict[str, Type] = {"o": O, "a": C, "b": C, "h": C, "q": REF, "seen": SEEN,
+                          "whole": Ref(O, True), "s": STR, "t": STR}
+A, B, W = make("a"), make("b"), make("o", new_o())
 Q_A, Q_B = Store(Local("q"), borrow("a")), Store(Local("q"), borrow("b"))
 GIVES, RENEWED = Store(at("*p.name"), get("a.name")), Store(at("a.name"), text("new"))
 S, T_S = Store(Local("s"), get("a.name")), Store(Local("t"), read("s"))
@@ -52,10 +55,10 @@ def of(v: Value) -> Read:
 
 
 def analyzed(*body: Stmt) -> tuple[FunctionDecl, MirResult]:
-    """`p`, `x`: given. `w`: handed over. `a`, `b`, `h`: objects. `q`, `seen`: references."""
+    """`p`, `x`: given. `w`, `v`: handed over. `o`, `a`, `b`, `h`: objects. `q`, `seen`: references."""
     names = {n.name for n in walk(body) if isinstance(n, Local)}
     fn = f(*body, *(() if isinstance(body[-1], Return) else (Return(text("end")),)), result=STR,
-           params=(("p", REF), ("x", REF), ("w", C), ("k", I32)),
+           params=(("p", REF), ("x", REF), ("w", C), ("v", O), ("k", I32)),
            **{name: t for name, t in TYPES.items() if name in names})
     made = program(*FUNCTIONS, fn)
     return made.functions[-1], analyze(made).results[fn.id]
@@ -122,6 +125,13 @@ def handed(*body: Stmt) -> list[bool]:
     (True, (Return(of(to(SAME, lend("h")))),)),
     (False, (A, Return(of(to(SEE, borrow("a")))))),
     (False, (A, Store(Local("seen"), borrow("a")), Return(get("*seen.name")))),
+    # In an object that is in another one: that goes with it, and so does a new one in its place.
+    (True, (W, Store(at("*p.name"), get("o.i.name")), shows("o.j.name"))),
+    (False, (W, Store(at("*p.name"), get("o.i.name")), run(TAKES, move("o")))),
+    (True, (W, Store(at("*p.name"), get("o.i.name")), Store(at("o.i"), new()), shows("o.i.name"))),
+    (False, (W, Store(at("*p.name"), get("o.i.name")), Store(at("o.j"), new()), shows("o.i.name"))),
+    (False, (Store(at("*p.name"), get("v.i.name")),)),
+    (False, (W, Store(Local("whole"), borrow("o")), Return(get("*whole.i.name")))),
     # Something still reads a variable that looks at it.
     (False, (A, S, GIVES, shows(read("s")))),
     (True, (A, S, shows(read("s")), GIVES)),

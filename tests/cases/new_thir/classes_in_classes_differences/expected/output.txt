@@ -1,0 +1,40 @@
+Loud 3
+set 3
+unset 0
+unset 0
+unset 1
+unset 0
+Loud 9
+set 10
+unset 0
+unset 0
+set 3
+Loud 5
+made 6
+bare 0
+bare 0.0
+bare False
+bare 0
+bare x
+tested True
+tested 1
+tested False
+show 5
+show new
+show 111
+show b, long enough for the heap
+show 11
+show b, long enough for the heap
+show 20
+show own
+show 111
+show of a round
+show 3
+show of a round
+key 6
+show 5
+show key
+show 7
+show a, long enough for the heap
+show 8
+show a, long enough for the heap

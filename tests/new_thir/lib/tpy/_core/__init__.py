@@ -4,3 +4,4 @@ from ._types import (
     StrView,
 )
 from ._bytes_view import BytesView
+from ._functions import copy

@@ -16,10 +16,12 @@ int32_t twice(::tpyapp::right::Right& r);
 
 
 struct Left {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, n: int32) -> None:
     explicit Left(int32_t n);
+
+    explicit Left(::tpy::Placeholder) {}
 
     // def eat(self, r: right.Right) -> None:
     void eat(::tpyapp::right::Right& r);

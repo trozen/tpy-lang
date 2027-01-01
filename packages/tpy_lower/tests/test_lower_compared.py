@@ -18,7 +18,7 @@ from tpy_lower.declarations import func_ids
 from tpy_lower.sema import all_classes, class_id, is_protocol
 from tpy_thir import (
     Binding, BindingKind, Borrowed, BuiltinDecl, Change, ClassDecl, ClassType, Effects, FieldDecl,
-    FunctionDecl, Index, NativeClass, NativeFunction, ParamDecl, ParamKind, Path, Program,
+    FunctionDecl, Index, Literal, NativeClass, NativeFunction, ParamDecl, ParamKind, Path, Program,
     ProtocolDecl, Ref, Type, TypeParam, Unit,
 )
 
@@ -45,6 +45,7 @@ SOMETHING: Mapping[str, Any] = {
     "Effects.reads": Path(0), "Effects.writes": (Path(0), Change.RESIZES),
     "Effects.keeps": (Path(0), Path(0)), "Effects.result_from": Path(0),
     "ClassDecl.type_params": TypeParam("A"), "ClassDecl.fields": FieldDecl("a", Unit()),
+    "FieldDecl.default": Literal(1, Unit()),
     "ProtocolDecl.type_params": TypeParam("A"), "ProtocolDecl.extends": ClassType(asked.OBJECT)}
 # The other thing that may stand in a field, where it holds this.
 INSTEAD: Mapping[tuple[str, type], Any] = {

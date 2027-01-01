@@ -1,0 +1,10 @@
+part_unset.py:21: warning: field 'loud' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
+part_unset.py:43: warning: field 'begun' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
+part_unset.py:58: warning: field 'inner' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)
+main.py:35: warning: Mutation of 'line.a' while borrowed (field assignment may invalidate references)
+main.py:43: warning: copies Point into field; use copy() to make this explicit
+main.py:48: warning: copies Point into field; use copy() to make this explicit
+main.py:59: warning: 'before' will not keep the object it was given -- 'p' is rebound here and both names share its storage; bind 'before' with copy(p), or bind the new value to a name of its own
+main.py:74: warning: Result borrows from temporary argument 'b'; the temporary is destroyed at end-of-statement
+main.py:79: warning: copies Point into owned storage; use copy() to make this explicit
+main.py:100: warning: copies Point into owned storage; use copy() to make this explicit

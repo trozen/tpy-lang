@@ -48,12 +48,16 @@ void objects();
 
 void __tpy_init();
 
+using namespace std::string_view_literals;
+
 struct Tag {
     std::string text;
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, text: str, n: int32) -> None:
     explicit Tag(std::string_view text, int32_t n);
+
+    explicit Tag(::tpy::Placeholder) {}
 
     // def rename(self, text: str) -> str:
     std::string rename(std::string_view text);
@@ -64,8 +68,6 @@ struct Tag {
     // def show(self) -> None:
     void show();
 };
-
-using namespace std::string_view_literals;
 
 // def __init__(self, text: str, n: int32) -> None:
 //     self.text = text

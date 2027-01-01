@@ -130,6 +130,11 @@ def change_class(id: ClassId, **changes: object) -> Program:
                                     if c.id == id else c for c in p.classes))
 
 
+def start(t: Type, default: Literal) -> Program:
+    """A field of the type `t` that starts with `default`."""
+    return change_class(P, fields=(FieldDecl("n", I32), FieldDecl("m", t, default)))
+
+
 def change_function(id: FuncId, **changes: object) -> Program:
     p = with_body()
     return replace(p, functions=tuple(replace(f, **changes)  # type: ignore[arg-type]
@@ -211,6 +216,13 @@ def func_id(id: FuncId, *body: Stmt) -> FunctionDecl:
 
 
 SET_G = Store(G, num(1))
+COUNT = Global("main", "P", "count")
+
+
+def variable(g: Global, value: Literal | None) -> Program:
+    return replace(program(), globals=(GlobalDecl(g, I32, value=value),))
+
+
 OTHER_CODE = FuncId("other", None, "code")
 
 
@@ -395,7 +407,7 @@ BROKEN: dict[str, dict[str, Program]] = {
         "class of a method": method(ME, owner="Gone"),
         "class of a function of a class": method(kind=FunctionKind.FUNCTION, owner="Gone"),
         "class of a class variable": replace(program(), globals=(
-            GlobalDecl(Global("main", "Gone", "n"), I32),)),
+            GlobalDecl(Global("main", "Gone", "n"), I32, value=num(1)),)),
         "parameter of an effect": effect(Path(1)),
         "parameter far behind the last": effect(Path(9)),
         "parameter before the first": effect(Path(-1)),
@@ -587,6 +599,9 @@ BROKEN: dict[str, dict[str, Program]] = {
                 LocalDecl("x", I32),))),
         "in a Block in a loop": final_global(replace(CODE, body=(
             While(TRUE, (ExprStmt(Block((SET_G,), num(1))),)),))),
+        "a variable of a class, which has its value": replace(
+            with_functions(coded(CODE.id), replace(CODE, body=(Store(COUNT, num(1)),))),
+            globals=(GlobalDecl(COUNT, I32, final=True, value=num(1)),)),
     },
     "result": {
         "type": with_body(Return(text("a")), result=I32),
@@ -664,6 +679,14 @@ BROKEN: dict[str, dict[str, Program]] = {
         "text as a view of one": value(Literal("ab", ClassType(VIEW))),
         "bytes as a buffer": value(Literal(b"ab", ClassType(BUFFER))),
         "text as bytes": value(Literal("ab", Bytes())),
+    },
+    "start value": {
+        "too large for the field": start(I32, num(2**40)),
+        "of another type than the field": start(I32, Literal(3, FixedInt(64))),
+        "a text for a number": start(I32, text("3")),
+        "of another type than a class variable": variable(COUNT, Literal(3, FixedInt(64))),
+        "a class variable that has none": variable(COUNT, None),
+        "a name of a module": variable(G, num(3)),
     },
     "conversion": {
         "conversion of a text": to(I32, text("1")),
@@ -915,6 +938,7 @@ def test_breaks_only_this_rule(rule: str, name: str) -> None:
 
 
 ALLOWED = {
+    "a field that starts with a constant": start(STR, text("a")),
     "arguments in another order than the parameters": in_order(1, 0),
     "a reference where a readonly one is due": store("ro", read("q")),
     "a constructor called on an object": value(call(P_INIT.id, borrow("p"), num(1))),
@@ -978,18 +1002,17 @@ ALLOWED = {
         func_id(replace(USE.id, overload=1))),
     "a final global": final_global(replace(CODE, body=(If(TRUE, (SET_G,)),))),
     "a final global after a loop": final_global(replace(CODE, body=(LOOP, SET_G))),
-    "a final global of a class": replace(
-        with_functions(coded(CODE.id), replace(CODE, body=(
-            Store(Global("main", "P", "g"), num(1)),))),
-        globals=(GlobalDecl(Global("main", "P", "g"), I32, final=True),)),
+    "a variable of a class": replace(with_body(Store(COUNT, Read(COUNT))), globals=(
+        GlobalDecl(COUNT, I32, value=num(1)),)),
+    "a final variable of a class": replace(program(), globals=(
+        GlobalDecl(COUNT, I32, final=True, value=num(1)),)),
     "a field of what a final global holds": replace(
         with_body(Store(Field(G, "n"), num(1))), globals=(GlobalDecl(G, OBJECT, final=True),)),
     "a global that is stored anywhere": replace(
         with_body(SET_G, SET_G), globals=(GlobalDecl(G, I32),)),
     "a global": replace(value(Read(G)), globals=(GlobalDecl(G, I32),)),
-    "a class variable": replace(value(Read(Global("main", "P", "count"))), globals=(
-        GlobalDecl(Global("main", "P", "count"), I32, bindings={"cpp": Binding(
-            BindingKind.TEMPLATE, "x")}),)),
+    "a class variable of the output": replace(value(Read(COUNT)), globals=(
+        GlobalDecl(COUNT, I32, bindings={"cpp": Binding(BindingKind.TEMPLATE, "x")}),)),
     "effects on what is declared": replace(
         plain("g", body=NativeFunction(Effects(reads=frozenset({Path(G), AnyPath(P, "n")})))),
         globals=(GlobalDecl(G, I32),)),
@@ -1157,6 +1180,19 @@ def test_bounds_that_are_each_other_are_both_named() -> None:
         ("declaration", f"the bound of {name} leads back to itself") for name in "AB"]
 
 
+def test_classes_that_contain_each_other_are_both_named() -> None:
+    one, two, around = (ClassId("main", x) for x in ("One", "Two", "Around"))
+    p = program(classes=(
+        ClassDecl(around, (), (FieldDecl("a", ClassType(one)),)),
+        ClassDecl(one, (), (FieldDecl("a", ClassType(two)),)),
+        ClassDecl(two, (), (FieldDecl("a", ClassType(one)), FieldDecl("b", I32)))))
+    assert [x.text for x in check(p)] == ["One contains itself", "Two contains itself"]
+    # A list or a reference is no part of an object.
+    p = program(classes=(ClassDecl(one, (), (
+        FieldDecl("a", list_of(ClassType(one))), FieldDecl("b", Ref(ClassType(one))))),))
+    assert check(p) == ()
+
+
 def test_protocols_that_extend_each_other_are_both_named() -> None:
     p = program(protocols=(ProtocolDecl(WALKED, (), (ClassType(P_ABOVE),)),
                            ProtocolDecl(P_ABOVE, (), (ClassType(WALKED),))))
@@ -1305,9 +1341,10 @@ def test_the_type_arguments_of_a_loop_are_declared() -> None:
 
 
 def test_class_variables_are_the_globals_of_the_class() -> None:
-    mine, other = Global("main", "P", "count"), Global("main", None, "count")
-    p = replace(program(), globals=(GlobalDecl(mine, I32), GlobalDecl(other, I32)))
-    assert Index(p).class_vars[P] == (mine,)
+    other = Global("main", None, "count")
+    count = GlobalDecl(COUNT, I32)
+    p = replace(program(), globals=(count, GlobalDecl(other, I32)))
+    assert Index(p).class_vars[P] == (count,)
     assert Index(p).class_vars[R] == ()
 
 

@@ -1,0 +1,42 @@
+current 1
+current 11
+current 21
+show 21
+show round, long enough for the heap
+show 4
+show none...
+show 103
+show b, long enough for the heap
+show 1
+show a, long enough for the heap!!
+show 5
+show renamed
+show 9
+show a, long enough for the heap!!
+whole 10
+show 7
+show none...
+show 1
+show none
+show 12
+show while, long enough for the heap!
+show 13
+show odd, long enough for the heap
+condition 9
+show 206
+show inner+++
+show 6
+show a, long enough for the heap!!
+show 45
+show changed
+texts text, long enough for the heap
+texts new text, long enough for the heap
+texts new text, long enough for the heap
+show 22
+show b, long enough for the heap.
+show 1
+show b, long enough for the heap..
+last 35
+last 11
+show 11
+show b, long enough for the heap..

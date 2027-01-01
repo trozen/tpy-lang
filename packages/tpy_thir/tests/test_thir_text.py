@@ -405,7 +405,7 @@ def overloads(n: int) -> Program:
 def copies(n: int) -> Program:
     """`n` copies of an object that holds `n` lists."""
     c = ClassId("main", "Lists")
-    fields_ = tuple(ParamDecl(f"n{k}", ClassType(ClassId("builtins", "list"), (I32,)))
+    fields_ = tuple(FieldDecl(f"n{k}", ClassType(ClassId("builtins", "list"), (I32,)))
                     for k in range(n))
     me = ParamDecl("self", Ref(ClassType(c)))
     init = FunctionDecl(FuncId("main", "Lists", "__init__"), (me,), UNIT, None, FunctionKind.INIT)
@@ -524,7 +524,8 @@ def test_small_program() -> None:
     g = func("g", body=None)
     g = replace(g, id=replace(g.id, module="lib"))
     p = Program((Module("lib", g.id), Module("main")), (g, number(f, lambda x: next(lines))),
-                (ClassDecl(P, (), (FieldDecl("n", I32),), copyable=()),), (), (), "main")
+                (ClassDecl(P, (), (FieldDecl("n", I32), FieldDecl("m", I32, num(3))), copyable=()),),
+                (), (), "main")
     assert to_text(p) == """\
 program main
   module lib runs g
@@ -533,6 +534,7 @@ program main
 module main
 class P copyable
   field n: i32
+  field m: i32 = 3:i32
 
 module lib
 declare g() -> unit
@@ -588,6 +590,13 @@ def test_binding_of_a_global() -> None:
     final = replace(p, globals=(replace(g, final=True),))
     assert "global final out: i32\n  bind" in to_text(final)
     assert_says_all(final)
+
+
+def test_a_variable_of_a_class() -> None:
+    p = program(classes=(ClassDecl(P, (), (FieldDecl("n", I32),)),))
+    p = replace(p, globals=(GlobalDecl(Global("main", "P", "count"), I32, value=num(3)),))
+    assert "global P.count: i32 = 3:i32\n" in to_text(p)
+    assert_says_all(p)
 
 
 def test_a_built_in_type_and_how_an_output_writes_it() -> None:

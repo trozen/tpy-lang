@@ -23,16 +23,13 @@ class Plain copyable
   field n: i32
   field name: str
 class WithDefault copyable
-  field n: i32
+  field n: i32 = 5:i32
 class HoldsDefault copyable
   field w: WithDefault
 class NotFromNothing copyable
   field p: P
 class OneOfTwo copyable
   field n: i32
-class Data copyable
-  field a: i32
-  field xs: list[i32]
 protocol Shape
 protocol Shape2 extends Shape
 declare of_every_type(i: i32, u: u8, n: int, f: f64, f32: f32, b: bool, c: char, s: str, bs: bytes) -> f32
@@ -83,11 +80,9 @@ declare OneOfTwo.get(self: &OneOfTwo) -> i32
 declare Shape.area(self: borrowed readonly Self) -> i32
 declare Shape.grow(self: &Self, by: &P) -> unit
 declare Shape2.more(self: &Self) -> i32
-declare Data.__init__(self: &Data, a: i32, owned xs: list[i32]) -> unit
-declare Data.__eq__(self: &readonly Data, other: &readonly Data) -> bool
-declare Data.__repr__(self: &readonly Data) -> str
 declare Grid.__init__[T, N: number](self: &Grid[T,N]) -> unit
 declare Plain.__init__(self: &Plain) -> unit
+declare WithDefault.__init__(self: &WithDefault) -> unit
 left out handed_over_readonly: readonly over a value that is handed over is not supported yet
 left out lent_inside: a class whose type argument is readonly[P] is not supported yet
 left out with_fields: a protocol with fields is not supported yet
@@ -108,14 +103,17 @@ left out OneOfTwo.__init__: a tuple is not supported yet
 left out Child.one: a class with a base class is not supported yet
 left out Later.run: a protocol that is dispatched at run time is not supported yet
 left out __enum_Color.code: the methods of an enum is not supported yet
-left out WithDefault.__init__: a default of a field in a class without __init__ is not supported yet
 left out HoldsPair: a tuple is not supported yet
 left out Child: a class with a base class is not supported yet
 left out Fields: a TypedDict is not supported yet
 left out HasN: a protocol with fields is not supported yet
 left out Later: a protocol that is dispatched at run time is not supported yet
+left out Data: a default of a field that is no constant is not supported yet
 left out __enum_Color: the methods of an enum is not supported yet
 left out Color: an enum is not supported yet
+left out Data.__init__: a use of __main__.Data is not supported yet
+left out Data.__eq__: a use of __main__.Data is not supported yet
+left out Data.__repr__: a use of __main__.Data is not supported yet
 left out HoldsChild.__init__: a use of __main__.Child is not supported yet
 left out HoldsChild: a use of __main__.Child is not supported yet
 left out of_holder: a use of __main__.HoldsChild is not supported yet

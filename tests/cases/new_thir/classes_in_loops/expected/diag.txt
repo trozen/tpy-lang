@@ -1,0 +1,5 @@
+part_functions.py:57: warning: 'out' will not keep the object it was given -- 'p' is rebound on each iteration and both names share its storage; use copy() on the assigned value for an independent value
+part_functions.py:68: warning: 'x' will not keep the object it was given -- 'o' is rebound on each iteration and both names share its storage; use copy() on the assigned value for an independent value
+part_functions.py:71: warning: 'y' will not keep the object it was given -- 'o' is rebound on each iteration and both names share its storage; use copy() on the assigned value for an independent value
+main.py:28: warning: 'part' will not keep the object it was given -- 'o' is rebound on each iteration and both names share its storage; use copy() on the assigned value for an independent value
+main.py:45: warning: 'inside' will not keep the object it was given -- 'whole' is rebound on each iteration and both names share its storage; use copy() on the assigned value for an independent value

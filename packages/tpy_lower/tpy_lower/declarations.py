@@ -10,8 +10,8 @@ from typing import TypeAlias
 
 from tpy_thir import (
     Argument, Borrowed, BuiltinDecl, Change, ClassDecl, ClassId, ClassType, Effects, Element,
-    FieldDecl, FixedInt, FuncId, FunctionDecl, FunctionKind, NativeClass, NativeFunction,
-    ParamDecl, Path, ProtocolDecl, Ref, Type, TypeParam, TypeVar, Unit,
+    FieldDecl, FixedInt, FuncId, FunctionDecl, FunctionKind, GlobalDecl, NativeClass,
+    NativeFunction, ParamDecl, Path, ProtocolDecl, Ref, Type, TypeParam, TypeVar, Unit,
 )
 
 from . import sema
@@ -26,6 +26,9 @@ class Declarations:
     """`left_out`: why a declaration has no THIR. One that needs another that
     was left out is left out too, so what is here is complete.
 
+    `variables`: those of the classes. Of a class with one that has no THIR no body can
+    have objects.
+
     In source order: functions, then the methods of one class after another,
     then the constructors that no class declares."""
     functions: tuple[FunctionDecl, ...]
@@ -33,6 +36,7 @@ class Declarations:
     protocols: tuple[ProtocolDecl, ...]
     builtins: tuple[BuiltinDecl, ...]
     left_out: Mapping[Id, Unlowered]
+    variables: tuple[GlobalDecl, ...] = ()
 
 
 def declarations(modules: sema.Modules) -> Declarations:
@@ -41,6 +45,7 @@ def declarations(modules: sema.Modules) -> Declarations:
     found: dict[Id, Decl] = {}
     builtins: list[BuiltinDecl] = []
     left_out: dict[Id, Unlowered] = {}
+    variables: list[GlobalDecl] = []
     known = sema.all_classes(modules)
     functions = func_ids(modules)
     named: dict[FuncId, list[tuple[sema.Func, FuncId]]] = defaultdict(list)
@@ -73,6 +78,11 @@ def declarations(modules: sema.Modules) -> Declarations:
         found[cid] = cls
         if isinstance(cls, ProtocolDecl):
             continue
+        if sema.has_fields(c):
+            try:
+                variables += sema.class_variables(c)
+            except NotSupported:
+                pass  # Whoever needs the class is told.
         made = _default_constructor(cls)
         try:
             if _needs_constructor(c):
@@ -90,7 +100,7 @@ def declarations(modules: sema.Modules) -> Declarations:
     return Declarations(tuple(d for d in found.values() if isinstance(d, FunctionDecl)),
                         tuple(d for d in found.values() if isinstance(d, ClassDecl)),
                         tuple(d for d in found.values() if isinstance(d, ProtocolDecl)),
-                        tuple(builtins), left_out)
+                        tuple(builtins), left_out, tuple(variables))
 
 
 def func_ids(modules: sema.Modules) -> list[tuple[sema.Func, FuncId]]:
@@ -111,7 +121,8 @@ def func_ids(modules: sema.Modules) -> list[tuple[sema.Func, FuncId]]:
 
 
 def source_lines(modules: sema.Modules) -> dict[tuple[Id, str | None], int | None]:
-    """Where every function and class stands in its file, and under (class, name) each field."""
+    """Where every function and class stands in its file, and under (class, name) each field
+    and variable of a class."""
     modules = list(modules)
     found: dict[tuple[Id, str | None], int | None] = {
         (id, None): sema.line(f) for f, id in func_ids(modules)}
@@ -307,7 +318,7 @@ def _class(c: sema.Cls) -> ClassDecl | BuiltinDecl:
         return BuiltinDecl(sema.class_id(c), t, bindings)
     fields: tuple[FieldDecl, ...] | NativeClass
     if sema.has_fields(c):
-        fields = tuple(FieldDecl(n, ft) for n, ft in sema.fields(c))
+        fields = tuple(sema.fields(c))
     else:
         fields = NativeClass(bindings, sema.carries_ref(c), sema.is_fixed_array(c), sema.like(c))
     return ClassDecl(t.id, sema.type_params(c), fields, sema.is_value(c), sema.copyable(c),
@@ -316,12 +327,8 @@ def _class(c: sema.Cls) -> ClassDecl | BuiltinDecl:
 
 def _needs_constructor(c: sema.Cls) -> bool:
     """Whether the class has one without declaring it."""
-    if not sema.has_fields(c) or any(sema.name(m) == "__init__" for m in sema.methods(c)) \
-            or not sema.is_default_constructible(c):
-        return False
-    if sema.has_own_defaults(c):
-        raise NotSupported(None, "a default of a field in a class without __init__")
-    return True
+    return (sema.has_fields(c) and all(sema.name(m) != "__init__" for m in sema.methods(c))
+            and sema.is_default_constructible(c))
 
 
 def _default_constructor(cls: ClassDecl) -> FunctionDecl:

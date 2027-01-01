@@ -31,6 +31,8 @@ struct Sum {
 
     // def __init__(self) -> None:
     explicit Sum();
+
+    explicit Sum(::tpy::Placeholder) {}
 };
 
 // def __init__(self) -> None:

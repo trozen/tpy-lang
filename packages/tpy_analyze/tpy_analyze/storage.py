@@ -25,10 +25,10 @@ gets its value there, after the declaration, which is a write."""
 from __future__ import annotations
 
 from tpy_mir import MirResult, Storage
-from tpy_thir import FunctionDecl, Literal, Read, Type, view_can_change
+from tpy_thir import FunctionDecl, Read, Type, view_can_change
 
 from .does import Does, Doing
-from .saves import Operands, costly
+from .saves import Operands, costly, stays
 from .slots import Variables
 
 
@@ -73,6 +73,6 @@ class _Storage:
         given = self.variables.all_given(name)
         if given is None or onward is None:
             return False
-        return all(view_can_change(t) if isinstance(s.value, Literal) else isinstance(s.value, Read)
+        return all(stays(self.doing.index, t, s.value) or isinstance(s.value, Read)
                    and not self.doing.may_change(onward, self.doing.of_node(
                        s.value, self.ran.here), self.ran.here) for s in given)

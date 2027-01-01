@@ -43,8 +43,6 @@ def analyze(program: Program) -> Analysis:
     gaps = Gathered()
     for g in program.globals:
         with gaps.within(None):
-            if g.place.owner is not None:
-                raise NotAnalyzed(f"{g.place.name}, a variable of a class,")
             if g.bindings:
                 raise NotAnalyzed(f"{g.place.name}, a native variable,")
             if isinstance(g.type, ClassType):
@@ -57,9 +55,7 @@ def analyze(program: Program) -> Analysis:
     for fn, body in zip(functions, found, strict=True):
         assert body is not None
         result = MirResult()
-        variables = slots(doing, fn, gaps, result)
-        if fn.id in gaps.functions:
-            continue
+        variables = slots(doing, fn, result)
         ran = Operands(doing, fn, result)
         storage(doing, fn, variables, ran, result)
         moves(doing, fn, body, variables, ran, result)
@@ -67,7 +63,6 @@ def analyze(program: Program) -> Analysis:
         if fn.kind is FunctionKind.INIT:
             result = replace(result, leading=leading(index, fn, result))
         results[fn.id] = result
-    gaps.tell()
     return Analysis(results, tuple(b for b in found if b is not None))
 
 

@@ -37,18 +37,22 @@ void main();
 void __tpy_init();
 
 struct A {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, n: int32) -> None:
     explicit A(int32_t n);
+
+    explicit A(::tpy::Placeholder) {}
 };
 
 struct Counts {
-    int32_t count;
-    int32_t A;
+    int32_t count{};
+    int32_t A{};
 
     // def __init__(self, A: int32) -> None:
     explicit Counts(int32_t A);
+
+    explicit Counts(::tpy::Placeholder) {}
 
     // def get(self) -> int32:
     int32_t get();
@@ -67,13 +71,15 @@ struct Counts {
 };
 
 struct Words {
-    int32_t std;
-    int32_t tpy;
-    int32_t int_;
+    int32_t std{};
+    int32_t tpy{};
+    int32_t int_{};
     std::string text;
 
     // def __init__(self, std: int32, text: str) -> None:
     explicit Words(int32_t std, std::string_view text);
+
+    explicit Words(::tpy::Placeholder) {}
 
     // def delete(self) -> int32:
     int32_t delete_();
@@ -83,35 +89,43 @@ struct empty {
     // def __init__(self) -> None:
     explicit empty();
 
+    explicit empty(::tpy::Placeholder) {}
+
     // def one(self) -> int32:
     int32_t one();
 };
 
 struct int32_t_ {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, n: int32) -> None:
     explicit int32_t_(int32_t n);
+
+    explicit int32_t_(::tpy::Placeholder) {}
 
     // def next(self) -> "int32_t":
     int32_t_& next();
 };
 
 struct EOF_ {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, n: int32) -> None:
     explicit EOF_(int32_t n);
+
+    explicit EOF_(::tpy::Placeholder) {}
 
     // def plus(self, by: int32_t) -> int32:
     int32_t plus(int32_t_& by);
 };
 
 struct NULL_ {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self) -> None:
     explicit NULL_();
+
+    explicit NULL_(::tpy::Placeholder) {}
 };
 
 // def __init__(self, n: int32) -> None:

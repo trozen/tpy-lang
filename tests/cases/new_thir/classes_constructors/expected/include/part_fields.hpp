@@ -15,16 +15,18 @@ void fields();
 
 
 struct All {
-    bool yes;
-    double x;
-    float y;
-    uint8_t small;
-    int64_t large;
+    bool yes{};
+    double x{};
+    float y{};
+    uint8_t small{};
+    int64_t large{};
     ::tpy::Bytes raw;
 
     // def __init__(self, yes: bool, x: float, y: float32, small: uint8, large: int64,
     //              raw: bytes) -> None:
     explicit All(bool yes, double x, float y, uint8_t small, int64_t large, ::tpy::BytesView raw);
+
+    explicit All(::tpy::Placeholder) {}
 
     // def change(self) -> None:
     void change();

@@ -17,6 +17,8 @@ struct Loud {
 
     // def __init__(self, n: int32) -> None:
     explicit Loud(int32_t n);
+
+    explicit Loud(::tpy::Placeholder) {}
 };
 
 // def __init__(self, n: int32) -> None:

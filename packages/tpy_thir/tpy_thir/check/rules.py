@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import struct
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from ..model.decls import ParamKind
 from ..model.nodes import FuncId
+from ..model.types import Bool, Bytes, BigInt, Char, FixedInt, Float, Str, Type, Unit
 
 RULES: Mapping[str, str] = {
     "supported": "only forms that have rules here",
@@ -33,6 +35,8 @@ RULES: Mapping[str, str] = {
             "its own __copy__ if it has one",
     "elements": "a Construct has exactly the fields of its class, or the elements of its Array",
     "literal": "the value of a literal is exactly one of its type",
+    "start value": "what a field or a class variable starts with is a constant of its type; a "
+                   "class variable has one, a name of a module has none",
     "conversion": "between two numbers, from a bool to a number, or within text or bytes; checked "
                   "only for a whole number",
     "operation": "a known operation on numbers of one type, a comparison giving a bool, others a "
@@ -71,3 +75,35 @@ class Problem:
 
 def repeated(names: Iterable[object]) -> list[object]:
     return [n for n, k in Counter(names).items() if k > 1]
+
+
+def _is_float32(v: float) -> bool:
+    try:
+        [found] = struct.unpack("<f", struct.pack("<f", v))
+    except OverflowError:
+        return False
+    return found == v or v != v
+
+
+def is_one_of(value: object, t: Type) -> bool:
+    """Whether a constant is one of the type, exactly."""
+    if isinstance(t, Bool):
+        return isinstance(value, bool)
+    if isinstance(t, Unit):
+        return value is None
+    if isinstance(t, Str):
+        return isinstance(value, str)
+    if isinstance(t, Char):
+        return isinstance(value, str) and len(value) == 1 and value.isascii()
+    if isinstance(t, Bytes):
+        return isinstance(value, bytes)
+    if isinstance(t, Float):
+        return isinstance(value, float) and (t.bits != 32 or _is_float32(value))
+    if isinstance(value, bool) or not isinstance(value, int):
+        return False
+    if isinstance(t, FixedInt) and t.bits < 1:
+        return True  # reported as a type
+    if isinstance(t, FixedInt):
+        low = -(1 << t.bits - 1) if t.signed else 0
+        return low <= value < low + (1 << t.bits)
+    return isinstance(t, BigInt)

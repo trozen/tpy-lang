@@ -1,9 +1,7 @@
 """The body of a function as blocks: every operand that does something has a step of
 its own, in Python's order, and what may fail ends its block. It is made from THIR
 alone, before anything is found out about the function, so it is also where a program
-stops that has something no pass knows: what gets through here has a rule everywhere. But for
-one thing that is known only later: `slots` refuses a new object that a loop would need a second
-place for."""
+stops that has something no pass knows: what gets through here has a rule everywhere."""
 
 from __future__ import annotations
 
@@ -40,9 +38,15 @@ class _Open:
 
 
 def plain_classes(index: Index) -> Set[ClassId]:
-    """The classes whose objects every pass has rules for: their fields refer to nothing."""
-    return {c.id for c in index.classes.values()
-            if index.is_plain(c.id) and all(isinstance(f.type, VALUES) for f in c.known_fields)}
+    """The classes whose objects every pass has rules for: their fields refer to nothing. They
+    hold values, or objects of such a class."""
+    found: set[ClassId] = set()
+    for c in index.inner_first:
+        if index.is_plain(c) and all(
+                isinstance(f.type, VALUES) or isinstance(f.type, ClassType) and f.type.id in found
+                for f in index.classes[c].known_fields):
+            found.add(c)
+    return found
 
 
 def blocks(index: Index, fn: FunctionDecl, plain: Set[ClassId], refused: Mapping[FuncId, str],
@@ -202,12 +206,12 @@ class _Blocks:
             raise NotAnalyzed(s)
 
     def stored(self, s: Store) -> None:
-        """An object stays the one it is as long as its variable is there: nothing ends one and
-        puts another in its place yet."""
+        """An object stays the one it is as long as its variable is there: only in a field another
+        one takes its place."""
         name, t = variable(s.place), self.typing.place(s.place)
         if isinstance(t, (Ref, ClassType)) and name in {p.name for p in self.fn.params}:
             raise NotAnalyzed(f"an assignment to the parameter {name}")
-        if isinstance(t, ClassType):
+        if isinstance(t, ClassType) and not isinstance(s.place, Field):
             if not isinstance(name, str) or name in self.made:
                 raise NotAnalyzed("an object in the place of another one")
             self.made.add(name)

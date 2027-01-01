@@ -13,16 +13,22 @@ variables, and for each object that it holds itself the fields of that one objec
 
 What a reference may refer to is one such number as well: the bit of the first field of each
 object that it may be. The fields of a class are next to each other everywhere, so the bits of
-one field of all these objects are that number moved up by the place of the field."""
+one field of all these objects are that number moved up by the place of the field.
+
+An object contains the objects that its fields hold. One that the function holds itself has one
+block of bits: those of its own fields, then the block of each object in it, in the order of the
+fields. So `o.i` is the bits of `o` moved up, by as much in every object of the class. Of what others
+can see too, `o.i` is any object of its class: given, if `o` is, or of a module."""
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections import deque
 from collections.abc import Mapping
 
 from tpy_thir import (
     AnyPath, Block, Borrow, Call, ClassId, ClassType, Copy, Field, FuncId, FunctionDecl,
-    FunctionKind, Global, Index, Local, Path, Place, Pointee, Program, Read, Ref, Store, Type,
+    FunctionKind, Global, Index, Local, Path, Place, Pointee, Read, Ref, Store, Type,
     Typing, Value, target_of, walk,
 )
 
@@ -38,10 +44,13 @@ class Shared:
           same one of the first.
       `first`, `size`: for each class where its fields start among those, and how many it has.
       `field`: of each field the place in its class.
-      `holders`: for each class the variables of modules that refer to an object of it.
+      `whole`: for each class how long the block of an object is that a function holds itself.
+      `offset`: of each field with an object in it how far the block of that one is from the start.
+      `holders`: for each class the variables of modules that an object of it can be reached by.
     """
 
-    def __init__(self, program: Program) -> None:
+    def __init__(self, index: Index) -> None:
+        self.index, program = index, index.program
         self.paths: list[Path | AnyPath] = [Path(g.place) for g in program.globals]
         self.bits: dict[Place, int] = {g.place: 1 << k for k, g in enumerate(program.globals)}
         self.first: dict[ClassId, int] = {}
@@ -62,11 +71,39 @@ class Shared:
         self.given = ((1 << self.apart) - 1) << start
         self.module = self.given << self.apart
         self.all = (1 << len(self.paths)) - 1
+        self.whole: dict[ClassId, int] = {}
+        self.offset: dict[tuple[ClassId, str], int] = {}
+        for c_id in index.inner_first:
+            length = max(self.size[c_id], 1)
+            for name, held in index.object_fields[c_id]:
+                self.offset[c_id, name] = length
+                length += self.whole[held]
+            self.whole[c_id] = length
+        self._parts: dict[ClassId, tuple[tuple[int, ClassId], ...]] = {}
+        self._given: dict[ClassId, int] = {}
         self.holders: dict[ClassId, int] = {}
         for g in program.globals:
             if isinstance(g.type, Ref) and isinstance(g.type.target, ClassType):
-                c_id = g.type.target.id
-                self.holders[c_id] = self.holders.get(c_id, 0) | self.bits[g.place]
+                for c_id in self.inside(g.type.target.id):
+                    self.holders[c_id] = self.holders.get(c_id, 0) | self.bits[g.place]
+
+    def inside(self, c: ClassId) -> tuple[ClassId, ...]:
+        """The class, and those of all objects inside one of it, each once."""
+        return c, *self.index.inside(c)
+
+    def parts(self, c: ClassId) -> tuple[tuple[int, ClassId], ...]:
+        """An object of the class that a function holds itself, and each one inside it: how far its
+        block is from the start, and its class. There can be many more of them than classes, so this
+        is asked only for an object that is there."""
+        if c not in self._parts:
+            found, todo = [], [(0, c)]
+            while todo:
+                at, of = todo.pop()
+                found.append((at, of))
+                todo += [(at + self.offset[of, name], held)
+                         for name, held in self.index.object_fields[of]]
+            self._parts[c] = tuple(found)
+        return self._parts[c]
 
     def an_object(self, c: ClassId) -> int:
         """Any object of the class that the function is given."""
@@ -87,8 +124,35 @@ class Shared:
         return found
 
     def fields(self, objects: int, c: ClassId) -> int:
-        """All fields of these objects."""
-        return objects * ((1 << self.size[c]) - 1)
+        """All fields of these objects, and of those inside them."""
+        own = objects & ~self.all
+        found = own * ((1 << self.whole[c]) - 1) if own else 0
+        if objects & self.all:
+            if c not in self._given:
+                self._given[c] = sum(self.an_object(d) * ((1 << self.size[d]) - 1)
+                                     for d in self.inside(c))
+            found |= self.shared(objects, self._given[c])
+        return found
+
+    def shared(self, objects: int, given: int) -> int:
+        """`given`, bits of what a function is given, as far as these objects are such ones, and
+        the same bits of what the variables of modules refer to."""
+        return ((given if objects & self.given else 0)
+                | (given << self.apart if objects & self.module else 0))
+
+    def in_field(self, objects: int, c: ClassId, name: str, held: ClassId) -> int:
+        """The objects of the class `held` that are in this field of these."""
+        own = objects & ~self.all
+        return ((own << self.offset[c, name] if own else 0)
+                | self.shared(objects, self.an_object(held)))
+
+    def reached(self, objects: int, c: ClassId) -> dict[ClassId, int]:
+        """These objects and those inside them, by their class."""
+        found = {d: self.shared(objects, self.an_object(d)) for d in self.inside(c)}
+        own = objects & ~self.all
+        for at, d in self.parts(c) if own else ():
+            found[d] |= own << at
+        return found
 
     def told(self, bits: int) -> list[Path | AnyPath]:
         """What these bits stand for, for whoever is not in this function."""
@@ -117,8 +181,8 @@ class Refers:
       `names`: for each reference what it may refer to, wherever it is stored in the function.
           The variables of modules that the function stores to are among them, with the objects
           that they get here.
-      `owned`: the first bit and the class of each object that is a parameter. The caller may
-          have another name for it, which is among what the function is given.
+      `owned`: the first bit and the class of each object that is a parameter, and of each inside
+          it. The caller may have another name for it, which is among what the function is given.
       `looks`: for each function that is called which variables of modules a call of it reads.
     """
 
@@ -133,17 +197,20 @@ class Refers:
         self.objects: dict[str, int] = {}
         self.names: dict[str | Global, int] = {}
         self.owned: list[tuple[int, ClassId]] = []
-        self._holders: dict[int, str] = {}
+        # Where the block of each of these objects starts, in this order, and its variable.
+        self._starts: list[int] = []
+        self._holders: list[str] = []
         self._known: dict[int, int] = {}
         for name, t in types.items():
             new = is_new(fn, name)
             c = t.target if isinstance(t, Ref) and new else t
             if isinstance(c, ClassType) and c.id in shared.first:
                 self.objects[name] = 1 << first
-                self._holders[first] = name
+                self._starts.append(first)
+                self._holders.append(name)
                 if name in {p.name for p in fn.params} and not new:
-                    self.owned.append((first, c.id))
-                first += max(shared.size[c.id], 1)
+                    self.owned += [(first + at, d) for at, d in shared.parts(c.id)]
+                first += shared.whole[c.id]
             if isinstance(t, Ref):
                 self.names[name] = self.objects[name] if new else 0
         for p in fn.params:
@@ -184,10 +251,14 @@ class Refers:
         for g, objects in self.names.items():
             if isinstance(g, Global):
                 shown |= objects
-        # An object is of one class, and so is what its names may refer to.
+        # An object is of one class, and so is what its names may refer to. One that is shown in part
+        # is shown as a whole: what else is in it has no other bits by which a module could have it.
         for name, objects in self.objects.items():
-            if objects & shown:
-                self.objects[name] = objects | self._of_module(self.typing.locals[name])
+            t = self.typing.locals[name]
+            block = self.shared.fields(objects, _class(target_of(t)))
+            if block & shown:
+                shown |= block
+                self.objects[name] = objects | self._of_module(t)
         for g, objects in self.names.items():
             if objects & shown:
                 t = (self.typing.locals[g] if isinstance(g, str)
@@ -227,21 +298,26 @@ class Refers:
             return self.objects[p.name]
         if isinstance(p, Pointee):
             return self.of(p.value)
+        if isinstance(p, Field):
+            c, held = (_class(self.typing.place(x)) for x in (p.place, p))
+            return self.shared.in_field(self.at(p.place), c, p.name, held)
         raise TypeError(f"nothing says which object this is: {p!r}")
 
     def held_by(self, objects: int) -> list[str]:
-        """The variables that hold these objects, of those that the function holds itself."""
-        return [self._holders[k] for k in set_bits(objects & ~self.shared.all)]
+        """The variables that hold these objects, of those that the function holds itself. One that
+        is inside another object is held by the variable of the outermost one."""
+        return list(dict.fromkeys(self._holders[bisect_right(self._starts, k) - 1]
+                                  for k in set_bits(objects & ~self.shared.all)))
 
     def passed(self, call: Call) -> dict[ClassId, int]:
-        """The objects of each class that a function can get at by what a call gives it. No field
-        holds an object, so that is what the arguments refer to themselves."""
+        """The objects of each class that a function can get at by what a call gives it: what the
+        arguments refer to, and what is inside that."""
         found: dict[ClassId, int] = {}
         for a in call.args:
             t = self.typing.value(a)
             if isinstance(t, Ref):
-                c = _class(t.target)
-                found[c] = found.get(c, 0) | self.of(a)
+                for c, objects in self.shared.reached(self.of(a), _class(t.target)).items():
+                    found[c] = found.get(c, 0) | objects
         return found
 
     def held(self, p: Place) -> int:
@@ -249,19 +325,16 @@ class Refers:
         if isinstance(p, Global):
             return self.shared.bits[p]
         if isinstance(p, Field):
-            t = self.typing.place(p.place)
-            assert t is not None
-            return self.at(p.place) << self.shared.field[_class(t), p.name]
+            of = _class(self.typing.place(p.place))
+            own = self.at(p.place) << self.shared.field[of, p.name]
+        else:
+            own = self.variables[p.name] if isinstance(p, Local) else 0
         t = self.typing.place(p)
-        assert t is not None
-        fields = self.shared.fields(self.at(p), t.id) if isinstance(t, ClassType) else 0
-        return fields | (self.variables[p.name] if isinstance(p, Local) else 0)
+        return own | (self.shared.fields(self.at(p), t.id) if isinstance(t, ClassType) else 0)
 
     def copied(self, v: Copy) -> int:
         """The fields that a copy reads."""
-        t = self.typing.value(v)
-        assert t is not None
-        return self.shared.fields(self.of(v.value), _class(t))
+        return self.shared.fields(self.of(v.value), _class(self.typing.value(v)))
 
     def by_caller(self, bits: int, call: Call) -> int:
         """What a call of a function does with these bits, here: a field of what the function
@@ -307,7 +380,7 @@ def variable(p: Place) -> str | Global | None:
     return p if isinstance(p, Global) else None
 
 
-def _class(t: Type) -> ClassId:
+def _class(t: Type | None) -> ClassId:
     if not isinstance(t, ClassType):
         raise TypeError(f"no class of objects: {t!r}")
     return t.id

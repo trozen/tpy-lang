@@ -4,16 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
+from functools import partial
 
 from tpy_thir import (
     ClassDecl, ClassId, FuncId, FunctionDecl, FunctionKind, Global, GlobalDecl, Index, Module,
-    NativeClass, Program, ProtocolDecl, Unit,
+    NativeClass, Program, ProtocolDecl, Unit, walk,
 )
 
 from . import sema
-from .bodies import Names, lower_body
+from .bodies import Lowered, Names, lower_body, lower_made
 from .bodies.statements import declared, variables
-from .declarations import declarations, func_ids, uses
+from .declarations import declarations, func_ids, source_lines, uses
 from .errors import MissingFact, NotSupported, Unlowered, UsesNotSupported
 
 # What the code of a module is called. A function of the source with this name has
@@ -53,11 +54,14 @@ class _Program:
     problems: list[tuple[str, Unlowered]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
-        self.codes = {c.module: c for c in map(sema.module_code, self.modules)}
+        verdicts: sema.Verdicts = {}
+        self.codes = {c.module: c for c in (
+            sema.module_code(m, verdicts) for m in self.modules)}
         found = func_ids(self.modules)
         self.ids = {id(f.info): i for f, i in found}
         self.source = {i: f for f, i in found}
         self.declared = declarations(self.modules)
+        self.lines = source_lines(self.modules)
         self.known = {f.id: f for f in self.declared.functions}
         self.known_classes: dict[ClassId, ClassDecl | ProtocolDecl] = {
             c.id: c for c in (*self.declared.classes, *self.declared.protocols)}
@@ -67,14 +71,15 @@ class _Program:
         entry = sema.entry(self.modules)
         main = sema.module_name(entry)
         code = self.codes[main]
-        self._note(main, *sema.refuse_declarations(entry))
+        self._note(main, *sema.refuse_declarations(code))
         self._note(main, *_bound_twice(code, entry))
         types, wrong = variables(code, code.variables)
         self._note(main, *wrong.values())
         self.untyped = frozenset(Global(main, None, n) for n in wrong)
         variables_ = tuple(GlobalDecl(Global(main, None, n), t) for n, t in types.items())
         self.index = Index(Program((), tuple(self.known.values()), self.declared.classes,
-                                   self.declared.protocols, variables_, main,
+                                   self.declared.protocols,
+                                   (*variables_, *self.declared.variables), main,
                                    self.declared.builtins))
         # No declaration names the view that an output may lend a text as.
         self._take_classes(c.id for c in self.index.views.values())
@@ -89,26 +94,45 @@ class _Program:
                 self._reach(self.ids[id(f.info)], sema.line(f), "")
             except Unlowered as e:
                 self._note(main, e)
-        for f in sema.methods_of(entry):
+        for f in sema.methods_of(self.codes[main]):
             try:
                 self._reach(self.ids[id(f.info)], sema.line(f), "")
             except Unlowered as e:
                 self._note(main, e)
+        for c in sema.usable_classes(self.codes[main]):
+            made = _init_of(sema.class_id(c))
+            # Not one that no call can be meant for: an object in it needs arguments. One that
+            # stands in the program is reached above.
+            if made in self.known and made not in self.source:
+                self._reach(made, None, "")
         while self.todo:
             fid = self.todo.pop()
+            code, known = self.codes[fid.module], len(self.problems)
             try:
-                self._lower(sema.body(self.source[fid], self.codes[fid.module]), self.known[fid])
+                if fid in self.source:
+                    self._lower(sema.body(self.source[fid], code), self.known[fid])
+                else:
+                    self._take(code, lower_made(code, self.known[fid], self._names(),
+                                                partial(self._field_line, fid)))
             except Unlowered as e:
                 self._note(fid.module, e)
+            if fid in self.source and sema.is_generated(self.source[fid]):
+                # Its statements stand in no file.
+                assert fid.owner is not None
+                for _, problem in self.problems[known:]:
+                    problem.line = self.lines[ClassId(fid.module, fid.owner), None]
         if self.problems:
             raise Refused(self.problems)
         functions = (self.functions[start.id],
-                     *(self.functions[i] for i in self.source if i in self.functions))
+                     *(self.functions[i] for i in self.known if i in self.functions))
         classes = [c for c in self.known_classes.values() if c.id in self.classes]
         return Program(tuple(Module(m, start.id if m == main else None) for m in dict.fromkeys(
                            d.id.module for d in (*functions, *classes, *self.declared.builtins))),
                        functions, tuple(c for c in classes if isinstance(c, ClassDecl)),
-                       tuple(c for c in classes if isinstance(c, ProtocolDecl)), variables_, main,
+                       tuple(c for c in classes if isinstance(c, ProtocolDecl)),
+                       (*variables_, *(g for g in self.declared.variables
+                                       if g.place.owner is not None and ClassId(
+                                           g.place.module, g.place.owner) in self.classes)), main,
                        self.declared.builtins)
 
     def _note(self, module: str, *problems: Unlowered) -> None:
@@ -119,8 +143,14 @@ class _Program:
         `used` says what is asked for there, nothing where the function itself stands."""
         if fid in self.functions:
             return
-        source, code = self.source[fid], self.codes[fid.module]
+        source, code = self.source.get(fid), self.codes[fid.module]
         decl = self.known.get(fid)
+        if source is None:
+            # Of the class it is known already that a body can have objects of it.
+            if decl is None:
+                raise MissingFact(line, f"constructor of {fid.owner}", "the analysis")
+            self._enter(decl)
+            return
         if decl is None:
             why = self.declared.left_out[fid]
             if isinstance(why, (MissingFact, UsesNotSupported)):
@@ -141,9 +171,12 @@ class _Program:
             elif decl.kind is not FunctionKind.METHOD or owner not in self.index.builtins:
                 raise NotSupported(line, f"a call of {fid.owner}.{fid.name}")
         sema.refuse_signature(code, source, line)
+        self._enter(decl)
+
+    def _enter(self, decl: FunctionDecl) -> None:
         if decl.native is None:
-            self.todo.append(fid)
-        self.functions[fid] = decl
+            self.todo.append(decl.id)
+        self.functions[decl.id] = decl
         self._take_classes(uses(decl))
 
     def _take_classes(self, ids: Iterable[ClassId]) -> None:
@@ -162,6 +195,20 @@ class _Program:
                     todo += uses(f)
 
     def _lower(self, code: sema.Code, decl: FunctionDecl) -> None:
+        self._take(code, lower_body(code, decl, self._names()))
+
+    def _field_line(self, init: FuncId, field: str) -> int | None:
+        assert init.owner is not None
+        return self.lines.get((ClassId(init.module, init.owner), field))
+
+    def _take(self, code: sema.Code, done: Lowered) -> None:
+        self.functions[done.function.id] = done.function
+        # Its variables need nothing else of a class.
+        self._take_classes({ClassId(g.module, g.owner): None for g in walk(done.function.statements)
+                            if isinstance(g, Global) and g.owner is not None})
+        self._note(code.module, *done.problems)
+
+    def _names(self) -> Names:
         def use(info: sema.FunctionInfo, line: int | None) -> FuncId:
             fid = self.ids.get(id(info))
             if fid is None:
@@ -169,9 +216,19 @@ class _Program:
             self._reach(fid, line, f"the function {fid.name}")
             return fid
 
-        done = lower_body(code, decl, Names(self.index, use, self.untyped, self.codes))
-        self.functions[decl.id] = done.function
-        self._note(code.module, *done.problems)
+        def constructor(c: ClassId, line: int | None
+                        ) -> tuple[FuncId, tuple[sema.syntax.TpyExpr, ...]]:
+            fid = _init_of(c)
+            self._reach(fid, line, f"the function {fid.name}")
+            source = self.source.get(fid)
+            return fid, sema.defaults(source.info, line) if source is not None else ()
+
+        return Names(self.index, use, constructor, self.untyped)
+
+
+def _init_of(c: ClassId) -> FuncId:
+    """The constructor of a class that a body can have objects of: it has one at most."""
+    return FuncId(c.module, c.name, "__init__")
 
 
 def _bound_twice(code: sema.Code, file: sema.File) -> Iterator[NotSupported]:

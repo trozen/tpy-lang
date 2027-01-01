@@ -289,7 +289,6 @@ def test_what_no_function_holds_is_refused_too(source, line, what, run, tmp_path
         f"prog.py:{line}: error: compiling {what} is not supported yet"]
 
 
-_LATE = "a new object for q, which lives longer than the loop,"
 
 
 @pytest.mark.parametrize("source, errors", [
@@ -298,15 +297,13 @@ _LATE = "a new object for q, which lives longer than the loop,"
     ("class P:\n    n: int32\n    P: int32\n    def __init__(self) -> None:\n        self.n = 1\n"
      "        self.P = 1\n    def n(self) -> None:\n        pass\n",
      ["4: a field with the name of its class", "8: a method with the name of a field"]),
+    ("from typing import ClassVar\nclass P:\n    P: ClassVar[int32] = 4\n",
+     ["4: a variable of a class with the name of the class"]),
     ("class P:\n    def __init__(self, o: 'P') -> None:\n        pass\n"
      "    @readonly\n    def P(self) -> None:\n        pass\n",
      ["3: a constructor that takes only an object of its own class",
       "6: a method with the name of its class"]),
-    ("class P:\n    def __init__(self) -> None:\n        pass\n    def m(self) -> None:\n"
-     "        pass\ndef f() -> None:\n    for i in range(2):\n        q = P()\n        q.m()\n"
-     # It is one variable, although nothing needs it after the first loop.
-     "    for i in range(2):\n        q = P()\n        q.m()\n", [f"9: {_LATE}", f"12: {_LATE}"]),
-], ids=["class", "members", "constructor", "two loops"])
+], ids=["class", "members", "variable", "constructor"])
 def test_what_of_a_class_is_not_supported_is_told_at_its_line(source, errors, tmp_path) -> None:
     with pytest.raises(backend.NotSupportedError) as e:
         _printed(source, tmp_path)

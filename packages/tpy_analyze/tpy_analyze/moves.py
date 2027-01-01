@@ -45,8 +45,8 @@ from dataclasses import dataclass
 
 from tpy_mir import MirBody, MirResult, Storage
 from tpy_thir import (
-    Block, Borrow, Call, Convert, Copy, Field, FunctionDecl, Literal, Local, Logic, Move, Op, Place,
-    Pointee, Read, Ref, Return, Stmt, Store, Value, never_modified, operands, values_in, walk,
+    Block, Borrow, Call, Convert, Copy, FunctionDecl, Literal, Local, Logic, Move, Op, Place,
+    Read, Return, Stmt, Store, Value, never_modified, operands, values_in, walk,
 )
 
 from .does import Doing
@@ -198,10 +198,8 @@ class _Moves:
         assert t is not None
         if v.number in self.saved or o.call is not None and not never_modified(t):
             return False
-        if isinstance(p, Field) and isinstance(p.place, Pointee):
-            lent = self.typing.value(p.place.value)
-            if isinstance(lent, Ref) and lent.readonly:
-                return False
+        if self.typing.readonly(p):
+            return False
         return not isinstance(p, Local) or self.result.storage[p.name] is Storage.OWN
 
     def renewed(self, o: _Taker, v: Read) -> bool:

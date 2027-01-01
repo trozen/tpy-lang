@@ -23,6 +23,8 @@ struct Point {
 
     // def __init__(self, x: str) -> None:
     explicit Point(std::string_view x);
+
+    explicit Point(::tpy::Placeholder) {}
 };
 
 // def __init__(self, x: str) -> None:

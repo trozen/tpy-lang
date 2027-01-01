@@ -62,7 +62,7 @@ class Doing:
     """
 
     def __init__(self, program: Program, index: Index) -> None:
-        self.index, self.shared = index, Shared(program)
+        self.index, self.shared = index, Shared(index)
         self.calls: dict[FuncId, Does] = {}
         self.looks: dict[FuncId, int] = {}
         self.named: dict[Global, set[FuncId]] = {}

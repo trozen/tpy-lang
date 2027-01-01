@@ -47,6 +47,40 @@ CLASSES = (
 INDEX = Index(program(classes=CLASSES))
 
 
+def test_the_objects_in_a_class_come_before_it() -> None:
+    index = Index(program(classes=(
+        cls("Two", main("One"), I32, main("Zero"), main("One")),
+        cls("One", main("Zero"), list_of(main("Two")), Ref(main("Two")), main("Handle")),
+        cls("Zero", STR), *CLASSES)))
+    zero, one, two = (ClassId("main", x) for x in ("Zero", "One", "Two"))
+    assert index.object_fields[two] == (("f0", one), ("f2", zero), ("f3", one))
+    assert index.object_fields[one] == (("f0", zero),) and index.object_fields[zero] == ()
+    own = [c for c in index.inner_first if c in (zero, one, two)]
+    assert own == [zero, one, two] and len(set(index.inner_first)) == len(index.object_fields)
+
+
+def test_each_class_is_looked_at_a_few_times_for_one_in_itself(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    class Counted(dict[ClassId, tuple[tuple[str, ClassId], ...]]):
+        asked = 0
+
+        def __getitem__(self, c: ClassId) -> tuple[tuple[str, ClassId], ...]:
+            self.asked += 1
+            return super().__getitem__(c)
+
+        def get(self, c: ClassId, *_: object) -> tuple[tuple[str, ClassId], ...]:  # type: ignore
+            return self[c]
+
+    chain = program(classes=tuple(cls(f"C{k}", main(f"C{k + 1}")) for k in range(200))
+                    + (cls("C200", I32),))
+    index = Index(chain)
+    counted = index.__dict__["object_fields"] = Counted(index.object_fields)
+    assert index.in_itself == frozenset() and counted.asked <= 2 * len(counted)
+    # The check asks for the parts of no class at all.
+    monkeypatch.setattr(Index, "inside", None)
+    assert check(chain) == ()
+
+
 def test_the_classes_are_right() -> None:
     assert check(INDEX.program) == ()
 

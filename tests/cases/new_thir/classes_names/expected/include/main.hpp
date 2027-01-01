@@ -40,11 +40,13 @@ void main();
 void __tpy_init();
 
 struct Point {
-    int32_t x;
+    int32_t x{};
     std::string name;
 
     // def __init__(self, x: int32, name: str) -> None:
     explicit Point(int32_t x, std::string_view name);
+
+    explicit Point(::tpy::Placeholder) {}
 
     // def move(self, dx: int32) -> None:
     void move(int32_t dx);

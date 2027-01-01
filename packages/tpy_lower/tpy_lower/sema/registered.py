@@ -21,7 +21,7 @@ from tpyc.typesys import FunctionInfo, MethodSignature, NominalType, ProtocolInf
 
 from tpy_thir import ClassId
 
-from ..errors import NotSupported
+from ..errors import MissingFact, NotSupported
 
 if TYPE_CHECKING:
     # It imports the backend, which imports this package.
@@ -155,6 +155,17 @@ def id_of(t: RecordInfo | ProtocolInfo | NominalType) -> ClassId:
     return ClassId(t.qualified_name().removesuffix("." + t.name), t.name)
 
 
+def declaring(c: Cls) -> SemanticAnalyzer:
+    """The analyzer of the module that the class is written in, the only one that knows the
+    expressions there."""
+    assert isinstance(c.info, RecordInfo)
+    module = c.info.defining_module or class_id(c).module
+    found = require_current_compiler().compiled_module(module)
+    if found is None or found.analyzer is None:
+        raise MissingFact(None, f"analyzer of {module}", "the compiler")
+    return found.analyzer
+
+
 def is_protocol(c: Cls) -> bool:
     return isinstance(c.info, ProtocolInfo)
 
@@ -172,6 +183,6 @@ def refuse_kind(c: Cls) -> None:
                 "the methods of an enum" if c.info.enum_companion_of is not None else
                 "a class with a base class" if c.info.parents else
                 "a TypedDict" if c.info.is_typed_dict else
-                "a class of the output with fields" if c.info.is_native and c.info.fields else None)
+                "a class with @native and fields" if c.info.is_native and c.info.fields else None)
     if what is not None:
         raise NotSupported(None, what)

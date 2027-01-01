@@ -217,7 +217,9 @@ What is checked:
   itself, and a step of its protocol gives, for good, what may be an object.
 - A bound names only what is declared, with the right number of arguments, and does not lead back to itself. A protocol
   extends protocols only. What it asks for has no body, and `self` there is of the type `Self`, which nothing else may use.
-- Only the code of its module stores to a final global, at one place that is in no loop. [84]
+- Only the code of its module stores to a final global, at one place that is in no loop. A value that a global is declared
+  with (`GlobalDecl.value`, a class variable's) counts as that one store. [84, 116]
+- A class does not contain itself, also not by way of the fields of other classes. [116]
 - Nothing is written or moved through a readonly reference. A comparison gives a bool, arithmetic a number.
 
 Not noticed, on purpose: a type argument that does not satisfy its bound, and a wrong number type written by
@@ -271,13 +273,15 @@ Rules
   is declared readonly. `int64(x)` of a number is no call but a `Convert`. [111] Where sema showed that an index is in range, the lowering calls the function of the library that does
   not check it (`element_access=`); the program then simply names that one. [93]
 - A class without an `__init__` has a declared one if sema lets it be made from nothing, so a new object is always a Call of a
-  constructor. Its body stores the fields' own defaults (`n: int32 = 3`); the constructor of a class whose fields have such
-  defaults is not supported yet. A class may have several constructors, or none that THIR can say. What belongs to a class or
+  constructor, whose body makes the objects in its fields. What a field starts with by itself (`n: int32 = 3`) is a constant
+  of the field, `FieldDecl.default`, and no store in a constructor. A class variable is a `GlobalDecl` with the class as its
+  owner; its start value, `GlobalDecl.value`, is a constant, too, and there before any code runs. A class may have several
+  constructors, or none that THIR can say. What belongs to a class or
   a protocol is what names it as its owner; the class does not list it.
 - A function is named by its module, its owner, its name and a number among those of the same name. The number is good for
   one compile only and is never stored longer. The text form shows it as `f#2`, or the types where they tell enough. [82]
 - What stands in place of a body says who provides the function: statements; `NativeFunction`, with what it does, the names the
-  outputs have for it; or nothing, for a constructor that only sets the defaults, a method that
+  outputs have for it; or nothing, for a method that
   a protocol asks for, and a body that is not lowered yet. A class has fields or is a `NativeClass`; that of a built-in type
   is a `BuiltinDecl`, which says the type and the names the outputs have for it [115]. Only a native function
   declares effects, and only a native class says that its objects may refer to what they do not own: otherwise the body and
@@ -318,7 +322,8 @@ Rules
   of the Block the names of the macro end. `tpy_analyze` takes the steps of a Block that is all of a statement's value as statements
   of their own, and `tpy_cpp` prints such a Block as statements, whatever made it, in braces where it declares a variable; one inside
   a larger expression is `({ ... })`. (2026-12-29)
-- `xs[i] = v` runs `v` first, then `xs` and `i`; so does every store. It comes with indexing.
+- `xs[i] = v` runs `v` first, then `xs` and `i`; so does every store. For a class with `__setitem__` it is one Call [116]; the
+  containers come with indexing.
 - `d[k].n += f(d)`: the target object is looked up once, first, and held as a borrow; then the old value is read; then the
   right side; then the store. A user get / set pair: two Calls, receiver and key once. [47]
 - The callee is the first operand (`d.f(d.replace())` calls the old f). Unpacking secures every right side before the first
@@ -333,8 +338,9 @@ Rules
   `__next__` raises StopIteration (that call only). [24, 42, 46]
 - `with` = Try, a catch-all handler, one hidden handler per error the body can return (`__exit__` always gets the error), and
   a finally guarded by an "exception seen" flag. [detail, 42]
-- Refused before THIR: reading a possibly unset name (also `e` after its handler), non-constant defaults, a field without
-  default constructor set outside the leading section of `__init__`, a visible move of a started frame. [41, 44, 46]
+- Refused before THIR: reading a possibly unset name (also `e` after its handler), non-constant defaults, an object field
+  whose class cannot be made from nothing where sema does not see that `__init__` sets it, a visible move of a started
+  frame. [41, 44, 46]
 - Module code is an ordinary function, every module name a Global (the names of a macro's statements are Locals of it), run once
   ("already ran" check); import = a call. [31, 46]
 - Closures: a class with a field per capture and `__call__`. Used only inside its function and the variable is reassigned:
@@ -469,8 +475,10 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
 - **42** A returned error is caught only by its own name; `except Exception` catches thrown ones only. Both kinds of handler
   may stand in one `try`; `finally` and `with` run for both.
 - **43** A local closure refers to the variable when it is reassigned; an escaping closure copies, warned.
-- **44** A field whose class has no default constructor is set in the leading section of `__init__`. An anonymous union
-  member is the known way to lift this later.
+- **44** (2026-12-31, replaces "is set in the leading section") A constructor is its initializer list, then ordinary
+  statements. An object field that is not in the list starts as a placeholder. That is an object made by a constructor of
+  its own, `explicit P(::tpy::Placeholder)`, which every class has and which never runs `__init__`; the objects in it are
+  placeholders, too. A field that `__init__` leaves out on some way keeps it, and sema warns.
 - **45, 48** Cancelling an `await` follows CPython: the cancel goes to the inner awaitable once; if that has already
   finished, `CancelledError` is raised at the outer `await`; a coroutine cancelled before its first step never runs.
 - **51, 56** A stored `Callable` is one shared function object, as in CPython. No allocation for a function without captures
@@ -630,9 +638,9 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     and nothing writes that variable from there to the end of the list of statements that the local lives in. Else, and where
     the value is new, it has its own. `r = r * n; x = r` in a loop: `x` looks, as each round has a new `x`. The analysis
     answers this for every parameter and local of the type (`storage`).
-  - What is saved is a copy, never a view. No copy is warned. `@noalloc` is not checked until the check for all types
-    exists. A function of the library that declares `transient=True`, as the `print` of the test
-    library does, changes no variable, so what it is given is not copied for it.
+  - What is saved is a copy, never a view; only a text constant of a class is a view, as it never changes [116]. No copy is
+    warned. `@noalloc` is not checked until the check for all types exists. A function of the library that declares
+    `transient=True`, as the `print` of the test library does, changes no variable, so what it is given is not copied for it.
   - A constant is one of the type at once, also as an argument. A number of fixed size beside an `int` is converted, which
     never fails; the other way is checked. `/` of two `int` gives the float next to the exact quotient, as in 111, and
     fails where that is too large for a float, which is its check `overflow`. The functions behind `//`, `%` and `/` always
@@ -702,7 +710,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     A view that is stored in bytes of their own goes into the memory they have, `t = v;`, as for a text. The operator of `Bytes`
     looks whether `v` is a part of `t`, which a vector does not allow.
   - Sema settles on `StrView` for a local that it wants to hold as a view. That is its own answer to the question above, so the
-    lowering takes the text and the method of `str` for it. A view that the program asks for is refused.
+    lowering takes the text and the method of `str` for it. A view that the program asks for is refused, but for a class
+    constant, `s: Final[StrView] = "a"` [116].
   - `str + str` gives `str`, no `String`. A native function is called by its name where the library gives a qualified one.
     That is one path for all of them. So `ord`, `abs`, `hash`, `repr`, `pow` and a program's own native functions compile,
     too, where their parameters and results have types that do, and they stay (2026-12-29). A `readonly` parameter that asks
@@ -712,7 +721,7 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     by its name; that of `bytes` is `transient`; the C++ `str_concat` and `bytes_concat` make a left text longer; `Bytes`
     can be assigned a view; and sema's check of what the box of an `Any` takes.
   - Refused still: methods, elements, slices, loops over a text, its truth, conversions, f-strings, `*`, `in`, `String`,
-    `StrView`, `BytesView`, `char`, `bytearray`, `Own[str]`, `Own[bytes]`.
+    `StrView` (but as a class constant [116]), `BytesView`, `char`, `bytearray`, `Own[str]`, `Own[bytes]`.
 - **115** (2026-12-29) The type of what the compiler itself writes for a built-in type has one place, its class in the library:
   `@native("::tpy::BigInt") class int`. This holds for all of them: `str`, `bytes`, `int`, the numbers of fixed size, the
   floats and `bool`. `char` has its declaration, too, but the printer still refuses the type.
@@ -732,14 +741,18 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     the name begins with a word of C++ (`long int`, `double`) or with `int32_t` and the like, which no name of a program is.
   - A constant of `int` is made with the declared name: `::tpy::BigInt(5)`, `::tpy::BigInt::from_str(..)`. Those of texts stay
     the printer's (`"x"`, `"x"sv`, `::tpy::bytes_literal("x", 1)`): the library has no way to declare them.
-- **116** (2026-12-30) Objects of plain classes compile: classes of the program with an `__init__`, fields that hold numbers,
-  texts, bytes or `int`, methods, and objects as parameters, results, locals and variables of a module.
+- **116** (2026-12-30, fields that hold objects and what follows from them 2026-12-31) Objects of plain classes compile:
+  classes of the program, fields that hold numbers, `bool`, texts, bytes, `int` or objects of such classes, class
+  variables that hold any of these but objects, methods, and objects as parameters, results, locals and variables of a module.
   - An object lives in the innermost list of statements around all that may refer to it. `slots` says which of these it is:
     made in place (`P(1).bump(4)`), a variable before its statement (`P __q0 = P(1); P& q = same(__q0);`), an empty place
     further out (`std::optional<P> __q0; if (c) { q = &*::tpy::slot_write(__q0, P(2)); }`), or, where a function or another
     module names the variable of the module that refers to it, there for good (`static P __p0 = P(1); p = &__p0;`).
     A variable that only the code of its module names is like a local, also in a loop.
-  - A new object in a loop for a name that lives longer than the loop is refused until a place can be filled again [39].
+  - A new object in a loop for a name that lives longer than the loop has one place, which each round fills again [39]:
+    `q = &*::tpy::slot_write(__q0, P(i));`. Where the object of an earlier round is still in use the result differs from
+    CPython's; the warnings for that are MIR's (TODO.md, "What MIR has to catch about objects").
+  - An object in a field is part of the outer one, as in C++ (`struct O { P p; };`): `o.p = P(2)` stores in place.
   - A new object of a class that cannot be moved (`@nomove`) is refused in the lowering, wherever it stands: an empty place
     further out gets its object by a move. That is more than needed, and stays until such an object can be made in the place.
   - A name for an object is `P& q` in C++ if it gets one object, where it is declared; else `P* q`. A variable of a module is
@@ -761,7 +774,26 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     name still refers to (BUGS.md#moved-into-local-moved-under-alias), and the move would empty the text under that name
     (user, 2026-12-31). `Refers.owned` says which objects may be one that was handed over. To come before the switch [62].
   - A constructor gives the fields in `leading` their values before its body, the rest in it. A field that is not in `leading`
-    has a zero until then (`int32_t m{};`), and keeps it if `__init__` does not store it, which sema warns about.
+    has its default until then (`int32_t m{3};`), else a zero or a placeholder [44], and keeps it if `__init__` does not
+    store it, which sema warns about. In a placeholder the defaults are not made: `explicit P(::tpy::Placeholder) : m{} {}`.
+  - A class variable is a member, `static inline int32_t count{0};`, and is named with its class: `P::count`,
+    `::tpyapp::shapes::P::count` from another module. Through a call, `made().count`, the call runs first. A `Final` is
+    `static constexpr int32_t n = 5;` as on master, an `int` `static inline const ::tpy::BigInt n = ..;`. A text is
+    `static constexpr std::string_view s = "..";`, also one that is declared as a `StrView` or that sema holds as one
+    (`t: Final = s`). So reading it makes no `std::string`, through a call neither: `show(({ made(); P::s; }))`. A local
+    that is given one looks at it, and one that is saved is `std::string_view __s0 = ..;`.
+  - An operator on an object is a `Call` of the method that sema recorded, in Python's order: `a.__eq__(b)`,
+    `!a.__eq__(b)` for `!=` without a `__ne__`, `b.__lt__(a)` for `a > b`, where `a` still runs first. The C++ operators
+    (`friend bool operator==`) wait until containers or C++ code need them, and are back before the switch. Special
+    methods keep their names [102].
+  - The truth of an object is its `__bool__`, else `::tpy::len_truth(a.__len__())`, else true. `if a and b`, `bool(a and b)`
+    and `not (a and b)` test each operand once: `a.__bool__() && b.__bool__()`. As a value, CPython tests one that decides
+    before the last a second time (BUGS.md#bool-select-tests-selected-once).
+  - `a[k] = v` runs `v`, `a`, `k`. `a[k] += v` runs `a` and `k` once, then `__getitem__`, `v` and `__setitem__`, each of which
+    gets the key as the type it takes. A `__getitem__` that gives an object is two methods for sema, the second for a
+    readonly object, and two in C++: `P& __getitem__(int32_t k);` and `const P& __getitem__(int32_t k) const;`. So is a
+    method with `@auto_readonly`. Which of the two runs is read off the object where the name is readonly only here: a name
+    that is given a readonly object anywhere is readonly everywhere, while sema picked by the object of the moment.
   - In a class its fields and methods hide what the module has, in a function its parameters and locals do. A variable or class
     that is hidden is written in full (`::app::main::P`), in the heads, too.
   - Structs and signatures are in the header, and so are the bodies of methods, as `inline`. A header includes those of the
@@ -770,7 +802,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   - `P(n);` declares a variable `n` in C++. Where the new object is a statement of its own, also the last one in `({ .. })`,
     it is `(void)(P(n));`. The same holds for a text, bytes or an `int` that is made there.
   - Refused in `tpy_cpp`, because only C++ is in the way: an `__init__` that takes only an object of its own class, which is
-    how C++ copies; a field or method with the name of its class; a method with the name of a field; a class `std` or `tpy`,
+    how C++ copies; a field, method or class variable with the name of its class; a method with the name of a
+    field; a class `std` or `tpy`,
     as the output writes these names without `::`; a macro call that runs statements and then gives an
     object, which `({ .. })` copies.
   - Two parameters of one class are always taken as maybe one object, so `show(y.name, update(x, y))` copies `y.name`. A text
@@ -785,11 +818,13 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     an object that a function was lent is still there after it.
   - A function that reads a variable of the module before it holds an object is undefined behavior, as on master.
   - No warnings are given yet but those of sema: none for a copy or a reference that only the analysis knows of.
-  - Refused still. Classes: one in another class, with a base or type parameters, without `__init__`, `@nocopy`, `ValueType`,
-    and those of C++. In a class: constants of its own, defaults of fields, and fields that hold anything but
-    numbers, texts, bytes, `int` and `bool`, so no objects. Methods: properties, static, special and `@native` ones, several
-    of one name, with type parameters, and those that take `self: Own[Self]`. With objects: `is`, `==`, `print`,
-    `if p:` and all else that asks for the truth of one (`not p`, `p or q`), `shapes.P(1)` through the name of a module,
+  - Refused still. Classes: one in another class, with a base or type parameters, `@nocopy`, `ValueType`,
+    and those of C++. In a class: defaults that are no constants, fields and class variables of any other type than
+    those above (an object in a class variable, too), and a start value of a class variable that is worked out from others
+    or from floats (`BASE * 2`, `1.5 * 2`: *a start value of a class variable that is no plain constant*), as sema has no
+    value for it (TODO.md "The start value of a `ClassVar`"). Methods: properties, static and `@native` ones, special ones but `__init__`, the comparisons, `__bool__`,
+    `__len__`, `__getitem__` and `__setitem__`, several of one name, with type parameters, those that take
+    `self: Own[Self]`, and a comparison that gives no `bool`. With objects: `is`, `print`, arithmetic, `p or q` as a value,
     `copy()`, `del`, a call of `__init__` by its name, functions of C++ that take or give one, and another object for a
     parameter `Own[P]`.
 
@@ -847,7 +882,9 @@ Master keeps the old pipeline and its tests, so a merge brings back parts of it:
 - Slices with a bound left out (`xs[:2]`) need Optional, which has no type yet.
 - The import-cycle check judges by where the old printer placed a record's members, in the header or in the `.cpp`
   (`body_in_cycle_member_header` in `tpyc/header_members.py`). `tpy_cpp` decides it again when it prints
-  (`_Printer.each_other` in `program.py`). Who owns the rule is open until step 2.
+  (`_Printer.each_other` in `program.py`): in a cycle all bodies go to the `.cpp`. Step 2 did not decide who owns
+  the rule. Open: whether `tpy_cpp` says what a header holds and the check asks it, and what the check has to refuse then,
+  as an object in a field still needs all of the other class.
 - `return` inside `async with`: the prototype stopped with a missing answer; slice 3 tests whether 36 holds.
 - Later sema changes: 52's refusal; a slice of numbers that aliases its list (`ys = xs[1:]; ys[0] = 5`), CPython copies; a
   class instance turned into a `Callable` is copied without a warning; "the temporary is destroyed at end-of-statement" for

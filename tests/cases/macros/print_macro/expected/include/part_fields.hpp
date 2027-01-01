@@ -22,6 +22,8 @@ struct Doc {
 
     // def __init__(self, text: str) -> None:
     explicit Doc(std::string_view text);
+
+    explicit Doc(::tpy::Placeholder) {}
 };
 
 // def __init__(self, text: str) -> None:

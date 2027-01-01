@@ -7,8 +7,8 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from functools import cached_property
 
-from ..model.decls import SELF, ClassDecl, FunctionDecl, ParamKind, Program
-from ..model.nodes import Call, Global
+from ..model.decls import SELF, ClassDecl, FunctionDecl, GlobalDecl, ParamKind, Program
+from ..model.nodes import Block, Call, Global, Read, Value
 from ..model.types import Borrowed, ClassId, ClassType, Ref, Type, TypeVar
 
 
@@ -23,6 +23,7 @@ class Index:
         self.builtins = {b.id: b.type for b in program.builtins}
         self.globals = {g.place: g.type for g in program.globals}
         self.finals = frozenset(g.place for g in program.globals if g.final)
+        self.started = frozenset(g.place for g in program.globals if g.value is not None)
         self.fields = {c.id: {f.name: f.type for f in c.known_fields}
                        for c in program.classes}
         members: dict[ClassId, list[FunctionDecl]] = {}
@@ -30,6 +31,11 @@ class Index:
             if f.id.owner is not None:
                 members.setdefault(ClassId(f.id.module, f.id.owner), []).append(f)
         self.members = {c: tuple(fs) for c, fs in members.items()}
+        self._inside: dict[ClassId, tuple[ClassId, ...]] = {}
+
+    def is_constant(self, g: Global) -> bool:
+        """Whether a variable has its one value before any code runs: a `Final` of a class."""
+        return g in self.finals and g in self.started
 
     @cached_property
     def written(self) -> tuple[FunctionDecl, ...]:
@@ -39,12 +45,12 @@ class Index:
             f.id.owner is None or ClassId(f.id.module, f.id.owner) not in self.protocols))
 
     @cached_property
-    def class_vars(self) -> dict[ClassId, tuple[Global, ...]]:
-        """The globals each class owns, in the order of their declarations."""
-        out: dict[ClassId, list[Global]] = {c: [] for c in self.classes}
-        for g in self.globals:
-            if g.owner is not None:
-                out.setdefault(ClassId(g.module, g.owner), []).append(g)
+    def class_vars(self) -> dict[ClassId, tuple[GlobalDecl, ...]]:
+        """The variables of each class, in the order of their declarations."""
+        out: dict[ClassId, list[GlobalDecl]] = {c: [] for c in self.classes}
+        for g in self.program.globals:
+            if g.place.owner is not None:
+                out.setdefault(ClassId(g.place.module, g.place.owner), []).append(g)
         return {c: tuple(gs) for c, gs in out.items()}
 
     @cached_property
@@ -81,6 +87,57 @@ class Index:
         """Whether it is a class of the program with one kind of objects, which variables share."""
         d = self.classes.get(c)
         return d is not None and d.native is None and not d.value and not d.type_params
+
+    @cached_property
+    def object_fields(self) -> dict[ClassId, tuple[tuple[str, ClassId], ...]]:
+        """For each class of the program its fields with an object of another one in them, and that
+        class. The object is a part of the one around it; what a container holds, or what a `Ref`
+        refers to, is not."""
+        program = {c.id for c in self.program.classes if c.native is None}
+        return {c: tuple((f.name, f.type.id) for f in self.classes[c].known_fields
+                         if isinstance(f.type, ClassType) and f.type.id in program)
+                for c in self.classes if c in program}
+
+    def inside(self, c: ClassId) -> tuple[ClassId, ...]:
+        """The classes of all objects inside one of `c`, each once; `c` only if it contains
+        itself."""
+        if c not in self._inside:
+            found: dict[ClassId, None] = {}
+            todo = [c]
+            while todo:
+                for _, held in self.object_fields.get(todo.pop(), ()):
+                    if held not in found:
+                        found[held] = None
+                        todo.append(held)
+            self._inside[c] = tuple(found)
+        return self._inside[c]
+
+    @cached_property
+    def inner_first(self) -> tuple[ClassId, ...]:
+        """The classes of the program, each after those of the objects in it, else in the order of
+        the program. Where a class contains itself no order is right: then one of those on the way
+        stands before an object in it."""
+        out: list[ClassId] = []
+        seen: set[ClassId] = set()
+        todo = [(c, False) for c in reversed(self.object_fields)]
+        while todo:
+            c, done = todo.pop()
+            if done:
+                out.append(c)
+            elif c not in seen:
+                seen.add(c)
+                todo += [(c, True), *((d, False) for _, d in reversed(self.object_fields[c]))]
+        return tuple(out)
+
+    @cached_property
+    def in_itself(self) -> frozenset[ClassId]:
+        """The classes that contain themselves. One whose objects are all of classes that are
+        done has nothing to look for, so only a wrong program is gone through again."""
+        done: set[ClassId] = set()
+        for c in self.inner_first:
+            if all(held in done for _, held in self.object_fields[c]):
+                done.add(c)
+        return frozenset(c for c in self.inner_first if c not in done and c in self.inside(c))
 
     @cached_property
     def own_copy(self) -> frozenset[ClassId]:
@@ -189,6 +246,13 @@ def gives_new(index: Index, call: Call) -> bool:
     holds, but for one that adopts, whose declaration promises that it does not."""
     native = index.functions[call.target.func].native
     return native is None or bool(native.adopts)
+
+
+def gives_constant(index: Index, v: Value) -> bool:
+    """Whether `v` gives the value of a constant of a class, whatever runs before."""
+    while isinstance(v, Block):
+        v = v.value
+    return isinstance(v, Read) and isinstance(v.place, Global) and index.is_constant(v.place)
 
 
 def _all_of(parts: Iterable[frozenset[str] | None]) -> frozenset[str] | None:

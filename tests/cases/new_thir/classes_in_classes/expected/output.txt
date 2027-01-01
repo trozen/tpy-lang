@@ -1,0 +1,86 @@
+show 3
+show of the module, long enough for the heap
+look of the module, long enough for the heap
+show 3
+show renamed
+show 5
+show a, long enough for the heap
+show 17
+show a, long enough for the heap
+show 17
+show a, long enough for the heap!
+show 50
+show a, long enough for the heap!
+show 1001
+show new
+show 2
+show a, long enough for the heap, the end
+show 22
+show made, long enough for the heap, the end
+show 31
+show own, long enough for the heap
+show 42
+show made, long enough for the heap, the end
+show 60
+show made, long enough for the heap
+show 101
+show top, long enough for the heap
+show 102
+show changed, long enough for the heap
+show 8
+show corner, long enough for the heap
+show -4
+show tag, on a lid
+show 1
+show another lid, long enough for the heap
+weight 0.5
+replaced first, long enough for the heap
+replaced replaced, long enough for the heap
+by_a_call replaced, long enough for the heap
+by_a_call first b, long enough for the heap
+by_a_result result, long enough for the heap
+given_away given away, long enough for the heap
+given_away moved, long enough for the heap
+show 1
+show given away, long enough for the heap
+handed_over renamed, long enough for the heap
+texts two names, long enough for the heap
+outlives outlives, long enough for the heap
+noisy 1
+one 1
+say new, long enough for the heap
+say 1
+Around 1
+Loud 1
+Loud 14
+Late late
+Loud 15
+Loud 6
+late 1
+late 15
+late 6
+late 3
+late 4
+show 1
+show around, long enough for the heap
+show 3
+show changed
+show 7
+show a, long enough for the heap!
+ways 14
+show 14
+show another, long enough for the heap
+show 2
+show given
+show 7
+show of its own
+show 7
+show b, long enough for the heap
+used 14
+field 12
+later 17
+variable 16
+method 15
+method 15
+both 15
+both 121

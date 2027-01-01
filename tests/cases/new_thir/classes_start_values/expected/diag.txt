@@ -1,0 +1,1 @@
+part_parameters.py:8: warning: 'size' shadows auto-generated C++ size() from __len__; consider renaming

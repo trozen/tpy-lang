@@ -129,6 +129,12 @@ def is_native(f: Func) -> bool:
     return isinstance(f.info, FunctionInfo) and is_binding(f.info)
 
 
+def is_generated(f: Func) -> bool:
+    """Whether a macro made it for its class."""
+    return (isinstance(f.info, FunctionInfo) and f.info.body is not None
+            and f.info.body.is_macro_generated)
+
+
 def binding(f: Func) -> Binding | None:
     """How C++ spells a native function, as declared; None: a constructor that
     has no name of its own, only that of its class, and an operator of a number,

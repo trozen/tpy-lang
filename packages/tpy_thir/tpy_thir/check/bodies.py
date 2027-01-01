@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import struct
 from collections import Counter
 
 from ..model.decls import (
@@ -14,14 +13,14 @@ from ..model.nodes import (
     Pointee, Read, Return, Stmt, Store, Use, Value, Walk, While, walk,
 )
 from ..model.types import (
-    INTEGERS, NUMBERS, BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float,
+    INTEGERS, NUMBERS, Bool, Borrowed, Bytes, Char, ClassId, ClassType,
     Ref, Str, Type, TypeVar, Unit, takes, target_of,
 )
 from ..queries.index import Index
 from ..queries.operations import UNARY, can_give, checks_of, is_number
 from ..queries.typing import Typing
 from ..text.names import Names, type_text
-from .rules import PARAM_KINDS, Problem
+from .rules import PARAM_KINDS, Problem, is_one_of
 
 
 class FunctionBody:
@@ -154,7 +153,7 @@ class FunctionBody:
         if module is None or module.code != self.fn.id:
             self.bad("final", s, f"{self.names.glob(g)} is final, this is not the code of its "
                                  "module")
-        elif self.again or g in self.finals:
+        elif self.again or g in self.finals or g in self.index.started:
             self.bad("final", s, f"{self.names.glob(g)} is final, and may be stored twice")
         self.finals.add(g)
 
@@ -299,7 +298,7 @@ class FunctionBody:
         raise TypeError(f"no value: {v!r}")
 
     def literal(self, v: Literal) -> Type:
-        if not _is_one_of(v.value, v.type):
+        if not is_one_of(v.value, v.type):
             self.bad("literal", v, f"{v.value!r} is no {self.show(v.type)}")
         return v.type
 
@@ -505,34 +504,3 @@ def _readonly(t: Type | None) -> bool:
 
 def _changeable(t: Type) -> bool:
     return isinstance(t, (Ref, Borrowed)) and not t.readonly
-
-
-def _is_float32(v: float) -> bool:
-    try:
-        [found] = struct.unpack("<f", struct.pack("<f", v))
-    except OverflowError:
-        return False
-    return found == v or v != v
-
-
-def _is_one_of(value: object, t: Type) -> bool:
-    if isinstance(t, Bool):
-        return isinstance(value, bool)
-    if isinstance(t, Unit):
-        return value is None
-    if isinstance(t, Str):
-        return isinstance(value, str)
-    if isinstance(t, Char):
-        return isinstance(value, str) and len(value) == 1 and value.isascii()
-    if isinstance(t, Bytes):
-        return isinstance(value, bytes)
-    if isinstance(t, Float):
-        return isinstance(value, float) and (t.bits != 32 or _is_float32(value))
-    if isinstance(value, bool) or not isinstance(value, int):
-        return False
-    if isinstance(t, FixedInt) and t.bits < 1:
-        return True  # reported as a type
-    if isinstance(t, FixedInt):
-        low = -(1 << t.bits - 1) if t.signed else 0
-        return low <= value < low + (1 << t.bits)
-    return isinstance(t, BigInt)

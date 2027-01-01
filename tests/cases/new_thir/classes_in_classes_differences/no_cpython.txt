@@ -1,0 +1,1 @@
+Fields that no statement has set, fields that get another object while a name refers to the old one, copies, loops that need the object of the round before, and an object that is tested once.

@@ -56,12 +56,16 @@ void main();
 
 void __tpy_init();
 
+using namespace std::string_view_literals;
+
 struct Two {
     std::string first;
     std::string second;
 
     // def __init__(self, a: str) -> None:
     explicit Two(std::string_view a);
+
+    explicit Two(::tpy::Placeholder) {}
 };
 
 struct Turned {
@@ -70,9 +74,9 @@ struct Turned {
 
     // def __init__(self, a: str) -> None:
     explicit Turned(std::string_view a);
-};
 
-using namespace std::string_view_literals;
+    explicit Turned(::tpy::Placeholder) {}
+};
 
 // def __init__(self, a: str) -> None:
 //     self.first = a

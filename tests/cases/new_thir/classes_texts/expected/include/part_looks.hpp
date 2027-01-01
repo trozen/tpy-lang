@@ -42,14 +42,18 @@ void compared(P& p);
 void looks();
 
 
+using namespace std::string_view_literals;
+
 struct P {
-    int32_t n;
+    int32_t n{};
     std::string name;
     ::tpy::BigInt big;
     ::tpy::Bytes raw;
 
     // def __init__(self, n: int32, name: str) -> None:
     explicit P(int32_t n, std::string_view name);
+
+    explicit P(::tpy::Placeholder) {}
 
     // def tag(self) -> int32:
     int32_t tag();
@@ -60,9 +64,9 @@ struct Shown {
 
     // def __init__(self, p: P) -> None:
     explicit Shown(P& p);
-};
 
-using namespace std::string_view_literals;
+    explicit Shown(::tpy::Placeholder) {}
+};
 
 // def __init__(self, n: int32, name: str) -> None:
 //     self.n = n

@@ -19,7 +19,7 @@ from ..model.types import (
 from ..queries.index import Index
 from ..queries.typing import Typing
 from ..text.names import Names, class_ids, type_text
-from .rules import PARAM_KINDS, Problem, repeated
+from .rules import PARAM_KINDS, Problem, is_one_of, repeated
 
 
 class Declarations:
@@ -65,7 +65,12 @@ class Declarations:
                 owner = ClassId(g.place.module, g.place.owner)
                 if owner not in self.index.classes:
                     self.bad("declared", f"no class {self.names.cls(owner)}")
+            if (g.place.owner is None or bool(g.bindings)) != (g.value is None):
+                self.bad("start value", f"{self.names.glob(g.place)} is a variable of a "
+                         + ("module, whose code stores what it starts with" if g.value is not None
+                            else "class, which has a value from the start"))
             self.type(g.type)
+            self.start_value(g.place.name, g.type, g.value)
             self.bindings(g.bindings)
         for c in p.classes:
             self.cls(c)
@@ -126,9 +131,14 @@ class Declarations:
 
     def cls(self, c: ClassDecl) -> None:
         name = self.names.cls(c.id)
+        if c.id in self.index.in_itself:
+            # An object is a part of the one around it, so none is inside another of its class.
+            self.bad("declaration", f"{name} contains itself")
         self.identifiers(c.id.name, *([c.home] if c.home is not None else []), dotted=True)
         self.type_params(c.type_params)
         self.variables(c.known_fields)
+        for v in c.known_fields:
+            self.start_value(v.name, v.type, v.default)
         native = c.native
         if native is not None:
             self.bindings(native.bindings)
@@ -141,6 +151,11 @@ class Declarations:
         for p in c.copyable or ():
             if p not in self.typing.kinds:
                 self.bad("declared", f"no type parameter {p}")
+
+    def start_value(self, name: str, t: Type, value: Literal | None) -> None:
+        if value is not None and (value.type != t or not is_one_of(value.value, t)):
+            self.bad("start value", f"{name} is {type_text(t, self.names)}, and starts with "
+                                    f"{value.value!r} of the type {type_text(value.type, self.names)}")
 
     def builtin(self, b: BuiltinDecl) -> None:
         self.identifiers(b.id.name, dotted=True)

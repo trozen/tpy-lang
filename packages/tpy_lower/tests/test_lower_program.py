@@ -176,7 +176,7 @@ def test_numbers(lowered: Lower, text: str, gives: str, thir: str) -> None:
     # Nor for a constant that is none of the other type.
     ("s == 16777217", "bool", "a comparison of float32 and int32"),
     ("u > -1", "bool", "a comparison of uint64 and int32"),
-    ("bool(n)", "bool", "a conversion of int32 to bool"),
+    ("bool(n)", "bool", "the truth of anything but a bool"),
     ("int32(n < 1)", "int32", "a conversion of bool to int32"),
     ("n ** 2", "int32", "the operator **"),
 ])
@@ -381,9 +381,17 @@ def test_a_hidden_variable_has_a_name_of_its_own(lowered: Lower) -> None:
     assert (hidden.name, hidden.kind) == ("__h0", LocalKind.HIDDEN)
 
 
-def test_a_default_that_is_no_constant_is_refused(lowered: Lower) -> None:
-    with pytest.raises(Refused, match="5: a default that is no constant"):
-        lowered("def f(n: int32 = int32(5)) -> None:\n    pass\nf()\n", real=True)
+@pytest.mark.parametrize("t, default, thir", [
+    ("int32", "int32(5)", "5:i32"), ("int64", "int64(5)", "5:i64"),
+    ("int32", "-int32(5)", "-5:i32"),
+    ("float", "3", "3.0:f64"), ("int32", "-LIMIT", "-4:i32"), ("str", "NAME", '"a":str'),
+])
+def test_a_default_that_is_a_constant(lowered: Lower, t: str, default: str, thir: str) -> None:
+    p = lowered("from part import LIMIT, NAME\n"
+                f"def f(n: {t} = {default}) -> None:\n    pass\nf()\n", real=True,
+                part='from typing import Final\nLIMIT: Final = 4\nNAME: Final = "a"\n')
+    [code] = [f for f in p.functions if f.id.name == "__init__" and f.id.module == "__main__"]
+    assert f"call f({thir})" in re.sub(r"#\d+ ", "", to_text(code, p))
 
 
 def test_statements(lowered: Lower) -> None:
@@ -601,7 +609,6 @@ F = "def f(n: int32, b: bool) -> None:\n    "
     (F + "x = (1, 2)\n", "a tuple"),
     (F + "assert b\n", "an `assert`"),
     (F + "raise ValueError()\n", "a `raise`"),
-    ("class A:\n    pass\n", "a class without __init__"),
     ("def f[T](x: T) -> T:\n    return x\n", "a generic function"),
     ("def f(x: list[int32]) -> None:\n    pass\n", "the type list[int32]"),
     ("type A = int32\n", "a type alias"),
@@ -736,8 +743,8 @@ TEXT = "def f(s: str, b: bytes, n: int32) -> None:\n    "
     (TEXT + "x = 2 * b\n", "the operator * on anything but numbers"),
     (TEXT + "x = 'a' in s\n", "the operator in"),
     (TEXT + "x = b'a' not in b\n", "the operator not in"),
-    (TEXT + "x = bool(s)\n", "a conversion of str to bool"),
-    (TEXT + "x = s; y = bool(x)\n", "a conversion of str to bool"),
+    (TEXT + "x = bool(s)\n", "the truth of anything but a bool"),
+    (TEXT + "x = s; y = bool(x)\n", "the truth of anything but a bool"),
     (TEXT + "x = s == 1\n", "a comparison of str and int32"),
     (TEXT + "x = s != b\n", "a comparison of str and bytes"),
     # Also where the analysis holds one as a view.
@@ -871,9 +878,9 @@ def test_a_new_object_of_another_class_is_refused(lowered: Lower) -> None:
             lowered(source, **how)
         return [f"{e.line}: {e}" for _, e in refused.value.problems]
 
-    assert problems("class A:\n    pass\nA()\n") == [
-        "3: a class without __init__ is not supported yet",
-        "5: a call of a class without __init__ is not supported yet"]
+    assert problems("class A[T]:\n    pass\nA[int32]()\n") == [
+        "3: a generic class is not supported yet",
+        "5: a call with type arguments is not supported yet"]
     assert problems("def f() -> None:\n    bytearray(b'a')\n", real=True) == [
         "4: the type bytearray is not supported yet"]
 

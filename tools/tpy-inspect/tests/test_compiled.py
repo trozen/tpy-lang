@@ -12,7 +12,7 @@ from tpy_inspect import server
 
 _LIBRARY = ["--no-stdlib", "-L", str(Path(__file__).parents[3] / "tests" / "new_thir" / "lib")]
 _WORKS = "from tpy import int32\ndef f(n: int32) -> int32:\n    return n\nx = f(1)\n"
-_REFUSED = "class A:\n    pass\n\nclass B:\n    pass\n"
+_REFUSED = "class A[T]:\n    pass\n\nclass B[T]:\n    pass\n"
 
 
 def test_tpy_inspect_serves_what_the_compile_recorded(tmp_path, monkeypatch, capfd) -> None:

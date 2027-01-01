@@ -21,10 +21,12 @@ void same_names();
 
 
 struct Q {
-    int32_t n;
+    int32_t n{};
 
     // def __init__(self, n: int32) -> None:
     explicit Q(int32_t n);
+
+    explicit Q(::tpy::Placeholder) {}
 
     // def bump(self) -> None:
     void bump();

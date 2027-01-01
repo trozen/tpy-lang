@@ -13,8 +13,8 @@ from tpyc.type_def_registry import (
 )
 from tpyc.typesys import (
     BYTES, FLOAT32, STR, CallableType, LiteralType, MethodSignature, NominalType, NoneType,
-    OptionalType, OwnType, ProtocolInfo, PtrType, ReadonlyType, RefType, SelfType, TpyType,
-    TupleType, TypeParamRef, UnionType,
+    OptionalType, OwnType, PendingViewType, ProtocolInfo, PtrType, ReadonlyType, RefType, SelfType,
+    TpyType, TupleType, TypeParamRef, UnionType, unwrap_qualifiers, view_family_of,
 )
 
 from tpy_thir import (
@@ -78,6 +78,24 @@ def self_type(c: Cls) -> Type:
     if isinstance(c.info, ProtocolInfo):
         return SELF
     return _builtin(own_type(c)) or ClassType(class_id(c), tuple(map(TypeVar, c.info.type_params)))
+
+
+def as_owned(t: TpyType) -> TpyType:
+    """`str` or `bytes` where the analysis wants to hold one as a view if it can. That is decided
+    after the lowering here, and is no part of the type."""
+    return t.family.owned_type if isinstance(t, PendingViewType) else t
+
+
+def text_of(t: TpyType) -> TpyType | None:
+    """`str` or `bytes` where `t` is the view of one. The analysis settles on that for a local
+    variable or a constant where it can, which is no part of the type here. A view that the
+    program asks for is refused where it is made."""
+    bare = unwrap_qualifiers(t)
+    owned = as_owned(bare)
+    if owned is not bare:
+        return owned
+    family = view_family_of(bare)
+    return family.owned_type if family is not None and bare == family.view_type else None
 
 
 def _own_params(c: Cls) -> list[TypeParamRef]:

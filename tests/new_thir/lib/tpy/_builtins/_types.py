@@ -1,13 +1,23 @@
 __tpy__ = {"mod": "native",
            "cpp_namespace": "tpystd::builtins"}
 from .._bootstrap._decorators import readonly, pure, dispatch
-from .._core._types import int8, int32, int64, uint8, uint64, float32, AnyFixedInt, Comparable, Equatable
+from .._core._types import int8, int32, int64, uint8, uint64, float32, AnyFixedInt, Comparable, Equatable, StrView
 from .._bootstrap._extern import native, cpp_template, builtin_type
 
 
 @builtin_type("builtins.bool")
 @native("bool")
 class bool:
+    @dispatch
+    @cpp_template("false")
+    @pure
+    def __init__(self) -> None: ...
+    @dispatch
+    @native("tpy::truthy", function=True)
+    @readonly
+    @pure
+    def __init__[T](self, x: readonly[T], /) -> None: ...
+
     @readonly
     @pure
     def __eq__(self, other: bool) -> bool: ...
@@ -153,6 +163,9 @@ class str(Comparable, Equatable):
     @dispatch
     @native("tpy::str_concat", function=True, transient=True, result={"self": "adopts"})
     def __add__(self, other: str) -> str: ...
+    @dispatch
+    @native("tpy::str_concat", function=True, transient=True, result={"self": "adopts"})
+    def __add__(self, other: StrView) -> str: ...
     @cpp_template("{self} == {0}")
     @readonly
     @pure

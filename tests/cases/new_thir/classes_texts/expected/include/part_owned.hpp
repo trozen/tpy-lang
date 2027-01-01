@@ -27,6 +27,8 @@ struct T {
     // def __init__(self, name: str) -> None:
     explicit T(std::string_view name);
 
+    explicit T(::tpy::Placeholder) {}
+
     // def keep(self, name: str) -> "T":
     T& keep(std::string_view name);
 };
@@ -37,6 +39,8 @@ struct Copied {
 
     // def __init__(self, t: T, name: str) -> None:
     explicit Copied(T& t, std::string_view name);
+
+    explicit Copied(::tpy::Placeholder) {}
 };
 
 // def __init__(self, name: str) -> None:

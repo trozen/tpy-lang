@@ -19,6 +19,10 @@ class Equatable(Protocol):
 class NativeIterable[T](Iterable[T], Protocol): ...
 
 
+@native("tpy::Default")
+class Default(Protocol): ...
+
+
 @native("tpy::AnyFixedInt")
 class AnyFixedInt(Protocol): ...
 
@@ -188,6 +192,12 @@ class uint64(Comparable, Equatable, AnyFixedInt):
 @builtin_type("tpy.StrView")
 @native("std::string_view", borrowing_view=True)
 class StrView(Comparable, Equatable):
+    @dispatch
+    @cpp_template("::tpy::str_concat({self}, {0})", transient=True)
+    def __add__(self, other: str) -> str: ...
+    @dispatch
+    @cpp_template("::tpy::str_concat({self}, {0})", transient=True)
+    def __add__(self, other: StrView) -> str: ...
     @cpp_template("{self} == {0}")
     @readonly
     @pure

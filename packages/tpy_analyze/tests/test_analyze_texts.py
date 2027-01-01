@@ -15,16 +15,18 @@ from tpy_analyze.does import Doing
 from tpy_analyze.moves import moves
 from tpy_analyze.saves import Operands
 from tpy_analyze.slots import Variables, slots
-from tpy_mir import Counter, Gathered, MirBody, MirResult, Storage
+from tpy_mir import Counter, Keep, MirBody, MirResult, Storage
 from tpy_thir import (
-    BigInt, Binding, BindingKind, Block, Break, Bytes, Call, Convert, Count, ExprStmt, ForEach,
-    FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module,
+    BigInt, Binding, BindingKind, Block, Break, Bytes, Call, ClassDecl, ClassId, Convert, Count, ExprStmt,
+    ForEach, FuncId, FunctionDecl, Global, GlobalDecl, If, Literal, Local, LocalDecl, Logic, LogicOp, Module,
     NativeFunction, ParamDecl, Program, Read, Return, Stmt, Store, Str, Type, Value, While,
     check, index_of, number, walk,
 )
 
 STR = Str()
 G, H = Global("main", None, "G"), Global("main", None, "H")
+# A constant of a class, and a variable of one.
+FINAL, CHANGED = Global("main", "K", "name"), Global("main", "K", "changed")
 VIEW, OWN = Storage.VIEW, Storage.OWN
 P, Q, A, B, C, K = (Local(n) for n in "pqabck")
 
@@ -86,9 +88,10 @@ def f(*body: Stmt, t: Type = STR) -> FunctionDecl:
 
 def analyzed(fn: FunctionDecl, t: Type = STR) -> MirResult:
     functions = tuple(g if g.native is not None else number(g) for g in FUNCTIONS)
-    program = Program((Module("lib"), Module("main")), (*functions, fn), (), (), tuple(
-        GlobalDecl(g, t) for g in (G, H)) if t == STR else (GlobalDecl(G, STR), GlobalDecl(H, t)),
-        "main")
+    own = (GlobalDecl(FINAL, STR, True, value=text()), GlobalDecl(CHANGED, STR, value=text()))
+    program = Program((Module("lib"), Module("main")), (*functions, fn),
+                      (ClassDecl(ClassId("main", "K"), ()),), (),
+                      (GlobalDecl(G, STR), GlobalDecl(H, t), *own), "main")
     assert check(program) == ()
     return analyze(program).results[fn.id]
 
@@ -96,6 +99,11 @@ def analyzed(fn: FunctionDecl, t: Type = STR) -> MirResult:
 SOME = Logic(LogicOp.AND, of(SAME_TEXT, text(), text()), Literal(True, BOOL))
 A_NEW, A_CONST = Store(A, add(read("p"), text())), Store(A, text())
 B_A = Store(B, read("a"))
+
+
+def after_call(g: Global) -> Block:
+    """`mk().g`, where the call may change every variable."""
+    return Block((ExprStmt(of(SETS, text())),), Read(g))
 
 
 def loop(*body: Stmt) -> ForEach:
@@ -134,6 +142,10 @@ def loop(*body: Stmt) -> ForEach:
     ("b", OWN, (Store(B, text()), Store(B, add(text(), text())))),
     ("b", OWN, (Store(B, text()), Store(B, of(NEW, text())))),
     ("b", OWN, (Store(B, text()), Store(B, Block((), read("p"))))),
+    # A constant of a class is there as long as the program, whatever runs before it.
+    ("b", VIEW, (Store(B, Read(FINAL)), ExprStmt(of(SETS, text())))),
+    ("b", VIEW, (Store(B, after_call(FINAL)), Store(B, text()), Store(B, Read(FINAL)))),
+    ("b", OWN, (Store(B, after_call(CHANGED)),)),
     # A parameter, of which the list is the whole body.
     ("p", VIEW, ()),
     ("p", VIEW, (Store(P, text()),)),
@@ -148,6 +160,12 @@ def loop(*body: Stmt) -> ForEach:
 ])
 def test_who_has_a_text_of_its_own(name: str, how: Storage, body: tuple[Stmt, ...]) -> None:
     assert analyzed(f(*body)).storage[name] is how
+
+
+def test_a_constant_that_runs_early_needs_no_copy() -> None:
+    for g, how in (FINAL, Keep.VIEW), (CHANGED, Keep.OWN):
+        r = analyzed(f(ExprStmt(of(SAME_TEXT, after_call(g), after_call(g)))))
+        assert [k for s in r.saves.values() for _, k in s.operands] == [how]
 
 
 def test_a_reference_to_an_int_cannot_look_elsewhere() -> None:
@@ -525,7 +543,7 @@ def variables(fn: FunctionDecl) -> Variables:
     program = Program((Module("main"),), (*FUNCTIONS, fn), (), (), (GlobalDecl(G, STR),), "main")
     doing = Doing(program, index_of(program))
     doing.looks |= dict.fromkeys((g.id for g in FUNCTIONS), 0)
-    return slots(doing, fn, Gathered(), MirResult())
+    return slots(doing, fn, MirResult())
 
 
 def test_a_loop_that_stores_to_a_variable_is_told() -> None:

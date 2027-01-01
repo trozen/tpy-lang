@@ -11,17 +11,18 @@ import pytest
 
 from analyze_samples import ANY, SAY, effects, f, less, native, of
 from object_samples import (
-    C, C_INIT, CHAIN, D, GC, LOOKS, MIX, OTHER, REF, RENAME, RESET, SAME, THAT, copy, function,
-    get, in_module, lend, make, method, move, new, new_d, program, put, run, to,
+    C, C_INIT, CHAIN, D, GC, LOOKS, MIX, O, OTHER, OUTER, REF, RENAME, RESET, SAME, THAT, at,
+    copy, function, get, in_module, lend, make, method, move, new, new_d, new_o, part, program,
+    put, run, to,
 )
-from thir_samples import UNIT, borrow, call, func, num, read, text
+from thir_samples import UNIT, borrow, call, func, num, read, target_of, text
 from tpy_analyze import summarize
 from tpy_analyze.does import NOTHING, Does, Doing
 from tpy_analyze.refers import set_bits
 from tpy_analyze.summaries import summaries
 from tpy_thir import (
-    AnyPath, Call, Change, ExprStmt, FunctionDecl, If, Local, ParamDecl, Path, Program, Read, Ref, Return,
-    Stmt, Store, Type, Value, index_of, walk,
+    AnyPath, Call, Change, ClassType, ExprStmt, FieldDecl, FunctionDecl, If, Local, ParamDecl, Path,
+    Program, Read, Ref, Return, Stmt, Store, Type, Value, index_of, walk,
 )
 
 
@@ -42,6 +43,10 @@ def may_be(name: str, *functions: FunctionDecl) -> set[str]:
     for c in shared.first:
         words[set_bits(shared.an_object(c))[0]] = "given"
         words[set_bits(shared.of_module(c))[0]] = "module"
+    for n, o in here.objects.items():
+        t = target_of(here.typing.locals[n])
+        for field, c in doing.index.object_fields[t.id]:
+            words[set_bits(shared.in_field(o & ~shared.all, t.id, field, c))[0]] = f"{n}.{field}"
     return {words[k] for k in set_bits(here.names[name])}
 
 
@@ -222,6 +227,81 @@ def test_one_that_does_not_say_what_it_does() -> None:
     assert not meet(of(ANY), get("a.n"), before=before, a=C)
 
 
+# ------------------------------------------------------ an object in another one
+
+INNER = func("inner", ("o", OUTER), result=REF, body=(Return(part("*o.i")),))
+CHANGE = func("change", ("o", OUTER), result=UNIT, body=(Store(at("*o.i.name"), text("z")),))
+
+
+def test_a_name_for_a_part_of_an_object() -> None:
+    body = make("o", new_o()), make("a"), Store(Local("q"), part("o.i"))
+    locals = {"o": O, "a": C, "q": REF}
+    assert refers("q", *body, **locals) == {"o.i"}
+    assert refers("q", *body, Store(Local("q"), part("*x.j")), params=(("x", OUTER),),
+                  **locals) == {"o.i", "given"}
+    # What a call gives is somewhere in what it is given.
+    body = *body[:2], Store(Local("q"), to(INNER, borrow("o")))
+    assert may_be("q", INNER, f(*body, result=UNIT, params=(), **locals)) == {"o.i", "o.j"}
+
+
+def test_a_part_of_the_modules_object() -> None:
+    pick = func("pick", result=REF, body=(Return(part("@go.i")),))
+    assert may_be("q", pick, f(Store(Local("q"), to(pick)), result=UNIT, params=(), q=REF)) == {
+        "module"}
+    # An object that a module can reach in part is one that it can reach.
+    code = in_module(make("o", new_o()), Store(GC, part("o.i")), Store(Local("q"), part("o.j")),
+                     Store(Local("r"), borrow("o")), o=O, q=REF, r=OUTER)
+    code = replace(code, id=replace(code.id, name="f"))
+    assert may_be("q", code) == {"o.j", "module"} and may_be("r", code) == {"o", "module"}
+
+
+def test_an_object_is_all_that_is_in_it() -> None:
+    before, one = (make("o", new_o()), make("a")), {"o": O, "a": C}
+    other = Store(at("o.i"), new())
+    assert meet(other, get("o.i.name"), before=before, **one)
+    assert not meet(other, get("o.j.name"), before=before, **one)
+    assert not meet(other, get("a.name"), before=before, **one)
+    assert meet(make("o", new_o()), get("o.j.name"), before=before, **one)
+    assert meet(copy(borrow("o")), Store(at("o.j.name"), text("z")), before=before, **one)
+    assert not meet(copy(part("o.i")), Store(at("o.j.name"), text("z")), before=before, **one)
+
+
+def test_a_call_that_changes_what_is_in_its_argument() -> None:
+    before, one = (make("o", new_o()), make("a")), {"o": O, "a": C}
+    assert meet(to(CHANGE, borrow("o")), get("o.i.name"), CHANGE, before=before, **one)
+    assert not meet(to(CHANGE, borrow("o")), get("o.i.n"), CHANGE, before=before, **one)
+    assert not meet(to(CHANGE, borrow("o")), get("a.name"), CHANGE, before=before, **one)
+    # What is given a part cannot get at the rest.
+    assert meet(to(RENAME, part("o.i")), get("o.i.name"), before=before, **one)
+    assert not meet(to(RENAME, part("o.i")), get("o.j.name"), before=before, **one)
+    # Nobody can tell a given object from one in a given one.
+    assert meet(to(CHANGE, read("x")), get("*p.name"), CHANGE,
+                params=(("x", OUTER), ("p", REF)))
+
+
+def test_a_part_of_what_is_handed_over_may_have_another_name() -> None:
+    params = ("o", O), ("q", REF)
+    assert meet(put("o.i.n"), get("*q.n"), params=params)
+    assert meet(put("*q.n"), get("o.j.n"), params=params)
+    assert not meet(put("o.i.n"), get("*q.name"), params=params)
+
+
+def test_objects_that_are_together_in_many_others() -> None:
+    """Each class has two of the one before: what is shared stays small, however many there are."""
+    p = program(f(result=UNIT, params=()))
+    held = p.classes[0]
+    classes = [*p.classes]
+    for k in range(200):
+        held = replace(held, id=replace(held.id, name=f"T{k}"), fields=(
+            FieldDecl("a", ClassType(held.id)), FieldDecl("b", ClassType(held.id))))
+        classes.append(held)
+    shared = known(replace(p, classes=tuple(classes))).shared
+    given = shared.an_object(held.id)
+    assert len(shared.reached(given, held.id)) == 201
+    # The two fields of `T..`, and the two of `C`.
+    assert shared.fields(given, held.id).bit_count() == 402
+
+
 # --------------------------------------------------------- what a call does
 
 def paths(p: Program, name: str) -> tuple[set[str], set[str]]:
@@ -277,8 +357,8 @@ def test_a_native_function_with_an_object_is_refused() -> None:
 def test_a_class_without_fields() -> None:
     """Two objects of it are two, though nothing in them can be read."""
     p = program(f(make("a"), result=UNIT, params=(), a=C))
-    c, d = p.classes
-    p = replace(p, classes=(replace(c, id=replace(c.id, name="E"), fields=()), c, d))
+    c = p.classes[0]
+    p = replace(p, classes=(replace(c, id=replace(c.id, name="E"), fields=()), *p.classes))
     shared = known(p).shared
     first = [shared.an_object(x.id) for x in p.classes]
     assert first == sorted(set(first)) and shared.fields(first[0], p.classes[0].id) == 0

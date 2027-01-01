@@ -687,8 +687,6 @@ cases/list/warn_iter_mutation
     main.py:191: warning: this call may move the elements of 'items', but the iteration over 'items' still walks them and continues on line 188; iterate over a copy ('copy(items)'), or make the changes after the loop
     main.py:210: warning: this call may move the elements of 'items', but the iteration over 'items[0:2]' still walks them and continues on line 208; iterate over a copy ('list(items[0:2])'), or make the changes after the loop
     main.py:224: warning: this call may move the element the iteration over 'rows[0]' still walks, and the loop continues on line 222; iterate over a copy ('copy(rows[0])'), or make the changes after the loop
-cases/locals/error_decl_one_write_const_mixed
-    main.py:25: error: in function 'mixed': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.reseat_source)
 cases/locals/error_generic_ptr_member_decl
     main.py:19: error: in function 'read': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.slot_type)
 cases/locals/error_generic_ptr_member_hoist
@@ -1546,8 +1544,6 @@ cases/records/error_optional_field_method_receiver
     main.py:24: error: in function 'peek': this construct is not yet supported by C++ code generation (expr.method_call:method.recv.field_optional)
 cases/records/error_own_optional_loop_target_rebind
     main.py:21: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.for_each:loop.rebound_own_form)
-cases/records/error_own_returning_getitem_alias
-    main.py:22: error: in function 'take': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.slot_type)
 cases/records/error_pointer_bound_template_receiver
     main.py:30: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:method.fi_kind)
 cases/records/error_property_elem_lends_storage
@@ -1576,12 +1572,8 @@ cases/records/error_str_field_write_ptr_receiver
     main.py:20: error: in function 'zap': this construct is not yet supported by C++ code generation (stmt.assign:assign.field_write_shape)
 cases/records/error_str_field_write_tuple_elem
     main.py:19: error: in function 'zap': this construct is not yet supported by C++ code generation (stmt.assign:assign.field_write_shape)
-cases/records/error_template_str_literal_arg
-    main.py:18: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:method.ptr_template.arg_shape)
 cases/records/error_union_strview_field_other_field
     main.py:22: error: in function 'mark': this construct is not yet supported by C++ code generation (stmt.assign:field_write.lift.storage)
-cases/records/error_user_setitem_str_name_value
-    main.py:22: error: in function 'use': this construct is not yet supported by C++ code generation (stmt.assign:setitem.family)
 cases/records/field_admission
     main.py:445: warning: copies str into field; use copy() to make this explicit
     main.py:582: warning: copies str into field; use copy() to make this explicit

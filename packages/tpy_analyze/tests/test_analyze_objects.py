@@ -11,8 +11,8 @@ import pytest
 
 from analyze_samples import ANY, G, SAY, add, both, f, less, of
 from object_samples import (
-    C, C_INIT, D, GC, LOOKS, MIX, REF, RENAME, RESET, SAME, at, copy, get, in_module, lend,
-    make, method, move, new, new_d, program, put, run, to,
+    C, C_INIT, D, GC, LOOKS, MIX, O, O_INIT, OTHER, OUTER, REF, RENAME, RESET, SAME, at, copy, get,
+    in_module, lend, make, method, move, new, new_d, new_o, part, program, put, run, to,
 )
 from thir_samples import (
     BOOL, I32, STR, UNIT, borrow, call, func, library, num, params, read, reads_given, text,
@@ -23,10 +23,9 @@ from tpy_mir import (
     BodyId, BodyPart, Gaps, Keep, MirResult, Saves, Slot, Storage, to_text,
 )
 from tpy_thir import (
-    AnyPath, Block, Call, Change, Effects, ExprStmt, Field, FieldDecl, FuncId,
-    FunctionDecl, FunctionKind, If, Literal, Local, LocalDecl, LocalKind, Path, Pointee, Read, Ref, Return,
-    Stmt, Store, Type, Typing, Value, While, index_of, new_object, number,
-    values_in, walk,
+    AnyPath, Block, Call, Change, Effects, ExprStmt, Field, FieldDecl, FuncId, FunctionDecl,
+    FunctionKind, If, Literal, Local, LocalDecl, Path, Pointee, Read, Ref, Return, Stmt, Store,
+    Type, Typing, Value, While, index_of, new_object, number, values_in, walk,
 )
 
 VIEW, OWN = Storage.VIEW, Storage.OWN
@@ -42,6 +41,7 @@ SHOW = func("shows", ("s", STR), result=I32, body=(Return(of(SAY)),))
 PAIR = func("pair", ("a", REF), ("b", REF), result=I32, body=(Return(of(SAY)),))
 KEEP = func("keep", ("p", C), ("s", STR), body=(ExprStmt(to(SHOW, read("s"))),))
 NOISY = func("noisy", ("p", REF), result=REF, body=(ExprStmt(of(SAY)), Return(read("p"))))
+PEEK = func("peek", ("o", OUTER), result=I32, body=(Return(get("*o.j.n")),))
 MORE = (JOIN, SHOW, PAIR, KEEP, NOISY)
 
 
@@ -187,32 +187,37 @@ def test_the_other_part_of_an_if_is_no_way_out() -> None:
                                 branch.orelse[0].number, starts=True)
 
 
-LATE = "a new object for {}, which lives longer than the loop,"
-
-
 def test_a_new_object_in_each_round() -> None:
     fn, r = answers(code(While(YES, (Store(Q, lend("h")), put("*q.n"))), h=C, q=REF))
     loop = fn.statements[0]
     assert r.slots["h"] == Slot(BodyId(loop.number), 0, loop.body[0].number, starts=True)
+    # One place outside of the loop, if something names it there.
     for inside in ((Store(Q, lend("h")),), (If(YES, (Store(Q, lend("h")),)),),
                    (make("h"), Store(Q, borrow("h")))):
-        assert gaps(code(While(YES, inside), put("*q.n"), h=C, q=REF)) == [LATE.format("q")]
-    # The name that is told is the one that is needed later, not the first one.
+        fn, r = answers(code(While(YES, inside), put("*q.n"), h=C, q=REF))
+        assert r.slots["h"] == Slot(BodyId(), 0, fn.statements[0].number, optional=True)
+    # Also where the name that is needed later is another one.
     rounds = While(YES, (Store(Q, lend("h")), put("*q.n"), Store(Local("r"), read("q"))))
-    assert gaps(code(rounds, put("*r.n"), h=C, q=REF, r=REF)) == [LATE.format("r")]
-    # One that the source does not name is not told, though it is the first here.
-    fn = code(While(YES, (Store(Q, lend("h")),)), Store(Local("_h0"), read("q")), put("*_h0.n"),
-              h=C, _h0=REF, q=REF)
-    fn = replace(fn, locals=tuple(
-        replace(v, kind=LocalKind.HIDDEN if v.name == "_h0" else v.kind) for v in fn.locals))
-    assert gaps(fn) == [LATE.format("q")]
+    fn, r = answers(code(rounds, put("*r.n"), h=C, q=REF, r=REF))
+    assert r.slots["h"] == Slot(BodyId(), 0, fn.statements[0].number, optional=True)
     # The condition of a loop runs in each round, too.
     turn = Block((Store(Q, lend("h")),), less(get("*q.n"), num(1)))
-    assert gaps(code(While(turn, ()), put("*q.n"), h=C, q=REF)) == [LATE.format("q")]
-    answers(code(While(turn, ()), h=C, q=REF))
-    # A name outside of an inner loop and inside an outer one.
-    assert gaps(code(While(YES, (While(YES, (Store(Q, lend("h")),)), put("*q.n"))), h=C,
-                     q=REF)) == [LATE.format("q")]
+    fn, r = answers(code(While(turn, ()), put("*q.n"), h=C, q=REF))
+    assert r.slots["h"] == Slot(BodyId(), 0, fn.statements[0].number, optional=True)
+    fn, r = answers(code(While(turn, ()), h=C, q=REF))
+    assert r.slots["h"].body == BodyId(fn.statements[0].cond.number) and r.slots["h"].starts
+    # Outside of an inner loop and inside an outer one.
+    fn, r = answers(code(While(YES, (While(YES, (Store(Q, lend("h")),)), put("*q.n"))), h=C,
+                         q=REF))
+    loop = fn.statements[0]
+    assert r.slots["h"] == Slot(BodyId(loop.number), 0, loop.body[0].number, optional=True)
+
+
+def test_a_name_for_a_part_keeps_the_place_of_the_round() -> None:
+    """The place is that of the whole object, outside of the loop as the name is."""
+    loop = While(YES, (make("o", new_o()), Store(Q, part("o.j"))))
+    fn, r = answers(code(loop, put("*q.n"), o=O, q=REF))
+    assert r.slots["o"] == Slot(BodyId(), 0, fn.statements[0].number, optional=True)
 
 
 USES = func("uses", result=I32, body=(Return(get("@gc.n")),))
@@ -225,13 +230,21 @@ def test_a_variable_that_only_the_module_names_is_like_a_local() -> None:
         "h": Slot(BodyId(loop.number), 0, loop.body[0].number, starts=True)}
     fn, r = answers(in_module(If(YES, (Store(GC, lend("h")),)), put("@gc.n"), h=C))
     assert dict(r.slots) == {"h": Slot(BodyId(), 0, fn.statements[0].number, optional=True)}
-    assert gaps(in_module(While(YES, (Store(GC, lend("h")),)), put("@gc.n"), h=C)) == [
-        LATE.format("gc")]
+    fn, r = answers(in_module(While(YES, (Store(GC, lend("h")),)), put("@gc.n"), h=C))
+    assert dict(r.slots) == {"h": Slot(BodyId(), 0, fn.statements[0].number, optional=True)}
 
 
 def test_what_a_variable_of_the_module_hands_on_lives_as_long_as_the_next_name() -> None:
     loop = While(YES, (Store(GC, lend("h")), Store(Q, Read(GC))))
-    assert gaps(in_module(loop, put("*q.n"), h=C, q=REF)) == [LATE.format("q")]
+    fn, r = answers(in_module(loop, put("*q.n"), h=C, q=REF))
+    assert r.slots["h"] == Slot(BodyId(), 0, fn.statements[0].number, optional=True)
+
+
+def test_a_part_is_there_as_long_as_the_object_around_it() -> None:
+    fn, r = answers(code(If(YES, (make("o", new_o()), Store(Q, part("o.i")))), put("*q.n"), o=O,
+                         q=REF))
+    first = fn.statements[0]
+    assert r.slots["o"] == Slot(BodyId(), 0, first.number, optional=True)
 
 
 def test_an_object_that_a_function_can_reach_is_there_for_good() -> None:
@@ -242,10 +255,17 @@ def test_an_object_that_a_function_can_reach_is_there_for_good() -> None:
                                            branch.then[0].number, starts=True, static=True)}
 
 
-def test_an_object_for_good_is_not_made_again_in_a_loop() -> None:
-    """Even where no other name in the module's code outlives the loop."""
-    loop = While(YES, (If(YES, (Store(GC, lend("h")),)),))
-    assert gaps(in_module(loop, h=C), USES) == [LATE.format("gc")]
+def test_a_place_for_good_is_filled_in_each_round() -> None:
+    """Even where no other name in the module's code outlives the loop: with `starts` alone the
+    object of the first round would be the one of all."""
+    fn, r = answers(in_module(While(YES, (If(YES, (Store(GC, lend("h")),)),)), h=C), USES)
+    branch = fn.statements[0].body[0]
+    assert dict(r.slots) == {"h": Slot(BodyId(branch.number, BodyPart.THEN), 0,
+                                       branch.then[0].number, optional=True, static=True)}
+    # The condition of a loop runs in each round, too.
+    turn = Block((Store(GC, lend("h")),), less(get("@gc.n"), num(1)))
+    fn, r = answers(in_module(While(turn, ()), h=C), USES)
+    assert r.slots["h"].optional and r.slots["h"].static and not r.slots["h"].starts
 
 
 # ------------------------------------------------------------- what is saved
@@ -297,6 +317,12 @@ def test_a_saved_reference_needs_its_new_object_before_it() -> None:
     pair = to(PAIR, to(SAME, to(NOISY, lend("h"))), to(NOISY, borrow("a")))
     assert saved(code(make("a"), ExprStmt(pair), a=C, h=C)) == [
         ("h", Keep.OBJECT), ("itself", Keep.REF)]
+    # A reference to an object in it.
+    inner = func("inner", ("o", OUTER), result=REF, body=(
+        ExprStmt(of(SAY)), Return(part("*o.i"))))
+    pair = to(PAIR, to(inner, lend("h", new_o())), to(NOISY, borrow("a")))
+    assert saved(code(make("a"), ExprStmt(pair), a=C, h=O), inner) == [
+        ("h", Keep.OBJECT), ("inner", Keep.REF)]
 
 
 def test_a_new_object_whose_making_can_be_noticed_is_saved_itself() -> None:
@@ -496,6 +522,9 @@ def test_the_first_stores_of_a_constructor_lead() -> None:
     assert leading(ExprStmt(of(SAY)), N, NAME) == 0
     assert leading(If(YES, (N,)), NAME) == 0
     assert leading(NAME, N) == 0
+    # A field that no statement of its own stores is passed over.
+    assert leading(NAME) == 1
+    assert leading(NAME, If(YES, (N,))) == 1
     assert leading(put("*self.n", of(SAY)), NAME) == 2
     assert answers(code())[1].leading is None
 
@@ -516,9 +545,40 @@ def test_a_store_reads_a_field_before_it() -> None:
     two = replace(p.classes[1], fields=(FieldDecl("n", I32), FieldDecl("m", I32)))
     init = replace(next(x for x in p.functions if x.id.owner == "D"), body=(
         put("*self.n", read("n")), put("*self.m", get("*self.n"))))
-    p = replace(p, classes=(p.classes[0], two), functions=tuple(
+    p = replace(p, classes=(p.classes[0], two, *p.classes[2:]), functions=tuple(
         number(init) if x.id == init.id else x for x in p.functions))
     assert len(analyze(p).results[init.id].leading) == 2
+
+
+@pytest.mark.parametrize("start, order, stores, leads", [
+    # `m` has its default where it stands before `n`, which reads it.
+    (num(7), "mn", ("n",), 1), (None, "mn", ("n",), 0), (num(7), "nm", ("n",), 0),
+    # What is stored replaces the default, so no value of its own can read it.
+    (num(7), "mn", ("m",), 0), (num(7), "mn", ("n", "m"), 0),
+])
+def test_a_store_reads_a_default(start: Literal | None, order: str, stores: tuple[str, ...],
+                                 leads: int) -> None:
+    p = program()
+    known = {"n": FieldDecl("n", I32), "m": FieldDecl("m", I32, start)}
+    init = number(replace(next(x for x in p.functions if x.id.owner == "D"), body=tuple(
+        put(f"*self.{name}", get("*self.m")) for name in stores)))
+    p = replace(p, classes=(p.classes[0], replace(p.classes[1], fields=tuple(
+        known[name] for name in order)), *p.classes[2:]), functions=tuple(
+        init if x.id == init.id else x for x in p.functions))
+    assert len(analyze(p).results[init.id].leading) == leads
+
+
+@pytest.mark.parametrize("second, yes", [
+    (new(3), True), (call(C_INIT.id, get("*self.i.n"), get("*self.i.name"), new=True), True),
+    (copy(part("*self.i")), True), (copy(to(SAME, part("*self.i"))), True),
+    (call(C_INIT.id, get("*self.j.n"), text("x"), new=True), False),
+    (call(C_INIT.id, to(PEEK, read("self")), text("x"), new=True), False),
+    (copy(to(SAME, part("*self.j"))), False),
+])
+def test_a_store_reads_what_is_in_an_object_before_it(second: Value, yes: bool) -> None:
+    init = replace(O_INIT, body=(O_INIT.statements[0], Store(at("*self.j"), second)))
+    fn, r = answers(init, PEEK)
+    assert r.leading == tuple(s.number for s in fn.statements[:1 + yes])
 
 
 def test_a_store_that_needs_a_statement_or_a_copied_parameter_does_not_lead() -> None:
@@ -602,14 +662,16 @@ def test_what_no_pass_knows_yet(body: tuple[Stmt, ...], what: str) -> None:
     assert gaps(fn) == [what]
 
 
-def test_a_class_with_objects_in_it_is_refused() -> None:
+def test_a_class_with_references_in_it_is_refused() -> None:
     p = program(code(make("a", new_d()), a=D))
-    c, d = p.classes
-    for bad in (replace(d, fields=(*d.fields, FieldDecl("c", C))),
-                replace(d, fields=(*d.fields, FieldDecl("c", Ref(C)))),
-                replace(d, value=True)):
+    c, d, o = p.classes
+    for bad in (replace(d, fields=(*d.fields, FieldDecl("c", Ref(C)))), replace(d, value=True)):
         with pytest.raises(Gaps, match="the type D|a value of the type D"):
-            analyze(replace(p, classes=(c, bad)))
+            analyze(replace(p, classes=(c, bad, o)))
+    # Nor one with an object of such a class in it.
+    p = program(code(make("o", new_o()), o=O))
+    with pytest.raises(Gaps, match="the type O"):
+        analyze(replace(p, classes=(replace(c, fields=(*c.fields, FieldDecl("d", OTHER))), d, o)))
 
 
 def test_the_value_that_a_place_is_found_by() -> None:
@@ -648,4 +710,3 @@ def test_the_list_around_two_places() -> None:
             while body not in outer:
                 body, at = around[body]
             assert found.around_both(a, b) == _Lives(body, min(at, outer[body]), False)
-            assert found.is_in(a.body, b.body) == (b.body in outer)

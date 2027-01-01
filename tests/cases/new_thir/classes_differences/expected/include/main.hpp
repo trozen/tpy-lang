@@ -50,12 +50,16 @@ void main();
 
 void __tpy_init();
 
+using namespace std::string_view_literals;
+
 struct P {
-    int32_t n;
+    int32_t n{};
     std::string name;
 
     // def __init__(self, n: int32, name: str) -> None:
     explicit P(int32_t n, std::string_view name);
+
+    explicit P(::tpy::Placeholder) {}
 
     // def bump(self, by: int32) -> int32:
     int32_t bump(int32_t by);
@@ -68,12 +72,14 @@ struct P {
 };
 
 struct Late {
-    int32_t n;
+    int32_t n{};
     int32_t m{};
     ::tpy::BigInt big{};
 
     // def __init__(self, c: bool) -> None:
     explicit Late(bool c);
+
+    explicit Late(::tpy::Placeholder) {}
 
     // def sum(self) -> int:
     ::tpy::BigInt sum();
@@ -86,11 +92,11 @@ struct Early {
     // def __init__(self) -> None:
     explicit Early();
 
+    explicit Early(::tpy::Placeholder) {}
+
     // def peek(self) -> int32:
     int32_t peek();
 };
-
-using namespace std::string_view_literals;
 
 // def __init__(self, n: int32, name: str) -> None:
 //     self.n = n

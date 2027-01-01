@@ -46,11 +46,13 @@ void main();
 void __tpy_init();
 
 struct P {
-    int32_t n;
+    int32_t n{};
     std::string name;
 
     // def __init__(self, n: int32, name: str) -> None:
     explicit P(int32_t n, std::string_view name);
+
+    explicit P(::tpy::Placeholder) {}
 
     // def bump(self, by: int32) -> int32:
     int32_t bump(int32_t by);

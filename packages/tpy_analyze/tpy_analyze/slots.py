@@ -4,12 +4,13 @@ by a variable that only the loop names: sema refuses to read it there.
 
 An object lives where all that names it can see it: its own variable, and each reference that may
 refer to it. A variable of a module is such a reference while only the code of its module names it.
-Is that the statement that makes the object, it is made in place. Is it the list that this statement
-is in, it is declared there. Further out it is an `optional`, empty until the object is made, which
-may be on one way through the function only. Where a function or another module names the
-variable of the module that refers to it, nothing here says when it is needed last: it is `static`
-and lives as long as the program. Out of a loop it does not come yet: the next round
-would need the place while something may still refer to the object that is there.
+Is that the statement that makes the object, it is made in place. Is it the list that this
+statement is in, it is declared there. Further out it is an `optional`, empty until the object is
+made, which may be on one way through the function only. Out of a loop, too: there is one place for
+the objects of all rounds, and each round puts its own there. A name that still refers to the one
+of the round before then has the new one; to warn of that is up to others. Where a function or
+another module names the variable of the module that refers to it, nothing here says when it is
+needed last: it is `static` and lives as long as the program, in a loop as such an `optional`.
 
 A loop over numbers can count in its own variable where that lives in its body and nothing
 else stores to it."""
@@ -21,16 +22,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from typing import NamedTuple
 
-from tpy_mir import BodyId, BodyPart, Gathered, MirResult, Slot
+from tpy_mir import BodyId, BodyPart, MirResult, Slot
 from tpy_mir import Counter as Counts
 from tpy_thir import (
     Block, Borrow, Break, Call, ClassType, Continue, Convert, Copy, Count, ExprStmt, Field, ForEach,
-    FunctionDecl, Global, If, Literal, Local, LocalKind, Logic, Move, Op, Place, Read, Return, Stmt,
+    FunctionDecl, Global, If, Literal, Local, Logic, Move, Op, Place, Read, Return, Stmt,
     Store, Typing, Value, While, new_object, operands, values_in,
 )
 
 from .does import Doing
-from .errors import NotAnalyzed
 from .refers import variable
 
 
@@ -51,14 +51,14 @@ class Variables:
         return found if len(found) == self.stores[name] else None
 
 
-def slots(doing: Doing, fn: FunctionDecl, gaps: Gathered, result: MirResult) -> Variables:
-    """Fills `slots` and `counter` of one function. `gaps` has then what cannot be placed."""
+def slots(doing: Doing, fn: FunctionDecl, result: MirResult) -> Variables:
+    """Fills `slots` and `counter` of one function."""
     found = _Slots(doing.refers(fn).typing)
     found.body(fn.statements, BodyId())
     names = {v.name for v in fn.locals}
     lives = {name: Slot(body, 0, at, starts) for name, (body, at, starts) in found.lives.items()
              if name in names and isinstance(name, str)}
-    lives |= _objects(doing, fn, found, gaps)
+    lives |= _objects(doing, fn, found)
     count: Counter[BodyId] = Counter()
     # What is declared first is the first; of one statement in the order they are named.
     for name, slot in sorted(lives.items(), key=lambda e: e[1].at):
@@ -71,17 +71,16 @@ def slots(doing: Doing, fn: FunctionDecl, gaps: Gathered, result: MirResult) -> 
     return found.all
 
 
-def _objects(doing: Doing, fn: FunctionDecl, found: _Slots, gaps: Gathered) -> dict[str, Slot]:
+def _objects(doing: Doing, fn: FunctionDecl, found: _Slots) -> dict[str, Slot]:
     """Where the objects live that the function makes."""
     here = doing.refers(fn)
     # The names that may refer to the same objects count as one, whatever they are.
     names: dict[int, _Lives] = {}
-    each: dict[str | Global, _Lives] = {}
     for q, objects in here.names.items():
         if q in found.lives:
             # Of a variable that somebody else can read later there is no end.
-            life = each[q] = (_FOR_GOOD if isinstance(q, Global) and doing.named[q] != {fn.id}
-                              else found.lives[q])
+            life = (_FOR_GOOD if isinstance(q, Global) and doing.named[q] != {fn.id}
+                    else found.lives[q])
             names[objects] = found.around_both(names.get(objects, life), life)
     lives = {name: found.lives[name] for name in found.made}
     for objects, life in names.items():
@@ -94,18 +93,9 @@ def _objects(doing: Doing, fn: FunctionDecl, found: _Slots, gaps: Gathered) -> d
         if life.body == made.inside:
             out[name] = Slot(life.body, 0, life.at, starts=True)
             continue
-        loop = found.loop[made.body]
-        if loop is not None and not found.is_in(life.body, loop):
-            with gaps.within(fn, made.store):
-                # Nothing gets out of a loop but by a variable that the source names.
-                hidden = {v.name for v in fn.locals if v.kind is not LocalKind.NAMED}
-                keeps = next(q for q, life in [(name, found.lives[name]), *each.items()]
-                             if q not in hidden and not found.is_in(life.body, loop) and (
-                                 q == name or name in here.held_by(here.names[q])))
-                called = keeps if isinstance(keeps, str) else keeps.name
-                raise NotAnalyzed(f"a new object for {called}, which lives longer than the loop,")
         if lasting:
-            out[name] = Slot(made.body, 0, made.at, starts=True, static=True)
+            again = found.repeats[made.body]
+            out[name] = Slot(made.body, 0, made.at, starts=not again, optional=again, static=True)
         elif life.body == made.body and (made.inside is not None or found.lives[name].starts):
             out[name] = Slot(made.body, 0, made.at, starts=True)
         else:
@@ -116,12 +106,10 @@ def _objects(doing: Doing, fn: FunctionDecl, found: _Slots, gaps: Gathered) -> d
 class _Made(NamedTuple):
     """Where an object is made.
 
-      `store`: the store that gives it to its variable.
       `body`, `at`: the list of statements, and the one there that the store is or is a part of.
       `inside`: the list that a new object has where it is only lent; that is no list of the
           output, as the object is made in place.
     """
-    store: Store
     body: BodyId
     at: int
     inside: BodyId | None
@@ -151,9 +139,8 @@ class _Slots:
           around each.
       `far`: for each list one around it, chosen by the depth alone so that few steps lead from
           any list to any around it: each step over one goes twice as far or back to the next.
-      `loop`: for each list the innermost one, itself or around it, that runs again and again:
-          one of a loop, or in the condition of one. `again`: a condition of a loop is gone
-          through now.
+      `repeats`: for each list whether it can run again and again: it is one of a loop or of the
+          condition of one, or in such a list. `again`: a condition of a loop is gone through now.
       `made`: the variables that hold an object, with where it is made.
     """
 
@@ -162,7 +149,7 @@ class _Slots:
         self.outside: dict[BodyId, tuple[BodyId, int]] = {}
         self.depth = {BodyId(): 0}
         self.far = {BodyId(): BodyId()}
-        self.loop: dict[BodyId, BodyId | None] = {BodyId(): None}
+        self.repeats = {BodyId(): False}
         self.again = False
         self.made: dict[str, _Made] = {}
         self.lives: dict[str | Global, _Lives] = {}
@@ -186,7 +173,7 @@ class _Slots:
         around = self.here
         self.outside[id] = around, self.now
         self.depth[id] = self.depth[around] + 1
-        self.loop[id] = id if repeated else self.loop[around]
+        self.repeats[id] = repeated or self.repeats[around]
         far = self.far[around]
         farther = self.far[far]
         even = self.depth[around] - self.depth[far] == self.depth[far] - self.depth[farther]
@@ -198,9 +185,6 @@ class _Slots:
             far = self.far[body]
             body = far if self.depth[far] >= depth else self.outside[body][0]
         return body
-
-    def is_in(self, body: BodyId, outer: BodyId) -> bool:
-        return self.out_to(body, self.depth[outer]) == outer
 
     def around_both(self, a: _Lives, b: _Lives) -> _Lives:
         """The innermost list that both are in, and the first statement there with one of them."""
@@ -267,7 +251,7 @@ class _Slots:
                 if isinstance(s.place, Local):
                     self.all.given.setdefault(s.place.name, []).append(s)
                     if isinstance(self.typing.place(s.place), ClassType):
-                        self.made.setdefault(s.place.name, _Made(s, self.here, self.now, None))
+                        self.made.setdefault(s.place.name, _Made(self.here, self.now, None))
         else:
             raise TypeError(f"no rule for the variables of {s!r}")
 
@@ -283,7 +267,7 @@ class _Slots:
         elif isinstance(v, Block):
             s = new_object(v)
             if s is not None and isinstance(s.place, Local):
-                self.made[s.place.name] = _Made(s, self.here, self.now, BodyId(v.number))
+                self.made[s.place.name] = _Made(self.here, self.now, BodyId(v.number))
             self.body(v.body, BodyId(v.number), v.value)
         elif not isinstance(v, Literal):
             raise TypeError(f"no rule for the variables of {v!r}")

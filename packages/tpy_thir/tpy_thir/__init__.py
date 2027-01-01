@@ -7,7 +7,9 @@ from .model.decls import (
     NativeClass, NativeFunction, ParamDecl, ParamKind, Path, Program, ProtocolDecl, Result,
     TypeParam,
 )
-from .queries.index import Index, expensive_to_copy, gives_new, never_modified, view_can_change
+from .queries.index import (
+    Index, expensive_to_copy, gives_constant, gives_new, never_modified, view_can_change,
+)
 from .text.names import fail_text, index_of, quote
 from .model.nodes import (
     Block, Borrow, Break, Call, Check, Choose, Clear, Construct, Continue, Convert, Copy, Count,
@@ -38,7 +40,7 @@ __all__ = [
     "Path", "Place", "Pointee", "Problem", "Program", "ProtocolDecl", "Read", "Ref",
     "Result", "Return", "Stmt", "Store", "Str", "Type", "TypeParam", "TypeVar", "Typing",
     "Unit", "Use", "Value", "Walk", "While", "always_fits", "check", "checks_of",
-    "expensive_to_copy", "fail_text", "gives_new", "index_of", "is_part", "known_step", "lent_by",
-    "never_modified", "new_object", "number", "operands", "quote", "substitute", "takes", "target_of", "to_text",
-    "values_in", "view_can_change", "walk",
+    "expensive_to_copy", "fail_text", "gives_constant", "gives_new", "index_of", "is_part",
+    "known_step", "lent_by", "never_modified", "new_object", "number", "operands", "quote",
+    "substitute", "takes", "target_of", "to_text", "values_in", "view_can_change", "walk",
 ]

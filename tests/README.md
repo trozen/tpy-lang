@@ -171,12 +171,15 @@ operators and constructors of the number types leave out their C++ text (they be
 language, and the C++ output spells them). The methods of `str`, `bytes`, `StrView` and
 `BytesView` stand as in the real library, with `@cpp_template` or the name of a C++ function
 (`@native("tpy::str_concat", function=True, ...)`); the last two are there because sema holds
-some locals as views and compares them by the methods of these. Any other C++ text is written
+some locals as views and compares them by the methods of these. `tpy/_core/_functions.py` has
+`len_truth`, which the lowering calls by itself for the truth of an object with `__len__`, and
+`copy`, whose import makes the module part of every program. Any other C++ text is written
 `@native(cpp_template=...)`. Any other declaration
 enters with the program that needs it, and each program has to be right on the real
 library too. `testlib.py` holds what only tests use, `print` with one value
 per call and, if wanted, a word before it that names the section of the case, which `builtins`
-passes on: the real one is a macro, and this library has none. It prints `bytes` as the
+passes on (the word is written before the value is worked out, so a value that prints is kept in a
+name first): the real one is a macro, and this library has none. It prints `bytes` as the
 real one does, by the runtime's `BytesPrinter`, so without a copy.
 `tests/test_new_thir_lib.py` holds the declarations to the real ones, and
 `tests/test_new_thir_run.py` runs the same cases on the real library.

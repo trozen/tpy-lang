@@ -102,7 +102,7 @@ class Maker:
         r, d = self.r, depth - 1
         k = r.randrange(11) if depth > 0 else r.randrange(3)
         if k == 0:
-            return Literal(r.choice(VALUES), self.type())
+            return self.literal()
         if k == 1:
             return (Move if r.random() < 0.3 else Read)(self.place(d))
         if k == 2:
@@ -201,7 +201,10 @@ class Maker:
                          self.r.choice(tuple(LocalKind)))
 
     def field(self) -> FieldDecl:
-        return FieldDecl(self.r.choice(LOCALS), self.type())
+        return FieldDecl(self.r.choice(LOCALS), self.type(), self.maybe(self.literal))
+
+    def literal(self) -> Literal:
+        return Literal(self.r.choice(VALUES), self.type())
 
     def type_params(self) -> tuple[TypeParam, ...]:
         self.scope = self.r.choice(TYPE_PARAMS)
@@ -249,7 +252,8 @@ class Maker:
         classes = tuple(self.class_decl(c) for c in self.classes if c not in self.protocols)
         protocols = tuple(self.protocol_decl(c) for c in self.classes if c in self.protocols)
         self.scope = ()
-        globals_ = tuple(GlobalDecl(g, self.type(), self.r.random() < 0.5, self.bindings())
+        globals_ = tuple(GlobalDecl(g, self.type(), self.r.random() < 0.5, self.bindings(),
+                                    self.maybe(self.literal))
                          for g in self.globals)
         functions = tuple(self.function(f) for f in self.funcs)
         modules = tuple(Module(m, self.maybe(lambda: self.r.choice(self.funcs))) for m in MODULES)

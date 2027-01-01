@@ -108,7 +108,7 @@ def _errors(source: str, tpy: Tpy, tmp_path: Path) -> list[str]:
 
 
 @pytest.mark.parametrize("source, errors", [
-    ("class A:\n    pass\n", ["1:a class"]),
+    ("class A:\n    pass\nclass B(A):\n    pass\n", ["3:a class with a base class"]),
     ("def f(a: int32) -> int32:\n    return a if a > 1 else 2\nf(1)\n", ["2:`a if c else b`"]),
     ("def f(a: int32) -> None:\n    while a > 1:\n        a -= 1\n    else:\n        a = 1\n",
      ["2:a `while` with `else`"]),

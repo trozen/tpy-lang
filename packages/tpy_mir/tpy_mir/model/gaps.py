@@ -61,20 +61,19 @@ class Gap(Exception):
       `what`: what it is, for the user.
       `node`: the number of the statement or value it is about, if there is one.
       `of`: the class it is about, and the field of it, or None for the class itself.
-      `function`, `line`: the same place in the source; `Gathered` fills them in. There is no
-          line for what is about a class, or about a function as a whole: a program does not say
-          where these stand.
+      `function`, `line`: the same place in the source. `Gathered` fills these three in. There is
+          no line for what is about a class, or about a function as a whole: a program does not
+          say where these stand.
     """
 
-    def __init__(self, what: str | Node, node: Stmt | Value | None = None,
-                 of: tuple[ClassId, str | None] | None = None) -> None:
+    def __init__(self, what: str | Node, node: Stmt | Value | None = None) -> None:
         if isinstance(what, Node):
             node = what if isinstance(what, (Stmt, Value)) else node
             what = WORDS[type(what)]
         super().__init__(f"{what} is not supported yet")
         self.what = what
         self.node = node.number if node is not None else None
-        self.of = of
+        self.of: tuple[ClassId, str | None] | None = None
         self.function: FuncId | None = None
         self.line: int | None = None
 
@@ -101,13 +100,16 @@ class Gathered:
         self.functions: dict[FuncId, FunctionDecl] = {}
 
     @contextmanager
-    def within(self, fn: FunctionDecl | None, statement: Stmt | None = None) -> Iterator[None]:
-        """`fn`: None for a piece that is in no function."""
+    def within(self, fn: FunctionDecl | None, statement: Stmt | None = None,
+               of: tuple[ClassId, str | None] | None = None) -> Iterator[None]:
+        """`fn`: None for a piece that is in no function. `of`: the class that it is about, as in
+        `Gap`."""
         try:
             yield
         except Gap as e:
             if e.node is None and statement is not None:
                 e.node = statement.number
+            e.of = e.of or of
             if fn is not None:
                 e.function = fn.id
                 self.functions[fn.id] = fn

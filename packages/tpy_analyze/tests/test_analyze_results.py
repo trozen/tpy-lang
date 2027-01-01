@@ -581,18 +581,15 @@ def test_a_program_without_variables_of_a_module() -> None:
         assert [len(s.operands) for s in r.saves.values()] == [1]
 
 
-@pytest.mark.parametrize("decl, what", [
-    (GlobalDecl(Global("main", "C", "V"), I32), "V, a variable of a class,"),
-    (GlobalDecl(Global("main", None, "V"), I32, bindings={
-        "cpp": Binding(BindingKind.FUNCTION, "v")}), "V, a native variable,"),
-])
-def test_a_variable_of_another_kind_is_an_error(decl: GlobalDecl, what: str) -> None:
-    program = Program((Module("main"),), (), (ClassDecl(ClassId("main", "C"), (), ()),), (),
-                      (decl,), "main")
+def test_a_native_variable_is_an_error() -> None:
+    decl = GlobalDecl(Global("main", None, "V"), I32, bindings={
+        "cpp": Binding(BindingKind.FUNCTION, "v")})
+    program = Program((Module("main"),), (), (), (), (decl,), "main")
     assert check(program) == ()
     with pytest.raises(Gaps) as e:
         analyze(program)
-    assert [(g.function, g.line, g.what) for g in e.value.found] == [(None, None, what)]
+    assert [(g.function, g.line, g.what) for g in e.value.found] == [
+        (None, None, "V, a native variable,")]
 
 
 def test_an_operation_may_be_on_two_types() -> None:

@@ -59,7 +59,7 @@ def test_the_whole_library_passes_but_for_what_is_not_supported(small: Read) -> 
         "readonly[T]", "a class whose type argument is readonly[K]",
         "a class whose type argument is readonly[V]", "a class whose type argument is Own[V]",
         "a readonly parameter that wants elements handed over", "a Ptr",
-        "a class of the output with fields", "an Optional",
+        "a class with @native and fields", "an Optional",
         "None as the type of a value", "a protocol that is dispatched at run time",
         "a Literal type", "a function that returns its error",
         "a parameter that takes any number of arguments"}

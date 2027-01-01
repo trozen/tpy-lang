@@ -1,5 +1,5 @@
 """Small programs over objects of plain classes for the tests of the analysis. `C` has a number
-`n` and a text `name`, `D` a number `n`."""
+`n` and a text `name`, `D` a number `n`, and `O` two objects of `C`: `i` and `j`."""
 
 from __future__ import annotations
 
@@ -8,15 +8,16 @@ from dataclasses import replace
 from analyze_samples import G, LIBRARY, f
 from thir_samples import I32, STR, UNIT, borrow, call, func, init_of, num, op, read, text, through
 from tpy_thir import (
-    Block, Call, ClassDecl, ClassId, ClassType, Copy, ExprStmt, Field, FieldDecl, FuncId,
+    Block, Borrow, Call, ClassDecl, ClassId, ClassType, Copy, ExprStmt, Field, FieldDecl, FuncId,
     FunctionDecl, FunctionKind, Global, GlobalDecl, Local, Module, Move, ParamDecl, Pointee,
     Program, Read, Ref, Return, Stmt, Store, Type, Value, check, number,
 )
 
 C, D = ClassType(ClassId("main", "C")), ClassType(ClassId("main", "D"))
-REF, OTHER = Ref(C), Ref(D)
+O = ClassType(ClassId("main", "O"))
+REF, OTHER, OUTER = Ref(C), Ref(D), Ref(O)
 # A variable of the module for each class.
-GC, GD = Global("main", None, "gc"), Global("main", None, "gd")
+GC, GD, GO = (Global("main", None, name) for name in ("gc", "gd", "go"))
 C_INIT = init_of(C.id, ("n", I32), ("name", STR))
 D_INIT = init_of(D.id, ("n", I32))
 
@@ -27,6 +28,10 @@ def new(n: int = 1, name: str = "x") -> Call:
 
 def new_d(n: int = 1) -> Call:
     return call(D_INIT.id, num(n), new=True)
+
+
+def new_o() -> Call:
+    return call(O_INIT.id, new(), new(2, "y"), gives=O, new=True)
 
 
 def lend(name: str, value: Value | None = None) -> Block:
@@ -47,15 +52,25 @@ def copy(of: Value) -> Copy:
 
 
 def get(place: str) -> Read:
-    """`p.n`: of an object. `*q.n`: of what `q` refers to. `@gc.n`: of the module's."""
+    """`p.n`: of an object. `*q.n`: of what `q` refers to. `@gc.n`: of the module's. `o.i.n`: of an
+    object in another one."""
     return Read(at(place))
 
 
 def at(place: str) -> Field:
-    name, field = place.split(".")
+    name, first, *more = place.split(".")
     if name.startswith("@"):
-        return Field(Pointee(Read(Global("main", None, name[1:]))), field)
-    return through(name[1:], field) if name.startswith("*") else Field(Local(name), field)
+        found = Field(Pointee(Read(Global("main", None, name[1:]))), first)
+    else:
+        found = through(name[1:], first) if name.startswith("*") else Field(Local(name), first)
+    for field in more:
+        found = Field(found, field)
+    return found
+
+
+def part(place: str) -> Borrow:
+    """The object in a field, as a reference."""
+    return Borrow(at(place))
 
 
 def put(place: str, value: Value | int = 5) -> Store:
@@ -78,6 +93,10 @@ def run(fn: FunctionDecl, *args: Value) -> ExprStmt:
     return ExprStmt(to(fn, *args))
 
 
+O_INIT = FunctionDecl(
+    FuncId("main", "O", "__init__"), (
+        ParamDecl("self", OUTER), ParamDecl("a", C, owned=True), ParamDecl("b", C, owned=True)),
+    UNIT, (Store(at("*self.i"), move("a")), Store(at("*self.j"), move("b"))), FunctionKind.INIT)
 # `self.n = 9`, `self.name = "renamed"`, `return self`, and one that gives what it is given.
 RESET = method("reset", body=(put("*self.n", 9),))
 RENAME = method("rename", body=(Store(at("*self.name"), text("renamed")),))
@@ -88,7 +107,7 @@ LOOKS = func("looks", ("p", Ref(C, True)), result=I32, body=(Return(get("*p.n"))
 THAT = func("that", ("p", REF), result=REF, body=(Return(Read(GC)),))
 MIX = func("mix", ("p", REF), ("q", REF), result=I32, body=(
     put("*p.n"), Return(get("*q.n"))))
-HELPERS = (C_INIT, D_INIT, RESET, RENAME, CHAIN, SAME, LOOKS, MIX)
+HELPERS = (C_INIT, D_INIT, O_INIT, RESET, RENAME, CHAIN, SAME, LOOKS, MIX)
 
 
 def program(*functions: FunctionDecl) -> Program:
@@ -98,8 +117,10 @@ def program(*functions: FunctionDecl) -> Program:
         number(fn) if fn.native is None else fn
         for fn in (*LIBRARY, *(h for h in HELPERS if h.id not in given), *functions)),
         (ClassDecl(C.id, (), (FieldDecl("n", I32), FieldDecl("name", STR)), copyable=()),
-         ClassDecl(D.id, (), (FieldDecl("n", I32),), copyable=())), (),
-        (GlobalDecl(G, I32), GlobalDecl(GC, REF), GlobalDecl(GD, OTHER)), "main")
+         ClassDecl(D.id, (), (FieldDecl("n", I32),), copyable=()),
+         ClassDecl(O.id, (), (FieldDecl("i", C), FieldDecl("j", C)), copyable=())), (),
+        (GlobalDecl(G, I32), GlobalDecl(GC, REF), GlobalDecl(GD, OTHER), GlobalDecl(GO, OUTER)),
+        "main")
     assert check(p) == ()
     return p
 

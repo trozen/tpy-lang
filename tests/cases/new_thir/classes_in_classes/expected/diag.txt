@@ -1,0 +1,2 @@
+part_texts.py:59: warning: Own[Pair] param 'own' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:74: warning: Result borrows from temporary argument 'a'; the temporary is destroyed at end-of-statement

@@ -26,8 +26,8 @@ __all__ = [
     "TpyBytesLiteral", "TpyCall", "TpyChainedCompare", "TpyCoerce", "TpyContinue", "TpyExpr",
     "TpyExprStmt", "TpyFieldAccess", "TpyFloatLiteral", "TpyForEach", "TpyFunction", "TpyGlobal",
     "TpyIf", "TpyImport", "TpyIntLiteral", "TpyMethodCall", "TpyName", "TpyPassStmt", "TpyReturn",
-    "TpyStmt", "TpyStrLiteral", "TpyUnaryOp", "TpyVarDecl", "TpyWhile", "bound_name", "is_constant",
-    "is_none", "line_of", "only", "shown",
+    "TpyStmt", "TpyStrLiteral", "TpySubscript", "TpyTruthResult", "TpyUnaryOp", "TpyVarDecl",
+    "TpyWhile", "bound_name", "is_constant", "is_none", "line_of", "only", "shown",
 ]
 
 # What a node says about where it stands, how it was written or what comes after
@@ -35,6 +35,8 @@ __all__ = [
 _BESIDE = frozenset({
     "loc", "live_names_after", "cond_right", "default_decl", "written_annotation", "target_loc",
     "rebinds_existing", "chain", "stands_for", "select_use", "bool_group_cont",
+    # How the truth of the value is found out, for whoever tests it (`sema.truth`).
+    "truth_test",
 })
 # What each is for the user.
 WORDS: dict[type, str] = {
@@ -79,8 +81,6 @@ FORMS: dict[tuple[type, str], str] = {
     (TpyReturn, "finally_deferred_capture"): "a `return` out of a `try` with `finally`",
     (TpyAugAssign, "resolved_inplace"): "an operator that changes an object",
     (TpyName, "is_function_ref"): "a function as a value",
-    (TpyBinOp, "truth_test"): "the truth of anything but a bool",
-    (TpyUnaryOp, "truth_test"): "the truth of anything but a bool",
     (TpyBinOp, "optional_safe_eq"): "a comparison with None",
     (TpyCall, "kwargs"): "a call with arguments by name",
     (TpyCall, "double_star_unpack"): "a call with `**`",
@@ -105,11 +105,16 @@ FORMS: dict[tuple[type, str], str] = {
     (TpyMethodCall, "unbound_self_parent_type"): "a call of a method without an object",
     (TpyMethodCall, "super_parent_type"): "`super()`",
     (TpyFieldAccess, "module_var_access"): "a variable of an imported module",
-    (TpyFieldAccess, "class_constant_owner"): "a variable of a class",
     (TpyFieldAccess, "enum_member_of"): "an enum",
     (TpyFieldAccess, "resolved_property"): "a property",
     (TpyFunction, "overload_form"): "an overloaded function",
     (TpyFunction, "linkage"): "an exported function",
+    (TpyFunction, "exposed_to_host"): "an exported function",
+    (TpyFunction, "is_hotpath"): "@hotpath",
+    (TpyFunction, "is_override"): "@override",
+    (TpyFunction, "send_override"): "a function that says whether it is Send",
+    (TpyFunction, "sync_override"): "a function that says whether it is Sync",
+    (TpyFunction, "quoted_source"): "a method that a macro gives as source text",
 }
 
 

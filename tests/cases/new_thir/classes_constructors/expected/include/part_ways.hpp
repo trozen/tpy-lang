@@ -17,12 +17,16 @@ void branches();
 void ways();
 
 
+using namespace std::string_view_literals;
+
 struct Clamped {
     int32_t y{};
     int32_t x{};
 
     // def __init__(self, x: int32) -> None:
     explicit Clamped(int32_t x);
+
+    explicit Clamped(::tpy::Placeholder) {}
 };
 
 struct Late {
@@ -33,25 +37,29 @@ struct Late {
 
     // def __init__(self, c: bool) -> None:
     explicit Late(bool c);
+
+    explicit Late(::tpy::Placeholder) {}
 };
 
 struct Early {
-    int32_t n;
+    int32_t n{};
     std::string name;
 
     // def __init__(self, n: int32) -> None:
     explicit Early(int32_t n);
+
+    explicit Early(::tpy::Placeholder) {}
 };
 
 struct Sum {
-    int32_t total;
+    int32_t total{};
     std::string text;
 
     // def __init__(self, n: int32) -> None:
     explicit Sum(int32_t n);
-};
 
-using namespace std::string_view_literals;
+    explicit Sum(::tpy::Placeholder) {}
+};
 
 // def __init__(self, x: int32) -> None:
 //     if x < 0:
