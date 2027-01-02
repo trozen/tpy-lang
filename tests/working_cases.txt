@@ -2389,6 +2389,8 @@ cases/native/error_cpp_template_value_repeat
 cases/native/error_declared_borrows_self_static
 cases/native/error_declared_borrows_unknown_param
 cases/native/error_decorator_not_imported
+cases/native/error_destructor_bound
+cases/native/error_destructor_call_native
 cases/native/error_element_access_twin_below
 cases/native/error_element_access_twin_implicit
 cases/native/error_element_access_twin_mutable
@@ -3202,6 +3204,7 @@ cases/records/error_dataclass_subclass_no_super_init
 cases/records/error_del_default_ctor_nocopy_base
 cases/records/error_del_no_delitem
 cases/records/error_delitem_key_type
+cases/records/error_destructor_call
 cases/records/error_destructor_hazardous_field_default_construct
 cases/records/error_destructor_params
 cases/records/error_destructor_return

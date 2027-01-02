@@ -2944,6 +2944,12 @@ class Parser:
                 needs_self=has_self and node.name != "__init__")
             if err is not None:
                 raise ParseError(err, node)
+        if node.name == "__del__" and (native_name is not None or native_function
+                                       or cpp_template is not None):
+            # The end of an object runs its destructor, never a function named here.
+            raise ParseError(
+                "'__del__' is the destructor and cannot be bound to another "
+                "function", node)
         self._check_stub_only_kwarg(transient_dec, node, "transient")
         self._check_stub_only_kwarg(checks_signals_dec, node, "checks_signals")
         is_stub_body = self._is_stub_body(node.body)
