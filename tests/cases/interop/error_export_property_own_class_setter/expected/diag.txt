@@ -1,0 +1,1 @@
+main.py:28: error: @export class 'Holder': property 'inner' setter value is Own[Inner], which is not a valid boundary type: the host keeps its reference, so ownership cannot transfer -- use the borrow form 'Inner'

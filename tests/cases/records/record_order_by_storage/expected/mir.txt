@@ -23,7 +23,7 @@ main::DedCaller.__iter__@347:4: uncovered (generic body)
 main::OvlHolder.use@372:4: uncovered (no body to lower)
 main::OvlHolder.use@375:4: uncovered (no body to lower)
 main::PropHolder.value@391:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
-main::PropHolder.value@396:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::PropHolder.value@396:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
 main::GenmHolder.values@407:4: covered (storage: no_facts: storage facts have not been published)
 main::AsyHolder.value@418:4: uncovered (async body)
 main::NkOuter.Key.__hash__@491:8: covered (storage: no_proof_required), summary: known

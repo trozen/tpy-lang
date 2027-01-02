@@ -5,12 +5,13 @@
 | Phase | Description | Status |
 |-------|-------------|--------|
 | 1 | `@property` getter (value + non-value types, auto_readonly cloning) | Done |
-| 2 | `@x.setter` (Own param wrapping, setter call via TpyMethodCall) | Done |
+| 2 | `@x.setter` (setter call via TpyMethodCall) | Done |
 | 3 | Inheritance (child reads parent property) | Done |
 | 4 | Validation (read-only error, @staticmethod conflict, duplicate setter, name conflicts) | Done |
 | 5 | Optional/Union pointer-repr getter return (storage type) | Done |
 | 6 | `@readonly` free function const return type | Done |
 | 7 | A READ is its getter call from sema on -- one node kind, no consumer keys on it | Done |
+| 8 | A STORE is analyzed as its setter's call: the parameter means what a method's does | Done |
 
 Phase 7's measure is the PROPERTY-KEYED CONSUMER SITE: a place in sema, THIR
 lowering or codegen that has to ask whether an expression or a callee is a
@@ -150,7 +151,7 @@ and all other method infrastructure apply automatically.
 - `@x.setter` detected before general decorator resolution by matching
   `ast.Attribute(value=Name(id=known_property), attr='setter')`
 - Property getter marked `auto_readonly=True` for const/mutable overload cloning
-- Setter value param wrapped in `Own` for non-value types (ownership transfer)
+- Setter value param keeps its declared type, as a method's (`v: B` lends, `v: Own[B]` takes)
 - `_auto_declare_fields_from_init` skips property names to avoid field conflicts
 
 ### Sema
@@ -171,8 +172,17 @@ and records it, accessors substituted at the receiver's type arguments, as
 `resolved_property`; the setter comes from there, not from a second lookup on
 the raw receiver type.
 
-- Assignment analysis builds the setter `TpyMethodCall` with `method_call_through`
-  (the receiver markers a getter call carries) and stores it on `property_setter_call`
+- Assignment analysis (`StatementAnalyzer._analyze_property_store`) builds the setter
+  `TpyMethodCall` with `method_call_through` (the receiver markers a getter call
+  carries), runs both halves of a method call on it -- `resolve_and_check_args`
+  (binding, coercion, copy or move, mutation edges) and `method_call_result` (what the
+  call may have written) -- takes the receiver of a `self: Own[Self]` setter
+  (`take_consuming_receiver`, shared with method calls), and stores the call on
+  `property_setter_call`. The receiver keeps
+  the field write's checks, whose messages name the property and not `set_x`
+- A loop or handler is entered before its body is analyzed, so the prescan records each
+  field store with the objects a setter could write (`FactKills.setter_writes`), and
+  `NarrowingTracker.may_run_setter` answers whether the store runs one
 - Property methods removed from `RecordInfo.methods` (not callable as `obj.prop()`)
 - Stored in `RecordInfo.properties` dict as a `PropertyInfo` whose `accessors`
   hold every accessor body's own `FunctionInfo` (each getter clone, then the
@@ -210,7 +220,7 @@ Dual overloads for mutable/const reference semantics:
 ```cpp
 Point& start() { return this->_start; }
 const Point& start() const { return this->_start; }
-void set_start(Point&& p) { this->_start = std::move(p); }
+void set_start(Point& p) { this->_start = p; }  // warned copy; `p: Own[Point]` moves
 ```
 
 ### str property
@@ -225,5 +235,5 @@ Getter returns reference to storage type, not pointer-repr:
 ```cpp
 std::optional<Node>& node() { return this->_node; }
 const std::optional<Node>& node() const { return this->_node; }
-void set_node(std::optional<Node>&& n) { this->_node = std::move(n); }
+void set_node(Node* n) { this->_node = ::tpy::ptr_to_optional(n); }
 ```

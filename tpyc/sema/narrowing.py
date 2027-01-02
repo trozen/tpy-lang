@@ -5,17 +5,17 @@ Centralizes type narrowing (Optional + Union) and fact invalidation on writes.
 """
 
 from __future__ import annotations
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Set
 from itertools import chain
 from typing import TYPE_CHECKING
 
 from ..typesys import (
     call_result_form,
-    make_readonly, store_slot_type,
+    make_readonly, peel_slot, store_slot_type,
     TpyType, OptionalType, NoneType, VoidType, PtrType, OwnType, NominalType, AliasRef, RecursiveAliasInstanceType,
     TypeParamRef, IntLiteralType, AnyType,
     UnionType, repr_shape, readonly_access, unwrap_readonly, unwrap_qualifiers, unwrap_ref_type, make_union, narrow_union, union_none_narrow,
-    is_protocol_type, is_dynamic_dispatch_inner, polymorphic_source_inner,
+    is_protocol_type, is_dynamic_dispatch_inner, polymorphic_source_inner, record_owner,
     LiteralType, LiteralValue, is_any_int_type, binds_runtime_symbol,
 )
 from ..parse import (
@@ -33,8 +33,11 @@ from .literal_utils import (
 )
 from .value_range import ValueRange
 from ..prescan import (
-    match_is_none, expr_to_narrowing_key, object_leaves, storage_spelling,
+    SetterStore, match_is_none, expr_to_narrowing_key, object_leaves,
+    storage_spelling,
 )
+from ..compilation_context import require_current_compiler
+from ..storage_trace import MEMBER_PATH, path_root
 from ..namespace import BindingKind, NameBinding
 from ..diagnostics import OPTIONAL_VALUE_TRUTHINESS_WARNING
 from ..type_def_registry import (is_char_type, is_enum_type, is_int_enum_type,
@@ -171,14 +174,19 @@ class NarrowingTracker:
 
     # -- Declared type resolution for expressions ------------------------
 
-    def declared_type_for_expr(self, expr: TpyExpr) -> TpyType | None:
-        """Get declared type for identity-capable expressions without flow narrowing."""
+    def declared_type_for_expr(self, expr: TpyExpr,
+                               root: TpyType | None = None) -> TpyType | None:
+        """Get declared type for identity-capable expressions without flow narrowing.
+        `root`: the type of the name the path starts at, where that name is
+        bound in another scope or not bound yet."""
         # A rebinding walrus's value is a read of its name.
         expr = as_name_read(expr)
         if isinstance(expr, TpyName):
+            if root is not None:
+                return root
             return self.declared_type_for_name(expr.name)
         if isinstance(expr, TpyFieldAccess):
-            obj_type = self.declared_type_for_expr(expr.obj)
+            obj_type = self.declared_type_for_expr(expr.obj, root)
             if obj_type is None:
                 return None
             actual_type = unwrap_readonly(unwrap_ref_type(obj_type))
@@ -217,7 +225,7 @@ class NarrowingTracker:
                                 return self.type_ops.substitute_types(field_type, type_subst)
             return None
         if isinstance(expr, TpySubscript):
-            obj_type = self.declared_type_for_expr(expr.obj)
+            obj_type = self.declared_type_for_expr(expr.obj, root)
             if obj_type is None:
                 return None
             actual_type = unwrap_readonly(obj_type)
@@ -927,6 +935,112 @@ class NarrowingTracker:
                 return None
             keeps = k
         return keeps
+
+    def may_run_setter(self, store: SetterStore, rebound: Set[str],
+                       head: tuple[str, TpyType] | None = None) -> bool:
+        """Whether `store` runs a property setter. A loop is entered before
+        its body is analyzed: there a class counts when it has a setter of
+        that name and is the receiver's class, or a subclass the receiver
+        may be narrowed to. A receiver of no known class may be of any class
+        the module can name. `rebound`: the names the code that may run the
+        store binds; `head`: `FactKills.head`."""
+        target = store.target
+        if self.ctx.get_expr_type(target) is not None:
+            return target.resolved_property is not None
+        seen = require_current_compiler().store_classes_seen_by(
+            self.ctx.cpp_module_name)
+        classes = seen.setters.get(target.field)
+        if classes is None:
+            return False
+        receiver = self._store_receiver_type(store, rebound, head)
+        return receiver is None or self._may_have_setter(
+            receiver, target.field, classes, seen.derefs)
+
+    def _may_have_setter(self, receiver: TpyType, name: str,
+                         classes: list[NominalType],
+                         derefs: list[NominalType]) -> bool:
+        """Whether a store to `name` through a `receiver` may land on one of
+        `classes`, at any class the lookup of the field passes: a union's
+        members, what a `Ptr` or another `__deref__` reaches, that of a
+        subclass the receiver may be narrowed to (one of `derefs`)
+        included."""
+        registry = self.ctx.registry
+        todo = [receiver]
+        seen: set[TpyType] = set()
+        while todo:
+            t = peel_slot(todo.pop())
+            if t in seen:
+                continue
+            seen.add(t)
+            if isinstance(t, OptionalType):
+                todo.append(t.inner)
+                continue
+            if isinstance(t, UnionType):
+                todo += t.members
+                continue
+            record = registry.receiver_record(t)
+            if record is None:
+                return True
+            owner = record_owner(record)
+            if owner in classes:
+                return True
+            if polymorphic_source_inner(t, registry) is not None:
+                # An `isinstance` narrows no other receiver.
+                if any(registry.is_subclass_of(c, owner) for c in classes):
+                    return True
+                todo += [d for d in derefs if registry.is_subclass_of(d, owner)]
+            target = self.type_ops.get_deref_target_type(t)
+            if target is not None and self.protocols.lookup_record_field(
+                    record, name) is None:
+                todo.append(target)
+        return False
+
+    def _store_receiver_type(self, store: SetterStore, rebound: Set[str],
+                             head: tuple[str, TpyType] | None
+                             ) -> TpyType | None:
+        """The type `store`'s receiver has wherever it runs, None when
+        unknown. A name that is not in `rebound` holds the object it holds
+        here, which can only be narrowed further. One that is may have a type
+        of its own at that binding. A nested def's own name is read in that
+        def: a parameter there has a type."""
+        obj = as_name_read(store.target.obj)
+        root = path_root(obj, MEMBER_PATH)
+        if root is None:
+            return None
+        if store.closure is not None:
+            func = store.closure.func
+            param = dict(func.params).get(root)
+            if param is None or root in self.ctx.bound_names(func.body):
+                return None
+            return self._store_path_type(
+                obj, self.type_ops.resolve_type(param))
+        func = self.ctx.func
+        if root in rebound:
+            return None
+        if head is not None and root == head[0]:
+            return self._store_path_type(obj, head[1])
+        if (isinstance(obj, TpyName)
+                # The setter itself may rebind these.
+                and root not in func.closure_written_names
+                and not self.is_rebindable_global(root)):
+            narrowed = func.narrowed_types.get(root)
+            if narrowed is not None:
+                return narrowed
+        return self._store_path_type(obj)
+
+    def _store_path_type(self, obj: TpyExpr, root: TpyType | None = None
+                         ) -> TpyType | None:
+        """`declared_type_for_expr` of a path a store not analyzed yet goes
+        through; None when an `isinstance` before the store may narrow an
+        object on the way, to a subclass that declares the next field anew."""
+        owner = obj
+        while isinstance(owner, (TpyFieldAccess, TpySubscript)):
+            owner = as_name_read(owner.obj)
+            typ = self.declared_type_for_expr(owner, root)
+            if typ is None or polymorphic_source_inner(
+                    peel_slot(typ), self.ctx.registry) is not None:
+                return None
+        return self.declared_type_for_expr(obj, root)
 
     def narrowing_kills(self, key: str, keys: Iterable[str], *, own: bool,
                         keeps: TpyType | None = None,

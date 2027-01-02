@@ -1,0 +1,206 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::B.bump@19:4: covered (storage: no_proof_required), summary: known
+fixtures::Lend.b@31:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::Lend.b@31:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::Lend.b@35:4: covered (storage: no_proof_required), summary: known
+fixtures::C.__init__@7:4: covered (storage: no_proof_required), summary: known
+fixtures::B.__init__@15:4: covered (storage: no_proof_required), summary: known
+fixtures::Lend.__init__@27:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::bare@52:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::frozen@61:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::owned@70:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::owned_frozen@85:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@91:0: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
+main::H.lent@25:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: record member holds a borrow)
+main::H.lent@25:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: record member holds a borrow)
+main::H.lent@29:4: covered (storage: no_proof_required), summary: opaque (summary record: record member holds a borrow)
+main::H.put@32:4: covered (storage: no_proof_required), summary: opaque (summary record: record member holds a borrow)
+main::H.seen@36:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: record member holds a borrow)
+main::H.seen@36:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: record member holds a borrow)
+main::H.seen@40:4: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::H.owned@44:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: record member holds a borrow)
+main::H.owned@44:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: record member holds a borrow)
+main::H.owned@48:4: covered (storage: no_proof_required), summary: opaque (summary record: record member holds a borrow)
+main::H.__init__@20:4: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
+part_consume::__tpy_init: uncovered (module initialization)
+part_consume::borrowed@30:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_consume::main@34:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_consume::Giver.p@21:4: covered (storage: no_proof_required), summary: known
+part_consume::Giver.p@25:4: uncovered (missing receiver fact)
+part_consume::Slot.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_consume::Giver.__init__@17:4: covered (storage: no_proof_required), summary: known
+part_facts::__tpy_init: uncovered (module initialization)
+part_facts::value_test@66:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_facts::value_divisor@76:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_facts::value_bound@86:0: uncovered (unsupported range bound), summary: opaque (unsupported range bound)
+part_facts::sibling@96:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_facts::glob@106:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
+part_facts::local@116:0: covered (storage: no_proof_required), summary: known
+part_facts::walk@122:0: uncovered (reference yield)
+part_facts::key@127:0: covered (storage: no_proof_required), summary: known
+part_facts::hoisted@131:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_facts::main@138:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_facts::Wipe.b@23:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_facts::Wipe.b@23:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_facts::Wipe.b@27:4: covered (storage: no_proof_required), summary: known
+part_facts::Wipe.xs@32:4: covered (storage: no_proof_required), summary: known
+part_facts::Wipe.xs@32:4#2: covered (storage: no_proof_required), summary: known
+part_facts::Wipe.xs@36:4: covered (storage: no_proof_required), summary: known
+part_facts::Wipe.own@40:4: covered (storage: no_proof_required), summary: known
+part_facts::Wipe.own@44:4: covered (storage: no_proof_required), summary: known
+part_facts::Wipe.glob@48:4: covered (storage: no_proof_required), summary: known
+part_facts::Wipe.glob@52:4: uncovered (optional destination mismatch), summary: opaque (optional destination mismatch)
+part_facts::Wipe.keyed@57:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_facts::Wipe.keyed@57:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_facts::Wipe.keyed@61:4: covered (storage: no_proof_required), summary: known
+part_facts::Wipe.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_generator::__tpy_init: uncovered (module initialization)
+part_generator::items@7:0: incomplete (suspension: loan of caller storage held across a suspension)
+part_generator::first@12:0: uncovered (unsupported parameter type)
+part_generator::past_exit@39:0: uncovered (with across a suspension)
+part_generator::across_passes@47:0: uncovered (unsupported hoisted value)
+part_generator::main@55:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_generator::M.p@25:4: covered (storage: no_proof_required), summary: known
+part_generator::M.p@29:4: covered (storage: no_proof_required), summary: known
+part_generator::M.__enter__@32:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_generator::M.__exit__@35:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_generator::M.__init__@21:4: covered (storage: no_proof_required), summary: known
+part_getter::__tpy_init: uncovered (module initialization)
+part_getter::main@43:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_getter::H.wider@16:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: unsupported record fields)
+part_getter::H.wider@16:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: unsupported record fields)
+part_getter::H.wider@20:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_getter::H.narrower@27:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_getter::H.narrower@27:4#2: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_getter::H.narrower@31:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_getter::H.other@35:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: unsupported record fields)
+part_getter::H.other@35:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: unsupported record fields)
+part_getter::H.other@39:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_getter::H.__init__@11:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_loops::__tpy_init: uncovered (module initialization)
+part_loops::mk@74:0: covered (storage: no_proof_required), summary: known
+part_loops::name@78:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_loops::element@89:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loops::fresh@100:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_loops::conditional@111:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_loops::nested@122:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_loops::sibling@137:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_loops::glob@149:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
+part_loops::bound@163:0: uncovered (unsupported range bound), summary: opaque (unsupported range bound)
+part_loops::handler@174:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_loops::plain@186:0: uncovered (unsupported range bound), summary: opaque (unsupported range bound)
+part_loops::main@194:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_loops::Wipe.b@20:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_loops::Wipe.b@20:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_loops::Wipe.b@24:4: covered (storage: no_proof_required), summary: known
+part_loops::Wipe.own@28:4: covered (storage: no_proof_required), summary: known
+part_loops::Wipe.own@32:4: covered (storage: no_proof_required), summary: known
+part_loops::Wipe.glob@36:4: covered (storage: no_proof_required), summary: known
+part_loops::Wipe.glob@40:4: uncovered (optional destination mismatch), summary: opaque (optional destination mismatch)
+part_loops::Wipe.fail@45:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_loops::Wipe.fail@45:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_loops::Wipe.fail@49:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_loops::Wipe.xs@54:4: covered (storage: no_proof_required), summary: known
+part_loops::Wipe.xs@54:4#2: covered (storage: no_proof_required), summary: known
+part_loops::Wipe.xs@58:4: covered (storage: no_proof_required), summary: known
+part_loops::Wipe.__init__@14:4: covered (storage: no_proof_required), summary: known
+part_loops::Plain.__init__@68:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::through_ptr@29:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::gen@33:0: uncovered (unsupported hoisted value)
+part_positions::co@43:0: uncovered (async body)
+part_positions::checked@51:0: uncovered (error-return body)
+part_positions::blocks@64:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::values@87:0: uncovered (call needs borrowed record name), summary: opaque (call needs borrowed record name)
+part_positions::main@101:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Holder.go@25:4: covered (storage: no_proof_required), summary: known
+part_positions::Ctx.__enter__@57:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_positions::Ctx.__exit__@60:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::Holder.__init__@20:4: covered (storage: no_proof_required), summary: known
+part_scopes::__tpy_init: uncovered (module initialization)
+part_scopes::pointer@49:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_scopes::optional@56:0: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_scopes::union@63:0: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_scopes::untyped@72:0: certified, summary: known
+part_scopes::shadow_param@81:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_scopes::shadow_nested_if@96:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_scopes::shadow_local@112:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_scopes::shadow_plain@128:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_scopes::slice_kept@140:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_scopes::slice_shadow@149:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_scopes::slice_direct@158:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_scopes::slice_view@165:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_scopes::slice_view_local@175:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_scopes::finally_after_else@183:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_scopes::finally_after_except@199:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_scopes::main@213:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_scopes::Wipe.p@9:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_scopes::Wipe.p@13:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_scopes::Wipe.buf@17:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_scopes::Wipe.buf@21:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_scopes::Plain.__init__@30:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_scopes::Other.__init__@38:4: covered (storage: no_proof_required), summary: known
+part_scopes::Elem.__init__@45:4: covered (storage: no_proof_required), summary: known
+part_subclass_init::__tpy_init: uncovered (module initialization)
+part_subclass_init::main@68:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_subclass_init::A.n@16:4: covered (storage: no_proof_required), summary: known
+part_subclass_init::A.n@20:4: covered (storage: no_proof_required), summary: known
+part_subclass_init::A.b@24:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_subclass_init::A.b@24:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_subclass_init::A.b@28:4: covered (storage: no_proof_required), summary: known
+part_subclass_init::G.t@54:4: uncovered (generic body)
+part_subclass_init::G.t@58:4: uncovered (generic body)
+part_subclass_init::A.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_subclass_init::M.__init__@33:4: covered (storage: no_proof_required), summary: known
+part_subclass_init::S.__init__@41:4: covered (storage: no_proof_required), summary: known
+part_subclass_init::G.__init__@50:4: uncovered (generic constructor)
+part_subclass_init::GS.__init__@63:4: uncovered (missing record layout)
+part_types::__tpy_init: uncovered (module initialization)
+part_types::main@225:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_types::Many.xs@37:4: covered (storage: no_proof_required), summary: known
+part_types::Many.xs@41:4: covered (storage: no_proof_required), summary: known
+part_types::Many.total@45:4: covered (storage: no_proof_required), summary: known
+part_types::Many.total@49:4: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_types::Many.items@53:4: covered (storage: no_proof_required), summary: known
+part_types::Many.items@53:4#2: covered (storage: no_proof_required), summary: known
+part_types::Many.items@57:4: covered (storage: no_proof_required), summary: known
+part_types::Many.d@61:4: covered (storage: no_proof_required), summary: known
+part_types::Many.d@65:4: covered (storage: no_proof_required), summary: known
+part_types::Many.s@69:4: covered (storage: no_proof_required), summary: known
+part_types::Many.s@73:4: covered (storage: no_proof_required), summary: known
+part_types::Many.opt@77:4: covered (storage: no_proof_required), summary: known
+part_types::Many.opt@81:4: covered (storage: no_proof_required), summary: known
+part_types::Many.u@88:4: covered (storage: no_proof_required), summary: known
+part_types::Many.u@92:4: covered (storage: no_proof_required), summary: known
+part_types::Many.t@99:4: covered (storage: no_proof_required), summary: known
+part_types::Many.t@103:4: covered (storage: no_proof_required), summary: known
+part_types::Many.inner@107:4: covered (storage: no_proof_required), summary: known
+part_types::Many.inner@111:4: covered (storage: no_proof_required), summary: known
+part_types::Many.lent@115:4: covered (storage: no_proof_required), summary: known
+part_types::Many.lent@119:4: covered (storage: no_proof_required), summary: known
+part_types::Many.nc@123:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_types::Many.nc@123:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_types::Many.nc@127:4: covered (storage: no_proof_required), summary: known
+part_types::Many.name@131:4: covered (storage: no_proof_required), summary: known
+part_types::Many.name@135:4: covered (storage: no_proof_required), summary: known
+part_types::Kept.read@151:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_types::Kept.read@155:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_types::Kept.opt@159:4: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_types::Kept.opt@163:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_types::Kept.u@167:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_types::Kept.u@171:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_types::Kept.pair@175:4: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_types::Kept.pair@179:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_types::G.t@190:4: uncovered (generic body)
+part_types::G.t@194:4: uncovered (generic body)
+part_types::G.kept@198:4: uncovered (generic body)
+part_types::G.kept@202:4: uncovered (generic body)
+part_types::GB.t@217:4: uncovered (generic body)
+part_types::GB.t@221:4: uncovered (generic body)
+part_types::Outer.Inner.__init__@12:8: covered (storage: no_proof_required), summary: known
+part_types::N.__init__@20:4: covered (storage: no_proof_required), summary: known
+part_types::Many.__init__@30:4: covered (storage: no_proof_required), summary: known
+part_types::Kept.__init__@145:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_types::G.__init__@186:4: uncovered (generic constructor)
+part_types::GB.__init__@213:4: uncovered (generic constructor)

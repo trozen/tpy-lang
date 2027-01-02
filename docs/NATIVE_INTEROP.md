@@ -139,7 +139,8 @@ operands the signature lets it point into (a temporary argument is
 warned), a parameter whose type lends writable storage (`Iterator[Cell]`,
 `Span[Cell]`, a reference type) may be written through, an `Own[T]` over a
 reference type is `T&&` (the caller copies a live argument and moves the
-copy in), and the call runs code unless the method is `@pure` -- except
+copy in; a property setter bound to a C++ `T&&` spells `Own[T]` too),
+and the call runs code unless the method is `@pure` -- except
 at two readers that still read the binding's spelling (TODO.md "one write
 record per executed call"): a membership test through a `__contains__`
 with a symbol name, `function=True` or a template keeps its narrowings

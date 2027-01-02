@@ -2068,8 +2068,7 @@ class ExtensionGenerator:
             out.write("    try {\n")
             out.write(f"        auto &__self = *{cppvar}->p;\n")
             tok = self._emit_marshal_in(out, 0, sp_type, sym)
-            # A non-value setter param is an ownership transfer (Own
-            # auto-wrap, C++ T&&) -- move the marshalled owned local in.
+            # An `Own` parameter is a C++ `T&&`: move the marshalled local in.
             if isinstance(sp_type, OwnType):
                 tok = f"::std::move({tok})"
             out.write(f"        __self.set_{pcpp}({tok});\n")

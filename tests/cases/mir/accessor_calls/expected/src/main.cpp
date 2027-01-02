@@ -199,7 +199,7 @@ int32_t record_accessors(Holder& h) {
     Inner& p = h.part();
     p.x = ::tpy::add_check<int32_t>(p.x, 10);
     int32_t seen = h.inner.x;
-    h.set_part(Inner((::tpy::add_check<int32_t>(p.x, 1))));
+    h.set_part(::tpy::as_mut_lvalue(Inner((::tpy::add_check<int32_t>(p.x, 1)))));
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(seen, 100)), h.part().x));
 }
 

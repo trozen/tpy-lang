@@ -1,0 +1,5 @@
+class_properties.py:79: warning: copies list[int32] into field; use copy() to make this explicit
+class_properties.py:153: warning: copies Inner into field; use copy() to make this explicit
+class_properties.py:181: warning: copies Inner | None into field; use copy() to make this explicit
+class_properties.py:214: warning: exposed class 'Sink' property 'fill' setter: list parameter 'v' is copied in at the CPython boundary; mutations to it are not visible to the caller
+class_properties.py:223: warning: exposed class 'Sink' property 'zero' setter: Span parameter 'v' is copied in at the CPython boundary; mutations to it are not visible to the caller

@@ -24,11 +24,11 @@ class Holder:
     @b.setter
     def b(self, v: Box) -> None:
         v.n = 5
-        self._b = v
+        self._b = v  # tpyc: warning(/copies Box into field/)
 
 
 def store(h: Holder, x: readonly[Box]) -> None:
-    h.b = x  # tpyc: error(/Cannot pass readonly\[Box\] as mutable Box/)
+    h.b = x  # tpyc: error(/Cannot pass readonly\[Box\] as mutable Box in argument 'v'/)
 
 
 def main() -> None:

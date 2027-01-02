@@ -14,7 +14,7 @@ import pytest
 from ..compilation_context import activate_compiler
 from ..parse.nodes import NoneUse, NoneUseKind
 from ..type_def_registry import ParamPassing
-from ..typesys import INT32, STR, NominalType, OwnType, ReadonlyType, RefType, VoidType, unwrap_ref_type
+from ..typesys import INT32, STR, NominalType, ReadonlyType, RefType, VoidType, unwrap_ref_type
 from . import nodes as th
 from .dump import dump_codegen_thir
 from .lower import iter_module_callables
@@ -706,10 +706,10 @@ def test_a_reference_getter_publishes_one_callee_from_both_clones(accessors: Pro
     ("count", ParamPassing.VALUE),       # int32: void set_count(int32_t v)
     ("label", ParamPassing.VIEW),        # str: void set_label(std::string_view v)
     ("owned", ParamPassing.VALUE),       # Own[str]: void set_owned(std::string v)
-    ("rec", ParamPassing.OWN),           # R, expanded to Own[R]: void set_rec(R&& v)
-    ("frozen_rec", ParamPassing.OWN),    # readonly[R], expanded to Own[readonly[R]]: R&& v
-    ("own_rec", ParamPassing.OWN),       # Own[R] spelled out: void set_own_rec(R&& v)
-    ("elems", ParamPassing.OWN),         # list[int32], expanded to Own[list[int32]]
+    ("rec", ParamPassing.MUT_REF),       # R: void set_rec(R& v)
+    ("frozen_rec", ParamPassing.CONST_REF),  # readonly[R]: void set_frozen_rec(const R& v)
+    ("own_rec", ParamPassing.OWN),       # Own[R]: void set_own_rec(R&& v)
+    ("elems", ParamPassing.MUT_REF),     # list[int32]: void set_elems(std::vector<int32_t>& v)
 ])
 def test_a_setter_passes_its_value_as_its_body_declares(accessors: Program, name: str,
                                                         passing: ParamPassing) -> None:
@@ -834,7 +834,7 @@ _LIST_I32 = NominalType("list", (INT32,), _module_qname="builtins.list")
         (_counter(),), RefType(_LIST_I32), None, (ParamPassing.CONST_REF,), True)),
     ("accessors", "fset", "elems", (
         th.THIRFunctionIdentity("main", "elems", "__main__.Counter", "fset"),
-        (_counter(), OwnType(_LIST_I32)), VoidType(), None, (ParamPassing.MUT_REF, ParamPassing.OWN), False)),
+        (_counter(), _LIST_I32), VoidType(), None, (ParamPassing.MUT_REF, ParamPassing.MUT_REF), False)),
     ("accessors", "fset", "label", (
         th.THIRFunctionIdentity("main", "label", "__main__.Counter", "fset"),
         (_counter(), STR), VoidType(), None, (ParamPassing.MUT_REF, ParamPassing.VIEW), False)),
@@ -1078,7 +1078,7 @@ def test_validator_rejects_a_definition_whose_passings_differ_from_its_parameter
     setter, = _roles(accessors, "rec")["fset"]
     validate_function(setter)
     callee = setter.resolved_callee
-    for passing in (ParamPassing.CONST_REF, ParamPassing.MUT_REF):
+    for passing in (ParamPassing.CONST_REF, ParamPassing.OWN):
         damaged = replace(callee, signature=forged_passings(callee.signature, (ParamPassing.MUT_REF, passing)))
         with pytest.raises(THIRValidationError, match="resolved callee disagrees with definition"):
             validate_function(replace(setter, resolved_callee=damaged))

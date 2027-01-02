@@ -77,7 +77,7 @@ from .thir.lower.storage_write import (check_open_obligations,
                                        placeholder_warning)
 from .facts import FactError, FactState, is_published, note_seal, provides
 from .typesys import (AliasRef, RenderEnv, binding_alias_decl, cell_alias_decl, reexported_alias, RecursiveAliasInstanceType, CallSpellingKind, ModuleVarInfo, call_spelling, is_binding,
-    TpyType, INT32, INT64, BIGINT, VOID, NominalType,
+    TpyType, INT32, INT64, BIGINT, VOID, NominalType, record_owner,
     RecordInfo, FunctionInfo, ModuleInfo, ProtocolInfo, TypeAliasInfo,
     OwnType, OptionalType, UnionType, TupleType, PtrType, RefType, ReadonlyType,
     RecursiveUnionInfo, declares_whole_result_following, receiver_neutral_return,
@@ -749,6 +749,15 @@ class CompiledModule:
 
 
 @dataclass
+class StoreClasses:
+    """The classes a field store may run code of, inherited members
+    included: by property name those with a setter, and those with a
+    `__deref__`, which reaches another class's setter."""
+    setters: dict[str, list[NominalType]] = field(default_factory=dict)
+    derefs: list[NominalType] = field(default_factory=list)
+
+
+@dataclass
 class EmittedModule:
     """One module of a program emission: its lowering generator and
     lowered module, then its printer, sources and the THIR faces its
@@ -936,6 +945,12 @@ class Compiler:
         # once per generated module -- each answer is a scan.
         self._emits_inl_cache: dict[str, bool] = {}
         self._reach_cache: dict[str, frozenset[str]] = {}
+        # The part of it the import statements alone reach, and
+        # `store_classes_seen_by` over that, from each module's own
+        # classes; kept as long.
+        self._import_closure_cache: dict[str, frozenset[str]] = {}
+        self._own_store_classes: dict[str, StoreClasses] = {}
+        self._seen_store_classes: dict[str, StoreClasses] = {}
         # The import components (Tarjan SCCs) in compile order, each
         # member list in compile order; `compile_order` is their flattening.
         self.compile_components: list[list[str]] = []
@@ -1907,6 +1922,43 @@ class Compiler:
         return sorted(n for n in self.module_import_closure(mod_name)
                       if self._module_emits_inl(n))
 
+    def store_classes_seen_by(self, mod_name: str) -> StoreClasses:
+        """The `StoreClasses` `mod_name` can name: its own and those of what
+        it imports, transitively. Asked while bodies are analyzed, when
+        every module those imports reach has its declarations."""
+        seen = self._seen_store_classes.get(mod_name)
+        if seen is None:
+            seen = self._seen_store_classes[mod_name] = StoreClasses()
+            for name in sorted(self._import_walk(
+                    mod_name, self._import_closure_cache, lambda _: ())):
+                own = self._module_store_classes(name)
+                for prop_name, classes in own.setters.items():
+                    seen.setters.setdefault(prop_name, []).extend(classes)
+                seen.derefs += own.derefs
+        return seen
+
+    def _module_store_classes(self, mod_name: str) -> StoreClasses:
+        """The `StoreClasses` among the classes `mod_name` declares."""
+        own = self._own_store_classes.get(mod_name)
+        if own is not None:
+            return own
+        own = self._own_store_classes[mod_name] = StoreClasses()
+        analyzer = self.modules[mod_name].analyzer
+        registry = analyzer.registry
+        for record in self.modules[mod_name].ast.all_records():
+            info = registry.find_record_by_qname(f"{mod_name}.{record.name}")
+            if info is None:
+                continue
+            mro = (info, *registry.iter_ancestor_records(info))
+            for prop_name in dict.fromkeys(p for r in mro for p in r.properties):
+                prop = analyzer.protocols.lookup_record_property(info, prop_name)
+                if prop.setter is not None:
+                    own.setters.setdefault(prop_name, []).append(
+                        record_owner(info))
+            if registry.mro_method_definer(info, "__deref__") is not None:
+                own.derefs.append(record_owner(info))
+        return own
+
     def module_import_closure(self, mod_name: str) -> frozenset[str]:
         """Every module `mod_name`'s generated C++ may consult: itself, the
         implicit roots every module sees without importing them, and,
@@ -1915,32 +1967,39 @@ class Compiler:
         packages. A function of the module alone, never of what else
         the program compiles, so a module's C++ is the same in every program
         that compiles it."""
-        succ = self._import_succ
+        def also(compiled: CompiledModule) -> Iterator[str]:
+            for record in compiled.ast.import_records:
+                yield from record.loads
+            yield from compiled.exports.reached
+            if compiled.analyzer is not None:
+                yield from compiled.analyzer.ctx.macro_dep_modules
+            parts = compiled.name.split(".")
+            yield from (".".join(parts[:i]) for i in range(1, len(parts)))
+        return self._import_walk(mod_name, self._reach_cache, also)
+
+    def _import_walk(self, mod_name: str, cache: dict[str, frozenset[str]],
+                     also: Callable[[CompiledModule], Iterable[str]]
+                     ) -> frozenset[str]:
+        """`mod_name`, the implicit roots and, transitively, each one's
+        imports and what `also` adds to them. `cache` holds the closures
+        already walked with the same `also`."""
         seen: set[str] = set()
         stack = [mod_name, *self._IMPLICIT_STDLIB]
         while stack:
             name = stack.pop()
             if name in seen or name not in self.modules:
                 continue
-            # Modules generate dependencies first, so most of the walk is a
-            # closure already computed; reusing it keeps the whole program
-            # from being re-walked once per module.
-            known = self._reach_cache.get(name)
+            # Modules are asked about dependencies first, so most of the walk
+            # is a closure already computed; reusing it keeps the whole
+            # program from being re-walked once per module.
+            known = cache.get(name)
             if known is not None:
                 seen |= known
                 continue
             seen.add(name)
-            compiled = self.modules[name]
-            stack.extend(succ.get(name, ()))
-            for record in compiled.ast.import_records:
-                stack.extend(record.loads)
-            stack.extend(compiled.exports.reached)
-            if compiled.analyzer is not None:
-                stack.extend(compiled.analyzer.ctx.macro_dep_modules)
-            parts = name.split(".")
-            stack.extend(".".join(parts[:i]) for i in range(1, len(parts)))
-        closure = frozenset(seen)
-        self._reach_cache[mod_name] = closure
+            stack.extend(self._import_succ.get(name, ()))
+            stack.extend(also(self.modules[name]))
+        closure = cache[mod_name] = frozenset(seen)
         return closure
 
     def _discover_implicit_stdlib(self) -> None:
@@ -2808,6 +2867,9 @@ class Compiler:
         # A recompile (the REPL adds a module per line) can change both.
         self._emits_inl_cache = {}
         self._reach_cache = {}
+        self._import_closure_cache = {}
+        self._own_store_classes = {}
+        self._seen_store_classes = {}
         for component in sccs:
             if not self._is_import_cycle(component):
                 continue

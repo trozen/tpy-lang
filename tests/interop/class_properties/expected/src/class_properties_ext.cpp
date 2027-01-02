@@ -9,6 +9,9 @@ namespace {
 using namespace ::tpy::cpy;
 
 PyObject *class_properties__type_Rect = nullptr;
+PyObject *class_properties__type_Inner = nullptr;
+PyObject *class_properties__type_Point = nullptr;
+PyObject *class_properties__type_Sink = nullptr;
 PyObject *class_properties__enum_Color = nullptr;
 ::tpy::interop::ViewRegistry class_properties__view_registry;
 
@@ -206,7 +209,7 @@ int class_properties__Rect__tags_set(PyObject *self, PyObject *value, void *) {
     try {
         auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Rect> *>(self)->p;
         std::vector<int32_t> __p0 = ::tpy::interop::list_from_py<int32_t>(a0, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<int32_t>(__e0); });
-        __self.set_tags(::std::move(__p0));
+        __self.set_tags(__p0);
         return 0;
     } catch (const ::tpy::BaseException &__e) {
         ::tpy::interop::set_py_err_from(__e);
@@ -274,6 +277,571 @@ PyType_Spec class_properties__Rect__spec = {
     Py_TPFLAGS_DEFAULT, class_properties__Rect__slots,
 };
 
+int class_properties__Inner_init(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("x"), nullptr};
+    PyObject *a0 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O:Inner.__init__", __kwlist, &a0)) return -1;
+    auto *__inst = reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Inner> *>(self);
+    if (__inst->owner != nullptr) {
+        PyErr_SetString(PyExc_TypeError, "cannot __init__ a borrowed field view");
+        return -1;
+    }
+    try {
+        int32_t __p0 = ::tpy::interop::from_py<int32_t>(a0);
+        if (__inst->initialized && ::tpy::interop::has_views_into(__inst->p, sizeof(*__inst->p), class_properties__view_registry)) {
+            PyErr_SetString(PyExc_TypeError, "cannot __init__ an instance while borrow views of its fields are alive");
+            return -1;
+        }
+        if (__inst->initialized) { __inst->initialized = false; ::std::destroy_at(&__inst->storage); }
+        new (&__inst->storage) ::tpyapp::class_properties::Inner(__p0);
+        __inst->p = &__inst->storage;
+        __inst->initialized = true;
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: constructor failed");
+        return -1;
+    }
+}
+
+void class_properties__Inner_dealloc(PyObject *self) {
+    ::tpy::interop::instance_dealloc<::tpyapp::class_properties::Inner>(self, class_properties__view_registry);
+}
+
+PyObject *class_properties__Inner__x_get(PyObject *self, void *) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Inner> *>(self)->p->x);
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute read failed");
+        return nullptr;
+    }
+}
+int class_properties__Inner__x_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "attribute 'x' cannot be deleted");
+        return -1;
+    }
+    try {
+        reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Inner> *>(self)->p->x = ::tpy::interop::from_py<int32_t>(value);
+        return 0;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyMethodDef class_properties__Inner__methods[] = {
+    {nullptr, nullptr, 0, nullptr},
+};
+PyGetSetDef class_properties__Inner__getset[] = {
+    {"x", class_properties__Inner__x_get, class_properties__Inner__x_set, nullptr, nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr},
+};
+PyType_Slot class_properties__Inner__slots[] = {
+    {Py_tp_init, (void *)class_properties__Inner_init},
+    {Py_tp_dealloc, (void *)class_properties__Inner_dealloc},
+    {Py_tp_methods, (void *)class_properties__Inner__methods},
+    {Py_tp_getset, (void *)class_properties__Inner__getset},
+    {Py_tp_new, (void *)::tpy::cpy::PyType_GenericNew},
+    {0, nullptr},
+};
+PyType_Spec class_properties__Inner__spec = {
+    "class_properties.Inner", (int)sizeof(::tpy::interop::Instance<::tpyapp::class_properties::Inner>), 0,
+    Py_TPFLAGS_DEFAULT, class_properties__Inner__slots,
+};
+
+int class_properties__Point_init(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("x"), nullptr};
+    PyObject *a0 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O:Point.__init__", __kwlist, &a0)) return -1;
+    auto *__inst = reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Point> *>(self);
+    if (__inst->owner != nullptr) {
+        PyErr_SetString(PyExc_TypeError, "cannot __init__ a borrowed field view");
+        return -1;
+    }
+    try {
+        int32_t __p0 = ::tpy::interop::from_py<int32_t>(a0);
+        if (__inst->initialized && ::tpy::interop::has_views_into(__inst->p, sizeof(*__inst->p), class_properties__view_registry)) {
+            PyErr_SetString(PyExc_TypeError, "cannot __init__ an instance while borrow views of its fields are alive");
+            return -1;
+        }
+        if (__inst->initialized) { __inst->initialized = false; ::std::destroy_at(&__inst->storage); }
+        new (&__inst->storage) ::tpyapp::class_properties::Point(__p0);
+        __inst->p = &__inst->storage;
+        __inst->initialized = true;
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: constructor failed");
+        return -1;
+    }
+}
+
+void class_properties__Point_dealloc(PyObject *self) {
+    ::tpy::interop::instance_dealloc<::tpyapp::class_properties::Point>(self, class_properties__view_registry);
+}
+
+PyObject *class_properties__Point__x_get(PyObject *self, void *) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Point> *>(self)->p->x);
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute read failed");
+        return nullptr;
+    }
+}
+PyMethodDef class_properties__Point__methods[] = {
+    {nullptr, nullptr, 0, nullptr},
+};
+PyGetSetDef class_properties__Point__getset[] = {
+    {"x", class_properties__Point__x_get, nullptr, nullptr, nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr},
+};
+PyType_Slot class_properties__Point__slots[] = {
+    {Py_tp_init, (void *)class_properties__Point_init},
+    {Py_tp_dealloc, (void *)class_properties__Point_dealloc},
+    {Py_tp_methods, (void *)class_properties__Point__methods},
+    {Py_tp_getset, (void *)class_properties__Point__getset},
+    {Py_tp_new, (void *)::tpy::cpy::PyType_GenericNew},
+    {0, nullptr},
+};
+PyType_Spec class_properties__Point__spec = {
+    "class_properties.Point", (int)sizeof(::tpy::interop::Instance<::tpyapp::class_properties::Point>), 0,
+    Py_TPFLAGS_DEFAULT, class_properties__Point__slots,
+};
+
+int class_properties__Sink_init(PyObject *self, PyObject *args, PyObject *) {
+    auto *__inst = reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self);
+    if (__inst->owner != nullptr) {
+        PyErr_SetString(PyExc_TypeError, "cannot __init__ a borrowed field view");
+        return -1;
+    }
+    try {
+        if (__inst->initialized && ::tpy::interop::has_views_into(__inst->p, sizeof(*__inst->p), class_properties__view_registry)) {
+            PyErr_SetString(PyExc_TypeError, "cannot __init__ an instance while borrow views of its fields are alive");
+            return -1;
+        }
+        if (__inst->initialized) { __inst->initialized = false; ::std::destroy_at(&__inst->storage); }
+        new (&__inst->storage) ::tpyapp::class_properties::Sink();
+        __inst->p = &__inst->storage;
+        __inst->initialized = true;
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: constructor failed");
+        return -1;
+    }
+}
+
+void class_properties__Sink_dealloc(PyObject *self) {
+    ::tpy::interop::instance_dealloc<::tpyapp::class_properties::Sink>(self, class_properties__view_registry);
+}
+
+PyObject *class_properties__Sink__total_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.total());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *class_properties__Sink__inner_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.inner());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__inner_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'inner' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        ::tpyapp::class_properties::Inner &__p0 = *::tpy::interop::instance_payload<::tpyapp::class_properties::Inner>(a0, (::tpy::cpy::PyTypeObject *)class_properties__type_Inner);
+        __self.set_inner(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__kept_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.kept());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__kept_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'kept' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        ::tpyapp::class_properties::Inner &__p0 = *::tpy::interop::instance_payload<::tpyapp::class_properties::Inner>(a0, (::tpy::cpy::PyTypeObject *)class_properties__type_Inner);
+        __self.set_kept(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__opt_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.opt());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__opt_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'opt' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        ::tpyapp::class_properties::Inner *__p0 = ::tpy::interop::is_none(a0) ? nullptr : ::tpy::interop::instance_payload<::tpyapp::class_properties::Inner>(a0, (::tpy::cpy::PyTypeObject *)class_properties__type_Inner);
+        __self.set_opt(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__point_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.point());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__point_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'point' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        ::tpyapp::class_properties::Point &__p0 = *::tpy::interop::instance_payload<::tpyapp::class_properties::Point>(a0, (::tpy::cpy::PyTypeObject *)class_properties__type_Point);
+        __self.set_point(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__maybe_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.maybe());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__maybe_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'maybe' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        ::tpyapp::class_properties::Inner *__p0 = ::tpy::interop::is_none(a0) ? nullptr : ::tpy::interop::instance_payload<::tpyapp::class_properties::Inner>(a0, (::tpy::cpy::PyTypeObject *)class_properties__type_Inner);
+        __self.set_maybe(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__whole_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::instance_to_py((::tpy::cpy::PyTypeObject *)class_properties__type_Point, __self.whole());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__whole_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'whole' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        ::tpyapp::class_properties::Point &__p0 = *::tpy::interop::instance_payload<::tpyapp::class_properties::Point>(a0, (::tpy::cpy::PyTypeObject *)class_properties__type_Point);
+        __self.set_whole(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__data_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.data());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__data_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'data' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        std::vector<int32_t> __p0 = ::tpy::interop::span_from_py<int32_t>(a0);
+        __self.set_data(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__owned_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.owned());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__owned_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'owned' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        std::vector<int32_t> __p0 = ::tpy::interop::list_from_py<int32_t>(a0, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<int32_t>(__e0); });
+        __self.set_owned(::std::move(__p0));
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__fill_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.fill());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__fill_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'fill' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        std::vector<int32_t> __p0 = ::tpy::interop::list_from_py<int32_t>(a0, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<int32_t>(__e0); });
+        __self.set_fill(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *class_properties__Sink__zero_get(PyObject *self, void *) {
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        return ::tpy::interop::to_py(__self.zero());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+int class_properties__Sink__zero_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "property 'zero' has no deleter");
+        return -1;
+    }
+    PyObject *a0 = value;
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_properties::Sink> *>(self)->p;
+        std::vector<int32_t> __p0 = ::tpy::interop::span_from_py<int32_t>(a0);
+        __self.set_zero(__p0);
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyMethodDef class_properties__Sink__methods[] = {
+    {nullptr, nullptr, 0, nullptr},
+};
+PyGetSetDef class_properties__Sink__getset[] = {
+    {"total", class_properties__Sink__total_get, nullptr, nullptr, nullptr},
+    {"inner", class_properties__Sink__inner_get, class_properties__Sink__inner_set, nullptr, nullptr},
+    {"kept", class_properties__Sink__kept_get, class_properties__Sink__kept_set, nullptr, nullptr},
+    {"opt", class_properties__Sink__opt_get, class_properties__Sink__opt_set, nullptr, nullptr},
+    {"point", class_properties__Sink__point_get, class_properties__Sink__point_set, nullptr, nullptr},
+    {"maybe", class_properties__Sink__maybe_get, class_properties__Sink__maybe_set, nullptr, nullptr},
+    {"whole", class_properties__Sink__whole_get, class_properties__Sink__whole_set, nullptr, nullptr},
+    {"data", class_properties__Sink__data_get, class_properties__Sink__data_set, nullptr, nullptr},
+    {"owned", class_properties__Sink__owned_get, class_properties__Sink__owned_set, nullptr, nullptr},
+    {"fill", class_properties__Sink__fill_get, class_properties__Sink__fill_set, nullptr, nullptr},
+    {"zero", class_properties__Sink__zero_get, class_properties__Sink__zero_set, nullptr, nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr},
+};
+PyType_Slot class_properties__Sink__slots[] = {
+    {Py_tp_init, (void *)class_properties__Sink_init},
+    {Py_tp_dealloc, (void *)class_properties__Sink_dealloc},
+    {Py_tp_methods, (void *)class_properties__Sink__methods},
+    {Py_tp_getset, (void *)class_properties__Sink__getset},
+    {Py_tp_new, (void *)::tpy::cpy::PyType_GenericNew},
+    {0, nullptr},
+};
+PyType_Spec class_properties__Sink__spec = {
+    "class_properties.Sink", (int)sizeof(::tpy::interop::Instance<::tpyapp::class_properties::Sink>), 0,
+    Py_TPFLAGS_DEFAULT, class_properties__Sink__slots,
+};
+
 PyMethodDef class_properties__methods[] = {
     {nullptr, nullptr, 0, nullptr},
 };
@@ -295,6 +863,15 @@ extern "C" PyObject *PyInit_class_properties(void) {
         class_properties__type_Rect = ::tpy::cpy::PyType_FromSpec(&class_properties__Rect__spec);
         if (!class_properties__type_Rect) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
         if (::tpy::cpy::PyModule_AddObjectRef(__m, "Rect", class_properties__type_Rect) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        class_properties__type_Inner = ::tpy::cpy::PyType_FromSpec(&class_properties__Inner__spec);
+        if (!class_properties__type_Inner) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        if (::tpy::cpy::PyModule_AddObjectRef(__m, "Inner", class_properties__type_Inner) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        class_properties__type_Point = ::tpy::cpy::PyType_FromSpec(&class_properties__Point__spec);
+        if (!class_properties__type_Point) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        if (::tpy::cpy::PyModule_AddObjectRef(__m, "Point", class_properties__type_Point) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        class_properties__type_Sink = ::tpy::cpy::PyType_FromSpec(&class_properties__Sink__spec);
+        if (!class_properties__type_Sink) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        if (::tpy::cpy::PyModule_AddObjectRef(__m, "Sink", class_properties__type_Sink) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
         {
             PyObject *__d = ::tpy::cpy::PyDict_New();
             if (!__d) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }

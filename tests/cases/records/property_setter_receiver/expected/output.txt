@@ -1,0 +1,81 @@
+narrowed plain 6
+narrowed wipe 1
+narrowed wipe None
+optional 1
+optional None
+relayed 1
+relayed None
+member field 1
+member field 1
+member property 1
+member property None
+narrowed 1
+narrowed None
+narrowed inside 1
+narrowed inside None
+member inside 1
+member inside None
+masked base 1
+masked base 1
+box field 1
+box field 1
+box property 1
+box property None
+pointer 4
+pointer 4
+imported 1
+imported None
+capture 1
+capture None
+capture path 1
+capture path None
+loop head 1
+loop head None
+handler 1
+handler None
+nested handler 1
+nested handler None
+with target 0
+with target 1
+with target None
+loop head plain 1
+loop head plain 1
+loop head path 1
+loop head path None
+loop head path plain 1
+loop head path plain 1
+nested element 1
+nested element None
+nested element plain 1
+nested element plain 1
+in arm 2
+in arm 2
+path plain 2
+path plain 2
+slice kept 98
+slice kept 98
+subclass 1
+subclass None
+boxed 1
+boxed None
+redeclared 1
+redeclared None
+redeclared element 1
+redeclared element None
+not narrowed 1
+not narrowed 1
+no setter 4
+no setter 4
+own field 5
+own field 5
+known 1
+known None
+unknown 1
+unknown None
+same name 6
+same name 6
+ring known 2
+ring known None
+ring unknown 2
+ring unknown None
+module 10

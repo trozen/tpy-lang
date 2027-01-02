@@ -953,12 +953,12 @@ void workarounds() {
 //     a = A(1)
 //     f: Callable[[A], int32] = lambda x: bump(x)
 //     print("callable_local", f(a), apply_fn(lambda x: bump(x), a), a.v)  # tpyc: ok
-//     # setter_value: a property setter's value is owned storage, which a
-//     # local at its last use moves into
+//     # setter_value: a property setter's value is an argument, lent to the bare
+//     # parameter
 //     g = Gauge()
 //     b = A(5)
 //     g.a = b  # tpyc: ok
-//     print("setter_value", g.a.v)
+//     print("setter_value", g.a.v, b.v)
 //     # static_own_optional: a static method's `Own[A] | None` result at an
 //     # `A | None` parameter
 //     print("static_own_optional", check(Container.wrap_optional(99)), check(Container.wrap_optional(0)))  # tpyc: ok
@@ -980,8 +980,8 @@ void positions() {
     std::cout << "callable_local" << " " << f(a) << " " << ::tpyapp::main::apply_fn([](A& x) -> int32_t { return ::tpyapp::main::bump(x); }, a) << " " << a.v << "\n" << ::tpy::check_signals;
     Gauge g = Gauge();
     A b = A(5);
-    g.set_a(std::move(b));
-    std::cout << "setter_value" << " " << g.a().v << "\n" << ::tpy::check_signals;
+    g.set_a(b);
+    std::cout << "setter_value" << " " << g.a().v << " " << b.v << "\n" << ::tpy::check_signals;
     std::cout << "static_own_optional" << " " << ::tpyapp::main::check(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(std::optional<A>(Container::wrap_optional(99))))) << " " << ::tpyapp::main::check(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(std::optional<A>(Container::wrap_optional(0))))) << "\n" << ::tpy::check_signals;
 }
 

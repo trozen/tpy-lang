@@ -2880,7 +2880,6 @@ for _name, _slug in (
         ("unm_two_params", "may-hold-relation-unmodelled-shapes (1)"),
         ("unm_nested_alias_inner", "may-hold-relation-unmodelled-shapes (2)"),
         ("unm_subscript_local", "subscript-element-not-keyed"),
-        ("unm_property_setter", "property-setter-sibling-write-invisible-to-loop-kill-set (the straight-line face)"),
         ("unm_match_kw_capture", "borrowed-origin-not-related-to-source (a keyword capture)"),
         ("unm_iadd_local", "iadd-target-keeps-facts-beneath"),
         ("res_recv_walk", "mutating-call-walk-keeps-linked-local-fact"),

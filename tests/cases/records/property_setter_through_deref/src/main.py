@@ -42,7 +42,7 @@ class G[T]:
 
     @v.setter
     def v(self, value: T) -> None:
-        self._v = value
+        self._v = value  # tpyc: warning(/may copy T into field/)
 
 
 class Poker:

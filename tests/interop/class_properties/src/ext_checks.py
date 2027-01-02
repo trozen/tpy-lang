@@ -1,5 +1,7 @@
 # Ext-only: where the compiled property exposure diverges from the plain
 # Python source class.
+from array import array
+
 import class_properties as m
 
 r = m.Rect(3, 4)
@@ -47,5 +49,23 @@ try:
     raise AssertionError("expected AttributeError deleting a field")
 except AttributeError:
     pass
+
+# A setter's list or Span is a copy made at the boundary (both warned at
+# compile time): the caller's object stays as it was.
+s = m.Sink()
+xs = [1, 2]
+s.fill = xs
+assert s.fill == 3 and xs == [1, 2]
+a = array("i", [1, 2])
+s.zero = a
+assert s.zero == 9 and list(a) == [1, 2]
+
+# An exposed-class setter is strict by type, and only the Optional takes None.
+for bad in (5, None):
+    try:
+        s.inner = bad
+        raise AssertionError("expected TypeError setting inner")
+    except TypeError:
+        pass
 
 print("ext-only property checks: PASS")

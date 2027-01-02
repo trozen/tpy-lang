@@ -305,7 +305,7 @@ void main() {
     std::cout << "property get" << " " << prop.value().n << "\n" << ::tpy::check_signals;
     PropOuter::Inner pv = PropOuter::Inner();
     pv.n = ::tpy::add_check<int32_t>(pv.n, 1);
-    prop.set_value(std::move(pv));
+    prop.set_value(pv);
     GenmHolder genm = GenmHolder();
     GenmOuter::Inner gin = GenmOuter::Inner();
     gin.n = ::tpy::add_check<int32_t>(gin.n, 1);

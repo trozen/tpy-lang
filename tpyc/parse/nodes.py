@@ -1030,8 +1030,15 @@ class TpyMethodCall(TpyCallLike, NoneChecked):
     representational_subst_params: frozenset[str] | None = None
 
     @property
+    def shown_method(self) -> str:
+        """The callee as a diagnostic names it: a setter by its property."""
+        fi = self.resolved_function_info
+        return (fi.name if fi is not None and fi.is_property_setter
+                else self.method)
+
+    @property
     def call_display(self) -> str:
-        return f"'{self.method}(...)'"
+        return f"'{self.shown_method}(...)'"
 
     @property
     def receiver(self) -> TpyExpr:
@@ -1070,7 +1077,6 @@ class TpyFieldAccess(TpyExpr, NoneChecked):
     # access still carrying it is a write target, and this is the fact the
     # setter call and the augmented-assignment reject key on.
     resolved_property: 'PropertyInfo | None' = None
-    property_setter: bool = False  # Set by sema: assignment target is a property setter
     property_setter_call: 'TpyMethodCall | None' = None  # Set by sema: setter method call for codegen
     dyn_getattr_call: 'TpyMethodCall | None' = None  # Set by sema: __getattr__ fallback method call (D16)
     dyn_setattr_call: 'TpyMethodCall | None' = None  # Set by sema: __setattr__ fallback method call (D16)

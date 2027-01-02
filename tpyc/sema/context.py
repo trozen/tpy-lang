@@ -2380,6 +2380,9 @@ class FunctionTrackingState:
     # plus every parameter it rebinds: whatever the function may destroy
     # after a return value is built, whichever block bound it.
     body_bound_names: frozenset[str] = frozenset()
+    # The names the body binds for a part of it only (a `match` arm, a
+    # handler): each such binding may have a type of its own.
+    part_bound_names: frozenset[str] = frozenset()
     # CPython's local set of the body (`prescan.local_names_of`), each name
     # with its first binding's location: no read of one of these names may
     # resolve past the function's root scope.
@@ -3820,6 +3823,8 @@ class SemanticContext:
     # body's pre-scan and shared by every write view over it. Not on
     # the function state, which `save_function_state` deep-copies.
     write_summaries: IdentityMap = field(default_factory=IdentityMap)
+    # Per function body: `bound_names`, asked once per field store.
+    bound_names_by_body: IdentityMap = field(default_factory=IdentityMap)
     # This module's generator and async functions, whose close fact is
     # decided once every body is analyzed (sema/frame_close.py).
     frame_close_fis: list[FunctionInfo] = field(default_factory=list)
@@ -7221,6 +7226,14 @@ class SemanticContext:
         summaries."""
         return collect_fact_kills(stmts, extra_exprs=extra_exprs,
                                   table=self.write_summaries)
+
+    def bound_names(self, body: 'list[TpyStmt]') -> set[str]:
+        """The names a function's `body` binds, a walrus and what a nested
+        def rebinds included."""
+        names = self.bound_names_by_body.get(body)
+        if names is None:
+            names = self.bound_names_by_body[body] = self.fact_kills(body).names
+        return names
 
     def manager_exit_runs_code(self, manager_type: 'TpyType') -> bool | None:
         """Whether leaving a `with` over a manager of `manager_type` runs

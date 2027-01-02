@@ -196,8 +196,7 @@ class InertWalk:
         (whose implementer may answer with a property) runs code, and a
         receiver whose class is unknown here is not shown to run none."""
         if (e.hidden_call is not None
-                or e.resolved_property_getter is not None
-                or e.property_setter):
+                or e.resolved_property_getter is not None):
             return False
         t = self.ctx.get_expr_type(e.obj)
         t = unwrap_qualifiers(t) if t is not None else None

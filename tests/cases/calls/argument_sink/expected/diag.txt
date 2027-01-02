@@ -3,6 +3,7 @@ main.py:116: warning: may copy T into field if not a value type; use copy() to m
 main.py:125: warning: Own[T] param 'value' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
 main.py:191: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 main.py:743: warning: copies bytearray into field; use copy() to make this explicit
+main.py:961: warning: copies A into field; use copy() to make this explicit
 main.py:33: warning: Own[A] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
 main.py:262: warning: Own[A] param 'a' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
 main.py:351: warning: Own[list[str]] param 'xs' is never consumed (not stored in a field, forwarded to another Own[T], or returned)

@@ -72,6 +72,7 @@ from .context import (
     contains_pending_leaf, Operand,
 )
 from ..namespace import BindingKind
+from ..prescan import SetterStore
 from .receiver_calls import method_writes_receiver
 from ..storage_trace import StepKind
 from .storage_walk import (Leaf, LeafKind, StorageKey, borrow_key, leaves,
@@ -2048,9 +2049,18 @@ class LocalTypeDeduction:
             return False
         # "<arg>": the name reached a callee that may write it; the pre-scan
         # has no signatures, so a mutable sibling passed anywhere owns.
-        return any(m is None or m == "<arg>"
-                   or method_writes_receiver(self.ctx, bare, m)
-                   for m in writes)
+        stores = [m for m in writes if isinstance(m, SetterStore)]
+        if any(m is None or m == "<arg>"
+               or method_writes_receiver(self.ctx, bare, m)
+               for m in writes if not isinstance(m, SetterStore)):
+            return True
+        if not stores:
+            return False
+        # A name with one binding has that binding's type wherever it is read.
+        rebound = (func.current_reassigned_vars | func.nested_nonlocal_rebinds
+                   | func.part_bound_names)
+        return any(self.compat.narrowing.may_run_setter(m, rebound)
+                   for m in stores)
 
     def _local_or_param_type(self, name: str) -> 'TpyType | None':
         func = self.ctx.func.current_function

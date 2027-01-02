@@ -13,7 +13,7 @@ class Container:
 
     @items.setter
     def items(self, v: list[int32]) -> None:
-        self._items = v
+        self._items = v  # tpyc: warning(/copies list\[int32\] into field/)
 
 def test_borrow_via_property() -> None:
     c = Container()

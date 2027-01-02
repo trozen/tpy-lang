@@ -18,4 +18,4 @@ class Box:
 
     @buf.setter
     def buf(self, b: bytearray) -> None:  # tpyc: error(/property 'buf' setter value of type 'bytearray' cannot cross/)
-        self._b = b
+        self._b = b  # tpyc: warning(/copies bytearray into field/)

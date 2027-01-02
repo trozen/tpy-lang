@@ -1,3 +1,4 @@
+main.py:16: warning: copies list[int32] into field; use copy() to make this explicit
 main.py:21: warning: Mutation of 'c' while borrowed (field assignment may invalidate references)
 main.py:21: warning: this assignment overwrites 'c._items' in place, but 'v' still refers to it and sees the new value on line 22; copy what 'v' refers to first, or use 'v' before this assignment
 main.py:27: warning: Mutation of 'c' while iterating over it (field assignment invalidates the iterator)

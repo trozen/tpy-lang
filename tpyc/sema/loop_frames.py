@@ -87,7 +87,7 @@ from ..parse.nodes import (
 )
 from ..compilation_context import get_current_compiler
 from ..holders import IterHolder
-from ..prescan import block_writes, loop_bindings_of
+from ..prescan import LoopBindings, block_writes, loop_bindings_of
 from ..type_def_registry import is_free_copy_scalar
 from ..typesys import (
     ConcreteFrameType, NominalType, OwnType, TpyType, TupleType, UnionType,
@@ -229,10 +229,10 @@ def check_loop_hold(ctx: 'SemanticContext', hold: LoopFrameHold) -> None:
         ctx.pending_loop_frame_calls.append(
             PendingLoopFrameCall(call_hold, call))
 
-    for place in facts.stores:
-        setter = getattr(peel_coerce(place), "property_setter_call", None)
-        if setter is not None:
-            queue(setter)
+    stores, setters = _split_stores(facts)
+    for setter in setters:
+        queue(setter)
+    for place in stores:
         root = _holder(ctx, place)
         if root is not None and (root in hold.reach or (
                 container is not None
@@ -276,6 +276,23 @@ def check_loop_hold(ctx: 'SemanticContext', hold: LoopFrameHold) -> None:
     for site in facts.sites:
         for c in implicit_calls(site):
             queue(c)
+
+
+def _split_stores(facts: LoopBindings
+                  ) -> 'tuple[list[TpyExpr], list[TpyMethodCall]]':
+    """The stores of `facts` that write their place, and the calls of the
+    property setters the others are."""
+    stores: 'list[TpyExpr]' = []
+    setters: 'list[TpyMethodCall]' = []
+    for place in facts.stores:
+        target = peel_coerce(place)
+        call = (target.property_setter_call
+                if isinstance(target, TpyFieldAccess) else None)
+        if call is None:
+            stores.append(place)
+        else:
+            setters.append(call)
+    return stores, setters
 
 
 def manager_methods(ctx: 'SemanticContext', item: 'TpyWithItem',
@@ -398,12 +415,13 @@ def _exit_body_write(ctx: 'SemanticContext', fi: 'FunctionInfo',
     rebound = sorted(facts.body & set(globals_))
     if rebound:
         return label(rebound[0])
-    for place in facts.stores:
+    stores, setters = _split_stores(facts)
+    for place in stores:
         root = _holder(ctx, place)
         if root in reach and (any(place is d for d in facts.deletes)
                               or not _store_in_place(ctx, place)):
             return label(root)
-    for e in facts.effects:
+    for e in (*setters, *facts.effects):
         if isinstance(e, TpyForEach):
             root = advanced_root(e)
             if root in reach and not _stable_loop_source(ctx, e):
@@ -561,10 +579,8 @@ def _store_in_place(ctx: 'SemanticContext', place: 'TpyExpr') -> bool:
     counts: the frame may hold a reference to the element, and a dict
     store may insert.)"""
     place = peel_coerce(place)
-    if (not isinstance(place, TpyFieldAccess)
-            or place.property_setter_call is not None):
-        return False
-    return _is_free_copy_scalar_expr(ctx, place)
+    return (isinstance(place, TpyFieldAccess)
+            and _is_free_copy_scalar_expr(ctx, place))
 
 
 def _overlaps(key: StorageKey | None, container: StorageKey,
@@ -661,7 +677,7 @@ def call_parts(ctx: 'SemanticContext', call: 'TpyExpr | ImplicitCall'
         return CallParts(fi.name, fi, call.target, ((0, call.value),), call)
     if isinstance(call, (TpyCall, TpyMethodCall)):
         fi = call.resolved_function_info
-        name = (call.method if isinstance(call, TpyMethodCall)
+        name = (call.shown_method if isinstance(call, TpyMethodCall)
                 else call.maybe_func_name or "a callable")
         if fi is None or fi.is_callable_value:
             return CallParts(name, None)
@@ -1204,6 +1220,5 @@ class _SourceProof(WriteProof):
             super().target(t)
             return
         self.require(isinstance(t, (TpyFieldAccess, TpySubscript))
-                     and getattr(t, "property_setter_call", None) is None
-                     and not getattr(t, "property_setter", False))
+                     and getattr(t, "property_setter_call", None) is None)
         self.write_shows(t.obj)

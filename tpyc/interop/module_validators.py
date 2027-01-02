@@ -305,7 +305,7 @@ def _validate_exposed_class(compiled: 'CompiledModule',
         boundary_optional_inner, boundary_optional_is_pointer,
         is_boundary_marshallable, is_function_boundary_marshallable,
         is_span_boundary_param, is_internal_boundary_field,
-        is_exposed_class, _boundary_inner,
+        is_exposed_class,
         boundary_type_name, boundary_unmarshallable_msg)
     info = compiled.analyzer.registry.get_record(record.name)
     class_line = record.loc.line if record.loc else None
@@ -465,8 +465,7 @@ def _validate_exposed_class(compiled: 'CompiledModule',
 
     # Properties cross as computed getset: the getter is a zero-arg method
     # return site, the setter a one-param method param site -- same
-    # admission, no property-specific boundary set (two setter carve-outs
-    # below, both because a setter's purpose is STORING its value).
+    # admission, no property-specific boundary set.
     for pname, prop in info.properties.items():
         if is_internal_boundary_field(pname):
             continue  # `_`-named property: payload-only, never an attribute
@@ -484,30 +483,14 @@ def _validate_exposed_class(compiled: 'CompiledModule',
                      p_loc)
         # The parser guarantees a setter takes exactly one value param.
         sp = next(p for p in prop.setter.params if p.name != "self")
-        sp_inner = boundary_optional_inner(sp.type)
-        if is_exposed_class(sp_inner if sp_inner is not None else sp.type):
-            # Every class-typed setter param is an ownership transfer (the
-            # property Own auto-wrap runs before a user record's ValueType
-            # flag is known, so value classes are wrapped too), but a class
-            # value arrives as a borrow of the live argument payload --
-            # nothing to move from. The generic Own[Cls] message would
-            # advise "use the borrow form", which a setter cannot spell.
-            cls_name = (sp_inner if sp_inner is not None
-                        else _boundary_inner(sp.type)).name
-            reject(f"property '{pname}' setter takes exposed class "
-                   f"'{cls_name}': the value arrives as a borrow of the "
-                   f"live argument, which the setter's ownership-transfer "
-                   f"parameter cannot move from -- use a plain method",
-                   s_loc)
-        if is_span_boundary_param(sp.type):
-            # A method Span param reads a caller buffer for the call's
-            # duration; a setter's canonical body STORES its value, and the
-            # buffer copy-in's backing vector dies when the wrapper
-            # returns -- the stored span would dangle.
-            reject(f"property '{pname}' setter cannot take a Span (the "
-                   f"buffer copy-in lives only for the call; store "
-                   f"list[T] instead)", s_loc)
         check(sp.type, f"property '{pname}' setter value", "param", s_loc)
+        _warn_copy_boundary_mutation(
+            compiled,
+            f"exposed class '{record.name}' property '{pname}' setter",
+            prop.setter,
+            [(i, (p.name, p.type)) for i, p in enumerate(prop.setter.params)
+             if p.name != "self"],
+            s_loc)
 
 def _exposed_form_error(typ, role: str, registry,
                         compiled: 'CompiledModule',

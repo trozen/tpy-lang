@@ -91,10 +91,10 @@ class Holder:
     def part(self) -> Inner:  # tpyc: mir(covered) mir_summary(known)
         return self.inner
 
-    # setter body: a record parameter (expanded to Own[Inner]) moved into a field
+    # setter body: a lent record parameter copied into a field
     @part.setter
     def part(self, v: Inner) -> None:  # tpyc: mir(covered) mir_summary(known)
-        self.inner = v
+        self.inner = v  # tpyc: warning(/copies Inner into field/)
 
 
 # free caller: a scalar getter read and a setter write (a scalar field written through a

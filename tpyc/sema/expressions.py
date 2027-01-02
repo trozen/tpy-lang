@@ -751,8 +751,8 @@ def _all_children(expr: TpyExpr) -> list[TpyExpr]:
 def _use_as_part_of(parent: TpyExpr, child: TpyExpr) -> str:
     """How `parent` uses its operand `child`, for a diagnostic."""
     if isinstance(parent, TpyMethodCall):
-        return (f"the receiver of '.{parent.method}()'" if parent.obj is child
-                else f"an argument to '.{parent.method}()'")
+        return (f"the receiver of '.{parent.shown_method}()'" if parent.obj is child
+                else f"an argument to '.{parent.shown_method}()'")
     if isinstance(parent, TpyCall):
         name = parent.maybe_func_name
         return f"an argument to '{name}()'" if name else "a call argument"
@@ -1736,7 +1736,7 @@ class ExpressionAnalyzer:
         # A resolver site has become the call it answered, possibly of the
         # other kind: the result is that call's.
         typ = (self._call_result(expr, raw) if isinstance(expr, TpyCall)
-               else self._method_call_result(expr, raw))
+               else self.method_call_result(expr, raw))
         self._settle_unreceived_args(expr)
         self.calls.commit_unpicked_writes(expr)
         return typ
@@ -1895,8 +1895,8 @@ class ExpressionAnalyzer:
         for arg in (*call.args, *(call.kwargs or {}).values()):
             self.ctx.settle_operand(arg, False)
 
-    def _method_call_result(self, expr: TpyMethodCall,
-                            typ: TpyType) -> TpyType:
+    def method_call_result(self, expr: TpyMethodCall,
+                           typ: TpyType) -> TpyType:
         """`_call_result` for method call `expr`."""
         typ = self._concrete_generator_call(expr, typ)
         if self.calls.stamp_result_borrow(expr, typ):
@@ -1936,7 +1936,7 @@ class ExpressionAnalyzer:
         expr.result_form = ResultForm.NOT_DECLARED
         with scope:
             if isinstance(route, GenericMethodRoute):
-                typ = self._method_call_result(
+                typ = self.method_call_result(
                     expr, self.methods.complete_generic_method_call(
                         expr, route))
             elif isinstance(route, GenericCtorRoute):

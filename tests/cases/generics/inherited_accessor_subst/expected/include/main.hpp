@@ -60,7 +60,7 @@ struct Holder {
 
     // @key.setter
     // def key(self, value: K) -> None:
-    void set_key(::tpy::own_param_t<__tpy_tp_K> value);
+    void set_key(::tpy::param_val_or_ref_t<__tpy_tp_K> value);
 
     // @property
     // def val(self) -> V:
@@ -152,10 +152,10 @@ inline ::tpy::val_or_cref_t<__tpy_tp_K> Holder<__tpy_tp_K, __tpy_tp_V>::key() co
 
 // @key.setter
 // def key(self, value: K) -> None:
-//     self._k = value
+//     self._k = value  # tpyc: warning(/may copy K into field/)
 template<typename __tpy_tp_K, typename __tpy_tp_V>
-inline void Holder<__tpy_tp_K, __tpy_tp_V>::set_key(::tpy::own_param_t<__tpy_tp_K> value) {
-    this->_k = std::move(value);
+inline void Holder<__tpy_tp_K, __tpy_tp_V>::set_key(::tpy::param_val_or_ref_t<__tpy_tp_K> value) {
+    this->_k = ::tpy::param_consume<__tpy_tp_K>(value);
 }
 
 // @property

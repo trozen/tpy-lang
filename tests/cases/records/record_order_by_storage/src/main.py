@@ -392,8 +392,8 @@ class PropHolder:
         return PropOuter.Inner()
 
     @value.setter
-    # The setter's parameter takes the getter's type, Own[PropOuter.Inner].
-    def value(self, value: PropOuter.Inner) -> None:  # tpyc: warning(/never consumed/)
+    # The parameter is lent, whatever ownership the getter's result has.
+    def value(self, value: PropOuter.Inner) -> None:  # tpyc: ok
         print("property set", value.n)
 
 

@@ -187,7 +187,7 @@ struct Holder {
 
     // @part.setter
     // def part(self, v: Inner) -> None:  # tpyc: mir(covered) mir_summary(known)
-    void set_part(Inner&& v);
+    void set_part(Inner& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -429,12 +429,12 @@ inline const Inner& Holder::part() const {
     return this->inner;
 }
 
-// # setter body: a record parameter (expanded to Own[Inner]) moved into a field
+// # setter body: a lent record parameter copied into a field
 // @part.setter
 // def part(self, v: Inner) -> None:  # tpyc: mir(covered) mir_summary(known)
-//     self.inner = v
-inline void Holder::set_part(Inner&& v) {
-    this->inner = std::move(v);
+//     self.inner = v  # tpyc: warning(/copies Inner into field/)
+inline void Holder::set_part(Inner& v) {
+    this->inner = v;
 }
 
 // def __init__(self, c: Counter) -> None:

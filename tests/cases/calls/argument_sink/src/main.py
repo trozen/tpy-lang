@@ -958,7 +958,7 @@ class Gauge:
     @a.setter
     def a(self, v: A) -> None:
         v.v += 1
-        self._a = v
+        self._a = v  # tpyc: warning(/copies A into field/)
 
 
 class Container:
@@ -1068,12 +1068,12 @@ def positions() -> None:
     a = A(1)
     f: Callable[[A], int32] = lambda x: bump(x)
     print("callable_local", f(a), apply_fn(lambda x: bump(x), a), a.v)  # tpyc: ok
-    # setter_value: a property setter's value is owned storage, which a
-    # local at its last use moves into
+    # setter_value: a property setter's value is an argument, lent to the bare
+    # parameter
     g = Gauge()
     b = A(5)
     g.a = b  # tpyc: ok
-    print("setter_value", g.a.v)
+    print("setter_value", g.a.v, b.v)
     # static_own_optional: a static method's `Own[A] | None` result at an
     # `A | None` parameter
     print("static_own_optional", check(Container.wrap_optional(99)), check(Container.wrap_optional(0)))  # tpyc: ok

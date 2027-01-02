@@ -100,7 +100,7 @@ struct G {
 
     // @v.setter
     // def v(self, value: T) -> None:
-    void set_v(::tpy::own_param_t<__tpy_tp_T> value);
+    void set_v(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
@@ -210,10 +210,10 @@ inline ::tpy::val_or_cref_t<__tpy_tp_T> G<__tpy_tp_T>::v() const {
 
 // @v.setter
 // def v(self, value: T) -> None:
-//     self._v = value
+//     self._v = value  # tpyc: warning(/may copy T into field/)
 template<typename __tpy_tp_T>
-inline void G<__tpy_tp_T>::set_v(::tpy::own_param_t<__tpy_tp_T> value) {
-    this->_v = std::move(value);
+inline void G<__tpy_tp_T>::set_v(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->_v = ::tpy::param_consume<__tpy_tp_T>(value);
 }
 
 void __tpy_init();

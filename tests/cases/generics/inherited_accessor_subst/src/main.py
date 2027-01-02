@@ -31,7 +31,7 @@ class Holder[K, V]:
 
     @key.setter
     def key(self, value: K) -> None:
-        self._k = value
+        self._k = value  # tpyc: warning(/may copy K into field/)
 
     @property
     def val(self) -> V:

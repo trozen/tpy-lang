@@ -26,7 +26,7 @@ class Wrapper:
 
     @node.setter
     def node(self, n: Optional[Node]) -> None:
-        self._node = n
+        self._node = n  # tpyc: warning(/copies Node \| None into field/)
 
 class Holder:
     _n: Optional[int32]

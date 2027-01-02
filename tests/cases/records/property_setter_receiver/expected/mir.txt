@@ -1,0 +1,126 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::mk_clear@31:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+fixtures::Clear.q@23:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+fixtures::Clear.q@27:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+fixtures::C.__init__@7:4: covered (storage: no_proof_required), summary: known
+fixtures::B.__init__@15:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::narrowed_plain@42:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
+main::narrowed_wipe@53:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::optional@65:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::relayed@78:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@90:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Wipe.p@23:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Wipe.p@27:4: uncovered (optional destination mismatch), summary: opaque (optional destination mismatch)
+main::Plain.__init__@17:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@36:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_deref::__tpy_init: uncovered (module initialization)
+part_deref::subclass@120:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_deref::boxed@133:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_deref::redeclared@171:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_deref::redeclared_element@183:0: uncovered (container holds a borrow), summary: opaque (container holds a borrow)
+part_deref::not_narrowed@196:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_deref::no_setter@204:0: covered (storage: no_proof_required), summary: known
+part_deref::own_field@212:0: covered (storage: no_proof_required), summary: opaque (summary record: member definition: missing constructor definition)
+part_deref::main@219:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_deref::Parent.p@11:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_deref::Parent.p@15:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_deref::Parent.q@19:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_deref::Parent.q@23:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_deref::Parent.kept@27:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_deref::Parent.kept@31:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_deref::Base.name@52:4: covered (storage: no_proof_required)
+part_deref::Holds.__deref__@62:4: uncovered (missing constructor definition)
+part_deref::Holds.__deref__@62:4#2: uncovered (missing constructor definition)
+part_deref::OtherBase.name@67:4: covered (storage: no_proof_required)
+part_deref::Fields.name@90:4: covered (storage: no_proof_required)
+part_deref::HoldsNoSetter.__deref__@101:4: covered (storage: no_proof_required)
+part_deref::HoldsNoSetter.__deref__@101:4#2: covered (storage: no_proof_required)
+part_deref::Wrapper.__deref__@115:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_deref::Wrapper.__deref__@115:4#2: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_deref::Outer.name@158:4: covered (storage: no_proof_required)
+part_deref::NoSetter.__init__@42:4: covered (storage: no_proof_required), summary: known
+part_deref::Holds.__init__@59:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_deref::Stores.__init__@78:4: covered (storage: no_proof_required), summary: known
+part_deref::Fields.__init__@86:4: covered (storage: no_proof_required), summary: known
+part_deref::HoldsNoSetter.__init__@97:4: covered (storage: no_proof_required), summary: known
+part_deref::Wrapper.__init__@110:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_deref::Inner.__init__@148:4: covered (storage: no_proof_required), summary: known
+part_deref::Outer.__init__@155:4: covered (storage: no_proof_required), summary: known
+part_deref::Redeclares.__init__@165:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_imported::__tpy_init: uncovered (module initialization)
+part_imported::known@19:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_imported::unknown@31:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_imported::same_name@44:0: covered (storage: no_proof_required), summary: known
+part_imported::main@51:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_imported::Same.__init__@14:4: covered (storage: no_proof_required), summary: known
+part_receiver::__tpy_init: uncovered (module initialization)
+part_receiver::member_field@79:0: uncovered (payload access without current presence proof), summary: opaque (payload access without current presence proof)
+part_receiver::member_property@86:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_receiver::narrowed@98:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_receiver::narrowed_inside@111:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_receiver::member_inside@123:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_receiver::masked_base@135:0: uncovered (payload access without current presence proof), summary: opaque (payload access without current presence proof)
+part_receiver::box_field@142:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_receiver::box_property@149:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_receiver::pointer@160:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_receiver::imported@168:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_receiver::main@180:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_receiver::Unrelated.p@12:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_receiver::Unrelated.p@16:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_receiver::Unrelated.q@20:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_receiver::Unrelated.q@24:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_receiver::Masked.q@42:4: covered (storage: no_proof_required), summary: known
+part_receiver::Masked.q@46:4: covered (storage: no_proof_required), summary: known
+part_receiver::Base.name@60:4: covered (storage: no_proof_required)
+part_receiver::Wipe.p@66:4: covered (storage: no_proof_required)
+part_receiver::Wipe.p@70:4: covered (storage: no_proof_required)
+part_receiver::Plain.__init__@33:4: covered (storage: no_proof_required), summary: known
+part_region::__tpy_init: uncovered (module initialization)
+part_region::capture@93:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_region::capture_path@114:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_region::loop_head@135:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_region::handler@151:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_region::nested_handler@167:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_region::with_target@185:0: uncovered (unsupported hoisted value)
+part_region::loop_head_plain@201:0: covered (storage: no_proof_required), summary: known
+part_region::loop_head_path@210:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_region::loop_head_path_plain@223:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_region::nested_element@231:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_region::nested_element_plain@245:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_region::in_arm@256:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_region::path_plain@268:0: covered (storage: no_proof_required), summary: known
+part_region::slice_kept@277:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_region::main@287:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_region::Wipe.p@21:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_region::Wipe.p@25:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_region::Wipe.buf@29:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_region::Wipe.buf@33:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_region::FromPlain.p@59:4: covered (storage: no_proof_required), summary: known
+part_region::FromPlain.p@63:4: covered (storage: no_proof_required), summary: known
+part_region::Manager.__enter__@73:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_region::Manager.__exit__@76:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_region::Failed.p@85:4: covered (storage: no_proof_required)
+part_region::Failed.p@89:4: covered (storage: no_proof_required)
+part_region::Plain.__init__@13:4: covered (storage: no_proof_required), summary: known
+part_region::HasPlain.__init__@40:4: covered (storage: no_proof_required), summary: known
+part_region::HasWipe.__init__@47:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_region::FromPlain.__init__@55:4: covered (storage: no_proof_required), summary: known
+part_region::Manager.__init__@70:4: covered (storage: no_proof_required), summary: known
+part_region::Failed.__init__@81:4: uncovered (missing record layout)
+relay::__tpy_init: uncovered (module initialization)
+relay::mk_far@5:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+ring_a::__tpy_init: uncovered (module initialization)
+ring_a::known@14:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+ring_a::unknown@25:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+ring_a::Node.__init__@10:4: covered (storage: no_proof_required), summary: known
+ring_b::__tpy_init: uncovered (module initialization)
+ring_b::mk_ring@20:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+ring_b::Linked.link@8:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+ring_b::Linked.link@12:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+setters::__tpy_init: uncovered (module initialization)
+setters::mk_near@25:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+setters::Near.near@7:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+setters::Near.near@11:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+setters::Same.same@17:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+setters::Same.same@21:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)

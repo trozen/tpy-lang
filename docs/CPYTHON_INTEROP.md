@@ -600,9 +600,8 @@ see Q4), landed roughly in that order; then containers + `Span` at the
 method boundary (method/`__init__` params and returns admit the same
 boundary set as free `@export` functions); then `@property` as a *computed*
 getset (the getter is a zero-arg method return site, the setter a one-param
-method param site; getter-only = read-only, `del` raises `AttributeError`;
-class-typed and `Span` setters are located errors -- a setter stores its
-value, which the borrow/copy-in cannot survive). A getset **field** admits
+method param site, with a method parameter's admission; getter-only =
+read-only, `del` raises `AttributeError`). A getset **field** admits
 scalars/str/bytes, an **exposed enum**, and an exposed **value-type** class
 (all value-correct: an enum member round-trips through the module enum type
 singleton-preserving, a value type copies its immutable value out via
@@ -1298,12 +1297,13 @@ Detail for the tracker table in "v1 plan and status" (top). **v1.0 = phases
    boundary set, containers included), the setter a one-param method param
    site; a getter-only property is read-only (`AttributeError` on write, as in
    CPython -- message text differs) and `del` on any property or field raises
-   `AttributeError` (no deleters); a setter typed as an exposed class --
-   value-type or reference -- is a located error (the value arrives as a
-   borrow, the setter param an ownership transfer -- use a plain method), and
-   a `Span[T]` setter is rejected (the buffer copy-in dies at the call; store
-   `list[T]`); `_`-prefixed properties are internal like `_`-prefixed
-   fields; a borrow-return getter warns like a method. Deferred:
+   `AttributeError` (no deleters); a setter admits what a method parameter
+   admits, an exposed class and a `Span[T]` included, and refuses
+   `Own[Cls]` as a method does; a `Span[T]` points into a copy that dies when
+   the setter returns, so a setter that keeps one reads freed memory later, with
+   no diagnostic (a method and a constructor alike; BUGS.md "A view param");
+   `_`-prefixed properties are internal like `_`-prefixed fields; a
+   borrow-return getter warns like a method. Deferred:
    class-typed fields, static/classmethods. Folds in faithful exception
    data-field crossing (exc TODO 1a -- same per-instance field marshalling).
 

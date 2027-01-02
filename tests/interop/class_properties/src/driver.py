@@ -2,6 +2,8 @@
 # write-through, container/str/bytes/enum property values, read-only write
 # and `del` rejection (AttributeError on both sides -- message text differs,
 # type matches), and accessor raises crossing as the same exception type.
+from array import array
+
 import class_properties as m
 
 r = m.Rect(3, 4)
@@ -20,7 +22,7 @@ print(r.color is m.Color.RED)  # True    (enum property preserves the singleton)
 r.color = m.Color.BLUE
 print(r.color is m.Color.BLUE) # True
 
-r.tags = [7, 8]                # non-value setter (ownership transfer)
+r.tags = [7, 8]                # non-value setter (lent, copied into the field)
 print(r.tags)                  # [7, 8]
 
 try:
@@ -47,6 +49,29 @@ try:
 except ValueError as e:
     print("setter raise:", e)
 print(r.width)                 # 10  (failed set left the value untouched)
+
+s = m.Sink()
+i = m.Inner(1)
+s.inner = i                    # an exposed class is lent
+print(i.x, s.inner)            # 11 11
+s.kept = i
+print(s.kept)                  # 11
+s.opt = i
+print(i.x)                     # 21
+s.opt = None
+print(s.opt)                   # -1
+s.point = m.Point(5)
+print(s.point)                 # 5
+s.maybe = m.Inner(6)
+print("maybe", s.maybe)
+s.maybe = None
+print("maybe", s.maybe)
+s.whole = m.Point(8)
+print("whole", s.whole.x)
+s.data = array("i", [1, 2])
+print(s.data)                  # 8
+s.owned = [1, 2]
+print(s.owned)                 # 2
 
 r.width = 200
 try:

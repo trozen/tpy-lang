@@ -305,9 +305,9 @@ inside the region. Re-check after the block (`if x is not None:` or
   `@property` result, a `with ... as` target, a subscript or an
   iteration variable as an origin (a name bound from one holds only
   itself: `BUGS.md#borrowed-origin-not-related-to-source`,
-  `BUGS.md#subscript-element-not-keyed`); a property
-  setter, a destructor or a user `__iadd__` run by a store
-  (`BUGS.md#property-setter-sibling-write-invisible-to-loop-kill-set`,
+  `BUGS.md#subscript-element-not-keyed`); a
+  `__setattr__` at loop entry, a destructor or a user `__iadd__` run by a
+  store (`BUGS.md#setattr-store-invisible-to-loop-kill-set`,
   `BUGS.md#field-store-destructor-skips-fact-kill`,
   `BUGS.md#iadd-target-keeps-facts-beneath`); a `Ptr` argument skipped
   by the call kill (`BUGS.md#ptr-or-tuple-argument-skips-fact-kill`).

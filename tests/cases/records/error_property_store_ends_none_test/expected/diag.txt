@@ -1,0 +1,1 @@
+main.py:26: error: Augmented assignment value must be a numeric type, got int32 | None

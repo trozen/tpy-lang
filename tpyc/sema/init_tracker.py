@@ -262,6 +262,13 @@ class InitTracker:
                           keeps=self.narrowing.stores_keep(stores))
         for recv in kills.receivers:
             _kill_written(recv, own=False)
+        for key, stores in kills.setter_writes.items():
+            if any(self.narrowing.may_run_setter(s, kills.names, kills.head)
+                   for s in stores):
+                if key:
+                    _kill_written(key, own=False)
+                else:
+                    self.narrowing.invalidate_closure_written_facts()
 
     def _stepped_bound(self, name: str,
                        direction: str | None) -> ValueRange | None:
@@ -593,6 +600,7 @@ WHOLE_BODY_NAME_FIELDS = (
     "ever_owned_locals", "owned_generator_locals", "stmt_borrow_decls",
     "nonstmt_bound_names", "nonstmt_borrow_bindings", "nonowning_sites",
     "move_through_vars", "current_reassigned_vars", "body_bound_names",
+    "part_bound_names",
     "local_names", "nested_nonlocal_rebinds", "enclosing_nonlocal_rebinds",
     "deleted_names", "decl_block_depth", "closure_pinned",
     "with_target_names", "frame_local_roots",

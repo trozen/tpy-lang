@@ -33,7 +33,7 @@ from .parse.nodes import (SourceLocation, as_name_read, bound_names_in, comp_sco
                           walk_expr_tree, walrus_bindings, written_names)
 from .identity_map import IdentityMap
 from .scc import strongly_connected_components
-from .typesys import LiteralTag, LiteralValue
+from .typesys import LiteralTag, LiteralValue, TpyType
 from .storage_trace import MEMBER_PATH, path_root
 from .value_category import CONTAINER_LITERAL_NODES, peel_coerce
 
@@ -955,19 +955,50 @@ def _scc_order(names: Iterable[str],
     return strongly_connected_components(names, lambda n: reversed(edges.get(n, ())))
 
 
+@dataclass(frozen=True, eq=False)
+class SetterStore:
+    """A field store, which calls a property setter where the receiver's
+    class has one: sema's question (`NarrowingTracker.may_run_setter`).
+    `closure`: the nested def one of whose own names roots the receiver,
+    None when the scanned body's names do."""
+    target: TpyFieldAccess
+    closure: 'TpyNestedDef | None' = None
+
+
+def _setter_store(stmt: TpyStmt, closure: 'TpyNestedDef | None' = None,
+                  own: 'set[str] | frozenset[str]' = frozenset()
+                  ) -> 'tuple[SetterStore, set[str]] | None':
+    """`stmt` as the setter call it may be, with the keys of the objects
+    that call is handed (its receiver and its value); None when it stores no
+    field. `own`: the names of `closure`'s own, when it is in its body."""
+    if not (isinstance(stmt, (TpyAssign, TpyAugAssign))
+            and isinstance(stmt.target, TpyFieldAccess)):
+        return None
+    keys: set[str] = set()
+    _object_leaf_keys(stmt.target.obj, keys)
+    _object_leaf_keys(stmt.value, keys)
+    shadowed = path_root(stmt.target.obj, MEMBER_PATH) in own
+    return SetterStore(stmt.target, closure if shadowed else None), keys
+
+
+# How a body may write an object in place: None for a store, a method name
+# for a call on it, "<arg>" for a call argument, or a store that may hand it
+# to a setter.
+WriteKind = str | SetterStore | None
+
+
 @dataclass
 class InPlaceWrites:
     """Which objects a body may write in place, and which storage each name
     may hold, by syntax alone and independent of statement order.
 
     `writes` maps each operand key (a name or a field chain, through
-    `object_leaves`) to how a write reaches it: None for a store, a method
-    name for a call on it, "<arg>" for a call argument. A name holds the
+    `object_leaves`) to how a write reaches it (`WriteKind`). A name holds the
     exact places (a root name and a field path) whose object any binding
     of it may give it: after `b = a; t = b.inner`, `t` holds `b.inner` and
     `a.inner`. Kills are `affected_facts`; the view rule is
     `writes_through`."""
-    writes: dict[str, set[str | None]] = field(default_factory=dict)
+    writes: dict[str, set[WriteKind]] = field(default_factory=dict)
     # Binding-graph components plus edges and composed places over the
     # closure: the work it did, which follows the size of the result.
     close_steps: int = 0
@@ -986,7 +1017,7 @@ class InPlaceWrites:
     # its overflow, its paths by root): what a query reads
     _shapes: dict[str, tuple[int, int, int, dict[str, frozenset[str]]]] = (
         field(default_factory=dict))
-    _share_cache: dict[str, frozenset[str | None]] = field(
+    _share_cache: dict[str, frozenset[WriteKind]] = field(
         default_factory=dict)
 
     def __deepcopy__(self, memo: dict) -> 'InPlaceWrites':
@@ -996,7 +1027,7 @@ class InPlaceWrites:
         return self
 
     @classmethod
-    def from_bindings(cls, writes: dict[str, set[str | None]],
+    def from_bindings(cls, writes: dict[str, set[WriteKind]],
                       bound: dict[str, set[str]]) -> 'InPlaceWrites':
         """Close `bound` (target name -> leaf keys of the values bound to
         it) into the may-hold relation."""
@@ -1221,12 +1252,12 @@ class InPlaceWrites:
                 out.add(fk)
         return out
 
-    def writes_through(self, name: str) -> frozenset[str | None]:
+    def writes_through(self, name: str) -> frozenset[WriteKind]:
         """How the body may write the object `name` holds: the writes of
         every operand that shares it."""
         hit = self._share_cache.get(name)
         if hit is None:
-            acc: set[str | None] = set()
+            acc: set[WriteKind] = set()
             for other, kinds in self.writes.items():
                 if other == name or self.may_share(name, other):
                     acc |= kinds
@@ -1356,11 +1387,11 @@ def collect_in_place_writes(stmts: list[TpyStmt],
 
 
 def _in_place_writes(block: BlockSummary) -> InPlaceWrites:
-    writes: dict[str, set[str | None]] = {}
+    writes: dict[str, set[WriteKind]] = {}
     # target name -> leaf keys of the values bound to it
     bound_from: dict[str, set[str]] = {}
 
-    def write(operand: TpyExpr | None, kind: str | None) -> None:
+    def write(operand: TpyExpr | None, kind: WriteKind) -> None:
         keys: set[str] = set()
         _object_leaf_keys(operand, keys)
         for k in keys:
@@ -1412,9 +1443,14 @@ def _in_place_writes(block: BlockSummary) -> InPlaceWrites:
         elif isinstance(t, TpySubscript):
             write(t.obj, None)
 
-    def walk(block: BlockSummary) -> None:
+    def walk(block: BlockSummary, closure: 'TpyNestedDef | None' = None,
+             own: 'set[str] | frozenset[str]' = frozenset()) -> None:
         for ss in block.stmts:
             s = ss.stmt
+            setter = _setter_store(s, closure, own)
+            if setter is not None:
+                for k in setter[1]:
+                    writes.setdefault(k, set()).add(setter[0])
             if isinstance(s, TpyAssign):
                 if isinstance(s.target, TpySubscript):
                     on_store(s.target)
@@ -1439,12 +1475,12 @@ def _in_place_writes(block: BlockSummary) -> InPlaceWrites:
                         bind(n, s.subject)
             if ss.closure is not None:
                 # Unscoped: the closure's names are read as this body's.
-                walk(ss.closure)
+                walk(ss.closure, s, _closure_scope(ss)[0])
                 continue
             for e in s.exprs():
                 on_expr(e)
             for sub in ss.subs:
-                walk(sub)
+                walk(sub, closure, own)
 
     walk(block)
     return InPlaceWrites.from_bindings(writes, bound_from)
@@ -1471,6 +1507,10 @@ class FactKills:
     # receivers, reference-type call args): kills field facts under the key
     # and len-derived ranges, but not the key's own narrowing.
     receivers: set[str] = field(default_factory=set)
+    # Field stores by each object a property setter they may run is handed;
+    # "" for what it reaches without one.
+    setter_writes: dict[str, list[SetterStore]] = field(
+        default_factory=dict)
     # The body contains a suspension point (yield / await / async for /
     # async with): re-entering it (back-edge) or leaving it mid-way
     # (handler/finally entry) crosses a suspension, so everything a
@@ -1489,6 +1529,10 @@ class FactKills:
     rebinds: set[str] = field(default_factory=set)
     # Names a `del` statement in the body unbinds.
     deletes: set[str] = field(default_factory=set)
+    # The variable of the `for` whose body this is, and its elements' type:
+    # the head gives it another object before each pass, so a type it has
+    # where the loop is entered is an earlier binding's.
+    head: tuple[str, TpyType] | None = None
 
     def stepped(self) -> dict[str, str]:
         """The names every bind of which in the body is a step in ONE
@@ -1501,7 +1545,7 @@ class FactKills:
 
     def __bool__(self) -> bool:
         return bool(self.names or self.paths or self.receivers
-                    or self.suspends or self.calls)
+                    or self.setter_writes or self.suspends or self.calls)
 
     def outside(self, names: 'frozenset[str] | set[str]') -> 'FactKills':
         """These kills without what they kill through one of `names` (the
@@ -1523,6 +1567,8 @@ class FactKills:
         self.names |= other.names
         for path, stores in other.paths.items():
             self.paths.setdefault(path, []).extend(stores)
+        for key, sets in other.setter_writes.items():
+            self.setter_writes.setdefault(key, []).extend(sets)
         self.receivers |= other.receivers
         self.suspends |= other.suspends
         self.calls |= other.calls
@@ -1656,9 +1702,12 @@ def handler_deletes(stmt: TpyTry) -> set[str]:
     return {h.binding for h in stmt.handlers if h.binding}
 
 
-def _fact_kills_walk(block: BlockSummary, kills: FactKills) -> None:
+def _fact_kills_walk(block: BlockSummary, kills: FactKills,
+                     closure: 'TpyNestedDef | None' = None,
+                     own: 'set[str] | frozenset[str]' = frozenset()) -> None:
     """The store and expression keys of `block`, read off the statements'
-    current expressions; a nested def's body is its own scope."""
+    current expressions; a nested def's body is its own scope. `closure`,
+    `own`: the nested def whose body `block` is, and its own names."""
     for ss in block.stmts:
         stmt = ss.stmt
         step = _step_of(stmt)
@@ -1687,6 +1736,10 @@ def _fact_kills_walk(block: BlockSummary, kills: FactKills) -> None:
             _kills_assign_target(
                 stmt.target, kills,
                 stmt if isinstance(stmt, TpyAssign) else None)
+            setter = _setter_store(stmt, closure, own)
+            if setter is not None:
+                for key in ("", *setter[1]):
+                    kills.setter_writes.setdefault(key, []).append(setter[0])
         elif isinstance(stmt, TpyDelAttr):
             for t in stmt.targets:
                 key = expr_to_narrowing_key(t)
@@ -1703,12 +1756,14 @@ def _fact_kills_walk(block: BlockSummary, kills: FactKills) -> None:
             exports = _closure_exports(ss)
             for path, stores in exports.paths.items():
                 kills.paths.setdefault(path, []).extend(stores)
+            for key, sets in exports.setter_writes.items():
+                kills.setter_writes.setdefault(key, []).extend(sets)
             kills.receivers |= exports.receivers
             continue
         for expr in stmt.exprs():
             _kills_in_expr(expr, kills)
         for sub in ss.subs:
-            _fact_kills_walk(sub, kills)
+            _fact_kills_walk(sub, kills, closure, own)
 
 
 @dataclass
@@ -1716,8 +1771,11 @@ class ClosureExports:
     """The writes running a nested def makes through storage of its
     enclosing scope, keyed in that scope's names: `paths` are field stores
     and `del o.f` (with their stores, as `FactKills.paths`), `receivers`
-    method-call receivers, subscript-store roots and call arguments."""
+    method-call receivers, subscript-store roots and call arguments,
+    `setter_writes` as `FactKills.setter_writes`."""
     paths: dict[str, list[TpyAssign | None]] = field(default_factory=dict)
+    setter_writes: dict[str, list[SetterStore]] = field(
+        default_factory=dict)
     receivers: set[str] = field(default_factory=set)
 
 
@@ -1790,15 +1848,15 @@ def _closure_exports(ss: StmtSummary) -> ClosureExports:
     def's may-hold relation, projection kept, and only the places rooted at
     a free name are exported -- a parameter shadowing an outer name exports
     nothing. Past a guard of that relation every free name is a receiver."""
-    assert ss.closure is not None
+    assert ss.closure is not None and isinstance(ss.stmt, TpyNestedDef)
     raw = FactKills()
+    own, free = _closure_scope(ss)
     # Nested defs inside re-export through `_fact_kills_walk` in this def's
     # names, mapped below like its own keys.
-    _fact_kills_walk(ss.closure, raw)
+    _fact_kills_walk(ss.closure, raw, ss.stmt, own)
     out = ClosureExports()
-    if not raw.paths and not raw.receivers:
+    if not raw.paths and not raw.receivers and not raw.setter_writes:
         return out
-    own, free = _closure_scope(ss)
     rel: InPlaceWrites | None = None
     overflow = False
 
@@ -1817,6 +1875,9 @@ def _closure_exports(ss: StmtSummary) -> ClosureExports:
     for key, stores in raw.paths.items():
         for place in resolve(key):
             out.paths.setdefault(place, []).extend(stores)
+    for key, sets in raw.setter_writes.items():
+        for place in resolve(key):
+            out.setter_writes.setdefault(place, []).extend(sets)
     for key in raw.receivers:
         out.receivers.update(resolve(key))
     if overflow:

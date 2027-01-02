@@ -561,7 +561,7 @@ class MethodAnalyzer:
                 for i, (pname, ptype) in enumerate(fi.root.params)
                 if contains_type_param(ptype)}
 
-    def _resolve_and_check_args(
+    def resolve_and_check_args(
         self, expr: TpyMethodCall,
         overloads: list[FunctionInfo],
         type_subst: dict[str, TpyType | int],
@@ -588,7 +588,7 @@ class MethodAnalyzer:
             written = source_view(expr)
             if binding is None:
                 binding = self.calls.bind_args(expr, resolved.params,
-                                               expr.method, src=written)
+                                               expr.shown_method, src=written)
             cand = candidate_of(
                 written, binding,
                 resolved, resolved, type_subst,
@@ -1104,13 +1104,7 @@ class MethodAnalyzer:
                             readonly_receiver_refusal(
                                 self.ctx, info, expr.method, expr.obj),
                             expr)
-                # Enforce consuming methods: receiver must be a local variable.
-                # The receiver's move is the call's body, the same at
-                # whatever slot the call meets.
-                info = expr.resolved_function_info
-                if info is not None and info.is_consuming:
-                    with self.ctx.probe_slot_scope(False):
-                        self._validate_consuming_call(expr)
+                self.take_consuming_receiver(expr)
                 # Track non-readonly method calls on for-each loop variables
                 # and string view sources (receiver mutation invalidates views)
                 info = expr.resolved_function_info
@@ -1165,6 +1159,14 @@ class MethodAnalyzer:
         return (consumer is not None and consumer.loop
                 and bool(iterated_storage(self.ctx, call).loans))
 
+    def take_consuming_receiver(self, expr: TpyMethodCall) -> None:
+        """Take the receiver of `expr` where its callee consumes it, which
+        is the call's body: the same at whatever slot the call meets."""
+        info = expr.resolved_function_info
+        if info is not None and info.is_consuming:
+            with self.ctx.probe_slot_scope(False):
+                self._validate_consuming_call(expr)
+
     def _validate_consuming_call(self, expr: TpyMethodCall) -> None:
         """Validate a consuming method call (self: Own[Self]).
 
@@ -1180,18 +1182,18 @@ class MethodAnalyzer:
                      if t is not None else "value")
             raise self.ctx.error(
                 f"Cannot select a '{shown}' with `{expr.receiver_yielded}`: "
-                f"its {expr.method} consumes the value "
+                f"its {expr.shown_method} consumes the value "
                 f"`{expr.receiver_yielded}` yields",
                 expr)
         if expr.deref_depth > 0:
             raise self.ctx.error(
-                f"Cannot call consuming method '{expr.method}' through a Deref chain; "
+                f"Cannot call consuming method '{expr.shown_method}' through a Deref chain; "
                 f"consuming methods must be called directly on the owning type",
                 expr,
             )
         if isinstance(expr.obj, TpyFieldAccess):
             raise self.ctx.error(
-                f"Cannot call consuming method '{expr.method}' on a field; "
+                f"Cannot call consuming method '{expr.shown_method}' on a field; "
                 f"only local variables and temporaries are allowed",
                 expr,
             )
@@ -1199,7 +1201,7 @@ class MethodAnalyzer:
             name = expr.obj.name
             if name == "self":
                 raise self.ctx.error(
-                    f"Cannot call consuming method '{expr.method}' on 'self'; "
+                    f"Cannot call consuming method '{expr.shown_method}' on 'self'; "
                     f"only local variables and temporaries are allowed",
                     expr,
                 )
@@ -1208,7 +1210,7 @@ class MethodAnalyzer:
             if obj_type is not None and (isinstance(obj_type, PtrType)
                                          or isinstance(unwrap_readonly(obj_type), PtrType)):
                 raise self.ctx.error(
-                    f"Cannot call consuming method '{expr.method}' on pointer '{name}'; "
+                    f"Cannot call consuming method '{expr.shown_method}' on pointer '{name}'; "
                     f"pointers do not own the pointee",
                     expr,
                 )
@@ -1430,7 +1432,7 @@ class MethodAnalyzer:
                 expr,
             )
 
-        return_type = self._resolve_and_check_args(expr, overloads, {})
+        return_type = self.resolve_and_check_args(expr, overloads, {})
         expr.is_static_call = True
         expr.static_call_owner = record_info
         return return_type
@@ -1588,7 +1590,7 @@ class MethodAnalyzer:
             return_type = self._analyze_generic_method_call(
                 fake_expr, method_info, method_owner, type_subst)
         else:
-            return_type = self._resolve_and_check_args(
+            return_type = self.resolve_and_check_args(
                 fake_expr, overloads, type_subst,
                 is_readonly_receiver=is_readonly_context)
 
@@ -2223,7 +2225,7 @@ class MethodAnalyzer:
             return self._analyze_generic_method_call(
                 expr, method_info, record_info, type_subst)
 
-        return self._resolve_and_check_args(
+        return self.resolve_and_check_args(
             expr, overloads, type_subst, is_readonly_receiver=is_readonly_receiver,
             is_consuming_receiver=is_consuming_receiver)
 
@@ -2288,7 +2290,7 @@ class MethodAnalyzer:
         if not new_params:
             # All method type params are constrained class params -- no inference needed.
             # Single-element list: generic methods can't have multiple overloads (guarded above).
-            return self._resolve_and_check_args(expr, [method_info], class_subst)
+            return self.resolve_and_check_args(expr, [method_info], class_subst)
 
         # Build a partial FunctionInfo with only new params for inference
         partial_func = bind_like(FunctionInfo(
@@ -2393,8 +2395,8 @@ class MethodAnalyzer:
             self.type_ops.compute_representational_subst_params(
                 method_info, expr.inferred_type_args))
 
-        return self._resolve_and_check_args(expr, [method_info], full_subst,
-                                            binding=binding)
+        return self.resolve_and_check_args(expr, [method_info], full_subst,
+                                           binding=binding)
 
     def _infer_method_subst_with_seed(
         self,
@@ -2447,13 +2449,13 @@ class MethodAnalyzer:
         """Analyze method calls on protocol-typed values or bounded type parameters."""
         if is_protocol_type(obj_type):
             fi = self._protocol_method_view(obj_type, expr, None)
-            return self._resolve_and_check_args(expr, [fi], {})
+            return self.resolve_and_check_args(expr, [fi], {})
 
         if isinstance(obj_type, TypeParamRef):
             bound = self.type_ops.get_type_param_bound(obj_type)
             if bound is not None and is_protocol_type(bound):
                 fi = self._protocol_method_view(bound, expr, obj_type)
-                return self._resolve_and_check_args(expr, [fi], {})
+                return self.resolve_and_check_args(expr, [fi], {})
 
         return None
 
@@ -2601,7 +2603,7 @@ class MethodAnalyzer:
                 init_owner if expr.method == "__init__" else parent_info,
                 type_subst)
         else:
-            return_type = self._resolve_and_check_args(
+            return_type = self.resolve_and_check_args(
                 expr, overloads, type_subst,
                 is_readonly_receiver=is_readonly_context)
         if expr.method == "__init__":

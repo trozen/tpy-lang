@@ -1,0 +1,11 @@
+main::__tpy_init: uncovered (module initialization)
+main::writing@44:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::only_reading@53:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@62:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Holder.age@28:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+main::Holder.age@32:4: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::Holder.seen@36:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+main::Holder.seen@40:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+main::Dog.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::Cat.__init__@17:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@24:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)

@@ -182,7 +182,7 @@ from .alias_rebind import (binding_roots, decide_rebind_storage,
                            unpack_target_records)
 from .storage_policy import first_binding_storage
 from .landings import (Boundary, binding_boundary, boundary_of,
-                       landing_exempt, member_at, move_holder, param_boundary)
+                       landing_exempt, member_at)
 from .numeric_lattice import same_width_family
 from .takings import note_asked, take, under_walruses
 from .type_join import (expression_spelling, operand_spelling,
@@ -1201,6 +1201,13 @@ class StatementAnalyzer:
         outer = func.current_scope
         return {n for n in written if outer.bound_type(n) is not None
                 and n not in func.global_declarations}
+
+    def _for_entry_kills(self, stmt: TpyForEach, elem_type: TpyType
+                         ) -> FactKills:
+        """What a back edge into `stmt`'s body kills."""
+        kills = self.ctx.fact_kills(stmt.body)
+        kills.head = (stmt.var, elem_type)
+        return kills
 
     def _finish_loop_clauses(
             self, stmt: TpyWhile | TpyForEach, inner_scope: 'Scope',
@@ -3237,8 +3244,7 @@ class StatementAnalyzer:
                 ns_types_before_foreach = self._save_ns_var_types()
                 with self._loop_body_scope(stmt) as (inner_scope, edges):
                     self.init.apply_loop_entry_facts(
-                        before, kills=self.ctx.fact_kills(
-                            stmt.body))
+                        before, kills=self._for_entry_kills(stmt, elem_type))
                     with self.scopes.loop_var(inner_scope, stmt.var, elem_type, inner_scope.depth, is_foreach=True,
                                               binder=stmt):
                         self.analyze_block(stmt.body)
@@ -3318,8 +3324,7 @@ class StatementAnalyzer:
                 consumed_before_loop = self.ctx.func.current_consumed_own_params.copy()
                 ns_types_before_foreach = self._save_ns_var_types()
                 with self._loop_body_scope(stmt) as (inner_scope, edges):
-                    entry_kills = self.ctx.fact_kills(
-                        stmt.body)
+                    entry_kills = self._for_entry_kills(stmt, elem_type)
                     entry_kills.calls |= pulls_run_code
                     self.init.apply_loop_entry_facts(before, kills=entry_kills)
                     # Track range facts for loop variable from range() calls
@@ -4536,8 +4541,7 @@ class StatementAnalyzer:
         ns_types_before = self._save_ns_var_types()
         with self._loop_body_scope(stmt) as (inner_scope, edges):
             self.init.apply_loop_entry_facts(
-                before, kills=self.ctx.fact_kills(
-                    stmt.body))
+                before, kills=self._for_entry_kills(stmt, elem_type))
             self.ctx.func.consumed_loop_vars.discard(stmt.var)
             # An `async for` borrows what it iterates exactly as the sync
             # for-each does, through the same two registrations: `__aiter__`
@@ -5162,6 +5166,7 @@ class StatementAnalyzer:
         self.ctx.func.current_reassigned_vars = scan.reassigned.copy()
         self.ctx.func.body_bound_names = frozenset(
             scan.bound_names() | scan.reassigned)
+        self.ctx.func.part_bound_names = frozenset(scan.scoped_bind_loc)
         if not module_init:
             # A generator expression's captures and its module-level walrus
             # targets are the enclosing scope's; its other captures are
@@ -9106,6 +9111,10 @@ class StatementAnalyzer:
                 MarkRequest(loop_vars=True, through_field=True))
             self._enforce_readonly_assignment_target(stmt.target)
             return
+        if (isinstance(stmt.target, TpyFieldAccess)
+                and stmt.target.resolved_property is not None):
+            self._analyze_property_store(stmt, target_type)
+            return
         # A store into a numeric field is a consumer a pending number
         # reaches; a number a subscript stores is its dunder's argument, open
         # where the explicit call's would be.
@@ -9152,29 +9161,7 @@ class StatementAnalyzer:
         # (lifetime analysis), and capturing it by reference in a closure
         # (nested-def escape check). A yield relays the current step, which
         # lives as long as one step of this generator.
-        # Property setter: validate and tag for codegen
-        if isinstance(stmt.target, TpyFieldAccess) and stmt.target.resolved_property is not None:
-            prop = stmt.target.resolved_property
-            if prop.setter is not None:
-                stmt.target.property_setter = True
-                stmt.target.property_setter_call = method_call_through(
-                    stmt.target, method=f"set_{stmt.target.field}",
-                    args=[stmt.value], fi=prop.setter)
-            else:
-                raise self.ctx.error(
-                    f"Property '{stmt.target.field}' is read-only (no setter defined)",
-                    stmt,
-                )
-        self._enforce_readonly_assignment_target(stmt.target)
-        # Track mutation of for-each loop variables (prevents const-ref binding)
-        # Through-reference writes (field/subscript) mutate the param's object;
-        # plain name reassignment just rebinds the local.
-        mark_roots(self.ctx, storage_roots(stmt.target, Use.PLACE,
-                                           self.ctx.get_expr_type,
-                                           MayLend(self.ctx)),
-                   MarkRequest(loop_vars=True, through_field=True,
-                               params=isinstance(stmt.target, (TpyFieldAccess,
-                                                               TpySubscript))))
+        self._write_store_receiver(stmt)
         takes_elements = False
         setter = None
         boundary = boundary_of(stmt, "value")
@@ -9326,12 +9313,6 @@ class StatementAnalyzer:
             if is_span(obj_type) and is_readonly_span(obj_type):
                 raise self.ctx.error(f"Cannot assign to elements of {obj_type} (read-only)", stmt)
 
-        # Prevent assignment through read-only pointer
-        if isinstance(stmt.target, TpyFieldAccess):
-            obj_type = self.ctx.get_expr_type(stmt.target.obj)
-            if is_readonly_ptr(obj_type):
-                raise self.ctx.error("Cannot assign through read-only pointer", stmt)
-
         # Borrow conflict: field write on borrowed storage.
         # Resolves aliases so alias.field = val warns when the underlying storage
         # has field/element/ptr borrows.
@@ -9355,33 +9336,7 @@ class StatementAnalyzer:
             self._credit_subscript_setitem(stmt.target, stmt,
                                            check_loans=hit is None)
         elif isinstance(stmt.target, TpyFieldAccess):
-            storage = self._resolve_obj_storage(stmt.target.obj)
-            # Also check the field-path key itself (e.g. "self.items" for self.items = [...])
-            # since borrows may be registered on the dotted key.
-            field_storage = storage_key(stmt.target)
-            # A field REBIND destroys what the slot held, so on top of the
-            # kinds a structural mutation invalidates it also clobbers a
-            # FIELD loan: that loan names the slot, and a rebind takes the
-            # slot away where a structural mutation of what is stored in
-            # it does not.
-            _BORROW_KINDS = (BorrowKind.FIELD, *INVALIDATING_BORROW_KINDS)
-            has_conflict = False
-            bt = self.ctx.func.borrow_tracker
-            if storage is not None and bt.has_borrow_of_kinds(storage, _BORROW_KINDS):
-                has_conflict = True
-            if not has_conflict and field_storage is not None and bt.has_borrow_of_kinds(field_storage, _BORROW_KINDS):
-                storage = field_storage
-                has_conflict = True
-            # A scalar field write replaces a value in place: it preserves
-            # the storage of the record and of its other fields, so no loan
-            # into either is invalidated. A property setter runs user code,
-            # and a movable payload's slot is taken away, so both still warn.
-            if has_conflict and (stmt.target.resolved_property_getter is not None
-                                 or not (is_primitive_type(target_type)
-                                         or is_big_int_type(target_type))):
-                self.ctx.warning(storage_loan_mutation_warning(
-                    bt, storage, "field assignment"), stmt)
-            self._mark_field_write_views(stmt.target, storage, field_storage)
+            self._check_field_store_loans(stmt, target_type)
 
         # Field / container element targets store the value (storage form);
         # the `T -> Optional[T]` address-take that fires for borrow-form
@@ -9396,12 +9351,9 @@ class StatementAnalyzer:
                                                                  slot)
             self.expr.calls.mark_pending_slot_context(stmt.value, value_type,
                                                       slot)
-        if (stmt.target.property_setter_call is None
-                if isinstance(stmt.target, TpyFieldAccess)
-                else setter is not None
-                and store_takes_ownership(setter)):
-            # A property setter refuses a readonly value; a borrowing
-            # `__setitem__` may write to the object it is given.
+        if (isinstance(stmt.target, TpyFieldAccess)
+                or setter is not None and store_takes_ownership(setter)):
+            # A borrowing `__setitem__` may write to the object it is given.
             value_type = stored_type(value_type, target_type)
         if not takes_elements:
             stmt.value = self.compat.coerce_expr(
@@ -9410,13 +9362,6 @@ class StatementAnalyzer:
                 target_is_storage_form=target_is_storage,
                 inferred_slot=inferred_field_slot(self.ctx, stmt.target),
                 boundary=boundary)
-        if (isinstance(stmt.target, TpyFieldAccess)
-                and stmt.target.property_setter_call is not None):
-            # The setter receives the converted value, as any argument does.
-            stmt.target.property_setter_call.args[0] = stmt.value
-            boundary = param_boundary(stmt.target.property_setter_call, 0)
-            move_holder(self.ctx, stmt, ("value", None), boundary.holder,
-                        boundary.role)
         # Annotate tuple literal element capture modes. A cell container's
         # store coerced the literal to its part, which reads as a reference;
         # its members land in the container as a declared one's do.
@@ -9437,6 +9382,80 @@ class StatementAnalyzer:
         if isinstance(stmt.target, TpyFieldAccess):
             self.narrowing.invalidate_for_field_write(
                 stmt.target, target_type, value_type, stmt.value)
+
+    def _write_store_receiver(self, stmt: TpyAssign) -> None:
+        """Refuse a store through a readonly target, and mark what the store
+        writes as mutated."""
+        target = stmt.target
+        self._enforce_readonly_assignment_target(target)
+        if (isinstance(target, TpyFieldAccess)
+                and is_readonly_ptr(self.ctx.get_expr_type(target.obj))):
+            raise self.ctx.error("Cannot assign through read-only pointer", stmt)
+        # Through-reference writes (field/subscript) mutate the param's object;
+        # plain name reassignment just rebinds the local.
+        mark_roots(self.ctx, storage_roots(target, Use.PLACE,
+                                           self.ctx.get_expr_type,
+                                           MayLend(self.ctx)),
+                   MarkRequest(loop_vars=True, through_field=True,
+                               params=isinstance(target, (TpyFieldAccess,
+                                                          TpySubscript))))
+
+    def _analyze_property_store(self, stmt: TpyAssign,
+                                target_type: TpyType) -> None:
+        """`obj.prop = v`: the call of the setter the target resolved, `v`
+        its argument."""
+        target = stmt.target
+        prop = target.resolved_property
+        if prop.setter is None:
+            raise self.ctx.error(
+                f"Property '{target.field}' is read-only (no setter defined)",
+                stmt)
+        call = method_call_through(target, method=f"set_{target.field}",
+                                   args=[stmt.value], fi=prop.setter)
+        call.loc = stmt.loc
+        subst = self.type_ops.member_class_subst(
+            prop.setter, self.expr.method_call_receiver_type(call))
+        ret = self.expr.methods.resolve_and_check_args(
+            call, [prop.setter.root], subst)
+        self.expr.method_call_result(call, ret)
+        target.property_setter_call = call
+        stmt.value = call.args[0]
+        self.expr.methods.take_consuming_receiver(call)
+        self._write_store_receiver(stmt)
+        self._check_field_store_loans(stmt, target_type)
+        self.narrowing.invalidate_for_field_write(
+            target, target_type, self.ctx.get_expr_type(stmt.value), stmt.value)
+
+    def _check_field_store_loans(self, stmt: TpyAssign,
+                                 target_type: TpyType) -> None:
+        """Warn where a field write takes storage something still borrows."""
+        storage = self._resolve_obj_storage(stmt.target.obj)
+        # Also check the field-path key itself (e.g. "self.items" for self.items = [...])
+        # since borrows may be registered on the dotted key.
+        field_storage = storage_key(stmt.target)
+        # A field REBIND destroys what the slot held, so on top of the
+        # kinds a structural mutation invalidates it also clobbers a
+        # FIELD loan: that loan names the slot, and a rebind takes the
+        # slot away where a structural mutation of what is stored in
+        # it does not.
+        _BORROW_KINDS = (BorrowKind.FIELD, *INVALIDATING_BORROW_KINDS)
+        has_conflict = False
+        bt = self.ctx.func.borrow_tracker
+        if storage is not None and bt.has_borrow_of_kinds(storage, _BORROW_KINDS):
+            has_conflict = True
+        if not has_conflict and field_storage is not None and bt.has_borrow_of_kinds(field_storage, _BORROW_KINDS):
+            storage = field_storage
+            has_conflict = True
+        # A scalar field write replaces a value in place: it preserves
+        # the storage of the record and of its other fields, so no loan
+        # into either is invalidated. A property setter runs user code,
+        # and a movable payload's slot is taken away, so both still warn.
+        if has_conflict and (stmt.target.resolved_property_getter is not None
+                             or not (is_primitive_type(target_type)
+                                     or is_big_int_type(target_type))):
+            self.ctx.warning(storage_loan_mutation_warning(
+                bt, storage, "field assignment"), stmt)
+        self._mark_field_write_views(stmt.target, storage, field_storage)
 
     def _analyze_del_item(self, stmt: TpyDelItem) -> None:
         """`del t[k]`: the explicit `t.__delitem__(k)` call, a container

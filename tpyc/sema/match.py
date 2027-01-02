@@ -1013,6 +1013,12 @@ class MatchAnalyzer:
 
         def scan_stmts(stmts: list[TpyStmt]) -> None:
             for s in stmts:
+                if (isinstance(s, TpyAssign)
+                        and isinstance(s.target, TpyFieldAccess)
+                        and s.target.property_setter_call is not None):
+                    # Its receiver and its argument are all the store has.
+                    scan_expr(s.target.property_setter_call)
+                    continue
                 if isinstance(s, (TpyAssign, TpyAugAssign)):
                     if assign_clashes(_expr_path_parts(s.target)):
                         note_offender(s)

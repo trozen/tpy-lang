@@ -1,4 +1,4 @@
-# In a generator body, a store to a scalar property still counts against a
+# In a generator body, a store to a scalar property counts against a
 # generator held into the next pass: the setter is a call and may grow what
 # the generator iterates.
 # (A documented restriction: docs/LANGUAGE_FEATURES.md, Generators.)
@@ -37,7 +37,7 @@ class Bag:
 
 def outer(b: Bag) -> Iterator[int32]:
     for i in range(3):
-        g = items(b.rows[0])  # tpyc: error(/cannot keep 'g' open across passes of this loop: the loop stores into 'b'/)
+        g = items(b.rows[0])  # tpyc: error(/cannot keep 'g' open across passes of this loop: the loop calls 'n', which may write 'b'/)
         yield first(g)
         # The subject: the setter appends to b.rows, moving b.rows[0].
         b.n = i

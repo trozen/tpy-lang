@@ -1,0 +1,1 @@
+main.py:27: error: Cannot call consuming method 'p' on a field; only local variables and temporaries are allowed

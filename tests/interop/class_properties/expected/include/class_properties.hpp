@@ -34,6 +34,9 @@ inline std::ostream& operator<<(std::ostream& __os, Color __e) {
 }
 
 struct Rect;
+struct Inner;
+struct Point;
+struct Sink;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -63,7 +66,7 @@ struct Rect {
 
     std::vector<int32_t> tags() const;
 
-    void set_tags(std::vector<int32_t>&& v);
+    void set_tags(std::vector<int32_t>& v);
 
     ::tpy::Bytes blob() const;
 
@@ -79,6 +82,96 @@ struct Rect {
 
 inline std::ostream& operator<<(std::ostream& os, const Rect& obj) {
     ::tpy::print_object_default(os, Rect::__tpy_class_name__, obj);
+    return os;
+}
+
+struct Inner {
+    int32_t x;
+
+    Inner() = default;
+    explicit Inner(int32_t x);
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Inner";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Inner& obj) {
+    ::tpy::print_object_default(os, Inner::__tpy_class_name__, obj);
+    return os;
+}
+
+struct Point {
+    int32_t x;
+
+    Point() = default;
+    explicit Point(int32_t x);
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
+    ::tpy::print_object_default(os, Point::__tpy_class_name__, obj);
+    return os;
+}
+} // namespace tpyapp::class_properties
+
+template<> struct tpy::is_value_type<::tpyapp::class_properties::Point> : std::true_type {};
+
+namespace tpyapp::class_properties {
+
+
+struct Sink {
+    Inner _inner;
+    std::optional<Inner> _maybe;
+    Point _point;
+    int32_t _total;
+    std::vector<int32_t> _xs;
+
+    Sink();
+
+    int32_t total() const;
+
+    int32_t inner() const;
+
+    void set_inner(Inner& v);
+
+    int32_t kept() const;
+
+    void set_kept(Inner& v);
+
+    int32_t opt() const;
+
+    void set_opt(Inner* v);
+
+    int32_t point() const;
+
+    void set_point(Point p);
+
+    int32_t maybe() const;
+
+    void set_maybe(Inner* v);
+
+    Point whole() const;
+
+    void set_whole(Point p);
+
+    int32_t data() const;
+
+    void set_data(std::span<const int32_t> v);
+
+    int32_t owned() const;
+
+    void set_owned(std::vector<int32_t>&& v);
+
+    int32_t fill() const;
+
+    void set_fill(std::vector<int32_t>& v);
+
+    int32_t zero() const;
+
+    void set_zero(std::span<int32_t> v);
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
+    ::tpy::print_object_default(os, Sink::__tpy_class_name__, obj);
     return os;
 }
 
@@ -136,8 +229,8 @@ inline std::vector<int32_t> Rect::tags() const {
     return out;
 }
 
-inline void Rect::set_tags(std::vector<int32_t>&& v) {
-    this->_tags = std::move(v);
+inline void Rect::set_tags(std::vector<int32_t>& v) {
+    this->_tags = v;
 }
 
 inline ::tpy::Bytes Rect::blob() const {
@@ -158,6 +251,114 @@ inline int32_t Rect::_scale() const {
 
 inline void Rect::set__scale(int32_t v) {
     this->_w = v;
+}
+
+inline Inner::Inner(int32_t x) : x(x) {}
+
+inline Point::Point(int32_t x) : x(x) {}
+
+inline Sink::Sink()
+    : _inner(Inner(0)),
+      _maybe(std::nullopt),
+      _point(Point(0)),
+      _total(0),
+      _xs(std::vector<int32_t>{}) {}
+
+inline int32_t Sink::total() const {
+    return this->_total;
+}
+
+inline int32_t Sink::inner() const {
+    return this->_inner.x;
+}
+
+inline void Sink::set_inner(Inner& v) {
+    v.x = ::tpy::add_check<int32_t>(v.x, 10);
+    this->_inner.x = v.x;
+}
+
+inline int32_t Sink::kept() const {
+    return this->_inner.x;
+}
+
+inline void Sink::set_kept(Inner& v) {
+    this->_inner = v;
+}
+
+inline int32_t Sink::opt() const {
+    return this->_inner.x;
+}
+
+inline void Sink::set_opt(Inner* v) {
+    if ((v != nullptr)) {
+        v->x = ::tpy::add_check<int32_t>(v->x, 10);
+    } else {
+        this->_inner.x = -1;
+    }
+}
+
+inline int32_t Sink::point() const {
+    return this->_total;
+}
+
+inline void Sink::set_point(Point p) {
+    this->_total = p.x;
+}
+
+inline int32_t Sink::maybe() const {
+    return (((this->_maybe.has_value())) ? ((*this->_maybe).x) : (-1));
+}
+
+inline void Sink::set_maybe(Inner* v) {
+    this->_maybe = ::tpy::ptr_to_optional(v);
+}
+
+inline Point Sink::whole() const {
+    return this->_point;
+}
+
+inline void Sink::set_whole(Point p) {
+    this->_point = p;
+}
+
+inline int32_t Sink::data() const {
+    return this->_total;
+}
+
+inline void Sink::set_data(std::span<const int32_t> v) {
+    auto& __obj_0 = v;
+    auto __beg_0 = __obj_0.begin();
+    auto __end_0 = __obj_0.end();
+    for (; __beg_0 != __end_0; ++__beg_0) {
+        int32_t e = *__beg_0;
+        this->_total = ::tpy::add_check<int32_t>(this->_total, e);
+    }
+}
+
+inline int32_t Sink::owned() const {
+    return ::tpy::__len__(this->_xs);
+}
+
+inline void Sink::set_owned(std::vector<int32_t>&& v) {
+    this->_xs = std::move(v);
+}
+
+inline int32_t Sink::fill() const {
+    return this->_total;
+}
+
+inline void Sink::set_fill(std::vector<int32_t>& v) {
+    v.push_back(9);
+    this->_total = ::tpy::__len__(v);
+}
+
+inline int32_t Sink::zero() const {
+    return this->_total;
+}
+
+inline void Sink::set_zero(std::span<int32_t> v) {
+    ::tpy::__setitem__(v, 0, 9);
+    this->_total = ::tpy::__getitem__(v, 0);
 }
 void __tpy_init();
 } // namespace tpyapp::class_properties

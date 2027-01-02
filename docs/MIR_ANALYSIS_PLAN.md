@@ -3188,13 +3188,13 @@ validator) and `tpyc/mir/test_return_origins.py` (MIR).
   reads (`ParamDecl`, `thir/signature.py`): the passing of its expanded
   type at its declared const, and the validator checks
   the definition's passings against the body's `THIRParam.passing`. An
-  `int32` value passes VALUE, `str` VIEW, `Own[str]` VALUE, a record,
-  `readonly[R]` or a container OWN, each expanded to `Own[...]`
+  `int32` value passes VALUE, `str` VIEW, `Own[str]` VALUE, a record or a
+  container MUT_REF, `readonly[R]` CONST_REF, `Own[R]` OWN
   (`test_a_setter_passes_its_value_as_its_body_declares`).
   MIR verdicts: the `int32` and `str` setters summarize KNOWN (writes
   `param0.n`, `param0.name`); an `Own[str]` setter too (probe); a record
-  setter summarizes KNOWN too, its `Own[R]` parameter the body's own
-  storage moved into the inline field (`Holder.part`,
+  setter summarizes KNOWN too, its lent parameter copied into the inline
+  field (`Holder.part`,
   [nested records](#nested-records)); a container setter
   refuses at the field it replaces, "container field replacement is
   unsupported" (probe).

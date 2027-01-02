@@ -42,6 +42,40 @@ programs that ran before need a change, mostly these:
   module of the package, such as `pkg/point.py`, and import it from
   there.
 
+**A store to a property is a call of its setter.** `h.p = v` now does
+what a method with the setter's signature does; before, the setter always
+got a value of its own. What needs a change:
+
+- a setter that keeps an object of a `@nocopy` class takes it over:
+  `def p(self, v: Own[N])`, not `v: N`. At `v: Own[A]`, an object of a
+  subclass of `A` is refused, as for a method;
+- a None test ends at the store: after `if self.o is not None: self.i = 1`
+  with a property `i`, test `self.o` again, or bind it to a local first.
+  In a loop or an `except` / `finally` block this can happen at a store
+  to a plain field too, when another class has a setter of that name and
+  the object's class is not known before the loop (`for i, h in
+  enumerate(hs): h.p = x`): bind the tested value to a local;
+- a `@native` setter bound to a C++ `T&&` parameter declares
+  `v: Own[T]`; with `v: T` the C++ build fails;
+- an object whose setter is declared `self: Own[Self]` is gone after the
+  store;
+- not supported as the value for now: `h.xs = [a]` and `h.d = {"k": a}`
+  where `a` is not used again (write `copy(a)`), and
+  `h.b = B(1) if c else B(2)` (use `if` / `else`).
+
+What behaves differently:
+
+- a setter with a `v: readonly[B]` parameter takes a readonly object;
+- the setter works on the caller's object: what it writes to `v` shows
+  there, as in CPython. Keeping it (`self._b = v`) copies, with a warning;
+- the object is looked up before the value is computed:
+  `t.cur().p = t.adv(a)` calls `cur` first, CPython calls `adv` first;
+- **do not pass a setter a part of what it replaces or clears.**
+  `h.only = h.xs[1]` with a setter that clears `xs`, or
+  `h.cur = h.cur.children[0]`, reads freed memory, mostly without a
+  warning. So does reading a `StrView` a setter kept of a temporary
+  (`h.s = mk(20)`). Methods have the same gap. Write `h.only = copy(h.xs[1])`.
+
 ## 0.8.0 (2026-12-23)
 
 148 commits since 0.7.0, mostly about correctness: fewer silent wrong

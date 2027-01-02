@@ -2581,9 +2581,9 @@ class TypeRegistrar:
         # so a copy expands as a written `@dispatch` variant does.
         record.methods = self.copy_overload_sets(record.methods, record)
         # Expand methods on the final method set (source + macro-added).
-        # Runs self-flag derivation, validation, @auto_readonly / property
-        # setter wrapping, and cloning.  Idempotent on already-expanded
-        # clones, so running once per record here is safe.
+        # Runs self-flag derivation, validation, @auto_readonly wrapping, and
+        # cloning.  Idempotent on already-expanded clones, so running once per
+        # record here is safe.
         implicit_pairs = expand_methods_for_record(record)
 
         # Check for duplicate method definitions (second definition silently wins in Python,
@@ -3743,8 +3743,11 @@ class TypeRegistrar:
         if init_method is None:
             return
         visible = self.ctx.registry.get_all_fields(record_info)
+        properties = set(record_info.properties)
+        for ancestor in self.ctx.registry.ancestors_before_mro(record_info):
+            properties |= ancestor.properties.keys()
         inferred = auto_declare_fields_from_init(
-            init_method, visible, set(record_info.properties.keys()))
+            init_method, visible, properties)
         # Inferred fields are added after register_record's field
         # validation, so run the same per-field checks here (the base-less
         # path validates at registration) -- otherwise a

@@ -1093,7 +1093,7 @@ struct Gauge {
 
     // @a.setter
     // def a(self, v: A) -> None:
-    void set_a(A&& v);
+    void set_a(A& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gauge";
 };
 
@@ -1745,10 +1745,10 @@ inline const A& Gauge::a() const {
 // @a.setter
 // def a(self, v: A) -> None:
 //     v.v += 1
-//     self._a = v
-inline void Gauge::set_a(A&& v) {
+//     self._a = v  # tpyc: warning(/copies A into field/)
+inline void Gauge::set_a(A& v) {
     v.v = ::tpy::add_check<int32_t>(v.v, 1);
-    this->_a = std::move(v);
+    this->_a = v;
 }
 
 // @staticmethod

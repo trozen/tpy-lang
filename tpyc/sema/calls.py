@@ -1266,7 +1266,7 @@ class CallAnalyzer:
             if fi is not None and not fi.receiver_unwritten:
                 warned_arms.add(arm)
                 self.ctx.warning(
-                    f"'{subj_str}' may be mutated by '{mcall.method}()' in this "
+                    f"'{subj_str}' may be mutated by '{mcall.shown_method}()' in this "
                     f"arm while pattern bindings borrow its storage; the "
                     f"bindings dangle (undefined behavior). Copy the bound "
                     f"values before the call", mcall)

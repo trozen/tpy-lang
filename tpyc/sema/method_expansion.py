@@ -12,9 +12,8 @@ are not expanded here):
    `__init__` / `__del__`, plus the `@readonly` / `@auto_readonly`
    combinability checks.
 3. Wrapping -- applies `AutoReadonlyType` to eligible params when the
-   method carries `@auto_readonly`, detects per-param
-   `auto_readonly[T]` to set the flag, and wraps the first non-self
-   param of a `@property` setter with `Own[T]` when non-value.
+   method carries `@auto_readonly`, and detects per-param
+   `auto_readonly[T]` to set the flag.
 4. Cloning -- expands `auto_readonly` methods into mutable + const
    overload pairs (`strip_auto_readonly` / `apply_auto_readonly`) and
    `auto_own` methods into borrowing + consuming pairs (`strip_auto_own`
@@ -138,7 +137,6 @@ def _expand_one(method: TpyFunction,
     _apply_auto_readonly_decorator_wrapping(method)
     _detect_per_param_auto_readonly(method)
     _check_auto_readonly_generic_method(method)
-    _apply_property_setter_wrapping(method)
     _mark_whole_result_follows_receiver(method)
 
     if method.readonly_self and method.auto_readonly_params_resolved:
@@ -428,15 +426,6 @@ def _mark_whole_result_follows_receiver(method: TpyFunction) -> None:
     if rtype is None or has_auto_readonly(rtype) or not _whole_borrow(rtype):
         return
     method.return_type = AutoReadonlyType(rtype)
-
-
-def _apply_property_setter_wrapping(method: TpyFunction) -> None:
-    """@property setter: first non-self param is an ownership transfer."""
-    if not method.is_property_setter or not method.params:
-        return
-    pname, ptype = method.params[0]
-    if not isinstance(ptype, OwnType) and not ptype.is_value_type():
-        method.params[0] = (pname, OwnType(ptype))
 
 
 def _clone_auto_readonly(method: TpyFunction) -> list[TpyFunction]:

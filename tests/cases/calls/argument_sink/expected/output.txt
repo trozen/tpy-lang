@@ -76,7 +76,7 @@ async 43 27
 protocol_slot 9 3
 dyn_slot 16 4
 callable_local 11 21 21
-setter_value 6
+setter_value 6 6
 static_own_optional 99 -1
 once_and True 1
 once_while 2 4

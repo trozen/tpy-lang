@@ -52,7 +52,7 @@ struct Wrapper {
 
     // @node.setter
     // def node(self, n: Optional[Node]) -> None:
-    void set_node(std::optional<Node>&& n);
+    void set_node(Node* n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -106,9 +106,9 @@ inline const std::optional<Node>& Wrapper::node() const {
 
 // @node.setter
 // def node(self, n: Optional[Node]) -> None:
-//     self._node = n
-inline void Wrapper::set_node(std::optional<Node>&& n) {
-    this->_node = std::move(n);
+//     self._node = n  # tpyc: warning(/copies Node \| None into field/)
+inline void Wrapper::set_node(Node* n) {
+    this->_node = ::tpy::ptr_to_optional(n);
 }
 
 // def __init__(self, n: Optional[int32]) -> None:

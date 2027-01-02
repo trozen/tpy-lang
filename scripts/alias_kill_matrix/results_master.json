@@ -1,8 +1,8 @@
 {
  "baseline_seconds": 0.74,
- "commit": "6d09ed95e9",
+ "commit": "e1d874067b",
  "label": "master",
- "repo": "/home/tommy/dev/turbo-python/tpy-m3",
+ "repo": "/home/tommy/dev/turbo-python/tpy-m4",
  "rows": {
   "cost_alias_chain_1000": {
    "accepted": null,
@@ -2332,16 +2332,16 @@
    ]
   },
   "unm_property_setter": {
-   "accepted": "UNCHECKED",
-   "detail": "::tpy::BigInt y = (*o.q);",
+   "accepted": null,
+   "detail": "std::optional<::tpy::BigInt> y = o.q;",
    "expected": "CHECKED",
    "group": "unmodelled",
    "notes": [],
-   "seconds": 0.75,
-   "sha": "57536e5dfb97",
+   "seconds": 1.44,
+   "sha": "de434835d867",
    "truth": "None-reaches",
-   "verdict": "UNCHECKED",
-   "why": "BUGS.md#property-setter-sibling-write-invisible-to-loop-kill-set (the straight-line face)",
+   "verdict": "CHECKED",
+   "why": "",
    "ys": [
     "None"
    ]

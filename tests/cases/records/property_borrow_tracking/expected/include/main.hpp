@@ -38,7 +38,7 @@ struct Container {
 
     // @items.setter
     // def items(self, v: list[int32]) -> None:
-    void set_items(std::vector<int32_t>&& v);
+    void set_items(std::vector<int32_t>& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -68,9 +68,9 @@ inline const std::vector<int32_t>& Container::items() const {
 
 // @items.setter
 // def items(self, v: list[int32]) -> None:
-//     self._items = v
-inline void Container::set_items(std::vector<int32_t>&& v) {
-    this->_items = std::move(v);
+//     self._items = v  # tpyc: warning(/copies list\[int32\] into field/)
+inline void Container::set_items(std::vector<int32_t>& v) {
+    this->_items = v;
 }
 void __tpy_init();
 } // namespace tpyapp::main

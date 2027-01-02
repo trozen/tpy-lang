@@ -59,12 +59,12 @@ void main() {
     ::tpyapp::main::truthy(::tpy::as_mut_lvalue(Holder(std::nullopt)), "none");
     Wrapper w = Wrapper();
     std::cout << ::tpy::print_bool((!w.node().has_value())) << "\n" << ::tpy::check_signals;
-    w.set_node(Node(42));
+    w.set_node(&::tpy::as_mut_lvalue(Node(42)));
     Node* n = ::tpy::optional_to_ptr(w.node());
     if ((n != nullptr)) {
         std::cout << n->val << "\n" << ::tpy::check_signals;
     }
-    w.set_node(std::nullopt);
+    w.set_node(nullptr);
     std::cout << ::tpy::print_bool((!w.node().has_value())) << "\n" << ::tpy::check_signals;
 }
 

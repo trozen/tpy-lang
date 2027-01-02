@@ -2326,10 +2326,8 @@ class ClassInfo:
     # generated properties, add something like
     #   add_property_pair(getter_source: str, setter_source: str) -> None
     # that parses both fragments together, threading the getter name
-    # into FragmentParser so the setter resolves correctly.  The method
-    # expansion pipeline already handles property-setter `Own[T]`
-    # wrapping, so the fix is purely at the FragmentParser routing
-    # layer.  Wait for a real use case before committing to an API shape.
+    # into FragmentParser so the setter resolves correctly.  Wait for a
+    # real use case before committing to an API shape.
 
     def set_match_args(self, names: list[str]) -> None:
         """Set positional match arg names (mirrors Python's __match_args__)."""

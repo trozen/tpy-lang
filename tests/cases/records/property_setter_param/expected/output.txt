@@ -1,0 +1,109 @@
+bare 11
+method 21
+readonly 5
+readonly object 7
+own 8
+own fresh 21
+own copy 30 30
+own readonly 40 40
+list [1, 9]
+readonly list 10
+own list copy [1, 9] [1, 9]
+own list [1, 9]
+dict {'a': 1, 'k': 9}
+set [1, 9]
+optional 11 1
+union 21 21
+tuple 26
+nested 11
+nocopy lent 11
+nocopy given 12
+str ab
+generic 0
+generic class 36
+readonly optional 36
+readonly optional -1
+own optional 5
+own optional -1
+own union 9
+own tuple 6
+own generic 2 37
+constructor 10
+method 20
+ptr 30
+inherited 40
+generator [50, 0, 11] 50
+async 70
+error_return 80
+with 90
+try 110
+match 120
+closure 130
+conditional 140 1
+chain 151
+element 11
+loop [21, 12]
+wider 11 0
+narrower 21
+other 5
+value: None
+value: zero
+value: out of range
+sibling: None
+global: None
+local 2
+hoisted 6
+name 1
+name None
+element 1
+element None
+fresh 1
+fresh None
+conditional 1
+conditional None
+nested 1
+nested None
+sibling 4
+sibling None
+glob 106
+bound 1
+bound: out of range
+handler None
+plain 4 1
+plain 4 2
+plain 4 3
+pointer 1
+pointer 1
+optional 1
+optional 1
+union 1
+union 1
+untyped 1
+untyped 1
+shadow param 1
+shadow param None
+shadow if 1
+shadow if None
+shadow local 1
+shadow local None
+shadow plain 1
+shadow plain 1
+slice 98 99
+slice shadow 98 99
+slice direct 98 99
+slice view 98
+slice view local 98
+finally
+finally else None
+finally except None
+consume borrowed 3
+consume owned True
+setter 2
+past exit [1, 2]
+setter 2
+setter 2
+across passes [1, 1]
+base property 10 5 11
+two levels 12 5 31
+generic base 4
+module 11

@@ -14,4 +14,14 @@ del width: AttributeError
 del area: AttributeError
 setter raise: negative width
 10
+11 11
+11
+21
+-1
+5
+maybe 6
+maybe -1
+whole 8
+8
+2
 getter raise: too wide to label

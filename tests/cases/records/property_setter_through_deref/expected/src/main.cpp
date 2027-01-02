@@ -41,7 +41,7 @@ void via_g_int_ptr(G<int32_t>* p) {
 //     # generic setter at a record T through Ptr
 //     p.v = Inner(14)  # tpyc: nullable(p)
 void via_g_rec_ptr(G<Inner>* p) {
-    ::tpy::none_attr(p, "v").set_v(Inner(14));
+    ::tpy::none_attr(p, "v").set_v(::tpy::as_mut_lvalue(Inner(14)));
 }
 
 
@@ -203,7 +203,7 @@ void main() {
     ::tpyapp::main::via_g_int_ptr(&gi);
     std::cout << "g_int_ptr" << " " << gi.v() << "\n" << ::tpy::check_signals;
     G<Inner> gr = G<Inner>(::tpy::as_mut_lvalue(Inner(0)));
-    gr.set_v(Inner(12));
+    gr.set_v(::tpy::as_mut_lvalue(Inner(12)));
     G<Inner>* pgr = &gr;
     std::cout << "g_rec" << " " << pgr->v().n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::via_g_rec_ptr(&gr);

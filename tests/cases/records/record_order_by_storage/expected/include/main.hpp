@@ -1023,8 +1023,8 @@ struct PropHolder {
     // def value(self) -> Own[PropOuter.Inner]:  # tpyc: ok
     PropOuter::Inner value() const;
 
-    // def value(self, value: PropOuter.Inner) -> None:  # tpyc: warning(/never consumed/)
-    void set_value(PropOuter::Inner&& value);
+    // def value(self, value: PropOuter.Inner) -> None:  # tpyc: ok
+    void set_value(PropOuter::Inner& value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PropHolder";
 };
 
@@ -1801,10 +1801,10 @@ inline PropOuter::Inner PropHolder::value() const {
     return PropOuter::Inner();
 }
 
-// # The setter's parameter takes the getter's type, Own[PropOuter.Inner].
-// def value(self, value: PropOuter.Inner) -> None:  # tpyc: warning(/never consumed/)
+// # The parameter is lent, whatever ownership the getter's result has.
+// def value(self, value: PropOuter.Inner) -> None:  # tpyc: ok
 //     print("property set", value.n)
-inline void PropHolder::set_value(PropOuter::Inner&& value) {
+inline void PropHolder::set_value(PropOuter::Inner& value) {
     std::cout << "property set" << " " << value.n << "\n" << ::tpy::check_signals;
 }
 

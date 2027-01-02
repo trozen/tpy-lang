@@ -289,7 +289,7 @@ class _Walk:
                              TpyName)):
             return InitEffects.NO
         if isinstance(expr, TpyFieldAccess):
-            if expr.resolved_property is not None or expr.property_setter:
+            if expr.resolved_property is not None:
                 return InitEffects.YES
             return self._body_value(expr.obj, rec, subst)
         if isinstance(expr, TpyUnaryOp) and expr.op in ("-", "+"):
