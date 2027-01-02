@@ -237,3 +237,5 @@ using ::tpy::BigInt;
 using ::tpy::BaseException;
 using ::tpy::Exception;
 using ::tpy::StopIteration;
+// Generated code writes a text as `"x"sv`; a module may have any namespace.
+using namespace std::string_view_literals;
