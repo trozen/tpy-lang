@@ -878,6 +878,13 @@ class MethodAnalyzer:
         expr.none_use = None
         try:
             result = self._analyze_method_call_impl(expr)
+            callee = expr.resolved_function_info
+            if (expr.method == "__del__" and callee is not None
+                    and callee.is_method):
+                # A destructor has no name C++ can call. Asked of the resolved
+                # callee: a Callable field or a module function may have the
+                # name too.
+                raise self.ctx.error("'__del__' cannot be called directly", expr)
             # Walks after sema must see only the resolved receiver, never its alternative.
             expr.subscript_callee = None
             return result

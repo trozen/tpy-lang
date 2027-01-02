@@ -1,0 +1,1 @@
+main.py:13: error: '__del__' is the destructor and cannot be bound to another function
