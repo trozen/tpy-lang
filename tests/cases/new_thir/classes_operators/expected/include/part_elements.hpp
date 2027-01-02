@@ -11,8 +11,6 @@ struct Points;
 struct Found;
 struct Taken;
 
-using namespace std::string_view_literals;
-
 struct Row {
     int64_t a{};
     int64_t b{};

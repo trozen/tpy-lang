@@ -7,8 +7,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 std::string LAST{};
 Ends* OF_MODULE{};
 

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_append {
 
-using namespace std::string_view_literals;
-
 // def grows(n: int32) -> str:
 //     t = ""
 //     for i in range(n):

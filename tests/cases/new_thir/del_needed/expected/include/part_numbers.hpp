@@ -10,8 +10,6 @@ struct Ends;
 struct Plain;
 struct Made;
 
-using namespace std::string_view_literals;
-
 struct Kept {
     ::tpy::BigInt big;
     ::tpy::Bytes raw;

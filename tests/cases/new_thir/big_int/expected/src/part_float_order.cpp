@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_float_order {
 
-using namespace std::string_view_literals;
-
 // def say(x: float) -> float:
 //     print("say", x)
 //     return x

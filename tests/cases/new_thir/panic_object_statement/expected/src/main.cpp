@@ -3,8 +3,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 // # The warnings are right: nothing keeps the two objects, which end with the function.
 // def take(p: Own[P], new: Own[P], k: int32, q: P) -> int32:  # tpyc: warning(/'p' is never/) warning(/'new' is never/)
 //     print("never")

@@ -11,8 +11,6 @@ struct Both;
 struct Neither;
 struct Holder;
 
-using namespace std::string_view_literals;
-
 struct Flag {
     std::string name;
     int32_t left{};

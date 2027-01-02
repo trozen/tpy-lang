@@ -6,8 +6,6 @@
 
 namespace tpyapp::part_names {
 
-using namespace std::string_view_literals;
-
 // def parameter(print: int32) -> None:
 //     # The parameter is a number; the builtin is reached through its module.
 //     builtins.print("param", print + 1)

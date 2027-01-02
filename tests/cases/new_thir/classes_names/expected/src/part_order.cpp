@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_order {
 
-using namespace std::string_view_literals;
-
 // def two(a: P, b: P) -> None:
 //     print("two", a.name)
 //     print("two", b.name)

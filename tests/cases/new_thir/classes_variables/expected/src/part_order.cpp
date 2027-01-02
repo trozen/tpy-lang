@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_order {
 
-using namespace std::string_view_literals;
-
 // def give(b: Box, name: str) -> Box:
 //     print("give", name)
 //     b.n += 1

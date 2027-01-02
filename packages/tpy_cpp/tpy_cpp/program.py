@@ -26,7 +26,6 @@ _OWNED = "__tpy_owned_"
 # What names of C++ begin with that the output has everywhere: `std::string`, `tpy::BigInt` in what
 # the library declares. A class of such a name would be meant in its module.
 _QUALIFIERS = frozenset({"std", "tpy"})
-_LITERALS = "using namespace std::string_view_literals;"
 
 
 @dataclass(frozen=True)
@@ -66,12 +65,10 @@ class _Function:
 
       `declared`: what declares it, in its class for one of a class.
       `lines`: the function itself, but for an `inline` before it.
-      `has_sv`: it has a text written as `"x"sv`.
       `starts`: the fields that a constructor gives their values before its body runs.
     """
     declared: str = ""
     lines: tuple[str, ...] = ()
-    has_sv: bool = False
     starts: frozenset[str] = frozenset()
 
 
@@ -133,8 +130,6 @@ class _Printer:
                 self.worked_out_late.add(g.place)
             if g.place.owner is None:
                 self.constants[g.place.module].append(g)
-        # The modules of whose constants a text in the header is written as `"x"sv`.
-        self.sv_in: set[str] = set()
         printed = [m for m in self.program.modules if m.code is not None or self.classes[m.name]
                    or self.functions[m.name] or self.variables[m.name] or self.constants[m.name]]
         needs = {m.name: self.in_header(m.name) for m in printed}
@@ -202,10 +197,7 @@ class _Printer:
         """What something in the header of the module `at` starts with."""
         printer = Worked(Typing(self.index, None), lambda g: self.variable(g, at, *hidden),
                          self.types(at, *hidden), self.with_headers)
-        text = within(printer.value(v), Level.ANY)
-        if printer.has_sv:
-            self.sv_in.add(at)
-        return text
+        return within(printer.value(v), Level.ANY)
 
     def constant(self, g: GlobalDecl, where: str, *hidden: frozenset[str]) -> str:
         """A constant of a module or, with `static` as `where`, of a class."""
@@ -321,8 +313,6 @@ class _Printer:
                   *(f"extern {v};" for v in variables), *([""] if variables else [])]
         structs = [line for c in self.classes[m.name]
                    for line in self.struct(c, by_class.get(c.id.name, ()), done, declared)]
-        if any(done[f.id].has_sv for f in here) or m.name in self.sv_in:
-            header += [_LITERALS, ""]
         header += [*constants, *([""] if constants else []), *structs]
         # A default of a function may name a constant of a class, and no class needs a function.
         free = [*declared(alone), *([f"void {_INIT}();"] if code is not None else [])]
@@ -335,11 +325,9 @@ class _Printer:
                 "static bool __initialized = false;", "if (__initialized) return;",
                 "__initialized = true;", "", *init.lines)), "}", ""]
         used = dict.fromkeys(self.used((*there, *([code] if code is not None else []))))
-        has_sv = init.has_sv or any(done[f.id].has_sv for f in there)
         cpp = [_GENERATED, f'#include "{home.header}"',
                *self.include(o for o in used if o != m.name), "",
                f"namespace {home.namespace} {{", "",
-               *((_LITERALS, "") if has_sv else ()),
                *(f"{v}{{}};" for v in variables), *([""] if variables else []),
                *bodies, f"}} // namespace {home.namespace}"]
         if m.name == self.program.entry:
@@ -471,7 +459,7 @@ class _Printer:
             if f.id not in self.codes:
                 lines = [f"{result} {of}{head} {{", *indented(lines), "}"]
             shown = f"{result} {name}({self.declared_params(f, owner, body)}){const}"
-            return _Function(shown, tuple(lines), body.has_sv)
+            return _Function(shown, tuple(lines))
         return _Function()
 
     def declared_params(self, f: FunctionDecl, owner: ClassId | None, body: Body) -> str:
@@ -520,7 +508,7 @@ class _Printer:
         if lines:
             first += [*indented(lines), "}"]
         return _Function(f"explicit {name}({self.declared_params(f, owner, body)})", tuple(first),
-                         body.has_sv, frozenset(starts))
+                         frozenset(starts))
 
     def destructor(self, f: FunctionDecl, owner: ClassId, body: Body) -> _Function:
         name = self.cpp_name(owner.name)
@@ -529,7 +517,7 @@ class _Printer:
             # An error that leaves a destructor ends the program, so a Ctrl-C waits for its end.
             first.append("::tpy::DeferSignals __tpy_defer_signals;")
         return _Function(f"~{name}()", (
-            f"{name}::~{name}() {{", *indented((*first, *body.lines())), "}"), body.has_sv)
+            f"{name}::~{name}() {{", *indented((*first, *body.lines())), "}"))
 
     def first_values(self, c: ClassDecl, starts: Mapping[str, str]) -> Iterator[tuple[str, str]]:
         """What the fields of a new object begin with, in their order: `starts`, and an object that

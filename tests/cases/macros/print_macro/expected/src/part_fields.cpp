@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_fields {
 
-using namespace std::string_view_literals;
-
 // def by_two_names(a: str) -> None:
 //     s = Doc(a + ", which is on the heap")
 //     q = s

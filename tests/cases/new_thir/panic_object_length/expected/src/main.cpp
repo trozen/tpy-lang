@@ -3,8 +3,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 // def main() -> None:
 //     bag = Bag(1)
 //     print(bool(bag))

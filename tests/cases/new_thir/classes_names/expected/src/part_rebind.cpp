@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_rebind {
 
-using namespace std::string_view_literals;
-
 // def one() -> None:
 //     q = P(1, "first")
 //     r = q

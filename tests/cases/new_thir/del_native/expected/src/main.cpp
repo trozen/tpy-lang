@@ -3,8 +3,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 // def main() -> None:
 //     # By the name of a C++ function.
 //     s = text(Ends(1).t)

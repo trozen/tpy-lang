@@ -15,8 +15,6 @@ struct Holds;
 extern int32_t total;
 extern Ends* m;
 
-using namespace std::string_view_literals;
-
 struct Ends {
     std::string name;
     bool __tpy_owned_ = true;

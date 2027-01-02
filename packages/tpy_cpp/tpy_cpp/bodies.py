@@ -98,8 +98,6 @@ class Worked:
                  with_headers: Collection[str]) -> None:
         self.typing, self.global_name, self.types = typing, global_name, types
         self.with_headers = with_headers
-        # Whether a text is written as `"x"sv`, which C++ has to be told the meaning of.
-        self.has_sv = False
 
     def value(self, v: Value) -> Text:
         if isinstance(v, Literal):
@@ -128,7 +126,6 @@ class Worked:
         return f"{self.types.text(t)}({given})", Level.MADE
 
     def constant(self, v: Literal, typed: bool) -> Text:
-        self.has_sv |= has_suffix(v, typed)
         return self.types.typed_literal(v) if typed else self.types.literal(v)
 
     def operation(self, v: Op) -> Text:

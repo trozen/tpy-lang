@@ -159,12 +159,6 @@ def test_a_text_that_cpp_cannot_have_is_an_error() -> None:
         printed(ExprStmt(call(SAY.id, text("\ud800"), gives=UNIT)))
 
 
-def test_what_the_suffix_means_is_said_only_where_it_is_used() -> None:
-    said = "using namespace std::string_view_literals;"
-    assert said in printed(ExprStmt(call(SAY.id, text("a"), gives=UNIT)), whole=True)
-    assert said not in printed(ExprStmt(call(SAME.id, text("a"), gives=STR)), whole=True)
-
-
 def test_variables_and_parameters() -> None:
     params = (("p", STR), ("q", STR), ("r", BYTES))
     v, w, o, c = (Local(n) for n in ("v", "w", "o", "c"))

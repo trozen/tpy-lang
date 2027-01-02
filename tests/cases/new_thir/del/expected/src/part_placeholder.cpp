@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_placeholder {
 
-using namespace std::string_view_literals;
-
 // def made(k: int32) -> Own[Unset]:
 //     u = Unset(k)
 //     print("unset", u.k)

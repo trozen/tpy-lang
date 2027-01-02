@@ -8,8 +8,6 @@ namespace tpyapp::part_places {
 struct Ends;
 struct Box;
 
-using namespace std::string_view_literals;
-
 struct Ends {
     std::string name;
     bool __tpy_owned_ = true;

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_hidden {
 
-using namespace std::string_view_literals;
-
 // def main() -> None:
 //     a = Own()
 //     print("module", a.first)

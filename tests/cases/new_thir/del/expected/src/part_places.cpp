@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_places {
 
-using namespace std::string_view_literals;
-
 // def look(e: Ends) -> int32:
 //     return len(e.name)
 int32_t look(Ends& e) {

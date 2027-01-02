@@ -8,8 +8,6 @@ namespace tpyapp::fixtures {
 struct Point;
 struct Pair;
 
-using namespace std::string_view_literals;
-
 struct Point {
     ::tpy::BigInt n;
     std::string name;

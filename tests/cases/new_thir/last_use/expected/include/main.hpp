@@ -11,8 +11,6 @@ extern std::string G;
 extern ::tpy::Bytes B;
 extern ::tpy::BigInt big;
 
-using namespace std::string_view_literals;
-
 struct Doc {
     std::string text;
     ::tpy::Bytes raw;

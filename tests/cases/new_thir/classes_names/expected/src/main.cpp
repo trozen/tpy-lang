@@ -8,8 +8,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 // def show(p: Point) -> None:
 //     print("show", p.name)
 //     print("show", p.x)

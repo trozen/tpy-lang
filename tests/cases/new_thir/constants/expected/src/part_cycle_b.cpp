@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_cycle_b {
 
-using namespace std::string_view_literals;
-
 // def main() -> None:
 //     print("cycle", part_cycle_a.of_second())
 //     print("cycle", part_cycle_a.First().add(Second()) + Second().add(part_cycle_a.First()))

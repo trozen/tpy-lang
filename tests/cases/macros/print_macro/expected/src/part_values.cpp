@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_values {
 
-using namespace std::string_view_literals;
-
 // def values() -> None:
 //     i: int = 2 ** 70
 //     a: int8 = -5

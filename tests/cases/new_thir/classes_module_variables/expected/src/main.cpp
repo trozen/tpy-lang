@@ -3,8 +3,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 int32_t n{};
 P* p{};
 P* q{};

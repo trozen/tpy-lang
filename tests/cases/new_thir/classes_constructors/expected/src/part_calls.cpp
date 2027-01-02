@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_calls {
 
-using namespace std::string_view_literals;
-
 // def grow(t: Tree, n: int32) -> int32:
 //     t.n += 10
 //     t.name = "grown, long enough for the heap"

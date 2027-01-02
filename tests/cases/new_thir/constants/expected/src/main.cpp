@@ -11,8 +11,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 int32_t started{};
 
 // def numbers() -> None:

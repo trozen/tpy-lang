@@ -8,8 +8,6 @@ namespace tpyapp::part_looks {
 struct P;
 struct Shown;
 
-using namespace std::string_view_literals;
-
 struct P {
     int32_t n{};
     std::string name;

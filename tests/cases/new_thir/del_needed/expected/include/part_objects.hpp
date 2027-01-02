@@ -8,8 +8,6 @@ namespace tpyapp::part_objects {
 struct Ends;
 struct Holder;
 
-using namespace std::string_view_literals;
-
 struct Ends {
     std::string name;
     int32_t n{};

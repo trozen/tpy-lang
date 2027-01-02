@@ -12,8 +12,6 @@ struct Turned;
 extern ::tpyapp::fixtures::Doc* M;
 extern std::string G;
 
-using namespace std::string_view_literals;
-
 struct Two {
     std::string first;
     std::string second;

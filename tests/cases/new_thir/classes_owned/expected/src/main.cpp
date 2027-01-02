@@ -3,8 +3,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 // def take(p: Own[P]) -> Own[P]:
 //     p.n += 1
 //     return p

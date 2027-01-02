@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_views {
 
-using namespace std::string_view_literals;
-
 // def read_before(d: Doc, a: str) -> None:
 //     s = Doc(a + "1", b"", 0)
 //     v = s.text

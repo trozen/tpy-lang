@@ -7,8 +7,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 Line* whole{};
 ::tpyapp::parts::Point* part{};
 

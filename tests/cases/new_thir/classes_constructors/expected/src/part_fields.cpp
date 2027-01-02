@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_fields {
 
-using namespace std::string_view_literals;
-
 // def show(a: readonly[All]) -> None:
 //     print("fields", a.yes)
 //     print("fields", a.x)

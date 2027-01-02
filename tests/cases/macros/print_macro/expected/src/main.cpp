@@ -6,8 +6,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 int32_t counter{};
 std::string name{};
 

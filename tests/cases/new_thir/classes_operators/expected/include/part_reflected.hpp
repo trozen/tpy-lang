@@ -7,8 +7,6 @@ namespace tpyapp::part_reflected {
 
 struct Down;
 
-using namespace std::string_view_literals;
-
 struct Down {
     int32_t n{};
 

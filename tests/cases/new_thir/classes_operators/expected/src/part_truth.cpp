@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_truth {
 
-using namespace std::string_view_literals;
-
 // def make(name: str, n: int32) -> Own[Flag]:
 //     print("make", name)
 //     return Flag(name, n)

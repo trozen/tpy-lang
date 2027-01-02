@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_hidden {
 
-using namespace std::string_view_literals;
-
 // def main() -> None:
 //     f = Field(1)
 //     c = f.Color

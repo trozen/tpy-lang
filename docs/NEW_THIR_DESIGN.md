@@ -737,7 +737,7 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     operands do not ask, see above.
   - `t += x` is `t = ::tpy::str_concat(std::move(t), x);`, there is no second form for it. An error in `x` leaves `t` as it was.
   - A constant for a native function is `"x"sv`, as C++ compares two plain ones by their addresses. Anywhere else it is
-    `"x"`, but for one with a zero byte. Constant bytes are `::tpy::bytes_literal("x", 1)`.
+    `"x"`, but for one with a zero byte. The runtime says what `sv` means, once, for all generated code. Constant bytes are `::tpy::bytes_literal("x", 1)`.
     A view that is stored in bytes of their own goes into the memory they have, `t = v;`, as for a text. The operator of `Bytes`
     looks whether `v` is a part of `t`, which a vector does not allow.
   - Sema settles on `StrView` for a local that it wants to hold as a view. That is its own answer to the question above, so the

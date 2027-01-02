@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_adopts_bytes {
 
-using namespace std::string_view_literals;
-
 // def on_either_side(s: bytes):
 //     t = s + b"."
 //     t = by_value(t, t + b"!")

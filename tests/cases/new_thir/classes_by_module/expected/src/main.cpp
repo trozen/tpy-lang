@@ -6,8 +6,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 ::tpyapp::shapes::Point* at{};
 ::tpyapp::shapes::Point* also{};
 int32_t i{};

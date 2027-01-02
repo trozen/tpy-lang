@@ -3,8 +3,6 @@
 
 namespace tpyapp::noisy {
 
-using namespace std::string_view_literals;
-
 // def say(n: int32) -> None:
 //     print("noisy", n)
 void say(int32_t n) {

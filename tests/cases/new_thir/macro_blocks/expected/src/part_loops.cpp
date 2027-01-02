@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_loops {
 
-using namespace std::string_view_literals;
-
 // def around(n: int32):
 //     for i in range(n):
 //         if i == 1:

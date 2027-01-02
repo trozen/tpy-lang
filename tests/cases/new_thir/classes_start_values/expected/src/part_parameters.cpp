@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_parameters {
 
-using namespace std::string_view_literals;
-
 // def add(a: int32, b: int32 = LIMIT, c: int32 = 7, raw: bytes = b"a\0") -> int32:
 //     if raw != b"a\0":
 //         return 0

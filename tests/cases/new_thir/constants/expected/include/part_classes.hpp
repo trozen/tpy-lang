@@ -9,8 +9,6 @@ struct Item;
 struct Totals;
 struct Answers;
 
-using namespace std::string_view_literals;
-
 inline constexpr int32_t BASE = 3;
 inline const ::tpy::BigInt WHOLE = ::tpy::BigInt(40);
 inline const ::tpy::BigInt BIG = ::tpy::BigInt::from_str("100000000000000000000000");

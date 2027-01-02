@@ -12,8 +12,6 @@ extern std::string LONG;
 extern ::tpyapp::part_looks::P* p;
 extern std::string s;
 
-using namespace std::string_view_literals;
-
 struct R {
     std::string name;
     ::tpy::BigInt big;

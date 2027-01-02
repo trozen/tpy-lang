@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_imports {
 
-using namespace std::string_view_literals;
-
 // def read() -> None:
 //     print("from a package", METER + SHORT)
 //     print("package.name", units.METER + units.SHORT)

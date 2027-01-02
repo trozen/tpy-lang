@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_made {
 
-using namespace std::string_view_literals;
-
 // def main() -> None:
 //     b = Bare()
 //     b.n = 1

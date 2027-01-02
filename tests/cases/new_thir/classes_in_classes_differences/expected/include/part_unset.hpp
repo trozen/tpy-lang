@@ -14,8 +14,6 @@ struct Inside;
 struct Outside;
 struct Bare;
 
-using namespace std::string_view_literals;
-
 struct Loud {
     int32_t n{};
     std::string s{};

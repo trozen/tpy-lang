@@ -236,10 +236,6 @@ def test_a_field_with_a_default(t: Type, value: Any, cpp: str) -> None:
         FieldDecl("n", I32), FieldDecl("m", t, Literal(value, t)))), CLASSES[1])
     header = files(classes=classes)["main"].header
     assert f"    {cpp}\n" in header
-    # C++ has to be told what `sv` means before the class that uses it.
-    sv = "using namespace std::string_view_literals;"
-    assert (sv in header) == ("sv" in cpp)
-    assert sv not in header[header.index("struct P {"):]
     # A constructor that sets the field takes nothing away: the one for a placeholder does not.
     fn = number(init(Store(through("self", "n"), num(1)),
                      Store(through("self", "m"), Literal(value, t))))
@@ -370,7 +366,6 @@ def test_the_variables_of_a_class() -> None:
     assert ("struct P {\n    static inline int32_t new_{3};\n"
             '    static constexpr std::string_view text = "a\\000b"sv;\n\n    int32_t n{};\n') in header
     assert "extern" not in header
-    assert header.index("using namespace std::string_view_literals;") < header.index("struct P {")
     assert "return ::tpy::add_check<int32_t>(P::new_, ::app::other::A::n);" in header
     assert '#include "other.hpp"' in header
     assert "::app::main::P::new_ = P;" in header
@@ -970,16 +965,6 @@ def test_headers_that_would_include_each_other() -> None:
         assert f'#include "{name}.hpp"\n#include "{other}.hpp"\n' in code
         assert f"\n{cls}::{cls}()\n    : n(1) {{}}\n" in code
         assert f"void {cls}::eat(::app::{other}::{seen}& " in code
-
-
-def test_the_header_can_have_texts_as_the_bodies_need_them() -> None:
-    say = FunctionDecl(FuncId("other", None, "say"), (ParamDecl("s", STR),), UNIT, NativeFunction(
-        Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}), may_interrupt=False)
-    for fn, where in ((method("start", body=(ExprStmt(run(say, text("x"))),)), "header"),
-                      (func("start", body=(ExprStmt(run(say, text("x"))),)), "code")):
-        got = files(say, fn)["main"]
-        assert [k for k in ("header", "code")
-                if "\nusing namespace std::string_view_literals;\n" in getattr(got, k)] == [where]
 
 
 def test_a_variable_of_a_module_needs_the_header_of_its_class() -> None:

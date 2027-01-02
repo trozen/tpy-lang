@@ -3,8 +3,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 std::string G{};
 ::tpy::BigInt big{};
 int32_t count{};

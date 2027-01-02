@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_functions {
 
-using namespace std::string_view_literals;
-
 // def by_for(k: int) -> None:
 //     p = Point(0, "none")
 //     for i in range(k):

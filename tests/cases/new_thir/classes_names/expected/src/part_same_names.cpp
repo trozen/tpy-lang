@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_same_names {
 
-using namespace std::string_view_literals;
-
 // def bump(q: Q) -> None:
 //     q.n += 10
 void bump(Q& q) {

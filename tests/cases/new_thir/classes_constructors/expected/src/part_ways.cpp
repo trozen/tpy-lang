@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_ways {
 
-using namespace std::string_view_literals;
-
 // def branches() -> None:
 //     # The parameter gets another value before a field has one.
 //     print("Clamped", Clamped(-4).x)

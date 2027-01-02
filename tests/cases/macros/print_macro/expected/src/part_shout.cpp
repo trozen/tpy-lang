@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_shout {
 
-using namespace std::string_view_literals;
-
 // def print(x: str) -> None:
 //     plain("shout: " + x)
 void print(std::string_view x) {

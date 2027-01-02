@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_methods {
 
-using namespace std::string_view_literals;
-
 // def look(c: readonly[Counted]) -> int32:
 //     return c.part().n + c.number(10)
 int32_t look(const Counted& c) {

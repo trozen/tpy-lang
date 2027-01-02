@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_saved {
 
-using namespace std::string_view_literals;
-
 // def two_sums(a: str, b: str, c: str, d: str) -> str:
 //     # The left sum is made before the right one runs.
 //     return (a + b) + (c + d)

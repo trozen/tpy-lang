@@ -20,8 +20,6 @@ extern std::string last;
 extern ::tpy::Bytes bits;
 extern ::tpy::BigInt big;
 
-using namespace std::string_view_literals;
-
 struct Plain {
     int32_t b{};
     int32_t a{};

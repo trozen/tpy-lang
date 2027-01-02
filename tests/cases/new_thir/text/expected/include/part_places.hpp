@@ -5,8 +5,6 @@
 
 namespace tpyapp::part_places {
 
-using namespace std::string_view_literals;
-
 // def with_a_name_later(n: int32) -> str:
 std::string with_a_name_later(int32_t n);
 

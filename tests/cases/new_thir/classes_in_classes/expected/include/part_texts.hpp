@@ -8,8 +8,6 @@ namespace tpyapp::part_texts {
 
 struct Pair;
 
-using namespace std::string_view_literals;
-
 struct Pair {
     ::tpyapp::parts::Point a;
     ::tpyapp::parts::Point b;

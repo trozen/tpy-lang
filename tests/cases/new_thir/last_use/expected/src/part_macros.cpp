@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_macros {
 
-using namespace std::string_view_literals;
-
 // def read_afterwards(d: Doc, a: str) -> None:
 //     t = a + ", for a macro"
 //     # The macro changes a text of its own.

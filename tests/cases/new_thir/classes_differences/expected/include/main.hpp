@@ -12,8 +12,6 @@ struct Early;
 extern std::string LONG;
 extern P* g;
 
-using namespace std::string_view_literals;
-
 struct P {
     int32_t n{};
     std::string name;

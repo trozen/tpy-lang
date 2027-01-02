@@ -8,8 +8,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 ::tpyapp::shapes::Point* left{};
 ::tpyapp::shapes::Point* right{};
 ::tpyapp::part_truth::Flag* flag{};

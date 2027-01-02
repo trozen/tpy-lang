@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_locals {
 
-using namespace std::string_view_literals;
-
 // def to_locals(a: str) -> str:
 //     one = a + ", in a local"
 //     # `two` changes later, so it needs a text of its own: that of `one`.

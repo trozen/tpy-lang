@@ -7,8 +7,6 @@ namespace tpyapp::main {
 
 struct Bag;
 
-using namespace std::string_view_literals;
-
 struct Bag {
     int32_t n{};
 

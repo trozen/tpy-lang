@@ -12,8 +12,6 @@ struct Around;
 struct Ways;
 struct Used;
 
-using namespace std::string_view_literals;
-
 struct Loud {
     ::tpy::BigInt n{};
     int32_t k{};

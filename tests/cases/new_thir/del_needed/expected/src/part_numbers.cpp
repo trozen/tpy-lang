@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_numbers {
 
-using namespace std::string_view_literals;
-
 // def fields(k: Kept) -> None:
 //     e = Ends(10 ** 30)
 //     # Both are read at the end: copied.

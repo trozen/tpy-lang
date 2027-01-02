@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_own {
 
-using namespace std::string_view_literals;
-
 // def print(x: str, y: str) -> None:
 //     plain("own " + x + y)
 void print(std::string_view x, std::string_view y) {

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_constants {
 
-using namespace std::string_view_literals;
-
 // def given(s: str) -> int32:
 //     return len(s)
 int32_t given(std::string_view s) {

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_counters {
 
-using namespace std::string_view_literals;
-
 // def in_its_variable(s: Sum, n: int) -> None:
 //     for i in range(n, n + 3):
 //         # Stays a copy, or the loop would go on from another number.

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_core {
 
-using namespace std::string_view_literals;
-
 // def plain(s: str) -> str:
 //     # What a function gives is always a text of its own.
 //     return s

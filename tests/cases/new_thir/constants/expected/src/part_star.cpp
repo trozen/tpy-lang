@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_star {
 
-using namespace std::string_view_literals;
-
 // def taken(n: int32 = INCH, s: str = UNIT) -> int32:
 //     print("default", s)
 //     return n + METER

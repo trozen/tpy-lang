@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_order {
 
-using namespace std::string_view_literals;
-
 // def of_class(n: int32 = Limits.LOW) -> int32:
 //     return n
 int32_t of_class(int32_t n) {

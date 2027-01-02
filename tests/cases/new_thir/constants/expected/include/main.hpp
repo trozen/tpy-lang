@@ -9,8 +9,6 @@ struct Reader;
 
 extern int32_t started;
 
-using namespace std::string_view_literals;
-
 inline constexpr int32_t BASE = 3;
 inline constexpr int32_t TWICE = ::tpy::add_check<int32_t>(::tpy::mul_check<int32_t>(BASE, 2), 1);
 inline constexpr int32_t NEGATIVE = ::tpy::neg_check<int32_t>(BASE);

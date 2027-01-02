@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_texts {
 
-using namespace std::string_view_literals;
-
 // def rename(p: Pair) -> None:
 //     p.a.name = long("renamed")
 void rename(Pair& p) {

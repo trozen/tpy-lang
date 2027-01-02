@@ -9,8 +9,6 @@ struct Ends;
 struct Unset;
 struct Holder;
 
-using namespace std::string_view_literals;
-
 struct Ends {
     int32_t n{};
     bool __tpy_owned_ = true;

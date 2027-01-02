@@ -3,8 +3,6 @@
 
 namespace tpyapp::parts {
 
-using namespace std::string_view_literals;
-
 // def long(name: str) -> str:
 //     return name + ", long enough for the heap"
 std::string long_(std::string_view name) {

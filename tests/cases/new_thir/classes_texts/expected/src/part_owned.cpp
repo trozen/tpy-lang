@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_owned {
 
-using namespace std::string_view_literals;
-
 // # The warnings that `p` is never consumed are right: it is changed, and ends with the function.
 // def show(p: Own[T], s: str) -> None:  # tpyc: warning(/never consumed/)
 //     p.name = "changed, long enough for the heap"

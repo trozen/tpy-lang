@@ -5,8 +5,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 ::tpyapp::fixtures::Point* g{};
 int32_t i{};
 ::tpyapp::fixtures::Point* h{};

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_kept {
 
-using namespace std::string_view_literals;
-
 // def pick(d: Doc, s: str) -> Doc:
 //     print(s)
 //     return d

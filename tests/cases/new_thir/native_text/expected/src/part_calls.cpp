@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_calls {
 
-using namespace std::string_view_literals;
-
 // def texts(s: str, u: str):
 //     own = s + u
 //     view = s

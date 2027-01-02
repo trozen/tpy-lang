@@ -15,8 +15,6 @@ struct Around;
 extern std::string KEPT;
 extern std::string SEEN;
 
-using namespace std::string_view_literals;
-
 struct Text {
     std::string name;
 

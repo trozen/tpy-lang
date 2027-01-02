@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_loops {
 
-using namespace std::string_view_literals;
-
 // def in_each_round(d: Doc, a: str) -> None:
 //     for i in range(3):
 //         s = Doc(a + "1", b"", 0)

@@ -7,8 +7,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 // def used() -> None:
 //     # No name of `shapes` stands here, only an object of its class.
 //     w = where(4)

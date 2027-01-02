@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_unset {
 
-using namespace std::string_view_literals;
-
 // def unset() -> None:
 //     a = Sometimes(True)
 //     print("set", a.loud.n)

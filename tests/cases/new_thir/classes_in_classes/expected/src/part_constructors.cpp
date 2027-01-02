@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_constructors {
 
-using namespace std::string_view_literals;
-
 // def constructors() -> None:
 //     a = Around(1)
 //     a.late.second.n += 1

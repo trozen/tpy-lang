@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_jumps {
 
-using namespace std::string_view_literals;
-
 // def left() -> None:
 //     a = P(0, "a")
 //     for i in range(5):

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_objects {
 
-using namespace std::string_view_literals;
-
 // def puts(h: Holder, c: Own[Ends]) -> None:
 //     o = Holder()
 //     # The object that is there ends with the store behind this and needs its text: copied.

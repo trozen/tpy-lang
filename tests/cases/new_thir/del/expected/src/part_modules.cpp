@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_modules {
 
-using namespace std::string_view_literals;
-
 // def modules() -> None:
 //     a = Noisy(1)
 //     # The same class without a `__del__`.

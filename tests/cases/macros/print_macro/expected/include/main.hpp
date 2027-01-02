@@ -10,8 +10,6 @@ struct Tag;
 extern int32_t counter;
 extern std::string name;
 
-using namespace std::string_view_literals;
-
 struct Tag {
     std::string text;
     int32_t n{};

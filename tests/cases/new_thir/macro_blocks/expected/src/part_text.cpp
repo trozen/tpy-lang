@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_text {
 
-using namespace std::string_view_literals;
-
 // def in_the_macro(s: str) -> str:
 //     # Its variable is handed over to `+=`, as nobody needs the shorter text.
 //     return ended(s)

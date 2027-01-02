@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_counters {
 
-using namespace std::string_view_literals;
-
 // def in_its_variable(n: int):
 //     for i in range(n, n + 3):
 //         print(taken(i))

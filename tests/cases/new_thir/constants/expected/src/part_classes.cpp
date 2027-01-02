@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_classes {
 
-using namespace std::string_view_literals;
-
 // def fields() -> None:
 //     a = Item()
 //     a.change()

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_types {
 
-using namespace std::string_view_literals;
-
 // def whole(n: int) -> int:
 //     show(n)
 //     show(n + 1)

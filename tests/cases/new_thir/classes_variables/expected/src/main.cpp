@@ -6,8 +6,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 Item* item{};
 std::string top{};
 

@@ -6,8 +6,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 std::string last{};
 ::tpy::Bytes bits{};
 ::tpy::BigInt big{};

@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_second_names {
 
-using namespace std::string_view_literals;
-
 // def looks(s: str) -> str:
 //     a = s
 //     b = a

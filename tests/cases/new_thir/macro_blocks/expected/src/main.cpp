@@ -6,8 +6,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 int32_t pypy__tpy_m_x{};
 int32_t N{};
 std::string G{};

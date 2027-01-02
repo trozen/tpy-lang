@@ -17,8 +17,6 @@ extern Item* G;
 extern Item* H;
 extern ::tpyapp::limits::Far* F;
 
-using namespace std::string_view_literals;
-
 struct Item {
     int32_t k{::tpyapp::limits::LIMIT};
     int32_t m{16};

@@ -10,8 +10,6 @@ struct Late;
 struct Early;
 struct Sum;
 
-using namespace std::string_view_literals;
-
 struct Clamped {
     int32_t y{};
     int32_t x{};

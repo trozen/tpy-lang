@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_loops {
 
-using namespace std::string_view_literals;
-
 // def rounds() -> None:
 //     total = 0
 //     for i in range(3):

@@ -3,8 +3,6 @@
 
 namespace tpyapp::fixtures {
 
-using namespace std::string_view_literals;
-
 // def same(d: Doc) -> Doc:
 //     return d
 Doc& same(Doc& d) {

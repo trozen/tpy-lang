@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_reflected {
 
-using namespace std::string_view_literals;
-
 // def make(n: int32) -> Own[Down]:
 //     print("make", n)
 //     return Down(n)

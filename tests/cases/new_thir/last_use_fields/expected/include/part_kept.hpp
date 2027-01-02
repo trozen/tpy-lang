@@ -9,8 +9,6 @@ namespace tpyapp::part_kept {
 struct Pair;
 struct Halfway;
 
-using namespace std::string_view_literals;
-
 struct Pair {
     std::string first;
     std::string second;

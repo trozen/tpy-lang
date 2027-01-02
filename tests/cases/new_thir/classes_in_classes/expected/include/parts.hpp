@@ -9,8 +9,6 @@ struct Point;
 struct Lid;
 struct Box;
 
-using namespace std::string_view_literals;
-
 struct Point {
     ::tpy::BigInt x;
     std::string name;

@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_owned {
 
-using namespace std::string_view_literals;
-
 // def stored(d: Doc, s: Own[Doc]) -> None:
 //     d.text = s.text
 void stored(::tpyapp::fixtures::Doc& d, ::tpyapp::fixtures::Doc&& s) {

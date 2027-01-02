@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_places {
 
-using namespace std::string_view_literals;
-
 // def with_a_name_later(n: int32) -> str:
 //     out = ""
 //     for i in range(n):

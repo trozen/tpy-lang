@@ -137,7 +137,7 @@ class Types:
 
 
 def has_suffix(v: Literal, typed: bool) -> bool:
-    """Whether a constant is written as `"x"sv`, which C++ has to be told the meaning of.
+    """Whether a constant is written as `"x"sv`.
     `typed`: by `typed_literal`. Without the suffix it is a pointer: two of these are compared
     by where they point, and C++ looks for the end itself, at the first zero byte."""
     return isinstance(v.value, str) and (typed or "\0" in v.value)

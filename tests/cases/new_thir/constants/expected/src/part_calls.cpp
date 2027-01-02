@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_calls {
 
-using namespace std::string_view_literals;
-
 // def bump() -> int:
 //     Count.changing += 1
 //     return Count.changing

@@ -8,8 +8,6 @@ namespace tpyapp::main {
 struct Part;
 struct Whole;
 
-using namespace std::string_view_literals;
-
 struct Part {
     std::string first;
     std::string second;

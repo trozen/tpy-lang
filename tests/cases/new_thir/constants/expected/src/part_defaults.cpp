@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_defaults {
 
-using namespace std::string_view_literals;
-
 // def plain(n: int32 = BASE, s: str = NAME) -> int32:
 //     print("plain", s)
 //     return n

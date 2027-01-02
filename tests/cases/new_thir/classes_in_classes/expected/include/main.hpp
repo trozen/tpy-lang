@@ -12,8 +12,6 @@ struct Frame;
 extern Line* whole;
 extern ::tpyapp::parts::Point* part;
 
-using namespace std::string_view_literals;
-
 struct Line {
     ::tpyapp::parts::Point a;
     ::tpy::BigInt width;

@@ -6,8 +6,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 Item* G{};
 Item* H{};
 ::tpyapp::limits::Far* F{};

@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_texts {
 
-using namespace std::string_view_literals;
-
 // def card(name: str) -> Own[Card]:
 //     print("card", name)
 //     return Card(name)

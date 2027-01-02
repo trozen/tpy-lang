@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_elements {
 
-using namespace std::string_view_literals;
-
 // def key(n: int32) -> int32:
 //     print("key", n)
 //     return n

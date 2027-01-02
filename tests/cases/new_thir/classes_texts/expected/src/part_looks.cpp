@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_looks {
 
-using namespace std::string_view_literals;
-
 // def noisy(p: P) -> P:
 //     p.n += 1
 //     print("noisy", p.n)

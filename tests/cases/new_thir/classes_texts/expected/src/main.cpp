@@ -5,8 +5,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 std::string LONG{};
 ::tpyapp::part_looks::P* p{};
 std::string s{};

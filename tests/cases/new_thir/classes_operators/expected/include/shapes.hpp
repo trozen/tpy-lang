@@ -8,8 +8,6 @@ namespace tpyapp::shapes {
 struct Point;
 struct Text;
 
-using namespace std::string_view_literals;
-
 struct Point {
     int32_t n{};
 

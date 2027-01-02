@@ -14,8 +14,6 @@ extern std::string G;
 extern ::tpy::BigInt big;
 extern int32_t count;
 
-using namespace std::string_view_literals;
-
 struct Changes {
     int32_t n{};
     std::string t;

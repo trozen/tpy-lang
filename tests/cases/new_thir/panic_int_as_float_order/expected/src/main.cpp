@@ -3,8 +3,6 @@
 
 namespace tpyapp::main {
 
-using namespace std::string_view_literals;
-
 // def say(x: float) -> float:
 //     print("say", x)
 //     return x

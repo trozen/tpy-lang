@@ -8,8 +8,6 @@ namespace tpyapp::part_kept {
 struct Doc;
 struct Pair;
 
-using namespace std::string_view_literals;
-
 struct Doc {
     std::string text;
 

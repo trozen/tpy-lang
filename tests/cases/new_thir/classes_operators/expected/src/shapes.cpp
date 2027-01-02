@@ -3,8 +3,6 @@
 
 namespace tpyapp::shapes {
 
-using namespace std::string_view_literals;
-
 // def give(n: int32, name: str) -> Own[Point]:
 //     print("give", name)
 //     return Point(n)

@@ -9,8 +9,6 @@ struct Ends;
 struct Plain;
 struct Holder;
 
-using namespace std::string_view_literals;
-
 struct Ends {
     ::tpy::BigInt n;
     std::string t;

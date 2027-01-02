@@ -4,8 +4,6 @@
 
 namespace tpyapp::part_kept {
 
-using namespace std::string_view_literals;
-
 // def read_later(d: Doc, a: str) -> str:
 //     s = Doc(a + "1", b"", 0)
 //     d.text = s.text

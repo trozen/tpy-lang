@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_classes {
 
-using namespace std::string_view_literals;
-
 // def down(n: int32) -> int32:
 //     while n > 0:
 //         n -= 1

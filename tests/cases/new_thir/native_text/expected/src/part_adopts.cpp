@@ -3,8 +3,6 @@
 
 namespace tpyapp::part_adopts {
 
-using namespace std::string_view_literals;
-
 // def on_either_side(s: str):
 //     t = s + "."
 //     t = by_value(t, t + "!")
