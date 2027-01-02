@@ -1,0 +1,19 @@
+end 1
+end a text that is long enough for the heap
+name a text that is long enough for the heap
+end 2
+end a text that is long enough for the heap
+template 2
+end 3
+end a text that is long enough for the heap
+inner 3
+end 4
+end a text that is long enough for the heap
+range 0
+range 1
+range 2
+range 3
+plain 5
+named 6
+end 6
+end a text that is long enough for the heap

@@ -176,8 +176,7 @@ def _refused_itself(c: Cls) -> Iterator[NotSupported]:
     for is_it, what in ((info.type_params, "a generic class"),
                         (info.implemented_protocols, "a class with a base class"),
                         ("." in info.name, "a class inside another one"),
-                        (is_value(c), "a class whose objects are values"),
-                        (info.declared_nocopy, "@nocopy")):
+                        (is_value(c), "a class whose objects are values")):
         if is_it:
             yield NotSupported(None, what)
     for f in info.class_constants.values():
@@ -223,9 +222,10 @@ def _class_in(c: Cls, t: TpyType) -> Cls | None:
         and not info.is_native else None
 
 
-# The special methods that a body can call, with an operator or by name.
+# The special methods that a program can have: a body calls them, with an operator or by name, but
+# for `__del__`, which runs where an object ends.
 _SPECIAL = frozenset({"__init__", "__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__",
-                      "__bool__", "__len__", "__getitem__", "__setitem__"})
+                      "__bool__", "__len__", "__getitem__", "__setitem__", "__del__"})
 
 
 def _is_pair(methods: Sequence[FunctionInfo]) -> bool:

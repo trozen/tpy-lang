@@ -105,12 +105,14 @@ class Keep(Enum):
       `VALUE`: a number, by value.
       `VIEW`: a text, bytes or a big int, as a view of the one that is there.
       `OWN`: a text, bytes or a big int, as a copy of its own.
+      `TAKEN`: the same, but taken out of a new object without a name, which needs it no more.
       `REF`: an object, by a reference to it.
       `OBJECT`: a new object, itself; also where the operand is a reference that lends it.
     """
     VALUE = "value"
     VIEW = "view"
     OWN = "own"
+    TAKEN = "taken"
     REF = "ref"
     OBJECT = "object"
 
@@ -255,13 +257,16 @@ class MirResult:
       `counter`: a loop over numbers -> what it counts in.
       `moves`: a value that something may take over -> whether it may. These are the operands
           that the result of a native function may take over: the function declares it
-          (`adopts`), and the value has something to take over; and what a store or `return`
-          gives where that is a read of a type that is expensive to copy, unless the store is to
-          a variable that only looks at it. Yes: it has just been made, or the read hands over
-          what the variable or field has. It is about the read or value itself, so for one that
-          is saved it is no: whatever takes it takes the variable that it is saved in (`Saves`).
+          (`adopts`), and the value has something to take over; and what a store or `return` gives,
+          or a loop over numbers counts by, where that is a read of a type that is expensive to
+          copy, unless the store is to a variable that only looks at it. Yes: it has just been made,
+          or the read hands over what the variable or field has. It is about the read or value
+          itself, so for one that is saved it is no: whatever takes it takes the variable that it is
+          saved in (`Saves`).
           Each of these has an answer. A read that none of them asks about has none, and is
-          not moved.
+          not moved. One of a part of an object without a name may be moved by the target by
+          itself, where it is lent to a native function: that is wrong if something runs at the
+          end of the object, and nobody notices it otherwise.
       `fails`: a value -> how it can fail.
       `leading`: in a constructor, the stores that initialize its fields; None in
           any other function.

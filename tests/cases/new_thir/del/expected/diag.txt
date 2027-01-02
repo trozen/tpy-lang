@@ -1,0 +1,1 @@
+part_placeholder.py:19: warning: field 'e' is not initialized before the constructor body; until it is set it holds a default value (in CPython, the attribute would not exist)

@@ -165,7 +165,8 @@ def test_a_failing_end_stands_only_where_something_can_fail() -> None:
 
 
 def test_a_call_without_a_result_ends_its_block() -> None:
-    quiet = FunctionDecl(FuncId("lib", None, "quiet"), (), UNIT, NativeFunction(effects()))
+    quiet = FunctionDecl(FuncId("lib", None, "quiet"), (), UNIT, NativeFunction(effects()),
+                         may_interrupt=False)
     assert text(f(ExprStmt(call(quiet.id, gives=UNIT)), result=UNIT), quiet) == """\
 body f
   bb0:

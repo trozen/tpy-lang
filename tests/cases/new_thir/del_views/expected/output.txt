@@ -1,0 +1,32 @@
+statement the first text, long enough for the heap
+statement 1000000000000000000000000000000
+statement 2
+quiet the first text, long enough for the heap
+quiet 1000000000000000000000000000000
+quiet 1
+callee the first text, long enough for the heap
+takes +the first text, long enough for the heap
+callee 10
+puts the first text, long enough for the heap
+replaced 2
+round the first text, long enough for the heap
+round ++the first text, long enough for the heap
+operands 134
+returned 13
+returned 4
+again 1
+again 0
+recursive the first text, long enough for the heap
+recursive --the first text, long enough for the heap
+again 0
+recursive --the first text, long enough for the heap
+renamed 1
+renamed 25
+renamed 25
+renamed the first text, long enough for the heap
+renamed 77
+renamed 1
+renamed 55
+renamed 20
+renamed the first text, long enough for the heap
+renamed 77

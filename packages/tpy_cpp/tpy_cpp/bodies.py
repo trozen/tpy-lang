@@ -15,7 +15,7 @@ from tpy_thir import (
     Count, ExprStmt, Field, FixedInt, Float, ForEach, FuncId, FunctionDecl, FunctionKind, Global,
     If, Index, Literal, Local, LocalKind, Logic, LogicOp, Move, Op, ParamDecl, Place, Pointee, Read,
     Ref, Return, Stmt, Store, Type, Typing, Unit, Value, While, expensive_to_copy, gives_constant,
-    gives_new, known_step, new_object, view_can_change, walk,
+    gives_new, in_new_object, known_step, new_object, target_of, view_can_change, walk,
 )
 from tpy_thir import Operation as O
 
@@ -285,8 +285,9 @@ class Body(Worked):
         self.me = fn.params[0].name if method else None
         self.given_here = fn.params[1:] if method else fn.params
         self.numbered = {n.number: n for n in walk(fn.statements) if isinstance(n, Value)}
-        # The operands that run before the rest, by their number.
+        # The operands that run before the rest, by their number, and how each is kept.
         self.saved: dict[int, str] = {}
+        self.keeps: dict[int, Keep] = {}
         # The variables that are declared at a statement or value, by its number.
         self.new: dict[int | None, list[str]] = {}
         # The lists of statements that variables are declared in.
@@ -526,9 +527,9 @@ class Body(Worked):
             kept = "" if constant else self.fresh(name)
             # The body is printed even where this has no C++, as after a condition.
             with self.gaps.within(self.fn, s):
-                text = self.unit_text(v, v.number)
                 if constant:
-                    return text
+                    return self.unit_text(v, v.number)
+                text = self.unit_text(self.answered(v), v.number, own=True)
                 out.append(f"{t} {kept} = {text[0]};")
             return kept, Level.PRIMARY
 
@@ -627,6 +628,7 @@ class Body(Worked):
             looks = keep is Keep.VIEW
             if looks is not self.is_view(v) or isinstance(t, Ref) is not (keep is Keep.REF):
                 raise NotPrinted("a value that runs early and is no copy", v)
+            self.keeps[number] = keep
             how, text = ((self.types.shared(t), self.at(v, Level.ANY)) if looks else
                          (self.types.text(t), self.owned(v)))
             self.saved[number] = self.fresh("s")
@@ -661,8 +663,8 @@ class Body(Worked):
         return text
 
     def answered(self, v: Value) -> Value:
-        """`v`, whose value a store or `return` takes. Without an answer whether it may take that
-        over this is an error, not a copy that nobody notices."""
+        """`v`, whose value a store, `return` or loop takes. Without an answer whether it may take
+        that over this is an error, not a copy that nobody notices."""
         last = _last(v)
         t = self.typing.value(last)
         if isinstance(last, Read) and t is not None and self.expensive(t):
@@ -674,6 +676,29 @@ class Body(Worked):
         """Whether whoever takes the value takes over what the variable or field has."""
         return (isinstance(v, Read) and v.number is not None and v.number in self.result.moves
                 and self.result.moves[v.number])
+
+    def stays_there(self, v: Read) -> bool:
+        """Whether its place still needs the value where something new is made of it."""
+        t = self.typing.value(v)
+        if t is None or not self.expensive(t):
+            return False
+        assert v.number is not None
+        if v.number in self.keeps:
+            return self.keeps[v.number] is Keep.OWN
+        if v.number in self.result.moves:
+            return not self.result.moves[v.number]
+        # Nobody has asked about a value that is only lent. C++ would still move it out, as into a
+        # native function that takes it by value, so it stays where something may read it at the end.
+        return self.read_later(v.place)
+
+    def read_later(self, p: Place) -> bool:
+        """Whether something runs where the object without a name ends that this is a part of."""
+        if not in_new_object(p):
+            return False
+        while isinstance(p, Field):
+            p = p.place
+        assert isinstance(p, Pointee)
+        return bool(self.index.run_at_end(target_of(self.typing.value(p.value))))
 
     def is_view(self, v: Value) -> bool:
         """Whether it is a view of a constant: also where steps give it, nothing ends with them."""
@@ -711,7 +736,10 @@ class Body(Worked):
         if isinstance(v, Move) and isinstance(t, ClassType):
             return f"std::move({self.whole(self.object(v.place))[0]})", Level.PRIMARY
         if isinstance(v, Copy) and t is not None:
-            return self.new_of(t, self.lent(v.value, True)[0])
+            found = self.referred(v.value)
+            text = self.whole(found)[0]
+            # Out of a part of what has no name C++ would move what it holds.
+            return self.new_of(t, f"::tpy::as_lvalue({text})" if found[1] is _By.NEW else text)
         if isinstance(v, Read):
             return self.place(v.place, v), Level.PRIMARY
         if isinstance(v, Call):
@@ -811,8 +839,9 @@ class Body(Worked):
             return self.global_name(p)
         if isinstance(p, Field):
             text, by = self.object(p.place)
-            if by is _By.NEW and isinstance(at, Store):
-                # C++ stores nothing to a part of what has no name.
+            if by is _By.NEW and (isinstance(at, Store) or self.stays_there(at)):
+                # C++ stores nothing to a part of what has no name, and would move out of it what
+                # the end of the object may still read.
                 text, by = f"::tpy::as_mut_lvalue({text})", _By.NAME
             return self.member((text, by), self.cpp_name(p.name))
         raise NotPrinted(p, at)

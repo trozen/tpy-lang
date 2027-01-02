@@ -230,7 +230,7 @@ class Maker:
                          *[lambda: self.body(3)] * 2))()
         f = FunctionDecl(id, params, self.type(), body, r.choice(tuple(FunctionKind)), type_params,
                          self.some(self.local) if isinstance(body, tuple) else (),
-                         r.random() < 0.3)
+                         r.random() < 0.3, may_interrupt=r.random() < 0.5)
         if not isinstance(body, tuple) or r.random() < 0.3:
             return f
         lines = iter(range(10 ** 9))

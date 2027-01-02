@@ -157,6 +157,14 @@ class Declarations:
                                         "parameters are not a type and a length")
             if native.like not in (None, Str(), Bytes()):
                 self.bad("declaration", f"{name} is like neither a str nor bytes")
+        if c.value and self.index.known_at_end(ClassType(c.id)):
+            self.bad("end", f"{name} is a value type, and __del__ runs where an object of it ends")
+        elif c.copyable is not None and c.id not in self.index.own_copy and (
+                c.id in self.index.enders or any(
+                    self.index.known_at_end(f.type) and not self.index.copyable(f.type)
+                    for f in c.known_fields)):
+            # The end of each copy would run it once more, for something that was made once.
+            self.bad("end", f"{name} can be copied, and __del__ runs where an object of it ends")
         for p in c.copyable or ():
             if p not in self.typing.kinds:
                 self.bad("declared", f"no type parameter {p}")
@@ -256,6 +264,8 @@ class Declarations:
         if isinstance(x, (Literal, Op, Convert, Construct)):
             written = (x.type,)
         elif isinstance(x, Call):
+            if self.index.is_end(x.target.func):
+                self.bad("end", f"a call of {self.names.func(x.target.func)}")
             written = (x.type, *self.not_numbers(x.type_args))
         elif isinstance(x, ForEach) and isinstance(x.source, Walk):
             written = (x.source.element, *self.not_numbers(x.source.iter_args),
@@ -277,6 +287,13 @@ class Declarations:
             return
         if owner in self.index.protocols and f.body is not None:
             self.bad("declaration", "a function that a protocol asks for has a body")
+        if self.index.is_end(f.id):
+            if self.index.enders[owner] != f.id:
+                self.bad("end", f"a second __del__ of {self.names.cls(owner)}")
+            if (f.kind, len(f.params), f.result) != (FunctionKind.METHOD, 1, Unit()) \
+                    or not isinstance(f.params[0].type, Ref):
+                self.bad("end", "__del__ is a method that takes only a reference to the object, "
+                                "and gives nothing")
         if f.kind is FunctionKind.FUNCTION:
             return
         if not f.params:

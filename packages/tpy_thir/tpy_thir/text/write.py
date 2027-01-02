@@ -14,8 +14,9 @@ the same. `f#2` is the overload of `f` with that number. `$` is put
 before what would be taken for something else: a type parameter named like a
 built-in type, and the number of a parameter whose name does not say which.
 
-It leaves nothing out: programs that differ have different texts. A program the
-checker refuses can be written too, for a look at what is wrong.
+It leaves nothing out but one thing: programs that differ have different texts. Whether a
+function may be interrupted is told of a `__del__` only, as nobody asks it of another one. A
+program the checker refuses can be written too, for a look at what is wrong.
 """
 
 from __future__ import annotations
@@ -168,6 +169,8 @@ class _Writer:
             out.append(f"  kind {f.kind.value}")
         if f.noalloc:
             out.append("  noalloc")
+        if f.may_interrupt and self.index.is_end(f.id):
+            out.append("  may_interrupt")
         if native is not None:
             if native.effects != Effects():
                 out.append("  effects " + "; ".join(self.effects(native.effects)))

@@ -279,6 +279,33 @@ def _circle_of_objects(n: int) -> str:
                           f"    f{(k + 1) % n}(q)\n" for k in range(n))
 
 
+_END = ("class C$:\n    n: int32\n    def __init__(self) -> None:\n        self.n = $\n"
+        "    def __del__(self) -> None:\n        h$(self.n)\n"
+        "def h$(n: int32) -> None:\n    w = n\n")
+
+
+def _ends(n: int) -> str:
+    """Classes with a `__del__` that calls something, and a function that makes one of each."""
+    return _each(n, _END) + "def f() -> None:\n" + _each(n, "    c$ = C$()\n")
+
+
+def _ends_in_one(n: int) -> str:
+    """Where one object ends, so do many others."""
+    return (_each(n, _END) + "class All:\n" + _each(n, "    c$: C$\n")
+            + "    def __init__(self) -> None:\n" + _each(n, "        self.c$ = C$()\n")
+            + "def f() -> None:\n    a = All()\n")
+
+
+def _ends_in_ends(n: int) -> str:
+    """An object in an object, and so on: with each level one more `__del__` runs."""
+    return ("class C0:\n    n: int32\n    def __init__(self) -> None:\n        self.n = 0\n"
+            + "".join(f"class C{k}:\n    c: C{k - 1}\n    n: int32\n"
+                      f"    def __init__(self) -> None:\n        self.c = C{k - 1}()\n"
+                      f"        self.n = {k}\n    def __del__(self) -> None:\n"
+                      f"        self.n = self.c.n\n" for k in range(1, n))
+            + f"def f() -> None:\n    c = C{n - 1}()\n")
+
+
 def _module_code(n: int) -> str:
     return _SAY + _each(n, "X$ = say($)\n")
 
@@ -328,8 +355,9 @@ def _work(source: str, folder: Path) -> tuple[int, int]:
 
 
 # Here the answer itself grows faster: the lines of each level are set further in. And of a list
-# that is twice as deep one more step is needed to find what is around it.
-_LIMITS = {_depth: 2.04, _first_set: 2.04, _objects_in_arms: 2.04}
+# that is twice as deep one more step is needed to find what is around it. At each level of objects
+# in objects everything that runs at the levels below is joined, which is little work for each.
+_LIMITS = {_depth: 2.04, _first_set: 2.04, _objects_in_arms: 2.04, _ends_in_ends: 2.5}
 
 
 @pytest.mark.parametrize("shape, size", [
@@ -341,6 +369,7 @@ _LIMITS = {_depth: 2.04, _first_set: 2.04, _objects_in_arms: 2.04}
     (_text_views, 40), (_macros, 15),
     (_classes, 20), (_classes_of_module, 20), (_fields, 30), (_objects, 20), (_one_name, 40),
     (_objects_in_arms, 20), (_circle_of_objects, 30),
+    (_ends, 20), (_ends_in_one, 20), (_ends_in_ends, 20),
     (_module_code, 40), (_modules, 25),
 ], ids=lambda x: x.__name__.strip("_") if callable(x) else "")
 def test_twice_the_program_more_is_twice_the_work_more(

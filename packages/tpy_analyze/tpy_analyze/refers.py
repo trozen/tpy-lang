@@ -181,6 +181,7 @@ class Refers:
           parameter whose type is the class, and in a constructor `self`, which nobody else has
           yet. With it that of what a variable of a module may refer to, where one may be this
           object.
+      `made`: `self` of a constructor, if the function is one.
       `names`: for each reference what it may refer to, wherever it is stored in the function.
           The variables of modules that the function stores to are among them, with the objects
           that they get here.
@@ -198,6 +199,7 @@ class Refers:
         self.variables = {name: 1 << k for k, name in enumerate(types, first)}
         first += len(types)
         self.objects: dict[str, int] = {}
+        self.made: str | None = None
         self.names: dict[str | Global, int] = {}
         self.owned: list[tuple[int, ClassId]] = []
         # Where the block of each of these objects starts, in this order, and its variable.
@@ -209,6 +211,8 @@ class Refers:
             c = t.target if isinstance(t, Ref) and new else t
             if isinstance(c, ClassType) and c.id in shared.first:
                 self.objects[name] = 1 << first
+                if new:
+                    self.made = name
                 self._starts.append(first)
                 self._holders.append(name)
                 if name in {p.name for p in fn.params} and not new:
@@ -339,14 +343,13 @@ class Refers:
         """The fields that a copy reads."""
         return self.shared.fields(self.of(v.value), _class(self.typing.value(v)))
 
-    def by_caller(self, bits: int, call: Call) -> int:
-        """What a call of a function does with these bits, here: a field of what the function
-        is given is that field of what the arguments refer to. What it has for itself is left
-        out."""
+    def by_caller(self, bits: int, passed: Mapping[ClassId, int], func: FuncId) -> int:
+        """What `func` does with these bits, here: a field of what it is given is that field of
+        what it is `passed`. What it has for itself is left out."""
         shared = self.shared
         given, out = bits & shared.given, bits & shared.all & ~shared.given
         if given:
-            for c, objects in self.passed(call).items():
+            for c, objects in passed.items():
                 first = shared.start + shared.first[c]
                 touched = given >> first & (1 << shared.size[c]) - 1
                 if touched:
@@ -354,8 +357,8 @@ class Refers:
                     out |= objects * touched
                     given ^= touched << first
             if given:
-                raise ValueError(f"no argument of {call.target.func.name} has what the call"
-                                 f" touches: {shared.told(given)}")
+                raise ValueError(f"nothing passed to {func.name} has what it touches:"
+                                 f" {shared.told(given)}")
         return out
 
     def may_be(self, bits: int) -> int:

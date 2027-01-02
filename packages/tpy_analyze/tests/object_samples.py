@@ -82,7 +82,7 @@ def method(name: str, *more: tuple[str, Type], of: ClassType = C, result: Type =
     return FunctionDecl(FuncId(of.id.module, of.id.name, name), (
         ParamDecl("self", Ref(of, readonly)),
         *(ParamDecl(n, t, owned=isinstance(t, ClassType)) for n, t in more)), result, body,
-        FunctionKind.METHOD)
+        FunctionKind.METHOD, may_interrupt=False)
 
 
 def to(fn: FunctionDecl, *args: Value) -> Call:
@@ -96,7 +96,8 @@ def run(fn: FunctionDecl, *args: Value) -> ExprStmt:
 O_INIT = FunctionDecl(
     FuncId("main", "O", "__init__"), (
         ParamDecl("self", OUTER), ParamDecl("a", C, owned=True), ParamDecl("b", C, owned=True)),
-    UNIT, (Store(at("*self.i"), move("a")), Store(at("*self.j"), move("b"))), FunctionKind.INIT)
+    UNIT, (Store(at("*self.i"), move("a")), Store(at("*self.j"), move("b"))), FunctionKind.INIT,
+                      may_interrupt=False)
 # `self.n = 9`, `self.name = "renamed"`, `return self`, and one that gives what it is given.
 RESET = method("reset", body=(put("*self.n", 9),))
 RENAME = method("rename", body=(Store(at("*self.name"), text("renamed")),))
@@ -113,12 +114,21 @@ HELPERS = (C_INIT, D_INIT, O_INIT, RESET, RENAME, CHAIN, SAME, LOOKS, MIX)
 def program(*functions: FunctionDecl) -> Program:
     """The numbers are there, and nothing in it breaks a rule of THIR."""
     given = {fn.id for fn in functions}
+    # Nobody can copy an object whose end runs code.
+    ends = {fn.id.owner for fn in functions if fn.id.name == "__del__"}
+    ends |= {"O"} if "C" in ends else set()
+
+    def copyable(c: ClassType) -> tuple[str, ...] | None:
+        return None if c.id.name in ends else ()
+
     p = Program((Module("lib"), Module("main")), tuple(
         number(fn) if fn.native is None else fn
         for fn in (*LIBRARY, *(h for h in HELPERS if h.id not in given), *functions)),
-        (ClassDecl(C.id, (), (FieldDecl("n", I32), FieldDecl("name", STR)), copyable=()),
-         ClassDecl(D.id, (), (FieldDecl("n", I32),), copyable=()),
-         ClassDecl(O.id, (), (FieldDecl("i", C), FieldDecl("j", C)), copyable=())), (),
+        (ClassDecl(C.id, (), (FieldDecl("n", I32), FieldDecl("name", STR)),
+                   copyable=copyable(C)),
+         ClassDecl(D.id, (), (FieldDecl("n", I32),), copyable=copyable(D)),
+         ClassDecl(O.id, (), (FieldDecl("i", C), FieldDecl("j", C)),
+                   copyable=copyable(O))), (),
         (GlobalDecl(G, I32), GlobalDecl(GC, REF), GlobalDecl(GD, OTHER), GlobalDecl(GO, OUTER)),
         "main")
     assert check(p) == ()

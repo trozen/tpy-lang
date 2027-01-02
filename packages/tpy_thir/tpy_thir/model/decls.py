@@ -284,6 +284,8 @@ class FunctionDecl:
       `type_params`: those of its class or protocol, then its own.
       `locals`: its local variables, without the parameters.
       `noalloc`: the source promises that it allocates nothing.
+      `may_interrupt`: running it may come to a place where a Ctrl-C is raised. Every maker
+          says it, as no value is right for one that forgot to ask.
       `lines`: the source line of a node, by the number of the node.
 
     Parameters and locals have different names. A function that a protocol asks for
@@ -297,6 +299,7 @@ class FunctionDecl:
     type_params: tuple[TypeParam, ...] = ()
     locals: tuple[LocalDecl, ...] = ()
     noalloc: bool = False
+    may_interrupt: bool = field(kw_only=True)
     lines: Mapping[int, int] = field(default_factory=dict)
 
     @property

@@ -50,7 +50,7 @@ def f(params: dict[str, Type], result: Type, *body: Stmt, types: tuple[TypeParam
     return FunctionDecl(
         FuncId("__main__", None, "f"), tuple(ParamDecl(n, t, owned) for n, t in params.items()),
         result, body, type_params=types,
-        locals=tuple(LocalDecl(n, t) for n, t in (locals or {}).items()))
+        locals=tuple(LocalDecl(n, t) for n, t in (locals or {}).items()), may_interrupt=False)
 
 
 def get(name: str) -> ReadPlace:

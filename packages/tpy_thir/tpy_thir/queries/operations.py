@@ -35,6 +35,14 @@ def new_object(v: Value) -> Store | None:
     return None
 
 
+def in_new_object(p: Place) -> bool:
+    """Whether it is a field of an object without a name, or of a part of one."""
+    inside = isinstance(p, Field)
+    while isinstance(p, Field):
+        p = p.place
+    return inside and isinstance(p, Pointee) and new_object(p.value) is not None
+
+
 def operands(v: Op | Convert | Call | Construct | Copy | Read | Borrow | Move
              ) -> tuple[Value, ...]:
     """The operands of `v` in the order they run. All of them do, before `v` itself."""

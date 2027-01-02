@@ -31,30 +31,32 @@ G = Global("main", None, "G")
 
 def native(name: str, cpp: str, *params: str) -> FunctionDecl:
     return FunctionDecl(FuncId("lib", None, name), tuple(ParamDecl(p, I32) for p in params), I32,
-                        NativeFunction(Effects(), {"cpp": Binding(BindingKind.TEMPLATE, cpp)}))
+                        NativeFunction(Effects(), {"cpp": Binding(BindingKind.TEMPLATE, cpp)}),
+                        may_interrupt=False)
 
 
 TWICE = native("twice", "({0} + {0})", "a")
 SWAP = native("swap", "sub({1}, {0})", "a", "b")
 OUT = FunctionDecl(FuncId("lib", None, "out"), (ParamDecl("a", I32),), UNIT, NativeFunction(
-    Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}))
+    Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}), may_interrupt=False)
 MORE = native("more", "f({0}, {1})", "a")
 TYPED = native("typed", "static_cast<{cpp}>({0})", "a")
 DIGIT = native("digit", "f({\u0660})", "a")
 PAIR = native("pair", "g({0}), {1}", "a", "b")
 PLUS = native("plus", "{0} + 1", "a")
 LENDS = FunctionDecl(FuncId("lib", None, "lends"), (), Char(), NativeFunction(
-    Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "text()")}))
+    Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "text()")}), may_interrupt=False)
 BOUND = FunctionDecl(FuncId("lib", None, "bound"), (ParamDecl("a", I32),), I32, NativeFunction(
-    Effects(), {"cpp": Binding(BindingKind.FUNCTION, "bound")}))
+    Effects(), {"cpp": Binding(BindingKind.FUNCTION, "bound")}), may_interrupt=False)
 UNBOUND = FunctionDecl(FuncId("lib", None, "unbound"), (ParamDecl("a", I32),), I32,
-                       NativeFunction(Effects()))
+                       NativeFunction(Effects()), may_interrupt=False)
 FOREIGN = FunctionDecl(FuncId("headers", None, "foreign"), (ParamDecl("a", I32),), I32,
-                       NativeFunction(Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "x({0})")}))
-VOID = number(FunctionDecl(FuncId("other", None, "nothing"), (), UNIT, ()))
+                       NativeFunction(Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "x({0})")}),
+                       may_interrupt=False)
+VOID = number(FunctionDecl(FuncId("other", None, "nothing"), (), UNIT, (), may_interrupt=False))
 BRACED = native("braced", "f({{1}}, {0})", "a")
 OTHER = FunctionDecl(FuncId("other", None, "new"), (ParamDecl("n", I32),), I32,
-                     (Return(read("n")),))
+                     (Return(read("n")),), may_interrupt=False)
 
 
 def add(a: Value, b: Value) -> Value:
@@ -137,7 +139,7 @@ def f(*statements: Stmt, result: Any = I32, **locals: Any) -> Any:
     params = (("n", I32), ("b", BOOL))
     got = func("f", *params, result=result, body=statements)
     return number(FunctionDecl(got.id, got.params, result, statements, locals=tuple(
-        LocalDecl(name, t) for name, t in locals.items())), lambda n: 1)
+        LocalDecl(name, t) for name, t in locals.items()), may_interrupt=False), lambda n: 1)
 
 
 def value(v: Any) -> str:
@@ -151,7 +153,8 @@ def test_the_files_of_a_program() -> None:
     fib = FunctionDecl(fib.id, fib.params, I32, (
         If(less(n, num(2)), (Return(n),)),
         Return(add(call(fib.id, op("sub", n, num(1), checks=("overflow",)), gives=I32),
-                   call(fib.id, op("sub", n, num(2), checks=("overflow",)), gives=I32)))))
+                   call(fib.id, op("sub", n, num(2), checks=("overflow",)), gives=I32)))),
+                       may_interrupt=False)
     found = files(number(fib), code=(Store(G, call(fib.id, num(5), gives=I32)),))
     assert list(found) == ["other", "main"]
     assert found["main"].header == """\
@@ -313,7 +316,7 @@ def test_a_value_that_nothing_takes_is_marked_so() -> None:
 
 def test_a_text_takes_a_comparison_in_parentheses() -> None:
     flag = FunctionDecl(FuncId("lib", None, "flag"), (ParamDecl("b", BOOL),), BOOL, NativeFunction(
-        Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "!{0}")}))
+        Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "!{0}")}), may_interrupt=False)
     for v, text in ((less(num(1), num(2)), "(1 < 2)"), (read("b"), "b"),
                     (Logic(LogicOp.OR, read("b"), read("b")), "(b || b)"),
                     (op("not", read("b"), type=BOOL), "(!b)")):
@@ -535,7 +538,7 @@ def test_a_variable_of_a_module_without_cpp_does_not_hide_the_rest() -> None:
 def test_functions_that_cpp_cannot_tell_apart_are_an_error() -> None:
     def g(number_: int, takes: Any) -> FunctionDecl:
         return number(FunctionDecl(FuncId("main", None, "g", number_), (ParamDecl("a", takes),),
-                                   UNIT, ()))
+                                   UNIT, (), may_interrupt=False))
 
     header = files(g(0, I32), g(1, BOOL))["main"].header
     assert "void g(int32_t a);\nvoid g(bool a);" in header
@@ -1034,12 +1037,14 @@ def test_a_saved_number_of_the_type_int_is_a_copy() -> None:
 
 
 def test_how_a_loop_over_numbers_of_the_type_int_goes() -> None:
-    def printed(start: Value, stop: Value, step: Value, counter: Counter = Counter.SAME) -> str:
+    def printed(start: Value, stop: Value, step: Value, counter: Counter = Counter.SAME,
+                moved: bool = False) -> str:
         fn = number(replace(
             func("f", ("n", BIG), result=UNIT,
                  body=(ForEach(Local("i"), Count(start, stop, step), (Continue(),)),)),
             locals=(LocalDecl("i", BIG),)), lambda n: 1)
-        return body(fn, replace(counts(fn, counter), storage=Table(
+        return body(fn, replace(counts(fn, counter), moves=Table(
+            "moves", {k: moved for _, k in reads_given(fn)}), storage=Table(
             "storage", {"n": Storage.VIEW, "i": Storage.OWN})))
 
     n, rest = read("n"), " {\n    continue;\n}"
@@ -1064,3 +1069,5 @@ def test_how_a_loop_over_numbers_of_the_type_int_goes() -> None:
         "    ::tpy::BigInt i = __i0;\n    continue;\n}")
     assert printed(n, n, num(1, BIG), Counter.SEPARATE).split("\n")[2] == (
         "for (::tpy::BigInt __i0 = std::move(__start0); __i0 < __stop0; ++__i0) {")
+    assert printed(n, n, n, moved=True).split("\n")[:3] == [
+        f"::tpy::BigInt __{name}0 = std::move(n);" for name in ("start", "stop", "step")]

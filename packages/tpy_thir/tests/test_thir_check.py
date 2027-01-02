@@ -46,24 +46,24 @@ QUEUE = ClassId("main", "Queue")  # gives numbers, when it is given away itself
 POINT_INIT = init_of(POINT, ("x", I32))
 PART_INIT = declare(FunctionDecl(FuncId("main", "Part", "__init__"),
                                  (ParamDecl("self", Ref(ClassType(PART))),), UNIT, (),
-                                 FunctionKind.INIT))
+                                 FunctionKind.INIT, may_interrupt=False))
 _HOLDER_OF_T = ClassType(HOLDER, (T,))
 HOLDER_INIT = declare(FunctionDecl(FuncId("main", "Holder", "__init__"),
                                    (ParamDecl("self", Ref(_HOLDER_OF_T)),), UNIT, (),
-                                   FunctionKind.INIT, params("T")))
+                                   FunctionKind.INIT, params("T"), may_interrupt=False))
 # `held[T]() -> &T`: an object of any type
 HELD = declare(FunctionDecl(FuncId("main", None, "held"), (), Ref(T), None, FunctionKind.FUNCTION,
-                            params("T")))
+                            params("T"), may_interrupt=False))
 # A constructor that is said to change nothing
 P_INIT_RO = declare(FunctionDecl(FuncId("main", "P", "__init__", 2),
                                  (ParamDecl("self", Ref(OBJECT, True)),), UNIT, None,
-                                 FunctionKind.INIT))
+                                 FunctionKind.INIT, may_interrupt=False))
 FUNCTIONS = (POINT_INIT, P_INIT_RO, PART_INIT, HOLDER_INIT, HELD,
              FunctionDecl(FuncId("main", "Queue", "__iter__"),
                           (ParamDecl("self", ClassType(QUEUE), owned=True),), iterator_of(I32),
-                          None, FunctionKind.METHOD),
+                          None, FunctionKind.METHOD, may_interrupt=False),
              FunctionDecl(OWN_COPY, (ParamDecl("self", Ref(ClassType(OWN), readonly=True)),),
-                          ClassType(OWN), None, FunctionKind.METHOD))
+                          ClassType(OWN), None, FunctionKind.METHOD, may_interrupt=False))
 TYPES = (
     ClassDecl(FROZEN, (), NativeClass()),
     ClassDecl(OWN, (), NativeClass(), copyable=()),
@@ -138,7 +138,7 @@ def start(t: Type, default: Value) -> Program:
 def parameter(default: Value, *globals: GlobalDecl) -> Program:
     """A function whose parameter starts with `default`."""
     fn = FunctionDecl(FuncId("main", None, "with_default"), (ParamDecl("n", I32, False, default),),
-                      UNIT, ())
+                      UNIT, (), may_interrupt=False)
     return replace(with_functions(with_body(), fn), globals=globals)
 
 
@@ -160,7 +160,7 @@ def method(*params: ParamDecl, kind: FunctionKind = FunctionKind.METHOD, owner: 
            result: Type = UNIT, name: str = "") -> Program:
     return declared(FunctionDecl(
         FuncId("main", owner, "__init__", 9) if kind is FunctionKind.INIT and not name else
-        FuncId("main", owner, name or "g"), params, result, (), kind))
+        FuncId("main", owner, name or "g"), params, result, (), kind, may_interrupt=False))
 
 
 def with_builtins(p: Program, **types: Type) -> Program:
@@ -198,15 +198,16 @@ FLOATS = [Literal(1.0, Float())] * 2
 # `first[T](xs: &readonly list[T]) -> borrowed readonly T`
 FIRST = declare(FunctionDecl(
     FuncId("main", None, "first"), (ParamDecl("xs", Ref(list_of(T), readonly=True)),),
-    Borrowed(T, readonly=True), None, type_params=params("T")))
+    Borrowed(T, readonly=True), None, type_params=params("T"), may_interrupt=False))
 # `shaped[I](x: borrowed I)`, declared with a protocol
 SHAPED = declare(FunctionDecl(FuncId("main", None, "shaped"),
                               (ParamDecl("x", Borrowed(TypeVar("I"))),), UNIT, None,
-                              FunctionKind.FUNCTION, params(I=ClassType(EQUATABLE))))
+                              FunctionKind.FUNCTION, params(I=ClassType(EQUATABLE)),
+                              may_interrupt=False))
 ROH = LocalDecl("roh", Ref(ClassType(HOLDER, (I32,)), True))
 # `lent[T](x: borrowed T)`
 LENT = declare(FunctionDecl(FuncId("main", None, "lent"), (ParamDecl("x", Borrowed(T)),), UNIT,
-                            None, FunctionKind.FUNCTION, params("T")))
+                            None, FunctionKind.FUNCTION, params("T"), may_interrupt=False))
 LOOKS = declare(replace(SHAPED, id=replace(SHAPED.id, name="looks"),
                         params=(ParamDecl("x", Borrowed(TypeVar("I"), True)),)))
 # `code()`: what the statements of module `main` would be
@@ -216,6 +217,23 @@ CODE = declare(replace(func("code", body=()), id=FuncId("main", None, "code")))
 def coded(code: FuncId | None) -> Program:
     p = program()
     return replace(p, modules=(*p.modules[:-1], Module("main", code)))
+
+
+# A class whose objects run something where they end, and one with such an object in it
+ENDS, AROUND = ClassId("main", "Ends"), ClassId("main", "Around")
+END = FunctionDecl(FuncId("main", "Ends", "__del__"), (ParamDecl("self", Ref(ClassType(ENDS))),),
+                   UNIT, (), FunctionKind.METHOD, may_interrupt=False)
+
+
+def end(**changes: Any) -> FunctionDecl:
+    return replace(END, **changes)
+
+
+def ending(*functions: FunctionDecl, copyable: tuple[str, ...] | None = None,
+           around: tuple[str, ...] | None = None, value: bool = False) -> Program:
+    return program(*functions, classes=(
+        ClassDecl(ENDS, (), (), value=value, copyable=copyable),
+        ClassDecl(AROUND, (), (FieldDecl("e", ClassType(ENDS)),), copyable=around)))
 
 
 def func_id(id: FuncId, *body: Stmt) -> FunctionDecl:
@@ -250,7 +268,7 @@ def asked_function(name: str, result: Type, type_params: tuple[TypeParam, ...] =
                    body: tuple[Stmt, ...] | NativeFunction | None = None) -> FunctionDecl:
     return FunctionDecl(FuncId(EQUATABLE.module, EQUATABLE.name, name),
                         (ParamDecl("self", Ref(SELF)),), result, body, FunctionKind.METHOD,
-                        type_params)
+                        type_params, may_interrupt=False)
 
 
 def asked(name: str, result: Type, type_params: tuple[TypeParam, ...] = (),
@@ -264,7 +282,7 @@ def stepping(name: str = "__iter__", owner: str | None = "list",
              more: tuple[ParamDecl, ...] = (), over_: Value | None = None) -> Program:
     """A loop whose `iter` is a function of its own."""
     f = FunctionDecl(FuncId("builtins", owner, name, 9), (ParamDecl("self", self), *more),
-                     iterator_of(T), None, kind, params("T"))
+                     iterator_of(T), None, kind, params("T"), may_interrupt=False)
     return with_functions(walking("x", over(over_ or XS, I32, f.id)), f)
 
 
@@ -272,20 +290,20 @@ def generic(v: Value, kind: str = "any") -> Program:
     """`def g[T](a: Own[T], b: T) -> Own[T]: return v`"""
     f = FunctionDecl(FuncId("main", None, "g"), (
         ParamDecl("a", T, owned=True), ParamDecl("b", Borrowed(T))), T, (Return(v),),
-                     FunctionKind.FUNCTION, params(T=kind))
+                     FunctionKind.FUNCTION, params(T=kind), may_interrupt=False)
     return with_functions(with_body(), f, HELD_VALUE)
 
 
 # `held_value[T: ValueType]() -> borrowed T`
 HELD_VALUE = declare(FunctionDecl(FuncId("main", None, "held_value"), (), Borrowed(T), None,
-                                  FunctionKind.FUNCTION, params(T="value")))
+                                  FunctionKind.FUNCTION, params(T="value"), may_interrupt=False))
 
 
 def lent_t(v: Value) -> FunctionDecl:
     return FunctionDecl(
         FuncId("main", None, "g"),
         (ParamDecl("b", Borrowed(T)), ParamDecl("c", Borrowed(T, readonly=True))),
-        Borrowed(T, readonly=True), (Return(v),), type_params=params("T"))
+        Borrowed(T, readonly=True), (Return(v),), type_params=params("T"), may_interrupt=False)
 
 
 def made_from(source: Type, element: Type, said: Elements | None = Elements.NOTHING,
@@ -309,14 +327,15 @@ SAME = declare(replace(func("same", ("p", Ref(OBJECT)), result=Ref(OBJECT)),
 # `same[T](p: borrowed readonly T) -> borrowed T`: which does not say it
 SAME_T = declare(FunctionDecl(
     FuncId("main", None, "same", 1), (ParamDecl("p", Borrowed(T, readonly=True)),), Borrowed(T),
-    NativeFunction(Effects(result_from=frozenset({Path(0)}))), type_params=params("T")))
+    NativeFunction(Effects(result_from=frozenset({Path(0)}))), type_params=params("T"),
+                              may_interrupt=False))
 
 
 def leaking(name: str, of: Type, step: str | Element, result: Type = Ref(OBJECT)) -> FunctionDecl:
     """It gives a part of what it is given, without saying that it is readonly."""
     return declare(FunctionDecl(FuncId("main", None, name), (ParamDecl("a", of),), result,
                                 NativeFunction(Effects(result_from=frozenset({Path(0, (step,))}))),
-                                FunctionKind.FUNCTION))
+                                FunctionKind.FUNCTION, may_interrupt=False))
 
 
 LEAK = leaking("leak", Ref(ClassType(SHOWN)), "seen")
@@ -327,7 +346,7 @@ ANY_OF = declare(FunctionDecl(
     FuncId("main", None, "any_of"), (ParamDecl("a", Ref(ClassType(HOLDER, (T,)))),), Borrowed(T),
     NativeFunction(Effects(result_from=frozenset({
         Path(0, ("one", Element())), Path(0, (Element(), Element())), AnyPath(P, "n")}))),
-    type_params=params("T")))
+    type_params=params("T"), may_interrupt=False))
 LEAK_FIRST = leaking("leak_first", Ref(list_of(Ref(OBJECT, True))), Element())
 
 
@@ -341,12 +360,12 @@ def to_checked(t: Type, v: Value) -> Program:
 
 # A class that is its own iterator: `__iter__(self) -> Self`, `__next__(self) -> int32`
 COUNTING = tuple(FunctionDecl(FuncId("main", "Text", n), (ParamDecl("self", Ref(ClassType(TEXT))),),
-                              result, None, FunctionKind.METHOD)
+                              result, None, FunctionKind.METHOD, may_interrupt=False)
                  for n, result in (("__iter__", Ref(ClassType(TEXT))), ("__next__", I32)))
 N = TypeVar("N")
 # `sized[N]() -> &Array[int32, N]`
 SIZED = declare(FunctionDecl(FuncId("main", None, "sized"), (), Ref(ClassType(ARRAY, (I32, N))),
-                             None, FunctionKind.FUNCTION, params(N="number")))
+                             None, FunctionKind.FUNCTION, params(N="number"), may_interrupt=False))
 BROKEN: dict[str, dict[str, Program]] = {
     "supported": {
         "call of what a protocol asks for": value(call(
@@ -356,7 +375,7 @@ BROKEN: dict[str, dict[str, Program]] = {
             with_body(), FunctionDecl(
                 FuncId("main", None, "g"), (ParamDecl("i", Borrowed(TypeVar("I"))),), UNIT,
                 (ForEach(Local("x"), over(read("i"), I32, ITER), ()),), FunctionKind.FUNCTION,
-                params(I=iterable_of(I32)), (LocalDecl("x", I32),))),
+                params(I=iterable_of(I32)), (LocalDecl("x", I32),), may_interrupt=False)),
     },
     "declared": {
         "local": value(read("nobody")),
@@ -468,13 +487,15 @@ BROKEN: dict[str, dict[str, Program]] = {
         "constructor for some type arguments": with_functions(
             with_body(), FunctionDecl(FuncId("builtins", "list", "__init__", 9),
                                       (ParamDecl("self", Ref(list_of(I32))), ParamDecl("n", I32)),
-                                      UNIT, None, FunctionKind.INIT, params("T"))),
+                                      UNIT, None, FunctionKind.INIT, params("T"),
+                                      may_interrupt=False)),
         "constructor of a number": method(ParamDecl("self", Ref(I32)),
                                           kind=FunctionKind.INIT),
         "constructors of two types": with_functions(with_builtins(
             value(num(1)), Whole=BigInt()), *(FunctionDecl(FuncId("main", "Whole", "__init__", n),
                                           (ParamDecl("self", Ref(t, readonly=True)),
-                                           ParamDecl("n", I32)), UNIT, None, FunctionKind.INIT)
+                                           ParamDecl("n", I32)), UNIT, None, FunctionKind.INIT,
+                                                           may_interrupt=False)
                              for n, t in enumerate((BigInt(), STR)))),
         "method on an object of another class": method(ParamDecl("self", Ref(ClassType(R)))),
         "constructor of another class": method(ParamDecl("self", Ref(ClassType(R))),
@@ -790,6 +811,19 @@ BROKEN: dict[str, dict[str, Program]] = {
         "references to two classes": value(Choose(TRUE, read("q"), read("z"))),
     },
     "new": {"function": value(call(AREA.id, num(1), num(2), new=True))},
+    "end": {
+        "a function without self": ending(end(kind=FunctionKind.FUNCTION)),
+        "a second parameter": ending(end(params=(*END.params, ParamDecl("n", I32)))),
+        "one that takes its object over": ending(end(params=(
+            ParamDecl("self", ClassType(ENDS), owned=True),))),
+        "one that gives something": ending(end(result=I32, body=None)),
+        "two of them": ending(END, end(id=replace(END.id, overload=1))),
+        "a call of it": ending(END, func("g", ("e", Ref(ClassType(ENDS))), body=(
+            ExprStmt(call(END.id, read("e"), gives=UNIT)),))),
+        "a class that can be copied": ending(END, copyable=()),
+        "a class with such an object in it": ending(END, around=()),
+        "a class of values": ending(END, value=True),
+    },
     "readonly": {
         "field": with_body(Store(through("ro", "n"), num(1))),
         "object": with_body(Store(Pointee(read("ro")), call(P_INIT.id, num(1), new=True))),
@@ -966,6 +1000,14 @@ def test_breaks_only_this_rule(rule: str, name: str) -> None:
 ALLOWED = {
     "a field that starts with a constant": start(STR, text("a")),
     "arguments in another order than the parameters": in_order(1, 0),
+    "a __del__": ending(END),
+    "a __del__ of a class with a __copy__": ending(END, end(
+        id=replace(END.id, name="__copy__"), result=ClassType(ENDS), body=None),
+        copyable=(), around=()),
+    "a __del__ that only reads its object": ending(end(params=(
+        ParamDecl("self", Ref(ClassType(ENDS), readonly=True)),))),
+    "a function with the name of a __del__": plain(
+        "g", id=FuncId("main", None, "__del__"), result=I32, body=None),
     "a reference where a readonly one is due": store("ro", read("q")),
     "a constructor called on an object": value(call(P_INIT.id, borrow("p"), num(1))),
     "a list taken over by its copy": store("xs", Copy(XS)),
@@ -976,11 +1018,12 @@ ALLOWED = {
                                         num(1), new=True, gives=BigInt())), Whole=BigInt()),
         *(FunctionDecl(FuncId("main", "Whole", "__init__", k),
                        (ParamDecl("self", Ref(BigInt(), readonly)), ParamDecl("n", I32)), UNIT,
-                       None, FunctionKind.INIT) for k, readonly in enumerate((False, True)))),
+                       None, FunctionKind.INIT,
+                       may_interrupt=False) for k, readonly in enumerate((False, True)))),
     "a method for some type arguments": with_functions(
         with_body(), FunctionDecl(FuncId("builtins", "list", "total"),
                                   (ParamDecl("self", Ref(list_of(I32))),), I32, None,
-                                  FunctionKind.METHOD, params("T"))),
+                                  FunctionKind.METHOD, params("T"), may_interrupt=False)),
     "a T copied": generic(Copy(Borrow(Local("a")))),
     "a lent T copied": generic(Copy(read("b"))),
     "a T given on": generic(Move(Local("a"))),
@@ -1046,10 +1089,10 @@ ALLOWED = {
     "an effect on the element a parameter names": with_functions(
         with_body(), FunctionDecl(FuncId("main", None, "g"), (
             ParamDecl("xs", Ref(list_of(I32))), ParamDecl("n", I32)), UNIT, NativeFunction(Effects(
-                reads=frozenset({Path(0, (Element(Argument(1)),))}))))),
+                reads=frozenset({Path(0, (Element(Argument(1)),))}))), may_interrupt=False)),
     "a parameter to take over": with_functions(with_body(), FunctionDecl(
         FuncId("main", None, "g"), (ParamDecl("a", STR),), STR, NativeFunction(
-            adopts=frozenset({0})))),
+            adopts=frozenset({0})), may_interrupt=False)),
     "a value type as self": with_builtins(method(ParamDecl("self", STR), owner="Text2"),
                                           Text2=STR),
     "every built-in type": replace(program(classes=VIEWS), builtins=BUILTINS),
@@ -1057,7 +1100,8 @@ ALLOWED = {
         ClassId("main", "Text"), (), NativeClass(like=STR)))),
     "a method of a nested class": program(
         FunctionDecl(FuncId("main", "Out.In", "f"), (ParamDecl(
-            "self", Ref(ClassType(ClassId("main", "Out.In")))),), UNIT, (), FunctionKind.METHOD),
+            "self", Ref(ClassType(ClassId("main", "Out.In")))),), UNIT, (), FunctionKind.METHOD,
+                     may_interrupt=False),
         classes=(ClassDecl(ClassId("main", "Out.In"), (), NativeClass()),)),
     "an object as self": method(ParamDecl("self", OBJECT, owned=True)),
     "a function of a class": method(kind=FunctionKind.FUNCTION),
@@ -1124,7 +1168,7 @@ ALLOWED = {
                                       over(read("ts"), T), next_args=(Borrowed(T),),
                                       element=Borrowed(T),
                               use=Use.COPIES), ()),), FunctionKind.FUNCTION, params("T"),
-                                  (LocalDecl("t", T),))),
+                                  (LocalDecl("t", T),), may_interrupt=False)),
     **{f"a list whose elements are {said.value}": made_from(Ref(list_of(OBJECT)), OBJECT, said)
        for said in Elements},
     "a list literal of objects": made_from(array_of(ClassType(FROZEN), 0), ClassType(FROZEN),
@@ -1164,7 +1208,7 @@ ALLOWED = {
     "an index that is not checked": value(call(LIST_AT, XS, num(0), types=(I32,))),
     "a length given on": with_functions(with_body(), SIZED, FunctionDecl(
         FuncId("main", None, "g"), (), UNIT, (ExprStmt(call(SIZED.id, types=(N,))),),
-        FunctionKind.FUNCTION, params(N="number"))),
+        FunctionKind.FUNCTION, params(N="number"), may_interrupt=False)),
     "a lent T of objects for a class of objects": with_functions(with_body(), replace(
         func("g", body=None), result=ClassType(BOX, (Borrowed(T),)),
         type_params=params(T="object"))),
@@ -1244,13 +1288,13 @@ def lending(name: str, param: Type, *body: Stmt, result: Type = UNIT,
             of: tuple[TypeParam, ...] = params("T"),
             locals: tuple[LocalDecl, ...] = ()) -> FunctionDecl:
     return FunctionDecl(FuncId("main", None, name), (ParamDecl("b", param),), result, body,
-                        FunctionKind.FUNCTION, of, locals)
+                        FunctionKind.FUNCTION, of, locals, may_interrupt=False)
 
 
 T_RO = Borrowed(T, readonly=True)
 EATS = declare(FunctionDecl(
     FuncId("main", None, "eats"), (ParamDecl("x", TypeVar("I")),), UNIT, None,
-    FunctionKind.FUNCTION, (*params("T"), *params(I=iterable_of(T)))))
+    FunctionKind.FUNCTION, (*params("T"), *params(I=iterable_of(T))), may_interrupt=False))
 J_RO = Borrowed(TypeVar("J"), readonly=True)
 
 
@@ -1315,7 +1359,8 @@ def test_the_names_of_outputs_and_modules_are_checked_everywhere() -> None:
 
 
 def test_a_constructor_without_parameters_is_only_reported() -> None:
-    bad = FunctionDecl(FuncId("main", "P", "__init__", 9), (), UNIT, None, FunctionKind.INIT)
+    bad = FunctionDecl(FuncId("main", "P", "__init__", 9), (), UNIT, None, FunctionKind.INIT,
+                       may_interrupt=False)
     problems = check(with_functions(value(call(bad.id, gives=UNIT)), bad))
     assert "declaration" in {p.rule for p in problems}
 
@@ -1325,7 +1370,8 @@ def test_a_result_from_something_readonly_that_is_no_parameter(root: Global | No
     """A global that holds a readonly reference, and such a field of any object."""
     p = Path(root) if root is not None else AnyPath(SHOWN, "seen")
     gives = declare(FunctionDecl(FuncId("main", None, "gives"), (), Ref(OBJECT),
-                                 NativeFunction(Effects(result_from=frozenset({p})))))
+                                 NativeFunction(Effects(result_from=frozenset({p}))),
+                                 may_interrupt=False))
     used = replace(with_functions(value(call(gives.id)), gives), globals=(
         GlobalDecl(G, Ref(OBJECT, readonly=True)),))
     assert [x.rule for x in check(used)] == ["call"]
@@ -1393,7 +1439,7 @@ def test_what_something_starts_with() -> None:
 def test_a_native_function_in_a_start_value(does: Effects, works: bool) -> None:
     """It only makes a value of what it is given, else it is something that has to run."""
     fn = declare(FunctionDecl(FuncId("main", None, "made"), (ParamDecl("a", STR),), I32,
-                              NativeFunction(does)))
+                              NativeFunction(does), may_interrupt=False))
     p = with_functions(variable(COUNT, call(fn.id, text("a"))), fn)
     found = [x for x in check(p) if x.rule == "start value"]
     assert [x.text for x in found] == ([] if works else [

@@ -95,7 +95,7 @@ def written(calls: Calls, g: shapes.Given, f: FunctionDecl, t: Type) -> Function
                 elements=tuple((k, verdict) for k in wants))
     params = tuple(ParamDecl(n, x) for n, x in given.items() if n != "s" or "S" in types_of(g))
     return number(FunctionDecl(FuncId("__main__", None, f"in_thir_{g.name}"), params, Unit(),
-                               (ExprStmt(call),)))
+                               (ExprStmt(call),), may_interrupt=False))
 
 
 def types_of(g: shapes.Given) -> str:

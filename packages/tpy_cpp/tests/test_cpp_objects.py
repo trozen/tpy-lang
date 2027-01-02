@@ -52,7 +52,7 @@ def method(name: str, *more: tuple[str, Type], cls: ClassId = P, result: Type = 
     return FunctionDecl(FuncId(cls.module, cls.name, name), (
         ParamDecl("self", Ref(ClassType(cls), readonly)),
         *(ParamDecl(n, t, owned=isinstance(t, ClassType)) for n, t in more)), result, body,
-        FunctionKind.METHOD)
+        FunctionKind.METHOD, may_interrupt=False)
 
 
 def run(fn: FunctionDecl, *args: Value) -> Call:
@@ -245,6 +245,93 @@ def test_a_field_with_a_default(t: Type, value: Any, cpp: str) -> None:
                      Store(through("self", "m"), Literal(value, t))))
     got = files(fn, classes=classes)["main"].header
     assert "\n    : n(1), m(" in got and f"    {cpp}\n" in got
+
+
+ONCE = (ClassDecl(P, (), (FieldDecl("n", I32), FieldDecl("r", ClassType(R)))), CLASSES[1])
+
+
+@pytest.mark.parametrize("readonly", [False, True])
+@pytest.mark.parametrize("may_interrupt, guard", [
+    (False, ""), (True, "    ::tpy::DeferSignals __tpy_defer_signals;\n")])
+def test_what_runs_where_an_object_ends(may_interrupt: bool, guard: str, readonly: bool) -> None:
+    end = replace(method("__del__", readonly=readonly, body=(ExprStmt(num(1)),)),
+                  may_interrupt=may_interrupt)
+    header = files(end, classes=ONCE)["main"].header
+    assert """struct P {
+    int32_t n{};
+    R r;
+    bool __tpy_owned_ = true;
+
+    explicit P(int32_t n);
+    explicit P(::tpy::Placeholder) : r(::tpy::Placeholder{}), __tpy_owned_(false) {}
+    P(P&& __other) noexcept : n(std::move(__other.n)), r(std::move(__other.r)), \
+__tpy_owned_(std::exchange(__other.__tpy_owned_, false)) {}
+    P& operator=(P&& __other) noexcept {
+        if (this != &__other) {
+            this->~P();
+            new (this) P(std::move(__other));
+        }
+        return *this;
+    }
+    ~P();
+""" in header
+    assert ("inline P::~P() {\n    if (!this->__tpy_owned_) return;\n" + guard
+            + "    (void)1;\n}\n") in header
+    # One without such an end has nothing of all that.
+    other = header[header.index("struct R {"):]
+    assert "owned" not in other[:other.index("};")]
+
+
+def test_a_class_that_says_that_it_cannot_be_copied() -> None:
+    around = ClassDecl(ClassId("main", "O"), (), (FieldDecl("p", OBJ),))
+    header = files(classes=(replace(CLASSES[0], copyable=None), CLASSES[1], around))["main"].header
+    assert """    explicit P(::tpy::Placeholder) {}
+    P(const P&) = delete;
+    P& operator=(const P&) = delete;
+    P(P&&) = default;
+    P& operator=(P&&) = default;
+""" in header
+    # C++ cannot copy a class with such a field either.
+    assert "O&" not in header and header.count("= delete") == 2
+
+
+def test_what_the_end_of_an_object_without_a_name_reads_stays_in_it() -> None:
+    def read_of(value: Value) -> Read:
+        return Read(Field(Pointee(value), "name"))
+
+    def block_of(fn: FunctionDecl) -> Block:
+        return next(n for n in walk(fn.statements) if isinstance(n, Block))
+
+    made = lend("h", call(R_INIT.id, text("a"), new=True))
+    fn = replace(f(Return(read_of(made)), result=STR), locals=(
+        LocalDecl("h", ClassType(R), HIDDEN),))
+    field = next(n.number for n in walk(fn.statements)
+                 if isinstance(n, Read) and isinstance(n.place, Field))
+    for takes, cpp in ((True, 'R("a").name'), (False, '::tpy::as_mut_lvalue(R("a")).name')):
+        answers = replace(result(fn, slots={"h": inside(block_of(fn))}),
+                          moves=Table("moves", {field: takes}))
+        assert cpp in files(fn, results={fn.id: answers})["main"].code
+    # Nobody is asked where it is only lent, as to a native function that may take it by value.
+    say = FunctionDecl(FuncId("other", None, "say"), (ParamDecl("s", STR),), UNIT, NativeFunction(
+        Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "say({0})")}), may_interrupt=False)
+    fn = replace(f(ExprStmt(call(say.id, read_of(made), gives=UNIT))), locals=fn.locals)
+    answers = replace(result(fn, slots={"h": inside(block_of(fn))}), moves=Table("moves", {}))
+    ending = (tuple(replace(c, copyable=None) for c in CLASSES), method("__del__", cls=R))
+    for classes, *end, cpp in ((*ending, 'say(::tpy::as_mut_lvalue(R("a")).name)'),
+                               (CLASSES, 'say(R("a").name)')):
+        assert cpp in files(say, *end, fn, results={fn.id: answers}, classes=classes)["main"].code
+    # A copy of an object in one is made of what may not be moved from.
+    o = ClassId("main", "O")
+    make_o = init(Store(through("self", "r"), Move(Local("r"))), params=(("r", ClassType(R)),),
+                  cls=o)
+    fn = f(Return(Copy(Borrow(Field(Pointee(lend("h", call(
+        make_o.id, call(R_INIT.id, text("a"), new=True), gives=ClassType(o), new=True))), "r")))),
+        result=ClassType(R))
+    fn = replace(fn, locals=(LocalDecl("h", ClassType(o), HIDDEN),))
+    answers = result(fn, slots={"h": inside(block_of(fn))})
+    code = files(number(make_o), fn, results={fn.id: answers}, classes=(
+        *CLASSES, ClassDecl(o, (), (FieldDecl("r", ClassType(R)),), copyable=())))["main"].code
+    assert 'return R(::tpy::as_lvalue(O(R("a")).r));' in code
 
 
 def test_a_constructor_that_only_takes_its_own_class_copies_in_cpp() -> None:
@@ -443,7 +530,8 @@ def test_no_header_includes_another_one_for_a_default_that_leads_back() -> None:
     theirs = Global("other", None, "K")
     consts = (NAMED[0], GlobalDecl(theirs, I32, final=True, value=num(9)))
     mine = replace(f(result=UNIT), params=_defaults(n=Read(theirs)))
-    back = FunctionDecl(FuncId("other", None, "back"), _defaults(n=Read(K)), UNIT, ())
+    back = FunctionDecl(FuncId("other", None, "back"), _defaults(n=Read(K)), UNIT, (),
+                        may_interrupt=False)
     got = files(mine, globals=consts)
     assert '#include "other.hpp"' in got["main"].header
     assert "void f(int32_t n = ::app::other::K);" in got["main"].header
@@ -886,7 +974,7 @@ def test_headers_that_would_include_each_other() -> None:
 
 def test_the_header_can_have_texts_as_the_bodies_need_them() -> None:
     say = FunctionDecl(FuncId("other", None, "say"), (ParamDecl("s", STR),), UNIT, NativeFunction(
-        Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}))
+        Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}), may_interrupt=False)
     for fn, where in ((method("start", body=(ExprStmt(run(say, text("x"))),)), "header"),
                       (func("start", body=(ExprStmt(run(say, text("x"))),)), "code")):
         got = files(say, fn)["main"]

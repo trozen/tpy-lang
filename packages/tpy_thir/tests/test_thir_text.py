@@ -126,10 +126,14 @@ fn f() -> unit
 VALUES = Values(random_program(seed) for seed in range(60))
 
 
+# That is told of a `__del__` only, see below.
+LEFT_OUT = (FunctionDecl, "may_interrupt")
+
+
 def assert_says_all(p: Program) -> None:
     """The text leaves nothing of `p` out: another value anywhere gives another text."""
     r = Random(0)
-    every = list(parts(p))
+    every = [x for x in parts(p) if x.holder != LEFT_OUT]
     changed, bad = same_text(r.sample(every, min(60, len(every))), VALUES, r, to_text)
     assert changed and not bad
 
@@ -201,8 +205,19 @@ def possible(hint: Any) -> Iterator[object]:
 def test_every_field_is_said() -> None:
     r = Random(0)
     for holder, there in VALUES.parts.items():
+        if holder == LEFT_OUT:
+            continue
         changed, bad = same_text(r.sample(there, min(40, len(there))), VALUES, r, to_text)
         assert changed and not bad, holder
+
+
+def test_only_a_del_says_that_it_may_be_interrupted() -> None:
+    me = (ParamDecl("self", Ref(ClassType(P))),)
+    for name, yes, line in (("__del__", True, "  may_interrupt\n"), ("__del__", False, ""),
+                            ("close", True, "")):
+        fn = FunctionDecl(FuncId("main", "P", name), me, UNIT, (), FunctionKind.METHOD,
+                          may_interrupt=yes)
+        assert to_text(fn, program(fn)) == f"fn P.{name}(self: &P) -> unit\n{line}"
 
 
 def test_random_programs_have_everything() -> None:
@@ -253,28 +268,31 @@ def named(n: str) -> Program:
         (Module(f"{n}.{n}"), Module(n, code)),
         (FunctionDecl(new, (me, ParamDecl(n, TypeVar(n))), UNIT, (
             Store(Field(Pointee(read("self")), n), Move(Local(n))),),
-            FunctionKind.INIT, params(n)),
+            FunctionKind.INIT, params(n), may_interrupt=False),
          FunctionDecl(method, (me,), TypeVar(n), NativeFunction(
-             Effects(reads=frozenset({Path(count)}))), FunctionKind.METHOD, params(n)),
+             Effects(reads=frozenset({Path(count)}))), FunctionKind.METHOD, params(n),
+                      may_interrupt=False),
          FunctionDecl(f, (p, ParamDecl("other", I32)), I32, (
              Store(Local(f"_{n}"), Read(Field(Pointee(read(n)), n))),
              Store(g, read(f"_{n}")),
              While(op("lt", Read(g), Read(count), type=BOOL), (Break(),)),
              ExprStmt(call(f, Borrow(Pointee(read(n))), num(1), gives=I32)),
              ExprStmt(call(new, num(1), types=(I32,), gives=of_i32, new=True)),
-             Return(call(method, read(n), types=(I32,), gives=I32))), locals=(x,)),
-         FunctionDecl(code, (), UNIT, ()),
+             Return(call(method, read(n), types=(I32,), gives=I32))), locals=(x,),
+                      may_interrupt=False),
+         FunctionDecl(code, (), UNIT, (), may_interrupt=False),
          FunctionDecl(FuncId(n, None, "effect"),
                       (ParamDecl(n, I32), ParamDecl("other", Ref(of_i32)),
                        ParamDecl("many", Ref(ClassType(here, (of_i32,))))), UNIT,
                       NativeFunction(Effects(
                           True, reads=frozenset({at, Path(held, (n,)), Path(0)}),
-                          keeps=frozenset({(at, tpy_thir.AnyPath(here, n))})))),
+                          keeps=frozenset({(at, tpy_thir.AnyPath(here, n))}))),
+                      may_interrupt=False),
          FunctionDecl(FuncId(n, None, "bound"), (ParamDecl(n, TypeVar("B")),), UNIT, (),
                       type_params=(*params(n), TypeParam(
-                          "B", bound=ClassType(there, (TypeVar(n),))))),
+                          "B", bound=ClassType(there, (TypeVar(n),)))), may_interrupt=False),
          FunctionDecl(FuncId(there.module, n, n), (ParamDecl("self", Ref(SELF)),), I32, None,
-                      FunctionKind.METHOD, params("T"))),
+                      FunctionKind.METHOD, params("T"), may_interrupt=False)),
         (ClassDecl(here, params(n), (FieldDecl(n, TypeVar(n)),), home=f"{n}.{n}"),),
         (ProtocolDecl(there, params("T")),),
         (GlobalDecl(g, I32), GlobalDecl(count, I32, True, {n: Binding(BindingKind.FUNCTION, n)}),
@@ -291,7 +309,7 @@ def test_any_name_is_told_apart(n: str) -> None:
 
 def test_type_parameter_named_like_a_type() -> None:
     of_type, of_param = (FunctionDecl(FuncId("main", None, "f"), (), t, None, FunctionKind.FUNCTION,
-                                      params("i32"))
+                                      params("i32"), may_interrupt=False)
                          for t in (I32, TypeVar("i32")))
     assert "declare f[i32]() -> i32\n" in to_text(program(of_type))
     assert "declare f[i32]() -> $i32\n" in to_text(program(of_param))
@@ -305,7 +323,7 @@ def test_module_called_like_a_word_before_a_call(module: str) -> None:
     others are called `f` and `a.f`."""
     ids = (FuncId(f"{module}.a", None, "f"), FuncId(module, "a", "f"), FuncId("main", "a", "f"))
     p = Program((Module(module), Module(f"{module}.a"), Module("main")),
-                (*(FunctionDecl(i, (), I32, None) for i in ids),
+                (*(FunctionDecl(i, (), I32, None, may_interrupt=False) for i in ids),
                  main(*(ExprStmt(call(i, gives=I32)) for i in ids))),
                 tuple(ClassDecl(ClassId(m, "a"), (), NativeClass()) for m in (module, "main")), (),
                 (), "main")
@@ -322,7 +340,7 @@ def test_functions_told_apart_by_what_they_declare() -> None:
     fs = [
         FunctionDecl(FuncId("main", None, "h", k), tuple(ParamDecl(f"p{n}", x, owned)
                                                          for n, (x, owned) in enumerate(ps)),
-                     UNIT, None, FunctionKind.FUNCTION, tps)
+                     UNIT, None, FunctionKind.FUNCTION, tps, may_interrupt=False)
         for k, (tps, ps) in enumerate((
             (t, ()), (t, ((I32, False),)), (t, ((I32, False), (STR, False))), (t, ((T, False),)),
             (t, ((T, True),)), (t, ((own, False),)), (params(T=looks), ((T, False),)),
@@ -398,7 +416,8 @@ def wide_class(n: int) -> Program:
 
 def overloads(n: int) -> Program:
     ids = [FuncId("main", None, "g") for k in range(n)]
-    return program(*(FunctionDecl(i, (ParamDecl("a", I32),), UNIT, None) for i in ids),
+    return program(*(FunctionDecl(i, (ParamDecl("a", I32),), UNIT, None,
+                                  may_interrupt=False) for i in ids),
                    main(*(ExprStmt(call(i, num(1), gives=UNIT)) for i in ids)))
 
 
@@ -408,8 +427,10 @@ def copies(n: int) -> Program:
     fields_ = tuple(FieldDecl(f"n{k}", ClassType(ClassId("builtins", "list"), (I32,)))
                     for k in range(n))
     me = ParamDecl("self", Ref(ClassType(c)))
-    init = FunctionDecl(FuncId("main", "Lists", "__init__"), (me,), UNIT, None, FunctionKind.INIT)
-    held = FunctionDecl(FuncId("main", None, "held"), (), Ref(ClassType(c)), None)
+    init = FunctionDecl(FuncId("main", "Lists", "__init__"), (me,), UNIT, None, FunctionKind.INIT,
+                        may_interrupt=False)
+    held = FunctionDecl(FuncId("main", None, "held"), (), Ref(ClassType(c)), None,
+                        may_interrupt=False)
     return program(init, held, main(*[ExprStmt(Copy(call(held.id, gives=held.result)))] * n),
                    classes=(ClassDecl(c, (), fields_, copyable=()),))
 
@@ -420,9 +441,11 @@ def classes(n: int) -> Program:
     decls = [ClassDecl(a, (), (FieldDecl("held", ClassType(b)),), copyable=())
              for a, b in zip(ids, ids[1:])]
     inits = [FunctionDecl(FuncId("main", c.name, "__init__"),
-                          (ParamDecl("self", Ref(ClassType(c))),), UNIT, None, FunctionKind.INIT)
+                          (ParamDecl("self", Ref(ClassType(c))),), UNIT, None, FunctionKind.INIT,
+                          may_interrupt=False)
              for c in ids]
-    makers = [FunctionDecl(FuncId("main", None, f"held{k}"), (), Ref(ClassType(c)), None)
+    makers = [FunctionDecl(FuncId("main", None, f"held{k}"), (), Ref(ClassType(c)), None,
+                           may_interrupt=False)
               for k, c in enumerate(ids)]
     return program(*inits, *makers,
                    main(*(ExprStmt(Copy(call(m.id, gives=m.result))) for m in makers)),
@@ -478,7 +501,7 @@ def test_signature_only_where_names_look_the_same() -> None:
 
 
 def test_module_where_two_have_the_name() -> None:
-    twin = FunctionDecl(FuncId("tpy", None, "area"), AREA.params, I32, None)
+    twin = FunctionDecl(FuncId("tpy", None, "area"), AREA.params, I32, None, may_interrupt=False)
     p = program(twin)
     assert to_text(twin.id, p) == "tpy.area"
     assert [to_text(f.id, p) for f in p.functions if f.id.name == "area"] == ["main.area",
@@ -495,7 +518,8 @@ def test_every_function_has_its_own_text() -> None:
 def test_dotted_module_and_nested_class_stay_apart() -> None:
     a, b = FuncId("a.b", None, "f"), FuncId("a", "b", "f")
     p = Program((Module("a"), Module("a.b")),
-                tuple(FunctionDecl(i, (), I32, None) for i in (a, b)), (), (), (), "a")
+                tuple(FunctionDecl(i, (), I32, None,
+                                   may_interrupt=False) for i in (a, b)), (), (), (), "a")
     assert to_text(a, p) != to_text(b, p)
     assert_says_all(p)
 
@@ -684,7 +708,8 @@ def test_sets_are_written_in_one_order() -> None:
     ps = [Path(k) for k in range(9)]
     f = FunctionDecl(FuncId("main", None, "g"), params, I32, NativeFunction(Effects(
         True, frozenset(ps), frozenset((p, Change.RESIZES) for p in ps),
-        frozenset((p, ps[0]) for p in ps), frozenset(ps), fails=frozenset(names))))
+        frozenset((p, ps[0]) for p in ps), frozenset(ps), fails=frozenset(names))),
+                     may_interrupt=False)
     (line,) = [x for x in to_text(f, program(f)).splitlines() if "effects" in x]
     assert line == "  effects known; " + "; ".join([
         *(f"reads {n}" for n in names), *(f"resizes {n}" for n in names),
@@ -701,7 +726,8 @@ def test_what_is_usual_is_not_said() -> None:
         (BOOL, False), (BigInt(), False), (UNIT, False), (T, False), (T, True), (STR, True),
         (Ref(list_of(ClassType(P))), False), (list_of(T), True), (Ref(array_of(I32, 3)), False),
         (Borrowed(T, True), False))))
-    usual = FunctionDecl(FuncId("main", None, "g"), ps, UNIT, None, type_params=params("T"))
+    usual = FunctionDecl(FuncId("main", None, "g"), ps, UNIT, None, type_params=params("T"),
+                         may_interrupt=False)
     assert to_text(usual, program(usual)) == (
         "declare g[T](p0: i32, p1: u8, p2: f64, p3: f32, p4: bool, p5: int, p6: unit, p7: T, "
         "owned p8: T, owned p9: str, p10: &list[P], owned p11: list[T], p12: &Array[i32,3], "
@@ -710,7 +736,7 @@ def test_what_is_usual_is_not_said() -> None:
     for name, kind in (("g", FunctionKind.METHOD), ("__init__", FunctionKind.INIT)):
         for native in (None, NativeFunction()):
             f = FunctionDecl(FuncId("main", "P", name, 9), (ParamDecl("self", Ref(ClassType(P))),),
-                             UNIT, native, kind)
+                             UNIT, native, kind, may_interrupt=False)
             word = "declare" if native is None else "native"
             assert to_text(f, program(f)) == f"{word} P.{name}#9(self: &P) -> unit\n"
             assert_says_all(program(f))
@@ -720,11 +746,13 @@ def test_protocols_and_bounds() -> None:
     walks = ProtocolDecl(ClassId("main", "Walks"), params("T"), (
         ClassType(ClassId("typing", "Iterable"), (T,)), ClassType(ClassId("tpy", "Equatable"))))
     looks = FunctionDecl(FuncId("main", "Walks", "looks"), (ParamDecl("self", Ref(SELF, True)),),
-                         Borrowed(SELF), None, FunctionKind.METHOD, params("T"))
+                         Borrowed(SELF), None, FunctionKind.METHOD, params("T"),
+                         may_interrupt=False)
     f = FunctionDecl(FuncId("main", None, "f"), (ParamDecl("w", TypeVar("W")),), UNIT, (),
                      type_params=(*params("T"), TypeParam(
                          "V", ParamKind.VALUE, ClassType(ClassId("tpy", "Equatable"))),
-                         *params(N="number", W=ClassType(walks.id, (Borrowed(T),)))))
+                         *params(N="number", W=ClassType(walks.id, (Borrowed(T),)))),
+                     may_interrupt=False)
     p = program(looks, f, protocols=(walks,))
     assert check(p) == ()
     text = to_text(p)

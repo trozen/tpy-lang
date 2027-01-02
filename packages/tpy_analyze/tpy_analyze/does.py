@@ -8,8 +8,8 @@ from dataclasses import dataclass, replace
 from tpy_thir import (
     AnyPath, Block, Borrow, Break, Call, Change, Check, ClassType, Continue, Convert, Copy, Count,
     Effects, ExprStmt, Failure, Field, Float, ForEach, FuncId, FunctionDecl, Global, If, Index,
-    Literal, Local, Logic, Move, Node, Op, Path, Pointee, Program, Read, Ref, Return, Store, While,
-    known_step,
+    Literal, Local, Logic, Move, Node, Op, Path, Place, Pointee, Program, Read, Ref, Return, Store,
+    Type, Typing, While, known_step, target_of,
 )
 
 from .refers import Refers, Shared
@@ -80,6 +80,7 @@ class Doing:
                     self.calls[f.id] = does
                     self.looks[f.id] = does.reads if e.known else self.shared.all
         self._refers: dict[FuncId, Refers] = {}
+        self._at_ends: dict[Refers, int] = {}
         self._effects: dict[Does, Effects] = {}
 
     def _set(self, paths: Iterable[Path | AnyPath]) -> int:
@@ -97,7 +98,16 @@ class Doing:
         return self._refers[fn.id]
 
     def of_node(self, n: Node, here: Refers) -> Does:
-        """What a node of a function itself does, without the parts it is made of."""
+        """What a node of a function does, without the parts it is made of: itself, and by the
+        objects that end there."""
+        does = self._of_itself(n, here)
+        t, place = self.ends(n, here.typing)
+        if not self.index.run_at_end(t):
+            return does
+        # Of a new object itself nobody reads anything after its end.
+        return does | self.of_end(here.at(place) if place is not None else 0, t, here)
+
+    def _of_itself(self, n: Node, here: Refers) -> Does:
         if isinstance(n, Read):
             return Does(reads=here.held(n.place))
         if isinstance(n, Store):
@@ -131,8 +141,68 @@ class Doing:
         """What a function that does this does when it is called here."""
         if not (does.reads | does.writes) & self.shared.given:
             return does
-        return replace(does, reads=here.by_caller(does.reads, call),
-                       writes=here.by_caller(does.writes, call))
+        passed = here.passed(call)
+        return replace(does, reads=here.by_caller(does.reads, passed, call.target.func),
+                       writes=here.by_caller(does.writes, passed, call.target.func))
+
+    def ends(self, n: Node, typing: Typing) -> tuple[Type | None, Place | None]:
+        """The type of the object that counts as one that ends at a node, and the place that holds
+        it, None for a new one. Where each object really ends is not worked out. An end counts
+        where an object is made, and where another one is stored to its place. That is enough for
+        whoever asks whether something stays the same from one point to a later one. An object that
+        ends between the two
+
+          - was made between them, by a call that counts;
+          - or was there before in a variable of this list of statements or one around it: then it
+            ends after whatever was declared later, so not between them;
+          - or was there before and another one was stored to its place, which counts;
+          - or was there before and was handed on. Then it is stored to a place of whoever takes
+            it, which counts there and for the call, or returned, by a call that counts; or it is
+            not taken, and ends with the variable of the caller.
+
+        A node that ends an object in any other way has to be told here."""
+        if isinstance(n, Call):
+            return n.type, None
+        if isinstance(n, Store):
+            return typing.place(n.place), n.place
+        return None, None
+
+    def runs(self, n: Node, typing: Typing) -> tuple[FuncId, ...]:
+        """The functions that a node runs: the one it calls, and those of the objects that end."""
+        called = (n.target.func,) if isinstance(n, Call) else ()
+        return *called, *self.index.run_at_end(self.ends(n, typing)[0])
+
+    def of_end(self, objects: int, t: Type | None, here: Refers,
+               only_inside: bool = False) -> Does:
+        """What runs where these objects of the type end. `only_inside`: where only those inside
+        them do."""
+        ends = self.index.run_at_end(t)
+        if only_inside and isinstance(t, ClassType):
+            ends = tuple(f for f in ends if f != self.index.enders.get(t.id))
+        if not ends:
+            return NOTHING
+        does = NOTHING
+        for func in ends:
+            does |= self.calls[func]
+        assert isinstance(t, ClassType)
+        passed = self.shared.reached(objects, t.id)
+        # No error leaves a `__del__`: it stops the program, which can be seen as an output can.
+        return replace(does, reads=here.by_caller(does.reads, passed, ends[0]),
+                       writes=here.by_caller(does.writes, passed, ends[0]),
+                       fails=frozenset(), output=does.output or bool(does.fails))
+
+    def read_at_ends(self, here: Refers) -> int:
+        """What the ends of the function's own objects read, wherever in it they are and however it
+        is left. Of the object that a constructor makes only what is inside ends with it: where the
+        constructor fails, no `__del__` runs for the object itself."""
+        if here in self._at_ends:
+            return self._at_ends[here]
+        found = 0
+        for name, objects in here.objects.items():
+            found |= self.of_end(objects, target_of(here.typing.locals[name]), here,
+                                 only_inside=name == here.made).reads
+        self._at_ends[here] = found
+        return found
 
     def of_one(self, does: Does, fn: FunctionDecl) -> Does:
         """What `fn` does of what the functions do that it calls and that call it: it is never
@@ -150,14 +220,14 @@ class Doing:
     def conflict(self, a: Does, b: Does, here: Refers) -> bool:
         """Whether it can be noticed which of the two ran first. Of two overflows it can be,
         by the line of the error, and is no conflict: the language leaves that open."""
-        outside = self.shared.all
+        # What is left behind after an error: what others have, and what the ends read then.
+        left = self.shared.all | self.read_at_ends(here)
         writes, others = here.may_be(self._may_write(a)), here.may_be(self._may_write(b))
         either = a.fails | b.fails
         return bool(writes & (b.reads | b.writes) or others & (a.reads | a.writes)
                     or (a.output or not a.known) and (b.output or not b.known)
-                    # What is left behind is still there after an error.
-                    or a.fails and (b.output or not b.known or b.writes & outside)
-                    or b.fails and (a.output or not a.known or a.writes & outside)
+                    or a.fails and (b.output or not b.known or b.writes & left)
+                    or b.fails and (a.output or not a.known or a.writes & left)
                     or a.fails and b.fails and (
                         len(either) > 1 or any(isinstance(f, Failure) for f in either)))
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from tpyc.facts import FactNotFinal
 from tpyc.modules.type_resolution import owning_element_slot
 from tpyc.sema.analyzer import SemanticAnalyzer
 from tpyc.typesys import (
@@ -212,6 +213,17 @@ def result_from_elements(f: Func) -> frozenset[int]:
     """Those of `result_from` whose elements the result refers to, never the
     object itself."""
     return f.info.element_borrows_from if isinstance(f.info, FunctionInfo) else frozenset()
+
+
+def may_interrupt(f: Func) -> bool:
+    """What a protocol asks for says nothing about it, so a function that has it may."""
+    if not isinstance(f.info, FunctionInfo):
+        return True
+    try:
+        return f.info.may_interrupt_answer()
+    except FactNotFinal:
+        # Sema skips a body that nothing reaches, so nothing is known of it: it may.
+        return True
 
 
 def is_noalloc(f: Func) -> bool:

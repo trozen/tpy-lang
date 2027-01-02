@@ -52,6 +52,9 @@ RULES: Mapping[str, str] = {
     "handed over": "of every argument whose parameter wants elements handed over it is said what "
                    "happens to them, and of no other",
     "new": "only a constructor makes a new object",
+    "end": "a class has one __del__ at most, a method that takes a reference to the object and "
+           "gives nothing; no call names it; and an object whose end runs one, its own or that of "
+           "an object in it, is no value and cannot be copied but by a __copy__",
     "walk": "an __iter__ takes what is walked and a __next__ what that gives; the loop says what "
             "a step gives, and does with it what its local can",
     "jump": "break and continue stand in a loop, and nothing leaves a Block",

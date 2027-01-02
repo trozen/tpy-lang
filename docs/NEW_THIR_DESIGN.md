@@ -3,7 +3,8 @@
 **Status (2026-12-30): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
 deleted. Built: the two data packages, `tpy_thir` and `tpy_mir`; of `tpy_lower` the declarations of functions and classes,
 and bodies over `int`, fixed-size integers, floats, `bool`, `str` and `bytes`, with `while` and loops over `range(..)`,
-and with objects of plain classes [116]; `tpy_analyze` and `tpy_cpp` for the same bodies.
+and with objects of plain classes [116], also with `__del__` and `@nocopy` [119]; `tpy_analyze` and `tpy_cpp` for the same
+bodies.
 `tpyc/backend.py` runs them one after the other. Everything else in a
 program is an error at its line that names it ("compiling a class with a base class is not supported yet").** The checker accepts what
 small programs need and refuses the forms that have no rules yet. The pipeline is to replace the old lowering
@@ -79,6 +80,21 @@ Five packages of one uv workspace, each with its declared dependencies and one p
   `s.text + "!"` (user, 2026-12-30). Those of the function's own objects are; those of `Own` parameters are copied until the
   three bugs above are fixed (user, 2026-12-31; entry 116 and TODO.md "Fields of `Own` parameters").
   And the modules of the library are compiled whole, as those of the user are (user, 2027-01-01; entry 118).
+  In one list, what the switch needs besides the 500 tests (details at each place):
+  - the whole suite passes;
+  - BUGS.md#moved-into-local-moved-under-alias, BUGS.md#bool-select-local-moved-under-name,
+    BUGS.md#with-target-manager-moved-after-block;
+  - fields of `Own` parameters are moved at their last use: TODO.md "Fields of `Own` parameters";
+  - what MIR warns about objects and their ends: TODO.md "What MIR has to catch about objects", and with it
+    BUGS.md#loop-field-store-splits-second-name;
+  - modules of the library are compiled whole: TODO.md "Modules of the library are compiled whole";
+  - the C++ operators of a class are back: TODO.md "Left over from objects in fields and loops";
+  - `str(x)` accepts what `print(x)` accepts: TODO.md, the entry of that name;
+  - the forms that `print` does not do yet (inside an expression, `file=`, `flush=`, `*xs`): TODO.md "What the `print`
+    macro does not do yet"; and BUGS.md#overload-param-type-leaks-into-operands;
+  - the first text of a name that gets another object is moved, and a move assignment of `::tpy::Bytes` swaps, both as on
+    master or better: TODO.md "Left over from `int` without limit" and "Left over from `str` and `bytes`".
+
   `scripts/new_thir/run_frozen.py` runs them and gives each a verdict; the tests are
   listed in `tests/new_thir_checkpoint.json`.
 - **Tests** [66]: each package alone (seconds); language tests on a small test library (about a minute); the tests that
@@ -384,9 +400,9 @@ Rules
 Every statement and value has a number unique in its function, not part of equality, kept by rebuilding steps and concrete
 copies; MIR nodes name the THIR number they came from. Nodes are never modified. Answers = one table per kind, one owner,
 filled once; a missing answer is an error. Built: slots, fills, means, holds, drops, saves, storage, counter (what a counting
-loop counts in), moves (whether the result of a native function may take over what it is given, and a store or `return` what
-a variable or a field of the function's own object has [114, 116]), fails, and `leading`, the stores that initialize the
-fields in a constructor.
+loop counts in), moves (whether the result of a native function may take over what it is given, and a store, a `return`
+or a bound of a loop over numbers what a variable or a field of the function's own object has [114, 116, 119]), fails,
+and `leading`, the stores that initialize the fields in a constructor.
 
 ### MIR [26-29, 34, 36]
 Shares THIR's types, places, Store, Clear and values (operands only a read, a move or a literal). Own: blocks; goto, branch, switch (also on
@@ -404,8 +420,10 @@ Passes, each once per function (recursive functions: summaries repeated until th
     block, when still referred to; a condition is its own statement). Objects of a block end in the reverse order of
     their creation (one whose first store cannot declare it is created, empty, at the block's start), globals too; nothing is
     reordered, and a `__del__` that may read an object already destroyed is warned. Same point in all outputs. An owner whose
-    part was moved out ends part by part without it (never a class with its own `__del__`); [34, 54]
- 3. effects per function, drops visible (globals included; may raise);
+    part was moved out ends part by part without it (never a class with its own `__del__`); [34, 54] Not built yet: the
+    printer leaves the ends to C++, and no table of drops is filled [119];
+ 3. effects per function, drops visible (globals included; may raise); until there are drops, what an end does counts where
+    its object is made or replaced [119];
  4. operands to save: a later one may write what an earlier reads, an earlier one what a later reads, or both have visible
     effects / may raise; unsure = yes. One rule for the arguments of a call and the operands of an operator, in the order in
     which they run. A call whose arguments run in another order than its parameters stand has those saved that anybody could
@@ -654,7 +672,8 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   - A loop over numbers may be one over `int`, as `range` of a `uint8` and a negative step is, too. Start, stop and step are
     kept before it, written numbers included where each round needs them; a step of 1 or -1, a written start and a constant
     with a name [117] stand in the loop.
-    A start that is kept is moved into what the loop counts in.
+    What is kept is moved out of its variable or field where nobody needs that any more, else copied (`moves`): each of the
+    three has its value before the next is read. A start that is kept is moved into what the loop counts in.
     There is no limit that the next number could pass. The variable of a loop always has its own number.
   - An `int` that becomes a `float` gives the one next to it. That is a checked `Convert`, `static_cast<double>(k)`, as it
     raises OverflowError where none is: it fails as what raises an exception does, not as an overflow (2027-01-01).
@@ -830,11 +849,11 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     an object that a function was lent is still there after it.
   - A function that reads a variable of the module before it holds an object is undefined behavior, as on master.
   - No warnings are given yet but those of sema: none for a copy or a reference that only the analysis knows of.
-  - Refused still. Classes: one in another class, with a base or type parameters, `@nocopy`, `ValueType`,
+  - Refused still. Classes: one in another class, with a base or type parameters, `ValueType`,
     and those of C++. In a class: defaults that are no constants, fields and class variables of any other type than
     those above (an object in a class variable, too), and two classes that each need the other one first [117].
     Methods: properties, static and `@native` ones, special ones but `__init__`, the comparisons, `__bool__`,
-    `__len__`, `__getitem__` and `__setitem__`, several of one name, with type parameters, those that take
+    `__len__`, `__getitem__`, `__setitem__` and `__del__` [119], several of one name, with type parameters, those that take
     `self: Own[Self]`, and a comparison that gives no `bool`. With objects: `is`, `print`, arithmetic, `p or q` as a value,
     `copy()`, `del`, a call of `__init__` by its name, functions of C++ that take or give one, and another object for a
     parameter `Own[P]`.
@@ -874,6 +893,33 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
     are compiled whole").
   - A module is of the library if it comes from a folder that is searched for libraries, one given by `-L` as well, wherever
     that folder lies; the main module never is (`is_users` in `tpyc/backend.py`).
+- **119** (2027-01-01) `__del__` and `@nocopy`. An object ends where C++ ends it, in the place that `slots` gives it, and its
+  `__del__` runs there, once. `__del__` is an ordinary method in THIR, found by its name; nothing calls it, and the end of
+  an object runs its own and those of all objects in it (`Index.run_at_end`).
+  - What an end reads and changes counts where its object is made or replaced, not where it ends, until the unit that brings
+    the warnings fills `drops`. That is enough for whoever asks whether something stays the same over a part of the program,
+    a view of a text or a saved operand. An object that ends in that part (1) was made in it, by a call that counts; or
+    (2) was made before, in the same or an outer list of statements, and then ends after the view; or (3) was made before and
+    is replaced in it, by a store that counts; or (4) was handed on in it: to a local or field of whoever takes it, a store
+    that counts there and reaches the caller with what the function does, or back by `return`, where the caller's call counts.
+    `del x` will end an object out of order, so it has to count by itself.
+  - What a `__del__` reads of its object is needed up to the end of every block of MIR, as the object ends in one of
+    them: also in a function that is never left. So `KEPT = d.name` copies if `__del__` reads `name`, and still moves if `name`
+    gets another value in the same block. The price: a copy also where a call or a check stands between.
+    The object that a constructor makes does not end in it: where the constructor fails its own `__del__` does not run. Those
+    of the objects in its fields do, so what they read counts there as everywhere.
+  - After an error the ends of the function's own objects show what has been written, as shared variables do. So of two
+    operands where one may fail and the other writes what such an end reads, the first is saved (`Doing.read_at_ends`).
+  - A saved operand that is a text of an object without a name is taken out of it only if no end reads it (`Keep.TAKEN`).
+  - A part of an object without a name that is only lent has no answer in `moves`, and C++ would still move it into a native
+    function that takes it by value. So the printer keeps it in the object wherever something runs at its end.
+  - No error leaves a `__del__`: it stops the program. So an end never fails, and may write something out.
+  - In C++ the class has `bool __tpy_owned_`, which the destructor asks. A move hands it over as it is, so a placeholder
+    runs no `__del__`, moved on or not. `@nocopy` without `__del__` has its copies deleted and its moves defaulted.
+    Nothing is written for a class that only holds such objects.
+  - `__del__` may be interrupted by Ctrl-C only after it is done: `FunctionDecl.may_interrupt`, from sema, says where C++
+    needs a guard for that.
+  - Refused still: `del x`, `__move__`, `__copy__`, `super().__del__()`.
 
 ## Without a reader
 

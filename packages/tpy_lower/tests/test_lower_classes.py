@@ -9,9 +9,11 @@ from collections.abc import Iterator
 import pytest
 from test_lower_program import Lower, lowered, told
 
-from tpy_lower import MissingFact, NotSupported, Refused
+from tpy_lower import MissingFact, NotSupported, Refused, sema
 from tpy_lower.sema import Cls, classes
-from tpy_thir import Call, ClassId, FuncId, Global, Program, globals_in, to_text, walk
+from tpy_thir import (
+    Call, ClassId, ClassType, FuncId, Global, Index, Program, globals_in, to_text, walk,
+)
 from tpyc.parse.nodes import TpyIf, TpyModule, TpyName
 from tpyc.typesys import default_read
 
@@ -580,8 +582,6 @@ def test_without_the_answer_of_the_analysis_nothing_is_guessed(lowered: Lower, s
     ("from typing import ClassVar\nclass A:\n    n: ClassVar[tuple[int32, bool]] = (3, True)\n"
      + INIT, 3, "a variable of a class of the type tuple[int32, bool]"),
     ("class A:\n    p: P\n    def __init__(self) -> None:\n        self.p = P()\n"
-     "@nocopy\nclass P:\n" + INIT, 2, "a field of the type P"),
-    ("class A:\n    p: P\n    def __init__(self) -> None:\n        self.p = P()\n"
      "class P:\n    n: list[int32]\n    def __init__(self) -> None:\n        self.n = [1]\n",
      2, "a field of the type P"),
     # What it is about stands further inside.
@@ -600,9 +600,8 @@ def test_without_the_answer_of_the_analysis_nothing_is_guessed(lowered: Lower, s
      "a classmethod"),
     ("class A:\n" + INIT + "    def __contains__(self, o: A) -> bool:\n        return True\n", 4,
      "the method __contains__"),
-    ("class A:\n" + INIT + "    def __del__(self) -> None:\n        pass\n", 4,
-     "the method __del__"),
-    ("@nocopy\nclass A:\n" + INIT, 2, "@nocopy"),
+    ("class A:\n" + INIT + "    def __copy__(self) -> Own[A]:\n        return A()\n", 4,
+     "the method __copy__"),
     ("class A:\n" + INIT + "    @dispatch\n    def g(self, n: int32) -> int32:\n"
      "        return 1\n    @dispatch\n    def g(self, n: bool) -> int32:\n        return 2\n", 5,
      "several methods of one name"),
@@ -629,6 +628,83 @@ def test_a_class_that_is_not_plain(lowered: Lower, source: str, line: int, what:
             "from tpy.extern import native\n")
     # The program has two lines before its own.
     assert f"__main__:{line + 6}: {what}" in told(lowered, head + source, real=True)
+
+
+ENDS = """class A:
+    def __init__(self) -> None:
+        pass
+    def __del__(self) -> None:
+        BODY
+@nocopy
+class B:
+    a: A
+    def __init__(self) -> None:
+        self.a = A()
+def wait(n: int32) -> None:
+    while n > 0:
+        n -= 1
+"""
+
+
+@pytest.mark.parametrize("body, yes", [("pass", False), ("wait(3)", True)])
+def test_what_runs_where_an_object_ends(lowered: Lower, body: str, yes: bool) -> None:
+    head = "from tpy import nocopy\n"
+    p = lowered(head + ENDS.replace("BODY", body))
+    [end] = [fn for fn in p.functions if fn.id.name == "__del__"]
+    assert end.may_interrupt is yes
+    a, b = (next(c for c in p.classes if c.id.name == n) for n in "AB")
+    assert a.copyable is b.copyable is None
+    assert [Index(p).run_at_end(ClassType(c.id)) for c in (a, b)] == [(end.id,)] * 2
+
+
+def test_what_an_end_of_a_library_runs_comes_with_its_class(lowered: Lower) -> None:
+    """No call names the `__del__`, and of a library only what is used is in the program."""
+    noisy = """def say(n: int32) -> None:
+    pass
+def unused() -> None:
+    pass
+class Noisy:
+    n: int32
+    def __init__(self) -> None:
+        self.n = 1
+    def __del__(self) -> None:
+        say(self.n)
+"""
+    p = lowered("from noisy import Noisy\ndef f() -> None:\n    a = Noisy()\n", libs={"noisy": noisy})
+    there = {(f.id.owner, f.id.name) for f in p.functions
+             if f.id.module == "noisy" and f.body is not None}
+    assert there == {("Noisy", "__init__"), ("Noisy", "__del__"), (None, "say")}
+
+
+ENDED = """class Noisy:
+    n: int32
+    def __init__(self) -> None:
+        self.n = 1
+    def __del__(self) -> None:
+        pass
+"""
+
+
+def test_a_class_of_a_library_is_not_taken_without_its_end(
+        lowered: Lower, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Its objects would end without a word."""
+    asked = sema.may_interrupt
+
+    def spoiled(f: sema.Func) -> bool:
+        if f.info.name == "__del__":
+            raise MissingFact(None, "answer about this end", "a test")
+        return asked(f)
+
+    source = "from noisy import Noisy\ndef f() -> None:\n    a = Noisy()\n"
+    lowered(source, libs={"noisy": ENDED})
+    monkeypatch.setattr(sema, "may_interrupt", spoiled)
+    with pytest.raises(Refused) as refused:
+        lowered(source, libs={"noisy": ENDED})
+    [(module, why)] = refused.value.problems
+    assert module == "noisy" and isinstance(why, MissingFact)
+    assert why.fact == "answer about this end"
+    # Where the `__del__` stands.
+    assert why.line == 7
 
 
 PAIR = """class C:

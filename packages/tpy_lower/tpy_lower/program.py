@@ -115,7 +115,8 @@ class _Program:
             # What another module runs itself is refused where it is imported. What is not
             # supported in that is told all the same, and nothing else comes of it.
             done = lower_body(self.codes[m], FunctionDecl(
-                start if m == main else FuncId(m, None, MODULE_CODE), (), Unit(), None),
+                start if m == main else FuncId(m, None, MODULE_CODE), (), Unit(), None,
+                may_interrupt=True),
                 self._names())
             self._note(m, *done.problems)
             if m == main:
@@ -266,10 +267,22 @@ class _Program:
                     replace(f, default=starts.get(f.name)) for f in found.fields))
                 for g in self.index.class_vars[id]:
                     self.globals[g.place] = replace(g, value=starts.get(g.place.name))
+                self._take_end(id)
             if isinstance(found, ProtocolDecl):
                 for f in self.index.members.get(id, ()):
                     self.functions[f.id] = f
                     todo += uses(f)
+
+    def _take_end(self, c: ClassId) -> None:
+        """Takes the `__del__` of a class of a library: no call names it, and it runs wherever an
+        object of the class ends. Without THIR for it there is no program, as its objects would
+        end without a word. What a module of the user defines is taken anyway."""
+        end = FuncId(c.module, c.name, "__del__")
+        if end in self.source and c.module not in self.users:
+            try:
+                self._reach(end, sema.line(self.source[end]), "")
+            except Unlowered as e:
+                self._note(c.module, e)
 
     def _start_values(self, c: ClassDecl) -> dict[str, Value]:
         """What the fields and variables of a class start with, as far as that has THIR."""

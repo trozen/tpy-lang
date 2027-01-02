@@ -23,7 +23,7 @@ def effects(**what: Any) -> Effects:
 
 def native(name: str, effects: Effects) -> FunctionDecl:
     return FunctionDecl(FuncId("lib", None, name), (ParamDecl("n", I32),), I32, NativeFunction(
-        effects, {"cpp": Binding(BindingKind.TEMPLATE, name + "({0})")}))
+        effects, {"cpp": Binding(BindingKind.TEMPLATE, name + "({0})")}), may_interrupt=False)
 
 
 # Does what it likes; only writes something out; only fails; only gives a number.
@@ -63,7 +63,7 @@ def f(*body: Stmt, result: Type = I32, params: tuple[tuple[str, Type], ...] = ((
       **locals: Type) -> FunctionDecl:
     got = func("f", *params, result=result, body=body)
     return FunctionDecl(got.id, got.params, result, body, locals=tuple(
-        LocalDecl(name, t) for name, t in locals.items()))
+        LocalDecl(name, t) for name, t in locals.items()), may_interrupt=False)
 
 
 def two(a: Value, b: Value) -> Value:

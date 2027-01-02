@@ -1,8 +1,8 @@
 """Which values may be taken over. `t + x` may use the memory of the text `t`, made longer, for its
 result: the library declares that `+` adopts its left operand. And a store or a `return` may take
 over what the variable or field has that it gives, `d.text = s.text`, of a type that is expensive to
-copy. This says where nobody can notice it. Where that is not sure, the answer is no, and the value
-is copied.
+copy, and so may a loop that counts up to an `int`, `range(s.n)`, as it keeps that for itself. This
+says where nobody can notice it. Where that is not sure, the answer is no, and the value is copied.
 
 What another call has just made belongs to nobody else, so it may be taken over: the result of a
 function with a body, or of one that adopts itself. What a variable or a field has is handed over
@@ -18,8 +18,8 @@ where only this function has it and nobody needs it any more:
     and `q.text = s.text` may do that, too.
   - Nobody needs it afterwards (`Needed`): nothing reads it again before it surely gets another
     value, on any way through the function, itself or by a variable that looks at it.
-  - For a call its value cannot be modified. A store or `return` does not ask that: there the value
-    lives on in its new place.
+  - For a call its value cannot be modified. A store, `return` or loop does not ask that: there the
+    value lives on in its new place.
 
 What others have as well, a variable of a module or a field of an object that the function is given,
 is handed over only where it gets the result at once and is found by a name: `G = G + x`,
@@ -45,8 +45,9 @@ from dataclasses import dataclass
 
 from tpy_mir import MirBody, MirResult, Storage
 from tpy_thir import (
-    Block, Borrow, Call, Convert, Copy, FunctionDecl, Literal, Local, Logic, Move, Op, Place,
-    Read, Return, Stmt, Store, Value, never_modified, operands, values_in, walk,
+    Block, Borrow, Call, Convert, Copy, ForEach, FunctionDecl, Literal, Local, Logic, Move,
+    Op, Place, Read, Return, Stmt, Store, Value, in_new_object, never_modified, operands, values_in,
+    walk,
 )
 
 from .does import Doing
@@ -64,14 +65,16 @@ def moves(doing: Doing, fn: FunctionDecl, body: MirBody, variables: Variables, r
 
 @dataclass(frozen=True)
 class _Taker:
-    """A call, a store or a `return` that may take a value over, if nobody else needs it.
+    """A call, a store, a `return` or a loop over numbers that may take a value over, if nobody else
+    needs it.
 
       `at`: the number of what has a step of its own in the blocks: the call, or the read whose
-          value a store or `return` gives.
+          value a store, `return` or loop takes.
       `before`: what the statement read before the call with its operands, or before that read.
+          What an earlier bound of a loop read does not count: each has its value by then.
       `stored`: the place that gets the result of the call at once, if there is one; that of the
           store.
-      `call`: None: it is a store or `return`.
+      `call`: None: it is a store, `return` or loop.
       `others`: the other operands of the call, each with what it reads.
     """
     value: Value
@@ -98,14 +101,20 @@ class _Statement:
 
     def step(self, s: Stmt, values: Sequence[Value]) -> int:
         """Gives what the values read together, as `value` does for one."""
-        found = 0
+        found, outside = 0, self.reads
         for k, v in enumerate(values):
+            if isinstance(s, ForEach):
+                # Each number that a loop goes by has a variable of its own before the next is
+                # worked out.
+                self.reads = outside
             before = self.reads
             found |= self.value(v, _stored(s) if k == 0 else None)
-            if k == 0 and isinstance(s, (Store, Return)) and isinstance(v, Read):
+            taken = isinstance(s, ForEach) or k == 0 and isinstance(s, (Store, Return))
+            if taken and isinstance(v, Read):
                 assert v.number is not None
                 self.takers.append(_Taker(v, v.number, before,
                                           s.place if isinstance(s, Store) else None))
+        self.reads |= found
         return found
 
     def value(self, v: Value, stored: Place | None = None) -> int:
@@ -170,10 +179,20 @@ class _Moves:
         for v in nameless:
             assert v.number is not None
             self.result.moves.put(v.number, self.is_new(v))
+        self.ran.taken = self.taken()
+
+    def taken(self) -> set[int]:
+        """What is saved of an object without a name and taken out of it, as not even the end of
+        the object needs it."""
+        mine = {v.number: self.needed.own(v.place) for unit in self.ran.units for v in unit.ran
+                if v.number in self.saved and isinstance(v, Read) and in_new_object(v.place)
+                and costly(self.index, self.typing.value(v))}
+        later = self.needed.after(mine.keys()) if mine else {}
+        return {n for n, held in mine.items() if held and n in later and not later[n] & held}
 
     def gives(self, o: _Taker) -> bool:
-        """Whether a store or `return` gives a value that is expensive to copy to a place with a
-        value of its own."""
+        """Whether a store, `return` or loop gives a value that is expensive to copy to a place with
+        a value of its own."""
         p = o.stored
         return (costly(self.index, self.typing.value(o.value))
                 and not (isinstance(p, Local) and self.result.storage[p.name] is Storage.VIEW))
@@ -212,7 +231,7 @@ class _Moves:
 
     def nobody_looks(self, o: _Taker, v: Read) -> int:
         """What `v` reads, if it is the function's own and nothing needs it at the moment the call,
-        store or `return` runs, else 0."""
+        store, `return` or loop runs, else 0."""
         mine = self.needed.own(v.place)
         if (not self.may_give(o, v) or o.before & mine
                 or o.call is None and o.stored is not None and self.needed.holds(o.stored) & mine

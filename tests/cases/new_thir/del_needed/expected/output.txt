@@ -1,0 +1,87 @@
+last last own, long enough for the heap
+last last, long enough for the heap
+last last unread, long enough for the heap
+end last, long enough for the heap
+end last own, long enough for the heap
+plain plain own, long enough for the heap
+plain plain, long enough for the heap
+replaced replaced own, long enough for the heap
+end replaced, long enough for the heap
+end new
+end round, long enough for the heap
+end late
+end round, long enough for the heap
+end round own, long enough for the heap
+end round, long enough for the heap
+end late
+rounds round own, long enough for the heap
+end returned, long enough for the heap
+end returned own, long enough for the heap
+returned returned own, long enough for the heap
+end no name, long enough for the heap
+end no name own, long enough for the heap
+no name no name own, long enough for the heap
+end no name, long enough for the heap
+end no name own, long enough for the heap
+no name no name, long enough for the heap
+no name no name own, long enough for the heap
+end saved, long enough for the heap
+end saved own, long enough for the heap
+saved saved own, long enough for the heap
+end silent
+saved silent own, long enough for the heap
+saved plain own, long enough for the heap
+end saved part, long enough for the heap
+end saved part own, long enough for the heap
+saved part saved part, long enough for the heap
+inner inner, long enough for the heap
+outer inner, long enough for the heap
+fields 1000000000000000000000000000000
+fields b'bytes, long enough for the heap'
+end 1000000000000000000000000000000
+end b'bytes, long enough for the heap'
+plain 1000000000000000000000000000000
+plain b'bytes, long enough for the heap'
+end 2
+end b'bytes, long enough for the heap'
+stop 0
+stop 1
+end 1
+end b'bytes, long enough for the heap'
+end 6
+end b'bytes, long enough for the heap'
+end 3
+end b'bytes, long enough for the heap'
+all three 1
+all three 4
+of a name 0
+of a name 1
+end 2
+end b'bytes, long enough for the heap'
+plain 0
+plain 0
+plain 0
+later 0
+later 1
+changed 3
+changed 14
+one by one 1
+one by one 0
+one by one 3
+one by one 3
+one by one 0
+one by one 1
+one by one 2
+constructor a text that is long enough for the heap!?
+constructor 2
+end a text that is long enough for the heap!?
+end first, long enough for the heap
+end 1
+end renamed
+end 1
+puts first, long enough for the heap
+both 33
+end order, long enough for the heap
+end 2
+end first, long enough for the heap
+end 1

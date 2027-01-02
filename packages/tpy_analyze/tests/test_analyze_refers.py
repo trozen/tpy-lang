@@ -414,9 +414,10 @@ def test_nothing_of_what_a_call_touches_is_dropped() -> None:
     doing, fn = known(p), p.functions[-1]
     here, shared = doing.refers(fn), doing.shared
     asked = next(n for n in walk(fn.statements) if isinstance(n, Call))
-    assert here.by_caller(shared.fields(shared.an_object(C.id), C.id), asked)
-    with pytest.raises(ValueError, match="no argument of looks has what the call touches"):
-        here.by_caller(shared.fields(shared.an_object(D.id), D.id), asked)
+    passed = here.passed(asked)
+    assert here.by_caller(shared.fields(shared.an_object(C.id), C.id), passed, LOOKS.id)
+    with pytest.raises(ValueError, match="nothing passed to looks has what it touches"):
+        here.by_caller(shared.fields(shared.an_object(D.id), D.id), passed, LOOKS.id)
 
 
 class Counted(int):

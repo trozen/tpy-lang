@@ -321,7 +321,7 @@ def random_result(r: Random, params: int) -> Answers:
 def test_every_answer_is_said() -> None:
     """Another answer anywhere gives another text."""
     of = FunctionDecl(FuncId("main", None, "g"), (ParamDecl("a", UNIT), ParamDecl("b", UNIT)),
-                      UNIT, None)
+                      UNIT, None, may_interrupt=False)
     program = Program(
         (Module("main"),), (of,), (ClassDecl(ClassId("main", "R"), (), NativeClass()),), (),
         (GlobalDecl(Global("main", None, "g"), UNIT),), "main")
@@ -379,7 +379,7 @@ def straight(n: int) -> Sample:
     names = [f"x{k}" for k in range(n)]
     body = tuple(Store(Local(x), Literal(1, FixedInt(32))) for x in names)
     f = FunctionDecl(FuncId("main", None, "f"), (), Unit(), body,
-                     locals=tuple(LocalDecl(x, FixedInt(32)) for x in names))
+                     locals=tuple(LocalDecl(x, FixedInt(32)) for x in names), may_interrupt=False)
     summary, result = Summary(replace(NO_EFFECTS, reads=frozenset(
         Path(Global("main", None, "g"), (x,)) for x in names))), MirResult()
     for k, x in enumerate(names):

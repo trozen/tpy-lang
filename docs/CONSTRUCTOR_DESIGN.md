@@ -197,7 +197,7 @@ A demoted assignment is only valid when the field's type is default-constructibl
 
 Ternary expressions (`self.x = a if cond else b`) already go to the init-list as a single expression and are the preferred way to handle conditional initialization without a body assignment.
 
-**Top-level body assignments for fields whose type has a suppressed default ctor:** the field init RHS must not reference a body-local. These types have no default ctor (Decision 3), so the field cannot be default-initialized in the MIL and reassigned; the initializer must itself run in the MIL (move-construction). The MIL-hoist path accepts only constructor parameters and module-level references in the RHS; a local-referencing RHS is rejected with a clean sema error recommending a `@staticmethod` factory returning `Own[Self]` on the field's type to encapsulate the computation.
+**Top-level body assignments for fields whose type has a suppressed default ctor:** the field init RHS must not reference a body-local. These types have no default ctor (Decision 3), so the field cannot be default-initialized in the MIL and reassigned; the initializer must itself run in the MIL (move-construction). The MIL-hoist path accepts only constructor parameters and module-level references in the RHS; a local-referencing RHS is rejected with a clean sema error recommending a `@staticmethod` factory returning `Own[Self]` on the field's type to encapsulate the computation. On branch `new-thir` such a field is a placeholder until its statement runs, for which neither `__init__` nor `__del__` runs, so its value may name a local and any statement may stand before it; inside a branch it is still an error.
 
 ### Decision 3: `= default` Constructor
 

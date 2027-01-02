@@ -151,7 +151,8 @@ class _Asked:
         out: Facts = {
             "kind": FunctionKind.FUNCTION if not is_method else
             FunctionKind.INIT if i.name == "__init__" else FunctionKind.METHOD,
-            "parameters": tuple(n for n, _ in params), "noalloc": is_function and i.is_noalloc}
+            "parameters": tuple(n for n, _ in params), "noalloc": is_function and i.is_noalloc,
+            "may be interrupted": not is_function or i.may_interrupt_answer()}
         for k, (_, p) in enumerate(params):
             t, own = p.core, False
             while isinstance(t, (RefType, ReadonlyType, OwnType)):
@@ -319,6 +320,7 @@ class _Said:
         out: Facts = {
             "kind": f.kind, "type parameters": self.type_params(),
             "parameters": tuple(p.name for p in f.params[me:]), "noalloc": f.noalloc,
+            "may be interrupted": f.may_interrupt,
             "result": "nothing" if f.result == Unit() else self.words(f.result),
             "written in C++ as": native.bindings.get("cpp", BY_ITS_CLASS)
             if native is not None else None}

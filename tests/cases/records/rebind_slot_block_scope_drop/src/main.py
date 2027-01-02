@@ -1,9 +1,9 @@
 # A rebind of a record local first declared inside a BLOCK (if / loop body)
-# takes a slot declared before the `if` / `while` statement: the superseded
-# value drops at the block's closing brace, the last one at function exit,
-# and a later pass of a loop drops the previous pass's last value at its
-# rebind (CPython drops the superseded one at the rebind, a timing Python
-# does not promise). See no_cpython.txt.
+# keeps both objects until the block ends: they drop at its closing brace,
+# the last one first, in a loop in each pass. CPython drops the superseded
+# one at the rebind and the last one at function exit (in a loop at the
+# rebind of the next pass), a timing Python does not promise. See
+# no_cpython.txt.
 from tpy import int32
 
 

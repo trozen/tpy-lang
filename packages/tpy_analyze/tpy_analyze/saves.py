@@ -118,6 +118,8 @@ class Operands:
           that is cheap to copy has nothing to take over, whatever the function declares.
       `lent`: of each operand of such a call, by its number, what it does and the unit that it
           is part of.
+      `taken`: what is saved of an object without a name and may be taken out of it, by its
+          number. `moves` tells that.
     """
 
     def __init__(self, doing: Doing, fn: FunctionDecl, result: MirResult) -> None:
@@ -130,6 +132,7 @@ class Operands:
         self.units: list[_Unit] = []
         self.adopted: dict[int, tuple[Value, ...]] = {}
         self.lent: dict[int, tuple[Does, _Unit]] = {}
+        self.taken: set[int] = set()
         self.whole = self.body(fn.statements)
 
     def body(self, statements: Iterable[Stmt], value: Value | None = None) -> Does:
@@ -221,6 +224,8 @@ class Operands:
         assert t is not None
         if not costly(self.doing.index, t):
             return Keep.VALUE
+        if v.number in self.taken:
+            return Keep.TAKEN
         # Any other read is saved because the variable changes later: a view would change, too.
         return Keep.VIEW if stays(self.doing.index, t, v) else Keep.OWN
 

@@ -243,7 +243,7 @@ def _function(f: sema.Func, id: FuncId) -> FunctionDecl:
                                 {"cpp": binding} if binding is not None else {},
                                 frozenset(k + has_self for k in sema.adopts(f)))
     return FunctionDecl(id, tuple(params), result, native, kind, tuple(type_params),
-                        noalloc=sema.is_noalloc(f))
+                        noalloc=sema.is_noalloc(f), may_interrupt=sema.may_interrupt(f))
 
 
 def _unused(name: str, taken: Iterable[str]) -> str:
@@ -335,4 +335,4 @@ def _default_constructor(cls: ClassDecl) -> FunctionDecl:
     t = ClassType(cls.id, tuple(TypeVar(p.name) for p in cls.type_params))
     return FunctionDecl(FuncId(cls.id.module, cls.id.name, "__init__"),
                         (ParamDecl("self", Ref(t)),), Unit(), None, FunctionKind.INIT,
-                        cls.type_params)
+                        cls.type_params, may_interrupt=True)

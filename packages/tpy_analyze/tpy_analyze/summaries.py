@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from tpy_thir import Call, FuncId, FunctionDecl, Global, Read, Store, needed_first, walk
+from tpy_thir import FuncId, FunctionDecl, Global, Read, Store, Typing, needed_first, walk
 
 from .does import NOTHING, Doing
 
@@ -16,10 +16,10 @@ def summaries(functions: Iterable[FunctionDecl], doing: Doing) -> None:
     looks: dict[FuncId, int] = dict.fromkeys(bodies, 0)
     calls: dict[FuncId, dict[FuncId, None]] = {id: {} for id in bodies}
     for id, f in bodies.items():
+        typing = Typing(doing.index, f)
         for n in walk(f.statements):
-            if isinstance(n, Call):
-                calls[id][n.target.func] = None
-            elif isinstance(n, Read) and isinstance(n.place, Global):
+            calls[id] |= dict.fromkeys(doing.runs(n, typing))
+            if isinstance(n, Read) and isinstance(n.place, Global):
                 looks[id] |= doing.shared.bits[n.place]
                 doing.named.setdefault(n.place, set()).add(id)
             elif isinstance(n, Store) and isinstance(n.place, Global):
@@ -39,7 +39,7 @@ def summaries(functions: Iterable[FunctionDecl], doing: Doing) -> None:
         for id in group:
             here = doing.refers(bodies[id])
             for n in walk(bodies[id].statements):
-                if isinstance(n, Call) and n.target.func not in doing.calls:
+                if any(func not in doing.calls for func in doing.runs(n, here.typing)):
                     again.append((n, here))
                 else:
                     does |= doing.of_node(n, here)
@@ -48,7 +48,7 @@ def summaries(functions: Iterable[FunctionDecl], doing: Doing) -> None:
         while does != before:
             # A function may give one of its group another object than it is given itself.
             before = does
-            each = {id: doing.of_one(does, bodies[id]) for id in group}
-            for call, here in again:
-                does |= doing.seen_outside(doing.of_call(each[call.target.func], call, here))
+            doing.calls.update({id: doing.of_one(does, bodies[id]) for id in group})
+            for n, here in again:
+                does |= doing.seen_outside(doing.of_node(n, here))
         doing.calls.update({id: doing.of_one(does, bodies[id]) for id in group})

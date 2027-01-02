@@ -1,0 +1,22 @@
+module of a block of the module
+end of a block of the module
+module after
+statement of a statement
+end of a statement
+reverse first
+reverse second
+end second
+end first
+takes handed over
+end handed over
+handed over after
+block of a block
+end of a block
+block after
+holder 11
+copied 1
+early 6
+moved on 5
+moved on 106
+rounds 3
+late 2

@@ -1,0 +1,73 @@
+end of a statement of the module
+local of a local
+end of a local
+block of a block
+end of a block
+round 0
+end of a round
+round 1
+end of a round
+field of a field
+end of a field
+field of a field again
+end of a field again
+moved 1
+end moved into a field
+passes on passed on
+end passed on
+made given
+takes given
+end given
+end of a statement
+end of an argument
+looked 14
+made that nobody wants
+end that nobody wants
+takes that is taken
+end that is taken
+no name 14
+late starts
+late 2
+end of a field set late
+either of one arm
+end of one arm
+either of the other arm
+end of the other arm
+waits 3
+waited 0
+nocopy 3
+named 3
+other a
+looks 5
+once 7
+constructor of a local of a constructor
+end of a local of a constructor
+end of a local of a method
+method 49
+end of a field
+method of a field again
+end of a field again
+end of an if
+if
+end of a while
+while 9
+end of a while
+end of a function
+left 13
+left late
+end of a function
+left 0
+stopped 0
+end of a round
+end of a round
+unset 1
+unset 1
+unset 2
+unset 3
+end 3
+tells nothing, long enough for the heap
+tells told, long enough for the heap
+modules 3
+noisy 1
+main of the module
+end of the module

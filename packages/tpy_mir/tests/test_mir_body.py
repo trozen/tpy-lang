@@ -66,7 +66,8 @@ body area
 
 
 def other_ends() -> tuple[Program, MirBody]:
-    g = FunctionDecl(FuncId("main", None, "g"), (ParamDecl("x", I32),), Unit(), None)
+    g = FunctionDecl(FuncId("main", None, "g"), (ParamDecl("x", I32),), Unit(), None,
+                     may_interrupt=False)
     program = Program((Module("main"),), (g,), (ClassDecl(ERROR.id, (), NativeClass()),), (), (),
                       "main")
     body = MirBody(program.functions[0].id, (), (
@@ -156,7 +157,8 @@ def straight(n: int) -> tuple[Program, MirBody]:
 def test_the_bodies_of_all_functions_take_work_that_grows_with_their_number() -> None:
     def all_bodies(n: int) -> None:
         program = Program((Module("main"),), tuple(
-            FunctionDecl(FuncId("main", None, f"f{k}"), (), Unit(), None) for k in range(n)),
+            FunctionDecl(FuncId("main", None, f"f{k}"), (), Unit(), None,
+                         may_interrupt=False) for k in range(n)),
             (), (), (), "main")
         for f in program.functions:
             to_text(program, MirBody(f.id, (), (BasicBlock((), Return()),)))

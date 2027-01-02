@@ -14,7 +14,8 @@ from ..model.blocks import (
 
 def body_text(program: Program, fn: FunctionDecl, b: MirBody) -> str:
     # The names of the body, which has locals of its own.
-    inside = FunctionDecl(fn.id, fn.params, fn.result, (), fn.kind, fn.type_params, b.locals)
+    inside = FunctionDecl(fn.id, fn.params, fn.result, (), fn.kind, fn.type_params, b.locals,
+                          may_interrupt=fn.may_interrupt)
 
     def show(x: Any) -> str:
         return thir_text(x, program, inside)

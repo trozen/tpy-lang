@@ -115,13 +115,17 @@ def call(func: FuncId, *args: Value, types: tuple[Type | int, ...] = (), gives: 
                 ((0, elements),) if elements is not None else ())
 
 
-def reads_given(fn: FunctionDecl) -> list[tuple[Store | Return, int]]:
-    """The stores and returns that give what a variable or field has, each with the number of that
-    read."""
-    found: list[tuple[Store | Return, int]] = []
+def reads_given(fn: FunctionDecl) -> list[tuple[Store | Return | ForEach, int]]:
+    """The stores and returns that give what a variable or field has, and the loops over numbers
+    that go by it, each with the number of that read."""
+    found: list[tuple[Store | Return | ForEach, int]] = []
     for s in walk(fn.statements):
+        given: tuple[Value | None, ...] = ()
         if isinstance(s, (Store, Return)):
-            v = s.value
+            given = (s.value,)
+        elif isinstance(s, ForEach) and isinstance(s.source, Count):
+            given = s.source.start, s.source.stop, s.source.step
+        for v in given:
             while isinstance(v, Block):
                 v = v.value
             if isinstance(v, Read) and v.number is not None:
@@ -140,7 +144,7 @@ def library(id: FuncId, params: tuple[ParamDecl, ...], result: Type, cpp: str,
             kind: FunctionKind = FunctionKind.METHOD,
             type_params: tuple[TypeParam, ...] = params("T")) -> FunctionDecl:
     native = NativeFunction(effects, {"cpp": Binding(spelling, cpp)})
-    return declare(FunctionDecl(id, params, result, native, kind, type_params))
+    return declare(FunctionDecl(id, params, result, native, kind, type_params, may_interrupt=False))
 
 
 LIST_NEW = FuncId("builtins", "list", "__init__")
@@ -218,10 +222,12 @@ LIBRARY: tuple[FunctionDecl, ...] = (
               spelling=BindingKind.FUNCTION,
               type_params=ps)
       for c, ps in ((LIST, params("T")), (ARRAY, params("T", N="number")))),
-    FunctionDecl(ITER, (_PROTOCOL_ME,), iterator_of(T), None, FunctionKind.METHOD, params("T")),
-    FunctionDecl(NEXT, (_PROTOCOL_ME,), T, None, FunctionKind.METHOD, params("T")),
+    FunctionDecl(ITER, (_PROTOCOL_ME,), iterator_of(T), None, FunctionKind.METHOD, params("T"),
+                 may_interrupt=True),
+    FunctionDecl(NEXT, (_PROTOCOL_ME,), T, None, FunctionKind.METHOD, params("T"),
+                 may_interrupt=True),
     FunctionDecl(ITER_SELF, (_PROTOCOL_ME,), Borrowed(SELF), None, FunctionKind.METHOD,
-                 params("T")),
+                 params("T"), may_interrupt=True),
     *(library(id, (ParamDecl("iterator", Borrowed(TypeVar("I"))), ParamDecl("default", t)), t,
               "tpy::next_or",
               _touches(_SELF, _FIRST, known=False, result_from=_paths(source, _FIRST)),
@@ -295,7 +301,7 @@ PROTOCOLS = (
 def func(name: str, *params: tuple[str, Type], result: Type = UNIT,
          body: tuple[Stmt, ...] | None = ()) -> FunctionDecl:
     ps = tuple(ParamDecl(n, t, owned=isinstance(t, ClassType)) for n, t in params)
-    return declare(FunctionDecl(FuncId("main", None, name), ps, result, body))
+    return declare(FunctionDecl(FuncId("main", None, name), ps, result, body, may_interrupt=False))
 
 
 def init_of(cls: ClassId, *fields: tuple[str, Type]) -> FunctionDecl:
@@ -303,7 +309,8 @@ def init_of(cls: ClassId, *fields: tuple[str, Type]) -> FunctionDecl:
     return declare(FunctionDecl(
         FuncId(cls.module, cls.name, "__init__"),
         (ParamDecl("self", Ref(ClassType(cls))), *(ParamDecl(n, t) for n, t in fields)), UNIT,
-        tuple(Store(through("self", n), read(n)) for n, _ in fields), FunctionKind.INIT))
+        tuple(Store(through("self", n), read(n)) for n, _ in fields), FunctionKind.INIT,
+        may_interrupt=False))
 
 
 P_INIT = init_of(P, ("n", I32))
@@ -314,7 +321,7 @@ BUMP = declare(FunctionDecl(
     (ParamDecl("self", Ref(ClassType(ITEM))), ParamDecl("by", I32)), UNIT,
     (Store(through("self", "n"),
            op("add", Read(through("self", "n")), read("by"), checks=("overflow",))),),
-    FunctionKind.METHOD))
+    FunctionKind.METHOD, may_interrupt=False))
 
 CLASSES = tuple(
     ClassDecl(c, (), (FieldDecl(field, t),), copyable=())
@@ -358,7 +365,7 @@ def program(*functions: FunctionDecl, classes: tuple[ClassDecl, ...] = (),
 def main(*body: Stmt, locals: tuple[LocalDecl, ...] = (), params: tuple[tuple[str, Type], ...] = (),
          result: Type = UNIT) -> FunctionDecl:
     f = func("f", *params, result=result, body=body)
-    return FunctionDecl(f.id, f.params, result, body, locals=locals)
+    return FunctionDecl(f.id, f.params, result, body, locals=locals, may_interrupt=False)
 
 
 # ------------------------------------------------------------- the samples

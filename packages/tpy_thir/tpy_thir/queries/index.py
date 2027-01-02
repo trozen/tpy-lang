@@ -11,7 +11,7 @@ from ..model.decls import (
     SELF, ClassDecl, FunctionDecl, GlobalDecl, ParamKind, Path, Program,
 )
 from ..model.nodes import (
-    Block, Call, Convert, Global, Literal, Logic, Op, Read, Value, walk,
+    Block, Call, Convert, FuncId, Global, Literal, Logic, Op, Read, Value, walk,
 )
 from ..model.types import Borrowed, ClassId, ClassType, Ref, Type, TypeVar
 from .order import needed_first
@@ -37,6 +37,8 @@ class Index:
                 members.setdefault(ClassId(f.id.module, f.id.owner), []).append(f)
         self.members = {c: tuple(fs) for c, fs in members.items()}
         self._inside: dict[ClassId, tuple[ClassId, ...]] = {}
+        self._run_at_end: dict[ClassId, tuple[FuncId, ...]] = {}
+        self._looked_into: set[Type] = set()
 
     def is_constant(self, g: Global) -> bool:
         """Whether a variable has its one value before any code runs: a `Final` with a
@@ -154,6 +156,43 @@ class Index:
         """The classes with a `__copy__`."""
         return frozenset(c for c, fs in self.members.items()
                          if any(f.id.name == "__copy__" for f in fs))
+
+    @cached_property
+    def enders(self) -> dict[ClassId, FuncId]:
+        """What runs where an object of a class ends, its `__del__`, for the classes with one."""
+        return {c: f.id for c, fs in self.members.items()
+                for f in reversed(fs) if self.is_end(f.id)}
+
+    def is_end(self, f: FuncId) -> bool:
+        """Whether it is the `__del__` of a class."""
+        return (f.name == "__del__" and f.owner is not None
+                and ClassId(f.module, f.owner) in self.classes)
+
+    def run_at_end(self, t: Type | None) -> tuple[FuncId, ...]:
+        """What may run where an object of this type ends: also that of each object inside it."""
+        if self.enders and t is not None and t not in self._looked_into:
+            todo, seen = [t], {t}
+            for held in todo:
+                if isinstance(held, TypeVar) or isinstance(held, ClassType) and (
+                        held.id not in self.classes or self.classes[held.id].type_params):
+                    # A wrong "nothing" would let a value be moved that a `__del__` still reads.
+                    raise TypeError(f"nothing says yet what runs where it ends: {held!r}")
+                if isinstance(held, ClassType):
+                    for f in self.classes[held.id].known_fields:
+                        if f.type not in seen and f.type not in self._looked_into:
+                            todo.append(f.type)
+                            seen.add(f.type)
+            self._looked_into |= seen
+        return self.known_at_end(t)
+
+    def known_at_end(self, t: Type | None) -> tuple[FuncId, ...]:
+        """As `run_at_end`, without what a container or a class with type parameters holds."""
+        if not isinstance(t, ClassType) or not self.enders:
+            return ()
+        if t.id not in self._run_at_end:
+            self._run_at_end[t.id] = tuple(self.enders[c] for c in dict.fromkeys(
+                (t.id, *self.inside(t.id))) if c in self.enders)
+        return self._run_at_end[t.id]
 
     def copyable(self, t: Type | int) -> bool:
         """Whether a second one can be made, as the class says. Nothing speaks

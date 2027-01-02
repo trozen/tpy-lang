@@ -40,7 +40,7 @@ def _native(name: str, *params: Type, result: Type = STR,
     return FunctionDecl(
         FuncId("lib", None, name), tuple(ParamDecl(f"p{k}", t) for k, t in enumerate(params)),
         result, NativeFunction(effects(), {"cpp": Binding(BindingKind.TEMPLATE, name)},
-                               adopts=adopts))
+                               adopts=adopts), may_interrupt=False)
 
 
 FIRST = frozenset({0})
@@ -486,7 +486,52 @@ def test_the_next_round_needs_the_variable_that_a_loop_counts_in(
         assert check(program) == ()
         r = analyze(program).results[fn.id]
         assert list(r.counter.values()) == [Counter.SAME if own else Counter.SEPARATE]
-        assert list(r.moves.values()) == [yes]
+        # `p` is only lent to the function, so the loop copies it.
+        assert [r.moves[n] for n in sorted(r.moves)] == [False, yes]
+
+
+@pytest.mark.parametrize("at", range(3))
+def test_a_loop_takes_over_what_it_counts_by(at: int) -> None:
+    big = BigInt()
+    bounds = [num(0, big), num(9, big), num(1, big)]
+    bounds[at] = read("a")
+    counts = ForEach(C, Count(*bounds), ())
+
+    def told(*body: Stmt) -> bool:
+        fn = f(Store(A, of(INT_ADD, read("p"), num(1, big))), Store(C, num(1, big)), *body,
+               Return(num(0, big)), t=big)
+        [value] = [n for s, n in reads_given(fn) if isinstance(s, ForEach)]
+        return analyzed(fn, big).moves[value]
+
+    assert told(counts) and told(replace(counts, body=(Store(H, read("c")),)))
+    # Needed after the loop, in it, and by the next round of one around it.
+    assert not told(counts, GIVES)
+    assert not told(replace(counts, body=(GIVES,)))
+    assert not told(loop(counts))
+
+
+def test_each_bound_of_a_loop_has_its_value_before_the_next_is_read() -> None:
+    big = BigInt()
+    a, one = read("a"), num(1, big)
+    twice, more = of(INT_ADD, a, a), of(INT_ADD, a, one)
+
+    def told(*bounds: Value, local: Local = C) -> list[bool]:
+        fn = f(Store(A, of(INT_ADD, read("p"), one)), Store(C, one),
+               ForEach(local, Count(*bounds), ()), Return(num(0, big)), t=big)
+        moves = analyzed(fn, big).moves
+        return [moves[n] for s, n in reads_given(fn) if isinstance(s, ForEach)]
+
+    assert told(more, a, one) == told(num(0, big), more, a) == [True]
+    assert told(a, a, one) == told(a, twice, a) == [False, True]
+    assert told(num(0, big), a, one, local=A) == [True]
+    assert told(a, twice, a, local=A) == [False, True]
+
+    # The loop stands inside a value, whose other operand may not have its own number yet.
+    inside = ForEach(C, Count(num(0, big), a, one), ())
+    fn = f(Store(A, of(INT_ADD, read("p"), one)), Store(C, one),
+           Return(of(INT_ADD, a, Block((inside,), num(0, big)))), t=big)
+    [value] = [n for s, n in reads_given(fn) if isinstance(s, ForEach)]
+    assert not analyzed(fn, big).moves[value]
 
 
 def test_each_variable_has_its_own_answer() -> None:

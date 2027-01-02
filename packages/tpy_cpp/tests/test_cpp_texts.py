@@ -35,20 +35,21 @@ LONG = "longer than fifteen bytes"
 def _add(t: Type, name: str, cpp: str, adopts: frozenset[int] = frozenset({0})) -> FunctionDecl:
     return FunctionDecl(FuncId("lib", None, name), (ParamDecl("a", t), ParamDecl("b", t)), t,
                         NativeFunction(Effects(), {"cpp": Binding(BindingKind.FUNCTION, cpp)},
-                                       adopts=adopts))
+                                       adopts=adopts), may_interrupt=False)
 
 
 ADD = _add(STR, "add", "tpy::str_concat")
 BOTH = _add(BYTES, "both", "tpy::bytes_concat")
 JOIN = _add(STR, "join", "lib::join", frozenset())
 GIVEN = FunctionDecl(FuncId("lib", None, "given"), (ParamDecl("a", BYTES),), BYTES,
-                     NativeFunction(Effects(), {"cpp": Binding(BindingKind.FUNCTION, "lib::given")}))
+                     NativeFunction(Effects(), {"cpp": Binding(BindingKind.FUNCTION, "lib::given")}),
+                     may_interrupt=False)
 SAY = FunctionDecl(FuncId("lib", None, "say"), (ParamDecl("a", STR),), UNIT, NativeFunction(
-    Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}))
+    Effects(), {"cpp": Binding(BindingKind.TEMPLATE, "cout << {0}")}), may_interrupt=False)
 SIZE = FunctionDecl(FuncId("lib", None, "size"), (ParamDecl("a", STR),), I32, NativeFunction(
-    Effects(), {"cpp": Binding(BindingKind.FUNCTION, "tpy::size")}))
+    Effects(), {"cpp": Binding(BindingKind.FUNCTION, "tpy::size")}), may_interrupt=False)
 SAME = number(FunctionDecl(FuncId("main", None, "same"), (ParamDecl("a", STR),), STR,
-                           (Return(read("a")),)))
+                           (Return(read("a")),), may_interrupt=False))
 
 
 def add(a: Value, b: Value) -> Value:

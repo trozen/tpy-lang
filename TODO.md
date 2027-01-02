@@ -1737,6 +1737,9 @@ Existing defects remain in BUGS.md; this section groups the architectural work.
       `p = Doc(..); z = p; q = z; own(q, z)` with `def own(d: Doc, s: Own[Doc])` that gives `s.text` away and then changes
       `d.text`, or looks at `s.text` while it does. `tests/cases/new_thir/last_use_fields/src/part_owned.py` has these shapes
       and has to stay right without `owned`.
+    - `tests/cases/new_thir/del_needed` gets a section where the `__del__` of the object in an `Own` parameter reads a text
+      that the function gives away (`def takes(h: Holder, c: Own[E]): h.kept = c.name`): it stays a copy. Today it is one only
+      because of `owned`, so no such test could fail.
   - **[new-thir][MIR] What MIR has to catch about objects: a condition of the switch (2026-12-31).** These programs compile
     and differ from CPython, or read memory that is gone, mostly without a warning. One unit; until then neither the lowering
     nor sema approximates it. Below, `class P` holds `n: int32` and `class O` holds `p: P`.
@@ -1756,6 +1759,78 @@ Existing defects remain in BUGS.md; this section groups the architectural work.
     - Not MIR's, but also due before the switch: `x = p; o = O(i); o.a = p` in a loop, with `x` from before the loop, copies
       `p` and nothing says so: BUGS.md#loop-field-store-splits-second-name. Nothing is refused here for it.
     - What it needs is a fact per function: what its result may refer to.
+    - An object without a name ends after its whole statement (one in a condition, a bound of `range` or a saved operand right
+      after that), or with the block if a name refers to a part of it, and CPython ends it earlier: what its `__del__`
+      changes is seen late. Silent, on master as well. `class W` holds `n: int32`. With a `__del__` that does `G = 7`,
+      `G = show(W(1))` leaves 7, in CPython what `show` gives. With one that does `G = G + self.n`, `G = W(10).n;
+      print(G)` prints 20, CPython 10. With one that does `N = N + 1` and `N = 1`, `if W(1).n == 1 and N == 2:` is
+      false, in CPython true (`W(1).n + N` adds the old `N` on master only). With `class Pool` whose `__del__` does
+      `self.c.open = False`, `c = Pool().c; print(c.open)` prints True, CPython False.
+    - An object ends with its block, and under CPython its name still holds it: what its `__del__` changes is seen
+      early. Silent. With a `__del__` that does `N = N + self.n`, `if c: w = W(5)` and then `print(N)` prints 5, CPython
+      0; and `while N < 3: w = W(1)` makes 3 rounds, CPython 4. An object that moved to a field or an `Own` parameter
+      ends with its new place, though its old name is in scope: `w = W(5)`, `h = H(w)`, `h.w = W(1)`, and then
+      `print(N)` prints 5, CPython 0; the same after `eat(w)` with `def eat(w: Own[W]): h = H(w)` (not where `eat` only
+      reads `w`). `tests/cases/new_thir/del_differences` has all of them.
+    - A replaced object ends before the new one is in its place, and its `__del__` looks at that place. `class Conn`
+      whose `__del__` prints `server.conn.n`, then `server.conn = Conn(2)` in a function: it prints the number of the
+      old object, CPython 2. Worse, `Conn` with a `host: str` and a `sock: Socket`, whose `__del__` prints
+      `server.conn.host`: if `__init__` sets `sock` before `host`, the text is gone when the `__del__` of the old socket
+      reads it, whether `Conn` has a `__del__` or not (a use after free). If it sets `host` first, it prints the old
+      text where `Conn` has a `__del__` of its own, and the new one, as CPython, where it has none. Between the end and
+      the move the place holds nothing at all.
+    - A `__del__` at the end of the program that reads a variable of the module whose object was made later, and so has ended
+      before: `g = R(1); LOG = Log()` with an `R.__del__` that prints `LOG.text`, and a function that names `g` (without one,
+      `g` ends in time on `new-thir`, but not on master).
+  - **[new-thir] An object whose `__del__` may read another one keeps it alive: a condition of the unit that brings fields of
+    the types `Ptr` and `StrView` (user, 2027-01-01).** Rules: `docs/NEW_THIR_DESIGN.md` 34, 54. An object with a `__del__` uses
+    all it may refer to until it ends. So what it refers to lives at least as far out as the object itself, and moves out with
+    it, on and on. Objects of one list of statements are not put in another order: a `__del__` that may read one that has ended
+    before is warned. Today no object can refer to another one except through a variable of the module, so there is nothing to
+    build or test yet. Its test, with `class B` (`n: int32`, `name: str`); on master it reads freed memory:
+    ```python
+    class A:
+        p: Ptr[B]
+        def __init__(self, b: B) -> None:
+            self.p = b
+        def __del__(self) -> None:
+            print("del A, its b is", self.p.n, self.p.name)
+
+    def f(c: bool) -> None:
+        b0 = B(0)
+        a = A(b0)
+        if c:
+            b = B(1)
+            a = A(b)  # `a` lives on behind the block, so `b` has to
+        print("after block", a.p.n)
+    ```
+  - **[new-thir] `__del__`: three copies that nobody needs (2027-01-02).** The results are right.
+    - A field of an object without a name that is given to a native function which takes it by value is copied wherever
+      something runs at the end of the object, also if no `__del__` reads the field: `same(A().n)` with `class A` that holds
+      `t: str` and `n: int`, a `__del__` that prints "end", and `@native(cpp_template="::tpy::BigInt({0})")` on
+      `def same(n: int) -> int`. `moves` would have to answer for operands lent to native functions too, as `_Moves.taken`
+      (`packages/tpy_analyze/tpy_analyze/moves.py`) does for saved ones; today the printer asks for the class only
+      (`Body.read_later`).
+    - `use(p.b.change().text, 1 // k)` saves a copy of the text. `p` is a local `Pair` with `a: P` and `b: P`, its `__del__`
+      prints `self.a.n`, and `P.change` sets `self.n` and returns `self`. Nothing reads `p.b` at the end, but a path names a
+      field by its class, so the `n` of two objects of one class are one.
+    - `KEPT = d.name`, where `D.__del__` reads `name` and `d.name` gets another value later: it moves if the store comes in
+      the same block of MIR, and copies if a call or a check stands between (`docs/NEW_THIR_DESIGN.md` 119).
+  - **[new-thir] `__del__`: a condition of the unit that brings containers and generic classes (2027-01-02).**
+    - `Index.run_at_end` (`packages/tpy_thir/tpy_thir/queries/index.py`) raises for a type that it does not look into yet:
+      `list[W]`, a class with such a field, a generic class. It has to look into them.
+    - `moves` has to answer for operands lent to native functions: today the printer decides there, by the class and not by
+      the field (the first of the three copies above). Two deciders of one question would go apart with containers.
+  - **[new-thir] `__del__`: each unit that gives an object a new way to end or to refer to another one (`del x`, `try` and
+    `raise`, containers, fields of the types `Ptr` and `StrView`) has to count that end.** `Doing.ends` answers "nothing" for a
+    node that it does not know, so a forgotten one is silent. The generator of programs with errors at random places that
+    found such gaps is not in the repository (`tpy-agents/notes/new-thir/del/fuzz-errors`); it gets the new way first, and is
+    seen to fail with the end left out.
+  - **[new-thir] `__del__`: conditions of the unit that brings `try` and `raise` (2027-01-02).**
+    - A literal `throw` in a C++ destructor does not compile, so the body of a `__del__` needs master's wrapper that reports
+      the error (`report_del_exception`). A failed check in a `__del__` ends the program with a panic today.
+    - `Doing.read_at_ends` (`packages/tpy_analyze/tpy_analyze/does.py`) leaves out what the `__del__` of the object that a
+      constructor makes reads. That is right only while BUGS.md#raising-ctor-skips-del stands.
   - **[new-thir] Left over from objects in fields and loops (2026-12-31).** Rules: `docs/NEW_THIR_DESIGN.md` 44, 116.
     - `q = pick(q, P(i))` in a loop, where `pick` gives back one of the two, should be right: the new object needs a second
       place while `q` may still be the one of the round before. With one place it is overwritten: from `q = P(5)`, three
@@ -1780,9 +1855,6 @@ Existing defects remain in BUGS.md; this section groups the architectural work.
       readonly and mutable bindings deduces readonly". Probes
       `/tmp/agents/classes-step-2/impl/fx3/r1.py`, `r3.py`, `ro4.py`, `ro5.py`,
       `/tmp/agents/classes-step-2/ready/second/n2.py`, `n3.py`.
-    - `__del__`, the next unit: an object ends where a new one takes its place (a refill of a loop's place, a store into a
-      field) and, one in a field, with its outer object. A placeholder never runs `__del__`, and nor does the end of a
-      place that was never filled.
     - An `int` constant that is read through a call is copied: `f(made().BIG)` is `f(({ made(); A::BIG; }))`, on master the
       same. A text is a view there. `*({ made(); &A::BIG; })` would copy nothing.
     - [LOW] A field whose default nothing overwrites (`first: int32 = 7`) could stand first in the C++ struct: then
@@ -1807,9 +1879,6 @@ Existing defects remain in BUGS.md; this section groups the architectural work.
       allocations, master 3). A move assignment of `::tpy::Bytes` (`buffer_types.hpp`) that swaps, as
       that of `std::string` does, makes it 2, and faster than the copy (3.2 ns a round to 5.5). A
       change on master, before the switch (user, 2026-12-30).
-    - `__del__`, once it compiles, reads the fields of the object that ends: `Needed`
-      (`packages/tpy_analyze/tpy_analyze/needed.py`) has to count the end of an object as a read of
-      them, or it would find a field empty that was moved before.
     - `try`, once it compiles: `Needed` has to follow the way of a call that raises (`thrown`), too: a
       handler may read what was handed over (docs/NEW_THIR_DESIGN.md 114).
     - `q = s; s.text = s.text + q.text` saves `q.text` first (`std::string __s0 = q.text;`), where

@@ -224,8 +224,9 @@ destroyed before every body-level local declared ahead of the rebind's
 statement, so a view of one of those stays valid. An object the rebind stores
 that views a local declared INSIDE the block holding the rebind outlives that
 local (`BUGS.md#rebind-slot-outlives-later-local`). The superseded object
-lives until its slot dies -- at function exit, or when a loop runs the site
-again -- where CPython drops it at the rebind; Python promises no destruction
+lives until its slot dies -- at function exit (on branch `new-thir` at the end
+of the block that the name belongs to), or when a loop runs the site again --
+where CPython drops it at the rebind; Python promises no destruction
 timing.
 
 Writing the new object into the old one's storage (`(*p) = <rvalue>;`,

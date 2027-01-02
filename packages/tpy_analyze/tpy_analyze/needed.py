@@ -40,6 +40,8 @@ class Needed:
       `looking`: all these variables.
       `stays`: what is still there after the function: the fields of the object that a constructor
           makes.
+      `ending`: what runs at the ends of the function's own objects reads of them; of the one that
+          a constructor makes only what the objects inside it run.
 
     All sets are bits as in `Refers`, but for those that hold only what is the function's own:
     these start at the first bit behind the shared ones."""
@@ -68,6 +70,11 @@ class Needed:
             if is_new(fn, p.name) and isinstance(made, ClassType):
                 self.stays = doing.shared.fields(self.here.objects[p.name],
                                                  made.id) >> self.shared
+        # An object ends somewhere in a block, or where an error leaves it. After that no store
+        # gives its fields another value, so what its end reads is needed at the end of each
+        # block: of those where the function is left alone it would be missed for an object of
+        # an inner list, and in a function that is never left.
+        self.ending = doing.read_at_ends(self.here) >> self.shared
 
     def followed(self, reads: int) -> int:
         """All that is read where these variables and fields are: what those of them look at is,
@@ -104,7 +111,8 @@ class Needed:
         blocks, does = self.body.blocks, _Steps(self)
         steps = [[does.of(s) for s in _backwards(b)] for b in blocks]
         # Of each block what it reads first, and what it stores to.
-        reads = [self.stays if isinstance(b.end, Leave) else 0 for b in blocks]
+        last = [self.ending | (self.stays if isinstance(b.end, Leave) else 0) for b in blocks]
+        reads = list(last)
         stores = [0] * len(blocks)
         for k in range(len(blocks)):
             for read, written in steps[k]:
@@ -116,7 +124,7 @@ class Needed:
             if isinstance(b.end, Invoke) and b.end.what.number in asked:
                 found[b.end.what.number] = live[b.end.ok]
             if any(s.number in asked for s in b.statements):
-                now = self.stays if isinstance(b.end, Leave) else 0
+                now = last[k]
                 for end in leads_to(b.end):
                     now |= live[end]
                 for s, (read, written) in zip(_backwards(b), steps[k]):

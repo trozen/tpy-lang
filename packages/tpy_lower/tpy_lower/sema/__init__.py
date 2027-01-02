@@ -71,7 +71,7 @@ from .registered import (
 from .types import extends, self_type, text_of, type_params
 from .functions import (
     adopts, binding, is_element_access, is_generated, is_native, is_noalloc, is_pure, is_same,
-    module, moves_none, params, promises, receiver, refuse_form, result, result_from,
+    may_interrupt, module, moves_none, params, promises, receiver, refuse_form, result, result_from,
     result_from_elements, stores_its_arguments, unchecked,
 )
 from .classes import (
@@ -88,8 +88,8 @@ __all__ = [
     "fields", "for_readonly", "functions_of", "global_of", "has_fields", "home", "imported_names",
     "imported_variables", "is_call", "is_default_constructible", "is_element_access",
     "is_fixed_array", "is_generated", "is_named", "is_native", "is_noalloc", "is_protocol",
-    "is_pure", "is_same", "is_value", "is_variable", "judged", "like", "line", "methods",
-    "methods_of", "module", "module_code", "module_name", "moves_none", "name", "never_zero",
+    "is_pure", "is_same", "is_value", "is_variable", "judged", "like", "line", "may_interrupt",
+    "methods", "methods_of", "module", "module_code", "module_name", "moves_none", "name", "never_zero",
     "body_type", "operands", "params", "picked", "picked_unary", "promises", "receiver",
     "refuse_declarations", "refuse_form", "refuse_kind", "refuse_owner", "refuse_signature",
     "refuse_unmovable", "result", "result_from", "result_from_elements", "result_type",

@@ -866,7 +866,9 @@ cannot be modified (`str`, `bytes`, `int`) that is what a function with a body,
 or a native one that adopts, has just made, or a variable with a value of its
 own that is not read again, as `std::move(t)`. Besides, it is a value that is
 worked out before the rest of the statement and kept until the call, as the left
-sum in `(a + b) + (c + d)`: nothing else reads what it is kept in. What a native function gives that adopts nothing
+sum in `(a + b) + (c + d)`: nothing else reads what it is kept in. So is a field
+of an object without a name, as `H().text`, where nothing runs at the end of
+that object. What a native function gives that adopts nothing
 may be a view of what it was given, so it is passed as a view, as is anything
 else that has no name in C++.
 

@@ -13,8 +13,8 @@ from thir_samples import (
 
 from tpy_thir import (
     BigInt, Bool, Borrowed, BuiltinDecl, Bytes, Char, ClassDecl, ClassId, ClassType, FieldDecl,
-    FixedInt, Float, FuncId, FunctionKind, Index, NativeClass, Ref, Str, Type, TypeVar, Unit, check,
-    expensive_to_copy, needed_first, view_can_change,
+    FixedInt, Float, FuncId, FunctionDecl, FunctionKind, Index, NativeClass, ParamDecl, Ref, Str,
+    Type, TypeVar, Unit, check, expensive_to_copy, needed_first, view_can_change,
 )
 
 
@@ -57,6 +57,35 @@ def test_the_objects_in_a_class_come_before_it() -> None:
     assert index.object_fields[one] == (("f0", zero),) and index.object_fields[zero] == ()
     own = [c for c in index.inner_first if c in (zero, one, two)]
     assert own == [zero, one, two] and len(set(index.inner_first)) == len(index.object_fields)
+
+
+def test_what_runs_where_an_object_ends() -> None:
+    def end(name: str) -> FunctionDecl:
+        return FunctionDecl(FuncId("main", name, "__del__"), (ParamDecl("self", Ref(main(name))),),
+                            Unit(), (), FunctionKind.METHOD, may_interrupt=False)
+
+    one, three = end("One"), end("Three")
+    index = Index(program(one, three, replace(one, id=FuncId("main", None, "__del__")), classes=(
+        cls("One", STR), cls("Two", main("One"), I32, main("One")),
+        cls("Three", main("Two"), main("Zero")), cls("Zero", Ref(main("One")), STR))))
+    assert index.enders == {ClassId("main", "One"): one.id, ClassId("main", "Three"): three.id}
+    # Its own first, and each once. What a reference refers to is no part of the object.
+    assert [index.run_at_end(main(n)) for n in ("One", "Two", "Three", "Zero")] == [
+        (one.id,), (one.id,), (three.id, one.id), ()]
+    assert index.run_at_end(Ref(main("One"))) == index.run_at_end(I32) == ()
+
+
+def test_what_is_not_looked_into_does_not_end_in_silence() -> None:
+    end = FunctionDecl(FuncId("main", "One", "__del__"), (ParamDecl("self", Ref(main("One"))),),
+                       Unit(), (), FunctionKind.METHOD, may_interrupt=False)
+    held = main("Any", main("One"))
+    classes = (cls("One", STR), cls("Any", T, of=("T",)), cls("Holds", held), cls("Outer", main("Holds")))
+    index = Index(program(end, classes=classes))
+    for t in (T, held, main("Holds"), main("Outer"), main("Outer"), list_of(main("One"))):
+        with pytest.raises(TypeError, match="nothing says yet what runs where it ends"):
+            index.run_at_end(t)
+    # Where no class has a `__del__`, nothing can run.
+    assert Index(program(classes=classes)).run_at_end(held) == ()
 
 
 def test_what_needs_each_other_is_one_group() -> None:

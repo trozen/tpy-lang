@@ -33,7 +33,7 @@ def _field(node: dict, name: str) -> list:
 
 
 def _function(*body, lines=None, **more) -> FunctionDecl:
-    f = FunctionDecl(FuncId("m", None, "f"), (), Unit(), body, **more)
+    f = FunctionDecl(FuncId("m", None, "f"), (), Unit(), body, **more, may_interrupt=False)
     return number(f, lines)
 
 
@@ -91,7 +91,7 @@ def test_a_native_function() -> None:
                 writes=frozenset({(Way(0), Change.RESIZES)}), fails=frozenset({Failure.CHECK, "check"})),
         {"cpp": Binding(BindingKind.METHOD, "push_back")})
     f = FunctionDecl(FuncId("m", None, "f"), (ParamDecl("xs", _I32), ParamDecl("i", _I32)),
-                     Unit(), native)
+                     Unit(), native, may_interrupt=False)
     [body] = _field(_tree(f), "body")
     [effects] = _field(body, "effects")
     assert _field(effects, "reads") == [["i", "xs[i]"]]

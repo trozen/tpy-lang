@@ -10,7 +10,7 @@ import pytest
 
 from compiled import Read, compiled, program, read
 from tpy_lower import MissingFact, NotSupported, declarations
-from tpy_lower.declarations import Decl, Id, _leave_out_users
+from tpy_lower.declarations import Decl, Id, _leave_out_users, func_ids
 from tpy_lower.errors import Unlowered
 from tpy_lower.sema.registered import tables
 from tpy_thir import (
@@ -19,6 +19,8 @@ from tpy_thir import (
     NativeClass, ParamDecl, ParamKind, Path as Part, Program, ProtocolDecl, Ref,
     Str, Type, TypeParam, TypeVar, Unit, to_text,
 )
+from tpyc.facts import FactNotFinal
+from tpyc.typesys import FunctionInfo
 
 SOURCE = '''
 from typing import Iterable
@@ -364,6 +366,36 @@ def test_who_uses_what_is_left_out_is_left_out(found: Read) -> None:
     assert reason(found, None, "worst") == {"a use of builtins.ValueError is not supported yet"}
 
 
+EMITS = """__tpy__ = {"mod": "macro"}
+from tpyc.macro_api import ast, call_macro, types
+
+@call_macro
+def second(ctx):
+    for n in (1, 2):
+        name = ctx.emit_function("helper", [], types.int32, [ast.return_(ast.int_lit(n))])
+    return ast.call(name)
+"""
+
+
+def test_a_function_whose_body_sema_skips_may_be_interrupted(tmp_path: Path) -> None:
+    """Nothing calls the first function of the macro. Its declaration is there all the same."""
+    (tmp_path / "emits.py").write_text(EMITS)
+    main = tmp_path / "main.py"
+    main.write_text("from emits import second\nprint(second())\n")
+    with compiled(main) as modules:
+        unknown = []
+        for f, fid in func_ids(modules):
+            try:
+                if isinstance(f.info, FunctionInfo):
+                    f.info.may_interrupt_answer()
+            except FactNotFinal:
+                unknown.append(fid)
+        found = declarations(modules)
+    [skipped] = unknown
+    assert skipped not in found.left_out
+    assert [f.may_interrupt for f in found.functions if f.id == skipped] == [True]
+
+
 def test_a_bound_whose_steps_are_not_known_leaves_its_user_out() -> None:
     """Whether the elements are handed over could not be told."""
     walked, above = ClassId("m", "Walked"), ClassId("m", "Above")
@@ -372,8 +404,8 @@ def test_a_bound_whose_steps_are_not_known_leaves_its_user_out() -> None:
     found: dict[Id, Decl] = {
         above: ProtocolDecl(above), walked: ProtocolDecl(walked, (), (ClassType(above),)),
         f: FunctionDecl(f, (), Unit(), None, type_params=(
-            TypeParam("I", bound=ClassType(walked)),)),
-        other: FunctionDecl(other, (), ClassType(walked), None)}
+            TypeParam("I", bound=ClassType(walked)),), may_interrupt=False),
+        other: FunctionDecl(other, (), ClassType(walked), None, may_interrupt=False)}
     left_out: dict[Id, Unlowered] = {step: NotSupported(None, "a tuple")}
     _leave_out_users(found, left_out)
     assert found.keys() == {above, walked, other}
